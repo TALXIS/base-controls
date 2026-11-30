@@ -59,8 +59,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
     useLayoutEffect(() => {
         propsRef.current.onSetup?.(runtime);
         //a nested control that fails shows its own error, and its parent still gets ready
-        lifecycle.attachParent(parentRuntime?.lifecycle);
-        lifecycle.init();
+        lifecycle.init({ parent: parentRuntime?.lifecycle });
         return () => lifecycle.destroy();
     }, []);
 

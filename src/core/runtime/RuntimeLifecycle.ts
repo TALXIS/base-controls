@@ -31,6 +31,11 @@ export interface IRuntimeLifecycleParameters {
     onDestroy: () => void;
 }
 
+export interface IRuntimeLifecycleInitParameters {
+    /** The runtime this one is drawn inside. */
+    parent?: IRuntimeLifecycle;
+}
+
 /** One mount's status, error and events; a runtime owns one, and the host drives it. */
 export class RuntimeLifecycle implements IRuntimeLifecycle {
     public readonly events = new EventEmitter<IRuntimeEvents>();
@@ -63,20 +68,11 @@ export class RuntimeLifecycle implements IRuntimeLifecycle {
         this._pending.push(promise);
     }
 
-    /** Holds the parent back from `ready` until this mount is ready, has failed or is gone. */
-    public attachParent(parent: IRuntimeLifecycle | undefined): void {
-        parent?.waitUntil(new Promise<void>(resolve => {
-            const stopListening = this.events.addEventListener('onStatusChanged', status => {
-                if (status !== 'rendering') {
-                    stopListening();
-                    resolve();
-                }
-            });
-        }));
-    }
-
     /** Called once by the host; a failure sets `failed`, then rethrows. */
-    public async init(): Promise<void> {
+    public async init(parameters?: IRuntimeLifecycleInitParameters): Promise<void> {
+        if (parameters?.parent) {
+            this._holdParentUntilReady(parameters.parent);
+        }
         try {
             await this._parameters.onInit();
         }
@@ -85,6 +81,22 @@ export class RuntimeLifecycle implements IRuntimeLifecycle {
             throw error;
         }
         this._setStatus('rendering');
+    }
+
+    /** Holds the parent back from `ready` until this mount is ready, has failed or is gone. */
+    private _holdParentUntilReady(parent: IRuntimeLifecycle): void {
+        //a parent already drawn waits on nothing
+        if (parent.getStatus() !== 'rendering') {
+            return;
+        }
+        parent.waitUntil(new Promise<void>(resolve => {
+            const stopListening = this.events.addEventListener('onStatusChanged', status => {
+                if (status !== 'rendering') {
+                    stopListening();
+                    resolve();
+                }
+            });
+        }));
     }
 
     /** Called by the host once it has drawn the control; a failure sets `failed`, then rethrows. */
