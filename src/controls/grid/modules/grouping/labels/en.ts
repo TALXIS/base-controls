@@ -20,4 +20,6 @@ export const GRID_GROUPING_LABELS = defineLabels({
     /** What a selection refused for loading too many groups says. */
     'gridGrouping.groupSelectionLimitMessage': 'This selection would load the records of more than {{maxGroupLoads}} groups. Select fewer groups, or expand them and select their records.',
     'gridGrouping.groupSelectionLimitConfirm': 'OK',
+    /** What the grid shows while a selection loads the records of its groups. */
+    'gridGrouping.selectionLoadingMessage': 'Selecting records…',
 });

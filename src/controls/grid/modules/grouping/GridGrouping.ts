@@ -212,19 +212,26 @@ export class GridGrouping implements IGridGrouping {
             .map(recordId => recordsMap[recordId])
             .filter(isUnloadedGroup);
         let remainingLoads = this._settings.maxGroupLoadsPerSelection;
-        while (pendingGroups.length > 0) {
-            if (pendingGroups.length > remainingLoads) {
-                return false;
+        let hideLoading: (() => void) | undefined;
+        try {
+            while (pendingGroups.length > 0) {
+                if (pendingGroups.length > remainingLoads) {
+                    return false;
+                }
+                remainingLoads -= pendingGroups.length;
+                hideLoading ??= this._gridServices.get('grid').loading.show(this._labels.get('gridGrouping.selectionLoadingMessage'));
+                const nextGroups: IRecord[] = [];
+                for (let index = 0; index < pendingGroups.length; index += CONCURRENT_GROUP_LOADS) {
+                    const loadedRecords = await Promise.all(pendingGroups.slice(index, index + CONCURRENT_GROUP_LOADS).map(loadGroupRecords));
+                    nextGroups.push(...loadedRecords.flat().filter(isUnloadedGroup));
+                }
+                pendingGroups = nextGroups;
             }
-            remainingLoads -= pendingGroups.length;
-            const nextGroups: IRecord[] = [];
-            for (let index = 0; index < pendingGroups.length; index += CONCURRENT_GROUP_LOADS) {
-                const loadedRecords = await Promise.all(pendingGroups.slice(index, index + CONCURRENT_GROUP_LOADS).map(loadGroupRecords));
-                nextGroups.push(...loadedRecords.flat().filter(isUnloadedGroup));
-            }
-            pendingGroups = nextGroups;
+            return true;
         }
-        return true;
+        finally {
+            hideLoading?.();
+        }
     }
 
     private _setGroupSelectionLimitDialogOpen(isOpen: boolean): void {
