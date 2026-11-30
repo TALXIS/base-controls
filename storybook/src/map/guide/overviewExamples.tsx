@@ -34,7 +34,7 @@ const TripRibbon = () => {
             capitals.forEach(capital => capital.setValue('status', VISITED))
             await provider.save(capitals)
         }
-        return [{ id: 'markVisited', label: \`Mark \${capitals.length} as visited\`, iconName: 'CheckMark', onExecute: markVisited }]
+        return [{ id: 'markVisited', label: \`Mark \${capitals.length} as visited\`, icon: { name: 'CheckMark' }, onExecute: markVisited }]
     }
 
     return <DatasetControl.Ribbon onLoad={onLoad} />

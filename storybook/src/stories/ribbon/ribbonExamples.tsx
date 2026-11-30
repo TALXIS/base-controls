@@ -41,16 +41,16 @@ const GridExample = () => {
         await callServer(800)
         return [
             status === 'Draft'
-                ? { id: 'send', label: 'Send', iconName: 'Send', onExecute: send }
-                : { id: 'remind', label: 'Send reminder', iconName: 'Mail', onExecute: sendReminder },
+                ? { id: 'send', label: 'Send', icon: { name: 'Send' }, onExecute: send }
+                : { id: 'remind', label: 'Send reminder', icon: { name: 'Mail' }, onExecute: sendReminder },
             //a command with commands opens a menu of them
-            { id: 'download', label: 'Download', iconName: 'Download', commands: [
-                { id: 'pdf', label: 'As PDF', iconUrl: fileIcon('#c4314b', 'PDF'), onExecute: () => callServer(500) },
-                { id: 'csv', label: 'As CSV', iconUrl: fileIcon('#107c41', 'CSV'), onExecute: () => callServer(500) },
+            { id: 'download', label: 'Download', icon: { name: 'Download' }, commands: [
+                { id: 'pdf', label: 'As PDF', icon: { url: fileIcon('#c4314b', 'PDF') }, onExecute: () => callServer(500) },
+                { id: 'csv', label: 'As CSV', icon: { url: fileIcon('#107c41', 'CSV') }, onExecute: () => callServer(500) },
             ] },
-            { id: 'excel', label: 'Open in Excel', iconUrl: fileIcon('#107c41', 'XLS'), onExecute: () => callServer(500) },
-            { id: 'word', label: 'Open in Word', iconUrl: fileIcon('#185abd', 'DOC'), onExecute: () => callServer(500) },
-            { id: 'reopen', label: 'Reopen', iconName: 'Undo', disabled: status === 'Draft', onExecute: () => setStatus('Draft') },
+            { id: 'excel', label: 'Open in Excel', icon: { url: fileIcon('#107c41', 'XLS') }, onExecute: () => callServer(500) },
+            { id: 'word', label: 'Open in Word', icon: { url: fileIcon('#185abd', 'DOC') }, onExecute: () => callServer(500) },
+            { id: 'reopen', label: 'Reopen', icon: { name: 'Undo' }, disabled: status === 'Draft', onExecute: () => setStatus('Draft') },
         ]
     }
 
@@ -78,8 +78,8 @@ const GridExample = () => {
             throw new Error('The commands could not be loaded.')
         }
         return [
-            { id: 'approve', label: 'Approve', iconName: 'CheckMark', onExecute: () => callServer(1000) },
-            { id: 'reject', label: 'Reject', iconName: 'Cancel', onExecute: () => callServer(1000) },
+            { id: 'approve', label: 'Approve', icon: { name: 'CheckMark' }, onExecute: () => callServer(1000) },
+            { id: 'reject', label: 'Reject', icon: { name: 'Cancel' }, onExecute: () => callServer(1000) },
         ]
     }
 
@@ -96,15 +96,15 @@ const GridExample = () => {
 
     //returned directly, so the ribbon draws them without a shimmer
     const onLoad = (): IRibbonCommand[] => [
-        { id: 'approve', label: 'Approve', iconName: 'CheckMark', onExecute: () => {} },
-        { id: 'reject', label: 'Reject', iconName: 'Cancel', onExecute: () => {} },
+        { id: 'approve', label: 'Approve', icon: { name: 'CheckMark' }, onExecute: () => {} },
+        { id: 'reject', label: 'Reject', icon: { name: 'Cancel' }, onExecute: () => {} },
     ]
 
     //code that does not own onLoad adds to the commands of every load
     const onSetup = (ribbon: IRibbon) => {
         ribbonRef.current = ribbon
         ribbon.hooks.commands.add(commands => {
-            commands.push({ id: 'history', label: 'History', iconName: 'History', onExecute: () => {} })
+            commands.push({ id: 'history', label: 'History', icon: { name: 'History' }, onExecute: () => {} })
         })
         //a higher priority runs later, so this hook sees History too
         ribbon.hooks.commands.add(commands => {

@@ -251,8 +251,8 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         const labels = this.getLabels(GANTT_LABELS);
         const isDisabled = !this.services.find('zooming');
         commands.push(
-            { id: 'ganttZoomToFit', label: labels.get('gantt.zoomToFit'), iconName: 'ZoomToFit', disabled: isDisabled, onExecute: () => this.services.get('zooming').zoomToFit() },
-            { id: 'ganttGoToToday', label: labels.get('gantt.goToToday'), iconName: 'GotoToday', disabled: isDisabled, onExecute: () => this.services.get('timeline').jumpToToday() },
+            { id: 'ganttZoomToFit', label: labels.get('gantt.zoomToFit'), icon: { name: 'ZoomToFit' }, disabled: isDisabled, onExecute: () => this.services.get('zooming').zoomToFit() },
+            { id: 'ganttGoToToday', label: labels.get('gantt.goToToday'), icon: { name: 'GotoToday' }, disabled: isDisabled, onExecute: () => this.services.get('timeline').jumpToToday() },
         );
     };
 }

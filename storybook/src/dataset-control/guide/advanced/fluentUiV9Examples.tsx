@@ -72,12 +72,12 @@ export const DealsRibbon = () => {
     const onLoad = async (): Promise<IRibbonCommand[]> => {
         const selectedIds = provider.getSelectedRecordIds()
         const commands: IRibbonCommand[] = [
-            { id: 'breakConnection', label: 'Break the connection', iconName: 'PlugDisconnected', onExecute: () => provider.setError(true, 'The deals service is not reachable.') },
-            { id: 'failNextLoad', label: 'Fail the next load', iconName: 'Warning', onExecute: async () => { failNextLoad.current = true; await control.reload() } },
+            { id: 'breakConnection', label: 'Break the connection', icon: { name: 'PlugDisconnected' }, onExecute: () => provider.setError(true, 'The deals service is not reachable.') },
+            { id: 'failNextLoad', label: 'Fail the next load', icon: { name: 'Warning' }, onExecute: async () => { failNextLoad.current = true; await control.reload() } },
         ]
         if (selectedIds.length > 0) {
             //an unsaved change brings up Save and Discard changes
-            commands.push({ id: 'markWon', label: \`Mark \${selectedIds.length} as won\`, iconName: 'Trophy2', onExecute: () => selectedIds.forEach(id => provider.getRecordsMap()[id].setValue('stage', WON_STAGE)) })
+            commands.push({ id: 'markWon', label: \`Mark \${selectedIds.length} as won\`, icon: { name: 'Trophy2' }, onExecute: () => selectedIds.forEach(id => provider.getRecordsMap()[id].setValue('stage', WON_STAGE)) })
         }
         return commands
     }

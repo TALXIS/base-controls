@@ -51,7 +51,9 @@ const RibbonMount = (props: IRibbonProps) => {
         const item: ICommandBarItemProps = {
             key: command.id,
             text: command.label,
-            title: command.tooltip,
+            iconOnly: command.icon?.only,
+            //an icon alone shows what it does only on hover
+            title: command.tooltip ?? (command.icon?.only ? command.label : undefined),
             iconProps: getIconProps(command),
         };
         if (command.commands) {
@@ -64,8 +66,8 @@ const RibbonMount = (props: IRibbonProps) => {
 };
 
 const getIconProps = (command: IRibbonCommand): IIconProps | undefined => {
-    if (command.iconUrl) {
-        return { imageProps: { src: command.iconUrl } };
+    if (command.icon?.url) {
+        return { imageProps: { src: command.icon.url } };
     }
-    return command.iconName ? { iconName: command.iconName } : undefined;
+    return command.icon?.name ? { iconName: command.icon.name } : undefined;
 };

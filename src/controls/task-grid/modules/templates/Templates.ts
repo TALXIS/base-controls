@@ -129,17 +129,17 @@ export class Templates implements ITemplates {
             commands[newIndex] = {
                 id: newCommand.id,
                 label: newCommand.label,
-                iconName: newCommand.iconName,
+                icon: newCommand.icon,
                 commands: [
                     { ...newCommand, id: 'newTask', label: this._labels.get('templates.task') },
                     //its selector comes through the ribbon command UI hook
-                    { id: FROM_TEMPLATE_COMMAND_ID, label: this._labels.get('templates.fromTemplate'), iconName: 'PageList', commands: [] },
+                    { id: FROM_TEMPLATE_COMMAND_ID, label: this._labels.get('templates.fromTemplate'), icon: { name: 'PageList' }, commands: [] },
                 ],
             };
         }
         const task = selectedIds.length === 1 ? provider.getRecordsMap()[selectedIds[0]] : undefined;
         if (task && this._store.createTemplate) {
-            commands.splice(newIndex === -1 ? commands.length : newIndex + 1, 0, { id: 'saveAsTemplate', label: this._labels.get('templates.saveAsTemplate'), iconName: 'PageAdd', onExecute: () => this.createTemplateFromTask(task) });
+            commands.splice(newIndex === -1 ? commands.length : newIndex + 1, 0, { id: 'saveAsTemplate', label: this._labels.get('templates.saveAsTemplate'), icon: { name: 'PageAdd' }, onExecute: () => this.createTemplateFromTask(task) });
         }
     };
 

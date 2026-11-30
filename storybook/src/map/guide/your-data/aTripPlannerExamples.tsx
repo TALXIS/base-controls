@@ -34,7 +34,7 @@ const TripRibbon = () => {
             //saved at once, so it leaves no unsaved changes behind
             await provider.save(capitals)
         }
-        return [{ id: 'markVisited', label: \`Mark \${capitals.length} as visited\`, iconName: 'CheckMark', onExecute: markVisited }]
+        return [{ id: 'markVisited', label: \`Mark \${capitals.length} as visited\`, icon: { name: 'CheckMark' }, onExecute: markVisited }]
     }
 
     return <DatasetControl.Ribbon onLoad={onLoad} />

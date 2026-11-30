@@ -23,10 +23,10 @@ const ScratchRibbon = () => {
         const count = provider.getSelectedRecordIds().length
         const commands: IRibbonCommand[] = []
         if (count === 1) {
-            commands.push({ id: 'open', label: 'Open', iconName: 'OpenInNewWindow', onExecute: () => new Promise(resolve => setTimeout(resolve, 1500)) })
+            commands.push({ id: 'open', label: 'Open', icon: { name: 'OpenInNewWindow' }, onExecute: () => new Promise(resolve => setTimeout(resolve, 1500)) })
         }
         if (count > 0) {
-            commands.push({ id: 'fail', label: `Fail on ${count}`, iconName: 'Error', onExecute: () => Promise.reject(new Error('The command failed.')) })
+            commands.push({ id: 'fail', label: `Fail on ${count}`, icon: { name: 'Error' }, onExecute: () => Promise.reject(new Error('The command failed.')) })
         }
         return commands
     }

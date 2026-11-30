@@ -18,7 +18,7 @@ export interface ILayoutDatasetControlProps {
     width: string
 }
 
-const COMMANDS: IRibbonCommand[] = ['New', 'Edit', 'Delete', 'Share', 'Export', 'Assign'].map(label => ({ id: label.toLowerCase(), label, iconName: label === 'New' ? 'Add' : label, onExecute: () => {} }))
+const COMMANDS: IRibbonCommand[] = ['New', 'Edit', 'Delete', 'Share', 'Export', 'Assign'].map(label => ({ id: label.toLowerCase(), label, icon: { name: label === 'New' ? 'Add' : label }, onExecute: () => {} }))
 
 const loadCommands = async () => COMMANDS
 

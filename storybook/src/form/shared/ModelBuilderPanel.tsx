@@ -660,7 +660,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         if (dataset.getDataProvider().getSelectedRecordIds().length === 0) {
             return []
         }
-        return [{ id: "delete-field", label: "Delete", iconName: "Delete", onExecute: deleteSelectedFields }]
+        return [{ id: "delete-field", label: "Delete", icon: { name: "Delete" }, onExecute: deleteSelectedFields }]
     }
 
     useEffect(() => {

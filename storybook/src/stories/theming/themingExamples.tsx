@@ -6,9 +6,9 @@ import { Label, Stack } from '@fluentui/react'
 
 const loadCommands = async (): Promise<IRibbonCommand[]> => [
     {
-        id: 'share', label: 'Share', iconName: 'Share', commands: [
-            { id: 'email', label: 'Email a link', iconName: 'Mail', onExecute: () => {} },
-            { id: 'copy', label: 'Copy link', iconName: 'Link', onExecute: () => {} },
+        id: 'share', label: 'Share', icon: { name: 'Share' }, commands: [
+            { id: 'email', label: 'Email a link', icon: { name: 'Mail' }, onExecute: () => {} },
+            { id: 'copy', label: 'Copy link', icon: { name: 'Link' }, onExecute: () => {} },
         ],
     },
 ]

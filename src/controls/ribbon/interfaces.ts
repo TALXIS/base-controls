@@ -1,13 +1,20 @@
+/** How a ribbon command's icon is drawn. */
+export interface IRibbonCommandIcon {
+    /** A Fluent icon name. */
+    name?: string;
+    /** An image drawn in place of `name`. */
+    url?: string;
+    /** Drawn as the icon alone, with the label kept for the overflow menu and screen readers. */
+    only?: boolean;
+}
+
 /** What every ribbon command has. */
 export interface IRibbonCommandBase {
     /** Stable across loads. */
     id: string;
     label: string;
     tooltip?: string;
-    /** A Fluent icon name. */
-    iconName?: string;
-    /** An image drawn in place of `iconName`. */
-    iconUrl?: string;
+    icon?: IRibbonCommandIcon;
     /** The ribbon also disables an action while it runs. */
     disabled?: boolean;
 }

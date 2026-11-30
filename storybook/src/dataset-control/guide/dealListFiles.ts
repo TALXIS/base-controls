@@ -100,7 +100,7 @@ export const DealsRibbon = () => {
             //the selected deals are won now
             await ribbon.reload()
         }
-        return openDeals.length > 0 ? [{ id: 'markWon', label: \`Mark \${openDeals.length} as won\`, iconName: 'Trophy2', onExecute: markWon }] : []
+        return openDeals.length > 0 ? [{ id: 'markWon', label: \`Mark \${openDeals.length} as won\`, icon: { name: 'Trophy2' }, onExecute: markWon }] : []
     }
 
     //Save, Discard changes and Refresh come built in

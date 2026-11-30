@@ -82,8 +82,8 @@ const onSetup = (control: IDatasetControl<ITaskViewData>) => {
         const { previous, next } = taskRuntime.getProvider().getRecordTree().structure.getNeighbours(taskId)
         //new: after New, Edit and Delete; a task action shows its own error
         commands.push(
-            { id: 'moveUp', label: 'Move up', iconName: 'Up', disabled: !previous, onExecute: async () => { await taskRuntime.tasks.move(taskId, previous!.getRecordId(), 'above') } },
-            { id: 'moveDown', label: 'Move down', iconName: 'Down', disabled: !next, onExecute: async () => { await taskRuntime.tasks.move(taskId, next!.getRecordId(), 'below') } },
+            { id: 'moveUp', label: 'Move up', icon: { name: 'Up' }, disabled: !previous, onExecute: async () => { await taskRuntime.tasks.move(taskId, previous!.getRecordId(), 'above') } },
+            { id: 'moveDown', label: 'Move down', icon: { name: 'Down' }, disabled: !next, onExecute: async () => { await taskRuntime.tasks.move(taskId, next!.getRecordId(), 'below') } },
         )
     }))
     //new: changes each item TaskDatasetControl.Ribbon draws: Delete is off for a top-level task

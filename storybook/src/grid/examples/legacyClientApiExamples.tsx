@@ -112,7 +112,7 @@ const SyncRibbon = () => {
         isSyncing = false
         provider.requestRender()
     }
-    const loadCommands = async (): Promise<IRibbonCommand[]> => [{ id: 'sync', label: 'Sync from the CRM', iconName: 'Sync', onExecute: syncFromCrm }]
+    const loadCommands = async (): Promise<IRibbonCommand[]> => [{ id: 'sync', label: 'Sync from the CRM', icon: { name: 'Sync' }, onExecute: syncFromCrm }]
     return <DatasetControl.Ribbon onLoad={loadCommands} />
 }
 

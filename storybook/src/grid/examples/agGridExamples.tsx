@@ -92,7 +92,7 @@ const GridExample = () => {
     }
 
     const loadCommands = async (): Promise<IRibbonCommand[]> => [
-        { id: 'nextToClose', label: 'Jump to the next deal to close', iconName: 'Calendar', onExecute: jumpToNextToClose },
+        { id: 'nextToClose', label: 'Jump to the next deal to close', icon: { name: 'Calendar' }, onExecute: jumpToNextToClose },
     ]
 
     return <DatasetControl onLoad={loadDeals} height='480px'>

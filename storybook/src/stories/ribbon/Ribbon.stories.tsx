@@ -21,8 +21,9 @@ A command either runs or opens a menu of further commands, as **Download** does 
 | \`onExecute\` | \`() => Promise<void> \\| void\` | Required, unless \`commands\` | Runs when the button is clicked. |
 | \`commands\` | \`IRibbonCommand[]\` | None | Makes the command a menu of these, instead of running. |
 | \`tooltip\` | \`string\` | None | Shown on hover. |
-| \`iconName\` | \`string\` | None | A Fluent icon name. |
-| \`iconUrl\` | \`string\` | None | An image drawn in place of \`iconName\`, as in the **Download** menu. |
+| \`icon.name\` | \`string\` | None | A Fluent icon name. |
+| \`icon.url\` | \`string\` | None | An image drawn in place of \`icon.name\`, as in the **Download** menu. |
+| \`icon.only\` | \`boolean\` | \`false\` | Draws the button as its icon alone; the label still names it in the overflow menu and to screen readers, and shows on hover when there is no \`tooltip\`. |
 | \`disabled\` | \`boolean\` | \`false\` | Shows the button disabled. |
 
 ## How it behaves

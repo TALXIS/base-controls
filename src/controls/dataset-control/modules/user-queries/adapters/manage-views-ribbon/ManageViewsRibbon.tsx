@@ -28,7 +28,7 @@ export const ManageViewsRibbon = (props: IManageViewsRibbonProps) => {
     const onLoad = async (): Promise<IRibbonCommand[]> => {
         const commands: IRibbonCommand[] = [];
         if (provider.getSelectedRecordIds().length > 0) {
-            commands.push({ id: 'delete', label: labels.get('userQueries.delete'), iconName: 'Delete', onExecute: deleteSelected });
+            commands.push({ id: 'delete', label: labels.get('userQueries.delete'), icon: { name: 'Delete' }, onExecute: deleteSelected });
         }
         return commands;
     };

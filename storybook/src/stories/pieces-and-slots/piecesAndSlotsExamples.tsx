@@ -10,8 +10,8 @@ const callServer = (ms: number) => new Promise<void>(resolve => setTimeout(resol
 const loadCommands = async (): Promise<IRibbonCommand[]> => {
     await callServer(2000)
     return [
-        { id: 'approve', label: 'Approve', iconName: 'CheckMark', onExecute: () => callServer(1000) },
-        { id: 'reject', label: 'Reject', iconName: 'Cancel', onExecute: () => callServer(1000) },
+        { id: 'approve', label: 'Approve', icon: { name: 'CheckMark' }, onExecute: () => callServer(1000) },
+        { id: 'reject', label: 'Reject', icon: { name: 'Cancel' }, onExecute: () => callServer(1000) },
     ]
 }
 

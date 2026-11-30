@@ -118,7 +118,7 @@ export const StoresRibbon = () => {
 
     const onLoad = (): IRibbonCommand[] => {
         const notOpenIds = provider.getSelectedRecordIds().filter(id => Number(provider.getRecordsMap()[id].getValue('status')) !== OPEN)
-        return notOpenIds.length > 0 ? [{ id: 'markOpen', label: 'Mark ' + notOpenIds.length + ' as open', iconName: 'Shop', onExecute: () => markOpen(notOpenIds) }] : []
+        return notOpenIds.length > 0 ? [{ id: 'markOpen', label: 'Mark ' + notOpenIds.length + ' as open', icon: { name: 'Shop' }, onExecute: () => markOpen(notOpenIds) }] : []
     }
 
     //Save and Discard changes act on every unsaved store
