@@ -12,7 +12,7 @@ const HOST_LOADING = 1;
 const HOST_LOADED = 2;
 
 //the host sends the id filter in the URL
-const MAX_COMMAND_RECORDS = 1000;
+export const MAX_COMMAND_RECORDS = 1000;
 //the rows the inline ribbon asked for most recently
 const MAX_INLINE_RIBBON_RECORDS = 50;
 const FILTER_OPERATOR_AND = 0;
