@@ -40,13 +40,13 @@ export interface IGridRows {
     addRowClass(className: string, rule: GridRowClassRule): () => void;
     /** Runs the class rules over the records' rows again. */
     refreshRowClasses(records: IRecord[]): void;
+    /** Whether the row is hovered, focused or selected. */
+    isHighlighted(record: IRecord): boolean;
 }
 
 /** What the grid's own parts read of it. */
 export interface IGridRowsInternal extends IGridRows {
     readonly events: IEventEmitter<IGridRowsEvents>;
-    /** Whether the row is hovered, focused or selected. */
-    isHighlighted(record: IRecord): boolean;
     /** Sets how tall the record's row is, over what the hooks decide. */
     setRowHeight(record: IRecord, height: number): void;
 }

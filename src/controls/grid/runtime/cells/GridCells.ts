@@ -85,6 +85,8 @@ interface IGridCellAddress {
 export interface IGridCellsRenderParameters {
     /** Draws only the cells in these columns. */
     columnNames?: string[];
+    /** Draws only the cells of these records. */
+    recordIds?: string[];
 }
 
 export interface IGridCellsParameters {
@@ -165,8 +167,9 @@ export class GridCells implements IGridCellsInternal {
 
     public render(parameters?: IGridCellsRenderParameters): void {
         const columnNames = parameters?.columnNames && new Set(parameters.columnNames);
+        const recordIds = parameters?.recordIds && new Set(parameters.recordIds);
         this._renderedCells.forEach(cell => {
-            if (!columnNames || columnNames.has(cell.getColumnName())) {
+            if ((!columnNames || columnNames.has(cell.getColumnName())) && (!recordIds || recordIds.has(cell.getRecord().getRecordId()))) {
                 cell.render();
             }
         });

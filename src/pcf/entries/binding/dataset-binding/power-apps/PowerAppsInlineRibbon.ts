@@ -1,5 +1,5 @@
 import { getIcon, ICommandBarItemProps, IIconProps } from '@fluentui/react';
-import { ICommand, IRecord } from '@talxis/client-libraries';
+import { DataProvider, ICommand, IRecord } from '@talxis/client-libraries';
 import type { GridCellCommandsHook, GridCellLoadingHook, GridCellRow, IGrid, IGridColDef, IGridModule } from '@controls/grid';
 import { getRibbonUiCommandBarStyles } from '@controls/ribbon/ui/styles';
 
@@ -23,6 +23,9 @@ const FLUENT_ICON_NAMES: Record<string, string> = {
 };
 
 const WEB_RESOURCE_PREFIX = '$webresource:';
+
+//how long a row that is only hovered waits before the host is asked
+const HOVER_DELAY_MS = 200;
 
 //the host fills it in with the table's plural name before drawing its own bar
 const COLLECTION_NAME_MARKER = '{EntityLogicalNameCollectionMarker}';
@@ -51,6 +54,8 @@ export const createPowerAppsInlineRibbonModule = (parameters: IPowerAppsInlineRi
 });
 
 interface IRecordCommands {
+    /** The records the commands act on. */
+    recordIds: string[];
     /** Unset while the host is asked. */
     commands?: ICommand[];
     isExecuting?: boolean;
@@ -63,6 +68,9 @@ export class PowerAppsInlineRibbon {
     private _columnName: string;
     private _getRecordCommands: IPowerAppsInlineRibbonParameters['getRecordCommands'];
     private _recordCommands = new Map<string, IRecordCommands>();
+    //the rows to redraw at the end of the current task; every row's when `all`
+    private _pendingRender?: Set<string> | 'all';
+    private _hoverTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
     private _removers: (() => void)[];
 
     constructor(grid: IGrid, parameters: IPowerAppsInlineRibbonParameters) {
@@ -74,11 +82,11 @@ export class PowerAppsInlineRibbon {
         const provider = this._grid.services.get('provider');
         this._removers = [
             cells.hooks.commands.add(this._onCellCommands),
-            //a group row's commands depend on every record selected in it
-            provider.addEventListener('onRecordColumnValueChanged', () => this._forgetAll()),
-            provider.addEventListener('onAfterRecordSaved', () => this._forgetAll()),
+            provider.addEventListener('onRecordColumnValueChanged', record => this._forgetRecord(record.getRecordId())),
+            provider.addEventListener('onAfterRecordSaved', result => this._forgetRecord(result.recordId)),
             provider.addEventListener('onAfterRecordsDeleted', () => this._forgetAll()),
-            provider.addEventListener('onRecordsSelected', () => this._forgetAll()),
+            //a group row acts on the records selected under it
+            provider.addEventListener('onRecordsSelected', () => this._render(this._getDrawnGroupRecordIds())),
             provider.addEventListener('onNewDataLoaded', () => this._recordCommands.clear()),
         ];
         if (!parameters.columnName) {
@@ -91,6 +99,7 @@ export class PowerAppsInlineRibbon {
 
     public destroy(): void {
         this._removers.forEach(remove => remove());
+        this._hoverTimeouts.forEach(timeout => clearTimeout(timeout));
     }
 
     private _onColumnDefinitions = (columnDefs: IGridColDef[]): void => {
@@ -118,13 +127,43 @@ export class PowerAppsInlineRibbon {
         if (recordIds.length === 0) {
             return;
         }
-        const recordCommands = this._recordCommands.get(record.getRecordId()) ?? this._load(record, recordIds);
-        for (const command of recordCommands.commands ?? []) {
-            if (command.shouldBeVisible) {
-                result.items.push(this._toItem(command, record, recordCommands));
-            }
+        const cachedCommands = this._recordCommands.get(record.getRecordId());
+        if (cachedCommands && isSameRecordIds(cachedCommands.recordIds, recordIds)) {
+            result.items.push(...this._getItems(record, cachedCommands));
+        }
+        else if (this._isSelected(record)) {
+            result.items.push(...this._getItems(record, this._load(record, recordIds)));
+        }
+        else {
+            this._loadOnceHovered(record, row);
         }
     };
+
+    private _isSelected(record: IRecord): boolean {
+        return record.getDataProvider().getSelectedRecordIds({ includeGroupRecordIds: true, includeChildrenRecordIds: false }).includes(record.getRecordId());
+    }
+
+    //a row the pointer only passes over is never asked for
+    private _loadOnceHovered(record: IRecord, row: GridCellRow): void {
+        const recordId = record.getRecordId();
+        if (!this._hoverTimeouts.has(recordId)) {
+            this._hoverTimeouts.set(recordId, setTimeout(() => this._onHoverSettled(record, row), HOVER_DELAY_MS));
+        }
+    }
+
+    private _onHoverSettled(record: IRecord, row: GridCellRow): void {
+        this._hoverTimeouts.delete(record.getRecordId());
+        const recordIds = this._getCommandRecordIds(record, row);
+        if (recordIds.length > 0 && this._grid.services.get('rows').isHighlighted(record)) {
+            this._load(record, recordIds);
+        }
+    }
+
+    private _getItems(record: IRecord, recordCommands: IRecordCommands): ICommandBarItemProps[] {
+        return (recordCommands.commands ?? [])
+            .filter(command => command.shouldBeVisible)
+            .map(command => this._toItem(command, record, recordCommands));
+    }
 
     //a group row acts on the records selected under it, a total row on none
     private _getCommandRecordIds(record: IRecord, row: GridCellRow): string[] {
@@ -141,11 +180,10 @@ export class PowerAppsInlineRibbon {
     }
 
     private _load(record: IRecord, recordIds: string[]): IRecordCommands {
-        const recordCommands: IRecordCommands = {};
+        const recordCommands: IRecordCommands = { recordIds };
         this._recordCommands.set(record.getRecordId(), recordCommands);
         void this._retrieve(record, recordIds, recordCommands);
-        //the hook runs while the cell draws
-        queueMicrotask(this._render);
+        this._render([record.getRecordId()]);
         return recordCommands;
     }
 
@@ -158,7 +196,7 @@ export class PowerAppsInlineRibbon {
             console.error(error);
         }
         if (this._recordCommands.get(record.getRecordId()) === recordCommands) {
-            this._render();
+            this._render([record.getRecordId()]);
         }
     }
 
@@ -183,19 +221,30 @@ export class PowerAppsInlineRibbon {
 
     private async _execute(command: ICommand, record: IRecord, recordCommands: IRecordCommands): Promise<void> {
         recordCommands.isExecuting = true;
-        this._render();
+        this._render([record.getRecordId()]);
         try {
             await command.execute();
         }
         finally {
-            this._forget(record.getRecordId());
+            this._recordCommands.delete(record.getRecordId());
+            this._render([record.getRecordId()]);
         }
     }
 
-    private _forget(recordId: string): void {
-        if (this._recordCommands.delete(recordId)) {
-            this._render();
+    private _forgetGroups(): void {
+        for (const recordId of this._recordCommands.keys()) {
+            if (isGroupRecordId(recordId)) {
+                this._recordCommands.delete(recordId);
+            }
         }
+        this._render(this._getDrawnGroupRecordIds());
+    }
+
+    //a group row acts on its records, the changed one among them
+    private _forgetRecord(recordId: string): void {
+        this._recordCommands.delete(recordId);
+        this._forgetGroups();
+        this._render([recordId]);
     }
 
     private _forgetAll(): void {
@@ -203,10 +252,45 @@ export class PowerAppsInlineRibbon {
         this._render();
     }
 
-    private _render = (): void => {
-        this._grid.services.get('cells').render({ columnNames: [this._columnName] });
+    private _getDrawnGroupRecordIds(): string[] {
+        return this._grid.services.get('cells').getCells()
+            .filter(cell => cell.getColumnName() === this._columnName)
+            .map(cell => cell.getRecord().getRecordId())
+            .filter(isGroupRecordId);
+    }
+
+    /** Redraws the rows' commands once the current task is done, or every row's when none are named. */
+    private _render(recordIds?: string[]): void {
+        const isScheduled = this._pendingRender !== undefined;
+        if (!recordIds || this._pendingRender === 'all') {
+            this._pendingRender = 'all';
+        }
+        else {
+            this._pendingRender ??= new Set();
+            recordIds.forEach(recordId => (this._pendingRender as Set<string>).add(recordId));
+        }
+        //a hook may ask while the cell draws
+        if (!isScheduled) {
+            queueMicrotask(this._onFlushRender);
+        }
+    }
+
+    private _onFlushRender = (): void => {
+        const pendingRender = this._pendingRender;
+        this._pendingRender = undefined;
+        this._grid.services.get('cells').render({
+            columnNames: [this._columnName],
+            recordIds: pendingRender === 'all' ? undefined : [...pendingRender ?? []],
+        });
     };
 }
+
+const isGroupRecordId = (recordId: string): boolean => recordId.startsWith(DataProvider.CONST.GROUP_PREFIX);
+
+const isSameRecordIds = (left: string[], right: string[]): boolean => {
+    const rightIds = new Set(right);
+    return left.length === rightIds.size && left.every(recordId => rightIds.has(recordId));
+};
 
 const getIconProps = (icon?: string): IIconProps | undefined => {
     if (!icon) {
