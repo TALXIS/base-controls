@@ -354,5 +354,7 @@
     ". GridInlineRibbon": null,
     ". IGridInlineRibbon": null,
     ". IRibbonParameters": null,
-    ". GroupSelectionLimitDialog": null
+    ". GroupSelectionLimitDialog": null,
+    ". createLegacyClientApiCompatibilityModule": null,
+    ". ILegacyClientApiCompatibilityModule": null
 }

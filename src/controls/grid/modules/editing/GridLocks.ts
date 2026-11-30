@@ -111,8 +111,13 @@ export class GridLocks implements IGridLocks {
     private _getCellLock(record: IRecord, columnName: string) {
         const isColumnLocked = this.isColumnLocked(columnName);
         const isRowLocked = this.isRowLocked(record);
-        const result: IGridLock = { isLocked: isColumnLocked || isRowLocked };
+        const result: IGridLock = { isLocked: isColumnLocked || isRowLocked || this._isFieldDisabled(record, columnName) };
         this.hooks.cell.apply(result, { record, columnName });
         return { isColumnLocked, isRowLocked, isCellLocked: result.isLocked };
+    }
+
+    //only a column the record's own provider has is one of its fields
+    private _isFieldDisabled(record: IRecord, columnName: string): boolean {
+        return !!record.getDataProvider().getColumnsMap()[columnName] && record.getField(columnName).isDisabled();
     }
 }

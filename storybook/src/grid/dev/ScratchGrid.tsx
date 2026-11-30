@@ -1,7 +1,7 @@
 import React from 'react'
 import { CommandBarButton, Icon, keyframes, mergeStyleSets, PrimaryButton, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
-import { getTextColorForBackground, GRID_MODULE_PRIORITY, IGridModule, createCellSelectionModule, ClientSideGrid, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, createLegacyClientApiCompatibilityModule, ServerSideGrid, Callout, Grid, GridValidationHook, IColumnHeaderRendererProps, IGridColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
+import { getTextColorForBackground, GRID_MODULE_PRIORITY, IGridModule, createCellSelectionModule, ClientSideGrid, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, ServerSideGrid, Callout, Grid, GridValidationHook, IColumnHeaderRendererProps, IGridColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, IAddControlNotificationOptions, IRecord, MemoryDataProvider } from '@talxis/client-libraries'
 import { COLUMNS, DEFAULT_ROW_COUNT, getDataSource, PRIMARY_ID } from './scratchGridData'
 
@@ -479,7 +479,6 @@ export const ScratchGrid = (props: IScratchGridProps) => {
     const modules = React.useMemo<IGridModule[]>(() => [
         ...(props.enableEditing ? [createEditingModule({ enableAutoSave: props.enableAutoSave })] : []),
         ...(props.clipboard ? [createClipboardModule()] : []),
-        createLegacyClientApiCompatibilityModule(),
         ...(props.cellSelection ? [createCellSelectionModule()] : []),
         ...(props.selectableRows === 'none' ? [] : [createRowSelectionModule({ mode: props.selectableRows })]),
         ...(props.sorting ? [createSortingModule()] : []),

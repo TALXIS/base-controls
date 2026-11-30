@@ -10,7 +10,7 @@ import {
 } from '@fluentui/react'
 import {
     Spinner, AggregateCell, AggregationUi, createAggregationModule, createCellSelectionModule, ClientSideGrid, createClientSideRowModelModule, createClipboardModule, createEditingModule, EditingCell, SelectionCell, SelectionCheckbox, SelectionHeader, RecordSaveSelectionCell, RecordSaveIndicator, RecordSaveIndicatorCell, RecordSaveUi, RecordLockIcon, RecordLockIndicatorCell, createFilteringModule,
-    createGroupingModule, createLegacyClientApiCompatibilityModule, createLicenseModule, createRowSelectionModule, ServerSideGrid, createServerSideRowModelModule, createSortingModule,
+    createGroupingModule, createLicenseModule, createRowSelectionModule, ServerSideGrid, createServerSideRowModelModule, createSortingModule,
     DEFAULT_COLUMN_WIDTH, FilteringUi, getColumnContext, getTextColorForBackground, getTintColors, mixColors, Grid, GRID_AGGREGATION_LABELS, GRID_FILTERING_LABELS, GRID_GROUPING_LABELS, GRID_LABELS,
     GRID_MODULE_PRIORITY, GRID_SORTING_LABELS, GridFilteringIconComponents, GridGroupingIconComponents, GridSortingIconComponents, GridValueRenderer, GroupCell, GroupExpansionHeader,
     GROUP_EXPANSION_COLUMN_KEY, GroupingUi, LOCKED_RECORD_ROW_CLASS, NotificationCard, NotificationCardComponents, NotificationMessageBar, NotificationMessageBarComponents, OptionSetRenderer, RECORD_LOCK_COLUMN_KEY, SELECTION_COLUMN_KEY,
@@ -182,7 +182,6 @@ export const GRID_SANDBOX_SCOPE = {
     createFilteringModule,
     createGroupingModule,
     createAggregationModule,
-    createLegacyClientApiCompatibilityModule,
     createLicenseModule,
     GridValueRenderer,
     OptionSetRenderer,

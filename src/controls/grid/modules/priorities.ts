@@ -1,7 +1,5 @@
 /** Where each module's hooks run. */
 export const GRID_MODULE_PRIORITY = {
-    //what a legacy script set is the default every other module builds on
-    legacyClientApiCompatibility: -10,
     rowModel: 10,
     //its save column is first; with row selection it draws the save status in the checkbox column
     editing: 15,
@@ -15,7 +13,7 @@ export const GRID_MODULE_PRIORITY = {
     clipboard: 80,
 } as const;
 
-/** Where a module's own cell look runs: before a legacy script's and a consumer's theme hooks. */
+/** Where a module's own cell look runs: before a consumer's theme hooks. */
 export const GRID_MODULE_CELL_THEME_PRIORITY = {
     grouping: -30,
     aggregation: -20,

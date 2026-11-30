@@ -246,7 +246,6 @@ Pass the modules you want in \`modules\`. Each is reached by its name with \`gri
 | \`createFilteringModule(parameters?)\` | \`filtering\` | No | Filtering from a column's menu. See *Sorting and filtering* below. |
 | \`createGroupingModule(parameters?)\` | \`grouping\` | Yes | Group rows. See *Grouping and totals* below. |
 | \`createAggregationModule(parameters?)\` | \`aggregation\` | No | Totals in the group rows and in a row under the list. See *Grouping and totals* below. |
-| \`createLegacyClientApiCompatibilityModule()\` | \`legacyClientApiCompatibility\` | No | What Power Apps client scripts set on records. See [**Legacy client API**](?path=/docs/controls-grid-legacy-client-api--overview). |
 | \`createLicenseModule({ key })\` | \`license\` | No | Your AG Grid Enterprise key. See *Licence* below. |
 | An \`IGridModule\` of your own | Its \`name\` | | What its \`onLoad\` returns. See Grid's [**Write a module**](?path=/docs/controls-grid-guide-advanced-write-a-module--overview). |
 
@@ -443,7 +442,6 @@ The built-in modules add their hooks at \`GRID_MODULE_PRIORITY\`; to run after m
 
 | Module | \`GRID_MODULE_PRIORITY\` |
 |---|---|
-| \`legacyClientApiCompatibility\` | \`-10\` |
 | \`rowModel\` | \`10\` |
 | \`editing\` | \`15\` |
 | \`rowSelection\` | \`20\` |
@@ -458,7 +456,7 @@ The built-in modules add their hooks at \`GRID_MODULE_PRIORITY\`; to run after m
 |---|---|
 | \`menuSections\` | \`'sorting'\`, \`'filtering'\`, \`'grouping'\` and \`'aggregation'\` |
 | \`adornments\` | After the name: \`'lock'\` (a locked column), \`'sort'\`, \`'filter'\` and \`'total'\`; before it: \`'grouping'\` |
-| \`surfaces\` | \`'filterCallout'\`, \`'groupSelectionLimit'\` and \`'notificationCallout'\` (legacy client API) |
+| \`surfaces\` | \`'filterCallout'\` |
 
 ### A column header
 

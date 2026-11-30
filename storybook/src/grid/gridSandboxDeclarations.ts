@@ -2284,7 +2284,6 @@ interface IGridModuleMap {
     filtering: any;
     grouping: any;
     aggregation: any;
-    legacyClientApiCompatibility: any;
     license: void;
     checklist: any;
     taskTree: any;
@@ -2309,7 +2308,6 @@ interface IGridModule<TName extends keyof IGridModuleMap = keyof IGridModuleMap>
 declare const HighlightChangesModule: unknown;
 
 declare const GRID_MODULE_PRIORITY: {
-    readonly legacyClientApiCompatibility: -10;
     readonly rowModel: 10;
     readonly editing: 15;
     readonly rowSelection: 20;
@@ -3494,8 +3492,6 @@ declare function createFilteringModule(options?: IFilteringModuleParameters): IG
 declare function createGroupingModule(options?: IGroupingModuleParameters): IGridModule;
 /** Shows totals in a row pinned under the rest. */
 declare function createAggregationModule(options?: IAggregationModuleParameters): IGridModule;
-/** Carries what legacy scripts set on records' fields into the cells. */
-declare function createLegacyClientApiCompatibilityModule(): IGridModule;
 /** Which of the provider's columns carry the label, the order and the completion state. */
 /** What makes the grid a checklist: grid.modules.find('checklist'). */
 interface IGridChecklist {

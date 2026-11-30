@@ -14,7 +14,7 @@ Apart from its three columns, a checklist is a grid, so you customise it the way
 
 The checklist's columns take everything a grid column does, through a column definitions hook in \`onSetup\`, as [**Shape the columns**](?path=/docs/controls-grid-guide-make-it-yours-shape-the-columns--overview) describes, and the grid's hooks under *Hooks* on Grid's [**Reference**](?path=/docs/controls-grid-reference--overview) reach its cells. The launch plan above colours overdue dates, locks finished items and adds *Assign to me* with theme, lock and commands hooks, and totals the estimates.
 
-\`modules\` replaces the default editing module. Add \`createLicenseModule\`, \`createEditingModule\`, \`createRowSelectionModule\`, \`createClipboardModule\`, \`createAggregationModule\`, \`createLegacyClientApiCompatibilityModule\` or a module of your own. Leave out sorting, filtering and grouping, which change the order, and cell selection, which turns dragging off.
+\`modules\` replaces the default editing module. Add \`createLicenseModule\`, \`createEditingModule\`, \`createRowSelectionModule\`, \`createClipboardModule\`, \`createAggregationModule\` or a module of your own. Leave out sorting, filtering and grouping, which change the order, and cell selection, which turns dragging off.
 
 ## Make it read-only
 

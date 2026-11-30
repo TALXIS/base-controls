@@ -29,7 +29,7 @@ The grid calls \`onSetup\` with each new grid before it loads, the place to add 
 | Grid | The editing module is left out | | Nothing |
 | Column | Its metadata sets \`IsValidForUpdate: false\` | \`editing.locks.hooks.column\`, \`{ columnName }\` | A lock in the header |
 | Row | Its record is inactive | \`editing.locks.hooks.row\`, \`{ record }\` | A dimmed row, and a lock in a narrow column at the start |
-| Cell | Its column or its row is locked | \`editing.locks.hooks.cell\`, \`{ record, columnName }\` | A lock in the cell, when neither its column nor its row is locked |
+| Cell | Its column or its row is locked, or its record disables the field through \`expressions.setDisabledExpression\` | \`editing.locks.hooks.cell\`, \`{ record, columnName }\` | A lock in the cell, when neither its column nor its row is locked |
 
 \`result.isLocked\` arrives set by the level above, so a hook can lock or open: the cell hook of this step opens *Stage* in a row the row hook locked. Set \`result.isLocked\` only when you mean to change it: \`result.isLocked = columnName !== 'stage' && isClosed(record)\` in the cell hook would also open *Account manager* on every open deal, though its column is locked.
 
