@@ -32,7 +32,7 @@ Like [**From your code**](?path=/docs/controls-grid-guide-advanced-from-your-cod
 
 The parameters a cell's control reads are under *Columns* on [**Reference**](?path=/docs/controls-grid-reference--overview).
 
-**Filters and menus.** \`hooks.filterControlParameters\` on the filtering module gets \`(result, { column, control, index })\` and changes the parameters of the filter callout's controls, such as a text box's \`Placeholder\`: \`control\` is \`'operator'\` or \`'value'\`, and \`index\` is \`1\` for the second value of *Between*. \`columns.headers.hooks.menuItems\` runs once a column's menu is laid out and gets every item, each section's heading keyed \`'<section key>Header'\`, to move or remove what a section cannot. Every hook, and what it decides, is under *Hooks* on Reference.
+**Filters and menus.** \`hooks.filterControlParameters\` on the filtering module gets \`(result, { column, control, index })\` and changes \`result.parameters\`, what the filter callout's controls are handed, such as a text box's \`Placeholder\`: \`control\` is \`'operator'\` or \`'value'\`, and \`index\` is \`1\` for the second value of *Between*. \`columns.headers.hooks.menuItems\` runs once a column's menu is laid out and gets every item, each section's heading keyed \`'<section key>Header'\`, to move or remove what a section cannot. Every hook, and what it decides, is under *Hooks* on Reference.
 
 ### Redrawing
 

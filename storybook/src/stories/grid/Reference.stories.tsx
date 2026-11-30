@@ -424,7 +424,7 @@ How \`add\` and \`priority\` work is on [**Lock closed deals**](?path=/docs/cont
 | \`adornments\` | \`columns.headers\` | \`adornments\`, \`header\` | What a header draws beside the name, each with a \`key\`, a \`placement\` of \`'prefix'\` or \`'suffix'\`, and an optional \`title\` and \`onRender\` |
 | \`theme\` | \`columns.headers\` | \`builder\`, \`header\` | A header's colours |
 | \`surfaces\` | \`surfaces\` | \`surfaces\` | What modules draw inside the grid, each \`{ key, onRender }\` |
-| \`filterControlParameters\` | \`filtering\` | \`result\`, \`{ column, control, index }\` | The parameters of the filter callout's \`'operator'\` and \`'value'\` controls; \`index\` is \`1\` for the second value of *Between* |
+| \`filterControlParameters\` | \`filtering\` | \`result\`, \`{ column, control, index }\` | \`result.parameters\` of the filter callout's \`'operator'\` and \`'value'\` controls; \`index\` is \`1\` for the second value of *Between* |
 | \`selectRecords\` | \`rowSelection\` | \`selection\`, \`{ provider }\` | \`selection.recordIds\`, or \`selection.isCancelled\`; may be async |
 | \`selectionState\` | \`rowSelection\` | \`result\`, \`{ node, record }\` | \`result.state\` of a row's checkbox: \`'checked'\`, \`'unchecked'\` or \`'indeterminate'\` |
 | \`openRecord\` | The grid | \`request\` | \`request.isHandled\`: whether a hook opened the record in place of the provider |

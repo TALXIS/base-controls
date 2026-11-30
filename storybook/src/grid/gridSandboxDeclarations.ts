@@ -2057,7 +2057,14 @@ interface IGridFilteringEvents {
 
 type GridFilterControl = 'operator' | 'value';
 
-type GridFilterControlParametersHook = (result: IParameters, params: { column: IColumn; control: GridFilterControl; index: number }) => void;
+interface IGridFilterControlHookParameters {
+    column: IColumn;
+    control: GridFilterControl;
+    /** Which value control, where an operator such as between takes two. */
+    index: number;
+}
+
+type GridFilterControlParametersHook = (result: { parameters: IParameters }, parameters: IGridFilterControlHookParameters) => void;
 
 interface IGridFiltering {
     readonly events: IEventEmitter<IGridFilteringEvents>;
@@ -2076,7 +2083,7 @@ interface IGridFiltering {
         /** A hook over the parameters the filter callout's operator and value controls are handed. */
         readonly filterControlParameters: IHookPoint<GridFilterControlParametersHook>;
     };
-    getFilterControlParameters(parameters: IParameters, params: { column: IColumn; control: GridFilterControl; index: number }): IParameters;
+    getFilterControlParameters(parameters: IParameters, filterControl: IGridFilterControlHookParameters): IParameters;
     readonly components: IGridFilteringComponents;
 }
 

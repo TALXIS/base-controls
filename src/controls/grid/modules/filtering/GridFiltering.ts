@@ -32,13 +32,16 @@ const LOOKUP_DATA_TYPES = new Set<string>(['Lookup.Customer', 'Lookup.Owner', 'L
 /** Which of a column's filter controls the parameters are for. */
 export type GridFilterControl = 'operator' | 'value';
 
-/** A hook over the parameters a filter control is handed. */
-export type GridFilterControlParametersHook = (result: IParameters, parameters: {
+/** Which filter control a hook is running for. */
+export interface IGridFilterControlHookParameters {
     column: IColumn;
     control: GridFilterControl;
     /** Which value control, where an operator such as between takes two. */
     index: number;
-}) => void;
+}
+
+/** A hook over the parameters a filter control is handed. */
+export type GridFilterControlParametersHook = (result: { parameters: IParameters }, parameters: IGridFilterControlHookParameters) => void;
 
 export interface IGridFilteringParameters {
     /** This module's own locator. */
@@ -74,7 +77,7 @@ export interface IGridFiltering {
     /** What the open filter is drawn against: the header it was opened from. */
     getOpenTarget(): HTMLElement | undefined;
     /** The parameters a filter control is handed: the ones it came with, the grid's defaults, then the hooks. */
-    getFilterControlParameters(parameters: IParameters, params: Parameters<GridFilterControlParametersHook>[1]): IParameters;
+    getFilterControlParameters(parameters: IParameters, filterControl: IGridFilterControlHookParameters): IParameters;
     /** The parts of what this module draws, as the caller replaced them. */
     readonly components: IGridFilteringComponents;
 }
@@ -95,13 +98,13 @@ export class GridFiltering implements IGridFiltering {
         this._addHooks();
     }
 
-    public getFilterControlParameters(parameters: IParameters, params: Parameters<GridFilterControlParametersHook>[1]): IParameters {
-        const result = { ...parameters };
-        if (params.control === 'value') {
-            Object.assign(result, this._getDefaultValueControlParameters(result, params.column));
+    public getFilterControlParameters(parameters: IParameters, filterControl: IGridFilterControlHookParameters): IParameters {
+        const result = { parameters: { ...parameters } };
+        if (filterControl.control === 'value') {
+            Object.assign(result.parameters, this._getDefaultValueControlParameters(result.parameters, filterControl.column));
         }
-        this.hooks.filterControlParameters.apply(result, params);
-        return result;
+        this.hooks.filterControlParameters.apply(result, filterControl);
+        return result.parameters;
     }
 
     private _getDefaultValueControlParameters(parameters: IParameters, column: IColumn): IParameters {

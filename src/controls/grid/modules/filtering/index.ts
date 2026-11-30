@@ -1,5 +1,5 @@
 export * from './createFilteringModule';
-export type { IGridFilteringEvents, GridFilterControl, GridFilterControlParametersHook, IGridFiltering } from './GridFiltering';
+export type { IGridFilteringEvents, GridFilterControl, GridFilterControlParametersHook, IGridFilterControlHookParameters, IGridFiltering } from './GridFiltering';
 export * from './components';
 export * from './runtime';
 export * from './adapters';
