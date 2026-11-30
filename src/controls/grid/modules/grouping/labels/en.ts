@@ -17,9 +17,10 @@ export const GRID_GROUPING_LABELS = defineLabels({
     'gridGrouping.expand': 'Expand',
     /** What an open row's chevron does. */
     'gridGrouping.collapse': 'Collapse',
-    /** What a selection refused for loading too many groups says. */
-    'gridGrouping.groupSelectionLimitMessage': 'This selection would load the records of more than {{maxGroupLoads}} groups. Select fewer groups, or expand them and select their records.',
-    'gridGrouping.groupSelectionLimitConfirm': 'OK',
+    /** What a selection refused for holding too many records says. */
+    'gridGrouping.selectionLimitMessage': 'This selection holds {{count}} records. You can select up to {{max}} at once. Select fewer groups, or expand a group and select its records.',
     /** What the grid shows while a selection loads the records of its groups. */
     'gridGrouping.selectionLoadingMessage': 'Selecting records…',
+    /** The same, once the selection's size is known. */
+    'gridGrouping.selectionLoadingCountMessage': 'Selecting {{count}} records…',
 });

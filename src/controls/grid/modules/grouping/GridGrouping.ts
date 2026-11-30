@@ -1,9 +1,7 @@
-import { IEventSubscriber } from "@core";
 import { LabelsOf } from "@labels";
-import { createElement } from "react";
 import { ColDef, IRowNode, RowGroupOpenedEvent } from "ag-grid-community";
 import { FontWeights } from "@fluentui/react";
-import { DataProvider, DataTypes, EventEmitter, Grouping, IColumn, IEventEmitter, IGroupByMetadata, IDataProvider, IInternalDataProvider, IRecord } from "@talxis/client-libraries";
+import { DataProvider, DataTypes, Grouping, IColumn, IGroupByMetadata, IDataProvider, IInternalDataProvider, IRecord } from "@talxis/client-libraries";
 import { ThemeBuilder } from "@theme";
 import { GRID_GROUPING_LABELS } from "./labels";
 import { GridGroupingIconComponents, IGridGroupingComponents } from "./components";
@@ -12,10 +10,8 @@ import { IGridGroupingServiceRegistry } from "./runtime";
 import { GroupExpansionHeader } from "./adapters/group-expansion-header/GroupExpansionHeader";
 import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
 import { GroupCell } from "./adapters/group-cell/GroupCell";
-import { GroupSelectionLimitDialog } from "./adapters/group-selection-limit-dialog/GroupSelectionLimitDialog";
 import { IGridRowModelGrouping } from "../../runtime/row-model";
-import { IGridSurface } from "../../runtime/surfaces";
-import type { GridSelectionStateHook, GridSelectRecordsHook } from "../row-selection";
+import type { GridSelectionStateHook, GridSelectRecordsHook, IGridRecordsSelection } from "../row-selection";
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
 import { GridCellLockHook } from "../editing/GridLocks";
 import type { IGridCellRowResult } from "../../runtime/cells";
@@ -48,10 +44,6 @@ interface IGroupingState {
     toggledGroups: { [rowId: string]: boolean };
 }
 
-export interface IGridGroupingEvents {
-    onGroupSelectionLimitDialogChanged: () => void;
-}
-
 export interface IGroupingSettings {
     /** Whether a column's menu offers grouping. */
     enableUserGrouping: boolean;
@@ -61,8 +53,8 @@ export interface IGroupingSettings {
     defaultExpandedLevel: number;
     /** Whether a grouped column is pinned to the left. */
     pinGroupedColumns: boolean;
-    /** How many groups one selection may load the records of before it is refused. */
-    maxGroupLoadsPerSelection: number;
+    /** How many records a selection may hold before it is refused. */
+    maxSelectedRecords: number;
 }
 
 export interface IGridGroupingParameters {
@@ -94,10 +86,7 @@ export interface IGridGrouping {
     getGroupedCount(record: IRecord, columnName: string): number | undefined;
     /** Whether the row stands for a group of this column. */
     isRowGroupedBy(record: IRecord, columnName: string): boolean;
-    readonly events: IEventSubscriber<IGridGroupingEvents>;
-    getMaxGroupLoadsPerSelection(): number;
-    isGroupSelectionLimitDialogOpen(): boolean;
-    closeGroupSelectionLimitDialog(): void;
+    getMaxSelectedRecords(): number;
     /** Whether a row's cell in this column carries the chevron that opens it. */
     isColumnExpandable(record: IRecord, columnName: string): boolean;
     toggleGroup(node: IRowNode<IRecord>): void;
@@ -117,9 +106,7 @@ export class GridGrouping implements IGridGrouping {
     //what the user opened or closed against the level, by row id
     private _toggledGroups = new Map<string, boolean>();
     private _hasReportedChildLimit = false;
-    private _isGroupSelectionLimitDialogOpen: boolean = false;
     private _providerUnsubscribes: (() => void)[];
-    public readonly events: IEventEmitter<IGridGroupingEvents> = new EventEmitter<IGridGroupingEvents>();
 
     constructor(parameters: IGridGroupingParameters) {
         this._services = parameters.services;
@@ -128,10 +115,10 @@ export class GridGrouping implements IGridGrouping {
             type = 'nested',
             defaultExpandedLevel = -1,
             pinGroupedColumns = true,
-            maxGroupLoadsPerSelection = 100,
+            maxSelectedRecords = CHILD_LIMIT,
         } = parameters.settings ?? {};
         
-        this._settings = { enableUserGrouping, type, defaultExpandedLevel, pinGroupedColumns, maxGroupLoadsPerSelection };
+        this._settings = { enableUserGrouping, type, defaultExpandedLevel, pinGroupedColumns, maxSelectedRecords };
         const state = this._gridServices.get('state').get<IGroupingState>(GROUPING_STATE_KEY);
         this._expandedLevel = state?.expandedLevel ?? defaultExpandedLevel;
         this._toggledGroups = new Map(Object.entries(state?.toggledGroups ?? {}));
@@ -167,31 +154,39 @@ export class GridGrouping implements IGridGrouping {
         //listed in the column menu after sorting and filtering
         columnHeaders.hooks.menuSections.add(this._onMenuSection, GRID_MODULE_PRIORITY.grouping);
         columnHeaders.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.grouping);
-        this._gridServices.get('surfaces').hooks.surfaces.add(this._onSurfaces, GRID_MODULE_PRIORITY.grouping);
         this._gridServices.get('grid').modules.observe('rowSelection', selection => {
             selection.hooks.selectRecords.add(this._onSelectRecords, GRID_MODULE_PRIORITY.grouping);
             selection.hooks.selectionState.add(this._onSelectionState, GRID_MODULE_PRIORITY.grouping);
         });
     }
 
-    public getMaxGroupLoadsPerSelection(): number {
-        return this._settings.maxGroupLoadsPerSelection;
+    public getMaxSelectedRecords(): number {
+        return this._settings.maxSelectedRecords;
     }
 
-    public isGroupSelectionLimitDialogOpen(): boolean {
-        return this._isGroupSelectionLimitDialogOpen;
-    }
-
-    public closeGroupSelectionLimitDialog(): void {
-        this._setGroupSelectionLimitDialogOpen(false);
-    }
-
-    /** Loads the groups a selection adds before it is written, within the limit. */
-    private _onSelectRecords: GridSelectRecordsHook = async (selection, context) => {
+    /** Refuses a selection over the limit, and loads the groups it adds before it is written. */
+    private _onSelectRecords: GridSelectRecordsHook = async (selection, parameters) => {
+        const { provider } = parameters;
+        const previousRecordIds = new Set(provider.getSelectedRecordIds({ includeGroupRecordIds: true, includeChildrenRecordIds: false }));
+        const recordsMap = provider.getRecordsMap();
+        const addedRecords = selection.recordIds
+            .filter(recordId => !previousRecordIds.has(recordId))
+            .map(recordId => recordsMap[recordId])
+            .filter((record): record is IRecord => !!record);
+        if (addedRecords.length === 0) {
+            return;
+        }
+        const size = this._getSelectionSize(provider, selection.recordIds, previousRecordIds);
+        if (size !== undefined && size > this._settings.maxSelectedRecords) {
+            void this._refuseSelection(selection, size);
+            return;
+        }
         //the provider selects a loaded group without fetching
-        if (!await this._loadNewlySelectedGroups(context.provider, selection.recordIds)) {
-            selection.isCancelled = true;
-            this._setGroupSelectionLimitDialogOpen(true);
+        await this._loadGroups(addedRecords.filter(isUnloadedGroup), size);
+        const loadedSize = this._getSelectionSize(provider, selection.recordIds, previousRecordIds);
+        const isPartlyLoaded = addedRecords.some(record => this._isGroupPartlyLoaded(record));
+        if (loadedSize !== undefined && (loadedSize > this._settings.maxSelectedRecords || isPartlyLoaded)) {
+            void this._refuseSelection(selection, loadedSize);
         }
     };
 
@@ -203,23 +198,58 @@ export class GridGrouping implements IGridGrouping {
         }
     };
 
-    /** Loads the groups the ids add to the selection, a level at a time, within the limit. */
-    private async _loadNewlySelectedGroups(provider: IDataProvider, recordIds: string[]): Promise<boolean> {
-        const selectedRecordIds = new Set(provider.getSelectedRecordIds({ includeGroupRecordIds: true, includeChildrenRecordIds: false }));
+    /** How many records the whole grid holds selected once the ids are written to the provider. */
+    private _getSelectionSize(provider: IDataProvider, recordIds: string[], previousRecordIds: Set<string>): number | undefined {
         const recordsMap = provider.getRecordsMap();
-        let pendingGroups = recordIds
-            .filter(recordId => !selectedRecordIds.has(recordId))
-            .map(recordId => recordsMap[recordId])
-            .filter(isUnloadedGroup);
-        let remainingLoads = this._settings.maxGroupLoadsPerSelection;
-        let hideLoading: (() => void) | undefined;
+        const nextRecordIds = new Set(recordIds);
+        const elsewhere = this._provider.getSelectedRecordIds().length - provider.getSelectedRecordIds().length;
+        //a write keeps what is picked inside a group it neither adds nor drops
+        const keptInGroups = provider.getGroupedRecordDataProviders()
+            .filter(childProvider => !nextRecordIds.has(childProvider.getParentRecordId()) && !previousRecordIds.has(childProvider.getParentRecordId()))
+            .reduce((total, childProvider) => total + childProvider.getSelectedRecordIds().length, 0);
+        const written = sumSizes(recordIds.map(recordId => {
+            const record = recordsMap[recordId];
+            return record && isGroupRecord(record) ? this._getGroupSize(record) : 1;
+        }));
+        return written === undefined ? undefined : elsewhere + keptInGroups + written;
+    }
+
+    /** How many records a group holds, from its count or from its loaded records. */
+    private _getGroupSize(group: IRecord): number | undefined {
+        const columnName = this._getRowGroupBys(group)[0]?.columnName;
+        const count = columnName ? this.getGroupedCount(group, columnName) : undefined;
+        if (count !== undefined) {
+            return count;
+        }
+        const children = group.getDataProvider().getGroupedRecordDataProvider(group.getRecordId())?.getRecords() ?? [];
+        if (children.length === 0) {
+            return undefined;
+        }
+        return sumSizes(children.map(child => isGroupRecord(child) ? this._getGroupSize(child) : 1));
+    }
+
+    /** Whether a group has records past the page it loads. */
+    private _isGroupPartlyLoaded(record: IRecord): boolean {
+        const childProvider = isGroupRecord(record) ? record.getDataProvider().getGroupedRecordDataProvider(record.getRecordId()) : undefined;
+        if (!childProvider) {
+            return false;
+        }
+        return childProvider.getPaging().hasNextPage || childProvider.getRecords().some(child => this._isGroupPartlyLoaded(child));
+    }
+
+    /** Loads the groups' records, a level at a time, under the grid's loading. */
+    private async _loadGroups(groups: IRecord[], size: number | undefined): Promise<void> {
+        if (groups.length === 0) {
+            return;
+        }
+        const formattedSize = size === undefined ? undefined : this._gridServices.get('pcfContext').formatting.formatInteger(size);
+        const message = formattedSize === undefined
+            ? this._labels.get('gridGrouping.selectionLoadingMessage')
+            : this._labels.get('gridGrouping.selectionLoadingCountMessage', { count: formattedSize });
+        const hideLoading = this._gridServices.get('grid').loading.show(message);
         try {
+            let pendingGroups = groups;
             while (pendingGroups.length > 0) {
-                if (pendingGroups.length > remainingLoads) {
-                    return false;
-                }
-                remainingLoads -= pendingGroups.length;
-                hideLoading ??= this._gridServices.get('grid').loading.show(this._labels.get('gridGrouping.selectionLoadingMessage'));
                 const nextGroups: IRecord[] = [];
                 for (let index = 0; index < pendingGroups.length; index += CONCURRENT_GROUP_LOADS) {
                     const loadedRecords = await Promise.all(pendingGroups.slice(index, index + CONCURRENT_GROUP_LOADS).map(loadGroupRecords));
@@ -227,21 +257,22 @@ export class GridGrouping implements IGridGrouping {
                 }
                 pendingGroups = nextGroups;
             }
-            return true;
         }
         finally {
-            hideLoading?.();
+            hideLoading();
         }
     }
 
-    private _setGroupSelectionLimitDialogOpen(isOpen: boolean): void {
-        this._isGroupSelectionLimitDialogOpen = isOpen;
-        this.events.dispatchEvent('onGroupSelectionLimitDialogChanged');
+    private async _refuseSelection(selection: IGridRecordsSelection, size: number): Promise<void> {
+        selection.isCancelled = true;
+        const pcfContext = this._gridServices.get('pcfContext');
+        await pcfContext.navigation.openAlertDialog({
+            text: this._labels.get('gridGrouping.selectionLimitMessage', {
+                count: pcfContext.formatting.formatInteger(size),
+                max: pcfContext.formatting.formatInteger(this._settings.maxSelectedRecords),
+            }),
+        });
     }
-
-    private _onSurfaces = (surfaces: IGridSurface[]): void => {
-        surfaces.push({ key: 'groupSelectionLimit', onRender: () => createElement(GroupSelectionLimitDialog) });
-    };
 
     public isColumnGrouped(column: IColumn): boolean {
         return !!column.grouping?.isGrouped;
@@ -537,6 +568,10 @@ const isUnloadedGroup = (record: IRecord | undefined): record is IRecord =>
     !!record
     && isGroupRecord(record)
     && !record.getDataProvider().getGroupedRecordDataProvider(record.getRecordId())?.getRecords().length;
+
+/** The sum of the sizes, or `undefined` where one of them is unknown. */
+const sumSizes = (sizes: (number | undefined)[]): number | undefined =>
+    sizes.reduce<number | undefined>((total, size) => total === undefined || size === undefined ? undefined : total + size, 0);
 
 /** Loads a group's own records, or none where the load fails. */
 const loadGroupRecords = async (group: IRecord): Promise<IRecord[]> => {
