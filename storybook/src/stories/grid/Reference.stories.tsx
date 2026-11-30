@@ -49,7 +49,6 @@ Every prop, event, module, hook, service key and slot of the Grid, in one place 
 | \`editing.events\` | \`onEditedCellChanged\` | \`previous?\`, \`next?\`, each with a \`recordId\` and a \`columnName\` | An editor opens or closes, or the user steps into or out of an in-place cell. |
 | \`filtering.events\` | \`onFilterOpened\` | \`columnName\` | A column's filter callout opens. |
 | | \`onFilterClosed\` | None | The callout closes, **Apply** included. No event says what was applied. |
-| \`grouping.events\` | \`onGroupSelectionLimitDialogChanged\` | None | The alert for a refused selection opens or closes. |
 
 No event fires when the sorting, a filter, the grouping or a total changes: each reloads the provider, so follow \`onDataLoaded\`. The provider's other events are under *Reference* on [**Data providers**](?path=/docs/concepts-data-providers--overview).
 
@@ -344,7 +343,7 @@ Every module's parameters are read at mount. Which columns offer a feature comes
 | \`type\` | \`'nested' \\| 'flat'\` | \`'nested'\` | \`'nested'\` makes each grouped column a level of its own; \`'flat'\` makes one level, a group for each combination of values. The provider regroups by it on its next load. |
 | \`defaultExpandedLevel\` | \`number\` | \`-1\` | The deepest level that opens by itself, counting from \`0\`; \`-1\` keeps every group closed. |
 | \`pinGroupedColumns\` | \`boolean\` | \`true\` | Pins grouped columns to the left. They move to the front either way. |
-| \`maxGroupLoadsPerSelection\` | \`number\` | \`100\` | How many groups one selection may load the records of; a bigger selection is refused with an alert. |
+| \`maxSelectedRecords\` | \`number\` | \`5000\` | How many records the grid may hold selected; a selection that would hold more is refused with an alert, before anything loads where the group rows carry their count. |
 | \`components\` | \`IGridGroupingComponents\` | \`{}\` | See *Slots*. |
 
 | \`createAggregationModule\` parameter | Type | Default | Description |
@@ -365,10 +364,8 @@ Every module's parameters are read at mount. Which columns offer a feature comes
 | \`isColumnGrouped(column)\`, \`canGroupColumn(column)\` | Whether the rows are grouped by the column, and whether its menu offers grouping. |
 | \`getGroupedValueColumnName(record, columnName)\` | The alias a group row holds the column's value under. |
 | \`getGroupedCount(record, columnName)\` | How many records a group row holds, while the grouped column's total is \`count\` or \`countcolumn\`. |
-| \`getMaxGroupLoadsPerSelection()\` | The \`maxGroupLoadsPerSelection\` parameter. |
-| \`isGroupSelectionLimitDialogOpen()\`, \`closeGroupSelectionLimitDialog()\` | Whether the alert for a refused selection is open, and closing it. |
+| \`getMaxSelectedRecords()\` | The \`maxSelectedRecords\` parameter. |
 | \`components\` | The \`components\` the module was given. |
-| \`events\` | \`onGroupSelectionLimitDialogChanged\`. See *Events*. |
 
 | \`aggregation\` member | Description |
 |---|---|

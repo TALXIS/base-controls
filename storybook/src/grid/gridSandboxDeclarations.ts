@@ -2080,15 +2080,8 @@ interface IGridFiltering {
     readonly components: IGridFilteringComponents;
 }
 
-interface IGridGroupingEvents {
-    onGroupSelectionLimitDialogChanged: () => void;
-}
-
 interface IGridGrouping {
-    readonly events: IEventEmitter<IGridGroupingEvents>;
-    getMaxGroupLoadsPerSelection(): number;
-    isGroupSelectionLimitDialogOpen(): boolean;
-    closeGroupSelectionLimitDialog(): void;
+    getMaxSelectedRecords(): number;
     isColumnGrouped(column: IColumn): boolean;
     canGroupColumn(column: IColumn): boolean;
     /** Whether the row stands for a group rather than for a record. */
@@ -3219,8 +3212,8 @@ interface IGroupingModuleParameters {
     defaultExpandedLevel?: number;
     /** True by default. */
     pinGroupedColumns?: boolean;
-    /** 100 by default. */
-    maxGroupLoadsPerSelection?: number;
+    /** 5000 by default. */
+    maxSelectedRecords?: number;
 }
 
 interface IAggregationUiTotalValueComponents {
