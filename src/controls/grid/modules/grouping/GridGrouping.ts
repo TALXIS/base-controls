@@ -382,16 +382,15 @@ export class GridGrouping implements IGridGrouping {
     //matches what _applyGroupRowRenderer draws
     private _onCellRow = (result: IGridCellRowResult, parameters: { record: IRecord; columnName: string }): void => {
         const { record, columnName } = parameters;
-        const column = this._provider.getColumnsMap()[columnName];
-        if (!column) {
-            return;
-        }
+        //a column of the grid's own, like the inline ribbon's, is on a group row too
         if (isGroupRecord(record)) {
             result.row = 'group';
             result.valueColumnName = this.isRowGroupedBy(record, columnName) ? this.getGroupedValueColumnName(record, columnName) : undefined;
+            return;
         }
+        const column = this._provider.getColumnsMap()[columnName];
         //a grouped column's value lives in the group rows above the record
-        else if (this.isColumnGrouped(column)) {
+        if (column && this.isColumnGrouped(column)) {
             result.valueColumnName = undefined;
         }
     };
