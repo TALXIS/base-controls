@@ -339,5 +339,20 @@
     "./gantt TaskTooltipFieldRow": "TaskTooltipField",
     "./gantt TaskTooltipFieldRows": "TaskTooltipFieldList",
     "./gantt TaskTooltipProgressRow": "TaskTooltipProgress",
-    "./gantt TaskTooltipStartDateRow": "TaskTooltipStartDate"
+    "./gantt TaskTooltipStartDateRow": "TaskTooltipStartDate",
+    ". DatasetControlEntry": null,
+    ". VirtualDatasetControlEntry": null,
+    ". DatasetControlSkeleton": null,
+    ". IDatasetControlSkeletonProps": null,
+    ". LegacyDatasetControl": null,
+    ". ILegacyDatasetControlProps": null,
+    ". IDatasetControlParameters": null,
+    ". LegacyRibbon": null,
+    ". ILegacyRibbon": null,
+    ". ILegacyRibbonComponentProps": null,
+    ". ILegacyRibbonParameters": null,
+    ". GridInlineRibbon": null,
+    ". IGridInlineRibbon": null,
+    ". IRibbonParameters": null,
+    ". GroupSelectionLimitDialog": null
 }

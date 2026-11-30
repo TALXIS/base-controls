@@ -1,4 +1,4 @@
-import { DataProvider, DataType, DataTypes, IColumn } from "@talxis/client-libraries";
+import { DataType, DataTypes, IColumn } from "@talxis/client-libraries";
 import { BaseControls } from "@pcf";
 import { IGridValueRendererParameters } from "../../adapters/value-renderer";
 import { IGridServiceRegistryInternal } from "..";
@@ -54,9 +54,6 @@ export class GridFieldControl implements IGridFieldControl {
             case DataTypes.Image: {
                 return BaseControls.GridValueRenderer;
             }
-        }
-        if (column.name === DataProvider.CONST.RIBBON_BUTTONS_COLUMN_NAME) {
-            return BaseControls.GridInlineRibbon;
         }
         return this._takesInput ? BaseControls.GetControlNameForDataType(column.dataType as DataType) : BaseControls.GridValueRenderer;
     }

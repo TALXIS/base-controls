@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { getClassNames } from "@core";
 import { IRibbonUiShimmerComponents, RibbonUiShimmerComponents } from "./components";
 import { getRibbonUiShimmerStyles } from "./styles";
-import { Ribbon } from "@legacy/ribbon";
 
 //as wide as the skeleton's ribbon pill
 const SHIMMER_WIDTH = 208;

@@ -31,7 +31,6 @@ import { NON_WORKING_DAYS_LABELS } from '@controls/task-grid/gantt/modules/non-w
 import { TASK_TOOLTIP_LABELS } from '@controls/task-grid/gantt/modules/task-tooltip/labels/en';
 import { LOOKUP_MANY_LABELS } from '@controls/task-grid/modules/lookup-many/labels/en';
 import { TEMPLATES_LABELS } from '@controls/task-grid/modules/templates/labels/en';
-import { LEGACY_DATASET_CONTROL_LABELS } from '@legacy/dataset-control/labels';
 import { ERROR_MESSAGE_BAR_LABELS } from '@ui/error-message-bar/labels/en';
 import { LOADING_BOUNDARY_LABELS } from '@ui/loading-boundary/labels/en';
 import { RUNTIME_EXECUTE_ERROR_LABELS } from '@controls/runtime-host/adapters/execute-error/labels/en';
@@ -74,7 +73,6 @@ export const BASE_CONTROLS_LABEL_SETS: ILabelSet[] = [
     TASK_TOOLTIP_LABELS,
     LOOKUP_MANY_LABELS,
     TEMPLATES_LABELS,
-    LEGACY_DATASET_CONTROL_LABELS,
     ERROR_MESSAGE_BAR_LABELS,
     LOADING_BOUNDARY_LABELS,
     RUNTIME_EXECUTE_ERROR_LABELS,

@@ -12,9 +12,7 @@ export type BaseControl =
     | 'TwoOptions'
     | 'Grid'
     | 'DatasetControl'
-    | 'NestedControl'
-    | 'Ribbon'
-    | 'GridInlineRibbon';
+    | 'NestedControl';
 
 export class BaseControls {
     public static get TextField(): 'TextField' {
@@ -51,12 +49,6 @@ export class BaseControls {
     
     public static get TwoOptions(): 'TwoOptions' {
         return 'TwoOptions';
-    }
-    public static get Ribbon(): 'Ribbon' {
-        return 'Ribbon';
-    }
-    public static get GridInlineRibbon(): 'GridInlineRibbon' {
-        return 'GridInlineRibbon';
     }
 
     public static GetControlNameForDataType(dataType: DataType) {
@@ -104,8 +96,6 @@ export class BaseControls {
             BaseControls.Duration,
             BaseControls.TextField,
             BaseControls.GridValueRenderer,
-            BaseControls.Ribbon,
-            BaseControls.GridInlineRibbon
         ]
     }
     public static IsBaseControl(name: string) {

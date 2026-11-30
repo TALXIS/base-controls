@@ -31,7 +31,6 @@ import { NON_WORKING_DAYS_LABELS_CS } from '@controls/task-grid/gantt/modules/no
 import { TASK_TOOLTIP_LABELS_CS } from '@controls/task-grid/gantt/modules/task-tooltip/labels/cs';
 import { LOOKUP_MANY_LABELS_CS } from '@controls/task-grid/modules/lookup-many/labels/cs';
 import { TEMPLATES_LABELS_CS } from '@controls/task-grid/modules/templates/labels/cs';
-import { LEGACY_DATASET_CONTROL_LABELS_CS } from '@legacy/dataset-control/labels.cs';
 import { ERROR_MESSAGE_BAR_LABELS_CS } from '@ui/error-message-bar/labels/cs';
 import { LOADING_BOUNDARY_LABELS_CS } from '@ui/loading-boundary/labels/cs';
 import { RUNTIME_EXECUTE_ERROR_LABELS_CS } from '@controls/runtime-host/adapters/execute-error/labels/cs';
@@ -74,7 +73,6 @@ export const CZECH_LABELS: Labels = {
     ...TASK_TOOLTIP_LABELS_CS,
     ...LOOKUP_MANY_LABELS_CS,
     ...TEMPLATES_LABELS_CS,
-    ...LEGACY_DATASET_CONTROL_LABELS_CS,
     ...ERROR_MESSAGE_BAR_LABELS_CS,
     ...LOADING_BOUNDARY_LABELS_CS,
     ...RUNTIME_EXECUTE_ERROR_LABELS_CS,

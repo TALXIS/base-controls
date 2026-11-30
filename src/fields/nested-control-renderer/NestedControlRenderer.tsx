@@ -18,7 +18,6 @@ import { Spinner } from '@ui';
 import { Shimmer } from '@ui';
 import ReactDOM from 'react-dom';
 import { NESTED_CONTROL_RENDERER_LABELS } from './labels';
-import { Ribbon as LegacyRibbon } from '@legacy/ribbon';
 import { getRegisteredBaseControl } from './registry';
 
 /** Marks the element a PCF loaded by the platform draws in. */
@@ -104,9 +103,6 @@ export const NestedControlRenderer = (props: INestedControlRenderer) => {
                 return Decimal;
             case 'Duration':
                 return Duration;
-            case 'Ribbon': {
-                return LegacyRibbon;
-            }
             //a name nobody recognises gets the plainest control there is rather than nothing at all
             default:
                 return getRegisteredBaseControl(getRef().controlName) ?? getRegisteredBaseControl(BaseControls.GridValueRenderer) ?? (() => null);

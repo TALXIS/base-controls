@@ -1,8 +1,8 @@
-import { createMemoryDependenciesModule, DatasetControlEntry, ErrorMessageBoundary, Grid, IDatasetControlRuntime, IGrid, ITaskDependency, MemoryTable, TextField, useOpenErrorDialog, usePcfContext, ThemeProvider } from '@talxis/base-controls';
+import { createMemoryDependenciesModule, PcfDatasetBindingEntry, ErrorMessageBoundary, Grid, IDatasetControlRuntime, IGrid, ITaskDependency, MemoryTable, TextField, useOpenErrorDialog, usePcfContext, ThemeProvider } from '@talxis/base-controls';
 import { GANTT_LABELS } from '@talxis/base-controls/gantt';
 
 //one name from each layer: core, theme, ui, fields, data, controls
-export const layers = [usePcfContext, ThemeProvider, ErrorMessageBoundary, TextField, DatasetControlEntry, Grid, useOpenErrorDialog];
+export const layers = [usePcfContext, ThemeProvider, ErrorMessageBoundary, TextField, PcfDatasetBindingEntry, Grid, useOpenErrorDialog];
 export const gantt = GANTT_LABELS;
 
 //members added by module augmentation

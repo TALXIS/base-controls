@@ -18,11 +18,9 @@ import { GridComponentsContext, GridServicesContext } from "./context";
 import { IGridComponents } from "./components";
 import { Surfaces } from "./adapters/surfaces";
 import { GridValueRenderer } from "./adapters/value-renderer";
-import { GridInlineRibbon } from "./adapters/inline-ribbon";
 
 //NestedControlRenderer finds the grid's own controls by name
 defineBaseControl(BaseControls.GridValueRenderer, GridValueRenderer);
-defineBaseControl(BaseControls.GridInlineRibbon, GridInlineRibbon);
 
 const GRID_CLASS = 'talxis__baseControl__Grid';
 
