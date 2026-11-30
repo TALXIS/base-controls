@@ -105,7 +105,7 @@ export class PowerAppsInlineRibbon {
     private _onColumnDefinitions = (columnDefs: IGridColDef[]): void => {
         columnDefs.push(this._grid.services.get('columns').createUnboundColDef({
             colId: INLINE_RIBBON_COLUMN_KEY,
-            width: 160,
+            width: 320,
             pinned: 'right',
             sortable: false,
         }));

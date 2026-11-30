@@ -74,8 +74,8 @@ export const GridValueRenderer = (props: IGridValueRenderer) => {
         value={getValue()}
         alignment={ColumnAlignment.raw ?? 'left'}
         isMultiline={!!IsMultiline?.raw}
-        prefixIconName={PrefixIcon?.raw ?? undefined}
-        suffixIconName={SuffixIcon?.raw ?? undefined}
+        prefixIcon={PrefixIcon?.raw ?? undefined}
+        suffixIcon={SuffixIcon?.raw ?? undefined}
         className={props.className}
         components={props.components} />;
 };

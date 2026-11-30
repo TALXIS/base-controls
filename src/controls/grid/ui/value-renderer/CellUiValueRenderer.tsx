@@ -1,4 +1,5 @@
 import { Fragment, useMemo } from "react";
+import { IIconProps } from "@fluentui/react";
 import { getClassNames, IAlignment } from "@core";
 import { ICellUiValueRendererComponents, CellUiValueRendererComponents } from "./components";
 import { IFileValue } from "./field-file";
@@ -27,8 +28,8 @@ export interface ICellUiValueRendererProps {
     alignment?: IAlignment;
     /** Whether the value wraps onto as many lines as it needs. */
     isMultiline?: boolean;
-    prefixIconName?: string;
-    suffixIconName?: string;
+    prefixIcon?: IIconProps;
+    suffixIcon?: IIconProps;
     className?: string;
     components?: Partial<ICellUiValueRendererComponents>;
 }
@@ -61,9 +62,9 @@ export const CellUiValueRenderer = (props: ICellUiValueRendererProps) => {
     return components.onRender({
         className: getClassNames([styles.valueRendererUi, props.className]),
         children: <>
-            {props.prefixIconName && components.onRenderPrefixIcon({ iconName: props.prefixIconName })}
+            {props.prefixIcon && components.onRenderPrefixIcon({ ...props.prefixIcon, className: getClassNames([styles.affixIcon, props.prefixIcon.className]) })}
             {renderValue()}
-            {props.suffixIconName && components.onRenderSuffixIcon({ iconName: props.suffixIconName })}
+            {props.suffixIcon && components.onRenderSuffixIcon({ ...props.suffixIcon, className: getClassNames([styles.affixIcon, props.suffixIcon.className]) })}
         </>,
     });
 };

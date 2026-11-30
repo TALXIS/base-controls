@@ -92,7 +92,7 @@ const statusIcons: IGridModule = {
             const value = getShownValue(grid, record, columnName)
             const state = columnName === 'closedate' && !isClosed(record) ? getCloseDateState(value) : undefined
             if (state) {
-                result.control.parameters.PrefixIcon = { raw: CLOSE_DATE_ICONS[state] }
+                result.control.parameters.PrefixIcon = { raw: { iconName: CLOSE_DATE_ICONS[state] } }
             }
         })
     },

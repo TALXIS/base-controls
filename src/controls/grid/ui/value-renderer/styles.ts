@@ -17,6 +17,12 @@ export const getCellUiValueRendererStyles = (columnAlignment: IAlignment, isMult
             minWidth: 0,
             overflow: 'hidden',
         },
+        //an image icon has no size of its own
+        affixIcon: {
+            '& img': {
+                width: 18,
+            },
+        },
     });
 };
 

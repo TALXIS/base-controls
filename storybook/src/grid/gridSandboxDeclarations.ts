@@ -379,8 +379,8 @@ interface IControlParameters {
     IsInlineNewEnabled?: { raw: boolean };
     EnableTypeSuffix?: { raw: boolean };
     EnableOptionSetColors?: { raw: boolean };
-    PrefixIcon?: { raw: string };
-    SuffixIcon?: { raw: string };
+    PrefixIcon?: { raw: IIconProps | null };
+    SuffixIcon?: { raw: IIconProps | null };
 }
 
 interface IRecordUiExpression {
@@ -2519,8 +2519,8 @@ interface IGridValueRendererParameters extends IParameters {
     /** The grid the value is drawn in, which opens records. */
     Runtime: { raw: IGrid };
     Record: { raw: IRecord };
-    PrefixIcon: { raw: string | null; type?: string };
-    SuffixIcon: { raw: string | null; type?: string };
+    PrefixIcon: { raw: IIconProps | null };
+    SuffixIcon: { raw: IIconProps | null };
     /** Defaults to ---. */
     Placeholder?: { raw: string | null; type?: string };
 }

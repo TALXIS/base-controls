@@ -1,6 +1,7 @@
 import { useTheme, ThemeContext, AppThemeContext } from "@theme";
 import { useContext, useLayoutEffect, useMemo, useRef } from "react";
 import ReactDOM from "react-dom";
+import { LabelsContext, useLabelsService } from "@labels";
 
 import { PcfContext } from "@pcf/context/context";
 import { GridServicesContext } from "../../../context";
@@ -25,6 +26,7 @@ export const CellNestedRoot = (props: ICellNestedRootProps) => {
     const pcfContext = useContext(PcfContext);
     const theme = useTheme();
     const appTheme = useContext(AppThemeContext);
+    const labelsService = useLabelsService();
 
     //every render: the root holds the children this component was last given
     useLayoutEffect(() => {
@@ -35,9 +37,11 @@ export const CellNestedRoot = (props: ICellNestedRootProps) => {
                         <GridCellRevisionContext.Provider value={revision}>
                             <GridFieldContext.Provider value={field}>
                                 <GridControlContext.Provider value={control}>
-                                    <AppThemeContext.Provider value={appTheme}>
-                                        <ThemeContext theme={theme}>{props.children}</ThemeContext>
-                                    </AppThemeContext.Provider>
+                                    <LabelsContext.Provider value={labelsService}>
+                                        <AppThemeContext.Provider value={appTheme}>
+                                            <ThemeContext theme={theme}>{props.children}</ThemeContext>
+                                        </AppThemeContext.Provider>
+                                    </LabelsContext.Provider>
                                 </GridControlContext.Provider>
                             </GridFieldContext.Provider>
                         </GridCellRevisionContext.Provider>

@@ -204,7 +204,7 @@ A column's \`context.control.parameters\`, or the \`control\` hook on the \`cell
 | Parameter | Description |
 |---|---|
 | \`Placeholder\` | The text an empty cell shows. Default \`---\`. |
-| \`PrefixIcon\`, \`SuffixIcon\` | The name of a Fluent icon drawn before or after the value. |
+| \`PrefixIcon\`, \`SuffixIcon\` | Fluent \`IIconProps\` of an icon drawn before or after the value, such as \`{ iconName: 'Warning' }\`. |
 | \`IsPrimaryColumn\` | \`true\`, with \`EnableNavigation\` also \`true\`, draws the value as a link that opens the record. |
 | \`EnableNavigation\` | \`false\` draws emails, phones, URLs, lookups and the primary column as plain text. |
 | \`EnableOptionSetColors\` | \`true\` draws options that have a colour as tags. |

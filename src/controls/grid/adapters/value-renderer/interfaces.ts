@@ -1,3 +1,4 @@
+import { IIconProps } from "@fluentui/react";
 import { IAlignment } from "@core";
 import { IControl, IOutputs, IParameters, IStringProperty, ITwoOptionsProperty } from "@pcf";
 import type { IGridCell } from "../../runtime/cells";
@@ -34,8 +35,12 @@ export interface IGridValueRendererParameters extends IParameters {
     Runtime: {
         raw: IGrid;
     }
-    PrefixIcon: IStringProperty;
-    SuffixIcon: IStringProperty;
+    PrefixIcon: {
+        raw: IIconProps | null;
+    }
+    SuffixIcon: {
+        raw: IIconProps | null;
+    }
     /** Text shown when the cell has no value. Left unset, `---` is used. */
     Placeholder?: IStringProperty;
 }

@@ -111,8 +111,8 @@ export class GridControl implements IGridControl {
             Provider: { raw: this._provider },
             Record: { raw: this._record },
             Runtime: { raw: this._services.get('grid') },
-            PrefixIcon: { raw: null, type: DataTypes.SingleLineText },
-            SuffixIcon: { raw: null, type: DataTypes.SingleLineText },
+            PrefixIcon: { raw: null },
+            SuffixIcon: { raw: null },
             IsPrimaryColumn: { raw: !!this._cell.getContext().isPrimary, type: DataTypes.TwoOptions },
             //wrapped wherever the row can grow to show it
             IsMultiline: { raw: hasResizeGrip(this._cell.getColDef()), type: DataTypes.TwoOptions },
