@@ -46,6 +46,8 @@ export interface IGridAggregationParameters {
     services: IGridAggregationServiceRegistry;
     /** Whether a column's menu offers the totals. */
     enableUserAggregation?: boolean;
+    /** Whether a row pinned under the rest shows the totals. */
+    enableTotalRow?: boolean;
 }
 
 /** The totals a grid shows, in the row pinned under the rest. */
@@ -69,6 +71,7 @@ export interface IGridAggregation {
 export class GridAggregation implements IGridAggregation {
     private _services: IGridAggregationServiceRegistry;
     private _allowUserAggregation: boolean;
+    private _isTotalRowEnabled: boolean;
     private _totalRow?: TotalRow;
     private _totalRecord?: IRecord;
     private _pendingRecord?: IRecord;
@@ -78,6 +81,7 @@ export class GridAggregation implements IGridAggregation {
     constructor(parameters: IGridAggregationParameters) {
         this._services = parameters.services;
         this._allowUserAggregation = parameters.enableUserAggregation ?? true;
+        this._isTotalRowEnabled = parameters.enableTotalRow ?? true;
         this._gridServices.observe('gridApi', () => this._onGridApiAvailable());
         this._addHooks();
     }
@@ -104,7 +108,7 @@ export class GridAggregation implements IGridAggregation {
 
     /** The total row, created if the dataset now carries an aggregation. */
     private _ensureTotalRow(): TotalRow | undefined {
-        if (this._totalRow || !this._isDatasetAggregated()) {
+        if (this._totalRow || !this._isTotalRowEnabled || !this._isDatasetAggregated()) {
             return this._totalRow;
         }
         return this._createTotalRow();
@@ -115,11 +119,11 @@ export class GridAggregation implements IGridAggregation {
     }
 
     public addAggregation(columnName: string, aggregationFunction: AggregationFunction): void {
-        this._write(() => (this._totalRow ?? this._createTotalRow()).addAggregation(columnName, aggregationFunction));
+        this._write(() => this._provider.aggregation.addAggregation({ columnName, alias: `${columnName}_${aggregationFunction}`, aggregationFunction }));
     }
 
     public removeAggregation(alias: string): void {
-        this._write(() => this._totalRow?.removeAggregation(alias));
+        this._write(() => this._provider.aggregation.removeAggregation(alias));
     }
 
     /** Every cell that will hold a total waits, because one fetch answers all of them. */
@@ -302,8 +306,12 @@ export class GridAggregation implements IGridAggregation {
             if (provider.grouping.getGroupBys().length > 0) {
                 provider.refresh();
             }
+            else if (this._totalRow) {
+                this._totalRow.refresh();
+            }
             else {
-                this._totalRow?.refresh();
+                //a new total row loads its totals as it is made
+                this._ensureTotalRow();
             }
         });
     }

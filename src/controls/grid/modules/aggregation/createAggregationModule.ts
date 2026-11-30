@@ -8,6 +8,8 @@ import { IGridAggregationServiceMap } from "./runtime";
 export interface IAggregationModuleParameters {
     /** Whether a column's menu offers the totals. */
     enableUserAggregation?: boolean;
+    /** Whether a row pinned under the rest shows the totals. */
+    enableTotalRow?: boolean;
     /** Overrides for the parts of what this module draws, by piece. */
     components?: IGridAggregationComponents;
 }
@@ -23,7 +25,7 @@ export const createAggregationModule = (parameters?: IAggregationModuleParameter
         const services = new ServiceRegistry<IGridAggregationServiceMap>();
         services.provide('gridServices', gridServices);
         services.provide('components', parameters?.components ?? {});
-        return new GridAggregation({ services, enableUserAggregation: parameters?.enableUserAggregation });
+        return new GridAggregation({ services, enableUserAggregation: parameters?.enableUserAggregation, enableTotalRow: parameters?.enableTotalRow });
     },
     onDestroy: aggregation => aggregation.destroy(),
 });

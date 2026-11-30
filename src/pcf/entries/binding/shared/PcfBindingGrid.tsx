@@ -3,7 +3,7 @@ import { useDatasetControl } from '@controls/dataset-control';
 import {
     createAggregationModule, createCellSelectionModule, createClipboardModule, createEditingModule, createFilteringModule, createGroupingModule,
     createLicenseModule, createRowSelectionModule, createSortingModule, IGrid, IGridCellSelectionOptions, IGridClipboardOptions, IGridColDef,
-    IGridColumnContext, IGridColumnModeControl, IGridModule, IGroupingModuleParameters, ServerSideGrid,
+    IGridColumnContext, IGridColumnModeControl, IGridModule, IAggregationModuleParameters, IGroupingModuleParameters, ServerSideGrid,
 } from '@controls/grid';
 
 /** The grid's setup a view carries in `control.parameters`. */
@@ -22,7 +22,8 @@ export interface IPcfBindingGridParameters {
     clipboard?: false | Pick<IGridClipboardOptions, 'clipboardDelimiter' | 'copyHeadersToClipboard' | 'copyGroupHeadersToClipboard' | 'suppressCutToClipboard' | 'suppressClipboardPaste' | 'suppressClipboardApi' | 'suppressLastEmptyLineOnPaste'>;
     /** Turns grouping on, set up by these options; `{}` groups with the defaults. */
     grouping?: Omit<IGroupingModuleParameters, 'components'>;
-    enableAggregation?: boolean;
+    /** Turns the totals on, set up by these options; `{}` totals with the defaults. */
+    aggregation?: Omit<IAggregationModuleParameters, 'components'>;
     enableZebra?: boolean;
     enableNavigation?: boolean;
     enableOptionSetColors?: boolean;
@@ -107,8 +108,8 @@ export const createPcfBindingGridModules = (parameters: IPcfBindingGridParameter
     if (parameters.grouping) {
         modules.push(createGroupingModule({ enableUserGrouping: true, ...parameters.grouping }));
     }
-    if (parameters.enableAggregation) {
-        modules.push(createAggregationModule({ enableUserAggregation: true }));
+    if (parameters.aggregation) {
+        modules.push(createAggregationModule({ enableUserAggregation: true, ...parameters.aggregation }));
     }
     return modules;
 };
