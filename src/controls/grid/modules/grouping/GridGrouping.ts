@@ -14,7 +14,7 @@ import { IGridRowModelGrouping } from "../../runtime/row-model";
 import type { GridSelectionStateHook, GridSelectRecordsHook, IGridRecordsSelection } from "../row-selection";
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
 import { GridCellLockHook } from "../editing/GridLocks";
-import type { IGridCellRowResult } from "../../runtime/cells";
+import type { GridControlHook, IGridCellRowResult } from "../../runtime/cells";
 
 declare module "../../interfaces" {
     interface IGridModuleMap {
@@ -146,6 +146,7 @@ export class GridGrouping implements IGridGrouping {
         this._gridServices.get('grid').hooks.agGridOptions.add(result => result.options.groupDisplayType = 'custom', GRID_MODULE_PRIORITY.grouping);
         this._gridServices.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.grouping);
         cells.hooks.row.add(this._onCellRow, GRID_MODULE_PRIORITY.grouping);
+        cells.hooks.control.add(this._onCellControl, GRID_MODULE_PRIORITY.grouping);
         cells.hooks.theme.add(this._onCellTheme, GRID_MODULE_CELL_THEME_PRIORITY.grouping);
         //locks come with the editing module, which may load after this one
         this._gridServices.get('grid').modules.observe('editing', editing => {
@@ -430,6 +431,13 @@ export class GridGrouping implements IGridGrouping {
         //a grouped column's value lives in the group rows above the record
         if (column && this.isColumnGrouped(column)) {
             result.valueColumnName = undefined;
+        }
+    };
+
+    //the primary column links to the row's own record, and a group is none
+    private _onCellControl: GridControlHook = (result, { row }) => {
+        if (row === 'group' && result.control.parameters.IsPrimaryColumn?.raw) {
+            result.control.parameters.EnableNavigation = { raw: false, type: DataTypes.TwoOptions };
         }
     };
 
