@@ -263,7 +263,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
 
     //a kept view may have been removed since
     private _resolveViewId(viewId: string | undefined): string | undefined {
-        return this._views.some(view => view.id === viewId) ? viewId : this._views[0]?.id;
+        return this._views.some(view => view.id === viewId) ? viewId : (this._views.find(view => view.default) ?? this._views[0])?.id;
     }
 
     private _attachProviderError(provider: IDataProvider, notifications: IRuntimeNotifications): () => void {
