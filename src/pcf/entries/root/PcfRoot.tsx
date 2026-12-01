@@ -9,8 +9,6 @@ export interface IPcfRootProps {
     context: ComponentFramework.Context<any>;
     /** The dictionary `init` was given; the controls below keep their state in it. */
     state?: ComponentFramework.Dictionary;
-    /** Laid over the strings read from the context's resources. */
-    labels?: Labels;
     className?: string;
     children?: React.ReactNode;
 }
@@ -25,8 +23,7 @@ export const PcfRoot = (props: IPcfRootProps) => {
         areIconsInitialized = true;
     }
     const stateStore = useMemo(() => props.state && new StateStore({ state: props.state }), [props.state]);
-    const resourceLabels = useMemo(() => getResourceLabels(context.resources), [context.resources]);
-    const labels = useMemo(() => ({ ...resourceLabels, ...props.labels }), [resourceLabels, props.labels]);
+    const labels = useMemo(() => getResourceLabels(context.resources), [context.resources]);
     const theme = useMemo(() => createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme(), [context.fluentDesignLanguage]);
 
     return <PcfContextProvider context={context}>
