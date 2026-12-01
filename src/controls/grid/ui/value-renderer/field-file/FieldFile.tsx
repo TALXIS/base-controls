@@ -12,6 +12,8 @@ export interface IFileValue {
     fileUrl?: string;
     /** A picture of the contents, where the host built one. */
     thumbnailUrl?: string;
+    /** The image's thumbnail as base64, where the host returned it with the record. */
+    fileContent?: string;
     mimeType?: string;
 }
 
@@ -27,7 +29,8 @@ export const FieldFile = (props: IFieldFileProps) => {
     const styles = useMemo(() => getFieldFileStyles(), []);
     //an image whose url fails to load falls back to the icon
     const [hasThumbnailFailed, setHasThumbnailFailed] = useState<boolean>(false);
-    const thumbnailUrl = file.thumbnailUrl ?? file.fileUrl;
+    //the record's own bytes load without a request
+    const thumbnailUrl = file.fileContent ? `data:${file.mimeType ?? 'image/png'};base64,${file.fileContent}` : file.thumbnailUrl ?? file.fileUrl;
 
     const renderIcon = (): JSX.Element => {
         if (isImage && thumbnailUrl && !hasThumbnailFailed) {
@@ -35,7 +38,7 @@ export const FieldFile = (props: IFieldFileProps) => {
                 src={thumbnailUrl}
                 alt={file.fileName}
                 imageFit={ImageFit.contain}
-                styles={{ image: styles.thumbnail }}
+                className={styles.thumbnail}
                 onLoadingStateChange={state => setHasThumbnailFailed(state === 2)} />;
         }
         return <Icon className={styles.icon} iconName={getFileIconName(file.fileName)} />;

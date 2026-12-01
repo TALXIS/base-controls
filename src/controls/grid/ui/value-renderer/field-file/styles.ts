@@ -13,12 +13,11 @@ export const getFieldFileStyles = () => mergeStyleSets({
         flex: '0 0 auto',
         fontSize: 16,
     },
+    //a fixed box, so every image is the same size whatever its own
     thumbnail: {
         flex: '0 0 auto',
-        //as tall as a row allows and no taller: a cell is not the place for a full-size image
-        maxHeight: 20,
-        maxWidth: 32,
-        objectFit: 'contain',
+        width: 20,
+        height: 20,
     },
     name: {
         minWidth: 0,
