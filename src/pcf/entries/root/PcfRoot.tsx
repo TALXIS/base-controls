@@ -3,13 +3,16 @@ import { initializeIcons, ITheme } from '@fluentui/react';
 import { StateProvider, StateStore } from '@core';
 import { getDefinedLabelKeys, Labels, LabelsProvider } from '@labels';
 import { PcfContextProvider } from '@pcf';
-import { AppThemeContext, createThemeBuilder, ThemeProvider } from '@theme';
+import { AppThemeProvider, createThemeBuilder, ThemeProvider } from '@theme';
 
 export interface IPcfRootProps {
     context: ComponentFramework.Context<any>;
     /** The dictionary `init` was given; the controls below keep their state in it. */
     state?: ComponentFramework.Dictionary;
+    /** Put on the box painted in the application's theme. */
     className?: string;
+    /** Put on the box inside it, painted in the PCF's own theme. */
+    controlClassName?: string;
     children?: React.ReactNode;
 }
 
@@ -29,11 +32,11 @@ export const PcfRoot = (props: IPcfRootProps) => {
 
     return <PcfContextProvider context={context}>
         <StateProvider store={stateStore}>
-            <AppThemeContext.Provider value={applicationTheme}>
-                <ThemeProvider theme={theme} className={props.className}>
+            <AppThemeProvider theme={applicationTheme} className={props.className}>
+                <ThemeProvider theme={theme} className={props.controlClassName}>
                     <LabelsProvider labels={labels}>{props.children}</LabelsProvider>
                 </ThemeProvider>
-            </AppThemeContext.Provider>
+            </AppThemeProvider>
         </StateProvider>
     </PcfContextProvider>;
 };
