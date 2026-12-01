@@ -9,7 +9,10 @@ type VariableName<S extends string> = S extends `${infer Name}|${string}` ? Trim
 /** The `{{ variable }}` names of a string. */
 export type LabelVariables<S extends string> = S extends `${string}{{${infer V}}}${infer Rest}` ? VariableName<V> | LabelVariables<Rest> : never;
 
-export type LabelArguments<S extends string> = [LabelVariables<S>] extends [never] ? [] : [variables: Record<LabelVariables<S>, string | number>];
+//a set read from JSON has plain `string` values, whose variables cannot be known
+export type LabelArguments<S extends string> = string extends S
+    ? [variables?: Record<string, string | number>]
+    : [LabelVariables<S>] extends [never] ? [] : [variables: Record<LabelVariables<S>, string | number>];
 
 /** The strings of one set. */
 export interface ILabels<T extends Labels> {
