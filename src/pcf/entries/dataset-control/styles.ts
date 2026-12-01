@@ -1,6 +1,6 @@
 import { mergeStyleSets } from '@fluentui/react';
 
-export const getPcfBindingEntryStyles = () => mergeStyleSets({
+export const getPcfDatasetControlStyles = () => mergeStyleSets({
     container: {
         display: 'flex',
         flexDirection: 'column',
@@ -9,5 +9,8 @@ export const getPcfBindingEntryStyles = () => mergeStyleSets({
     //a percentage height resolves to nothing under a parent that only has a min-height
     frame: {
         flexGrow: 1,
+    },
+    frameRoot: {
+        height: '100%',
     },
 });

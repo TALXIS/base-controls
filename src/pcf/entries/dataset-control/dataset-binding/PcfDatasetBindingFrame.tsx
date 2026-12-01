@@ -1,22 +1,24 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider } from '@talxis/client-libraries';
 import { DatasetControl, IDatasetControl, IDatasetControlLoadResult, IDatasetControlView } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
 import { createIsolatedComponent, IIsolatedComponentProps } from '@controls/isolated-frame';
-import type { IStateStore } from '@core';
+import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
-import type { IPcfBindingConfig, IPcfBindingView } from '../shared/PcfBindingEntry';
-import { addColumnDefinitions, applyMetadata, IPcfBindingFrameProps, PcfBindingFrameRoot, showColumn } from '../shared/PcfBindingFrame';
+import { PcfRoot } from '../../root';
+import { addColumnDefinitions, applyMetadata, DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView, showColumn } from '../PcfDatasetControlEntry';
+import { IPcfDatasetControlFrameProps, PcfDatasetControlUnsavedRecord } from '../PcfDatasetControlFrame';
+import { getPcfDatasetControlStyles } from '../styles';
 import type { IPowerAppsInlineRibbonParameters } from './power-apps/PowerAppsInlineRibbon';
 
-/** What the dataset binding entry hands its frame. */
 /** The host's view as the frame resolves it. */
 export interface IPcfDatasetBindingFrameConfig<TData = unknown> {
     view: IPcfBindingView<TData>;
     metadata?: IPcfBindingConfig['metadata'];
 }
 
-export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfBindingFrameProps {
+/** What the dataset binding entry hands its frame. */
+export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfDatasetControlFrameProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfDatasetBindingFrameConfig<TData>>;
     enablePagination: boolean;
     enablePageSizeSwitcher: boolean;
@@ -33,7 +35,6 @@ export interface IPcfDatasetBindingBodyProps {
     getRecordCommands: IPowerAppsInlineRibbonParameters['getRecordCommands'];
 }
 
-const DATASET_CONTROL_STATE_KEY = 'datasetControl';
 const HOST_QUERY_KEY_STATE_KEY = 'hostQueryKey';
 
 export type PcfDatasetBindingFrameHost<TData = unknown> = React.ComponentType<IPcfDatasetBindingFrameProps<TData> & IIsolatedComponentProps>;
@@ -45,19 +46,27 @@ export type PcfDatasetBindingFrameHost<TData = unknown> = React.ComponentType<IP
  * @param Body Draws the records inside `DatasetControl.Body`, such as `PcfDatasetBindingGrid`.
  */
 export const createPcfDatasetBindingFrame = <TData = unknown,>(key: string, Body: React.ComponentType<IPcfDatasetBindingBodyProps>): PcfDatasetBindingFrameHost<TData> =>
-    createIsolatedComponent<IPcfDatasetBindingFrameProps<TData>>(key, props => <PcfBindingFrameRoot {...props}><PcfDatasetBindingDatasetControl {...props}><Body getRecordCommands={props.getRecordCommands} /></PcfDatasetBindingDatasetControl></PcfBindingFrameRoot>, {
+    createIsolatedComponent<IPcfDatasetBindingFrameProps<TData>>(key, props => <PcfDatasetBindingFrame {...props}><Body getRecordCommands={props.getRecordCommands} /></PcfDatasetBindingFrame>, {
         prepareWindow: frameWindow => Object.assign(frameWindow, { Xrm: (window as Window & { Xrm?: unknown }).Xrm }),
     });
+
+const PcfDatasetBindingFrame = <TData,>(props: IPcfDatasetBindingFrameProps<TData> & { children: React.ReactNode }) => {
+    const styles = useMemo(() => getPcfDatasetControlStyles(), []);
+    return <PcfRoot context={props.context} state={props.state} className={styles.frameRoot}>
+        {props.isUnsavedRecord ? <PcfDatasetControlUnsavedRecord /> : <PcfDatasetBindingDatasetControl {...props} />}
+    </PcfRoot>;
+};
 
 //the frame runs its own copy of the libraries, so the provider has to be created in it
 const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameProps<TData> & { children: React.ReactNode }) => {
     const { formatting } = usePcfContext();
+    const stateStore = useStateStore();
 
     const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlLoadResult<TData>> => {
         const { view, metadata } = await props.onLoadConfig(control);
         const provider = new FetchXmlDataProvider({ fetchXml: '', formatting });
         props.onProviderCreated(provider);
-        return { provider, views: [toView(keepState(view, props.stateStore, props.hostQueryKey), metadata)] };
+        return { provider, views: [toView(keepState(view, stateStore, props.hostQueryKey), metadata)] };
     };
 
     //the host draws the view switcher, quick find, column editing and commands above it
@@ -78,10 +87,7 @@ const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameP
 };
 
 //the host owns the columns and quick find, so only the user's layout of the host's columns is kept
-const keepState = <TData,>(view: IPcfBindingView<TData>, stateStore: IStateStore | undefined, hostQueryKey: string): IPcfBindingView<TData> => {
-    if (!stateStore) {
-        return view;
-    }
+const keepState = <TData,>(view: IPcfBindingView<TData>, stateStore: IStateStore, hostQueryKey: string): IPcfBindingView<TData> => {
     const isSameHostQuery = stateStore.get<string>(HOST_QUERY_KEY_STATE_KEY) === hostQueryKey;
     stateStore.set(HOST_QUERY_KEY_STATE_KEY, hostQueryKey);
     const state = new DatasetControlState({ store: stateStore.scope(DATASET_CONTROL_STATE_KEY) });

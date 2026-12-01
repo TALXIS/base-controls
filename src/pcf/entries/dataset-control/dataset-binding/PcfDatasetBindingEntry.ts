@@ -1,11 +1,9 @@
 import ReactDOM from 'react-dom';
 import type { IDatasetControl } from '@controls/dataset-control';
-import { IStateStore, StateStore } from '@core';
-import { Labels } from '@labels';
 import {
-    getLabels, getMetadata, getTranslations, IPcfBindingConfig, IPcfBindingEntryInputs, IPcfBindingView, isPartEnabled, prepareContainer,
+    getMetadata, getTranslations, IPcfBindingConfig, IPcfBindingEntryInputs, IPcfBindingView, isPartEnabled, prepareContainer,
     renderFrame, runConfigScript,
-} from '../shared/PcfBindingEntry';
+} from '../PcfDatasetControlEntry';
 import type { IPcfDatasetBindingFrameConfig, IPcfDatasetBindingFrameProps, PcfDatasetBindingFrameHost } from './PcfDatasetBindingFrame';
 import { IPowerAppsDatasetInputs, PowerAppsDatasetBridge } from './power-apps/PowerAppsDatasetBridge';
 
@@ -42,10 +40,8 @@ export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInput
     private _container!: HTMLDivElement;
     private _bridge!: PowerAppsDatasetBridge;
     private _state: ComponentFramework.Dictionary = {};
-    private _stateStore!: IStateStore;
     private _hostQueryKey?: string;
     private _config?: IPcfDatasetBindingConfig<TData>;
-    private _labels?: Labels;
 
     constructor(parameters: IPcfDatasetBindingEntryParameters<TData>) {
         this._parameters = parameters;
@@ -56,7 +52,6 @@ export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInput
         this._context = context;
         this._container = container;
         this._state = state ?? {};
-        this._stateStore = new StateStore({ state: this._state });
         this._bridge = new PowerAppsDatasetBridge({ context });
         prepareContainer(container);
     }
@@ -64,15 +59,13 @@ export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInput
     public updateView(context: ComponentFramework.Context<IInputs>): void {
         this._context = context;
         this._bridge.updateView(context);
-        this._labels ??= getLabels(context);
         //before our own query reaches the host
         this._hostQueryKey ??= this._bridge.getQuery().key;
         renderFrame<IPcfDatasetBindingFrameProps<TData>>(this._container, this._parameters.frame, context, {
             enablePagination: isPartEnabled(context.parameters.EnablePagination),
             enablePageSizeSwitcher: isPartEnabled(context.parameters.EnablePageSizeSwitcher),
             onLoadConfig: this._loadConfig,
-            labels: this._labels,
-            stateStore: this._stateStore,
+            state: this._state,
             hostQueryKey: this._hostQueryKey,
             isUnsavedRecord: this._isUnsavedRecord(),
             onProviderCreated: provider => this._bridge.attach(provider),

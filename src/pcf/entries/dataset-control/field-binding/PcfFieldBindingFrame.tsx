@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { FetchXmlDataProvider, IDataProvider, IFormatting, IMemoryProviderEntityMetadata, MemoryDataProvider } from '@talxis/client-libraries';
 import { DatasetControl, IDatasetControl, IDatasetControlLoadResult, IDatasetControlView } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
 import { createIsolatedComponent, IIsolatedComponentProps } from '@controls/isolated-frame';
 import { usePcfContext } from '@pcf';
-import type { IPcfBindingConfig, IPcfBindingView } from '../shared/PcfBindingEntry';
-import { addColumnDefinitions, applyMetadata, IPcfBindingFrameProps, PcfBindingFrameRoot, showColumn } from '../shared/PcfBindingFrame';
+import { PcfRoot } from '../../root';
+import { addColumnDefinitions, applyMetadata, DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView, showColumn } from '../PcfDatasetControlEntry';
+import { IPcfDatasetControlFrameProps, PcfDatasetControlUnsavedRecord } from '../PcfDatasetControlFrame';
+import { getPcfDatasetControlStyles } from '../styles';
 
 /** The provider every view of a field-bound PCF uses. */
 export type PcfFieldBindingProviderKind = 'Memory' | 'FetchXml';
@@ -21,7 +23,7 @@ export interface IPcfFieldBindingParts {
 }
 
 /** What the field binding entry hands its frame. */
-export interface IPcfFieldBindingFrameProps<TData = unknown> extends IPcfBindingFrameProps {
+export interface IPcfFieldBindingFrameProps<TData = unknown> extends IPcfDatasetControlFrameProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfBindingConfig<TData>>;
     providerKind: PcfFieldBindingProviderKind;
     parts: IPcfFieldBindingParts;
@@ -36,9 +38,16 @@ export type PcfFieldBindingFrameHost<TData = unknown> = React.ComponentType<IPcf
  * @param Body Draws the records inside `DatasetControl.Body`, such as `PcfFieldBindingGrid`.
  */
 export const createPcfFieldBindingFrame = <TData = unknown,>(key: string, Body: React.ComponentType): PcfFieldBindingFrameHost<TData> =>
-    createIsolatedComponent<IPcfFieldBindingFrameProps<TData>>(key, props => <PcfBindingFrameRoot {...props}><PcfFieldBindingDatasetControl {...props}><Body /></PcfFieldBindingDatasetControl></PcfBindingFrameRoot>, {
+    createIsolatedComponent<IPcfFieldBindingFrameProps<TData>>(key, props => <PcfFieldBindingFrame {...props}><Body /></PcfFieldBindingFrame>, {
         prepareWindow: frameWindow => Object.assign(frameWindow, { Xrm: (window as Window & { Xrm?: unknown }).Xrm }),
     });
+
+const PcfFieldBindingFrame = <TData,>(props: IPcfFieldBindingFrameProps<TData> & { children: React.ReactNode }) => {
+    const styles = useMemo(() => getPcfDatasetControlStyles(), []);
+    return <PcfRoot context={props.context} state={props.state} className={styles.frameRoot}>
+        {props.isUnsavedRecord ? <PcfDatasetControlUnsavedRecord /> : <PcfFieldBindingDatasetControl {...props} />}
+    </PcfRoot>;
+};
 
 //the frame runs its own copy of the libraries, so the provider has to be created in it
 const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps<TData> & { children: React.ReactNode }) => {
@@ -53,7 +62,7 @@ const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps
         };
     };
 
-    return <DatasetControl onLoad={onLoad} height={props.height} stateKey="datasetControl">
+    return <DatasetControl onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 {parts.enableViewSwitcher && <DatasetControl.ViewSwitcher />}

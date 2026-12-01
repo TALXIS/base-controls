@@ -1,14 +1,12 @@
 import { ComponentType, createElement } from 'react';
 import ReactDOM from 'react-dom';
-import type { DeepPartial, IRawRecord } from '@talxis/client-libraries';
+import type { DeepPartial, IColumn, IDataProvider, IRawRecord } from '@talxis/client-libraries';
 import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewGroup } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
-import { getDefinedLabelKeys, Labels } from '@labels';
-import { createThemeBuilder } from '@theme';
 import type { IIsolatedComponentProps } from '@controls/isolated-frame';
-import type { IPcfBindingFrameProps, PcfBindingFrameContextPropName } from './PcfBindingFrame';
-import { PcfBindingTranslations } from './PcfBindingTranslations';
-import { getPcfBindingEntryStyles } from './styles';
+import type { IPcfDatasetControlFrameProps, PcfDatasetControlFrameContextPropName } from './PcfDatasetControlFrame';
+import { PcfDatasetControlTranslations, renderOverride } from './PcfDatasetControlTranslations';
+import { getPcfDatasetControlStyles } from './styles';
 
 type StringProperty = ComponentFramework.PropertyTypes.StringProperty;
 type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
@@ -17,7 +15,7 @@ type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
 export interface IPcfBindingEntryInputs {
     /** JSON entity metadata, set on the provider. */
     EntityMetadata?: StringProperty;
-    /** JSON `PcfBindingTranslationDictionary`, which `{{t 'key'}}` in the bindings is looked up in. */
+    /** JSON `PcfDatasetControlTranslationDictionary`, which `{{t 'key'}}` in the bindings is looked up in. */
     Translations?: StringProperty;
     Height?: StringProperty;
     ClientApiWebResourceName?: StringProperty;
@@ -60,18 +58,17 @@ export interface IPcfBindingScriptParameters<TConfig = IPcfBindingConfig, TData 
 type CommonContext = ComponentFramework.Context<IPcfBindingEntryInputs>;
 
 export const prepareContainer = (container: HTMLDivElement): void => {
-    container.classList.add(getPcfBindingEntryStyles().container);
+    container.classList.add(getPcfDatasetControlStyles().container);
 };
 
 /** @param props What the entry decides; the rest is read from the context. */
-export const renderFrame = <TProps extends IPcfBindingFrameProps>(container: HTMLDivElement, frame: ComponentType<TProps & IIsolatedComponentProps>, context: CommonContext, props: Omit<TProps, PcfBindingFrameContextPropName>): void => {
+export const renderFrame = <TProps extends IPcfDatasetControlFrameProps>(container: HTMLDivElement, frame: ComponentType<TProps & IIsolatedComponentProps>, context: CommonContext, props: Omit<TProps, PcfDatasetControlFrameContextPropName>): void => {
     const height = getHeight(context);
     const frameProps = {
         ...props,
         context,
-        theme: createThemeBuilder().getTheme(),
         height,
-        frame: { height, title: 'Dataset control', className: height === '100%' ? getPcfBindingEntryStyles().frame : undefined },
+        frame: { height, title: 'Dataset control', className: height === '100%' ? getPcfDatasetControlStyles().frame : undefined },
     } as TProps & IIsolatedComponentProps;
     ReactDOM.render(createElement(frame, frameProps), container);
 };
@@ -101,18 +98,12 @@ export const runConfigScript = async <TConfig, TData>(context: CommonContext, da
     return await configSet;
 };
 
-export const getTranslations = (context: CommonContext): PcfBindingTranslations => {
+export const getTranslations = (context: CommonContext): PcfDatasetControlTranslations => {
     const { Translations } = context.parameters;
-    return new PcfBindingTranslations({
+    return new PcfDatasetControlTranslations({
         dictionary: Translations?.raw ? JSON.parse(Translations.raw) : {},
         languageId: context.userSettings.languageId,
     });
-};
-
-//Power Apps picks the resx of the user's language; a key it lacks keeps its English default
-export const getLabels = (context: CommonContext): Labels => {
-    const entries = getDefinedLabelKeys().map(key => [key, context.resources.getString(key)] as const);
-    return Object.fromEntries(entries.filter(([key, value]) => value && value !== key));
 };
 
 export const isPartEnabled = (property?: TwoOptionsProperty): boolean => property?.raw ?? true;
@@ -126,3 +117,44 @@ const getWebResourceName = (context: CommonContext): string => {
     }
     return name;
 };
+
+/** Where both bindings keep the dataset control's state. */
+export const DATASET_CONTROL_STATE_KEY = 'datasetControl';
+
+/** Lays each definition over the provider's column of the same name and adds the addable ones it lacks. */
+export const addColumnDefinitions = (provider: IDataProvider, definitions: IDatasetControlViewColumn[], addable: IDatasetControlViewColumn[] = []): void => {
+    const definitionsByName = new Map(definitions.map(column => [column.name, toColumnDefinition(column)]));
+    const addableDefinitions = addable.map(toColumnDefinition);
+    provider.hooks.availableColumns.add((columns, options) => {
+        if (options?.entityName) {
+            return;
+        }
+        columns.forEach((column, index) => {
+            const definition = definitionsByName.get(column.name);
+            if (definition) {
+                const rendered = renderOverride(definition, column);
+                columns[index] = { ...column, ...rendered, metadata: { ...column.metadata, ...rendered.metadata } as IColumn['metadata'] };
+            }
+        });
+        for (const column of addableDefinitions) {
+            if (!columns.some(existing => existing.name === column.name)) {
+                columns.push(renderOverride(column, undefined));
+            }
+        }
+    });
+};
+
+//set once Dataverse's has loaded, so the binding can read Dataverse's values
+export const applyMetadata = (provider: IDataProvider, metadata: IPcfBindingConfig['metadata']): void => {
+    if (metadata) {
+        const loaded = provider.getMetadata();
+        provider.setMetadata({ ...loaded, ...renderOverride(metadata, loaded) });
+    }
+};
+
+//the provider loads the fetchXml's own attributes hidden
+export const showColumn = (column: IDatasetControlViewColumn, loaded: IDatasetControlViewColumn | undefined): IDatasetControlViewColumn =>
+    ({ ...loaded, isHidden: false, ...renderOverride(column, loaded) });
+
+//where and how a view shows the column is the view's own
+const toColumnDefinition = ({ isHidden, order, grouping, aggregation, ...definition }: IDatasetControlViewColumn): IColumn => definition as IColumn;

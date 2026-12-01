@@ -1,11 +1,9 @@
 import ReactDOM from 'react-dom';
 import type { IDatasetControl } from '@controls/dataset-control';
-import { IStateStore, StateStore } from '@core';
-import { Labels } from '@labels';
 import {
-    getLabels, getMetadata, getTranslations, IPcfBindingEntryInputs, IPcfBindingConfig, isPartEnabled, prepareContainer, renderFrame,
+    getMetadata, getTranslations, IPcfBindingEntryInputs, IPcfBindingConfig, isPartEnabled, prepareContainer, renderFrame,
     runConfigScript,
-} from '../shared/PcfBindingEntry';
+} from '../PcfDatasetControlEntry';
 import type { IPcfFieldBindingFrameProps, IPcfFieldBindingParts, PcfFieldBindingFrameHost, PcfFieldBindingProviderKind } from './PcfFieldBindingFrame';
 
 type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
@@ -31,9 +29,7 @@ export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, T
     private _context!: ComponentFramework.Context<IInputs>;
     private _container!: HTMLDivElement;
     private _state: ComponentFramework.Dictionary = {};
-    private _stateStore!: IStateStore;
     private _config?: IPcfBindingConfig<TData>;
-    private _labels?: Labels;
 
     constructor(parameters: IPcfFieldBindingEntryParameters<TData>) {
         this._parameters = parameters;
@@ -44,19 +40,16 @@ export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, T
         this._context = context;
         this._container = container;
         this._state = state ?? {};
-        this._stateStore = new StateStore({ state: this._state });
         prepareContainer(container);
     }
 
     public updateView(context: ComponentFramework.Context<IInputs>): void {
         this._context = context;
-        this._labels ??= getLabels(context);
         renderFrame<IPcfFieldBindingFrameProps<TData>>(this._container, this._parameters.frame, context, {
             providerKind: context.parameters.DataProvider.raw ?? 'Memory',
             parts: this._getParts(),
             onLoadConfig: this._loadConfig,
-            labels: this._labels,
-            stateStore: this._stateStore,
+            state: this._state,
             isUnsavedRecord: this._isUnsavedRecord(),
         });
     }

@@ -7,7 +7,7 @@ import {
 } from '@controls/grid';
 
 /** The grid's setup a view carries in `control.parameters`. */
-export interface IPcfBindingGridParameters {
+export interface IPcfDatasetControlGridParameters {
     /** AG Grid Enterprise license key. */
     licenseKey?: string;
     rowHeight?: number;
@@ -32,15 +32,15 @@ export interface IPcfBindingGridParameters {
     colDefs?: IGridColDef[];
 }
 
-export interface IPcfBindingGridProps {
+export interface IPcfDatasetControlGridProps {
     /** Built from the open view; read when the view mounts. */
     modules: IGridModule[];
 }
 
 /** The grid a PCF's dataset control frame draws, set up by the open view's `control.parameters`. */
-export const PcfBindingGrid = (props: IPcfBindingGridProps) => {
+export const PcfDatasetControlGrid = (props: IPcfDatasetControlGridProps) => {
     const view = useDatasetControl().getView();
-    const parameters = (view?.control?.parameters ?? {}) as IPcfBindingGridParameters;
+    const parameters = (view?.control?.parameters ?? {}) as IPcfDatasetControlGridParameters;
     return <ServerSideGrid
         key={view?.id}
         stateKey="grid"
@@ -82,7 +82,7 @@ const mergeModeControl = (control?: IGridColumnModeControl, changes?: IGridColum
 } : control;
 
 /** The modules a view's `control.parameters` turn on. */
-export const createPcfBindingGridModules = (parameters: IPcfBindingGridParameters): IGridModule[] => {
+export const createPcfDatasetControlGridModules = (parameters: IPcfDatasetControlGridParameters): IGridModule[] => {
     const modules: IGridModule[] = [];
     if (parameters.licenseKey) {
         modules.push(createLicenseModule({ key: parameters.licenseKey }));

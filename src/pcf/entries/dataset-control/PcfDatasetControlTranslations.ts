@@ -1,11 +1,11 @@
 import { Liquid } from "liquidjs";
-import type { IPcfBindingConfig, IPcfBindingView } from "./PcfBindingEntry";
+import type { IPcfBindingConfig, IPcfBindingView } from "./PcfDatasetControlEntry";
 
 /** The `Translations` binding: each key's text by LCID. */
-export type PcfBindingTranslationDictionary = { [key: string]: { [languageId: string]: string } };
+export type PcfDatasetControlTranslationDictionary = { [key: string]: { [languageId: string]: string } };
 
-export interface IPcfBindingTranslationsParameters {
-    dictionary: PcfBindingTranslationDictionary;
+export interface IPcfDatasetControlTranslationsParameters {
+    dictionary: PcfDatasetControlTranslationDictionary;
     languageId: number;
 }
 
@@ -19,12 +19,12 @@ const MARKER_VARIABLE = /(\w+)\s*:\s*'([^']*)'/g;
 const TEMPLATE_VARIABLE = /\{\{\s*(\w+)\s*\}\}/g;
 
 /** Resolves the `{{t 'key'}}` markers of a binding in the user's language. */
-export class PcfBindingTranslations {
-    private _dictionary: PcfBindingTranslationDictionary;
+export class PcfDatasetControlTranslations {
+    private _dictionary: PcfDatasetControlTranslationDictionary;
     private _languageId: string;
     private _missingKeys = new Set<string>();
 
-    constructor(parameters: IPcfBindingTranslationsParameters) {
+    constructor(parameters: IPcfDatasetControlTranslationsParameters) {
         this._dictionary = parameters.dictionary;
         this._languageId = String(parameters.languageId);
     }
