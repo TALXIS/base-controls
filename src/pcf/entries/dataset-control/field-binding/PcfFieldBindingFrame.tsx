@@ -44,7 +44,7 @@ export const createPcfFieldBindingFrame = <TData = unknown,>(key: string, Body: 
 
 const PcfFieldBindingFrame = <TData,>(props: IPcfFieldBindingFrameProps<TData> & { children: React.ReactNode }) => {
     const styles = useMemo(() => getPcfDatasetControlStyles(), []);
-    return <PcfRoot context={props.context} state={props.state} className={styles.frameRoot} controlClassName={styles.frameRoot}>
+    return <PcfRoot context={props.context} state={props.state} className={styles.frameRoot}>
         {props.isUnsavedRecord ? <PcfDatasetControlUnsavedRecord /> : <PcfFieldBindingDatasetControl {...props} />}
     </PcfRoot>;
 };
