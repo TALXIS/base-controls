@@ -32,6 +32,7 @@ import { TASK_TOOLTIP_LABELS_HU } from '@controls/task-grid/gantt/modules/task-t
 import { LOOKUP_MANY_LABELS_HU } from '@controls/task-grid/modules/lookup-many/labels/hu';
 import { TEMPLATES_LABELS_HU } from '@controls/task-grid/modules/templates/labels/hu';
 import { ERROR_MESSAGE_BAR_LABELS_HU } from '@ui/error-message-bar/labels/hu';
+import { ERROR_STATE_LABELS_HU } from '@ui/error-state/labels/hu';
 import { LOADING_BOUNDARY_LABELS_HU } from '@ui/loading-boundary/labels/hu';
 import { RUNTIME_EXECUTE_ERROR_LABELS_HU } from '@controls/runtime-host/adapters/execute-error/labels/hu';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_HU } from '@ui/notifications/message-bar/labels/hu';
@@ -74,6 +75,7 @@ export const HUNGARIAN_LABELS: Labels = {
     ...LOOKUP_MANY_LABELS_HU,
     ...TEMPLATES_LABELS_HU,
     ...ERROR_MESSAGE_BAR_LABELS_HU,
+    ...ERROR_STATE_LABELS_HU,
     ...LOADING_BOUNDARY_LABELS_HU,
     ...RUNTIME_EXECUTE_ERROR_LABELS_HU,
     ...NOTIFICATION_MESSAGE_BAR_LABELS_HU,

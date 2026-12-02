@@ -32,6 +32,7 @@ import { TASK_TOOLTIP_LABELS_SV } from '@controls/task-grid/gantt/modules/task-t
 import { LOOKUP_MANY_LABELS_SV } from '@controls/task-grid/modules/lookup-many/labels/sv';
 import { TEMPLATES_LABELS_SV } from '@controls/task-grid/modules/templates/labels/sv';
 import { ERROR_MESSAGE_BAR_LABELS_SV } from '@ui/error-message-bar/labels/sv';
+import { ERROR_STATE_LABELS_SV } from '@ui/error-state/labels/sv';
 import { LOADING_BOUNDARY_LABELS_SV } from '@ui/loading-boundary/labels/sv';
 import { RUNTIME_EXECUTE_ERROR_LABELS_SV } from '@controls/runtime-host/adapters/execute-error/labels/sv';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_SV } from '@ui/notifications/message-bar/labels/sv';
@@ -74,6 +75,7 @@ export const SWEDISH_LABELS: Labels = {
     ...LOOKUP_MANY_LABELS_SV,
     ...TEMPLATES_LABELS_SV,
     ...ERROR_MESSAGE_BAR_LABELS_SV,
+    ...ERROR_STATE_LABELS_SV,
     ...LOADING_BOUNDARY_LABELS_SV,
     ...RUNTIME_EXECUTE_ERROR_LABELS_SV,
     ...NOTIFICATION_MESSAGE_BAR_LABELS_SV,

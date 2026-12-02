@@ -32,6 +32,7 @@ import { TASK_TOOLTIP_LABELS_CS } from '@controls/task-grid/gantt/modules/task-t
 import { LOOKUP_MANY_LABELS_CS } from '@controls/task-grid/modules/lookup-many/labels/cs';
 import { TEMPLATES_LABELS_CS } from '@controls/task-grid/modules/templates/labels/cs';
 import { ERROR_MESSAGE_BAR_LABELS_CS } from '@ui/error-message-bar/labels/cs';
+import { ERROR_STATE_LABELS_CS } from '@ui/error-state/labels/cs';
 import { LOADING_BOUNDARY_LABELS_CS } from '@ui/loading-boundary/labels/cs';
 import { RUNTIME_EXECUTE_ERROR_LABELS_CS } from '@controls/runtime-host/adapters/execute-error/labels/cs';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_CS } from '@ui/notifications/message-bar/labels/cs';
@@ -74,6 +75,7 @@ export const CZECH_LABELS: Labels = {
     ...LOOKUP_MANY_LABELS_CS,
     ...TEMPLATES_LABELS_CS,
     ...ERROR_MESSAGE_BAR_LABELS_CS,
+    ...ERROR_STATE_LABELS_CS,
     ...LOADING_BOUNDARY_LABELS_CS,
     ...RUNTIME_EXECUTE_ERROR_LABELS_CS,
     ...NOTIFICATION_MESSAGE_BAR_LABELS_CS,

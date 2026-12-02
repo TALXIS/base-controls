@@ -32,6 +32,7 @@ import { TASK_TOOLTIP_LABELS } from '@controls/task-grid/gantt/modules/task-tool
 import { LOOKUP_MANY_LABELS } from '@controls/task-grid/modules/lookup-many/labels/en';
 import { TEMPLATES_LABELS } from '@controls/task-grid/modules/templates/labels/en';
 import { ERROR_MESSAGE_BAR_LABELS } from '@ui/error-message-bar/labels/en';
+import { ERROR_STATE_LABELS } from '@ui/error-state/labels/en';
 import { LOADING_BOUNDARY_LABELS } from '@ui/loading-boundary/labels/en';
 import { RUNTIME_EXECUTE_ERROR_LABELS } from '@controls/runtime-host/adapters/execute-error/labels/en';
 import { NOTIFICATION_MESSAGE_BAR_LABELS } from '@ui/notifications/message-bar/labels/en';
@@ -74,6 +75,7 @@ export const BASE_CONTROLS_LABEL_SETS: ILabelSet[] = [
     LOOKUP_MANY_LABELS,
     TEMPLATES_LABELS,
     ERROR_MESSAGE_BAR_LABELS,
+    ERROR_STATE_LABELS,
     LOADING_BOUNDARY_LABELS,
     RUNTIME_EXECUTE_ERROR_LABELS,
     NOTIFICATION_MESSAGE_BAR_LABELS,

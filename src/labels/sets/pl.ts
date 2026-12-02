@@ -32,6 +32,7 @@ import { TASK_TOOLTIP_LABELS_PL } from '@controls/task-grid/gantt/modules/task-t
 import { LOOKUP_MANY_LABELS_PL } from '@controls/task-grid/modules/lookup-many/labels/pl';
 import { TEMPLATES_LABELS_PL } from '@controls/task-grid/modules/templates/labels/pl';
 import { ERROR_MESSAGE_BAR_LABELS_PL } from '@ui/error-message-bar/labels/pl';
+import { ERROR_STATE_LABELS_PL } from '@ui/error-state/labels/pl';
 import { LOADING_BOUNDARY_LABELS_PL } from '@ui/loading-boundary/labels/pl';
 import { RUNTIME_EXECUTE_ERROR_LABELS_PL } from '@controls/runtime-host/adapters/execute-error/labels/pl';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_PL } from '@ui/notifications/message-bar/labels/pl';
@@ -74,6 +75,7 @@ export const POLISH_LABELS: Labels = {
     ...LOOKUP_MANY_LABELS_PL,
     ...TEMPLATES_LABELS_PL,
     ...ERROR_MESSAGE_BAR_LABELS_PL,
+    ...ERROR_STATE_LABELS_PL,
     ...LOADING_BOUNDARY_LABELS_PL,
     ...RUNTIME_EXECUTE_ERROR_LABELS_PL,
     ...NOTIFICATION_MESSAGE_BAR_LABELS_PL,

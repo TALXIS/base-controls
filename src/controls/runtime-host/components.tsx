@@ -1,4 +1,4 @@
-import type { IErrorMessageBarComponents } from "@ui/error-message-bar";
+import type { IErrorStateComponents } from "@ui/error-state";
 import type { ILoadingBoundaryComponents } from "@ui/loading-boundary";
 import type { ILoadingOverlayComponents } from "@ui/loading";
 import type { IRuntimeExecuteErrorComponents } from "./adapters/execute-error";
@@ -11,7 +11,7 @@ export interface IRuntimeHostComponents {
     /** What stands in for the runtime until it is ready. */
     placeholder: Partial<ILoadingBoundaryComponents>;
     /** What stands in for the runtime when its init failed or its UI threw. */
-    mountError: Partial<IErrorMessageBarComponents>;
+    mountError: Partial<IErrorStateComponents>;
     /** What covers the ready runtime while its loading is shown. */
     loadingOverlay: Partial<ILoadingOverlayComponents>;
     /** How a failure of `execute` is shown. */

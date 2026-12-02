@@ -12,6 +12,7 @@ export * from './tag-picker';
 export * from './time-picker';
 export * from './notifications';
 export * from './error-message-bar';
+export * from './error-state';
 export * from './loading-boundary';
 export * from './loading';
 export * from './field';
