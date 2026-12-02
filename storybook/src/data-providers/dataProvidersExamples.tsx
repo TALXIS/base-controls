@@ -113,7 +113,7 @@ const GridExample = () => {
             <DefaultButton text='Search "printer"' onClick={searchPrinter} />
             <DefaultButton text='Next page' onClick={nextPage} />
         </Stack>
-        <DatasetControl onLoad={async () => ({ provider: tickets, destroyProviderOnUnmount: false })} height='340px'>
+        <DatasetControl onLoad={async () => ({ provider: tickets })} destroyProviderOnUnmount={false} height='340px'>
             <DatasetControl.Body>
                 <ClientSideGrid modules={[createSortingModule()]} />
             </DatasetControl.Body>
@@ -237,7 +237,7 @@ const GridExample = () => {
             <DefaultButton text='Toggle deal 3' onClick={() => deals.toggleSelectedRecordId('deal-3')} />
             <DefaultButton text='Clear the selection' onClick={() => deals.clearSelectedRecordIds()} />
         </Stack>
-        <DatasetControl onLoad={async () => ({ provider: deals, destroyProviderOnUnmount: false })} height='300px'>
+        <DatasetControl onLoad={async () => ({ provider: deals })} destroyProviderOnUnmount={false} height='300px'>
             <DatasetControl.Body>
                 <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />
             </DatasetControl.Body>

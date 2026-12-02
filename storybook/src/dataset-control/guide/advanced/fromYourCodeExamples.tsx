@@ -3,8 +3,8 @@ import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import type { IGridExampleFile } from '../../../grid/GridLivePreview'
 import { DEAL_LIST_TABS, DEALS_RIBBON_FILE, SYNC_MESSAGE_FILE, USER_VIEW_TYPES_FILE, USER_VIEWS_FILE, withDealList } from '../dealListFiles'
 
-const FROM_YOUR_CODE_CODE = `import { ClientSideGrid, createEditingModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlModule, IDatasetControlView, useDatasetControl } from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/client-libraries'
+const FROM_YOUR_CODE_CODE = `import { ClientSideGrid, createEditingModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlModule, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, useDatasetControl } from '@talxis/base-controls'
+import { IDataProvider, Operators, Type } from '@talxis/client-libraries'
 import { DefaultButton, Stack } from '@fluentui/react'
 import { columns, loadDeals } from './deals'
 import { DealsRibbon } from './DealsRibbon'
@@ -12,27 +12,30 @@ import { dealViews, saveDealViewData } from './userViews'
 import { showSyncMessage } from './syncMessage'
 
 //new: the deals closing in the next 30 days by close date
-const CLOSING_SOON: IDatasetControlView = {
-    id: 'closingSoon',
-    name: 'Closing soon',
-    group: { id: 'reports', name: 'Reports' },
-    resolve: provider => {
-        provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'closedate', conditionOperator: Operators.NextXDays.Value, value: '30' }] })
-        //sortDirection 0 is ascending
-        provider.setSorting([{ name: 'closedate', sortDirection: 0 }])
-        return { columns: columns('name', 'owner', 'closedate', 'value') }
-    },
+const CLOSING_SOON: IDatasetControlView = { id: 'closingSoon', name: 'Closing soon', group: { id: 'reports', name: 'Reports' } }
+
+const resolveClosingSoon = (provider: IDataProvider): IDatasetControlViewDefinition => {
+    provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'closedate', conditionOperator: Operators.NextXDays.Value, value: '30' }] })
+    //sortDirection 0 is ascending
+    provider.setSorting([{ name: 'closedate', sortDirection: 0 }])
+    return { columns: columns('name', 'owner', 'closedate', 'value') }
+}
+
+//new: the deals' store with Closing soon added to its views
+const loadDealsClosingSoon = async (): Promise<IDatasetControlViewsStore> => {
+    const store = await loadDeals()
+    return {
+        ...store,
+        getViews: async () => [...await store.getViews(), CLOSING_SOON],
+        getView: async (viewId, provider) => viewId === CLOSING_SOON.id ? resolveClosingSoon(provider) : store.getView(viewId, provider),
+    }
 }
 
 //new: a module of your own loads on every load before onLoad
 const closingSoonModule: IDatasetControlModule<'closingSoon'> = {
     name: 'closingSoon',
-    onLoad: control => {
-        //runs on the views onLoad returns
-        control.hooks.views.add((views: IDatasetControlView[]) => { views.push(CLOSING_SOON) })
-        //what control.modules.get('closingSoon') returns
-        return CLOSING_SOON
-    },
+    //what control.modules.get('closingSoon') returns
+    onLoad: () => CLOSING_SOON,
 }
 
 //new: inside the control, useDatasetControl() returns the control of this load
@@ -52,7 +55,7 @@ const Shortcuts = () => {
     </Stack>
 }
 
-const GridExample = () => <DatasetControl modules={[dealViews, closingSoonModule]} onLoad={loadDeals} onSetup={control => { showSyncMessage(control); saveDealViewData(control) }} height='480px'>
+const GridExample = () => <DatasetControl modules={[dealViews, closingSoonModule]} onLoad={loadDealsClosingSoon} onSetup={control => { showSyncMessage(control); saveDealViewData(control) }} height='480px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher>

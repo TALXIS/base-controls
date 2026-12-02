@@ -3577,26 +3577,41 @@ interface IDatasetControlViewDefinition<TData = unknown> {
     data?: TData;
 }
 
-/** A view the user can switch to. */
-interface IDatasetControlView<TData = unknown, TProvider extends IDataProvider = IDataProvider> {
+/** A view the user can switch to; the store opens it. */
+interface IDatasetControlView {
     id: string;
     name: string;
     /** The header the view is listed under; views without one are listed under "System views". */
     group?: { id: string; name: string };
-    /** Sets up the provider for the view and returns its columns, with any totals or grouping. */
-    resolve: (provider: TProvider) => IDatasetControlViewDefinition<TData> | Promise<IDatasetControlViewDefinition<TData>>;
+    /** Opened when the control has kept no view of its own. */
+    default?: boolean;
+    /** Opened when the control has kept no view, ahead of default. */
+    requested?: boolean;
 }
 
 /** A view as it is opened, with what it sets up. */
-type IDatasetControlResolvedView<TData = unknown> = IDatasetControlView<TData> & IDatasetControlViewDefinition<TData>;
+type IDatasetControlResolvedView<TData = unknown> = IDatasetControlView & IDatasetControlViewDefinition<TData>;
 
-interface IDatasetControlLoadResult<TData = unknown> {
-    provider: IDataProvider;
-    /** The views to switch between; leave out for a control with one view. */
-    views?: IDatasetControlView<TData>[];
-    /** Whether the control destroys the provider when it lets it go, on unmount and reload; defaults to true. */
-    destroyProviderOnUnmount?: boolean;
+/** A store for a control with one view: the provider as it is. */
+interface IDatasetControlSingleViewStore {
+    readonly provider: IDataProvider;
+    getViews?: never;
+    getView?: never;
+    setDefaultView?: never;
 }
+
+/** A store for a control with views to switch between. */
+interface IDatasetControlViewsStore<TData = unknown> {
+    readonly provider: IDataProvider;
+    getViews(): Promise<IDatasetControlView[]>;
+    /** Sets the provider up for the view and returns its columns, with any totals or grouping. */
+    getView(viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition<TData>>;
+    /** Makes the view the user's default; left out when the host cannot keep one. */
+    setDefaultView?(viewId: string): Promise<void>;
+}
+
+/** What the host gives a mount: its provider, and its views when it has them. */
+type IDatasetControlStore<TData = unknown> = IDatasetControlSingleViewStore | IDatasetControlViewsStore<TData>;
 
 
 /** The views the switcher's onLoad returns, and switching between them. */
@@ -3617,6 +3632,8 @@ interface IViewSwitcherProps {
     components?: Partial<{ onRender: (props: IButtonProps) => JSX.Element | null }>;
     /** What adds to the switcher, such as DatasetControl.UserQueries. */
     children?: React.ReactNode;
+    /** Offers Set as default for the open view when the store has setDefaultView. */
+    enableSetDefault?: boolean;
 }
 
 /** A feature of the control, loaded on every mount; TName is its name in IDatasetControlModuleMap. */
@@ -3651,7 +3668,8 @@ interface IUserQueryListItem {
 interface IUserQueriesStore<TData = unknown> {
     /** The user's views, sorted as listed. */
     getViews(): Promise<IUserQueryListItem[]>;
-    getView(viewId: string): Promise<IUserQueryView<TData>>;
+    /** Sets the provider up for the view and returns what it keeps. */
+    getView(viewId: string, provider: IDataProvider): Promise<IUserQueryView<TData>>;
     /** Saves a new view and returns its id. */
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;
@@ -3708,7 +3726,7 @@ declare const createDataverseUserQueriesModule: <TData>(parameters: ITalxisUserQ
 declare class DataverseUserQueriesStore<TData = unknown> implements IUserQueriesStore<TData> {
     constructor(parameters: ITalxisUserQueriesModuleParameters & { table: IDataverseUserQueriesTable });
     getViews(): Promise<IUserQueryListItem[]>;
-    getView(viewId: string): Promise<IUserQueryView<TData>>;
+    getView(viewId: string, provider: IDataProvider): Promise<IUserQueryView<TData>>;
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;
     createManageProvider(): IDataProvider;
@@ -4126,7 +4144,7 @@ interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The provider shown, once the status is ready. */
     getProvider(): IDataProvider | undefined;
     /** The views of this mount, from onLoad; empty before they loaded. */
-    getViews(): IDatasetControlView<TData>[];
+    getViews(): IDatasetControlView[];
     /** The view the provider shown is for. */
     getViewId(): string | undefined;
     /** That view as it was resolved, with its columns and data. */
@@ -4143,8 +4161,10 @@ interface IDatasetControl<TData = unknown> extends IRuntime {
 interface IDatasetControlProps<TData = unknown> {
     /** The control's modules, each with a unique name; read on every mount. */
     modules?: IDatasetControlModule[];
-    /** Creates the provider and lists the views; called on every mount. */
-    onLoad: (control: IDatasetControl<TData>) => IDatasetControlLoadResult<TData> | Promise<IDatasetControlLoadResult<TData>>;
+    /** Returns the store the provider and views come from, behind the skeleton; called on every mount. */
+    onLoad: (control: IDatasetControl<TData>) => IDatasetControlStore<TData> | Promise<IDatasetControlStore<TData>>;
+    /** Whether the control destroys the provider when it lets it go, on unmount and reload; defaults to true. */
+    destroyProviderOnUnmount?: boolean;
     children: React.ReactNode;
     /** '100%' fills the parent; the content's height when left out. */
     height?: string;
@@ -4507,7 +4527,10 @@ interface IDatasetControlModuleMap {
 }
 
 /** A view of the tasks, set up on the task provider it is opened on. */
-type ITaskGridView = IDatasetControlView<ITaskViewData, ITaskDataProvider>;
+interface ITaskGridView extends IDatasetControlView {
+    /** Sets up the provider for the view and returns its columns, with any totals or grouping. */
+    resolve: (provider: ITaskDataProvider) => IDatasetControlViewDefinition<ITaskViewData> | Promise<IDatasetControlViewDefinition<ITaskViewData>>;
+}
 
 /** What a TaskDatasetControl's onLoad returns. */
 interface ITaskGridLoadResult {
@@ -4634,7 +4657,7 @@ declare function translateLabels<T extends { [key: string]: string }>(set: ILabe
 declare class LocalStorageUserQueriesStore<TData = unknown> implements IUserQueriesStore<TData> {
     constructor(parameters: { storageKey: string });
     getViews(): Promise<IUserQueryListItem[]>;
-    getView(viewId: string): Promise<IUserQueryView<TData>>;
+    getView(viewId: string, provider: IDataProvider): Promise<IUserQueryView<TData>>;
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;
     createManageProvider(): IDataProvider;

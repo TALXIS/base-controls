@@ -429,7 +429,7 @@ for (const store of STORES) {
 }
 
 /** The finished app's entry: the stores in views, the map view and the store's form in a panel. */
-export const STORE_OPENINGS_CODE = `import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IGrid, Panel, useDatasetControl } from '@talxis/base-controls'
+export const STORE_OPENINGS_CODE = `import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IDatasetControlViewsStore, IGrid, Panel, useDatasetControl } from '@talxis/base-controls'
 import { IRecord, Operators, Type } from '@talxis/client-libraries'
 import { PanelType } from '@fluentui/react'
 import { createStoresProvider, OPEN, VIEW_COLUMNS } from './stores'
@@ -442,22 +442,35 @@ interface IStoreViewData {
     ui: 'map'
 }
 
-const VIEWS: IDatasetControlView<IStoreViewData>[] = [
-    { id: 'all', name: 'All stores', resolve: () => ({ columns: VIEW_COLUMNS }) },
-    {
-        id: 'notopen',
-        name: 'Not open yet',
-        //the stores still to open, soonest first
-        resolve: provider => {
-            provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.DoesNotEqual.Value, value: String(OPEN) }] })
-            provider.setSorting([{ name: 'openingdate', sortDirection: 0 }])
-            return { columns: VIEW_COLUMNS }
-        },
-    },
-    { id: 'map', name: 'On the map', resolve: () => ({ columns: VIEW_COLUMNS, data: { ui: 'map' } }) },
+const VIEWS: IDatasetControlView[] = [
+    { id: 'all', name: 'All stores' },
+    { id: 'notopen', name: 'Not open yet' },
+    { id: 'map', name: 'On the map' },
 ]
 
-const loadStores = async () => ({ provider: createStoresProvider(), views: VIEWS })
+//the view the user made their default, kept while the page is open
+let defaultViewId = 'all'
+
+const loadStores = async (): Promise<IDatasetControlViewsStore<IStoreViewData>> => ({
+    provider: createStoresProvider(),
+    getViews: async () => VIEWS.map(view => ({ ...view, default: view.id === defaultViewId })),
+    getView: async (viewId, provider) => {
+        switch (viewId) {
+            case 'notopen':
+                //the stores still to open, soonest first
+                provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.DoesNotEqual.Value, value: String(OPEN) }] })
+                provider.setSorting([{ name: 'openingdate', sortDirection: 0 }])
+                return { columns: VIEW_COLUMNS }
+            case 'map':
+                return { columns: VIEW_COLUMNS, data: { ui: 'map' } }
+            default:
+                return { columns: VIEW_COLUMNS }
+        }
+    },
+    setDefaultView: async viewId => {
+        defaultViewId = viewId
+    },
+})
 
 interface IStoresProps {
     onOpenStore: (store: IRecord) => void
@@ -479,7 +492,7 @@ const Stores = (props: IStoresProps) => {
     return <>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
-                <DatasetControl.ViewSwitcher />
+                <DatasetControl.ViewSwitcher enableSetDefault />
             </DatasetControl.Header.Start>
             <DatasetControl.Header.End>
                 <StoresRibbon />

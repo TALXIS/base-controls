@@ -2,7 +2,7 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { DEAL_LIST_TABS } from '../dealListFiles'
 
-const FIRST_DEAL_LIST_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlLoadResult } from '@talxis/base-controls'
+const FIRST_DEAL_LIST_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { IMemoryProviderEntityMetadata, MemoryDataProvider } from '@talxis/client-libraries'
 
 //the docs dataset's deals, kept outside onLoad
@@ -12,7 +12,7 @@ const deals = DEAL_ROWS.map(row => ({ ...row }))
 const metadata: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: DEAL_PRIMARY_ID, PrimaryNameAttribute: 'name', LogicalName: 'docs_deal', QuickFindColumns: ['name'] }
 
 //called on every load for the provider the parts work on
-const loadDeals = async (): Promise<IDatasetControlLoadResult> => ({
+const loadDeals = async (): Promise<IDatasetControlStore> => ({
     provider: new MemoryDataProvider({ dataSource: deals, metadata, columns: DEAL_COLUMNS }),
 })
 

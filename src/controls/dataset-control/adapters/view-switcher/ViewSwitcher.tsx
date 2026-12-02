@@ -17,13 +17,15 @@ export interface IViewSwitcherProps {
     components?: IViewSwitcherComponents;
     /** What adds to the switcher, such as `DatasetControl.UserQueries`. */
     children?: ReactNode;
+    /** Offers Set as default for the open view when the store has `setDefaultView`; read once, at mount. */
+    enableSetDefault?: boolean;
 }
 
 /** Switches the control between the views its `onLoad` returns, listed by their group. */
 export const ViewSwitcher = (props: IViewSwitcherProps) => {
     const runtime = useDatasetControlInternal();
     const provider = useDataProviderEvents(['onLoading']);
-    const viewSwitcher = useProvidePart(runtime, 'viewSwitcher', () => new DatasetControlViewSwitcher({ services: runtime.services }));
+    const viewSwitcher = useProvidePart(runtime, 'viewSwitcher', () => new DatasetControlViewSwitcher({ services: runtime.services, enableSetDefault: props.enableSetDefault }));
     const labels = useLabels(VIEW_SWITCHER_LABELS);
     const views = viewSwitcher.getViews();
     const currentView = viewSwitcher.getView();
@@ -44,8 +46,14 @@ export const ViewSwitcher = (props: IViewSwitcherProps) => {
     const viewItems: IContextualMenuItem[] = [...getGroups().values()].flatMap(({ group, views: groupViews }, index) => [
         ...(index > 0 ? [{ key: `${group.id}-divider`, itemType: ContextualMenuItemType.Divider }] : []),
         { key: `${group.id}-header`, itemType: ContextualMenuItemType.Header, iconProps: { iconName: 'ViewList' }, text: group.name },
-        ...groupViews.map(view => ({ key: view.id, text: view.name, onClick: () => viewSwitcher.select(view.id) })),
+        ...groupViews.map(view => ({ key: view.id, text: view.name, secondaryText: view.default ? labels.get('viewSwitcher.default') : undefined, onClick: () => viewSwitcher.select(view.id) })),
     ]);
+    if (currentView && viewSwitcher.isSetDefaultEnabled() && viewSwitcher.canSetDefault(currentView.id)) {
+        viewItems.push(
+            { key: 'setAsDefaultDivider', itemType: ContextualMenuItemType.Divider },
+            { key: 'setAsDefault', text: labels.get('viewSwitcher.setAsDefault'), iconProps: { iconName: 'Pinned' }, onClick: () => void viewSwitcher.setDefault(currentView.id) },
+        );
+    }
 
     return <>
         <DatasetControlUi.ViewSwitcher

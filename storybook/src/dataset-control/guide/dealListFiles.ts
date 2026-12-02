@@ -7,8 +7,8 @@ export const DEAL_LIST_TABS: IRunnerTab[] = ['preview', 'code', 'data']
 /** The deals, their provider and views, and the loader every load calls. */
 export const DEALS_FILE: IGridExampleFile = {
     name: 'deals.ts',
-    code: `import { IDatasetControlLoadResult, IDatasetControlView } from '@talxis/base-controls'
-import { IMemoryProviderEntityMetadata, MemoryDataProvider, Operators, Type } from '@talxis/client-libraries'
+    code: `import { IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { IDataProvider, IMemoryProviderEntityMetadata, MemoryDataProvider, Operators, Type } from '@talxis/client-libraries'
 
 //the docs dataset's deals, kept outside onLoad
 export const deals = DEAL_ROWS.map(row => ({ ...row }))
@@ -18,35 +18,29 @@ const metadata: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: DEAL_PRIMA
 //a view's columns by name, in the order it shows them
 export const columns = (...names: string[]) => names.map((name, order) => ({ name, order }))
 
-export const createDealViews = (user: string): IDatasetControlView[] => [
-    {
-        id: 'my',
-        name: 'My deals',
-        resolve: provider => {
-            provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'owner', conditionOperator: Operators.Equal.Value, value: user }] })
-            return { columns: [...columns('name', 'stage', 'value', 'closedate'), { name: 'owner', isHidden: true }] }
-        },
-    },
-    { id: 'all', name: 'All deals', resolve: () => ({ columns: columns('name', 'owner', 'stage', 'value', 'probability', 'closedate') }) },
-    {
-        id: 'won',
-        name: 'Won deals',
-        resolve: provider => {
-            provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'stage', conditionOperator: Operators.Equal.Value, value: '4' }] })
-            return { columns: [...columns('name', 'owner', 'value', 'closedate'), { name: 'stage', isHidden: true }] }
-        },
-    },
-    {
-        id: 'biggest',
-        name: 'Biggest deals',
-        group: { id: 'reports', name: 'Reports' },
-        resolve: provider => {
-            //sortDirection 1 is descending
-            provider.setSorting([{ name: 'value', sortDirection: 1 }])
-            return { columns: columns('name', 'value', 'stage') }
-        },
-    },
+const DEAL_VIEWS: IDatasetControlView[] = [
+    { id: 'my', name: 'My deals' },
+    { id: 'all', name: 'All deals' },
+    { id: 'won', name: 'Won deals' },
+    { id: 'biggest', name: 'Biggest deals', group: { id: 'reports', name: 'Reports' } },
 ]
+
+export const createDealViews = (user: string): Record<string, (provider: IDataProvider) => IDatasetControlViewDefinition> => ({
+    my: provider => {
+        provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'owner', conditionOperator: Operators.Equal.Value, value: user }] })
+        return { columns: [...columns('name', 'stage', 'value', 'closedate'), { name: 'owner', isHidden: true }] }
+    },
+    all: () => ({ columns: columns('name', 'owner', 'stage', 'value', 'probability', 'closedate') }),
+    won: provider => {
+        provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'stage', conditionOperator: Operators.Equal.Value, value: '4' }] })
+        return { columns: [...columns('name', 'owner', 'value', 'closedate'), { name: 'stage', isHidden: true }] }
+    },
+    biggest: provider => {
+        //sortDirection 1 is descending
+        provider.setSorting([{ name: 'value', sortDirection: 1 }])
+        return { columns: columns('name', 'value', 'stage') }
+    },
+})
 
 //stands in for asking the server who is signed in
 const loadSignedInUser = async () => {
@@ -55,12 +49,17 @@ const loadSignedInUser = async () => {
 }
 
 //called on every load for the provider the parts work on
-export const loadDeals = async (): Promise<IDatasetControlLoadResult> => {
+export const loadDeals = async (): Promise<IDatasetControlViewsStore> => {
     const user = await loadSignedInUser()
     const provider = new MemoryDataProvider({ dataSource: deals, metadata })
     //offers every deal column to the views and to Edit columns
     provider.hooks.availableColumns.add(columns => columns.push(...DEAL_COLUMNS))
-    return { provider, views: createDealViews(user) }
+    const resolveView = createDealViews(user)
+    return {
+        provider,
+        getViews: async () => DEAL_VIEWS,
+        getView: async (viewId, provider) => resolveView[viewId](provider),
+    }
 }
 `,
 }

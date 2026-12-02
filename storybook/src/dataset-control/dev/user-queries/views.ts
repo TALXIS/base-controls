@@ -38,50 +38,42 @@ const WON = '4'
 
 const byValue = (provider: IDataProvider) => provider.setSorting([{ name: 'value', sortDirection: 1 }])
 
-const SYSTEM_VIEWS: IDatasetControlView<IDealViewData>[] = [
-    { id: 'all', name: 'All deals', resolve: () => ({ columns: columns('name', 'owner', 'stage', 'value', 'probability', 'closedate') }) },
-    {
-        id: 'won',
-        name: 'Won deals',
-        resolve: provider => {
-            provider.setFiltering(where('stage', Operators.Equal, WON))
-            return { columns: [...columns('name', 'owner', 'value', 'closedate'), ...hidden('stage')] }
-        },
-    },
-    {
-        id: 'likely',
-        name: 'Likely to close',
-        resolve: provider => {
-            provider.setFiltering(where('probability', Operators.GreaterThanOrEqual, '70'))
-            return { columns: columns('name', 'owner', 'probability') }
-        },
-    },
-    {
-        id: 'pipeline',
-        name: 'Board: Pipeline',
-        resolve: provider => {
-            byValue(provider)
-            return { columns: columns('name', 'owner', 'stage', 'value'), data: { layout: 'board' } }
-        },
-    },
-    {
-        id: 'biggest',
-        name: 'Gallery: Biggest deals',
-        resolve: provider => {
-            byValue(provider)
-            return { columns: columns('name', 'value', 'stage'), data: { layout: 'gallery' } }
-        },
-    },
-    {
-        id: 'closing',
-        name: 'Timeline: Closing dates',
-        resolve: provider => {
-            provider.setFiltering(where('stage', Operators.LessThan, WON))
-            return { columns: [...columns('name', 'owner', 'closedate'), ...hidden('stage')], data: { layout: 'timeline' } }
-        },
-    },
-    { id: 'owners', name: 'Leaderboard: Account managers', resolve: () => ({ columns: columns('name', 'owner', 'value'), data: { layout: 'leaderboard' } }) },
+const SYSTEM_VIEWS: IDatasetControlView[] = [
+    { id: 'all', name: 'All deals' },
+    { id: 'won', name: 'Won deals' },
+    { id: 'likely', name: 'Likely to close' },
+    { id: 'pipeline', name: 'Board: Pipeline' },
+    { id: 'biggest', name: 'Gallery: Biggest deals' },
+    { id: 'closing', name: 'Timeline: Closing dates' },
+    { id: 'owners', name: 'Leaderboard: Account managers' },
 ]
+
+const resolveView: Record<string, (provider: IDataProvider) => IDatasetControlViewDefinition<IDealViewData>> = {
+    all: () => ({ columns: columns('name', 'owner', 'stage', 'value', 'probability', 'closedate') }),
+    won: provider => {
+        provider.setFiltering(where('stage', Operators.Equal, WON))
+        return { columns: [...columns('name', 'owner', 'value', 'closedate'), ...hidden('stage')] }
+    },
+    likely: provider => {
+        provider.setFiltering(where('probability', Operators.GreaterThanOrEqual, '70'))
+        return { columns: columns('name', 'owner', 'probability') }
+    },
+    pipeline: provider => {
+        byValue(provider)
+        return { columns: columns('name', 'owner', 'stage', 'value'), data: { layout: 'board' } }
+    },
+    biggest: provider => {
+        byValue(provider)
+        return { columns: columns('name', 'value', 'stage'), data: { layout: 'gallery' } }
+    },
+    closing: provider => {
+        provider.setFiltering(where('stage', Operators.LessThan, WON))
+        return { columns: [...columns('name', 'owner', 'closedate'), ...hidden('stage')], data: { layout: 'timeline' } }
+    },
+    owners: () => ({ columns: columns('name', 'owner', 'value'), data: { layout: 'leaderboard' } }),
+}
+
+const DEFAULT_VIEW_KEY = 'scratch.userQueries.defaultView'
 
 /** The items, followed by numbered copies of them, so the lists are long enough to scroll. */
 export const withCopies = <T extends { id: string, name: string }>(items: T[], rounds: number): T[] => [
@@ -108,7 +100,7 @@ export const createDealViewDataModule = (): IDatasetControlModule => ({
 })
 
 /** The deals and the system views; the control opens a view on the provider. */
-export const loadDeals = async (): Promise<IDatasetControlLoadResult> => {
+export const loadDeals = async (): Promise<IDatasetControlViewsStore<IDealViewData>> => {
     await new Promise(resolve => setTimeout(resolve, 600))
     const provider = new MemoryDataProvider({
         dataSource: DEAL_ROWS.map(row => ({ ...row })),
@@ -116,7 +108,15 @@ export const loadDeals = async (): Promise<IDatasetControlLoadResult> => {
     })
     //offers every deal column to Edit columns and user views
     provider.hooks.availableColumns.add(columns => columns.push(...DEALS))
-    return { provider, views: withCopies(SYSTEM_VIEWS, 4) }
+    return {
+        provider,
+        getViews: async () => {
+            const defaultViewId = localStorage.getItem(DEFAULT_VIEW_KEY)
+            return withCopies(SYSTEM_VIEWS, 4).map(view => ({ ...view, default: view.id === defaultViewId }))
+        },
+        getView: async (viewId, provider) => resolveView[viewId.replace(/-\\d+$/, '')](provider),
+        setDefaultView: async viewId => localStorage.setItem(DEFAULT_VIEW_KEY, viewId),
+    }
 }
 `,
 }

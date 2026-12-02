@@ -13,13 +13,13 @@ const GridExample = () => <DatasetControl onLoad={loadDeals} height='480px'>
 </DatasetControl>
 `
 
-const EVERY_DATA_TYPE_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlLoadResult } from '@talxis/base-controls'
+const EVERY_DATA_TYPE_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { deals, DealsProvider, metadata } from './deals'
 
 //all twenty deal columns, each copied
 const columns = [...DEAL_COLUMNS, ...DEAL_DETAIL_COLUMNS].map(column => ({ ...column, metadata: { ...column.metadata } }))
 
-const loadEveryColumn = async (): Promise<IDatasetControlLoadResult> => ({ provider: new DealsProvider({ dataSource: deals, metadata, columns }) })
+const loadEveryColumn = async (): Promise<IDatasetControlStore> => ({ provider: new DealsProvider({ dataSource: deals, metadata, columns }) })
 
 const GridExample = () => <DatasetControl onLoad={loadEveryColumn} height='480px'>
     <DatasetControl.Body>

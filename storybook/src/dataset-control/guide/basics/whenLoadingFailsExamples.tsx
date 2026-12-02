@@ -2,14 +2,14 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { DEAL_LIST_TABS, withDealList } from '../dealListFiles'
 
-const WHEN_LOADING_FAILS_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlLoadResult } from '@talxis/base-controls'
+const WHEN_LOADING_FAILS_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { loadDeals } from './deals'
 
 //new: counts every load, the first one included
 let attempt = 0
 
 //new: the deals service does not answer on odd attempts
-const loadDealsOrFail = async (): Promise<IDatasetControlLoadResult> => {
+const loadDealsOrFail = async (): Promise<IDatasetControlStore> => {
     attempt++
     if (attempt % 2 === 1) {
         await new Promise(resolve => setTimeout(resolve, 600))

@@ -52,7 +52,7 @@ const GridExample = () => <DatasetControl onLoad={loadRemoteDeals} height='480px
 
 const REMOTE_DEALS_FILE: IGridExampleFile = {
     name: 'remoteDeals.ts',
-    code: `import { IDatasetControlLoadResult } from '@talxis/base-controls'
+    code: `import { IDatasetControlStore } from '@talxis/base-controls'
 import { dealColumns, deals, DealsProvider, metadata } from './deals'
 
 let hasFailed = false
@@ -74,7 +74,7 @@ class RemoteDeals extends DealsProvider {
 }
 
 //grouped by account manager, with the value totalled
-export const loadRemoteDeals = async (): Promise<IDatasetControlLoadResult> => {
+export const loadRemoteDeals = async (): Promise<IDatasetControlStore> => {
     const provider = new RemoteDeals({ dataSource: deals, metadata, columns: dealColumns })
     provider.grouping.addGroupBy({ columnName: 'owner', alias: 'owner_group' })
     provider.aggregation.addAggregation({ columnName: 'value', alias: 'value_sum', aggregationFunction: 'sum' })

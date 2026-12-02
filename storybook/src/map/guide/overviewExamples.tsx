@@ -86,7 +86,7 @@ const GridExample = () => <DatasetControl onLoad={loadTrip} height='560px' compo
 
 const TRIP_VIEWS_FILE: IGridExampleFile = {
     name: 'views.ts',
-    code: `import { IDatasetControlLoadResult, IDatasetControlView } from '@talxis/base-controls'
+    code: `import { IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { IDataProvider, Operators, Type } from '@talxis/client-libraries'
 import { COLUMNS, createCitiesProvider, VISITED, WISHLIST } from './data'
 
@@ -101,12 +101,18 @@ const filterByStatus = (provider: IDataProvider, status: number) => {
 }
 
 const VIEWS: IDatasetControlView[] = [
-    { id: 'all', name: 'All capitals', resolve: () => ({ columns }) },
-    { id: 'wishlist', name: 'Wishlist', resolve: provider => filterByStatus(provider, WISHLIST) },
-    { id: 'visited', name: 'Visited', resolve: provider => filterByStatus(provider, VISITED) },
+    { id: 'all', name: 'All capitals' },
+    { id: 'wishlist', name: 'Wishlist' },
+    { id: 'visited', name: 'Visited' },
 ]
 
-export const loadTrip = async (): Promise<IDatasetControlLoadResult> => {
+const resolveView: Record<string, (provider: IDataProvider) => IDatasetControlViewDefinition> = {
+    all: () => ({ columns }),
+    wishlist: provider => filterByStatus(provider, WISHLIST),
+    visited: provider => filterByStatus(provider, VISITED),
+}
+
+export const loadTrip = async (): Promise<IDatasetControlViewsStore> => {
     const provider = createCitiesProvider()
     //a second per load, like a server, so the placeholder and the cover show
     const getDataAsync = provider.getDataAsync.bind(provider)
@@ -114,7 +120,11 @@ export const loadTrip = async (): Promise<IDatasetControlLoadResult> => {
         await new Promise(resolve => setTimeout(resolve, 1000))
         return getDataAsync(...args)
     }
-    return { provider, views: VIEWS }
+    return {
+        provider,
+        getViews: async () => VIEWS,
+        getView: async (viewId, provider) => resolveView[viewId](provider),
+    }
 }
 `,
 }

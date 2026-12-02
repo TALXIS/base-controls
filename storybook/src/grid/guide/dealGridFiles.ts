@@ -31,7 +31,7 @@ const RULES: { [columnName: string]: IAttributeMetadata } = {
 `
     return {
         name: 'deals.ts',
-        code: `import { IDatasetControlLoadResult } from '@talxis/base-controls'
+        code: `import { IDatasetControlStore } from '@talxis/base-controls'
 import { ${hasRules ? 'IAttributeMetadata, ' : ''}IColumn, IMemoryProviderEntityMetadata, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/client-libraries'
 
 //the docs dataset's deals, kept outside onLoad so a saved value stays
@@ -57,7 +57,7 @@ ${hasRules ? refusal : ''}        return super.onRecordSave(deal)
 }
 
 //called on every load for the provider the grid draws
-export const loadDeals = async (): Promise<IDatasetControlLoadResult> => ({ provider: new DealsProvider({ dataSource: deals, metadata, columns: dealColumns }) })
+export const loadDeals = async (): Promise<IDatasetControlStore> => ({ provider: new DealsProvider({ dataSource: deals, metadata, columns: dealColumns }) })
 `,
     }
 }

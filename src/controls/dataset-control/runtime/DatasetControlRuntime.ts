@@ -14,7 +14,7 @@ import type { IDatasetControlQuickFind } from "./parts/quick-find/DatasetControl
 import type { IDatasetControlPagination } from "./parts/pagination/DatasetControlPagination";
 import type { IDatasetControlPageSizeSwitcher } from "./parts/page-size-switcher/DatasetControlPageSizeSwitcher";
 import type { IDatasetControlEditColumns } from "./parts/edit-columns/DatasetControlEditColumns";
-import type { IDatasetControlStore, IDatasetControlViewsStore } from "./DatasetControlStore";
+import type { IDatasetControlStore } from "./DatasetControlStore";
 
 const PROVIDER_ERROR_NOTIFICATION_ID = 'provider-error';
 
@@ -167,14 +167,15 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         const userQueries = this.modules.find('userQueries');
         this._isProviderOwned = this._getProps().destroyProviderOnUnmount !== false;
         const removeProvider = this._services.provide('provider', provider);
+        const removeStore = this._services.provide('store', store);
         try {
             //the user's views are listed after the host's
-            this._views = [...store.getViews ? await store.getViews() : [], ...userQueries?.getViews() ?? []];
+            this._views = [...await store.getViews?.() ?? [], ...userQueries?.getViews() ?? []];
             //a failed view stays on the state, so the remount that retries it opens it again
             const viewId = this._resolveViewId(this._state.getViewId());
             const listed = this._views.find(view => view.id === viewId);
             if (listed) {
-                const definition = userQueries?.hasView(listed.id) ? await userQueries.getView(listed.id, provider) : await (store as IDatasetControlViewsStore).getView(listed.id, provider);
+                const definition = userQueries?.hasView(listed.id) ? await userQueries.getView(listed.id, provider) : await store.getView!(listed.id, provider);
                 this._view = { ...listed, ...definition };
                 //before the columns, which a related column is resolved through
                 const linking = this._view.linking ?? provider.getLinking();
@@ -199,6 +200,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         }
         catch (error) {
             removeProvider();
+            removeStore();
             this._releaseProvider(provider);
             throw error;
         }
@@ -241,8 +243,11 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
     }
 
     //a kept view may have been removed since
-    private _resolveViewId(viewId: string | undefined): string | undefined {
-        return this._views.some(view => view.id === viewId) ? viewId : (this._views.find(view => view.default) ?? this._views[0])?.id;
+    private _resolveViewId(keptViewId: string | undefined): string | undefined {
+        if (this._views.some(view => view.id === keptViewId)) {
+            return keptViewId;
+        }
+        return (this._views.find(view => view.requested) ?? this._views.find(view => view.default) ?? this._views[0])?.id;
     }
 
     private _attachProviderError(provider: IDataProvider, notifications: IRuntimeNotifications): () => void {

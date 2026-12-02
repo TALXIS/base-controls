@@ -1,5 +1,5 @@
-import type { IDatasetControlLoadResult, IDatasetControlView } from '@talxis/base-controls'
-import { DataTypes, IAvailableRelatedColumn, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import type { IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { DataTypes, IAvailableRelatedColumn, IColumn, IDataProvider, MemoryDataProvider } from '@talxis/client-libraries'
 import { DEAL_COLUMNS, DEAL_PRIMARY_ID, DEAL_ROWS } from '../grid/data'
 
 //the deal name is what quick find searches
@@ -12,25 +12,22 @@ const columns = (...names: string[]) => names.map((name, order) => ({ ...getDeal
 const hidden = (...names: string[]) => names.map(name => ({ ...getDealColumn(name), isHidden: true }))
 
 const DEAL_VIEWS: IDatasetControlView[] = [
-    { id: 'all', name: 'All deals', resolve: () => ({ columns: columns('name', 'owner', 'stage', 'value', 'probability', 'closedate') }) },
-    {
-        id: 'won',
-        name: 'Won deals',
-        resolve: provider => {
-            provider.setFiltering({ filterOperator: 0, conditions: [{ attributeName: 'stage', conditionOperator: 0, value: '4' }] })
-            return { columns: [...columns('name', 'owner', 'value', 'closedate'), ...hidden('stage')] }
-        },
-    },
-    {
-        id: 'biggest',
-        name: 'Biggest deals',
-        group: { id: 'reports', name: 'Reports' },
-        resolve: provider => {
-            provider.setSorting([{ name: 'value', sortDirection: 1 }])
-            return { columns: columns('name', 'value', 'stage') }
-        },
-    },
+    { id: 'all', name: 'All deals' },
+    { id: 'won', name: 'Won deals' },
+    { id: 'biggest', name: 'Biggest deals', group: { id: 'reports', name: 'Reports' } },
 ]
+
+const resolveView: Record<string, (provider: IDataProvider) => IDatasetControlViewDefinition> = {
+    all: () => ({ columns: columns('name', 'owner', 'stage', 'value', 'probability', 'closedate') }),
+    won: provider => {
+        provider.setFiltering({ filterOperator: 0, conditions: [{ attributeName: 'stage', conditionOperator: 0, value: '4' }] })
+        return { columns: [...columns('name', 'owner', 'value', 'closedate'), ...hidden('stage')] }
+    },
+    biggest: provider => {
+        provider.setSorting([{ name: 'value', sortDirection: 1 }])
+        return { columns: columns('name', 'value', 'stage') }
+    },
+}
 
 const ACCOUNT_SCOPE = {
     name: 'accountid',
@@ -65,7 +62,11 @@ const createDealsProvider = () => {
 }
 
 /** The deals provider and its views; loads like a server would. */
-export const loadDeals = async (): Promise<IDatasetControlLoadResult> => {
+export const loadDeals = async (): Promise<IDatasetControlViewsStore> => {
     await new Promise(resolve => setTimeout(resolve, 600))
-    return { provider: createDealsProvider(), views: DEAL_VIEWS }
+    return {
+        provider: createDealsProvider(),
+        getViews: async () => DEAL_VIEWS,
+        getView: async (viewId, provider) => resolveView[viewId](provider),
+    }
 }

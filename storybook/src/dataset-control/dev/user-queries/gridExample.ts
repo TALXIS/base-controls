@@ -12,7 +12,7 @@ const GridExample = () => {
     return <DatasetControl modules={datasetControlModules} onLoad={loadDeals} stateKey='scratch-user-queries' height='600px'>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
-                <DatasetControl.ViewSwitcher>
+                <DatasetControl.ViewSwitcher enableSetDefault>
                     <DatasetControl.UserQueries />
                 </DatasetControl.ViewSwitcher>
             </DatasetControl.Header.Start>

@@ -64,7 +64,7 @@ const SELECTED_VALUE_TYPES_FILE: IGridExampleFile = {
 `),
 }
 
-const BOARD_PER_VIEW_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlView, useDatasetControl } from '@talxis/base-controls'
+const BOARD_PER_VIEW_CODE = `import { ClientSideGrid, DatasetControl, IDatasetControlView, IDatasetControlViewsStore, useDatasetControl } from '@talxis/base-controls'
 import { columns, loadDeals } from './deals'
 import { DealBoard } from './DealBoard'
 
@@ -74,15 +74,15 @@ interface IDealViewData {
 }
 
 //new: a view whose data asks for the board
-const BOARD: IDatasetControlView = {
-    id: 'board',
-    name: 'Board',
-    resolve: () => ({ columns: columns('name', 'owner', 'stage', 'value'), data: { ui: 'board' } }),
-}
+const BOARD: IDatasetControlView = { id: 'board', name: 'Board' }
 
-const loadDealsAndBoard = async () => {
-    const { provider, views = [] } = await loadDeals()
-    return { provider, views: [...views, BOARD] }
+const loadDealsAndBoard = async (): Promise<IDatasetControlViewsStore> => {
+    const store = await loadDeals()
+    return {
+        ...store,
+        getViews: async () => [...await store.getViews(), BOARD],
+        getView: async (viewId, provider) => viewId === BOARD.id ? { columns: columns('name', 'owner', 'stage', 'value'), data: { ui: 'board' } } : store.getView(viewId, provider),
+    }
 }
 
 //new: the body reads its view once per load

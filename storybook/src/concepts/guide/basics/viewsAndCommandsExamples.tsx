@@ -2,28 +2,33 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { STORE_OPENINGS_TABS, STORES_RIBBON_FILE, withStoreOpenings } from '../storeOpeningsFiles'
 
-const VIEWS_AND_COMMANDS_CODE = `import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView } from '@talxis/base-controls'
+const VIEWS_AND_COMMANDS_CODE = `import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { Operators, Type } from '@talxis/client-libraries'
 import { createStoresProvider, OPEN, VIEW_COLUMNS } from './stores'
 import { StoresRibbon } from './StoresRibbon'
 
-//new: each view sets the provider up as it opens, and returns its columns
 const VIEWS: IDatasetControlView[] = [
-    { id: 'all', name: 'All stores', resolve: () => ({ columns: VIEW_COLUMNS }) },
-    {
-        id: 'notopen',
-        name: 'Not open yet',
-        //the stores still to open, soonest first
-        resolve: provider => {
-            provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.DoesNotEqual.Value, value: String(OPEN) }] })
-            provider.setSorting([{ name: 'openingdate', sortDirection: 0 }])
-            return { columns: VIEW_COLUMNS }
-        },
-    },
+    { id: 'all', name: 'All stores' },
+    { id: 'notopen', name: 'Not open yet' },
 ]
 
 //new: the views come with the provider
-const loadStores = async () => ({ provider: createStoresProvider(), views: VIEWS })
+const loadStores = async (): Promise<IDatasetControlViewsStore> => ({
+    provider: createStoresProvider(),
+    getViews: async () => VIEWS,
+    //new: each view sets the provider up as it opens, and returns its columns
+    getView: async (viewId, provider) => {
+        switch (viewId) {
+            case 'notopen':
+                //the stores still to open, soonest first
+                provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.DoesNotEqual.Value, value: String(OPEN) }] })
+                provider.setSorting([{ name: 'openingdate', sortDirection: 0 }])
+                return { columns: VIEW_COLUMNS }
+            default:
+                return { columns: VIEW_COLUMNS }
+        }
+    },
+})
 
 const Stores = () => <>
     <DatasetControl.Header>

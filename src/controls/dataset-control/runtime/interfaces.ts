@@ -10,6 +10,7 @@ import type { IDatasetControlPageSizeSwitcher } from "./parts/page-size-switcher
 import type { IDatasetControlEditColumns } from "./parts/edit-columns/DatasetControlEditColumns";
 import type { IRibbon } from "@controls/ribbon";
 import type { DatasetControlSurfaces, IDatasetControlSurfaces } from "./DatasetControlSurfaces";
+import type { IDatasetControlStore } from "./DatasetControlStore";
 
 /** A header views are listed under in the view switcher. */
 export interface IDatasetControlViewGroup {
@@ -48,6 +49,8 @@ export interface IDatasetControlView {
     group?: IDatasetControlViewGroup;
     /** Opened when the control has kept no view of its own. */
     default?: boolean;
+    /** Opened when the control has kept no view, ahead of `default`. */
+    requested?: boolean;
 }
 
 /** A view as it is opened, with what it sets up. */
@@ -122,6 +125,8 @@ export interface IDatasetControlServiceMap {
     runtime: IDatasetControlInternal;
     /** The provider `onLoad` handed over, there before its view resolves. */
     provider: IDataProvider;
+    /** The store `onLoad` returned. */
+    store: IDatasetControlStore;
     labels: Pick<LabelsService, 'getLabels'>;
     surfaces: DatasetControlSurfaces;
 }

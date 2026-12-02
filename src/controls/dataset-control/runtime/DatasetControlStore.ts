@@ -7,6 +7,7 @@ export interface IDatasetControlSingleViewStore {
     readonly provider: IDataProvider;
     getViews?: never;
     getView?: never;
+    setDefaultView?: never;
 }
 
 /** A store for a control with views to switch between. */
@@ -16,6 +17,8 @@ export interface IDatasetControlViewsStore<TData = unknown> {
     getViews(): Promise<IDatasetControlView[]>;
     /** Sets the provider up for the view and returns its columns, with any totals or grouping. */
     getView(viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition<TData>>;
+    /** Makes the view the user's default; left out when the host cannot keep one. */
+    setDefaultView?(viewId: string): Promise<void>;
 }
 
 /** What the host gives a mount: its provider, and its views when it has them. */
