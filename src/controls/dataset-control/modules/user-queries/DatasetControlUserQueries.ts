@@ -86,16 +86,15 @@ export class DatasetControlUserQueries {
     /** The user's views, in their own group. */
     public getViews(): IDatasetControlView[] {
         const group = { id: USER_QUERIES_GROUP, name: this._labels.get('userQueries.myViewsHeader') };
-        return this._views.map(({ id, name, default: isDefault, requested }) => ({ id, name, group, default: this.canSetDefaultView() && isDefault, requested }));
+        return this._views.map(({ id, name, default: isDefault, requested }) => ({ id, name, group, default: this.isSetDefaultEnabled() && isDefault, requested }));
     }
 
     public hasView(viewId: string): boolean {
         return this._views.some(view => view.id === viewId);
     }
 
-    /** Whether a user view can be the default. */
-    public canSetDefaultView(): boolean {
-        return this._commands.enableSetDefault === true && !!this._store.setDefaultView;
+    public isSetDefaultEnabled(): boolean {
+        return this._commands.enableSetDefault === true;
     }
 
     /** Makes the view the user's default; `undefined` clears it. */
@@ -167,7 +166,7 @@ export class DatasetControlUserQueries {
         if (name) {
             this._run(async () => {
                 const viewId = await this._store.createView(name, this._getView());
-                if (this.canSetDefaultView()) {
+                if (this.isSetDefaultEnabled()) {
                     await this.setDefaultView(viewId);
                 }
                 await this._datasetControl.loadView(viewId);

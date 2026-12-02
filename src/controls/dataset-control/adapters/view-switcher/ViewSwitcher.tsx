@@ -17,7 +17,7 @@ export interface IViewSwitcherProps {
     components?: IViewSwitcherComponents;
     /** What adds to the switcher, such as `DatasetControl.UserQueries`. */
     children?: ReactNode;
-    /** Offers Set as default for the open view when the store has `setDefaultView`; read once, at mount. */
+    /** Offers Set as default for the views `onLoad`'s store listed; read once, at mount. */
     enableSetDefault?: boolean;
 }
 
@@ -48,7 +48,7 @@ export const ViewSwitcher = (props: IViewSwitcherProps) => {
         { key: `${group.id}-header`, itemType: ContextualMenuItemType.Header, iconProps: { iconName: 'ViewList' }, text: group.name },
         ...groupViews.map(view => ({ key: view.id, text: view.name, secondaryText: view.default ? labels.get('viewSwitcher.default') : undefined, onClick: () => viewSwitcher.select(view.id) })),
     ]);
-    if (currentView && viewSwitcher.isSetDefaultEnabled() && viewSwitcher.canSetDefault(currentView.id)) {
+    if (currentView && viewSwitcher.canSetDefault(currentView.id)) {
         viewItems.push(
             { key: 'setAsDefaultDivider', itemType: ContextualMenuItemType.Divider },
             { key: 'setAsDefault', text: labels.get('viewSwitcher.setAsDefault'), iconProps: { iconName: 'Pinned' }, onClick: () => void viewSwitcher.setDefault(currentView.id) },

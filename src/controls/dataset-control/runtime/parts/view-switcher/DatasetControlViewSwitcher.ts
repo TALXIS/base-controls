@@ -7,7 +7,7 @@ export type ViewSwitcherItemsHook = (items: IContextualMenuItem[]) => void;
 
 export interface IDatasetControlViewSwitcherParameters {
     services: IDatasetControlServiceRegistry;
-    /** Offers Set as default for the open view when the store has `setDefaultView`. */
+    /** Offers Set as default for the views `onLoad`'s store listed. */
     enableSetDefault?: boolean;
 }
 
@@ -64,14 +64,14 @@ export class DatasetControlViewSwitcher implements IDatasetControlViewSwitcher {
         return this._enableSetDefault;
     }
 
-    //the store that listed the view keeps it
+    //the user queries module's own flag decides for its views
     public canSetDefault(viewId: string): boolean {
         const view = this.getViews().find(view => view.id === viewId);
         if (!view || view.default) {
             return false;
         }
         const userQueries = this._services.get('runtime').modules.find('userQueries');
-        return userQueries?.hasView(viewId) ? userQueries.canSetDefaultView() : !!this._services.get('store').setDefaultView;
+        return userQueries?.hasView(viewId) ? userQueries.isSetDefaultEnabled() : this._enableSetDefault;
     }
 
     public async setDefault(viewId: string): Promise<void> {
@@ -84,7 +84,7 @@ export class DatasetControlViewSwitcher implements IDatasetControlViewSwitcher {
             else {
                 await this._services.get('store').setDefaultView!(viewId);
                 //a host view becomes the default only once the user's own default is cleared
-                if (userQueries?.canSetDefaultView()) {
+                if (userQueries?.isSetDefaultEnabled()) {
                     await userQueries.setDefaultView(undefined);
                 }
             }

@@ -13,8 +13,8 @@ export class DataverseUserQueriesStore<TData = unknown> implements IUserQueriesS
 
     public async getViews(): Promise<IUserQueryListItem[]> {
         const { name, isDefault } = this._parameters.table.fieldMapping;
-        const entities = await this._retrieveViews([name, isDefault]);
-        return entities.map(entity => ({ id: entity[this._getPrimaryIdAttribute()], name: entity[name] ?? '', default: entity[isDefault] === true }));
+        const entities = await this._retrieveViews(isDefault ? [name, isDefault] : [name]);
+        return entities.map(entity => ({ id: entity[this._getPrimaryIdAttribute()], name: entity[name] ?? '', default: isDefault ? entity[isDefault] === true : undefined }));
     }
 
     public async getView(viewId: string, _provider: IDataProvider): Promise<IUserQueryView<TData>> {
@@ -43,6 +43,9 @@ export class DataverseUserQueriesStore<TData = unknown> implements IUserQueriesS
     public async setDefaultView(viewId: string | undefined): Promise<void> {
         const { table } = this._parameters;
         const { isDefault } = table.fieldMapping;
+        if (!isDefault) {
+            throw new Error(`The table ${table.name} maps no isDefault column to keep the default view in.`);
+        }
         const primaryIdAttribute = this._getPrimaryIdAttribute();
         const changed = (await this._retrieveViews([isDefault])).filter(entity => (entity[isDefault] === true) !== (entity[primaryIdAttribute] === viewId));
         await Promise.all(changed.map(entity => window.Xrm.WebApi.updateRecord(table.name, entity[primaryIdAttribute], { [isDefault]: entity[primaryIdAttribute] === viewId })));

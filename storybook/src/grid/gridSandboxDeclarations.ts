@@ -3632,7 +3632,7 @@ interface IViewSwitcherProps {
     components?: Partial<{ onRender: (props: IButtonProps) => JSX.Element | null }>;
     /** What adds to the switcher, such as DatasetControl.UserQueries. */
     children?: React.ReactNode;
-    /** Offers Set as default for the open view when the store has setDefaultView. */
+    /** Offers Set as default for the views onLoad's store listed; read once, at mount. */
     enableSetDefault?: boolean;
 }
 
@@ -3714,7 +3714,7 @@ interface IDatasetControlUserQueries {
 /** A Dataverse table the user's views are kept in. */
 interface IDataverseUserQueriesTable {
     name: string;
-    fieldMapping: { name: string; layout: string; returnedTypeCode: string; isDefault: string; description?: string; recordId?: string };
+    fieldMapping: { name: string; layout: string; returnedTypeCode: string; isDefault?: string; description?: string; recordId?: string };
 }
 
 interface ITalxisUserQueriesModuleParameters extends IUserQueriesCommands {

@@ -13,7 +13,7 @@ export interface IDataverseUserQueriesTable {
         /** Holds the logical name of the entity a view is of. */
         returnedTypeCode: string;
         /** A two-option column that marks the user's default view. */
-        isDefault: string;
+        isDefault?: string;
         /** Shown in Manage views beside the name. */
         description?: string;
         /** Holds the record a view belongs to; views are not scoped to a record without it. */
