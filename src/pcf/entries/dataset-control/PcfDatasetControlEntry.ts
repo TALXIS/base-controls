@@ -73,50 +73,58 @@ export const renderFrame = <TProps extends IPcfDatasetControlFrameProps>(contain
     ReactDOM.render(createElement(frame, frameProps), container);
 };
 
-export const getMetadata = (context: CommonContext): IPcfBindingConfig['metadata'] => {
-    const { EntityMetadata } = context.parameters;
-    return EntityMetadata?.raw ? JSON.parse(EntityMetadata.raw) : undefined;
-};
+/** The `EntityMetadata` binding's JSON. */
+export const parseMetadata = (value: string | null | undefined): IPcfBindingConfig['metadata'] => value ? JSON.parse(value) : undefined;
 
-/** Hands the config to the client API function and waits for the one it sets, when the PCF names a function. */
-export const runConfigScript = async <TConfig, TData>(context: CommonContext, datasetControl: IDatasetControl<TData>, config: TConfig): Promise<TConfig> => {
-    const functionName = context.parameters.ClientApiFunctionName?.raw;
-    if (!functionName) {
+/** How a host runs the client API function a binding names. */
+export interface IPcfBindingScript {
+    /** None runs without it. */
+    functionName?: string | null;
+    webResourceName?: string | null;
+    controlId?: string;
+    /** Loads the web resource and calls the function, as `Xrm.Utility.executeFunction` does. */
+    executeFunction: (webResourceName: string, functionName: string, parameters: unknown[]) => Promise<unknown>;
+}
+
+/** The client API function a PCF's `ClientApi…` bindings name, run through `Xrm.Utility.executeFunction`. */
+export const getPcfBindingScript = (context: CommonContext): IPcfBindingScript => ({
+    functionName: context.parameters.ClientApiFunctionName?.raw,
+    webResourceName: context.parameters.ClientApiWebResourceName?.raw,
+    //@ts-ignore - typings
+    controlId: context.utils._customControlProperties?.controlId,
+    //@ts-ignore - typings
+    executeFunction: async (webResourceName, functionName, parameters) => await Xrm.Utility.executeFunction(webResourceName, functionName, parameters),
+});
+
+/** Hands the config to the client API function and waits for the one it sets, when the binding names a function. */
+export const runConfigScript = async <TConfig, TData>(script: IPcfBindingScript, datasetControl: IDatasetControl<TData>, config: TConfig): Promise<TConfig> => {
+    if (!script.functionName) {
         return config;
+    }
+    if (!script.webResourceName) {
+        throw new Error('The "ClientApiWebResourceName" parameter is required when "ClientApiFunctionName" is set.');
     }
     let onConfigSet!: (config: TConfig) => void;
     const configSet = new Promise<TConfig>(resolve => onConfigSet = resolve);
     const parameters: IPcfBindingScriptParameters<TConfig, TData> = {
         datasetControl,
-        //@ts-ignore - typings
-        controlId: context.utils._customControlProperties?.controlId,
+        controlId: script.controlId,
         config,
         setConfig: newConfig => onConfigSet(newConfig),
     };
-    //@ts-ignore - typings
-    await Xrm.Utility.executeFunction(getWebResourceName(context), functionName, [parameters]);
+    await script.executeFunction(script.webResourceName, script.functionName, [parameters]);
     return await configSet;
 };
 
-export const getTranslations = (context: CommonContext): PcfDatasetControlTranslations => {
-    const { Translations } = context.parameters;
-    return new PcfDatasetControlTranslations({
-        dictionary: Translations?.raw ? JSON.parse(Translations.raw) : {},
-        languageId: context.userSettings.languageId,
-    });
-};
+/** The `Translations` binding's dictionary, in the user's language. */
+export const createTranslations = (value: string | null | undefined, languageId: number): PcfDatasetControlTranslations => new PcfDatasetControlTranslations({
+    dictionary: value ? JSON.parse(value) : {},
+    languageId,
+});
 
 export const isPartEnabled = (property?: TwoOptionsProperty): boolean => property?.raw ?? true;
 
 const getHeight = (context: CommonContext): string | undefined => context.parameters.Height?.raw?.trim() || undefined;
-
-const getWebResourceName = (context: CommonContext): string => {
-    const name = context.parameters.ClientApiWebResourceName?.raw;
-    if (!name) {
-        throw new Error('The "ClientApiWebResourceName" parameter is required when "ClientApiFunctionName" is set.');
-    }
-    return name;
-};
 
 /** Where both bindings keep the dataset control's state. */
 export const DATASET_CONTROL_STATE_KEY = 'datasetControl';

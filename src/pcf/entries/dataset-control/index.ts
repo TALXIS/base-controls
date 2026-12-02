@@ -1,12 +1,15 @@
 export * from './PcfDatasetControlGrid';
-export type { IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScriptParameters } from './PcfDatasetControlEntry';
+export type { IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScript, IPcfBindingScriptParameters } from './PcfDatasetControlEntry';
+export { PcfDatasetControlUnsavedRecord } from './PcfDatasetControlFrame';
 export type { IPcfDatasetControlFrameProps } from './PcfDatasetControlFrame';
 export * from './field-binding/PcfFieldBindingEntry';
 export * from './field-binding/PcfFieldBindingFrame';
 export * from './field-binding/PcfFieldBindingGrid';
 export * from './dataset-binding/PcfDatasetBindingEntry';
+export * from './dataset-binding/PcfDatasetBinding';
 export * from './dataset-binding/PcfDatasetBindingFrame';
 export * from './dataset-binding/PcfDatasetBindingGrid';
 export type { IPowerAppsDatasetInputs } from './dataset-binding/power-apps/PowerAppsDatasetBridge';
 export { createPowerAppsInlineRibbonModule } from './dataset-binding/power-apps/PowerAppsInlineRibbon';
+export { POWER_APPS_GRID_BODY } from './dataset-binding/power-apps/PowerAppsGridBody';
 export type { IPowerAppsInlineRibbonParameters, PowerAppsInlineRibbon } from './dataset-binding/power-apps/PowerAppsInlineRibbon';

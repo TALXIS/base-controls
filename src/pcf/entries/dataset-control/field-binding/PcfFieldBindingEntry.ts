@@ -1,8 +1,8 @@
 import ReactDOM from 'react-dom';
 import type { IDatasetControl } from '@controls/dataset-control';
 import {
-    getMetadata, getTranslations, IPcfBindingEntryInputs, IPcfBindingConfig, isPartEnabled, prepareContainer, renderFrame,
-    runConfigScript,
+    createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isPartEnabled, parseMetadata, prepareContainer,
+    renderFrame, runConfigScript,
 } from '../PcfDatasetControlEntry';
 import type { IPcfFieldBindingFrameProps, IPcfFieldBindingParts, PcfFieldBindingFrameHost, PcfFieldBindingProviderKind } from './PcfFieldBindingFrame';
 
@@ -62,8 +62,8 @@ export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, T
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfBindingConfig<TData>> => {
         //kept untranslated, so a script sees the markers on every mount
-        this._config = await runConfigScript(this._context, datasetControl, this._config ?? this._getBindingConfig());
-        const translations = getTranslations(this._context);
+        this._config = await runConfigScript(getPcfBindingScript(this._context), datasetControl, this._config ?? this._getBindingConfig());
+        const translations = createTranslations(this._context.parameters.Translations?.raw, this._context.userSettings.languageId);
         return {
             views: this._config.views?.map(view => translations.translateView(view)),
             metadata: translations.translateMetadata(this._config.metadata),
@@ -72,7 +72,7 @@ export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, T
 
     private _getBindingConfig(): IPcfBindingConfig<TData> {
         const { Views } = this._context.parameters;
-        return { views: Views?.raw ? JSON.parse(Views.raw) : [], metadata: getMetadata(this._context) };
+        return { views: Views?.raw ? JSON.parse(Views.raw) : [], metadata: parseMetadata(this._context.parameters.EntityMetadata?.raw) };
     }
 
     //on a record form the table is known, and the id only once the record is first saved

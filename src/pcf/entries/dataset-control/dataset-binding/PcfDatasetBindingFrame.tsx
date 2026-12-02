@@ -6,10 +6,11 @@ import { createIsolatedComponent, IIsolatedComponentProps } from '@controls/isol
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
 import { PcfRoot } from '../../root';
-import { addColumnDefinitions, applyMetadata, DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView, showColumn } from '../PcfDatasetControlEntry';
+import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfDatasetControlEntry';
 import { IPcfDatasetControlFrameProps, PcfDatasetControlUnsavedRecord } from '../PcfDatasetControlFrame';
 import { getPcfDatasetControlStyles } from '../styles';
 import type { IPowerAppsInlineRibbonParameters } from './power-apps/PowerAppsInlineRibbon';
+import { resolvePcfDatasetBindingView } from './PcfDatasetBinding';
 
 /** The host's view as the frame resolves it. */
 export interface IPcfDatasetBindingFrameConfig<TData = unknown> {
@@ -104,20 +105,8 @@ const keepState = <TData,>(view: IPcfBindingView<TData>, stateStore: IStateStore
 
 const getColumnLayout = ({ visualSizeFactor, grouping, aggregation }: IColumn): Partial<IColumn> => ({ visualSizeFactor, grouping, aggregation });
 
-//the host's columns come in the host's order
 const toView = <TData,>(view: IPcfBindingView<TData>, metadata: IPcfBindingConfig['metadata']): IDatasetControlView<TData> => ({
     id: view.id,
     name: view.name,
-    resolve: async provider => {
-        //Dataverse knows the rest
-        addColumnDefinitions(provider, view.columns ?? [], (view.columns ?? []).filter(column => column.isVirtual));
-        provider.setDataSource(view.dataSource);
-        await provider.preload();
-        applyMetadata(provider, metadata);
-        const loadedColumns = new Map(provider.getColumns().map(column => [column.name, column]));
-        const shownColumns = (view.columns ?? []).map(column => showColumn(column, loadedColumns.get(column.name)));
-        const shownNames = new Set(shownColumns.map(column => column.name));
-        const hiddenColumns = [...loadedColumns.values()].filter(column => !shownNames.has(column.name));
-        return { columns: [...shownColumns, ...hiddenColumns], data: view.data, control: view.control };
-    },
+    resolve: provider => resolvePcfDatasetBindingView(provider, { view, metadata }, view.dataSource as string),
 });
