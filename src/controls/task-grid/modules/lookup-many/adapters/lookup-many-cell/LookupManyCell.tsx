@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useOpenErrorDialog } from "@pcf";
-import { ErrorMessageBoundary } from "@ui";
+import { ErrorBoundary } from "@core";
+import { ErrorMessageBar } from "@ui";
 import { useDatasetControlModule } from "@controls/dataset-control";
 import { Grid, IGridCellParams, useGridCell, useGridField, useGridService } from "@controls/grid";
 import { useTaskRuntime } from "../../../../adapters/root/context";
@@ -21,9 +22,9 @@ const LookupManyCellPills = () => {
 
     const onOpen = (reference: ComponentFramework.EntityReference) => runQuietly(() => runtime.tasks.openRelatedRecord(reference, columnName));
 
-    return <ErrorMessageBoundary error={lookupMany.getError()} onOpenDetails={openErrorDialog}>
+    return <ErrorBoundary error={lookupMany.getError()} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} />}>
         <LookupManyUiPills value={field?.getValue() ?? []} onOpen={isNavigationEnabled ? onOpen : undefined} components={components} />
-    </ErrorMessageBoundary>;
+    </ErrorBoundary>;
 };
 
 /** A lookup-many cell with its records on one line and the rest in a hoverable `+N`. */

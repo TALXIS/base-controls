@@ -1,6 +1,7 @@
 import { useDatasetControlModule } from "@controls/dataset-control";
 import { useOpenErrorDialog } from "@pcf";
-import { ErrorMessageBoundary } from "@ui";
+import { ErrorBoundary } from "@core";
+import { ErrorMessageBar } from "@ui";
 import { Grid, IGridCellParams, useGridCell, useGridField } from "@controls/grid";
 import { PREDECESSORS_COLUMN_NAME } from "../../constants";
 import { DependenciesUiCount } from "../../ui";
@@ -12,9 +13,9 @@ const DependenciesCellCount = () => {
     const openErrorDialog = useOpenErrorDialog();
     const direction = cell.getColumnName() === PREDECESSORS_COLUMN_NAME ? 'predecessors' : 'successors';
     const count = (field?.getValue() ?? []).length;
-    return <ErrorMessageBoundary error={dependencies.getError()} onOpenDetails={openErrorDialog}>
+    return <ErrorBoundary error={dependencies.getError()} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} />}>
         <DependenciesUiCount direction={direction} count={count} components={dependencies.components.count} />
-    </ErrorMessageBoundary>;
+    </ErrorBoundary>;
 };
 
 /** A dependencies cell counting the tasks this one waits on or that wait on it. */

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ErrorMessageBoundary } from "@ui";
+import { ErrorBoundary } from "@core";
+import { ErrorState } from "@ui";
 import { IIsolatedFrameParameters, IsolatedFrame } from "../runtime/IsolatedFrame";
 import { IsolatedFrameUiFrame } from "../ui/IsolatedFrameUiFrame";
 
@@ -25,9 +26,9 @@ export const IsolatedFrameHost = (props: IIsolatedFrameHostProps) => {
         setAttempt(attempt => attempt + 1);
     };
 
-    return <ErrorMessageBoundary error={loadError} onRetry={onRetry}>
+    return <ErrorBoundary error={loadError} onRetry={onRetry} fallback={error => <ErrorState {...error} />}>
         <IsolatedFrameView key={attempt} {...props} onLoadFailed={setLoadError} />
-    </ErrorMessageBoundary>;
+    </ErrorBoundary>;
 };
 
 //remounted on every retry, so each attempt starts with a fresh iframe

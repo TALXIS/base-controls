@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { DatasetConstants, IAvailableRelatedColumn, IColumn } from "@talxis/client-libraries";
-import { useEventEmitter, useRerender } from "@core";
+import { ErrorBoundary, useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import { useOpenErrorDialog } from "@pcf";
-import { IErrorMessageBarComponents } from "@ui/error-message-bar";
+import { ErrorMessageBar, IErrorMessageBarComponents } from "@ui/error-message-bar";
 import { DatasetControlUi, IDatasetControlUiHeaderButtonComponents, IDatasetControlUiEditColumnsColumnListComponents, IDatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsSelectorComponents } from "../../ui";
-import { ErrorMessageBoundary } from "@ui";
 import { useDataProviderEvents } from "@data";
 import { useDatasetControlInternal } from "../root";
 import { useProvidePart } from "@controls/runtime-host";
@@ -90,7 +89,7 @@ export const EditColumns = (props: IEditColumnsProps) => {
             onDismiss={() => editColumns.close()}
             commands={editColumns.getCommands(session)}
             components={components.panel}>
-            <ErrorMessageBoundary error={session.getError()} onRetry={retry} onOpenDetails={openErrorDialog} components={components.errorMessage}>
+            <ErrorBoundary error={session.getError()} onRetry={retry} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} components={components.errorMessage} />}>
                 {session.hasScopes() && <DatasetControlUi.EditColumnsScopeSelector
                     key={retryCount}
                     label={labels.get('editColumns.scopeSelectorLabel')}
@@ -113,7 +112,7 @@ export const EditColumns = (props: IEditColumnsProps) => {
                     loadOptions={query => session.getAvailableColumns(query)}
                     onAdd={column => session.addColumn(column)}
                     components={components.columnSelector} />
-            </ErrorMessageBoundary>
+            </ErrorBoundary>
             <DatasetControlUi.EditColumnsColumnList
                 columns={session.getColumns().map(column => ({
                     column,

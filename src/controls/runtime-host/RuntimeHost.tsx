@@ -1,7 +1,7 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { IRuntime, IRuntimeEvents, IStateStore, RuntimeLifecycle, StateContext, useEventEmitter, useLatest, useRerender, useStateStore } from "@core";
+import { ErrorBoundary, IRuntime, IRuntimeEvents, IStateStore, RuntimeLifecycle, StateContext, useEventEmitter, useLatest, useRerender, useStateStore } from "@core";
 import { useOpenErrorDialog } from "@pcf";
-import { ErrorStateBoundary } from "@ui/error-state";
+import { ErrorState } from "@ui/error-state";
 import { LoadingBoundary } from "@ui/loading-boundary";
 import { RuntimeContext, RuntimeStatusContext } from "./context";
 import { IRuntimeHostComponents } from "./components";
@@ -75,15 +75,14 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
     return <RuntimeContext.Provider value={runtime}>
         <RuntimeStatusContext.Provider value={status}>
             <RuntimeHostUiContainer className={props.className} components={props.components?.container}>
-                <ErrorStateBoundary
+                <ErrorBoundary
                     error={status === 'failed' ? lifecycle.getError() : undefined}
                     onRetry={() => lifecycle.remount()}
-                    onOpenDetails={openErrorDialog}
-                    components={props.components?.mountError}>
+                    fallback={error => <ErrorState {...error} onOpenDetails={openErrorDialog} components={props.components?.mountError} />}>
                     <LoadingBoundary isLoading={status === 'initializing'} components={props.components?.placeholder}>
                         <RuntimeStateProvider runtime={runtime}>{props.children}</RuntimeStateProvider>
                     </LoadingBoundary>
-                </ErrorStateBoundary>
+                </ErrorBoundary>
                 <RuntimeLoadingOverlay components={props.components?.loadingOverlay} />
                 <RuntimeExecuteError components={props.components?.executeError} />
             </RuntimeHostUiContainer>

@@ -8,7 +8,7 @@ import { getErrorStateStyles } from "./styles";
 
 export interface IErrorStateProps {
     /** What went wrong, shown below the heading. */
-    message: string;
+    title: string;
     /** Shown by the *Details* button. */
     details?: string;
     /** Adds a *Details* button when there are details, such as `useOpenErrorDialog()`. */
@@ -24,14 +24,14 @@ export const ErrorStateRoot = (props: IErrorStateProps) => {
     const labels = useLabels(ERROR_STATE_LABELS);
     const theme = useTheme();
     const styles = useMemo(() => getErrorStateStyles(theme), [theme]);
-    const { message, details, onOpenDetails, onRetry } = props;
+    const { title, details, onOpenDetails, onRetry } = props;
     const canOpenDetails = !!details && !!onOpenDetails;
 
     const renderButtons = () => components.onRenderButtons({
         className: styles.buttons,
         children: <>
             {onRetry && components.onRenderRetryButton({ text: labels.get('errorState.tryAgain'), iconProps: { iconName: 'Refresh' }, onClick: onRetry })}
-            {canOpenDetails && components.onRenderDetailsButton({ text: labels.get('errorState.details'), onClick: () => onOpenDetails!({ title: message, details: details! }) })}
+            {canOpenDetails && components.onRenderDetailsButton({ text: labels.get('errorState.details'), onClick: () => onOpenDetails!({ title, details: details! }) })}
         </>,
     });
 
@@ -43,7 +43,7 @@ export const ErrorStateRoot = (props: IErrorStateProps) => {
             children: <>
                 <ErrorStateIllustration components={components.illustration} />
                 {components.onRenderHeading({ as: 'h2', className: styles.heading, children: labels.get('errorState.heading') })}
-                {components.onRenderMessage({ as: 'p', className: styles.message, title: message, children: message })}
+                {components.onRenderMessage({ as: 'p', className: styles.message, title, children: title })}
                 {(onRetry || canOpenDetails) && renderButtons()}
             </>,
         }),
