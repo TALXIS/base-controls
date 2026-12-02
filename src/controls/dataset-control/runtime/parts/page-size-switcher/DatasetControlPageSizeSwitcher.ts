@@ -3,8 +3,8 @@ import { IEventSubscriber } from "@core";
 
 /** What the page size switcher raises. */
 export interface IDatasetControlPageSizeSwitcherEvents {
-    /** The page size or the records on the page changed. */
-    onChanged: () => void;
+    /** Fires when the user sets the page size. */
+    onPageSizeChanged: (pageSize: number) => void;
 }
 
 /** Which records of how many the current page shows. */
@@ -48,15 +48,10 @@ export class DatasetControlPageSizeSwitcher implements IDatasetControlPageSizeSw
     public readonly events: IEventEmitter<IDatasetControlPageSizeSwitcherEvents> = new EventEmitter<IDatasetControlPageSizeSwitcherEvents>();
     private _provider: IInternalDataProvider;
     private _pageSizes: number[];
-    private _providerUnsubscribes: (() => void)[];
 
     constructor(parameters: IDatasetControlPageSizeSwitcherParameters) {
         this._provider = parameters.provider as IInternalDataProvider;
         this._pageSizes = parameters.pageSizes ?? DEFAULT_PAGE_SIZES;
-        this._providerUnsubscribes = [
-            this._provider.addEventListener('onNewDataLoaded', this._onChanged),
-            this._provider.addEventListener('onLoading', this._onChanged),
-        ];
     }
 
     public getPageSize(): number {
@@ -76,6 +71,7 @@ export class DatasetControlPageSizeSwitcher implements IDatasetControlPageSizeSw
         provider.executeWithUnsavedChangesBlocker(() => {
             this._paging.setPageSize(pageSize);
             provider.refresh();
+            this.events.dispatchEvent('onPageSizeChanged', pageSize);
         });
     }
 
@@ -93,16 +89,7 @@ export class DatasetControlPageSizeSwitcher implements IDatasetControlPageSizeSw
         return { first, last: `${Math.min(pageEnd, paging.totalResultCount)}`, total: `${paging.totalResultCount}` };
     }
 
-    public destroy(): void {
-        this._providerUnsubscribes.forEach(unsubscribe => unsubscribe());
-    }
-
-
     private get _paging() {
         return this._provider.getPaging();
     }
-
-    private _onChanged = (): void => {
-        this.events.dispatchEvent('onChanged');
-    };
 }
