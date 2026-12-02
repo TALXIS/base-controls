@@ -250,7 +250,9 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         if (this._views.some(view => view.id === keptViewId)) {
             return keptViewId;
         }
-        return (this._views.find(view => view.requested) ?? this._views.find(view => view.default) ?? this._views[0])?.id;
+        const userQueries = this.modules.find('userQueries');
+        const firstUserView = this._views.find(view => userQueries?.hasView(view.id));
+        return (this._views.find(view => view.requested) ?? this._views.find(view => view.default) ?? firstUserView ?? this._views[0])?.id;
     }
 
     private _attachProviderError(provider: IDataProvider, notifications: IRuntimeNotifications): () => void {
