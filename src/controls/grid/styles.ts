@@ -14,6 +14,15 @@ const getAutoHeightStyles = (rowHeight: number, maxVisibleRows: number) => {
         height: 'auto',
         '--ag-auto-height-max-body-height': `${rowHeight * maxVisibleRows}px`,
         '--ag-auto-height-min-body-height': `${Math.min(EMPTY_ROWS_AREA_HEIGHT, rowHeight * maxVisibleRows)}px`,
+        //AG Grid fills the grid's minimum height, so the horizontal scrollbar sits at the bottom
+        '& > div:first-child': {
+            flex: '1 1 auto',
+            display: 'flex',
+            flexDirection: 'column',
+        },
+        '.ag-root-wrapper, .ag-root-wrapper-body, .ag-root': {
+            flex: '1 1 auto',
+        },
     };
 };
 
