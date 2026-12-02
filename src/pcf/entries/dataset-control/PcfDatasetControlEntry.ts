@@ -18,7 +18,7 @@ export interface IPcfBindingEntryInputs {
     /** JSON `PcfDatasetControlTranslationDictionary`, which `{{t 'key'}}` in the bindings is looked up in. */
     Translations?: StringProperty;
     Height?: StringProperty;
-    ClientApiWebResourceName?: StringProperty;
+    ClientApiWebresourceName?: StringProperty;
     /** Called with `IPcfBindingScriptParameters` on every mount, before the data loads. */
     ClientApiFunctionName?: StringProperty;
     EnablePagination?: TwoOptionsProperty;
@@ -89,7 +89,7 @@ export interface IPcfBindingScript {
 /** The client API function a PCF's `ClientApi…` bindings name, run through `Xrm.Utility.executeFunction`. */
 export const getPcfBindingScript = (context: CommonContext): IPcfBindingScript => ({
     functionName: context.parameters.ClientApiFunctionName?.raw,
-    webResourceName: context.parameters.ClientApiWebResourceName?.raw,
+    webResourceName: context.parameters.ClientApiWebresourceName?.raw,
     //@ts-ignore - typings
     controlId: context.utils._customControlProperties?.controlId,
     //@ts-ignore - typings
@@ -102,7 +102,7 @@ export const runConfigScript = async <TConfig, TData>(script: IPcfBindingScript,
         return config;
     }
     if (!script.webResourceName) {
-        throw new Error('The "ClientApiWebResourceName" parameter is required when "ClientApiFunctionName" is set.');
+        throw new Error('The "ClientApiWebresourceName" parameter is required when "ClientApiFunctionName" is set.');
     }
     let onConfigSet!: (config: TConfig) => void;
     const configSet = new Promise<TConfig>(resolve => onConfigSet = resolve);
