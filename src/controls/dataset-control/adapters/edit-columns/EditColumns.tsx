@@ -4,7 +4,7 @@ import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import { useOpenErrorDialog } from "@pcf";
 import { IErrorMessageBarComponents } from "@ui/error-message-bar";
-import { DatasetControlUi, IDatasetControlUiEditColumnsButtonComponents, IDatasetControlUiEditColumnsColumnListComponents, IDatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsSelectorComponents } from "../../ui";
+import { DatasetControlUi, IDatasetControlUiHeaderButtonComponents, IDatasetControlUiEditColumnsColumnListComponents, IDatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsSelectorComponents } from "../../ui";
 import { ErrorMessageBoundary } from "@ui";
 import { useDataProviderEvents } from "@data";
 import { useDatasetControlInternal } from "../root";
@@ -16,7 +16,7 @@ import { IDatasetControlEditColumnsSessionEvents } from "../../runtime/parts/edi
 /** Replacements for the pieces of the column editor. */
 export interface IEditColumnsComponents {
     /** The button that opens the editor. */
-    button?: Partial<IDatasetControlUiEditColumnsButtonComponents>;
+    button?: Partial<IDatasetControlUiHeaderButtonComponents>;
     /** The panel the editor sits in. */
     panel?: Partial<IDatasetControlUiEditColumnsPanelComponents>;
     /** The picker of the entity columns are added from. */
@@ -75,8 +75,9 @@ export const EditColumns = (props: IEditColumnsProps) => {
     };
 
     return <>
-        <DatasetControlUi.EditColumnsButton
+        <DatasetControlUi.Header.Button
             text={labels.get('editColumns.editColumns')}
+            iconName="ColumnOptions"
             onClick={() => editColumns.open()}
             disabled={provider.isLoading()}
             components={components.button} />

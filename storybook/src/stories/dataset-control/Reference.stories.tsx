@@ -332,7 +332,7 @@ The control and every part take \`components\`: see [**Pieces and slots**](?path
 | \`compact\` | \`onRender\` | \`…QuickFindCompactButtonComponents\` | The search button in a compact header |
 | \`callout\` | \`onRender\`, \`onRenderLikeWarning\`, \`onRenderDescription\`, \`onRenderColumns\`, \`onRenderColumn\` | \`…QuickFindCalloutComponents\` | The callout listing the columns searched |
 | **\`EditColumns\`** | | | |
-| \`button\` | \`onRender\`, \`onRenderButton\` | \`…EditColumnsButtonComponents\` | The button that opens the editor |
+| \`button\` | \`onRender\`, \`onRenderButton\` | \`…HeaderButtonComponents\` | The button that opens the editor |
 | \`panel\` | \`onRender\`, \`onRenderFooter\`, \`onRenderCommandBar\` | \`…EditColumnsPanelComponents\` | The editor's panel, its **Save** and **Cancel**, and the commands above the pickers, drawn only when there are some |
 | \`scopeSelector\`, \`columnSelector\` | \`onRenderSelector\`, \`onRenderOption\` | \`…EditColumnsSelectorComponents\` | The *Column source* and column pickers |
 | \`columnList\` | \`onRenderColumn\` | \`…EditColumnsColumnListComponents\` | Each chosen column, with its commands |

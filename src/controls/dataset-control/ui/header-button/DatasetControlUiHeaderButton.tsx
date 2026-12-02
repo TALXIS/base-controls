@@ -1,23 +1,24 @@
 import { useMemo } from "react";
 import { useCompact } from "@ui";
-import { DatasetControlUiEditColumnsButtonComponents, IDatasetControlUiEditColumnsButtonComponents } from "./components";
-import { getDatasetControlUiEditColumnsButtonStyles } from "./styles";
+import { DatasetControlUiHeaderButtonComponents, IDatasetControlUiHeaderButtonComponents } from "./components";
+import { getDatasetControlUiHeaderButtonStyles } from "./styles";
 
-/** Props for the button that opens the column editor. */
-export interface IDatasetControlUiEditColumnsButtonProps {
+/** Props for a button in the header. */
+export interface IDatasetControlUiHeaderButtonProps {
     /** The button's text. */
     text: string;
-    /** Opens the editor. */
+    /** The Fluent icon's name. */
+    iconName: string;
     onClick: () => void;
     disabled?: boolean;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiEditColumnsButtonComponents>;
+    components?: Partial<IDatasetControlUiHeaderButtonComponents>;
 }
 
-/** The button that opens the column editor; only its icon, with the text as a tooltip, while compact. */
-export const DatasetControlUiEditColumnsButton = (props: IDatasetControlUiEditColumnsButtonProps) => {
-    const components = { ...DatasetControlUiEditColumnsButtonComponents, ...props.components };
-    const styles = useMemo(() => getDatasetControlUiEditColumnsButtonStyles(), []);
+/** A button in the header; only its icon, with the text as a tooltip, while compact. */
+export const DatasetControlUiHeaderButton = (props: IDatasetControlUiHeaderButtonProps) => {
+    const components = { ...DatasetControlUiHeaderButtonComponents, ...props.components };
+    const styles = useMemo(() => getDatasetControlUiHeaderButtonStyles(), []);
     const isCompact = useCompact();
     //always wrapped, so the button is not remounted when it turns compact
     return components.onRender({
@@ -25,10 +26,10 @@ export const DatasetControlUiEditColumnsButton = (props: IDatasetControlUiEditCo
         setAriaDescribedBy: false,
         hostClassName: styles.tooltipHost,
         children: components.onRenderButton({
-            className: styles.editColumnsButton,
+            className: styles.button,
             text: isCompact ? undefined : props.text,
             ariaLabel: props.text,
-            iconProps: { iconName: 'ColumnOptions' },
+            iconProps: { iconName: props.iconName },
             onClick: props.onClick,
             disabled: props.disabled,
         }),

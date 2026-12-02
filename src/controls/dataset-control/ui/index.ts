@@ -1,6 +1,7 @@
 import { DatasetControlUiContainer } from './container';
 import { DatasetControlUiSkeleton } from './skeleton';
 import { DatasetControlUiHeader } from './header';
+import { DatasetControlUiHeaderButton } from './header-button';
 import { DatasetControlUiHeaderStart } from './header-start';
 import { DatasetControlUiHeaderEnd } from './header-end';
 import { DatasetControlUiBody } from './body';
@@ -12,7 +13,6 @@ import { DatasetControlUiQuickFind, DatasetControlUiQuickFindCallout, DatasetCon
 import { DatasetControlUiPagination } from './pagination';
 import { DatasetControlUiPageSizeSwitcher } from './page-size-switcher';
 import { DatasetControlUiEmptyState } from './empty-state';
-import { DatasetControlUiEditColumnsButton } from './edit-columns-button';
 import { DatasetControlUiEditColumnsPanel } from './edit-columns-panel';
 import { DatasetControlUiEditColumnsSelector } from './edit-columns-selector';
 import { DatasetControlUiEditColumnsScopeSelector } from './edit-columns-scope-selector';
@@ -22,6 +22,7 @@ import { DatasetControlUiEditColumnsColumnList, DatasetControlUiEditColumnsColum
 export type { IDatasetControlUiContainerProps, IDatasetControlUiContainerComponents } from './container';
 export type { IDatasetControlUiSkeletonProps, IDatasetControlUiSkeletonComponents, IDatasetControlUiSkeletonShimmerProps } from './skeleton';
 export type { IDatasetControlUiHeaderProps, IDatasetControlUiHeaderComponents } from './header';
+export type { IDatasetControlUiHeaderButtonProps, IDatasetControlUiHeaderButtonComponents } from './header-button';
 export type { IDatasetControlUiHeaderStartProps, IDatasetControlUiHeaderStartComponents } from './header-start';
 export type { IDatasetControlUiHeaderEndProps, IDatasetControlUiHeaderEndComponents } from './header-end';
 export type { IDatasetControlUiBodyProps, IDatasetControlUiBodyComponents } from './body';
@@ -33,7 +34,6 @@ export type { IDatasetControlUiQuickFindProps, IDatasetControlUiQuickFindCompone
 export type { IDatasetControlUiPaginationProps, IDatasetControlUiPaginationComponents, IDatasetControlUiPaginationLabels } from './pagination';
 export type { IDatasetControlUiPageSizeSwitcherProps, IDatasetControlUiPageSizeSwitcherComponents } from './page-size-switcher';
 export type { IDatasetControlUiEmptyStateProps, IDatasetControlUiEmptyStateComponents } from './empty-state';
-export type { IDatasetControlUiEditColumnsButtonProps, IDatasetControlUiEditColumnsButtonComponents } from './edit-columns-button';
 export type { IDatasetControlUiEditColumnsPanelProps, IDatasetControlUiEditColumnsPanelComponents, IEditColumnsPanelFooterProps } from './edit-columns-panel';
 export type { IDatasetControlUiEditColumnsSelectorProps, IDatasetControlUiEditColumnsSelectorComponents, IEditColumnsSelectorOptionProps } from './edit-columns-selector';
 export type { IDatasetControlUiEditColumnsScopeSelectorProps } from './edit-columns-scope-selector';
@@ -46,8 +46,8 @@ export interface IDatasetControlUi {
     Container: typeof DatasetControlUiContainer;
     /** The placeholder shown while the control loads. */
     Skeleton: typeof DatasetControlUiSkeleton;
-    /** The row above the records. */
-    Header: typeof DatasetControlUiHeader;
+    /** The row above the records, with the `Button` its parts are drawn with. */
+    Header: typeof DatasetControlUiHeader & { Button: typeof DatasetControlUiHeaderButton };
     /** The header's left region. */
     HeaderStart: typeof DatasetControlUiHeaderStart;
     /** The header's right region. */
@@ -74,8 +74,6 @@ export interface IDatasetControlUi {
     PageSizeSwitcher: typeof DatasetControlUiPageSizeSwitcher;
     /** The empty state. */
     EmptyState: typeof DatasetControlUiEmptyState;
-    /** The button that opens the column editor. */
-    EditColumnsButton: typeof DatasetControlUiEditColumnsButton;
     /** The panel the column editor sits in. */
     EditColumnsPanel: typeof DatasetControlUiEditColumnsPanel;
     /** The select the column editor's pickers are built on. */
@@ -94,7 +92,7 @@ export interface IDatasetControlUi {
 export const DatasetControlUi: IDatasetControlUi = {
     Container: DatasetControlUiContainer,
     Skeleton: DatasetControlUiSkeleton,
-    Header: DatasetControlUiHeader,
+    Header: Object.assign(DatasetControlUiHeader, { Button: DatasetControlUiHeaderButton }),
     HeaderStart: DatasetControlUiHeaderStart,
     HeaderEnd: DatasetControlUiHeaderEnd,
     Body: DatasetControlUiBody,
@@ -108,7 +106,6 @@ export const DatasetControlUi: IDatasetControlUi = {
     Pagination: DatasetControlUiPagination,
     PageSizeSwitcher: DatasetControlUiPageSizeSwitcher,
     EmptyState: DatasetControlUiEmptyState,
-    EditColumnsButton: DatasetControlUiEditColumnsButton,
     EditColumnsPanel: DatasetControlUiEditColumnsPanel,
     EditColumnsSelector: DatasetControlUiEditColumnsSelector,
     EditColumnsScopeSelector: DatasetControlUiEditColumnsScopeSelector,

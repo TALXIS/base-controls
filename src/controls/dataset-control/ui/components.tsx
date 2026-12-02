@@ -1,6 +1,7 @@
 export { DatasetControlUiContainerComponents } from './container';
 export { DatasetControlUiSkeletonComponents } from './skeleton';
 export { DatasetControlUiHeaderComponents } from './header';
+export { DatasetControlUiHeaderButtonComponents } from './header-button';
 export { DatasetControlUiHeaderStartComponents } from './header-start';
 export { DatasetControlUiHeaderEndComponents } from './header-end';
 export { DatasetControlUiBodyComponents } from './body';
@@ -11,7 +12,6 @@ export { DatasetControlUiViewSwitcherComponents } from './view-switcher';
 export { DatasetControlUiQuickFindComponents, DatasetControlUiQuickFindCalloutComponents, DatasetControlUiQuickFindCompactButtonComponents } from './quick-find';
 export { DatasetControlUiPaginationComponents } from './pagination';
 export { DatasetControlUiPageSizeSwitcherComponents } from './page-size-switcher';
-export { DatasetControlUiEditColumnsButtonComponents } from './edit-columns-button';
 export { DatasetControlUiEditColumnsPanelComponents } from './edit-columns-panel';
 export { DatasetControlUiEditColumnsSelectorComponents } from './edit-columns-selector';
 export { DatasetControlUiEditColumnsColumnListComponents } from './edit-columns-column-list';
