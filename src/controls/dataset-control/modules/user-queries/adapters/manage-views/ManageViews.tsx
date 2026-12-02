@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { IDatasetControlLoadResult } from "../../../../runtime/DatasetControlRuntime";
+import type { IDatasetControlStore } from "../../../../runtime/DatasetControlStore";
 import { ClientSideGrid } from "@controls/grid/client-side-grid/ClientSideGrid";
 import { createEditingModule } from "@controls/grid/modules/editing/createEditingModule";
 import { createFilteringModule } from "@controls/grid/modules/filtering/createFilteringModule";
@@ -52,9 +52,9 @@ export const ManageViews = (props: IManageViewsProps) => {
 
     const { header, body, footer, ribbon, quickFind, pagination, ...datasetControl } = props.components?.datasetControl ?? {};
 
-    const onLoad = async (): Promise<IDatasetControlLoadResult> => ({ provider: userQueries.getManageProvider(), destroyProviderOnUnmount: false });
+    const onLoad = async (): Promise<IDatasetControlStore> => ({ provider: userQueries.getManageProvider() });
 
-    return <DatasetControl onLoad={onLoad} height='100%' className={styles.datasetControl} components={datasetControl}>
+    return <DatasetControl onLoad={onLoad} destroyProviderOnUnmount={false} height='100%' className={styles.datasetControl} components={datasetControl}>
         <Header className={styles.header} components={header}>
             <Header.Start>
                 <ManageViewsRibbon userQueries={userQueries} components={ribbon} />

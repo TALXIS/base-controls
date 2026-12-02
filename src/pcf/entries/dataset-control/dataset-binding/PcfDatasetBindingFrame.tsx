@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider } from '@talxis/client-libraries';
-import { DatasetControl, IDatasetControl, IDatasetControlLoadResult, IDatasetControlView } from '@controls/dataset-control';
+import { DatasetControl, IDatasetControl, IDatasetControlStore } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
 import { createIsolatedComponent, IIsolatedComponentProps } from '@controls/isolated-frame';
 import { IStateStore, useStateStore } from '@core';
@@ -63,11 +63,16 @@ const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameP
     const { formatting } = usePcfContext();
     const stateStore = useStateStore();
 
-    const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlLoadResult<TData>> => {
+    const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlStore<TData>> => {
         const { view, metadata } = await props.onLoadConfig(control);
         const provider = new FetchXmlDataProvider({ fetchXml: '', formatting });
         props.onProviderCreated(provider);
-        return { provider, views: [toView(keepState(view, stateStore, props.hostQueryKey), metadata)] };
+        const keptView = keepState(view, stateStore, props.hostQueryKey);
+        return {
+            provider,
+            getViews: async () => [{ id: keptView.id, name: keptView.name }],
+            getView: async (_viewId, provider) => await resolvePcfDatasetBindingView(provider, { view: keptView, metadata }, keptView.dataSource as string),
+        };
     };
 
     //the host draws the view switcher, quick find, column editing and commands above it
@@ -104,9 +109,3 @@ const keepState = <TData,>(view: IPcfBindingView<TData>, stateStore: IStateStore
 };
 
 const getColumnLayout = ({ visualSizeFactor, grouping, aggregation }: IColumn): Partial<IColumn> => ({ visualSizeFactor, grouping, aggregation });
-
-const toView = <TData,>(view: IPcfBindingView<TData>, metadata: IPcfBindingConfig['metadata']): IDatasetControlView<TData> => ({
-    id: view.id,
-    name: view.name,
-    resolve: provider => resolvePcfDatasetBindingView(provider, { view, metadata }, view.dataSource as string),
-});

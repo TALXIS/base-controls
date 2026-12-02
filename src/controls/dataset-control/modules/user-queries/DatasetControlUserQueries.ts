@@ -50,7 +50,6 @@ export class DatasetControlUserQueries {
         this._datasetControl = datasetControl;
         this._store = store;
         this._commands = commands;
-        datasetControl.hooks.views.add(this._addViews);
         datasetControl.parts.observe('viewSwitcher', viewSwitcher => viewSwitcher.hooks.items.add(this._addCommands));
     }
 
@@ -82,6 +81,23 @@ export class DatasetControlUserQueries {
         };
     }
 
+    /** The user's views, in their own group. */
+    public getViews(): IDatasetControlView[] {
+        const group = { id: USER_QUERIES_GROUP, name: this._labels.get('userQueries.myViewsHeader') };
+        return this._views.map(({ id, name }) => ({ id, name, group }));
+    }
+
+    public hasView(viewId: string): boolean {
+        return this._views.some(view => view.id === viewId);
+    }
+
+    /** Sets the provider up for the user's view and returns what it keeps. */
+    public async getView(viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition> {
+        const { columns, linking = [], data, control } = await this._store.getView(viewId, provider);
+        this._applySavedValues(data as SavedValues | undefined, provider);
+        return { columns, linking, data, control };
+    }
+
     /** The user's views as records, for Manage views. */
     public getManageProvider(): IDataProvider {
         this._manageProvider ??= this._store.createManageProvider();
@@ -109,19 +125,7 @@ export class DatasetControlUserQueries {
         return this._datasetControl.getLabels(USER_QUERIES_LABELS);
     }
 
-    //listed after the control's own, in their own group
-    private _addViews = (views: IDatasetControlView[]): void => {
-        const group = { id: USER_QUERIES_GROUP, name: this._labels.get('userQueries.myViewsHeader') };
-        for (const { id, name } of this._views) {
-            views.push({ id, name, group, resolve: provider => this._resolveView(id, provider) });
-        }
-    };
 
-    private _resolveView = async (viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition> => {
-        const { columns, linking = [], data, control } = await this._store.getView(viewId);
-        this._applySavedValues(data as SavedValues | undefined, provider);
-        return { columns, linking, data, control };
-    };
 
     //the switcher reads its items as its menu opens
     private _addCommands = (items: IContextualMenuItem[]): void => {

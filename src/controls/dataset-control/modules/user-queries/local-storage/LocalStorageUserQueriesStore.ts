@@ -14,7 +14,7 @@ export class LocalStorageUserQueriesStore<TData = unknown> implements IUserQueri
         return this._read().map(view => ({ id: view.id, name: view.name ?? '' }));
     }
 
-    public async getView(viewId: string): Promise<IUserQueryView<TData>> {
+    public async getView(viewId: string, _provider: IDataProvider): Promise<IUserQueryView<TData>> {
         const view = this._read().find(view => view.id === viewId)?.view;
         return view ? JSON.parse(view) : { columns: [] };
     }

@@ -5,7 +5,7 @@ import { getClassNames, useControlStateStore, useLatest } from "@core";
 import { useLabelsService } from "@labels";
 import { useTheme } from "@theme";
 import { RuntimeHost } from "@controls/runtime-host";
-import { DatasetControlRuntime, IDatasetControl, IDatasetControlLoadResult, IDatasetControlModule } from "../../runtime";
+import { DatasetControlRuntime, IDatasetControl, IDatasetControlModule, IDatasetControlStore } from "../../runtime";
 import { DatasetControlState } from "../../runtime/DatasetControlState";
 import { IDatasetControlComponents } from "./components";
 import { DatasetControlMount } from "./DatasetControlMount";
@@ -15,8 +15,10 @@ import { DatasetControlUi } from "../../ui";
 export interface IDatasetControlProps<TData = unknown> {
     /** The control's modules; read on every mount. */
     modules?: IDatasetControlModule[];
-    /** Creates the provider and lists the views, behind the skeleton; called on every mount. */
-    onLoad: (control: IDatasetControl<TData>) => IDatasetControlLoadResult<TData> | Promise<IDatasetControlLoadResult<TData>>;
+    /** Returns the store the provider and views come from, behind the skeleton; called on every mount. */
+    onLoad: (control: IDatasetControl<TData>) => IDatasetControlStore<TData> | Promise<IDatasetControlStore<TData>>;
+    /** Whether the control destroys the provider when it lets it go, on unmount and reload; defaults to `true`. */
+    destroyProviderOnUnmount?: boolean;
     /** The parts, laid out in its header, body and footer. */
     children: React.ReactNode;
     /** `'100%'` fills the parent; the content's height when left out. */

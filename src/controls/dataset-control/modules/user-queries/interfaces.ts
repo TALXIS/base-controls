@@ -26,7 +26,8 @@ export interface IUserQueryListItem {
 export interface IUserQueriesStore<TData = unknown> {
     /** The user's views, sorted as listed. */
     getViews(): Promise<IUserQueryListItem[]>;
-    getView(viewId: string): Promise<IUserQueryView<TData>>;
+    /** Sets the provider up for the view and returns what it keeps. */
+    getView(viewId: string, provider: IDataProvider): Promise<IUserQueryView<TData>>;
     /** Saves a new view and returns its id. */
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;

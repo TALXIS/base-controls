@@ -1,6 +1,6 @@
 import type { ITheme } from "@fluentui/react";
 import { IAvailableRelatedColumn, IColumn, IDataProvider, IInternalDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import { HookRegistry, IStateStore, Runtime, ServiceRegistry, IHookPoint, IRuntimeNotifications } from "@core";
+import { IStateStore, Runtime, ServiceRegistry, IRuntimeNotifications } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import type { IDatasetControlProps } from "../adapters/root/Root";
 import { IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn } from "./interfaces";
@@ -14,27 +14,9 @@ import type { IDatasetControlQuickFind } from "./parts/quick-find/DatasetControl
 import type { IDatasetControlPagination } from "./parts/pagination/DatasetControlPagination";
 import type { IDatasetControlPageSizeSwitcher } from "./parts/page-size-switcher/DatasetControlPageSizeSwitcher";
 import type { IDatasetControlEditColumns } from "./parts/edit-columns/DatasetControlEditColumns";
+import type { IDatasetControlStore, IDatasetControlViewsStore } from "./DatasetControlStore";
 
 const PROVIDER_ERROR_NOTIFICATION_ID = 'provider-error';
-
-/** What `onLoad` returns. */
-export interface IDatasetControlLoadResult<TData = unknown> {
-    /** The provider every part works on. */
-    provider: IDataProvider;
-    /** The views to switch between; leave out for a control with one view. */
-    views?: IDatasetControlView<TData>[];
-    /** Whether the control destroys the provider when it lets it go, on unmount and reload; defaults to `true`. */
-    destroyProviderOnUnmount?: boolean;
-}
-
-/** A hook over the views `onLoad` returned, which it adds to or changes in place. */
-export type DatasetControlViewsHook = (views: IDatasetControlView[]) => void;
-
-/** What the parts, the Grid and the skeleton need beside the consumer's API. */
-export interface IDatasetControlHooks {
-    /** The views, applied on every load after `onLoad`. */
-    readonly views: IHookPoint<DatasetControlViewsHook>;
-}
 
 export interface IDatasetControlInternal extends IDatasetControl {
     readonly services: IDatasetControlServiceRegistry;
@@ -42,7 +24,6 @@ export interface IDatasetControlInternal extends IDatasetControl {
     getHeight(): string | undefined;
     /** Where the parts keep their state for a view: the one shown, unless another is given. */
     getViewStateStore(viewId?: string): IStateStore;
-    readonly hooks: IDatasetControlHooks;
 }
 
 export interface IDatasetControlRuntimeParameters {
@@ -62,9 +43,6 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
     private _provider?: IDataProvider;
     private _isProviderOwned = true;
     private _views: IDatasetControlView[] = [];
-    public readonly hooks = {
-        views: new HookRegistry<DatasetControlViewsHook>(),
-    };
     private _viewId?: string;
     private _stopProviderNotifications?: () => void;
     private _view?: IDatasetControlResolvedView;
@@ -184,19 +162,20 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
     }
 
     protected async onInit(): Promise<void> {
-        const { provider, views = [], destroyProviderOnUnmount } = await this._getProps().onLoad(this);
-        this._isProviderOwned = destroyProviderOnUnmount !== false;
+        const store = await this._getProps().onLoad(this) as IDatasetControlStore;
+        const { provider } = store;
+        const userQueries = this.modules.find('userQueries');
+        this._isProviderOwned = this._getProps().destroyProviderOnUnmount !== false;
         const removeProvider = this._services.provide('provider', provider);
         try {
-            //a copy: the hooks change it in place
-            const listedViews = [...views];
-            this.hooks.views.apply(listedViews);
-            this._views = listedViews;
+            //the user's views are listed after the host's
+            this._views = [...store.getViews ? await store.getViews() : [], ...userQueries?.getViews() ?? []];
             //a failed view stays on the state, so the remount that retries it opens it again
             const viewId = this._resolveViewId(this._state.getViewId());
             const listed = this._views.find(view => view.id === viewId);
             if (listed) {
-                this._view = { ...listed, ...await listed.resolve(provider) };
+                const definition = userQueries?.hasView(listed.id) ? await userQueries.getView(listed.id, provider) : await (store as IDatasetControlViewsStore).getView(listed.id, provider);
+                this._view = { ...listed, ...definition };
                 //before the columns, which a related column is resolved through
                 const linking = this._view.linking ?? provider.getLinking();
                 provider.setLinking(linking);

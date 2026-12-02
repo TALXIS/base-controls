@@ -38,8 +38,8 @@ export interface IDatasetControlViewDefinition<TData = unknown> {
     control?: IDatasetControlViewControl;
 }
 
-/** A view the user can switch to. */
-export interface IDatasetControlView<TData = unknown, TProvider extends IDataProvider = IDataProvider> {
+/** A view the user can switch to; the store opens it. */
+export interface IDatasetControlView {
     /** Unique among the control's views. */
     id: string;
     /** Shown in the view switcher. */
@@ -48,12 +48,10 @@ export interface IDatasetControlView<TData = unknown, TProvider extends IDataPro
     group?: IDatasetControlViewGroup;
     /** Opened when the control has kept no view of its own. */
     default?: boolean;
-    /** Sets up the provider for the view and returns its columns, with any totals or grouping. */
-    resolve: (provider: TProvider) => IDatasetControlViewDefinition<TData> | Promise<IDatasetControlViewDefinition<TData>>;
 }
 
 /** A view as it is opened, with what it sets up. */
-export type IDatasetControlResolvedView<TData = unknown> = IDatasetControlView<TData> & IDatasetControlViewDefinition<TData>;
+export type IDatasetControlResolvedView<TData = unknown> = IDatasetControlView & IDatasetControlViewDefinition<TData>;
 
 /** The parts rendered inside the control, each there only while it is rendered. */
 export interface IDatasetControlPartMap extends IRuntimePartMap {
@@ -105,7 +103,7 @@ export interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The provider shown; throws until `onLoad` has handed it over, so read it from `onReady` on. */
     readonly provider: IDataProvider;
     /** The views of this mount, from `onLoad`; empty before they loaded. */
-    getViews(): IDatasetControlView<TData>[];
+    getViews(): IDatasetControlView[];
     /** The view the provider shown is for. */
     getViewId(): string | undefined;
     /** That view as it was resolved, with its columns and data. */

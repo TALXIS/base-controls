@@ -1,6 +1,6 @@
 import type { ICommandBarItemProps, IContextualMenuItem } from "@fluentui/react";
 import type { ITaskSavingChains } from "./saving";
-import type { IDatasetControl, IDatasetControlLoadResult } from "@controls/dataset-control/runtime";
+import type { IDatasetControl, IDatasetControlStore } from "@controls/dataset-control/runtime";
 import type { IPcfContext } from "@pcf/interfaces";
 import type { IEventSubscriber, IRuntime, IServiceRegistry, IHookPoint } from "@core";
 import type { ILabels, ILabelSet, Labels } from "@labels";
@@ -46,7 +46,7 @@ export interface ITaskRuntime extends IRuntime {
     /** Every task action, run through the store under the loading overlay and its error shown. */
     readonly tasks: ITaskActions;
     /** Calls `onLoad`, then builds and provides the provider over the store it returns. */
-    load(): Promise<IDatasetControlLoadResult<ITaskViewData>>;
+    load(): Promise<IDatasetControlStore<ITaskViewData>>;
     /** The view this mount loaded. */
     getView(): ITaskView | undefined;
     getFieldMapping(): IFieldMapping;

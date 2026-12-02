@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { FetchXmlDataProvider, IDataProvider, IFormatting, IMemoryProviderEntityMetadata, MemoryDataProvider } from '@talxis/client-libraries';
-import { DatasetControl, IDatasetControl, IDatasetControlLoadResult, IDatasetControlView } from '@controls/dataset-control';
+import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewDefinition } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
 import { createIsolatedComponent, IIsolatedComponentProps } from '@controls/isolated-frame';
 import { usePcfContext } from '@pcf';
@@ -54,11 +54,13 @@ const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps
     const { formatting } = usePcfContext();
     const { parts } = props;
 
-    const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlLoadResult<TData>> => {
+    const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlStore<TData>> => {
         const { views = [], metadata } = await props.onLoadConfig(control);
+        const provider = createProvider(props.providerKind, metadata, formatting);
         return {
-            provider: createProvider(props.providerKind, metadata, formatting),
-            views: views.map(view => toView(view, views, props.providerKind, metadata)),
+            provider,
+            getViews: async () => views.map(({ id, name, group }) => ({ id, name, group })),
+            getView: async (viewId, provider) => await resolveView(views.find(view => view.id === viewId)!, views, props.providerKind, metadata, provider),
         };
     };
 
@@ -88,26 +90,21 @@ const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps
     </DatasetControl>;
 };
 
-const toView = <TData,>(view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[], kind: PcfFieldBindingProviderKind, metadata: IPcfBindingConfig['metadata']): IDatasetControlView<TData> => ({
-    id: view.id,
-    name: view.name,
-    group: view.group,
-    resolve: async provider => {
-        //every mount creates its provider, so it describes the columns as the open view does
-        addViewColumns(provider, kind, view, views);
-        provider.setDataSource(view.dataSource);
-        //with no columns set, the preload takes them from the saved query's layout or the fetchXml
-        await provider.preload();
-        if (kind === 'FetchXml') {
-            applyMetadata(provider, metadata);
-        }
-        const columns = new Map<string, IDatasetControlViewColumn>(provider.getColumns().map(column => [column.name, column]));
-        for (const column of view.columns ?? []) {
-            columns.set(column.name, showColumn(column, columns.get(column.name)));
-        }
-        return { columns: [...columns.values()], data: view.data, control: view.control };
-    },
-});
+const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[], kind: PcfFieldBindingProviderKind, metadata: IPcfBindingConfig['metadata'], provider: IDataProvider): Promise<IDatasetControlViewDefinition<TData>> => {
+    //every mount creates its provider, so it describes the columns as the open view does
+    addViewColumns(provider, kind, view, views);
+    provider.setDataSource(view.dataSource);
+    //with no columns set, the preload takes them from the saved query's layout or the fetchXml
+    await provider.preload();
+    if (kind === 'FetchXml') {
+        applyMetadata(provider, metadata);
+    }
+    const columns = new Map<string, IDatasetControlViewColumn>(provider.getColumns().map(column => [column.name, column]));
+    for (const column of view.columns ?? []) {
+        columns.set(column.name, showColumn(column, columns.get(column.name)));
+    }
+    return { columns: [...columns.values()], data: view.data, control: view.control };
+};
 
 const createProvider = (kind: PcfFieldBindingProviderKind, metadata: IPcfBindingConfig['metadata'], formatting: IFormatting): IDataProvider => {
     if (kind === 'FetchXml') {

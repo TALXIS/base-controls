@@ -4,9 +4,9 @@ export type { ITalxisUserQueriesModuleParameters, IDataverseUserQueriesModulePar
 export type { IUserQueriesModule, IUserQueriesStore, IUserQueryListItem, IUserQueryColumn, IUserQueryView, IUserQuerySavedValueMap, IUserQueriesModuleParameters, DatasetControlUserQueries, IUserQueriesProps, IUserQueriesComponents, IManageViewsComponents, IUserQueriesUiManageViewsPanelProps, IUserQueriesUiManageViewsPanelComponents } from './modules/user-queries';
 export type { IDatasetControlSurface, IDatasetControlSurfaces, DatasetControlSurfacesHook } from './runtime/DatasetControlSurfaces';
 export type {
-    IDatasetControl, IDatasetControlPartMap, IDatasetControlLoadResult,
+    IDatasetControl, IDatasetControlPartMap, IDatasetControlStore, IDatasetControlSingleViewStore, IDatasetControlViewsStore,
     IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewControl, IDatasetControlResolvedView, IDatasetControlViewGroup, IDatasetControlProviderState, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlModuleLocator,
-    IDatasetControlInternal, DatasetControlViewsHook,
+    IDatasetControlInternal,
 } from './runtime';
 export { useDatasetControl, useDatasetControlModule } from './adapters/root';
 export { useDatasetControlHeader } from './ui/header';

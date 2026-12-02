@@ -18,7 +18,7 @@ export class DataverseUserQueriesStore<TData = unknown> implements IUserQueriesS
         return result.entities.map(entity => ({ id: entity[this._getPrimaryIdAttribute()], name: entity[table.fieldMapping.name] ?? '' }));
     }
 
-    public async getView(viewId: string): Promise<IUserQueryView<TData>> {
+    public async getView(viewId: string, _provider: IDataProvider): Promise<IUserQueryView<TData>> {
         const { name, fieldMapping } = this._parameters.table;
         const entity = await window.Xrm.WebApi.retrieveRecord(name, viewId, `?$select=${fieldMapping.layout}`);
         return readLayout<TData>(entity[fieldMapping.layout]);
