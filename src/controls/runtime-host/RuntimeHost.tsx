@@ -1,10 +1,9 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ErrorBoundary, IRuntime, IRuntimeEvents, IStateStore, RuntimeLifecycle, StateContext, useEventEmitter, useLatest, useRerender, useStateStore } from "@core";
 import { useOpenErrorDialog } from "@pcf";
-import { ErrorState } from "@ui/error-state";
 import { LoadingBoundary } from "@ui/loading-boundary";
 import { RuntimeContext, RuntimeStatusContext } from "./context";
-import { IRuntimeHostComponents } from "./components";
+import { IRuntimeHostComponents, RuntimeMountErrorComponents } from "./components";
 import { RuntimeHostUiContainer } from "./ui";
 import { RuntimeLoadingOverlay } from "./adapters/loading-overlay";
 import { RuntimeExecuteError } from "./adapters/execute-error";
@@ -45,6 +44,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
     const { lifecycle } = runtime;
     const { rerender } = useRerender();
     const openErrorDialog = useOpenErrorDialog();
+    const mountError = { ...RuntimeMountErrorComponents, ...props.components?.mountError };
 
     //subscribed in the commit, before the init below starts
     useEventEmitter<IRuntimeEvents>(lifecycle.events, 'onStatusChanged', rerender);
@@ -78,7 +78,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
                 <ErrorBoundary
                     error={status === 'failed' ? lifecycle.getError() : undefined}
                     onRetry={() => lifecycle.remount()}
-                    fallback={error => <ErrorState {...error} onOpenDetails={openErrorDialog} components={props.components?.mountError} />}>
+                    fallback={error => mountError.onRender({ ...error, onOpenDetails: openErrorDialog })}>
                     <LoadingBoundary isLoading={status === 'initializing'} components={props.components?.placeholder}>
                         <RuntimeStateProvider runtime={runtime}>{props.children}</RuntimeStateProvider>
                     </LoadingBoundary>

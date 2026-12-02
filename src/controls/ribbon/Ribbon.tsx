@@ -1,7 +1,8 @@
 import { ICommandBarItemProps, IIconProps } from "@fluentui/react";
 import { useEventEmitter, useLatest, useRerender } from "@core";
+import { ErrorMessageBar } from "@ui/error-message-bar";
 import { ILoadingBoundaryComponents } from "@ui/loading-boundary";
-import { RuntimeHost, useRuntime } from "@controls/runtime-host";
+import { IRuntimeMountErrorComponents, RuntimeHost, useRuntime } from "@controls/runtime-host";
 import { IRibbonCommand } from "./interfaces";
 import { IRibbon, IRibbonEvents, RibbonRuntime } from "./runtime/RibbonRuntime";
 import { IRibbonComponents } from "./components";
@@ -30,9 +31,13 @@ export const RibbonRoot = (props: IRibbonProps) => {
     const propsRef = useLatest(props);
     const createRuntime = () => new RibbonRuntime({ onLoad: propsRef.current.onLoad && (ribbon => propsRef.current.onLoad!(ribbon)) });
 
-    const { shimmer, container, mountError, loadingOverlay, executeError } = props.components ?? {};
+    const { shimmer, container, loadingOverlay, executeError } = props.components ?? {};
     const placeholder: Partial<ILoadingBoundaryComponents> = {
         onRender: () => <RibbonUiShimmer align={props.align} components={shimmer} />,
+    };
+    const mountError: Partial<IRuntimeMountErrorComponents> = {
+        onRender: error => <ErrorMessageBar {...error} />,
+        ...props.components?.mountError,
     };
 
     return <RuntimeHost<RibbonRuntime> createRuntime={createRuntime} onSetup={ribbon => propsRef.current.onSetup?.(ribbon)} onReady={ribbon => propsRef.current.onReady?.(ribbon)} className={props.className} components={{ container, mountError, placeholder, loadingOverlay, executeError }}>

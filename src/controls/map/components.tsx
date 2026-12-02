@@ -1,4 +1,4 @@
-import type { IErrorStateComponents } from "@ui/error-state";
+import type { IRuntimeMountErrorComponents } from "@controls/runtime-host";
 import type { ILoadingBoundaryComponents } from "@ui/loading-boundary";
 import type { IMapUiContainerComponents } from "./ui";
 
@@ -9,5 +9,5 @@ export interface IMapComponents {
     /** What shows until the map is loaded. */
     loading?: Partial<ILoadingBoundaryComponents>;
     /** How a failed load looks. */
-    errorMessage?: Partial<IErrorStateComponents>;
+    errorMessage?: Partial<IRuntimeMountErrorComponents>;
 }

@@ -1,4 +1,4 @@
-import type { IErrorStateComponents } from "@ui/error-state";
+import { ErrorState, IErrorStateProps } from "@ui/error-state";
 import type { ILoadingBoundaryComponents } from "@ui/loading-boundary";
 import type { ILoadingOverlayComponents } from "@ui/loading";
 import type { IRuntimeExecuteErrorComponents } from "./adapters/execute-error";
@@ -11,9 +11,20 @@ export interface IRuntimeHostComponents {
     /** What stands in for the runtime until it is ready. */
     placeholder: Partial<ILoadingBoundaryComponents>;
     /** What stands in for the runtime when its init failed or its UI threw. */
-    mountError: Partial<IErrorStateComponents>;
+    mountError: Partial<IRuntimeMountErrorComponents>;
     /** What covers the ready runtime while its loading is shown. */
     loadingOverlay: Partial<ILoadingOverlayComponents>;
     /** How a failure of `execute` is shown. */
     executeError: Partial<IRuntimeExecuteErrorComponents>;
 }
+
+/** The replaceable failure drawn in place of the runtime. */
+export interface IRuntimeMountErrorComponents {
+    /** Draws the failure; an `ErrorState` by default. */
+    onRender: (props: Omit<IErrorStateProps, 'components'>) => JSX.Element | null;
+}
+
+/** The defaults for {@link IRuntimeMountErrorComponents}. */
+export const RuntimeMountErrorComponents: IRuntimeMountErrorComponents = {
+    onRender: props => <ErrorState {...props} />,
+};
