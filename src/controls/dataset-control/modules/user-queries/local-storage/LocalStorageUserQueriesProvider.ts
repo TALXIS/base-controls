@@ -31,9 +31,11 @@ export class LocalStorageUserQueriesProvider extends MemoryDataProvider {
     };
 
     //a view the user is still naming is in the data source before it is saved
+    //Manage views edits only names and deletions
     private _store = (): void => {
         const unsavedIds = new Set(this.getRecords().filter(record => record.isNew()).map(record => record.getRecordId()));
-        const savedViews = this.getDataSource().filter(rawRecord => !unsavedIds.has(rawRecord.id));
+        const storedViews = new Map(readViews(this._storageKey).map(view => [view.id, view]));
+        const savedViews = this.getDataSource().filter(rawRecord => !unsavedIds.has(rawRecord.id)).map(rawRecord => ({ ...storedViews.get(rawRecord.id) ?? rawRecord, name: rawRecord.name }));
         window.localStorage.setItem(this._storageKey, JSON.stringify(savedViews));
     };
 }

@@ -11,7 +11,7 @@ export class LocalStorageUserQueriesStore<TData = unknown> implements IUserQueri
     }
 
     public async getViews(): Promise<IUserQueryListItem[]> {
-        return this._read().map(view => ({ id: view.id, name: view.name ?? '' }));
+        return this._read().map(view => ({ id: view.id, name: view.name ?? '', default: view.default === true }));
     }
 
     public async getView(viewId: string, _provider: IDataProvider): Promise<IUserQueryView<TData>> {
@@ -27,6 +27,10 @@ export class LocalStorageUserQueriesStore<TData = unknown> implements IUserQueri
 
     public async updateView(viewId: string, view: IUserQueryView<TData>): Promise<void> {
         this._write(this._read().map(stored => stored.id === viewId ? { ...stored, view: JSON.stringify(view) } : stored));
+    }
+
+    public async setDefaultView(viewId: string | undefined): Promise<void> {
+        this._write(this._read().map(stored => ({ ...stored, default: stored.id === viewId })));
     }
 
     public createManageProvider(): IDataProvider {

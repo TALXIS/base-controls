@@ -13,4 +13,5 @@ export const createLocalStorageUserQueriesModule = <TData,>(parameters: ILocalSt
     enableSaveAsNewView: parameters.enableSaveAsNewView,
     enableSaveChanges: parameters.enableSaveChanges,
     enableManageViews: parameters.enableManageViews,
+    enableSetDefault: parameters.enableSetDefault,
 });

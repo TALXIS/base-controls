@@ -12,4 +12,5 @@ export const createDataverseUserQueriesModule = <TData,>(parameters: IDataverseU
     enableSaveAsNewView: parameters.enableSaveAsNewView,
     enableSaveChanges: parameters.enableSaveChanges,
     enableManageViews: parameters.enableManageViews,
+    enableSetDefault: parameters.enableSetDefault,
 });

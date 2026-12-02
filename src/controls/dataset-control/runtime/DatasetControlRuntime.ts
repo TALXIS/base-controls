@@ -170,7 +170,10 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         const removeStore = this._services.provide('store', store);
         try {
             //the user's views are listed after the host's
-            this._views = [...await store.getViews?.() ?? [], ...userQueries?.getViews() ?? []];
+            const userViews = userQueries?.getViews() ?? [];
+            //the user's default outranks the host's
+            const hostViews = (await store.getViews?.() ?? []).map(view => userViews.some(userView => userView.default) ? { ...view, default: false } : view);
+            this._views = [...hostViews, ...userViews];
             //a failed view stays on the state, so the remount that retries it opens it again
             const viewId = this._resolveViewId(this._state.getViewId());
             const listed = this._views.find(view => view.id === viewId);

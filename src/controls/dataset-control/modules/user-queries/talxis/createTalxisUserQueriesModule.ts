@@ -8,6 +8,7 @@ const TALXIS_TABLE: IDataverseUserQueriesTable = {
         description: 'talxis_description',
         layout: 'talxis_layoutjson',
         returnedTypeCode: 'talxis_returnedtypecode',
+        isDefault: 'talxis_isdefault',
         recordId: 'talxis_recordid',
     },
 };

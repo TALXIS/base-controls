@@ -16,6 +16,8 @@ export interface IUserQueriesCommands {
     /** Save changes, while a user view is shown. */
     enableSaveChanges?: boolean;
     enableManageViews?: boolean;
+    /** Lets a user view be the default when the store has `setDefaultView`; off unless `true`. */
+    enableSetDefault?: boolean;
 }
 
 export interface IDatasetControlUserQueriesParameters extends IUserQueriesCommands {
@@ -84,11 +86,22 @@ export class DatasetControlUserQueries {
     /** The user's views, in their own group. */
     public getViews(): IDatasetControlView[] {
         const group = { id: USER_QUERIES_GROUP, name: this._labels.get('userQueries.myViewsHeader') };
-        return this._views.map(({ id, name }) => ({ id, name, group }));
+        return this._views.map(({ id, name, default: isDefault, requested }) => ({ id, name, group, default: this.canSetDefaultView() && isDefault, requested }));
     }
 
     public hasView(viewId: string): boolean {
         return this._views.some(view => view.id === viewId);
+    }
+
+    /** Whether a user view can be the default. */
+    public canSetDefaultView(): boolean {
+        return this._commands.enableSetDefault === true && !!this._store.setDefaultView;
+    }
+
+    /** Makes the view the user's default; `undefined` clears it. */
+    public async setDefaultView(viewId: string | undefined): Promise<void> {
+        await this._store.setDefaultView!(viewId);
+        this._views = this._views.map(view => ({ ...view, default: view.id === viewId }));
     }
 
     /** Sets the provider up for the user's view and returns what it keeps. */
@@ -152,7 +165,13 @@ export class DatasetControlUserQueries {
     private _saveAsNewView = (): void => {
         const name = window.prompt(this._labels.get('userQueries.viewName'))?.trim();
         if (name) {
-            this._run(async () => this._datasetControl.loadView(await this._store.createView(name, this._getView())));
+            this._run(async () => {
+                const viewId = await this._store.createView(name, this._getView());
+                if (this.canSetDefaultView()) {
+                    await this.setDefaultView(viewId);
+                }
+                await this._datasetControl.loadView(viewId);
+            });
         }
     };
 
@@ -200,7 +219,7 @@ export class DatasetControlUserQueries {
 
     //the menu calls operations without awaiting them
     private async _run(operation: () => Promise<void>): Promise<void> {
-        await this._datasetControl.execute(operation, { loading: { show: false }, error: { rethrow: false } });
+        await this._datasetControl.execute(operation, { error: { rethrow: false } });
     }
 }
 

@@ -3662,6 +3662,10 @@ interface IUserQueryView<TData = unknown> {
 interface IUserQueryListItem {
     id: string;
     name: string;
+    /** The user's default; it outranks the default of the control's own views. */
+    default?: boolean;
+    /** Opened when the control has kept no view, ahead of every default. */
+    requested?: boolean;
 }
 
 /** Where the user's views are kept. */
@@ -3673,6 +3677,8 @@ interface IUserQueriesStore<TData = unknown> {
     /** Saves a new view and returns its id. */
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;
+    /** Marks the view as the user's default and clears the others; undefined clears them all. */
+    setDefaultView?(viewId: string | undefined): Promise<void>;
     /** The views as records Manage views renames and deletes. */
     createManageProvider(): IDataProvider;
 }
@@ -3683,6 +3689,8 @@ interface IUserQueriesCommands {
     /** Save changes, while a user view is shown. */
     enableSaveChanges?: boolean;
     enableManageViews?: boolean;
+    /** Lets a user view be the default when the store has setDefaultView; off unless true. */
+    enableSetDefault?: boolean;
 }
 
 /** The values saved with every user view, by key; extend it to save values of your own. */
@@ -3706,7 +3714,7 @@ interface IDatasetControlUserQueries {
 /** A Dataverse table the user's views are kept in. */
 interface IDataverseUserQueriesTable {
     name: string;
-    fieldMapping: { name: string; layout: string; returnedTypeCode: string; description?: string; recordId?: string };
+    fieldMapping: { name: string; layout: string; returnedTypeCode: string; isDefault: string; description?: string; recordId?: string };
 }
 
 interface ITalxisUserQueriesModuleParameters extends IUserQueriesCommands {
@@ -3729,6 +3737,7 @@ declare class DataverseUserQueriesStore<TData = unknown> implements IUserQueries
     getView(viewId: string, provider: IDataProvider): Promise<IUserQueryView<TData>>;
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;
+    setDefaultView(viewId: string | undefined): Promise<void>;
     createManageProvider(): IDataProvider;
 }
 
@@ -4660,6 +4669,7 @@ declare class LocalStorageUserQueriesStore<TData = unknown> implements IUserQuer
     getView(viewId: string, provider: IDataProvider): Promise<IUserQueryView<TData>>;
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;
+    setDefaultView(viewId: string | undefined): Promise<void>;
     createManageProvider(): IDataProvider;
 }
 /** The quick find's default slots. */

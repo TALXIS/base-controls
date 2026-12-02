@@ -64,17 +64,30 @@ export class DatasetControlViewSwitcher implements IDatasetControlViewSwitcher {
         return this._enableSetDefault;
     }
 
-    //the user's views keep their own default
+    //the store that listed the view keeps it
     public canSetDefault(viewId: string): boolean {
         const view = this.getViews().find(view => view.id === viewId);
-        const isUserView = this._services.get('runtime').modules.find('userQueries')?.hasView(viewId);
-        return !!this._services.get('store').setDefaultView && !!view && !view.default && !isUserView;
+        if (!view || view.default) {
+            return false;
+        }
+        const userQueries = this._services.get('runtime').modules.find('userQueries');
+        return userQueries?.hasView(viewId) ? userQueries.canSetDefaultView() : !!this._services.get('store').setDefaultView;
     }
 
     public async setDefault(viewId: string): Promise<void> {
         const runtime = this._services.get('runtime');
+        const userQueries = runtime.modules.find('userQueries');
         await runtime.execute(async () => {
-            await this._services.get('store').setDefaultView!(viewId);
+            if (userQueries?.hasView(viewId)) {
+                await userQueries.setDefaultView(viewId);
+            }
+            else {
+                await this._services.get('store').setDefaultView!(viewId);
+                //a host view becomes the default only once the user's own default is cleared
+                if (userQueries?.canSetDefaultView()) {
+                    await userQueries.setDefaultView(undefined);
+                }
+            }
             this.getViews().forEach(view => {
                 view.default = view.id === viewId;
             });

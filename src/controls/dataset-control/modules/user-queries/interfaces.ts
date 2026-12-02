@@ -20,6 +20,10 @@ export interface IUserQuerySavedValueMap { }
 export interface IUserQueryListItem {
     id: string;
     name: string;
+    /** The user's default; it outranks the default of the control's own views. */
+    default?: boolean;
+    /** Opened when the control has kept no view, ahead of every default. */
+    requested?: boolean;
 }
 
 /** Where the user's views are kept. */
@@ -31,6 +35,8 @@ export interface IUserQueriesStore<TData = unknown> {
     /** Saves a new view and returns its id. */
     createView(name: string, view: IUserQueryView<TData>): Promise<string>;
     updateView(viewId: string, view: IUserQueryView<TData>): Promise<void>;
+    /** Marks the view as the user's default and clears the others; `undefined` clears them all. */
+    setDefaultView?(viewId: string | undefined): Promise<void>;
     /** The views as records Manage views renames and deletes. */
     createManageProvider(): IDataProvider;
 }

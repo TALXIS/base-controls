@@ -122,7 +122,7 @@ export const createTalxisDealViews = (context: ComponentFramework.Context) => cr
 export const createDataverseDealViews = (context: ComponentFramework.Context) => createDataverseUserQueriesModule({
     entityName: 'docs_deal',
     ownerId: context.userSettings.userId,
-    table: { name: 'new_savedview', fieldMapping: { name: 'new_name', layout: 'new_layout', returnedTypeCode: 'new_entity' } },
+    table: { name: 'new_savedview', fieldMapping: { name: 'new_name', layout: 'new_layout', returnedTypeCode: 'new_entity', isDefault: 'new_isdefault' } },
 })
 `,
 }

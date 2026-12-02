@@ -31,7 +31,7 @@ const seedUserViews = () => {
 /** The user's views of the deals, kept in this browser. */
 export const createDealUserQueriesModule = () => {
     seedUserViews()
-    return createLocalStorageUserQueriesModule<IDealViewData>({ storageKey: STORAGE_KEY })
+    return createLocalStorageUserQueriesModule<IDealViewData>({ storageKey: STORAGE_KEY, enableSetDefault: true })
 }
 `,
 }

@@ -12,10 +12,9 @@ export class DataverseUserQueriesStore<TData = unknown> implements IUserQueriesS
     }
 
     public async getViews(): Promise<IUserQueryListItem[]> {
-        const { table } = this._parameters;
-        const fetchXml = renderViewsFetchXml(this._parameters, [table.fieldMapping.name]);
-        const result = await window.Xrm.WebApi.retrieveMultipleRecords(table.name, `?fetchXml=${encodeURIComponent(fetchXml)}`);
-        return result.entities.map(entity => ({ id: entity[this._getPrimaryIdAttribute()], name: entity[table.fieldMapping.name] ?? '' }));
+        const { name, isDefault } = this._parameters.table.fieldMapping;
+        const entities = await this._retrieveViews([name, isDefault]);
+        return entities.map(entity => ({ id: entity[this._getPrimaryIdAttribute()], name: entity[name] ?? '', default: entity[isDefault] === true }));
     }
 
     public async getView(viewId: string, _provider: IDataProvider): Promise<IUserQueryView<TData>> {
@@ -40,8 +39,23 @@ export class DataverseUserQueriesStore<TData = unknown> implements IUserQueriesS
         await window.Xrm.WebApi.updateRecord(name, viewId, { [fieldMapping.layout]: JSON.stringify(view) });
     }
 
+    //only the views whose flag changes are written
+    public async setDefaultView(viewId: string | undefined): Promise<void> {
+        const { table } = this._parameters;
+        const { isDefault } = table.fieldMapping;
+        const primaryIdAttribute = this._getPrimaryIdAttribute();
+        const changed = (await this._retrieveViews([isDefault])).filter(entity => (entity[isDefault] === true) !== (entity[primaryIdAttribute] === viewId));
+        await Promise.all(changed.map(entity => window.Xrm.WebApi.updateRecord(table.name, entity[primaryIdAttribute], { [isDefault]: entity[primaryIdAttribute] === viewId })));
+    }
+
     public createManageProvider(): IDataProvider {
         return new DataverseUserQueriesProvider(this._parameters);
+    }
+
+    private async _retrieveViews(attributes: string[]): Promise<{ [attribute: string]: any }[]> {
+        const fetchXml = renderViewsFetchXml(this._parameters, attributes);
+        const result = await window.Xrm.WebApi.retrieveMultipleRecords(this._parameters.table.name, `?fetchXml=${encodeURIComponent(fetchXml)}`);
+        return result.entities;
     }
 
     //Dataverse names a table's primary key after the table
