@@ -7,6 +7,8 @@ const HEADER_GAP = 15;
 const COLUMN_HEADER_HEIGHT = 42;
 const ROW_HEIGHT = 42;
 const FOOTER_HEIGHT = 44;
+//where the page size switcher's text starts: a command bar button's padding and label margin
+const FOOTER_INSET = 8;
 
 export const getDatasetControlUiSkeletonStyles = (theme: ITheme, hasFixedHeight: boolean, fillsParent: boolean) => {
     const shimmerKeyframe = keyframes({
@@ -102,6 +104,7 @@ export const getDatasetControlUiSkeletonStyles = (theme: ITheme, hasFixedHeight:
         },
         footer: {
             height: FOOTER_HEIGHT,
+            padding: `0 ${FOOTER_INSET}px`,
             display: 'flex',
             alignItems: 'center',
             borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
