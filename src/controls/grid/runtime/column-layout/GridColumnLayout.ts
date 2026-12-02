@@ -14,8 +14,8 @@ export class GridColumnLayout {
     private _services: IGridServiceRegistryInternal;
     /** What the widths were last laid out for so a user's drag outlives a reload. */
     private _layoutKey?: string;
-    //colDefs are rebuilt on load only, so a drag would otherwise revert to the definition's width
-    private _draggedWidths = new Map<string, number>();
+    //once the user drags, every column keeps the width it had on screen
+    private _fixedWidths = new Map<string, number>();
 
     constructor(parameters: IGridColumnLayoutParameters) {
         this._services = parameters.services;
@@ -37,7 +37,7 @@ export class GridColumnLayout {
         this._applyLayout(event.api);
     };
 
-    /** Columns flex by their widths while they fit and scroll once they don't. */
+    /** Columns flex by their widths while they fit, until the user resizes one. */
     private _applyLayout(gridApi: GridApi<IRecord>): void {
         const layout = this._getLayout(gridApi);
         if (!layout || layout.key === this._layoutKey) {
@@ -56,7 +56,7 @@ export class GridColumnLayout {
         const columns = gridApi.getAllDisplayedColumns();
         const widths = new Map(columns.map(column => [column, this._getBaseWidth(column)]));
         const totalWidth = columns.reduce((total, column) => total + widths.get(column)!, 0);
-        const isFilling = totalWidth <= gridWidth;
+        const isFilling = this._fixedWidths.size === 0 && totalWidth <= gridWidth;
         return {
             key: `${isFilling}|${columns.map(column => `${column.getColId()}:${widths.get(column)}`).join(',')}`,
             state: columns.map(column => ({
@@ -75,8 +75,8 @@ export class GridColumnLayout {
 
     private _getBaseWidth(column: Column): number {
         const colDef = column.getColDef();
-        //what the user dragged to, else what the definition sets
-        const width = this._draggedWidths.get(column.getColId()) ?? colDef.width ?? colDef.initialWidth ?? DEFAULT_COLUMN_WIDTH;
+        //what the user fixed by dragging, else what the definition sets
+        const width = this._fixedWidths.get(column.getColId()) ?? colDef.width ?? colDef.initialWidth ?? DEFAULT_COLUMN_WIDTH;
         return width + (getColumnContext(colDef).widthOffset ?? 0);
     }
 
@@ -85,13 +85,15 @@ export class GridColumnLayout {
         if (!event.finished || event.source !== 'uiColumnResized' || !event.column) {
             return;
         }
+        for (const column of event.api.getAllDisplayedColumns()) {
+            this._fixedWidths.set(column.getColId(), column.getActualWidth() - (getColumnContext(column.getColDef()).widthOffset ?? 0));
+        }
         const resizedColumnName = event.column.getColId();
-        const width = event.column.getActualWidth() - (getColumnContext(event.column.getColDef()).widthOffset ?? 0);
-        this._draggedWidths.set(resizedColumnName, width);
+        const width = this._fixedWidths.get(resizedColumnName)!;
         this._writeColumns(column => column.name === resizedColumnName
             ? { ...column, visualSizeFactor: width }
             : column);
-        //AG Grid takes flex off the columns left of the one dragged
+        //stops the flex, so a drag lands where it is let go
         this._layoutKey = undefined;
         this._applyLayout(event.api);
     };
