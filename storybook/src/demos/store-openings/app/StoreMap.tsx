@@ -1,36 +1,13 @@
-import { IMapUiMarkerPinProps, LeafletMap, Map, useMapRecord } from '@talxis/base-controls'
-import type { IRecord } from '@talxis/client-libraries'
-import { Link } from '@fluentui/react'
-import { STATUSES } from './stores'
+import { LeafletMap, useTheme } from '@talxis/base-controls'
 
-interface IStoreMapProps {
-    onOpenStore: (store: IRecord) => void
+//OpenStreetMap's own tiles are light only
+const DARK_TILES = {
+    tileUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
 }
 
-//a pin in the colour of the store's status
-const StorePin = (props: IMapUiMarkerPinProps) => {
-    const status = Number(useMapRecord().getValue('status'))
-    return <Map.Ui.MarkerPin {...props} color={STATUSES.find(option => option.Value === status)?.Color} />
+//a pin for each store of the DatasetControl around it, with a popup of its fields
+export const StoreMap = () => {
+    const isDark = useTheme().isInverted
+    return <LeafletMap fieldMapping={{ latitude: 'lat', longitude: 'lng' }} {...(isDark ? DARK_TILES : {})} />
 }
-
-//a pin's popup with a link that opens the store
-const StorePopup = (props: IStoreMapProps) => {
-    const store = useMapRecord()
-    return <>
-        <Map.Popup.Header statusColumnName='status' />
-        <Map.Popup.Body>
-            <Map.Popup.FieldList>
-                <Map.Popup.Field columnName='manager' iconName='Contact' />
-                <Map.Popup.Field columnName='openingdate' iconName='Calendar' />
-            </Map.Popup.FieldList>
-            <Link onClick={() => props.onOpenStore(store)}>Open the store</Link>
-        </Map.Popup.Body>
-    </>
-}
-
-export const StoreMap = (props: IStoreMapProps) => <LeafletMap fieldMapping={{ latitude: 'lat', longitude: 'lng' }} components={{
-    marker: {
-        pin: { onRenderPin: pinProps => <StorePin {...pinProps} /> },
-        popup: { onRender: () => <StorePopup {...props} /> },
-    },
-}} />

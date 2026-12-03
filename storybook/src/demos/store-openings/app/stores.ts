@@ -1,4 +1,5 @@
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import dayjs from 'dayjs'
 
 export const OPEN = 3
 
@@ -29,14 +30,19 @@ export const VIEW_COLUMNS = [
     { name: 'lng', displayName: 'Longitude', dataType: DataTypes.Decimal, isHidden: true },
 ]
 
+//a Saturday, this many weeks from this week's
+const saturdayIn = (weeks: number) => dayjs().day(6).add(weeks, 'week').format('YYYY-MM-DD')
+
 //the new stores of a coffee chain, with latitude and longitude in decimal degrees
 export const STORES = [
-    { storeid: 'lyon', name: 'Lyon Part-Dieu', country: 'France', manager: 'Camille Durand', status: 3, openingdate: '2026-04-18', floorarea: 180, seats: 46, lat: 45.7606, lng: 4.8597 },
-    { storeid: 'porto', name: 'Porto Ribeira', country: 'Portugal', manager: 'Inês Costa', status: 3, openingdate: '2026-09-05', floorarea: 140, seats: 38, lat: 41.1406, lng: -8.6132 },
-    { storeid: 'krakow', name: 'Kraków Kazimierz', country: 'Poland', manager: 'Marta Nowak', status: 2, openingdate: '2026-12-12', floorarea: 210, seats: 54, lat: 50.0517, lng: 19.945 },
-    { storeid: 'ghent', name: 'Ghent Korenmarkt', country: 'Belgium', manager: 'Pieter Claes', status: 2, openingdate: '2027-02-06', floorarea: 120, seats: 30, lat: 51.0545, lng: 3.7216 },
-    { storeid: 'bologna', name: 'Bologna Santo Stefano', country: 'Italy', manager: 'Giulia Romano', status: 1, openingdate: '2027-04-17', floorarea: 160, seats: 42, lat: 44.4914, lng: 11.348 },
-    { storeid: 'gothenburg', name: 'Gothenburg Haga', country: 'Sweden', manager: 'Erik Lindqvist', status: 1, openingdate: '2027-06-05', floorarea: 195, seats: 50, lat: 57.6985, lng: 11.9555 },
+    { storeid: 'lyon', name: 'Lyon Part-Dieu', country: 'France', manager: 'Camille Durand', status: 3, openingdate: saturdayIn(-33), floorarea: 180, seats: 46, lat: 45.7606, lng: 4.8597 },
+    { storeid: 'porto', name: 'Porto Ribeira', country: 'Portugal', manager: 'Inês Costa', status: 3, openingdate: saturdayIn(-13), floorarea: 140, seats: 38, lat: 41.1406, lng: -8.6132 },
+    { storeid: 'krakow', name: 'Kraków Kazimierz', country: 'Poland', manager: 'Marta Nowak', status: 2, openingdate: saturdayIn(1), floorarea: 210, seats: 54, lat: 50.0517, lng: 19.945 },
+    { storeid: 'ghent', name: 'Ghent Korenmarkt', country: 'Belgium', manager: 'Pieter Claes', status: 2, openingdate: saturdayIn(9), floorarea: 120, seats: 30, lat: 51.0545, lng: 3.7216 },
+    { storeid: 'ljubljana', name: 'Ljubljana Stari trg', country: 'Slovenia', manager: 'Nika Kranjc', status: 2, openingdate: saturdayIn(15), floorarea: 110, seats: 28, lat: 46.0476, lng: 14.5068 },
+    { storeid: 'bologna', name: 'Bologna Santo Stefano', country: 'Italy', manager: 'Giulia Romano', status: 1, openingdate: saturdayIn(21), floorarea: 160, seats: 42, lat: 44.4914, lng: 11.348 },
+    { storeid: 'gothenburg', name: 'Gothenburg Haga', country: 'Sweden', manager: 'Erik Lindqvist', status: 1, openingdate: saturdayIn(27), floorarea: 195, seats: 50, lat: 57.6985, lng: 11.9555 },
+    { storeid: 'dublin', name: 'Dublin Portobello', country: 'Ireland', manager: 'Aoife Byrne', status: 1, openingdate: saturdayIn(34), floorarea: 150, seats: 40, lat: 53.3302, lng: -6.2654 },
 ]
 
 //each load's provider writes saved changes back into these rows

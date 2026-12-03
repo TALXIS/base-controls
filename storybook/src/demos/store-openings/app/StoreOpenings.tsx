@@ -1,6 +1,7 @@
 import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IDatasetControlViewsStore, IGrid, Panel, useDatasetControl } from '@talxis/base-controls'
 import { IRecord, Operators, Type } from '@talxis/client-libraries'
 import { PanelType } from '@fluentui/react'
+import React from 'react'
 import { createStoresProvider, OPEN, VIEW_COLUMNS } from './stores'
 import { StoresRibbon } from './StoresRibbon'
 import { StoreForm } from './StoreForm'
@@ -82,7 +83,7 @@ const Stores = (props: IStoresProps) => {
     </>
 }
 
-const StoreOpenings = () => {
+export const StoreOpenings = () => {
     const [openedStore, setOpenedStore] = React.useState<IRecord>()
 
     return <>
@@ -94,5 +95,3 @@ const StoreOpenings = () => {
         </Panel>
     </>
 }
-
-const GridExample = () => <StoreOpenings />

@@ -1,6 +1,8 @@
 import { ILookupManyColumn, IMemoryLookupManySource, IMemoryLookupManyValues, IMemoryTaskChecklistItem, IMemoryTemplate, ITaskDependency, MemoryTable } from '@talxis/base-controls'
 import { IMemoryNonWorkingDay } from '@talxis/base-controls/gantt'
 import { DataTypes, IColumn, IRawRecord } from '@talxis/client-libraries'
+import dayjs from 'dayjs'
+import type { Dayjs } from 'dayjs'
 import { STORES } from './stores'
 
 //the columns that make the tree, and the ones the Gantt draws
@@ -8,7 +10,7 @@ export const PLAN_FIELD_MAPPING = { parentId: 'parentid', subject: 'subject', st
 
 //the tasks' own columns, the dates hidden from the grid
 export const TASK_COLUMNS: IColumn[] = [
-    { name: 'subject', displayName: 'Task', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 210 },
+    { name: 'subject', displayName: 'Task', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 250 },
     { name: 'percentcomplete', displayName: 'Progress', dataType: DataTypes.WholeNone, visualSizeFactor: 100 },
     { name: 'start', displayName: 'Start', dataType: DataTypes.DateAndTimeDateOnly, isHidden: true },
     { name: 'end', displayName: 'End', dataType: DataTypes.DateAndTimeDateOnly, isHidden: true },
