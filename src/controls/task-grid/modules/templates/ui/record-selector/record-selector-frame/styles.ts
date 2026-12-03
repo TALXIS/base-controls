@@ -5,9 +5,6 @@ export const getTemplatesUiRecordSelectorFrameStyles = () => mergeStyleSets({
     root: {
         height: 285,
         width: RECORD_SELECTOR_WIDTH,
-        '.ms-TextField, .ms-TextField-fieldGroup': {
-            width: '100%',
-        },
     },
     header: {
         '&&': { padding: 8, marginBottom: 0 },
@@ -15,5 +12,8 @@ export const getTemplatesUiRecordSelectorFrameStyles = () => mergeStyleSets({
     //the only part in the header
     quickFind: {
         '&&': { flex: '1 1 100%' },
+        '.ms-TextField, .ms-TextField-fieldGroup': {
+            width: '100%',
+        },
     },
 });

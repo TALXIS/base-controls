@@ -36,7 +36,7 @@ import { ERROR_STATE_LABELS_SV } from '@ui/error-state/labels/sv';
 import { LOADING_BOUNDARY_LABELS_SV } from '@ui/loading-boundary/labels/sv';
 import { RUNTIME_EXECUTE_ERROR_LABELS_SV } from '@controls/runtime-host/adapters/execute-error/labels/sv';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_SV } from '@ui/notifications/message-bar/labels/sv';
-import { PCF_DATASET_CONTROL_LABELS_SV } from '@pcf/entries/dataset-control/labels/sv';
+import { PCF_FRAME_LABELS_SV } from '@pcf/entries/root/labels/sv';
 import type { Labels } from '..';
 
 /** The Swedish strings of every base-controls component. */
@@ -79,5 +79,5 @@ export const SWEDISH_LABELS: Labels = {
     ...LOADING_BOUNDARY_LABELS_SV,
     ...RUNTIME_EXECUTE_ERROR_LABELS_SV,
     ...NOTIFICATION_MESSAGE_BAR_LABELS_SV,
-    ...PCF_DATASET_CONTROL_LABELS_SV,
+    ...PCF_FRAME_LABELS_SV,
 };

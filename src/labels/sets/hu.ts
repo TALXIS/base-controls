@@ -36,7 +36,7 @@ import { ERROR_STATE_LABELS_HU } from '@ui/error-state/labels/hu';
 import { LOADING_BOUNDARY_LABELS_HU } from '@ui/loading-boundary/labels/hu';
 import { RUNTIME_EXECUTE_ERROR_LABELS_HU } from '@controls/runtime-host/adapters/execute-error/labels/hu';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_HU } from '@ui/notifications/message-bar/labels/hu';
-import { PCF_DATASET_CONTROL_LABELS_HU } from '@pcf/entries/dataset-control/labels/hu';
+import { PCF_FRAME_LABELS_HU } from '@pcf/entries/root/labels/hu';
 import type { Labels } from '..';
 
 /** The Hungarian strings of every base-controls component. */
@@ -79,5 +79,5 @@ export const HUNGARIAN_LABELS: Labels = {
     ...LOADING_BOUNDARY_LABELS_HU,
     ...RUNTIME_EXECUTE_ERROR_LABELS_HU,
     ...NOTIFICATION_MESSAGE_BAR_LABELS_HU,
-    ...PCF_DATASET_CONTROL_LABELS_HU,
+    ...PCF_FRAME_LABELS_HU,
 };

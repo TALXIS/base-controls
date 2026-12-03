@@ -1,14 +1,11 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider } from '@talxis/client-libraries';
 import { DatasetControl, IDatasetControl, IDatasetControlStore } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
-import { createIsolatedComponent, IIsolatedComponentProps } from '@controls/isolated-frame';
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
-import { PcfRoot } from '../../root';
+import { createPcfFrame, IPcfFrameProps, PcfFrameHost } from '../../root';
 import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfDatasetControlEntry';
-import { IPcfDatasetControlFrameProps, PcfDatasetControlUnsavedRecord } from '../PcfDatasetControlFrame';
-import { getPcfDatasetControlStyles } from '../styles';
 import type { IPowerAppsInlineRibbonParameters } from './power-apps/PowerAppsInlineRibbon';
 import { resolvePcfDatasetBindingView } from './PcfDatasetBinding';
 
@@ -19,7 +16,7 @@ export interface IPcfDatasetBindingFrameConfig<TData = unknown> {
 }
 
 /** What the dataset binding entry hands its frame. */
-export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfDatasetControlFrameProps {
+export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfFrameProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfDatasetBindingFrameConfig<TData>>;
     enablePagination: boolean;
     enablePageSizeSwitcher: boolean;
@@ -38,7 +35,7 @@ export interface IPcfDatasetBindingBodyProps {
 
 const HOST_QUERY_KEY_STATE_KEY = 'hostQueryKey';
 
-export type PcfDatasetBindingFrameHost<TData = unknown> = React.ComponentType<IPcfDatasetBindingFrameProps<TData> & IIsolatedComponentProps>;
+export type PcfDatasetBindingFrameHost<TData = unknown> = PcfFrameHost<IPcfDatasetBindingFrameProps<TData>>;
 
 /**
  * Declares the frame a data-set-bound PCF renders its dataset control in; call it at module level.
@@ -47,16 +44,7 @@ export type PcfDatasetBindingFrameHost<TData = unknown> = React.ComponentType<IP
  * @param Body Draws the records inside `DatasetControl.Body`, such as `PcfDatasetBindingGrid`.
  */
 export const createPcfDatasetBindingFrame = <TData = unknown,>(key: string, Body: React.ComponentType<IPcfDatasetBindingBodyProps>): PcfDatasetBindingFrameHost<TData> =>
-    createIsolatedComponent<IPcfDatasetBindingFrameProps<TData>>(key, props => <PcfDatasetBindingFrame {...props}><Body getRecordCommands={props.getRecordCommands} /></PcfDatasetBindingFrame>, {
-        prepareWindow: frameWindow => Object.assign(frameWindow, { Xrm: (window as Window & { Xrm?: unknown }).Xrm }),
-    });
-
-const PcfDatasetBindingFrame = <TData,>(props: IPcfDatasetBindingFrameProps<TData> & { children: React.ReactNode }) => {
-    const styles = useMemo(() => getPcfDatasetControlStyles(), []);
-    return <PcfRoot context={props.context} state={props.state} className={styles.frameRoot}>
-        {props.isUnsavedRecord ? <PcfDatasetControlUnsavedRecord /> : <PcfDatasetBindingDatasetControl {...props} />}
-    </PcfRoot>;
-};
+    createPcfFrame<IPcfDatasetBindingFrameProps<TData>>(key, props => <PcfDatasetBindingDatasetControl {...props}><Body getRecordCommands={props.getRecordCommands} /></PcfDatasetBindingDatasetControl>);
 
 //the frame runs its own copy of the libraries, so the provider has to be created in it
 const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameProps<TData> & { children: React.ReactNode }) => {

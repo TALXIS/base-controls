@@ -7,7 +7,7 @@ export type MarkerLineStyle = 'solid' | 'dotted';
 
 export interface IMarkerUiLineProps {
     color: string;
-    /** Dotted by default. */
+    /** Solid by default. */
     lineStyle?: MarkerLineStyle;
     components?: Partial<IMarkerUiLineComponents>;
 }
@@ -17,5 +17,5 @@ export const MarkerUiLine = (props: IMarkerUiLineProps) => {
     const components = { ...MarkerUiLineComponents, ...props.components };
     const theme = useTheme();
     const styles = useMemo(() => getMarkerUiLineStyles(), []);
-    return components.onRender({ className: styles.line, color: getTintColors(props.color, theme, 'solid').background, lineStyle: props.lineStyle ?? 'dotted' });
+    return components.onRender({ className: styles.line, color: getTintColors(props.color, theme, 'solid').background, lineStyle: props.lineStyle ?? 'solid' });
 };

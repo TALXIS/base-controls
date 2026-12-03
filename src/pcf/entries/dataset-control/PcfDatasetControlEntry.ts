@@ -1,23 +1,18 @@
-import { ComponentType, createElement } from 'react';
-import ReactDOM from 'react-dom';
 import type { DeepPartial, IColumn, IDataProvider, IRawRecord } from '@talxis/client-libraries';
 import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewGroup } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
-import type { IIsolatedComponentProps } from '@controls/isolated-frame';
-import type { IPcfDatasetControlFrameProps, PcfDatasetControlFrameContextPropName } from './PcfDatasetControlFrame';
+import type { IPcfEntryInputs } from '../root';
 import { PcfDatasetControlTranslations, renderOverride } from './PcfDatasetControlTranslations';
-import { getPcfDatasetControlStyles } from './styles';
 
 type StringProperty = ComponentFramework.PropertyTypes.StringProperty;
 type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
 
 /** The inputs both binding entries read. */
-export interface IPcfBindingEntryInputs {
+export interface IPcfBindingEntryInputs extends IPcfEntryInputs {
     /** JSON entity metadata, set on the provider. */
     EntityMetadata?: StringProperty;
     /** JSON `PcfDatasetControlTranslationDictionary`, which `{{t 'key'}}` in the bindings is looked up in. */
     Translations?: StringProperty;
-    Height?: StringProperty;
     ClientApiWebresourceName?: StringProperty;
     /** Called with `IPcfBindingScriptParameters` on every mount, before the data loads. */
     ClientApiFunctionName?: StringProperty;
@@ -55,24 +50,6 @@ export interface IPcfBindingScriptParameters<TConfig = IPcfBindingConfig, TData 
     setConfig: (config: TConfig) => void;
 }
 
-type CommonContext = ComponentFramework.Context<IPcfBindingEntryInputs>;
-
-export const prepareContainer = (container: HTMLDivElement): void => {
-    container.classList.add(getPcfDatasetControlStyles().container);
-};
-
-/** @param props What the entry decides; the rest is read from the context. */
-export const renderFrame = <TProps extends IPcfDatasetControlFrameProps>(container: HTMLDivElement, frame: ComponentType<TProps & IIsolatedComponentProps>, context: CommonContext, props: Omit<TProps, PcfDatasetControlFrameContextPropName>): void => {
-    const height = getHeight(context);
-    const frameProps = {
-        ...props,
-        context,
-        height,
-        frame: { height, title: 'Dataset control', className: height === '100%' ? getPcfDatasetControlStyles().frame : undefined },
-    } as TProps & IIsolatedComponentProps;
-    ReactDOM.render(createElement(frame, frameProps), container);
-};
-
 /** The `EntityMetadata` binding's JSON. */
 export const parseMetadata = (value: string | null | undefined): IPcfBindingConfig['metadata'] => value ? JSON.parse(value) : undefined;
 
@@ -87,7 +64,7 @@ export interface IPcfBindingScript {
 }
 
 /** The client API function a PCF's `ClientApi…` bindings name, run through `Xrm.Utility.executeFunction`. */
-export const getPcfBindingScript = (context: CommonContext): IPcfBindingScript => ({
+export const getPcfBindingScript = (context: ComponentFramework.Context<IPcfBindingEntryInputs, any>): IPcfBindingScript => ({
     functionName: context.parameters.ClientApiFunctionName?.raw,
     webResourceName: context.parameters.ClientApiWebresourceName?.raw,
     //@ts-ignore - typings
@@ -123,8 +100,6 @@ export const createTranslations = (value: string | null | undefined, languageId:
 });
 
 export const isPartEnabled = (property?: TwoOptionsProperty): boolean => property?.raw ?? true;
-
-const getHeight = (context: CommonContext): string | undefined => context.parameters.Height?.raw?.trim() || undefined;
 
 /** Where both bindings keep the dataset control's state. */
 export const DATASET_CONTROL_STATE_KEY = 'datasetControl';

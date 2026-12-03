@@ -36,7 +36,7 @@ import { ERROR_STATE_LABELS_PL } from '@ui/error-state/labels/pl';
 import { LOADING_BOUNDARY_LABELS_PL } from '@ui/loading-boundary/labels/pl';
 import { RUNTIME_EXECUTE_ERROR_LABELS_PL } from '@controls/runtime-host/adapters/execute-error/labels/pl';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_PL } from '@ui/notifications/message-bar/labels/pl';
-import { PCF_DATASET_CONTROL_LABELS_PL } from '@pcf/entries/dataset-control/labels/pl';
+import { PCF_FRAME_LABELS_PL } from '@pcf/entries/root/labels/pl';
 import type { Labels } from '..';
 
 /** The Polish strings of every base-controls component. */
@@ -79,5 +79,5 @@ export const POLISH_LABELS: Labels = {
     ...LOADING_BOUNDARY_LABELS_PL,
     ...RUNTIME_EXECUTE_ERROR_LABELS_PL,
     ...NOTIFICATION_MESSAGE_BAR_LABELS_PL,
-    ...PCF_DATASET_CONTROL_LABELS_PL,
+    ...PCF_FRAME_LABELS_PL,
 };

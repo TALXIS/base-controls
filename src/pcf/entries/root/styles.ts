@@ -1,6 +1,6 @@
 import { mergeStyleSets } from '@fluentui/react';
 
-export const getPcfDatasetControlStyles = () => mergeStyleSets({
+export const getPcfFrameStyles = () => mergeStyleSets({
     container: {
         display: 'flex',
         flexDirection: 'column',

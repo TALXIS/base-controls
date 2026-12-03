@@ -18,7 +18,7 @@ export interface IMarker {
     date: Dayjs;
     /** The line's and the chip's colour, the theme's primary by default. */
     color?: string;
-    /** How the line is drawn, dotted by default. */
+    /** How the line is drawn, solid by default. */
     lineStyle?: MarkerLineStyle;
 }
 
@@ -43,6 +43,7 @@ export interface ITodayMarkerParameters {
     /** Defaults to `true`. */
     enableMarker?: boolean;
     color?: string;
+    /** Dotted by default. */
     lineStyle?: MarkerLineStyle;
 }
 
@@ -113,7 +114,7 @@ export class Markers implements IMarkers {
     public getMarkers(): IMarker[] {
         const markers: IMarker[] = [];
         if (this._parameters.today?.enableMarker ?? true) {
-            markers.push({ id: 'today', text: this._labels.get('markers.today'), date: dayjs(), color: this._parameters.today?.color ?? this._gantt.getTaskRuntime().services.get('datasetControl').getTheme().palette.red, lineStyle: this._parameters.today?.lineStyle });
+            markers.push({ id: 'today', text: this._labels.get('markers.today'), date: dayjs(), color: this._parameters.today?.color ?? this._gantt.getTaskRuntime().services.get('datasetControl').getTheme().palette.red, lineStyle: this._parameters.today?.lineStyle ?? 'dotted' });
         }
         if (this._parameters.project?.enableMarkers ?? true) {
             const { color, lineStyle } = this._parameters.project ?? {};

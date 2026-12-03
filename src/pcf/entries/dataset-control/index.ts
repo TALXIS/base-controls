@@ -1,7 +1,5 @@
 export * from './PcfDatasetControlGrid';
 export type { IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScript, IPcfBindingScriptParameters } from './PcfDatasetControlEntry';
-export { PcfDatasetControlUnsavedRecord } from './PcfDatasetControlFrame';
-export type { IPcfDatasetControlFrameProps } from './PcfDatasetControlFrame';
 export * from './field-binding/PcfFieldBindingEntry';
 export * from './field-binding/PcfFieldBindingFrame';
 export * from './field-binding/PcfFieldBindingGrid';

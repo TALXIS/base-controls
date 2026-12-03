@@ -1,9 +1,6 @@
-import ReactDOM from 'react-dom';
 import type { IDatasetControl } from '@controls/dataset-control';
-import {
-    createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isPartEnabled, parseMetadata, prepareContainer,
-    renderFrame, runConfigScript,
-} from '../PcfDatasetControlEntry';
+import { PcfEntry } from '../../root';
+import { createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isPartEnabled, parseMetadata, runConfigScript } from '../PcfDatasetControlEntry';
 import type { IPcfFieldBindingFrameProps, IPcfFieldBindingParts, PcfFieldBindingFrameHost, PcfFieldBindingProviderKind } from './PcfFieldBindingFrame';
 
 type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
@@ -24,46 +21,25 @@ export interface IPcfFieldBindingEntryParameters<TData = unknown> {
 }
 
 /** The entry of a PCF bound to a field, showing the views its `Views` binding lists. */
-export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, TData = unknown> {
-    private _parameters: IPcfFieldBindingEntryParameters<TData>;
-    private _context!: ComponentFramework.Context<IInputs>;
-    private _container!: HTMLDivElement;
-    private _state: ComponentFramework.Dictionary = {};
+export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, TData = unknown> extends PcfEntry<IInputs, IPcfFieldBindingFrameProps<TData>> {
     private _config?: IPcfBindingConfig<TData>;
 
     constructor(parameters: IPcfFieldBindingEntryParameters<TData>) {
-        this._parameters = parameters;
+        super({ frame: parameters.frame, title: 'Dataset control' });
     }
 
-    /** @param state The PCF's `init` state; the control keeps its state in it for the session. */
-    public init(context: ComponentFramework.Context<IInputs>, container: HTMLDivElement, state?: ComponentFramework.Dictionary): void {
-        this._context = context;
-        this._container = container;
-        this._state = state ?? {};
-        prepareContainer(container);
-    }
-
-    public updateView(context: ComponentFramework.Context<IInputs>): void {
-        this._context = context;
-        renderFrame<IPcfFieldBindingFrameProps<TData>>(this._container, this._parameters.frame, context, {
+    protected getFrameProps(context: ComponentFramework.Context<IInputs>) {
+        return {
             providerKind: context.parameters.DataProvider.raw ?? 'Memory',
-            parts: this._getParts(),
+            parts: this._getParts(context),
             onLoadConfig: this._loadConfig,
-            state: this._state,
-            isUnsavedRecord: this._isUnsavedRecord(),
-        });
-    }
-
-    public destroy(): void {
-        ReactDOM.unmountComponentAtNode(this._container);
-        //Power Apps hands it back to init when the control is shown again in this session
-        this._context.mode.setControlState(this._state);
+        };
     }
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfBindingConfig<TData>> => {
         //kept untranslated, so a script sees the markers on every mount
-        this._config = await runConfigScript(getPcfBindingScript(this._context), datasetControl, this._config ?? this._getBindingConfig());
-        const translations = createTranslations(this._context.parameters.Translations?.raw, this._context.userSettings.languageId);
+        this._config = await runConfigScript(getPcfBindingScript(this.context), datasetControl, this._config ?? this._getBindingConfig());
+        const translations = createTranslations(this.context.parameters.Translations?.raw, this.context.userSettings.languageId);
         return {
             views: this._config.views?.map(view => translations.translateView(view)),
             metadata: translations.translateMetadata(this._config.metadata),
@@ -71,18 +47,12 @@ export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, T
     };
 
     private _getBindingConfig(): IPcfBindingConfig<TData> {
-        const { Views } = this._context.parameters;
-        return { views: Views?.raw ? JSON.parse(Views.raw) : [], metadata: parseMetadata(this._context.parameters.EntityMetadata?.raw) };
+        const { Views } = this.context.parameters;
+        return { views: Views?.raw ? JSON.parse(Views.raw) : [], metadata: parseMetadata(this.context.parameters.EntityMetadata?.raw) };
     }
 
-    //on a record form the table is known, and the id only once the record is first saved
-    private _isUnsavedRecord(): boolean {
-        const contextInfo = (this._context.mode as ComponentFramework.Mode & { contextInfo?: { entityTypeName?: string; entityId?: string } }).contextInfo;
-        return !!contextInfo?.entityTypeName && !contextInfo.entityId;
-    }
-
-    private _getParts(): IPcfFieldBindingParts {
-        const { parameters } = this._context;
+    private _getParts(context: ComponentFramework.Context<IInputs>): IPcfFieldBindingParts {
+        const { parameters } = context;
         return {
             enableViewSwitcher: isPartEnabled(parameters.EnableViewSwitcher),
             enableQuickFind: isPartEnabled(parameters.EnableQuickFind),
