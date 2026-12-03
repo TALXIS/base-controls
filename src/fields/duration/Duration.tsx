@@ -30,7 +30,7 @@ export const Duration = (props: IDuration) => {
 
     const valueExtractor = (str: string | null): number | undefined | string => {
         if (initialFormattedValue === str) {
-            return boundValue.raw as number;
+            return initialValue as number;
         }
         if (!str?.trim()) {
             return undefined;
@@ -60,6 +60,7 @@ export const Duration = (props: IDuration) => {
     });
 
     const initialFormattedValue = useMemo(() => value, [])
+    const initialValue = useMemo(() => boundValue.raw, [])
 
     useEffect(() => {
         if (parameters.AutoFocus?.raw) {

@@ -13,15 +13,15 @@ const GridExample = () => {
                 value: { raw: minutes },
                 DurationOptions: { raw: JSON.stringify([10, 20, 30, 45, 60, 90]) },
             }}
-            onNotifyOutputChanged={outputs => setMinutes(outputs.value ?? null)}
+            onNotifyOutputChanged={outputs => setMinutes(typeof outputs.value === 'number' ? outputs.value : null)}
             onOverrideComponentProps={props => ({
                 ...props,
                 placeholder: 'Type or pick, such as 25 minutes',
-                onRenderOption: (option, defaultRender) => <Stack horizontal horizontalAlign="space-between" styles={{ root: { width: '100%' } }}>
+                onRenderOption: (option, defaultRender) => <Stack horizontal verticalAlign="center" tokens={{ childrenGap: 8 }}>
                     {defaultRender?.(option)}
                     <Text variant="small">{option?.key} min</Text>
                 </Stack>,
             })} />
-        <Text>Reported value: {minutes ?? 'empty'} minutes</Text>
+        <Text>Reported value: {minutes === null ? 'empty' : `${minutes} minutes`}</Text>
     </Stack>
 }

@@ -10,7 +10,7 @@ const GridExample = () => {
         <Decimal
             context={context}
             parameters={{ value: { raw: area, type: 'Decimal', attributes: { Precision: 1 } } }}
-            onNotifyOutputChanged={outputs => setArea(outputs.value ?? null)}
+            onNotifyOutputChanged={outputs => setArea(typeof outputs.value === 'number' ? outputs.value : null)}
             onOverrideComponentProps={props => ({ ...props, suffix: 'm²' })} />
         <Text>Reported value: {area ?? 'empty'}</Text>
     </Stack>

@@ -13,7 +13,7 @@ const GridExample = () => {
                 value: { raw: minutes },
                 HoursPerDay: { raw: 8 },
             }}
-            onNotifyOutputChanged={outputs => setMinutes(outputs.value ?? null)} />
-        <Text>Reported value: {minutes ?? 'empty'} minutes</Text>
+            onNotifyOutputChanged={outputs => setMinutes(typeof outputs.value === 'number' ? outputs.value : null)} />
+        <Text>Reported value: {minutes === null ? 'empty' : `${minutes} minutes`}</Text>
     </Stack>
 }

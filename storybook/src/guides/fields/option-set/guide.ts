@@ -13,7 +13,7 @@ export const guide: IGuideDefinition = {
             title: 'Pick one option',
             text: 'List the options in `value.attributes.Options`, each with a `Value`, a `Label` and a `Color`. The field reports the `Value` the user picks to `onNotifyOutputChanged` straight away.',
             example: 'basics',
-            suggestions: ['Add a Negotiation stage between Proposal and Won', 'Let the user type to find a stage'],
+            suggestions: ['Add a Negotiation stage between Proposal and Won', 'Start with no stage'],
         },
         {
             title: 'Options in colour',

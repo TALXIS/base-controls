@@ -15,7 +15,7 @@ const GridExample = () => {
                 value: { raw: minutes },
                 DurationOptions: { raw: JSON.stringify(SLOT_LENGTHS) },
             }}
-            onNotifyOutputChanged={outputs => setMinutes(outputs.value ?? null)} />
-        <Text>Reported value: {minutes ?? 'empty'} minutes</Text>
+            onNotifyOutputChanged={outputs => setMinutes(typeof outputs.value === 'number' ? outputs.value : null)} />
+        <Text>Reported value: {minutes === null ? 'empty' : `${minutes} minutes`}</Text>
     </Stack>
 }

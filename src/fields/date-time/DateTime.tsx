@@ -70,6 +70,7 @@ export const DateTime = (componentProps: IDateTime) => {
             }
             return null;
         },
+        formatDate: () => date.getFormatted() ?? '',
         firstDayOfWeek: componentProps.context.formatting.dateFormattingInfo.firstDayOfWeek,
         deleteButtonProps: parameters.EnableDeleteButton?.raw === true ? {
             key: 'Delete',

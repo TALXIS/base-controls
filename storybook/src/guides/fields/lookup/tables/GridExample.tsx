@@ -18,6 +18,6 @@ const GridExample = () => {
             }}
             onSearch={searchRecords}
             onNotifyOutputChanged={outputs => setCustomer(outputs.value ?? [])} />
-        <Text>Reported value: {customer.length ? `${customer[0].name}, a ${customer[0].entityType}` : 'empty'}</Text>
+        <Text>Reported value: {customer.length ? `${customer[0].name} (${customer[0].entityType})` : 'empty'}</Text>
     </Stack>
 }

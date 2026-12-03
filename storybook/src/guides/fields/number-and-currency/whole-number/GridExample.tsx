@@ -13,7 +13,7 @@ const GridExample = () => {
                 value: { raw: seats, type: 'Whole.None' },
                 EnableSpinButton: { raw: true },
             }}
-            onNotifyOutputChanged={outputs => setSeats(outputs.value ?? null)} />
+            onNotifyOutputChanged={outputs => setSeats(typeof outputs.value === 'number' ? outputs.value : null)} />
         <Text>Reported value: {seats ?? 'empty'}</Text>
     </Stack>
 }

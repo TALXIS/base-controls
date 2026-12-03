@@ -10,7 +10,7 @@ const GridExample = () => {
         <Decimal
             context={context}
             parameters={{ value: { raw: weight, type: 'Decimal', attributes: { Precision: 2 } } }}
-            onNotifyOutputChanged={outputs => setWeight(outputs.value ?? null)} />
+            onNotifyOutputChanged={outputs => setWeight(typeof outputs.value === 'number' ? outputs.value : null)} />
         <Text>Reported value: {weight ?? 'empty'}</Text>
     </Stack>
 }

@@ -63,8 +63,9 @@ export const Decimal = (props: IDecimal) => {
         ]
     }
 
-    const makeStep = (type: 'increment' | 'decrement') => {
-        const value = boundValue.raw ?? 0;
+    const makeStep = (type: 'increment' | 'decrement', typedText?: string) => {
+        const typed = typedText === undefined ? undefined : extractNumericPart(typedText);
+        const value = typeof typed === 'number' ? typed : boundValue.raw ?? 0;
         if (typeof value !== 'number') {
             return;
         }
@@ -82,13 +83,13 @@ export const Decimal = (props: IDecimal) => {
         switch (e.key) {
             case 'ArrowDown': {
                 e.preventDefault();
-                makeStep('decrement');
+                makeStep('decrement', e.currentTarget.value);
                 arrowButtonsRef.current?.setActiveBtn('down');
                 break;
             }
             case 'ArrowUp': {
                 e.preventDefault();
-                makeStep('increment');
+                makeStep('increment', e.currentTarget.value);
                 arrowButtonsRef.current?.setActiveBtn('up');
                 break;
             }

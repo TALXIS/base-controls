@@ -41,10 +41,11 @@ export const MultiSelectOptionSet = (props: IMultiSelectOptionSet) => {
         } else {
             updatedSelectedKeys.delete(+optionKey);
         }
-        const updatedSelectedKeysArray = Array.from(updatedSelectedKeys);
+        const inOptionOrder = Options.map(option => option.Value).filter(value => updatedSelectedKeys.has(value));
+        const unknown = Array.from(updatedSelectedKeys).filter(value => !inOptionOrder.includes(value));
 
         onNotifyOutputChanged({
-            value: updatedSelectedKeysArray.map(key => +key)
+            value: [...inOptionOrder, ...unknown]
         });
     };
 
