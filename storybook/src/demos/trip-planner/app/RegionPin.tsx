@@ -1,0 +1,24 @@
+import { IMapUiMarkerComponents, IMapUiMarkerPinProps, Map, useMapRecord } from '@talxis/base-controls'
+import { Icon } from '@fluentui/react'
+import { REGIONS } from './data'
+
+//the teardrop in the colour of the capital's region
+export const RegionPin = (props: IMapUiMarkerPinProps) => {
+    //the record of the pin being drawn
+    const capital = useMapRecord()
+    const color = REGIONS.find(region => region.Value === Number(capital.getValue('region')))?.Color
+    return <Map.Ui.MarkerPin {...props} color={color} />
+}
+
+//a star in place of the dot for a capital of two million or more
+export const CapitalDot = (props: React.HTMLAttributes<HTMLDivElement>) => {
+    const isLarge = Number(useMapRecord().getValue('population')) >= 2000000
+    //turned back upright inside the turned teardrop
+    return isLarge ? <Icon iconName='FavoriteStarFill' style={{ color: 'white', fontSize: 12, transform: 'rotate(45deg)' }} /> : <div {...props} />
+}
+
+//the pin's slots, for components.marker.pin
+export const REGION_PINS: Partial<IMapUiMarkerComponents> = {
+    onRenderPin: props => <RegionPin {...props} />,
+    onRenderDot: props => <CapitalDot {...props} />,
+}

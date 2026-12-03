@@ -1,0 +1,79 @@
+---
+name: base-controls
+description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
+---
+
+# @talxis/base-controls
+
+A React 16.8/17 library of finished business UI built on Fluent UI v8: lists that load, sort, filter, edit and save; task plans with a Gantt chart; forms; maps; checklists. The same controls run in a plain React app and inside Power Apps as PCF controls. Build an app by putting these parts together, and change them through their extension points. Do not write your own grid, form, map or task tree when one of these fits.
+
+## Before you write code
+
+1. Read `references/setup.md` once per project: packages, root providers, CSS.
+2. Find the task in the table below and read the reference files it names. Read `references/extension-model.md` before any customisation beyond props.
+3. Use only APIs the references or the package's own types (`node_modules/@talxis/base-controls/dist/index.d.ts`, `.../dist/controls/task-grid/gantt/index.d.ts`) show. Never guess a prop, slot, hook, module or export.
+4. Typecheck what you wrote. The library's types are strict and catch a wrong slot or hook shape.
+
+## What to use
+
+| To build | Use | Read |
+|---|---|---|
+| A list of records with views, search, paging, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` |
+| An editable table: sorting, filtering, grouping, totals, selection, copy | `ClientSideGrid` (or `ServerSideGrid`) inside `DatasetControl.Body`, with grid modules | `grid.md` |
+| Tasks as a tree, optionally beside a Gantt chart | `TaskDatasetControl` + `TaskGrid` + `TaskGantt` (from `@talxis/base-controls/gantt`) | `task-grid.md`, `gantt.md` |
+| A to-do list | `Checklist` inside a `DatasetControl` | `checklist.md` |
+| One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
+| A Dataverse form from FormXml | `XrmForm` | `form.md` |
+| Records with a latitude and longitude as pins | `LeafletMap` or `GoogleMap` inside a `DatasetControl` | `map.md` |
+| A bar of commands | `Ribbon`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
+| Records from memory, Dataverse or your own API | `MemoryDataProvider`, `FetchXmlDataProvider`, or a `DataProvider` subclass | `data-providers.md` |
+| Your brand's colours, dark mode | `AppThemeProvider`, `useThemeBuilder`, `ThemeProvider` | `theming.md` |
+| Another language, or your own wording | `LabelsProvider`, `CZECH_LABELS` and the other label maps | `localization.md` |
+| Users coming back to the state they left | `StateProvider`, `stateKey` | `state-and-layout.md` |
+| Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
+| A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a runtime on `RuntimeLifecycle` | `runtime.md` |
+| A control inside a PCF | the entries in `src/pcf/entries`, `PcfContextProvider` | `setup.md`, `state-and-layout.md` |
+
+## How to customise, cheapest first
+
+1. **Props.** `enable*` flags, `height`, `stateKey`, `fieldMapping`, view definitions. Check the control's reference for what each prop does and whether it is read live or only at mount.
+2. **Slots.** Every element a control draws is a slot in its `components` prop: `components={{ <piece>: { onRender<Piece>: (props, defaultRender) => … } }}`. A slot gets render props and the default render, so you can wrap the default instead of rewriting it. A slot that needs React hooks renders a component of yours.
+3. **Hooks.** Change one decision a control makes, such as what opening a record does or which rows are locked: `runtime.hooks.<thing>.add(hook, priority?)` inside `onSetup`. `add` returns the remover.
+4. **Modules.** A feature you add to a control's `modules` list: the built-in ones are `create…Module()` factories; one of your own is an object with a `name` and `onLoad`, typed by augmenting the control's module map (`IGridModuleMap`, …) with `declare module '@talxis/base-controls'`.
+5. **Parts of your own.** A component placed among a control's parts (inside `DatasetControl`, beside the ribbon) that reads the control with `useDatasetControl()`, `useDataProvider()` and the like.
+6. **A runtime of your own.** Only when nothing above fits: `RuntimeHost` + `RuntimeLifecycle`.
+
+## Rules that prevent most bugs
+
+- Wrap the app once in `PcfContextProvider` and `AppThemeProvider` (and `StateProvider` when state is kept). Call `initializeIcons()` from `@fluentui/react` once.
+- `DatasetControl` gets its provider from `onLoad`, which runs on every load. Build the provider inside `onLoad` over data kept outside the component; never in render.
+- `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
+- `useGridModule(name)` and the other module accessors throw when that module is not loaded; check the control's `modules` list rather than writing `?.`.
+- Modules, `onSetup` and most structural props are read at mount. To change them, remount the control (a `key`), as the references say for each prop.
+- Columns are `IColumn` from `@talxis/client-libraries`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
+- Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
+- `LeafletMap` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
+- Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls; v9 works too but the controls draw v8.
+- Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a component placed inside a control; a *service* is an object a runtime provides by key; a *runtime* is a control's state and logic.
+
+## Reference files
+
+| File | Covers |
+|---|---|
+| `references/setup.md` | Install, peer dependencies, CSS, root providers, PCF hosting, the `/gantt` entry |
+| `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each |
+| `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |
+| `references/dataset-control.md` | `DatasetControl`: `onLoad`, views, parts and layout, personal views, state, every slot |
+| `references/grid.md` | `Grid`, `ClientSideGrid`, `ServerSideGrid`: props, modules, editing and saving, hooks, services, slots, modules of your own |
+| `references/task-grid.md` | `TaskGrid`, `TaskDatasetControl`, task stores and backends, task modules |
+| `references/gantt.md` | `TaskGantt` and its modules: links, markers, non-working days, dragging, tooltips |
+| `references/checklist.md` | `Checklist` |
+| `references/form.md` | `Form`, `XrmForm`, field controls, validation, saving |
+| `references/map.md` | `Map`, `LeafletMap`, `GoogleMap`: pins, popups, viewport, slots, a map library of your own |
+| `references/ribbon.md` | `Ribbon`, commands, `hooks.commands` |
+| `references/runtime.md` | `RuntimeHost`, `RuntimeLifecycle`, parts, notifications, a control of your own |
+| `references/theming.md` | Themes, the theme builder, colour helpers |
+| `references/localization.md` | Labels, languages, your own wording |
+| `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` |
+
+Live, editable demos of most of this are in the library's Storybook.

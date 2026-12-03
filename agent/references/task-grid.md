@@ -1,0 +1,477 @@
+# TaskGrid
+
+`TaskDatasetControl` holds the task runtime (`ITaskRuntime`): it loads tasks from a task store (`ITaskStore`) into an `ITaskDataProvider`, keeps them as a tree by `parentId` and `stackRank`, and runs task modules such as dependencies, people and checklists. `TaskGrid` goes in its `DatasetControl.Body` and draws the tasks as an AG Grid Enterprise tree, with a subject cell you can expand and a **+** commands column. `TaskGantt` (see `gantt.md`) draws the same tasks on a timeline beside it.
+
+## Imports
+
+```ts
+//controls, stores, task modules, constants, hooks and every type below
+import { TaskDatasetControl, TaskGrid, DatasetControl, useTaskRuntime, MemoryTable, MemoryTaskStore, DataverseTaskStore, StackRank,
+    createTaskDraggingModule, createTaskEditingModule, createMemoryDependenciesModule, TASK_GRID_PRIORITY, TASK_COMMANDS_COLUMN_KEY } from '@talxis/base-controls'
+import type { ITaskRuntime, ITaskStore, ITaskDataProvider, ITaskGridLoadResult, IFieldMapping, IDatasetControlModule, IGrid } from '@talxis/base-controls'
+import type { IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from '@talxis/client-libraries'
+```
+
+Every `create*Module` named under Modules, every `I…` type, `useTaskGridService`, `useDatasetControlModule`, `PATH_COLUMN_NAME`, `TASK_CHECKLIST_COLUMN_NAME`, `PREDECESSORS_COLUMN_NAME`, `SUCCESSORS_COLUMN_NAME`, `TASK_GRID_LABELS` and `LookupManyUiPill` come from `@talxis/base-controls`.
+
+## Minimal usage
+
+```tsx
+import React from 'react'
+import { initializeIcons } from '@fluentui/react'
+import { AppThemeProvider, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, PcfContextProvider, TaskDatasetControl, TaskGrid, createTaskEditingModule, createTaskDraggingModule } from '@talxis/base-controls'
+import type { IColumn, IRawRecord } from '@talxis/client-libraries'
+
+initializeIcons()
+
+//a lookup value is an array with one reference
+const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
+
+//outside the component: onLoad runs on every mount, the table keeps the edits
+const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: [
+    { taskid: 'move', subject: 'Move office', parentid: null, stackrank: '0|100000:', statecode: 0, start: '2026-01-05', due: '2026-03-27', done: 30 },
+    { taskid: 'lease', subject: 'Sign the lease', parentid: parent('move'), stackrank: '0|100000:', statecode: 0, start: '2026-01-05', due: '2026-01-16', done: 100 },
+    { taskid: 'desks', subject: 'Order desks', parentid: parent('move'), stackrank: '0|200000:', statecode: 0, start: '2026-01-19', due: '2026-01-30', done: 0 },
+] })
+
+const COLUMNS: IColumn[] = [
+    { name: 'subject', displayName: 'Task', dataType: 'SingleLine.Text', isPrimary: true, visualSizeFactor: 280 },
+    { name: 'start', displayName: 'Start', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 120 },
+    { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 120 },
+    { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 130 },
+    { name: 'taskid', displayName: 'ID', dataType: 'SingleLine.Text', isHidden: true },
+    { name: 'parentid', displayName: 'Parent', dataType: 'Lookup.Simple', isHidden: true },
+    { name: 'stackrank', displayName: 'Rank', dataType: 'SingleLine.Text', isHidden: true },
+    { name: 'statecode', displayName: 'State', dataType: 'Whole.None', isHidden: true },
+]
+
+const loadTasks = async (taskRuntime: ITaskRuntime): Promise<ITaskGridLoadResult> => ({
+    store: new MemoryTaskStore({ taskRuntime, tasks, metadata: { PrimaryIdAttribute: 'taskid', LogicalName: 'task' }, columns: COLUMNS }),
+    fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' },
+})
+
+const controlModules = [createTaskDraggingModule()]
+const gridModules = [createTaskEditingModule()]
+
+export const App = () => <PcfContextProvider>
+    <AppThemeProvider>
+        <TaskDatasetControl onLoad={loadTasks} modules={controlModules} enableCreation enableEditing enableDeletion height='480px'>
+            <DatasetControl.Header>
+                <DatasetControl.Header.End><TaskDatasetControl.Ribbon /><TaskDatasetControl.Settings /></DatasetControl.Header.End>
+            </DatasetControl.Header>
+            <DatasetControl.Body>
+                <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
+            </DatasetControl.Body>
+        </TaskDatasetControl>
+    </AppThemeProvider>
+</PcfContextProvider>
+```
+
+## API
+
+### `TaskDatasetControl` (`ITaskDatasetControlProps`)
+
+Takes every `DatasetControl` prop (`height`, `stateKey`, `onSetup`, `onReady`, `components`…; see `dataset-control.md`) except `onLoad` and `modules`, which it replaces.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onLoad` | `(taskRuntime: ITaskRuntime) => ITaskGridLoadResult \| Promise<ITaskGridLoadResult>` | required | Runs on **every** mount: first load, view switch, Edit columns save. Build a new store each time over data kept outside |
+| `modules` | `IDatasetControlModule[]` | `[]` | Task modules (below) and DatasetControl modules (`createLocalStorageUserQueriesModule<ITaskViewData>({ storageKey })`) |
+| `enableCreation` | `boolean` | `false` | New in the ribbon, **+** on rows, `tasks.create`, templates, Gantt drawing |
+| `enableEditing` | `boolean` | `false` | Without it `TaskGrid` drops its editing module; dragging and bar dragging refuse |
+| `enableDeletion` | `boolean` | `false` | Delete in the ribbon, `tasks.delete` |
+| `defaultCreatePosition` | `'first' \| 'last'` | `'first'` | Where a task created without `position` goes among its siblings |
+
+Namespace parts: `TaskDatasetControl.Ribbon` (`ITaskRibbonProps` = `IDatasetControlRibbonProps`; New / Edit / Delete / Refresh), `TaskDatasetControl.Settings`, `TaskDatasetControl.PageSizeSwitcher` (always disabled: every task loads at once), `TaskDatasetControl.Ui`.
+
+### `ITaskGridLoadResult`
+
+| Field | Type | Notes |
+|---|---|---|
+| `store` | `ITaskStore` | `MemoryTaskStore`, `DataverseTaskStore` or your own |
+| `fieldMapping` | `IFieldMapping` | Below |
+| `rootTaskId?` | `string` | Scopes the tree to the subtree under that task; the store must load it too. New tasks without a parent go under it |
+| `hoursPerDay?` | `number` | Hours in a day of the `duration` column, unless its column metadata `HoursPerDay` says otherwise; default `24` |
+| `getViews?` | `() => Promise<IDatasetControlView[]>` | With `getView`; omit both for one view |
+| `getView?` | `(viewId, provider: ITaskDataProvider) => Promise<IDatasetControlViewDefinition<ITaskViewData>>` | Set sorting/filters on `provider`, return `{ columns, data? }`. `data: { isFlatList: true }` opens the view as a flat list |
+| `setDefaultView?` | `(viewId) => Promise<void>` | |
+
+### `IFieldMapping`
+
+| Key | Required | Column holds |
+|---|---|---|
+| `parentId` | yes | Lookup to the parent task (`[{ id: { guid }, etn, name }]` or `null`) |
+| `subject` | yes | Name; drawn by the tree cell |
+| `stackRank` | yes | Order among siblings, text like `'0\|100000:'` (`StackRank.between(prev?, next?)` makes them) |
+| `stateCode` | no, default `'statecode'` | `0` (compared with `==`) = active; anything else = inactive |
+| `startDate`, `endDate` | no | Required by `TaskGantt` |
+| `duration` | no | Minutes; written by the Gantt when mapped |
+| `percentComplete` | no | 0-100; its column gets the progress cell |
+
+### `TaskGrid` (`ITaskGridProps`)
+
+Every Grid prop (`onSetup`, `onReady`, `stateKey`, `components`, `height`…) except `modules`. Sets `enableZebra={false}` and `enableOptionSetColors` by default.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `modules` | `ITaskGridGridModule[]` | `[]` | Grid modules except `rowModel`, `editing`, `grouping`, `aggregation`, `taskTree` (the task grid owns them). Use `createTaskEditingModule()` for editing |
+| `defaultExpandedLevel` | `number` | `-1` | `-1` all collapsed, `0` top-level tasks open, `1` two levels… |
+
+Namespace parts: `TaskGrid.TreeCell`, `TaskGrid.ExpansionHeader`, `TaskGrid.TaskCommandsCell`, `TaskGrid.PercentCompleteCell`, `TaskGrid.Ui`.
+
+### `ITaskRuntime` (from `useTaskRuntime()`, `onLoad`, or `datasetControl.modules.get('taskRuntime')`)
+
+```ts
+interface ITaskRuntime extends IRuntime {           //lifecycle, loading, executor, notifications, parts
+    readonly tasks: ITaskActions
+    readonly services: IServiceRegistry<ITaskRuntimeServiceMap> //datasetControl, pcfContext, provider, taskTree, savingChains
+    readonly hooks: { ribbonCommandUi: IHookPoint<(command: IUiCommand) => void> } //items of TaskDatasetControl.Ribbon: 'new' | 'edit' | 'delete'
+    getProvider(): ITaskDataProvider
+    getFieldMapping(): IFieldMapping
+    getView(): ITaskView | undefined
+    isFlatList(): boolean; setFlatList(isFlatList: boolean): void
+    isCreationEnabled(): boolean; isEditingEnabled(): boolean; isDeletionEnabled(): boolean
+    isTaskLocked(taskId: string): boolean            //grid editing locks if present, else !editing || inactive
+    getHoursPerDay(): number
+    getLabels(set): ILabels                          //getLabels(TASK_GRID_LABELS).get('taskGrid.new')
+    getRibbonCommands(commands: IUiCommand[]): IUiCommand[]
+    execute(operation, { loading?: { message?, show? }, error?: { title, rethrow? } }) //behind the overlay, failure in a dialog
+}
+```
+
+`ITaskActions` (`taskRuntime.tasks`), each under the loading overlay with its error shown:
+
+| Method | Returns | Notes |
+|---|---|---|
+| `create(parentId?, { position?, data? })` | `Promise<IRecord \| null>` | `position`: `'first' \| 'last' \| { before: siblingId }`. `null` without `enableCreation`. Subject defaults to the no-name label; opens the subject editor when editing is on |
+| `open(taskIds)` | `Promise<IOpenTasksResult \| null>` | `store.openTasks`, then `synchronize` when non-null |
+| `delete(taskIds)` | `Promise<void>` | Confirms (subtasks too); nothing without `enableDeletion` |
+| `move(taskId, targetTaskId, 'above' \| 'below' \| 'child')` | `Promise<true \| null>` | |
+| `getMoveRefusal(taskId, target?: { taskId, position })` | `TaskMoveRefusal \| undefined` | `'sorted' \| 'flatList' \| 'locked' \| 'pending' \| 'saving' \| 'ownSubtree' \| 'parentLocked' \| 'parentPending' \| 'parentSaving'` |
+| `openRecord(ref, columnName?)` / `openRelatedRecord(ref, columnName)` | `Promise<void>` | |
+
+Runtime services: `taskTree: { isFlatList, setFlatList, revealTask(taskId), editTaskSubject(taskId) }`; `savingChains: { isTaskLocked(id), isTaskSaving(id), track(taskIds, op), hooks.links((result: { linkedTaskIds }, { taskId }) => void), events.onChainsChanged(taskIds) }`.
+
+### `ITaskDataProvider` (extends `IDataProvider`)
+
+```ts
+interface ITaskDataProvider extends IDataProvider {
+    readonly taskEvents: IEventSubscriber<ITaskDataProviderEvents>  //Events below
+    readonly hooks: { availableColumns: IHookPoint<(columns: IColumn[], options?) => void> } //what Edit columns offers
+    getAllRecords(): IRecord[]                     //every loaded task, whatever the view filters
+    getRecordTree(): { view, structure }           //structure: getChildren(id), getParent(id), getAncestorIds(id) (top first),
+                                                   //getDescendants(id), getNeighbours(id) => { previous?, next? }
+    isRecordActive(id): boolean; areInactiveTasksHidden(): boolean; setInactiveTasksHidden(isHidden): Promise<void>
+    getRootTaskId(); getHoursPerDay(); getFieldMapping(); getStore(); setQuickFindColumns(names: string[])
+    createTask(parentId?, { position?, data? }): IRecord | null  //low level: no enableCreation check, no editor
+    isTaskPending(id): boolean; whenTaskCreated(id)              //shown before the store answered
+    moveTask(id, targetId, 'above' | 'below' | 'child'): IRecord | null
+    updateTaskData(rawRecords: IRawRecord[])       //merges rows, keeps unsaved edits, fires onTasksUpdated
+    synchronize()                                  //store.synchronize, then applies its rows
+    addColumnHandler(handler); addRequiredColumn(column); addColumnMatcher(matcher); addLoadWaiter(waiter) //each returns its remover
+    isColumnQueried(name): boolean
+}
+```
+
+### Task stores
+
+```ts
+interface ITaskStore {
+    load(provider): Promise<{ rawData: IRawRecord[], metadata: IMemoryProviderEntityMetadata /*PrimaryIdAttribute*/, columns: IColumn[] }> //every task
+    getAvailableColumns(options?): Promise<IColumn[]>                  //what Edit columns offers
+    getAvailableRelatedColumns(): Promise<IAvailableRelatedColumn[]>   //[] if none
+    createTask({ parentRecord?, stackRank, data?, taskId? }): Promise<{ record: IRawRecord } | null> //already shown under taskId
+    saveTask(task: IRecord): Promise<IRecordSaveOperationResult>       //edits and moves; { recordId, success: true, fields }
+    deleteTasks({ taskIds, tree }): Promise<IDeleteTasksResult | null> //{ success, deletedTaskIds, errors? }; deepest level first
+    canDeleteTask?(task: IRecord): boolean
+    openTasks(taskIds): Promise<IOpenTasksResult | null>               //Edit; null = nothing changed
+    openRelatedRecord(reference, columnName): Promise<void>            //lookup click
+    synchronize?(): Promise<{ updatedRecords: IRawRecord[] }>          //rows your backend changed itself
+}
+```
+
+`synchronize` runs after each successful save, create and delete, and after `openTasks` returns non-null.
+
+`MemoryTable<TRow>` (from core): `new MemoryTable({ idKey, rows? })` structured-clones `rows`; `getRow(id)`, `getRows(predicate?)`, `insert(rows)` (replaces by id), `update(id, values)`, `delete(ids)`.
+
+`MemoryTaskStore({ taskRuntime, tasks: MemoryTable<IRawRecord>, metadata, columns })`: everything in memory. `openTasks` and `openRelatedRecord` show an alert (`openTasks` returns `null`). No `synchronize`. A class with `protected _parameters`: extend it to log or override.
+
+`DataverseTaskStore({ taskRuntime, fetchXml, hostRecord?, form? })`:
+- `fetchXml` is a Liquid template over `project` (from a project module) and `hostRecord` (`IDataverseHostRecord { entityName, id?, data? }`). It picks which tasks load; columns come from the view.
+- All records load with paging. `synchronize` re-reads tasks changed since the last read (`modifiedon`).
+- New tasks get the host lookup when the FetchXML filters the root entity with `eq` on `{{ hostRecord.id }}`, and the project lookup when a project module has `entityName` (throws `taskGrid.projectLookupAmbiguous` if several lookups fit).
+- `form: { editId?, bulkEditId?, getParameters?(operation: 'edit' | 'bulkEdit' | 'open', defaults: { pageInput, navigationOptions? }) }`. One task opens in a side dialog, several in bulk edit.
+- Protected members can be overridden.
+
+TALXIS = Dataverse tables of the TALXIS solution: use `DataverseTaskStore` over `talxis_projecttask` (map `parentId: 'talxis_parentprojecttaskid'`, `stackRank: 'talxis_stackrankstring'`, `subject: 'talxis_name'`, `startDate: 'talxis_estimatedstartdate'`, `endDate: 'talxis_estimatedenddate'`, `percentComplete: 'talxis_percentcomplete'`) with the `createTalxis*` modules.
+
+### The tree, inactive tasks, settings
+
+- The subject column draws `TreeCell`. `PATH_COLUMN_NAME` (`'path__virtual'`) shows the ancestor path, for flat lists. The **+** column (`TASK_COMMANDS_COLUMN_KEY`) adds a subtask; module commands join it as a menu.
+- Inactive tasks (`stateCode != 0`) are read-only and can be hidden, but can still be deleted.
+- `TaskDatasetControl.Settings` props: `enableShowHierarchy` (default `true`), `enableHideInactiveTasks` (default `true`), `components?: { onRender }`. Its part `'taskSettings'` (`ITaskSettings`) has `hooks.settings.add((settings: ITaskGridSetting[]) => void)` with `{ key, label, isChecked, onChange(isChecked) }`, and `getSettings()`.
+- Grid services added in a task grid: `provider` (the task provider) and `taskExpansion` (`isExpanded(id)`, `setExpanded(recordId, expanded)`, `toggle(id)`, `expandLevel()`, `collapseLevel()`, `canExpandLevel()`, `canCollapseLevel()`, `getExpandedIds()`, `events.onExpansionChanged({ recordIds, expanded })`). Read them in a cell with `useTaskGridService('taskExpansion')`.
+
+## Modules
+
+Three homes; a module in the wrong one fails to type-check or does nothing:
+
+| Home | Holds | Typed by augmenting |
+|---|---|---|
+| `TaskDatasetControl.modules` | **Task modules** (data the tasks carry, whatever draws them) and DatasetControl modules (user queries) | `IDatasetControlModuleMap` in `'@talxis/base-controls'` |
+| `TaskGrid.modules` | **Grid modules**: `createTaskEditingModule()`, `createRowSelectionModule({ mode })`, `createFilteringModule()`, `createSortingModule()` | `IGridModuleMap` in `'@talxis/base-controls'` |
+| `TaskGantt.modules` | **Gantt modules** (see `gantt.md`) | `IGanttModuleMap` in `'@talxis/base-controls/gantt'` |
+
+A task module's runtime object is read with `useDatasetControlModule('dependencies')`, `datasetControl.modules.get(name)` or `.find(name)` (undefined if absent).
+
+Module columns load after the tasks; their cells stay locked until the values arrive (before the tasks, when a sort, filter or search uses the column). Values reload when a task's editor (`openTasks`) closes.
+
+| Module (name) | Factory | Variants | Adds |
+|---|---|---|---|
+| Dragging (`'dragging'`) | `createTaskDraggingModule()` | — | Drag rows to reorder/reparent; needs `enableEditing` |
+| Editing | `createTaskEditingModule()` | — | Grid module: `createEditingModule({ enableAutoSave: true })` |
+| Project (`'project'`) | `createProjectModule({ createStore: taskRuntime => IProjectStore })` | `createMemoryProjectModule({ projects: MemoryTable<IMemoryProject>, projectId })` (dates ISO strings; throws if the id is missing), `createDataverseProjectModule({ entityName, id, startDateColumn?, endDateColumn?, columns? })` | `IProject`: `getId`, `getName`, `getEntityName`, `getStartDate`/`getEndDate` (Dayjs), `getData`. Feeds `{{ project.id }}`, Gantt markers, zoom to fit |
+| Custom columns (`'customColumns'`) | `createCustomColumnsModule({ createStore, enableCreation?, enableEditing?, enableDeletion? })` | `createMemoryCustomColumnsModule({ columns: MemoryTable<ICustomColumnRow> /*idKey 'name'*/, values: MemoryTable<ICustomColumnValuesRow> /*idKey 'taskId'*/, enableCreation?, enableDeletion? })`, `createTalxisCustomColumnsModule({ entityName, definitionEntityName?, recordId?, navigationPropertyName?, enable… })` | User-defined columns. Row `{ name, displayName, dataType, isRequired?, precision?, options?: string[] }`. `ICustomColumns`: `getColumns`, `isCustomColumn`, `getError`, `reload(taskIds?)` |
+| Lookup many (`'lookupMany'`) | `createLookupManyModule({ columns, createStore, components? })` | `createMemoryLookupManyModule({ sources, values, columns, components? })`, `createDataverseLookupManyModule({ columns: { [n]: { displayName, entityName, appearance?, navigationPropertyName, fetchXml, select?, customIntersection?: { navigationPropertyName } } }, hostRecord?, components? })` | Several references per cell. Column `{ displayName, entityName, appearance? }`: `{ type: 'plain' }`, `{ type: 'colorful', colorPropertyName? }` (`'color'`), `{ type: 'people', imageUrlPropertyName? }` (`'imageurl'`) |
+| Templates (`'templates'`) | `createTemplatesModule({ createStore, components? })` | `createMemoryTemplatesModule({ tasks /*the task table*/, templates: MemoryTable<IMemoryTemplate { id, name, data?, children? }> })` | From template (New, row **+**; needs `enableCreation`), Save as template. `ITemplates`: `createTasksFromTemplate(templateId, parentId?)`, `createTemplateFromTask(task)` |
+| Task checklist (`'taskChecklist'`) | `createTaskChecklistModule({ createStore, components? })` | `createMemoryTaskChecklistModule({ items: MemoryTable<{ id, name, isCompleted, taskId }> })`, `createTalxisTaskChecklistModule()` (reads `talxis_checklistjson`) | Read-only column `TASK_CHECKLIST_COLUMN_NAME` (done/total). `ITaskChecklist`: `getError`, `reload` |
+| Dependencies (`'dependencies'`) | `createDependenciesModule({ createStore, components? })` | `createMemoryDependenciesModule({ dependencies: MemoryTable<ITaskDependency> })`, `createDataverseDependenciesModule({ entityName, predecessorAttribute, successorAttribute, typeAttribute, dependencyTypeCodes: Record<number, TaskDependencyType> })`, `createTalxisDependenciesModule()` (`talxis_taskdependency`, codes 742070000-742070003 = FS, SS, FF, SF) | Columns `PREDECESSORS_COLUMN_NAME`, `SUCCESSORS_COLUMN_NAME`. Gantt links need it |
+
+Store interfaces for your own backend (all methods async unless noted; each may have `destroy?()`):
+
+```ts
+IProjectStore        { loadProject(): Promise<{ id, name?, entityName?, startDate?: Dayjs, endDate?: Dayjs, data? }> }
+ICustomColumnsStore  { loadColumns(); loadValues(taskIds): Map<taskId, IRawRecord>; saveValue(record, column, value);
+                       createColumn(); updateColumn(name); deleteColumn(name) /* each returns string | null */ }
+ILookupManyStore     { loadValues(taskIds): Map<taskId, { [column]: EntityReference[] }>; saveValue(taskId, column, refs);
+                       createOptionsProvider({ record?, column, settings, taskRuntime }): IDataProvider | undefined /* sync */ }
+ITemplatesStore      { createTemplatesProvider(): IDataProvider /* sync */; createTasks({ templateId, parentRecord?, stackRank, taskId? }): { records } | null;
+                       createTemplate?({ name, tree, taskId }) }
+ITaskChecklistStore  { loadItems(taskIds): Map<taskId, { id, name, isCompleted }[]> }
+IDependenciesStore   { loadDependencies(taskIds): ITaskDependency[]; createDependency({ predecessorTaskId, successorTaskId, type }): ITaskDependency;
+                       updateDependency(dependency); deleteDependency(id) }
+```
+
+`ITaskDependency { id, predecessorTaskId, successorTaskId, type: 'finishToStart' | 'startToStart' | 'finishToFinish' | 'startToFinish' }`. `IDependencies`: `events.onDependenciesChanged(taskIds)`, `getDependencies(taskId)`, `getPredecessors(taskId)`, `getSuccessors(taskId)`, `getError()`, `reload()`, `isEditable()` (= `enableEditing`), `canCreateDependency(…)`, `getCreateDependencyRefusal(…)` (`'self' | 'duplicate' | 'cycle'`), `createDependency`, `updateDependency(id, { type })`, `deleteDependency(id)`, `isDependencySaving`, `isDependencyLocked`. Successors join a task's saving chain.
+
+`ILookupMany`: `getColumn(name)`, `getValue(taskId, column)`, `getError()`, `reload()`, filter state (`get/setFilterCondition`, `openFilter`, `closeFilter`). A value is `{ id: { guid }, etn, name, data? }`.
+
+## Extension points
+
+### Events
+
+`taskRuntime.getProvider().taskEvents.addEventListener(name, fn)` returns its remover.
+
+| Event | Signature | Fires when |
+|---|---|---|
+| `onTasksCreated` | `(records: IRecord[], parentId?: string)` | Tasks were created (any source) |
+| `onTasksDeleted` | `(taskIds: string[])` | Tasks were deleted |
+| `onTaskMoved` | `(parameters: ITaskMoveParameters)` | A task moved |
+| `onTasksUpdated` | `(records: IRecord[])` | `updateTaskData` or `synchronize` changed tasks. **Not** a cell edit: use the provider's `onRecordColumnValueChanged` |
+| `onEditorClosed` | `(taskIds: string[])` | `openTasks` returned |
+| `onTreeChanged` | `()` | Visible tree changed without new data (expand, hide inactive) |
+
+### Hooks
+
+| Hook point | Signature | Notes |
+|---|---|---|
+| `taskRuntime.hooks.ribbonCommandUi` | `(command: IUiCommand) => void` | Mutate `disabled`, `text`, `iconName`, `commands` of ribbon items |
+| `ribbon.hooks.commands` (DatasetControl part `'ribbon'`) | `(commands: ICommand[]) => void` | Push `{ id, label, icon: { name }, disabled?, onExecute }` |
+| `grid.services.get('cells').hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, { record, columnName }) => void` | Row commands on `TASK_COMMANDS_COLUMN_KEY` |
+| `grid.services.get('cells').hooks.theme` | `(builder, { record, columnName }) => void` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')` |
+| `grid.services.get('columns').hooks.columnDefinitions` | `(colDefs: ColDef[]) => void` | Add at `TASK_GRID_PRIORITY.tree + 1` to run after the tree's own |
+| `provider.hooks.availableColumns` | `(columns: IColumn[], options?) => void` | |
+| `taskSettings.hooks.settings` | `(settings: ITaskGridSetting[]) => void` | Part `'taskSettings'` |
+| `savingChains.hooks.links` | `(result: { linkedTaskIds: string[] }, { taskId }) => void` | Tasks that stay locked while `taskId` saves |
+
+`add(hook, priority?)`: a higher priority runs later; returns its remover.
+
+### Slots
+
+Cell slots go into `colDef.cellRendererParams.components` from a `columnDefinitions` hook at `TASK_GRID_PRIORITY.tree + 1`:
+
+| Cell (column) | Components type | Slots |
+|---|---|---|
+| `TreeCell` (subject) | `ITreeCellComponents` (extends `ICellRendererComponents`) | `indent?: { onRender({ className, … }) }`, `toggle?: Partial<IGroupingUiToggleComponents>` |
+| `PercentCompleteCell` (`percentComplete`) | `IPercentCompleteCellComponents` | `progress?: { onRender({ className, percent /*0-100*/ }) }` |
+| `TaskCommandsCell` (**+**) | `ITaskCommandsCellComponents` | as `ICellEmptyRendererProps['components']` |
+| `ExpansionHeader` | `IExpansionHeaderComponents` | `expandCollapse?: Partial<IGroupingUiExpandCollapseComponents>` |
+
+Module slots (`components` of the factory):
+
+| Module | Key | Slots |
+|---|---|---|
+| Lookup many | `cell` | `onRender({ className, rootRef, children })`, `onRenderPill(ILookupManyUiPillProps)`, `onRenderOverflow({ className, count, list? })`, `onRenderOverflowList(HTMLAttributes)` |
+| | `editor` | `onRender(ILookupManyUiSelectRenderProps)`, `onRenderPill`, `onRenderOption({ reference, text })` |
+| | `editorPopup` | `onRender({ className, rootRef, children })` |
+| | `filter` | `Partial<ILookupManyUiFilterComponents>`: `onRenderContainer`, `onRenderOperator`, `onRenderValue`, `onRenderText`, `callout`, `select`, `buttons` |
+| Templates | `selector` | `onRender(HTMLAttributes)` |
+| | `list` | `onRender({ className, recordCount, recordHeight, height, width, renderRecord(index, style) })`, `onRenderRecord({ className, style, text?, iconName?, onSelect })` |
+| Task checklist | `progress` | `onRender(HTMLAttributes)`, `onRenderIcon({ className, isCompleted })`, `onRenderText({ className, completedCount, totalCount })` |
+| Dependencies | `count` | `onRender`, `onRenderIcon({ className })`, `onRenderArrow({ className, direction: 'predecessors' \| 'successors' })`, `onRenderCount({ className, count })` |
+| Settings | (prop) | `onRender({ className, text, isCompact, commands: IUiCommand[], disabled?, onMenuOpen? })` |
+
+`ILookupManyUiPillProps { reference, onOpen?, onRemove?, removeText?, color?, className?, components? }`; `LookupManyUiPill` takes `components={{ onRenderLabel }}`. Defaults are exported: `LookupManyUiPillsComponents`, `LookupManyUiSelectComponents`, `LookupManyUiFilterComponents`, `TemplatesUiRecordListComponents`, `TaskChecklistUiProgressComponents`, `DependenciesUiCountComponents`.
+
+### Writing a module of your own
+
+```ts
+declare module '@talxis/base-controls' {
+    interface IDatasetControlModuleMap { duplicate: void }
+    interface IGridModuleMap { lateDueDates: void }
+}
+```
+
+A task module: `{ name, priority?, onLoad(datasetControl, { signal }), onDestroy?(instance) }`. `onLoad` runs on every mount before the tasks load; what it returns is the module's runtime object. Get the runtime with `datasetControl.modules.get('taskRuntime')` (that module has priority -100, so it is there). Reach later things with `observe`, which calls back when they exist and runs the returned cleanup when they go:
+
+- `taskRuntime.services.observe('provider', provider => cleanup)`
+- `datasetControl.parts.observe('grid', grid => cleanup)` (while a `TaskGrid` is drawn)
+- `datasetControl.parts.observe('gantt', gantt => cleanup)`
+
+A module column: `provider.addRequiredColumn(column)` (always loaded), `provider.hooks.availableColumns.add(cb)` (offered in Edit columns), `provider.addColumnHandler({ isHandledColumn, loadValues?, saveValue })`, and `provider.addColumnMatcher({ isHandledColumn, isMatchingCondition, isMatchingSearch })` for filter and search. A handler's `loadValues` runs during the task load.
+
+## Recipes
+
+To add a row command beside **+** (task module):
+
+```tsx
+const duplicateModule: IDatasetControlModule<'duplicate'> = {
+    name: 'duplicate',
+    onLoad: datasetControl => {
+        const taskRuntime: ITaskRuntime = datasetControl.modules.get('taskRuntime')
+        datasetControl.parts.observe('grid', grid => grid.services.get('cells').hooks.commands.add((result, { record, columnName }) => {
+            const taskId = record.getRecordId()
+            if (columnName !== TASK_COMMANDS_COLUMN_KEY || !taskRuntime.isCreationEnabled()) return
+            result.commands.push({ key: 'duplicate', text: 'Duplicate', iconName: 'Copy', onExecute: async () => {
+                const { structure } = taskRuntime.getProvider().getRecordTree()
+                const { next } = structure.getNeighbours(taskId)
+                await taskRuntime.tasks.create(structure.getParent(taskId)?.getRecordId(), {
+                    position: next ? { before: next.getRecordId() } : 'last',
+                    data: { subject: record.getValue('subject') + ' (copy)' },
+                })
+            } })
+        }, TASK_GRID_PRIORITY.tree + 1))
+    },
+}
+```
+
+To create, move or delete tasks from your own UI (inside `TaskDatasetControl`):
+
+```tsx
+const Toolbar = () => {
+    const taskRuntime = useTaskRuntime()
+    const addSubtask = async () => {
+        const [taskId] = taskRuntime.getProvider().getSelectedRecordIds()
+        await taskRuntime.tasks.create(taskId, { position: 'last', data: { subject: 'Check the work' } })
+    }
+    const moveUp = async () => {
+        const [taskId] = taskRuntime.getProvider().getSelectedRecordIds()
+        const { previous } = taskRuntime.getProvider().getRecordTree().structure.getNeighbours(taskId)
+        if (previous && !taskRuntime.tasks.getMoveRefusal(taskId, { taskId: previous.getRecordId(), position: 'above' })) {
+            await taskRuntime.tasks.move(taskId, previous.getRecordId(), 'above')
+        }
+    }
+    return <><DefaultButton text='Add subtask' onClick={addSubtask} /><DefaultButton text='Up' onClick={moveUp} /></>
+}
+//selection needs createRowSelectionModule({ mode: 'single' | 'multiple' }) in TaskGrid.modules
+```
+
+To add ribbon commands and change the built-in ones:
+
+```tsx
+const onSetup = (control: IDatasetControl<ITaskViewData>) => {
+    control.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(commands => {
+        const taskRuntime: ITaskRuntime = control.modules.get('taskRuntime')
+        commands.push({ id: 'expandAll', label: 'Expand', icon: { name: 'ExploreContent' }, onExecute: async () => { /* … */ } })
+    }))
+    control.modules.observe('taskRuntime', (taskRuntime: ITaskRuntime) => taskRuntime.hooks.ribbonCommandUi.add(item => {
+        if (item.key === 'delete' && taskRuntime.getProvider().getSelectedRecordIds().length > 5) item.disabled = true
+    }))
+}
+<TaskDatasetControl onSetup={onSetup} onLoad={loadTasks} enableDeletion>…</TaskDatasetControl>
+```
+
+To colour cells and replace the % done bar (grid `onSetup`):
+
+```tsx
+const onSetup = (grid: IGrid) => {
+    grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+        const done = colDefs.find(colDef => colDef.colId === 'done')
+        const components: IPercentCompleteCellComponents = {
+            progress: { onRender: props => <ProgressIndicator className={props.className} barHeight={5} percentComplete={props.percent / 100} /> },
+        }
+        if (done) done.cellRendererParams = { ...done.cellRendererParams, components }
+    }, TASK_GRID_PRIORITY.tree + 1)
+    grid.services.get('cells').hooks.theme.add((builder, { record }) => {
+        if (Number(record.getValue('status')) === 3) builder.tint('#c19c00')
+    })
+}
+<TaskGrid onSetup={onSetup} />
+```
+
+To show people in cells (`sources` maps an entity name to `{ records: MemoryTable, metadata, columns }` of the records offered):
+
+```ts
+const values = new MemoryTable<IMemoryLookupManyValues>({ idKey: 'taskId', rows: [{ taskId: 'desks', values: { assignedto: [{ id: { guid: 'p1' }, etn: 'person', name: 'Petra' }] } }] })
+const lookupMany = createMemoryLookupManyModule({ sources: { person: { records: people, metadata: PERSON_METADATA, columns: PERSON_COLUMNS } }, values,
+    columns: { assignedto: { displayName: 'Assigned to', entityName: 'person', appearance: { type: 'people' } } } })
+```
+
+To add checklists and dependencies in memory (rows `{ id, taskId, name, isCompleted }` and `ITaskDependency`):
+
+```ts
+const controlModules = [createMemoryTaskChecklistModule({ items: checklistTable }), createMemoryDependenciesModule({ dependencies: dependencyTable })]
+//view columns: TASK_CHECKLIST_COLUMN_NAME, PREDECESSORS_COLUMN_NAME, SUCCESSORS_COLUMN_NAME
+```
+
+To have a flat-list view sorted by date (inside `getView`):
+
+```ts
+getView: async (viewId, provider) => viewId === 'list'
+    ? (provider.setSorting([{ name: 'start', sortDirection: 0 }]), { columns: [{ name: 'subject' }, { name: PATH_COLUMN_NAME }, { name: 'start' }], data: { isFlatList: true } })
+    : { columns: [{ name: 'subject', visualSizeFactor: 280 }, { name: 'start' }, { name: 'due' }] },
+```
+
+To keep tasks behind your own API (full version: `ApiStoreExample`):
+
+```ts
+class ApiTaskStore implements ITaskStore {
+    async load(): Promise<ITaskLoadResult> {
+        return { rawData: (await api.getTasks()).map(toRow), metadata: { PrimaryIdAttribute: 'id', LogicalName: 'apitask' }, columns: COLUMNS }
+    }
+    async getAvailableColumns() { return COLUMNS }
+    async getAvailableRelatedColumns() { return [] }
+    async createTask(p: ITaskCreateParameters): Promise<ITaskCreateResult> {
+        return { record: toRow(await api.createTask({ id: p.taskId, title: p.data?.title, parentId: p.parentRecord?.getRecordId() ?? null, rank: p.stackRank })) }
+    }
+    async saveTask(task: IRecord): Promise<IRecordSaveOperationResult> {
+        await api.updateTask(toApiTask(task))
+        return { recordId: task.getRecordId(), success: true, fields: task.getFields().filter(f => f.isDirty()).map(f => f.getColumn().name) }
+    }
+    async deleteTasks(p: ITaskDeleteParameters): Promise<IDeleteTasksResult> {
+        await api.deleteTasks(p.taskIds)
+        return { success: true, deletedTaskIds: p.taskIds }
+    }
+    async synchronize(): Promise<ITaskChanges> { return { updatedRecords: (await api.getChangedTasks()).map(toRow) } }
+    async openTasks() { return null }
+    async openRelatedRecord() { }
+}
+//toRow writes the parent as [{ id: { guid: parentId }, etn: 'apitask', name: '' }] or null, and state 0 while active
+```
+
+## Pitfalls
+
+- **Data lost on view switch**: `onLoad` runs on every mount. Create every `MemoryTable` (tasks and module tables) outside the component or in `useMemo`, never inside `onLoad`.
+- **Module in the wrong prop**: task modules in `TaskDatasetControl.modules`, grid modules in `TaskGrid.modules`, Gantt modules in `TaskGantt.modules`. `createTaskEditingModule()` is a grid module.
+- **No editing, nothing happens**: `TaskGrid` drops its editing module unless `enableEditing`; dragging refuses without it. `tasks.create` resolves `null` without `enableCreation`; `tasks.delete` does nothing without `enableDeletion`.
+- **Parent value shape**: the `parentId` column holds `[{ id: { guid }, etn, name }]` or `null`, not a bare id.
+- **Ranks**: give siblings distinct `stackRank` strings; generate new ones with `StackRank.between(prevRank, nextRank)`.
+- **Drag/move refused**: while sorted by a column other than `stackRank`, in a flat list, or while the task or its target parent is locked, pending or saving. Ask `tasks.getMoveRefusal` first.
+- **Every task read-only**: a task is active only when its `stateCode` value `== 0`; a row without the column or with `null` is inactive. Give every row `statecode: 0` (or map `stateCode` to your column).
+- **Option-set values come back as strings**: compare with `Number(record.getValue('status'))`.
+- **`onTasksUpdated` misses cell edits**: subscribe to the provider's `onRecordColumnValueChanged` or `onAfterRecordSaved`.
+- **Slots overwritten**: add `columnDefinitions` hooks at `TASK_GRID_PRIORITY.tree + 1` so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
+- **Ribbon hooks**: add them from `TaskDatasetControl`'s `onSetup` through `control.parts.observe('ribbon', …)` and `control.modules.observe('taskRuntime', …)`; the runtime does not exist yet in `onSetup`.
+- **Module column never shows**: a module column (`assignedto`, `TASK_CHECKLIST_COLUMN_NAME`…) shows only when a view lists it by name or the user adds it in Edit columns.
+- **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/client-libraries`).
+- **AG Grid Enterprise**: the tree uses Enterprise modules; pass your license key with `createLicenseModule({ key })` in `TaskGrid.modules` in production.

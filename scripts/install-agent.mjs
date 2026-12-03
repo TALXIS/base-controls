@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+//base-controls-agent: gives the project's coding agents the Base Controls knowledge base
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const { values } = parseArgs({
+    options: {
+        'skill-dir': { type: 'string', default: '.claude/skills/base-controls' },
+        'no-skill': { type: 'boolean', default: false },
+        'no-agents-md': { type: 'boolean', default: false },
+        help: { type: 'boolean', short: 'h', default: false },
+    },
+});
+
+if (values.help) {
+    console.log(`Usage: base-controls-agent [--skill-dir <dir>] [--no-skill] [--no-agents-md]
+
+  Copies the knowledge base into <dir> (default .claude/skills/base-controls) as an Agent Skill,
+  and adds a section to AGENTS.md that points every other agent at it.`);
+    process.exit(0);
+}
+
+const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../agent');
+const project = process.cwd();
+const BEGIN = '<!-- base-controls:begin -->';
+const END = '<!-- base-controls:end -->';
+
+if (!existsSync(path.join(source, 'SKILL.md'))) {
+    console.error(`No knowledge base at ${source}.`);
+    process.exit(1);
+}
+
+if (!values['no-skill']) {
+    const target = path.resolve(project, values['skill-dir']);
+    await rm(target, { recursive: true, force: true });
+    await mkdir(target, { recursive: true });
+    await cp(path.join(source, 'SKILL.md'), path.join(target, 'SKILL.md'));
+    await cp(path.join(source, 'references'), path.join(target, 'references'), { recursive: true });
+    console.log(`Skill written to ${path.relative(project, target)}`);
+}
+
+if (!values['no-agents-md']) {
+    const agentsMd = path.join(project, 'AGENTS.md');
+    const skillPath = values['no-skill'] ? 'node_modules/@talxis/base-controls/agent' : values['skill-dir'];
+    const section = `${BEGIN}
+## @talxis/base-controls
+
+This project builds its UI from \`@talxis/base-controls\`. Before you write or change code that uses it, read
+\`${skillPath}/SKILL.md\` and the reference files it points to. Use the library's controls and their
+extension points (props, \`components\` slots, hooks, modules) instead of writing your own grids, forms or maps.
+${END}`;
+    const existing = existsSync(agentsMd) ? await readFile(agentsMd, 'utf8') : '';
+    const block = new RegExp(`${BEGIN}[\\s\\S]*?${END}`);
+    const next = block.test(existing) ? existing.replace(block, section) : `${existing.trimEnd()}${existing ? '\n\n' : ''}${section}\n`;
+    await writeFile(agentsMd, next);
+    console.log('AGENTS.md points at the knowledge base');
+}

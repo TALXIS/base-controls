@@ -1,0 +1,254 @@
+# Ribbon
+
+`Ribbon` is a command bar whose commands come from an async `onLoad`: actions run when clicked (disabled while they run), menus open, and what does not fit moves into an overflow menu. It runs on a runtime (`IRibbon`), so it shows a shimmer until the first load, an error bar with **Try again** when that load fails, and reports failed reloads and commands through the error dialog. Use it for page/record commands; inside a DatasetControl use `DatasetControl.Ribbon` (same props, plus built-in Save/Discard/Refresh and reload on selection). For a bar with no loading behind it, use the plain UI `Ribbon.Ui.CommandBar` or `CommandBar`.
+
+## Imports
+
+```tsx
+import {
+    Ribbon, IRibbonProps, IRibbon, IRibbonCommand, IRibbonActionCommand, IRibbonMenuCommand, IRibbonCommandIcon,
+    IRibbonEvents, IRibbonHooks, RibbonCommandsHook, IRibbonComponents, RibbonRuntime,
+    RibbonUi, RibbonUiCommandBar, RibbonUiShimmer, RibbonUiCommandBarComponents, RibbonUiShimmerComponents,
+    IRibbonUiCommandBarRenderProps, IRibbonUiShimmerRenderProps,
+    CommandBar, ICommandBarProps, IUiCommand, toCommandBarItem, WrapCompactProvider,
+    DatasetControl, IDatasetControlRibbonProps, DATASET_CONTROL_RIBBON_COMMAND_IDS,
+    PcfContextProvider, AppThemeProvider,
+} from '@talxis/base-controls'
+```
+
+## Minimal usage
+
+```tsx
+import { AppThemeProvider, IRibbonCommand, PcfContextProvider, Ribbon } from '@talxis/base-controls'
+
+const callServer = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
+
+const loadCommands = async (): Promise<IRibbonCommand[]> => {
+    await callServer(500)
+    return [
+        { id: 'send', label: 'Send', icon: { name: 'Send' }, onExecute: () => callServer(1000) },
+        //a command with commands is a menu
+        { id: 'download', label: 'Download', icon: { name: 'Download' }, commands: [
+            { id: 'pdf', label: 'As PDF', onExecute: () => callServer(500) },
+            { id: 'csv', label: 'As CSV', onExecute: () => callServer(500) },
+        ] },
+        { id: 'refresh', label: 'Refresh', icon: { name: 'Refresh', only: true }, onExecute: () => { } },
+    ]
+}
+
+export const App = () => <PcfContextProvider>
+    <AppThemeProvider>
+        <Ribbon onLoad={loadCommands} />
+    </AppThemeProvider>
+</PcfContextProvider>
+```
+
+## API
+
+### `Ribbon` props (`IRibbonProps`)
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onLoad` | `(ribbon: IRibbon) => IRibbonCommand[] \| Promise<IRibbonCommand[]>` | – | Called at mount and on every `reload()`. The latest function is used (read through a ref). |
+| `align` | `'start' \| 'end'` | `'start'` | Side the commands (and the shimmer) line up against. |
+| `disabled` | `boolean` | `false` | Disables every command, menus included. |
+| `className` | `string` | – | On the ribbon's box (also holds the shimmer and the error). |
+| `onSetup` | `(ribbon: IRibbon) => void` | – | Each mount's ribbon, before its first load. Add hooks, subscribe, keep a ref here. |
+| `onReady` | `(ribbon: IRibbon) => void` | – | Once per mount, after the first load is drawn. |
+| `components` | `IRibbonComponents` | defaults | See *Extension points*. |
+
+`Ribbon` is a namespace: `Ribbon.Ui.CommandBar` (`RibbonUiCommandBar`) and `Ribbon.Ui.Shimmer` (`RibbonUiShimmer`) are the plain UI (also as `RibbonUi`).
+
+### Commands (`IRibbonCommand = IRibbonActionCommand | IRibbonMenuCommand`)
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `id` | `string` | required | Stable across loads; the running state is tracked by `id`. |
+| `label` | `string` | required | Button text; also the overflow-menu text and the aria label of an icon-only button. |
+| `onExecute` | `() => Promise<void> \| void` | required on an action | The button is disabled until it settles. Not allowed with `commands`. |
+| `commands` | `IRibbonCommand[]` | – | Makes it a menu; nested menus allowed. Not allowed with `onExecute`. |
+| `tooltip` | `string` | – | Hover text. Icon-only commands fall back to `label`. |
+| `icon.name` | `string` | – | Fluent icon name. |
+| `icon.url` | `string` | – | Image (any `<img>` src: URL, web resource, data URI) instead of `name`; drawn 16×16. |
+| `icon.only` | `boolean` | `false` | Icon alone on the bar; label kept for overflow and screen readers. |
+| `disabled` | `boolean` | `false` | |
+
+### `IRibbon` (from `onSetup`/`onReady`; extends `IRuntime`)
+
+| Member | Signature | Notes |
+|---|---|---|
+| `getCommands()` | `(): IRibbonCommand[] \| undefined` | Last load's commands (after hooks); `undefined` until the first load finished. |
+| `isRunning(commandId)` | `(id: string): boolean` | Whether that action's `onExecute` is running. |
+| `reload()` | `(): Promise<void>` | Runs `onLoad` + hooks again in place. No overlay, previous commands stay until new ones arrive, the latest call wins. No-op unless status is `rendering`/`ready`. A throw opens the error dialog and keeps the old commands. |
+| `hooks.commands` | `IHookPoint<RibbonCommandsHook>` | `add(hook, priority?)` returns its remover. |
+| `events` | `IEventSubscriber<IRibbonEvents>` | See below. |
+| `lifecycle`, `loading`, `executor`, `execute`, `parts`, `notifications` | | From `IRuntime`; see `runtime.md`. |
+
+`RibbonCommandsHook = (commands: IRibbonCommand[]) => void` — mutate the array in place (push, splice, change objects).
+
+### `IRibbonEvents`
+
+| Event | Fires |
+|---|---|
+| `onCommandsChanged()` | After a `reload()` brought new commands (not after the first load). |
+| `onBeforeExecute(command: IRibbonActionCommand)` | Before an action's `onExecute` runs. |
+| `onAfterExecute(command: IRibbonActionCommand)` | Once `onExecute` settled, resolved or thrown. |
+
+Mount events (`onStatusChanged`, `onDestroyed`, …) are on `ribbon.lifecycle.events`; failures on `ribbon.executor.events.onExecuteFailed(error, title?)`.
+
+### Behaviour
+
+- First load: shimmer (`components.shimmer`) until `onLoad` settles. A synchronous `onLoad` draws without a visible shimmer.
+- First load throws: `ErrorMessageBar` with **Details** and **Try again**; Try again mounts a new ribbon (new `IRibbon`, `onSetup` again).
+- `onExecute` throws: error dialog (`components.executeError`), commands stay, button re-enabled, `onAfterExecute` still fires.
+- Hooks run on every load, after `onLoad`, on a shallow copy of the returned array.
+
+### `DatasetControl.Ribbon` (`IDatasetControlRibbonProps`)
+
+`IRibbonProps` without `onSetup`/`align`, plus:
+
+| Prop | Default | Notes |
+|---|---|---|
+| `enableRefresh` | `true` | Adds **Refresh** (asks first when there are unsaved changes). |
+| `enableSave` | `true` | Adds **Save** while the provider is dirty. |
+| `enableDiscard` | `true` | Adds **Discard changes** while dirty. |
+
+It reloads on every selection change and when the dirty state flips, is disabled while the provider loads, aligns `'end'` inside a `Header.End`/`Footer.End` region, and puts its own commands first (ids in `DATASET_CONTROL_RIBBON_COMMAND_IDS`: `save`, `discard`, `refresh`; labels `ribbon.save`, `ribbon.discard`, `ribbon.refresh`). Reach its `IRibbon` with `control.parts.observe('ribbon', …)`, `control.parts.find('ribbon')` or `control.ribbon` (throws until drawn).
+
+### Plain UI
+
+| Component | Props |
+|---|---|
+| `RibbonUiCommandBar` / `Ribbon.Ui.CommandBar` | `commands: IUiCommand[]`, `align?`, `className?`, `components?: Partial<IRibbonUiCommandBarComponents>` |
+| `RibbonUiShimmer` / `Ribbon.Ui.Shimmer` | `align?`, `className?`, `components?: Partial<IRibbonUiShimmerComponents>` |
+| `CommandBar` | Fluent v8 `ICommandBarProps` + `align?: 'start' \| 'end'`. Menus/tooltips in the app theme, refits when its own box resizes, icon-only inside a compact provider (`WrapCompactProvider`, `BreakpointCompactProvider`). |
+
+`IUiCommand`: `key`, `text`, `secondaryText?`, `iconName?`, `iconUrl?`, `iconOnly?`, `title?`, `disabled?`, `checked?`, `destructive?`, `commands?`, `onRenderMenu?({ onDismiss })`, `onExecute?({ shiftKey })`. `toCommandBarItem(command, imageIconClassName?)` converts one to a Fluent `ICommandBarItemProps`.
+
+## Extension points
+
+### `components: IRibbonComponents`
+
+| Piece | Slots | Default | Draws |
+|---|---|---|---|
+| `commandBar` | `onRender(props: IRibbonUiCommandBarRenderProps)` | `RibbonUiCommandBarComponents` | The bar. Props: `{ className, commands: IUiCommand[], align, imageIconClassName }`. |
+| `shimmer` | `onRender(props: IRibbonUiShimmerRenderProps)` | `RibbonUiShimmerComponents` | Before the first load. Props: `{ className, width, isLoading, children? }`. |
+| `mountError` | `onRender(props: IRuntimeMountErrorRenderProps)` | an `ErrorMessageBar` | Failed first load. Props: `{ title, details?, onOpenDetails?, onRetry? }`. |
+| `executeError` | `onRender({ failures, onDismiss })` | `RuntimeExecuteErrorComponents` (error dialog) | Failed reloads and commands. |
+| `container` | `onRender(props: HTMLAttributes<HTMLDivElement>)` | `RuntimeHostUiContainerComponents` | The ribbon's box. |
+| `loadingOverlay` | `onRender`, `onRenderSpinner`, `onRenderText` | `LoadingOverlayComponents` | While `ribbon.loading` is shown (your own `execute`/`loading.show`; the ribbon's own reloads and commands run without it). |
+
+The commands reaching `commandBar.onRender` are already `IUiCommand`s: `key` = `id`, `text` = `label`, `title` = tooltip, `disabled` includes `disabled` prop and running state, `onExecute` runs the command through the runtime.
+
+### Hooks
+
+`ribbon.hooks.commands.add(hook: RibbonCommandsHook, priority?: number): () => void` — priority ascending (higher runs later), default `0`, ties run in add order. Applied on the next load: call `ribbon.reload()` to apply a hook added after the first load.
+
+### Labels
+
+Error UI: `errorMessageBar.details`, `errorMessageBar.tryAgain`, `runtimeExecuteError.title`. DatasetControl.Ribbon: `ribbon.save`, `ribbon.discard`, `ribbon.refresh`.
+
+## Recipes
+
+To reload when what the commands depend on changes:
+```tsx
+const InvoiceRibbon = (props: { status: 'Draft' | 'Sent', onSend: () => Promise<void> }) => {
+    const ribbonRef = React.useRef<IRibbon>()
+    React.useEffect(() => { ribbonRef.current?.reload() }, [props.status])
+    const onLoad = (): IRibbonCommand[] => props.status === 'Draft'
+        ? [{ id: 'send', label: 'Send', icon: { name: 'Send' }, onExecute: props.onSend }]
+        : [{ id: 'remind', label: 'Send reminder', icon: { name: 'Mail' }, onExecute: props.onSend }]
+    return <Ribbon onLoad={onLoad} onSetup={ribbon => { ribbonRef.current = ribbon }} />
+}
+```
+
+To add a command from code that does not own `onLoad`:
+```tsx
+const onSetup = (ribbon: IRibbon) => {
+    ribbon.hooks.commands.add(commands => {
+        commands.push({ id: 'history', label: 'History', icon: { name: 'History' }, onExecute: () => openHistory() })
+    })
+}
+```
+
+To disable every command after all other hooks ran (higher priority runs later):
+```tsx
+ribbon.hooks.commands.add(commands => {
+    for (const command of commands) {
+        command.disabled = isClosed()
+    }
+}, 10)
+```
+
+To remove a command by id:
+```tsx
+ribbon.hooks.commands.add(commands => {
+    const index = commands.findIndex(command => command.id === 'delete')
+    if (index >= 0) commands.splice(index, 1)
+})
+```
+
+To track running commands:
+```tsx
+ribbon.events.addEventListener('onBeforeExecute', command => console.log('start', command.id))
+ribbon.events.addEventListener('onAfterExecute', command => console.log('done', command.id))
+```
+
+To draw every command icon-only by wrapping the default render:
+```tsx
+const components: IRibbonComponents = {
+    commandBar: {
+        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true })) }),
+    },
+    shimmer: {
+        onRender: props => RibbonUiShimmerComponents.onRender({ ...props, width: 80 }),
+    },
+}
+<Ribbon onLoad={loadCommands} components={components} />
+```
+
+To act on the selected records in a DatasetControl:
+```tsx
+const DealsRibbon = () => {
+    const provider = useDataProvider()
+    //runs again on every selection
+    const onLoad = async (ribbon: IRibbon): Promise<IRibbonCommand[]> => {
+        const ids = provider.getSelectedRecordIds()
+        return ids.length === 0 ? [] : [{ id: 'markWon', label: `Mark ${ids.length} as won`, icon: { name: 'Trophy2' }, onExecute: async () => {
+            ids.forEach(id => provider.getRecordsMap()[id].setValue('stage', 4))
+            await provider.save()
+            await ribbon.reload()
+        } }]
+    }
+    return <DatasetControl.Ribbon onLoad={onLoad} enableRefresh={false} />
+}
+```
+
+To change a built-in DatasetControl command (in the DatasetControl's `onSetup`):
+```tsx
+const onSetup = (control: IDatasetControl) => control.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(commands => {
+    const refresh = commands.find(command => command.id === DATASET_CONTROL_RIBBON_COMMAND_IDS.refresh)
+    if (refresh) refresh.icon = { name: 'Sync' }
+}))
+```
+
+To draw a static bar with no runtime:
+```tsx
+const commands: IUiCommand[] = [
+    { key: 'save', text: 'Save', iconName: 'Save', onExecute: () => save() },
+    { key: 'more', text: 'More', commands: [{ key: 'export', text: 'Export', onExecute: () => exportAll() }] },
+]
+<Ribbon.Ui.CommandBar commands={commands} align='end' />
+```
+
+## Pitfalls
+
+- **`reload()` before the first load does nothing**, and nothing after a failed first load. Keep a ref from `onSetup`/`onReady` and reload from an effect.
+- **A hook added after the first load is not applied** until the next `reload()`.
+- **Hooks mutate the objects `onLoad` returned.** Only the array is copied. If `onLoad` returns module-level constant commands, a hook that appends to `label` accumulates across reloads; return fresh objects or assign (not append) in hooks.
+- **`onLoad` is not re-run when it changes.** The ribbon reads the latest function only when it loads; call `reload()` after state it depends on changes.
+- **Ids drive the running state.** Two actions with the same `id` disable together; keep ids unique and stable.
+- **Missing root providers.** Like every runtime control, `Ribbon` throws without `PcfContextProvider` and `AppThemeProvider` above it.
+- **`DatasetControl.Ribbon` has no `onSetup`/`align` prop.** Use `control.parts.observe('ribbon', …)` from the DatasetControl's `onSetup`; alignment follows the header region.
+- **Try again creates a new `IRibbon`.** Refs and listeners set in `onSetup` are set again; ones set elsewhere point at the destroyed ribbon.
+- **`placeholder` is not a ribbon piece.** Replace the loading state with `components.shimmer`.

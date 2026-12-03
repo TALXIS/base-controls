@@ -1,0 +1,205 @@
+{
+  "groups": [
+    {
+      "title": "Editing",
+      "features": [
+        {
+          "key": "editing",
+          "label": "Editing",
+          "hint": "Double-click a Value or a Close date to change it, or change Recurring right in its cell. Without Auto-save, changes are kept but not saved."
+        },
+        {
+          "key": "autoSave",
+          "label": "Auto-save",
+          "hint": "Turn on Editing too, then change a value: the row saves as soon as the cell takes it. The CRM refuses a discount over 20%, and the red icon at the start of the row says why."
+        }
+      ]
+    },
+    {
+      "title": "Selection",
+      "features": [
+        {
+          "key": "rowSelection",
+          "label": "Rows",
+          "hint": "Tick deals to select them.",
+          "options": [
+            {
+              "key": "multiple",
+              "label": "Multiple"
+            },
+            {
+              "key": "single",
+              "label": "Single"
+            }
+          ]
+        },
+        {
+          "key": "cellSelection",
+          "isEnterprise": true,
+          "label": "Cell ranges",
+          "hint": "Drag across a block of cells to highlight it, as in a spreadsheet."
+        },
+        {
+          "key": "clipboard",
+          "isEnterprise": true,
+          "label": "Copy",
+          "hint": "Press Ctrl+C on a cell, or on a highlighted range with Cell ranges on, and paste it into a spreadsheet. With Editing on, Ctrl+V pastes back into the grid."
+        }
+      ]
+    },
+    {
+      "title": "Shaping the data",
+      "features": [
+        {
+          "key": "sorting",
+          "label": "Sorting",
+          "hint": "Click a column's header to open its menu, and sort by it."
+        },
+        {
+          "key": "filtering",
+          "label": "Filtering",
+          "hint": "Open the Stage menu, pick Filter By and keep only the deals in negotiation."
+        },
+        {
+          "key": "grouping",
+          "isEnterprise": true,
+          "label": "Grouping",
+          "hint": "Open a column's menu and pick Group to group the deals by it."
+        },
+        {
+          "key": "aggregation",
+          "label": "Totals",
+          "hint": "Open a number column's menu and pick a total; it shows under the rows and in every group row."
+        }
+      ]
+    },
+    {
+      "title": "Look",
+      "isCore": true,
+      "features": [
+        {
+          "key": "optionSetColors",
+          "label": "Option set colours",
+          "hint": "Stage and Recurring are drawn as tags in their own colours."
+        },
+        {
+          "key": "zebra",
+          "label": "Zebra rows",
+          "hint": "Every other row is shaded, except while the deals are grouped."
+        },
+        {
+          "key": "compactRows",
+          "label": "Compact rows",
+          "hint": "Rows are 28 pixels tall, a little roomier than in Excel."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "key": "glance",
+      "label": "At a glance",
+      "iconName": "Lightbulb",
+      "description": "Icons, colours and hints on the deals that need attention.",
+      "features": [
+        "editing",
+        "autoSave",
+        "rowSelection",
+        "cellSelection",
+        "clipboard",
+        "sorting",
+        "filtering",
+        "grouping",
+        "aggregation",
+        "optionSetColors",
+        "zebra",
+        "statusIcons",
+        "colourRules",
+        "headerExtras",
+        "overdueActions",
+        "quickViews",
+        "dealForm"
+      ]
+    },
+    {
+      "key": "list",
+      "label": "Read-only list",
+      "iconName": "BulletedList",
+      "description": "A list to browse: sort and filter it, with option sets in colour.",
+      "features": [
+        "sorting",
+        "filtering",
+        "optionSetColors",
+        "zebra"
+      ]
+    },
+    {
+      "key": "sheet",
+      "label": "Spreadsheet",
+      "iconName": "Table",
+      "description": "Edit in place, highlight ranges and copy them out.",
+      "features": [
+        "editing",
+        "cellSelection",
+        "clipboard",
+        "sorting",
+        "compactRows"
+      ]
+    },
+    {
+      "key": "review",
+      "label": "Pipeline review",
+      "iconName": "Financial",
+      "description": "Group by stage with totals, and select deals.",
+      "features": [
+        "rowSelection",
+        "sorting",
+        "filtering",
+        "grouping",
+        "aggregation",
+        "groupByStage",
+        "optionSetColors"
+      ]
+    },
+    {
+      "key": "closing",
+      "label": "Closing deals",
+      "iconName": "Trophy2",
+      "description": "A row command marks deals won or lost, a module colours them by outcome and a row lock keeps them from being edited. Select a few deals and close them all at once.",
+      "features": [
+        "editing",
+        "autoSave",
+        "rowSelection",
+        "sorting",
+        "optionSetColors",
+        "rowActions",
+        "closedDealColours",
+        "lockClosedDeals"
+      ]
+    }
+  ],
+  "values": {
+    "editing": true,
+    "autoSave": true,
+    "rowSelection": "multiple",
+    "cellSelection": true,
+    "clipboard": true,
+    "sorting": true,
+    "filtering": true,
+    "grouping": true,
+    "aggregation": true,
+    "optionSetColors": true,
+    "zebra": true,
+    "compactRows": false,
+    "statusIcons": true,
+    "colourRules": true,
+    "headerExtras": true,
+    "overdueActions": true,
+    "quickViews": true,
+    "dealForm": true,
+    "groupByStage": false,
+    "rowActions": false,
+    "closedDealColours": false,
+    "lockClosedDeals": false
+  }
+}

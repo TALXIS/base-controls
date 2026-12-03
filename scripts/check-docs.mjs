@@ -2,130 +2,93 @@ import fs from 'fs';
 import path from 'path';
 import { globSync } from 'glob';
 
-const STORIES = path.resolve('storybook/src/stories');
+const STORYBOOK = path.resolve('storybook');
+const DEMOS = path.join(STORYBOOK, 'src/demos');
+const PAGES = path.join(STORYBOOK, 'src/pages');
+const AGENT = path.resolve('agent');
 
-const PROPER_NOUN = /^(AG|Grid|DatasetControl|TaskGrid|Gantt|Fluent|UI|PCF|Xrm|Ribbon|RuntimeHost|IsolatedFrame|Dataverse|API|Map|Form|Checklist|FormXml|I[A-Z]|Czech|English|React|TALXIS|JSON|CSS|ID)/;
-const CONTRACTION = /\b(\w+n't|it's|you're|we're|that's|there's)\b/gi;
-//Localization is the title of a page, not a spelling choice
-const AMERICAN = /\b(customiz\w*|colors?\b|behaviors?\b|initializ\w*|organiz\w*|favorite|center\b|canceled|labeled|analyz\w*|normaliz\w*|optimiz\w*|recogniz\w*|serializ\w*|finaliz\w*|synchroniz\w*|visualiz\w*|prioritiz\w*|summariz\w*|minimiz\w*|maximiz\w*|(?!Localization)localiz\w*|personaliz\w*|categoriz\w*|authoriz\w*)/gi;
+const problems = [];
+const report = (where, message) => problems.push(`${where}: ${message}`);
+const read = (file) => fs.readFileSync(file, 'utf8');
 
-//as Storybook sanitises each title segment
-//the page a control's card leads to, titled with the control's name
-const ENTRY_PAGES = ['Get started', 'Overview'];
-const toDocsId = (title) => `docs/${title.split('/').map(part => part.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')).join('-')}--overview`;
-const withoutCode = (text) => text.replace(/`[^`]*`/g, 'x');
-const countSentences = (text) => (text.match(/[.!?](\s|$)/g) ?? []).length;
+const catalog = read(path.join(DEMOS, 'catalog.ts'));
+const definitions = [...catalog.matchAll(/define\(\{\s*group: '([^']+)',\s*title: '((?:[^'\\]|\\.)*)',[\s\S]*?\n {4}\}\)/g)].map(([source, group, title]) => ({
+    group,
+    title: title.replace(/\\'/g, "'"),
+    files: source.match(/loadFiles\('([^']+)'(?:, '([^']+)')?\)/),
+    knowledge: source.match(/knowledge: \[([^\]]*)\]/)?.[1].match(/'([^']+)'/g)?.map(topic => topic.slice(1, -1)) ?? [],
+}));
 
-const pages = globSync(`${STORIES}/**/*.stories.tsx`).sort().flatMap(file => {
-    const source = fs.readFileSync(file, 'utf8');
-    const title = source.match(/^    title: '([^']*)'/m)?.[1];
-    return title && !title.startsWith('Dev/') ? [{ file: path.relative(STORIES, file), title, source }] : [];
-});
+if (definitions.length === 0) {
+    report('catalog.ts', 'no demo definitions found');
+}
 
-const titlesById = new Map(pages.map(page => [toDocsId(page.title), page.title]));
+const topics = new Set(globSync(`${AGENT}/references/*.md`).map(file => path.basename(file, '.md')));
 
-const checkCards = (source, report) => {
-    for (const [, cardTitle, href] of source.matchAll(/\{ title: '((?:[^'\\]|\\.)*)'.*?href: '\?path=\/(docs\/[^']*)'/g)) {
-        const target = titlesById.get(href);
-        if (!target) {
-            report(`card links to an unknown page: ${href}`);
-            continue;
-        }
-        const parts = target.split('/');
-        const last = parts.at(-1);
-        const name = ENTRY_PAGES.includes(last) ? parts.at(-2) : last;
-        if (cardTitle !== last && cardTitle !== name) {
-            report(`card title "${cardTitle}" does not match the page "${target}"`);
-        }
+for (const demo of definitions) {
+    const where = `demo "${demo.title}"`;
+    if (!demo.files) {
+        report(where, 'has no loadFiles(...)');
+        continue;
     }
-};
-
-const checkShape = (description, report) => {
-    //a notice quoted above the lead is not the lead
-    const [lead, afterLead] = description.trim().replace(/^>[^\n]*\n\n/, '').split('\n\n');
-    if (lead.startsWith('{{') || lead.startsWith('#')) {
-        report('no lead');
+    const [, folder, base] = demo.files;
+    const orderFile = path.join(DEMOS, folder, 'order.json');
+    if (!fs.existsSync(orderFile)) {
+        report(where, `${path.relative(STORYBOOK, orderFile)} is missing`);
+        continue;
     }
-    else {
-        const sentences = countSentences(withoutCode(lead.replace(/\([^)]*\)/g, '')));
-        if (sentences > 3) {
-            report(`lead has ${sentences} sentences`);
-        }
-        if (!lead.includes('Try it below')) {
-            report('lead does not end with "Try it below"');
-        }
-        if (afterLead && !afterLead.startsWith('{{canvas')) {
-            report(`no canvas right after the lead: ${afterLead.slice(0, 50)}`);
+    const order = JSON.parse(read(orderFile));
+    if (!order.includes('GridExample.tsx')) {
+        report(where, 'order.json does not list GridExample.tsx, the entry file');
+    }
+    for (const name of order) {
+        const own = path.join(DEMOS, folder, 'app', name);
+        const inherited = base && path.join(DEMOS, base, 'app', name);
+        if (!fs.existsSync(own) && !(inherited && fs.existsSync(inherited))) {
+            report(where, `order.json lists ${name}, which is in neither ${folder}/app nor ${base ?? 'a base'}/app`);
         }
     }
-    if (!description.includes('## Where next')) {
-        report('no Where next');
-    }
-};
-
-const isSentenceCase = (heading) => heading.split(/\s+/).every((word, index) => index === 0 || !/^[A-Z]/.test(word) || PROPER_NOUN.test(word.replace(/^[`*]+|[`*]+$/g, '')));
-
-const checkText = (description, report) => {
-    if (description.includes('```')) {
-        report('code fence in the markdown');
-    }
-    for (const [, heading] of description.matchAll(/^##+ (.*)$/gm)) {
-        if (!isSentenceCase(heading)) {
-            report(`heading not in sentence case? "${heading}"`);
+    for (const file of globSync(`${DEMOS}/${folder}/app/*`)) {
+        if (!order.includes(path.basename(file))) {
+            report(where, `${path.basename(file)} is in ${folder}/app but not in order.json`);
         }
     }
-    const contractions = [...new Set(description.match(CONTRACTION) ?? [])];
-    if (contractions.length) {
-        report(`contractions: ${contractions.join(', ')}`);
-    }
-    const american = [...new Set((description.replace(/`[^`]*`/g, '').match(AMERICAN) ?? []).map(word => word.toLowerCase()))];
-    if (american.length) {
-        report(`American spelling? ${american.sort().join(', ')}`);
-    }
-    for (const [, href] of description.matchAll(/\]\(\?path=\/(docs\/[^)]*)\)/g)) {
-        if (!titlesById.has(href)) {
-            report(`link to an unknown page: ${href}`);
+    for (const topic of demo.knowledge) {
+        if (!topics.has(topic)) {
+            report(where, `knowledge names "${topic}", which is not in agent/references`);
         }
     }
-    for (const [, href] of description.matchAll(/\]\(\?path=\/(story\/[^)]*)\)/g)) {
-        report(`link to a story instead of a page: ${href}`);
-    }
-};
-
-let issueCount = 0;
-for (const { file, title, source } of pages) {
-    const issues = [];
-    const report = (message) => issues.push(message);
-    if (!source.includes('gridDocsPage(')) {
-        report('not built with gridDocsPage');
-    }
-    if (source.includes('StaticCodeBlock')) {
-        report('uses StaticCodeBlock');
-    }
-    const description = source.match(/const DESCRIPTION = `\n([\s\S]*?)\n`/)?.[1];
-    if (description) {
-        //a reference page holds tables only, and a guide page opens with its step and ends with the next one
-        if (!title.endsWith('/Reference') && !title.includes('/Guide/')) {
-            checkShape(description, report);
-        }
-        checkText(description, report);
-    }
-    else {
-        report('no DESCRIPTION');
-    }
-    checkCards(source, report);
-    for (const [, caption] of source.matchAll(/story: `([\s\S]*?)`,/g)) {
-        const sentences = countSentences(withoutCode(caption.split('Try:')[0]));
-        if (sentences > 1) {
-            report(`caption has ${sentences} sentences: ${caption.slice(0, 60)}`);
-        }
-    }
-    if (issues.length) {
-        console.log(`== ${file}`);
-        issues.forEach(issue => console.log(`    ${issue}`));
-        issueCount += issues.length;
+    const pageFiles = globSync(`${PAGES}/**/*.stories.tsx`).filter(file => read(file).includes(`title: '${demo.group}/${demo.title.replace(/'/g, "\\'")}'`));
+    if (pageFiles.length !== 1) {
+        report(where, `expected one story titled "${demo.group}/${demo.title}" under src/pages, found ${pageFiles.length}`);
     }
 }
 
-console.log(`${pages.length} pages, ${issueCount} issues`);
-process.exitCode = issueCount ? 1 : 0;
+const preview = read(path.join(STORYBOOK, '.storybook/preview.tsx'));
+for (const group of new Set(definitions.map(demo => demo.group))) {
+    const order = preview.match(new RegExp(`'${group}',\\s*\\[([^\\]]*)\\]`))?.[1];
+    const sorted = order ? [...order.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, title]) => title.replace(/\\'/g, "'")) : [];
+    const expected = definitions.filter(demo => demo.group === group).map(demo => demo.title);
+    if (sorted.join('|') !== expected.join('|')) {
+        report('preview.tsx', `storySort for "${group}" is [${sorted.join(', ')}], the catalog has [${expected.join(', ')}]`);
+    }
+}
+
+const skill = read(path.join(AGENT, 'SKILL.md'));
+const indexed = new Set([...skill.matchAll(/`references\/([a-z-]+)\.md`/g)].map(([, topic]) => topic));
+for (const topic of indexed) {
+    if (!topics.has(topic)) {
+        report('agent/SKILL.md', `names references/${topic}.md, which does not exist`);
+    }
+}
+for (const topic of topics) {
+    if (!indexed.has(topic)) {
+        report('agent/SKILL.md', `does not list references/${topic}.md`);
+    }
+}
+
+if (problems.length > 0) {
+    console.error(problems.join('\n'));
+    process.exit(1);
+}
+console.log(`${definitions.length} demos and ${topics.size} reference files check out.`);

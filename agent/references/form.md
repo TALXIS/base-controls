@@ -1,0 +1,474 @@
+# Form
+
+`Form` edits one `IRecord`, laid out in tabs, columns, sections and cells, each field drawn by the Base Controls field control for its data type; it tracks unsaved changes, validates before every save, saves through the record's provider and shows what stopped a save. `XrmForm` draws the same parts from a Dataverse FormXml and hands your scripts a Dataverse-style `formContext`. `Form` does not run on the shared runtime host: your code reaches it through `onFormReady` (an `IFormApi`), the events of `Form.Root`, and `useForm()` inside it.
+
+## Imports
+
+```ts
+import {
+  Form, XrmForm, createMemoryRecord,
+  useForm, useField, useFieldName, useValidationSummary,
+  ControlComponents, FormRibbonComponents, FormUi, FormUiTabComponents, FormUiPivotComponents,
+  FORM_LABELS, LabelsProvider, NotificationMessageBar,
+  NestedControlRenderer, BaseControls, defineBaseControl,
+  PcfContextProvider, AppThemeProvider, usePcfContext,
+} from '@talxis/base-controls';
+import type {
+  IFormProps, IFormApi, IApiField, IFormEventProps, IFormAfterSaveParameters, IValidation, IFormLoadResult,
+  IControlComponents, IControlRenderProps, IControlErrorRenderProps,
+  IFormRibbonComponents, IFormRibbonRenderProps, FormSaveState,
+  IFormNotificationsComponents, IFormNotificationsRenderProps,
+  IFormUiTabsComponents, IFormUiTabsRenderProps, IFormUiTabsItem, IFormUiPivotComponents,
+  IFormUiTabProps, IFormUiSectionProps, IFormUiColumnProps, IFormUiCellProps, IFormTabsProps,
+  IMemoryRecordParameters,
+  IXrmFormProps, IXrmFormComponents, IXrmFormContext, IXrmFormLoadResult, IOnXrmFormReadyParameters,
+  IXrmAttributeContext, IXrmControlContext, IXrmTabContext, IXrmSectionContext,
+} from '@talxis/base-controls';
+import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries';
+import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talxis/client-libraries';
+```
+
+`IForm`, `IFormEvents`, `IFormSaveRequest` and `FormSaveBlocker` exported from the root are FormV2's, not `Form`'s. Type what `useForm()` returns as `ReturnType<typeof useForm>`. The root's `Field` is the read-only display piece (`Field.Value`…), not `Form.Field`.
+
+## Minimal usage
+
+```tsx
+import React from 'react';
+import { initializeIcons } from '@fluentui/react';
+import { AppThemeProvider, createMemoryRecord, Form, PcfContextProvider } from '@talxis/base-controls';
+import { DataTypes } from '@talxis/client-libraries';
+
+initializeIcons();
+
+// outside the component: onLoad hands the same record on every load
+const account = createMemoryRecord({
+  columns: [
+    // RequiredLevel 2 makes the column required wherever it is edited
+    { name: 'name', displayName: 'Account name', dataType: DataTypes.SingleLineText, metadata: { RequiredLevel: 2 } },
+    { name: 'telephone1', displayName: 'Phone', dataType: DataTypes.SingleLinePhone },
+    { name: 'creditlimit', displayName: 'Credit limit', dataType: DataTypes.Currency },
+  ],
+  data: { accountid: '3f2b8c1e-5d4a-4e7b-9c61-2a8f0d7e4b15', name: 'Contoso Ltd.', telephone1: '+420 123 456 789', creditlimit: 40000 },
+  metadata: { PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' },
+  save: async record => {
+    const fields = record.getFields().filter(field => field.isDirty()).map(field => field.getColumn().name);
+    await fetch(`/api/accounts/${record.getRecordId()}`, { method: 'PATCH', body: JSON.stringify(record.toRawData()) });
+    return { recordId: record.getRecordId(), success: true, fields };
+  },
+});
+
+const AccountForm = () => {
+  const [tab, setTab] = React.useState('general');
+  return <Form.Root onLoad={async () => ({ record: account })}>
+    <Form.Ribbon />
+    <Form.Notifications />
+    <Form.Tabs expandedTab={tab} onTabChange={setTab}>
+      <Form.Tab id='general' label='General'>
+        <Form.Column>
+          <Form.Section label='Account' layout={{ lg: 2 }}>
+            <Form.Field name='name'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+            <Form.Field name='telephone1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+          </Form.Section>
+        </Form.Column>
+      </Form.Tab>
+      <Form.Tab id='terms' label='Terms'>
+        <Form.Column>
+          <Form.Section label='Terms'>
+            <Form.Field name='creditlimit'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+          </Form.Section>
+        </Form.Column>
+      </Form.Tab>
+    </Form.Tabs>
+  </Form.Root>;
+};
+
+export const App = () => <PcfContextProvider><AppThemeProvider><AccountForm /></AppThemeProvider></PcfContextProvider>;
+```
+
+## API
+
+### Parts (`Form.*`, nest outermost first; leave out any you do not need)
+
+| Part | Does |
+|---|---|
+| `Form.Root` | Loads the record through `onLoad`, owns validation, dirty tracking and saving. Shows `FormUi.Skeleton` until `onLoad` resolves. |
+| `Form.Ribbon` | **Save**, *Saving...*/*Saved!*, and *Unsaved changes* while dirty. |
+| `Form.Notifications` | Your `messages`, then the validation summary. |
+| `Form.Tabs` / `Form.Tab` | Controlled tab strip (Fluent `Pivot`, overflow into a menu) and one tab's grid of columns. Optional: sections may sit directly in `Form.Root`. |
+| `Form.Column` | One column of its tab's grid. |
+| `Form.Section` | A titled box with its own grid of cells. |
+| `Form.Field` | Binds what is inside it to one column; sets the requirement and extra validation on this form. |
+| `Form.Cell` | Label, required mark, lock, and the content. |
+| `Form.Control` | The Base Controls field for the column's data type, plus the error under it after a save. |
+| `Form.Skeleton` / `Form.Ui` | `FormUiSkeleton`; `FormUi` (`Tabs`, `Tab`, `Section`, `Column`, `Cell`, `Skeleton`) as plain UI with no record. |
+
+### `Form.Root` props (`IFormProps`)
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `onLoad` | `() => Promise<{ record: IRecord }>` | required | Runs at mount and on `reload()` only. When it throws, `onError` gets the message and the skeleton stays. The record is edited in place and never destroyed. |
+| `enableAutoSave` | `boolean` | `false` | Read at mount. Saves after each change that reaches the record (a text field on blur); values set in the same task save once; a change during a save saves after it. |
+| `onFormReady` | `(api: IFormApi) => void` | – | After each load, with a new api. |
+| `onFieldValueChanged` | `(fieldName: string, newValue: any) => void` | – | From the user or code. |
+| `onDirtyStateChanged` | `(isDirty: boolean) => void` | – | First unsaved change / last one gone. |
+| `onBeforeSave` | `() => void` | – | A save starts, before validation. |
+| `onAfterSave` | `(parameters: { success: boolean }) => void` | – | `false` when a field failed, a save blocker stopped it, or the record refused it. Not raised when the save threw. |
+| `onValidationSummaryChanged` | `(summary: IValidation[]) => void` | – | Each save makes a new summary. |
+| `onError` | `(message: string, details?: unknown) => void` | – | `onLoad` threw, or a save threw (a blocker or the record's save). |
+| `children` | `ReactNode` | – | The parts. |
+
+Events are read live (latest props).
+
+### `createMemoryRecord(parameters: IMemoryRecordParameters): IRecord`
+
+| Parameter | Type | Notes |
+|---|---|---|
+| `columns` | `IColumn[]` | `{ name, displayName, dataType, isPrimary?, metadata? }`; `metadata.RequiredLevel` (0–3), `MaxLength`, `MinValue`, `MaxValue`, `OptionSet: [{ Value, Label, Color }]`, `Targets` for lookups. |
+| `data` | `{ [column: string]: any }` | Shaped as the Dataverse Web API returns it; lookups as `_x_value`, `_x_value@OData.Community.Display.V1.FormattedValue`, `_x_value@Microsoft.Dynamics.CRM.lookuplogicalname`. |
+| `metadata` | `{ PrimaryIdAttribute: string; PrimaryNameAttribute: string }` | |
+| `save` | `(record: IRecord) => Promise<IRecordSaveOperationResult>` | Optional. Called before the change is committed in memory; `{ recordId, success, fields, errors?: { fieldName?, message }[] }`. `success: false` commits nothing and shows `errors`; a throw fails the save with its message. Without it, a save only commits in memory. |
+
+Any provider's record works too: `onLoad: async () => ({ record: provider.getRecordsMap()[id] })` saves through that provider.
+
+### Layout props (all live)
+
+| Part | Props |
+|---|---|
+| `Form.Tabs` | `expandedTab: string` (required), `onTabChange: (tabId: string) => void` (required), `children: Form.Tab elements`, `components?: Partial<IFormUiTabsComponents>`. Throws if a child has no `id`. |
+| `Form.Tab` | `id: string` (unique; `data-id`), `label?` (defaults to `id`), `layout?: Partial<{ lg; md; sm; xs }>`, `style?`, `onColumnsPerRowChanged?: (columnsPerRow: number) => void`. |
+| `Form.Column` | `id?` (`data-id="column-{id}"`), `colspan?` (capped at columns per row), `style?`. |
+| `Form.Section` | `id?` (`data-id="section-{id}"`), `label?`, `layout?`, `showLabel?` (default `true`), `showBar?` (default `true`), `visible?` (`false` → `display: none`), `labelWidth?` (px, default 115), `cellLabelPosition?: 'Top' \| 'Left'` (default `'Left'`), `cellLabelCollapseBreakpoint?` (px, default 371: narrower sections put labels on top). |
+| `Form.Cell` | `id?` (`data-id="cell-{id}"`), `label?` (default: the bound column's `displayName`; `label=''` hides it), `colspan?`, `rowspan?`, `requiredLevel?: RequiredLevelEnum` (only changes the mark; default: the field's), `children`. |
+
+Breakpoints are chosen from each tab's/section's own width, not the window's:
+
+| Breakpoint | Width | Columns when left out |
+|---|---|---|
+| `lg` | > 996px | the number of children (columns of a tab, cells of a section) |
+| `md` | 769–996px | `min(lg, 3)` |
+| `sm` | 481–768px | `min(lg, 2)` |
+| `xs` | ≤ 480px | `1` |
+
+### `Form.Field`, `Form.Control`, `Form.Ribbon`, `Form.Notifications`
+
+| Part | Prop | Type | Notes |
+|---|---|---|---|
+| `Form.Field` | `name` | `string` | The column. Two fields of one name share the value. |
+| | `requiredLevel` | `RequiredLevelEnum \| null` | `0` None, `1` SystemRequired, `2` ApplicationRequired, `3` Recommended. Replaces the column's on this form; `null` gives the column's back; leaving the prop out keeps the last value. |
+| | `validation` | `{ error: boolean; errorMessage: string } \| null` | Checked before the record's own checks; `null` removes it; leaving it out keeps the last. |
+| `Form.Control` | `disabled` | `boolean` | Read-only, lock by the label. Default `false`. |
+| | `id` | `string` | Handed to `onRenderControl` (the FormXml control id in `XrmForm`). |
+| | `components` | `Partial<IControlComponents>` | See slots. Outside a `Form.Field` it draws an error: unbound controls are not supported. |
+| `Form.Ribbon` | `onSave` | `() => void` | Replaces what **Save** does. |
+| | `components` | `Partial<IFormRibbonComponents>` | |
+| `Form.Notifications` | `messages` | `INotificationMessage[]` = `{ text /* HTML */, level: 'ERROR' \| 'WARNING' \| 'INFO' \| 'SUCCESS', onDismiss?, id? }[]` | Shown before the validation summary; several fold into one bar headed by their count. |
+| | `components` | `Partial<IFormNotificationsComponents>` | |
+
+### Validation and required levels
+
+| Level | Field | Stops a save when empty |
+|---|---|---|
+| None (0) | no mark | no (but a column whose metadata is required is still refused by the record) |
+| SystemRequired (1), ApplicationRequired (2) | red `*` | yes |
+| Recommended (3) | blue `+` | never |
+
+A save checks **every column of the record**, shown or not: the field's `validation`, then its requirement, then the record's checks (`MaxLength`, `MinValue`, `MaxValue`, email/URL format, unparsable input). Errors show under controls only after the first save attempt, then update live. `requiredLevel`/`validation` of a `Form.Field` written directly in `Form.Root`'s JSX count even on tabs never opened; those inside your own components count once rendered.
+
+### `IFormApi` (from `onFormReady`)
+
+| Member | Signature |
+|---|---|
+| `getData()` | `() => { [key: string]: any }` (unsaved and invalid values included) |
+| `getField(name)` | `(fieldName: string) => IApiField` = `{ getValue(): any; setValue(value: any): void }` (it is the record's `IField`) |
+| `reload()` | `() => void` — runs `onLoad` again behind the skeleton; a new api follows |
+
+### `useForm()` (inside `Form.Root`; throws outside)
+
+Does not re-render on change; subscribe to `events` or use `useField`/`useValidationSummary`.
+
+| Member | Signature / notes |
+|---|---|
+| `events` | `addEventListener(name, listener)` returns the remover; `Form.Root`'s events plus `onReloadRequested()`, `onDestroyed()`. |
+| `save()` | `() => Promise<void>`; resolves when the save ends; rejects when a blocker or the record's save throws (after `onError`). |
+| `isDirty()`, `isValid()` | |
+| `getRecord()`, `getData()`, `getField(name)`, `getFields()`, `getMetadata()`, `getRecordReference()` | `getField` returns `IField`: `getValue`, `setValue`, `getFormattedValue`, `getColumn`, `isDirty`, `isValid`… |
+| `getValidationSummary()` | `IValidation[]` of the last save: `{ fieldName?, error, errorMessage }`. |
+| `addSaveBlocker(blocker)` | `(request: { isBlocked: boolean }) => void \| Promise<void>`; runs before every save once the fields pass; set `request.isBlocked = true` to stop it. Returns the remover. |
+| `setFieldRequiredLevel(name, level \| null)`, `setFieldValid(name, validation \| null)` | What `Form.Field` props do. |
+| `getFieldRequiredLevel(name)`, `getFieldValidation(name)` | `'none' \| 'required' \| 'recommended'`; `{ error, errorMessage }`. |
+| `saveOperationPerformed` | `true` after the first save attempt. |
+| `reload()` | Same as the api's. |
+
+### Hooks
+
+| Hook | Returns |
+|---|---|
+| `useField(name?)` | `IField \| null`: the named field, else the field of the surrounding `Form.Field`, else `null`. Re-renders when its value changes and after each save. |
+| `useFieldName()` | `string \| null`: the surrounding `Form.Field`'s name. |
+| `useValidationSummary()` | `IValidation[]`, re-rendering when it changes. |
+
+### `XrmForm` (FormXml-driven)
+
+Built on `Form.Root`; draws `Form.Ribbon`, `Form.Notifications` and `Form.Tabs` from the FormXml.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `onLoad` | `() => Promise<{ record: IRecord; formXml: string }>` | Required. Runs at mount, on `api.reload()` and on `formContext.data.refresh()`. |
+| `onFormReady` | `(parameters: { formContext: IXrmFormContext; api: IFormApi }) => void` | After each load; the form is fully loaded. Register OnLoad/OnChange/OnSave handlers here; `data.addOnLoad`/`ui.addOnLoad` handlers run once the form is drawn. |
+| `enableAutoSave` | `boolean` | As `Form.Root`. |
+| `components` | `Partial<IXrmFormComponents>` | `control`, `tabs`, `ribbon`, `notifications`. |
+| `onFieldValueChanged`, `onDirtyStateChanged`, `onValidationSummaryChanged`, `onBeforeSave`, `onAfterSave`, `onError` | | As `Form.Root`. |
+
+What it reads from FormXml: `tab` (`name`, `visible`, `showlabel`, `expanded`, labels), `column` (`width`), `section` (`name`, `columns` — one digit per column, `11` = two; `visible`, `showlabel`, `celllabelposition`, `labelwidth`), `cell` (`colspan`, `rowspan`, `visible`, `showlabel`, labels), `control` (`id`, `datafieldname`, `disabled`). Labels pick the user's `languagecode` (`usePcfContext().userSettings.languageId`), else 1033, else the first. Not drawn: header, footer, navigation, form libraries. A control without `datafieldname` (subgrid, web resource) shows an error. The record needs a column for every `datafieldname`.
+
+`IXrmFormContext` members:
+
+| Object | Members |
+|---|---|
+| `formContext` | `data`, `ui`, `getAttribute(name)`, `getControl(name)` (control `id` in FormXml) |
+| `data` | `entity`, `attributes`, `getIsDirty()`, `isValid()`, `save()`, `refresh()`, `addOnLoad()`, `removeOnLoad()` |
+| `data.entity` | `attributes`, `getId()`, `getEntityName()`, `getEntityReference()`, `getPrimaryAttributeValue()`, `isValid()`, `save()`, `addOnSave()`, `removeOnSave()` |
+| attribute | `controls`, `getName()`, `getAttributeType()`, `getValue()`, `setValue()`, `getIsDirty()`, `getRequiredLevel()`, `setRequiredLevel('none' \| 'required' \| 'recommended')`, `isValid()`, `setIsValid(isValid, message?)`, `getSubmitMode()`, `getUserPrivilege()`, `addOnChange()`, `removeOnChange()`, `fireOnChange()` |
+| `ui` | `tabs`, `controls`, `getFormType()`, `setFormNotification(message, level, uniqueId)`, `clearFormNotification(uniqueId)`, `addOnLoad()`, `removeOnLoad()` |
+| tab | `sections`, `getName()`, `getLabel()`, `setLabel()`, `getVisible()`, `setVisible()`, `getDisplayState()`, `setFocus()` (opens it), `addTabStateChange()`, `removeTabStateChange()` |
+| section | `controls`, `getName()`, `getLabel()`, `setLabel()`, `getVisible()`, `setVisible()` |
+| control | `getName()`, `getControlType()`, `getAttribute()`, `getLabel()`, `setLabel()`, `getVisible()`, `setVisible()`, `getDisabled()`, `setDisabled()` |
+
+Differences from Dataverse: handlers other than OnSave get `{}` as execution context; `getFormType()` always returns `2` (Update); `save()`/`refresh()` ignore their arguments; `tab.setDisplayState()` throws (use `setFocus()`); `control.focus/addNotification/clearNotification`, `attribute.addOption/removeOption/setSubmitMode`, `ui.refreshRibbon/setFormEntityName/close` throw *is not implemented*; `process`, `navigation`, `formSelector`, `quickForms`, `footerSection` are empty. `setValue()` does not run `addOnChange` handlers (as in Dataverse): call `fireOnChange()`. `addOnSave` handlers run before every save (ribbon, auto-save, `data.save()`), only once every value is valid; `context.getEventArgs().preventDefault()` cancels; a returned promise is awaited. `data.refresh()` calls `onFormReady` again with a new `formContext`; handlers on the old one are gone.
+
+PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<XrmForm key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `PcfContextProvider context`, `AppThemeProvider theme` and `LabelsProvider labels`.
+
+### `FormV2` (separate, experimental)
+
+A different form on the shared runtime host (`RuntimeHost`): `FormV2` with `onLoad: (form) => ({ record })`, `modules?`, `enableAutoSave?`, `onSetup?`, `onReady?`, `className?`, `components?` (`skeleton` plus host slots); parts `FormV2.Tabs` (`defaultTab?`), `FormV2.Tab` (`name`, `label?`, `visible?`, `layout?`), `FormV2.Column`, `FormV2.Section` (`name`, `label?`, `visible?`, composed of `Section.Header`/`.Start`/`.End`, `Section.Title`, `Section.Body` (`layout?`, `cellLabelPosition?`), `Section.Footer`), `FormV2.Control` (`field`, `name?`, `label?`, `visible?`, `disabled?`, `colspan?`, `rowspan?`), `FormV2.Notifications`, `FormV2.Ui`. `useFormV2()` returns its `IForm`: `tabs`/`sections`/`controls` registries (`get(name)`, `find`, `getAll`), each part with `setVisible`, `setLabel`, `setDisabled`, `setActive`; `events.onAfterSave(success: boolean)`, `onSaveFailed`. It is experimental; prefer `Form` unless you need parts found by name before their tab opens. None of `Form`'s hooks work inside it.
+
+### The fields layer
+
+`Form.Control` renders `NestedControlRenderer` with `ControlName: BaseControls.GetControlNameForDataType(column.dataType)`:
+
+| Data type | Field control |
+|---|---|
+| `Currency`, `Whole.None`, `Decimal` | `Decimal` |
+| `DateAndTime.DateAndTime`, `DateAndTime.DateOnly` | `DateTime` |
+| `Lookup.Simple`, `.Customer`, `.Owner`, `.Regarding` | `Lookup` (needs `window.Xrm`) |
+| `OptionSet` | `OptionSet` |
+| `MultiSelectPicklist` | `MultiSelectOptionSet` |
+| `TwoOptions` | `TwoOptions` |
+| `Whole.Duration` | `Duration` |
+| anything else (`SingleLine.*`, `Multiple`…) | `TextField` |
+
+Each field control (`TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `MultiSelectOptionSet`, `TwoOptions`) is a PCF-shaped component exported from the root: props `{ context: IPcfContext; parameters; onNotifyOutputChanged?(outputs); onOverrideComponentProps? }`. `NestedControlRenderer` takes `{ context, parameters: { ControlName, Bindings: { value: { type, value, formattedValue?, isStatic, error?, errorMessage?, metadata? } }, ControlStates?: { isControlDisabled }, LoadingType? }, onNotifyOutputChanged }`; a `ControlName` that is not a base control loads a custom PCF. `defineBaseControl(name, component)` registers a base control living outside the fields layer.
+
+## Extension points
+
+### Slots (all live)
+
+| Where | Slots (exact signature) | Default |
+|---|---|---|
+| `Form.Control components` / `XrmForm components.control` | `onRender(props: HTMLAttributes<HTMLDivElement>): ReactNode` (wraps control + error); `onRenderControl(props: IControlRenderProps /* { field: IField; id?: string; disabled: boolean } */): ReactNode`; `onRenderError(props: { message: string }): ReactNode` | `ControlComponents` |
+| `Form.Tabs components` / `XrmForm components.tabs` | `onRender(props: IFormUiTabsRenderProps /* { tabs: { id; label }[]; selectedTabId; children /* open tab */; onSelect(tabId) } */)` | `FormUiTabComponents` (renders `FormUiPivot`) |
+| `FormUiPivot` (inside the default tabs) | `onRender(HTMLAttributes)`, `onRenderHeaders(props: { className; tabs; selectedTabId; onSelect })`, `onRenderContent(HTMLAttributes)` | `FormUiPivotComponents` |
+| `Form.Ribbon components` / `XrmForm components.ribbon` | `onRender(props: IFormRibbonRenderProps /* { className; saveState: 'save' \| 'saving' \| 'saved'; saveText; unsavedChangesText?; onSave() } */)` | `FormRibbonComponents` (Fluent `CommandBar`) |
+| `Form.Notifications components` / `XrmForm components.notifications` | `onRender(props: { messages: INotificationMessage[] })` (yours, then validation) | not exported; draw `<NotificationMessageBar messages={props.messages} />` |
+
+The control's error and the lock stay drawn by `Form.Control`/`Form.Cell` when you replace `onRenderControl`. `XrmForm`'s `control` slot gets every FormXml control: switch on `props.id` and hand the rest to `ControlComponents.onRenderControl(props)`.
+
+### Other extension points
+
+- Save blockers: `useForm().addSaveBlocker(blocker)` (XrmForm: `data.entity.addOnSave`).
+- Events: `Form.Root` props, or `useForm().events.addEventListener(...)`.
+- Labels: `FORM_LABELS` keys `form.save`, `form.saving`, `form.saved`, `form.unsavedChanges`; translations `FORM_LABELS_CS`, `_PL`, `_HU`, `_SV`. Override with `<LabelsProvider labels={{ 'form.save': 'Store' }}>`.
+- A field control of your own: `onRenderControl` + `useField()`; or `defineBaseControl`.
+
+## Recipes
+
+**To check a value with your own rule**:
+```tsx
+const validatePhone = (phone: string | null) => phone && !phone.startsWith('+')
+  ? { error: true, errorMessage: 'Start with the country code, such as +420.' }
+  : { error: false, errorMessage: '' };
+const AccountForm = () => {
+  const [phoneValidation, setPhoneValidation] = React.useState(validatePhone(account.getValue('telephone1')));
+  return <Form.Root onLoad={async () => ({ record: account })}
+    onFieldValueChanged={(name, value) => name === 'telephone1' && setPhoneValidation(validatePhone(value))}>
+    <Form.Ribbon /><Form.Notifications />
+    <Form.Section label='Account'>
+      <Form.Field name='telephone1' validation={phoneValidation}><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+      {/* 2 = ApplicationRequired on this form; 3 = Recommended mark only */}
+      <Form.Field name='emailaddress1' requiredLevel={2}><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+      <Form.Field name='customersince'><Form.Cell><Form.Control disabled /></Form.Cell></Form.Field>
+    </Form.Section>
+  </Form.Root>;
+};
+```
+
+**To refuse a save from your API and show why**: return `success: false` with errors from `createMemoryRecord`'s `save`.
+```ts
+save: async record => {
+  const fields = record.getFields().filter(f => f.isDirty()).map(f => f.getColumn().name);
+  if (record.getValue('creditlimit') > 50000) {
+    return { recordId: record.getRecordId(), success: false, fields, errors: [{ fieldName: 'creditlimit', message: 'Over 50,000 needs approval.' }] };
+  }
+  return { recordId: record.getRecordId(), success: true, fields };
+},
+```
+
+**To save as the user goes**: `<Form.Root onLoad={…} enableAutoSave>`.
+
+**To switch records**: give `Form.Root` a new `key`.
+```tsx
+<Form.Root key={recordId} onLoad={async () => ({ record: provider.getRecordsMap()[recordId] })}>…</Form.Root>
+```
+
+**To drive the form from outside**:
+```tsx
+const apiRef = React.useRef<IFormApi>();
+<DefaultButton text='Set phone' onClick={() => apiRef.current?.getField('telephone1').setValue('+420 800 123 456')} />
+<Form.Root onLoad={…} onFormReady={api => { apiRef.current = api; }} onAfterSave={({ success }) => console.log(success)}>…</Form.Root>
+```
+
+**To build a save bar inside the form, with a confirm before every save**:
+```tsx
+const SaveBar = () => {
+  const form = useForm();
+  const name = useField('name');
+  const { navigation } = usePcfContext();
+  const [isDirty, setIsDirty] = React.useState(form.isDirty());
+  React.useEffect(() => form.events.addEventListener('onDirtyStateChanged', setIsDirty), [form]);
+  React.useEffect(() => form.addSaveBlocker(async request => {
+    const { confirmed } = await navigation.openConfirmDialog({ text: `Save ${form.getRecord().getValue('name')}?` });
+    request.isBlocked = !confirmed;
+  }), [form]);
+  const save = async () => { try { await form.save(); } catch { /* already reported to onError */ } };
+  return <Stack horizontal horizontalAlign='space-between'>
+    <Text variant='large'>{name?.getValue()}</Text>
+    <PrimaryButton text='Save' disabled={!isDirty} onClick={save} />
+  </Stack>;
+};
+```
+
+**To draw a field with your own control**:
+```tsx
+const RatingControl = (props: { disabled?: boolean }) => {
+  const field = useField()!;
+  return <Rating max={5} rating={field.getValue() ?? 0} disabled={props.disabled} onChange={(_, rating) => field.setValue(rating ?? null)} />;
+};
+<Form.Field name='rating'><Form.Cell>
+  <Form.Control components={{ onRenderControl: props => <RatingControl disabled={props.disabled} /> }} />
+</Form.Cell></Form.Field>
+{/* a cell outside a field holds anything */}
+<Form.Cell label='Last contact'><Text>Called on 2 November</Text></Form.Cell>
+```
+
+**To draw the tabs as steps**:
+```tsx
+const StepTabs = (props: IFormUiTabsRenderProps) => {
+  const index = props.tabs.findIndex(tab => tab.id === props.selectedTabId);
+  return <>
+    {props.tabs.map((tab, i) => <DefaultButton key={tab.id} primary={i === index} text={`${i + 1}. ${tab.label}`} onClick={() => props.onSelect(tab.id)} />)}
+    {props.children}
+    <DefaultButton text='Back' disabled={index === 0} onClick={() => props.onSelect(props.tabs[index - 1].id)} />
+    <DefaultButton text='Next' disabled={index === props.tabs.length - 1} onClick={() => props.onSelect(props.tabs[index + 1].id)} />
+  </>;
+};
+<Form.Tabs expandedTab={tab} onTabChange={setTab} components={{ onRender: props => <StepTabs {...props} /> }}>…</Form.Tabs>
+```
+
+**To add a ribbon command** (a component of yours can call `useForm()`):
+```tsx
+const AccountRibbon = (props: IFormRibbonRenderProps) => {
+  const form = useForm();
+  const deactivate = async () => { form.getField('active').setValue(false); try { await form.save(); } catch { } };
+  return <Stack horizontal verticalAlign='center'>
+    {FormRibbonComponents.onRender(props)}
+    <ActionButton text='Deactivate' iconProps={{ iconName: 'Blocked' }} onClick={deactivate} />
+  </Stack>;
+};
+<Form.Ribbon components={{ onRender: props => <AccountRibbon {...props} /> }} />
+```
+
+**To show messages your own way**:
+```tsx
+const LEVELS = { ERROR: MessageBarType.error, WARNING: MessageBarType.warning, INFO: MessageBarType.info, SUCCESS: MessageBarType.success };
+<Form.Notifications messages={[{ text: 'Key account.', level: 'INFO' }]} components={{ onRender: props => <>
+  {props.messages.map((message, i) => <MessageBar key={i} messageBarType={LEVELS[message.level]}><span dangerouslySetInnerHTML={{ __html: message.text }} /></MessageBar>)}
+</> }} />
+```
+
+**To lay out responsively**:
+```tsx
+<Form.Tab id='summary' label='Summary' layout={{ lg: 3 }} onColumnsPerRowChanged={setColumnsPerRow}>
+  <Form.Column><Form.Section label='Contact' layout={{ lg: 1 }}>…</Form.Section></Form.Column>
+  <Form.Column>…</Form.Column><Form.Column>…</Form.Column>
+  <Form.Column colspan={3}>
+    <Form.Section label='Notes' layout={{ lg: 3 }} cellLabelPosition='Top'>
+      <Form.Field name='description'><Form.Cell colspan={2}><Form.Control /></Form.Cell></Form.Field>
+    </Form.Section>
+  </Form.Column>
+</Form.Tab>
+```
+
+**To draw a Dataverse form from FormXml and script it**:
+```tsx
+const loadAccount = async () => ({
+  record: createMemoryRecord({ columns: COLUMNS, data: ACCOUNT, metadata: { PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' } }),
+  formXml: FORM_XML, // <form><tabs><tab name="summary">…<control id="websiteurl" datafieldname="websiteurl" />…
+});
+<XrmForm onLoad={loadAccount} onFormReady={({ formContext }) => {
+  const website = formContext.getAttribute('websiteurl');
+  website.addOnChange(() => website.setIsValid(!website.getValue() || website.getValue().startsWith('https://'), 'Use https://.'));
+  formContext.data.entity.addOnSave(context => {
+    if (formContext.getAttribute('creditonhold').getValue() && !formContext.getAttribute('description').getValue()) {
+      context.getEventArgs().preventDefault();
+      formContext.ui.setFormNotification('Say why the account is on hold.', 'ERROR', 'hold');
+    }
+  });
+}} />
+```
+
+**To call `formContext` from your own buttons**: keep it in state.
+```tsx
+const [formContext, setFormContext] = React.useState<IXrmFormContext>();
+<Toggle label='Digital only' disabled={!formContext} onChange={(_, on) => {
+  formContext!.getControl('telephone1').setVisible(!on);
+  formContext!.getAttribute('websiteurl').setRequiredLevel(on ? 'required' : 'none');
+  formContext!.ui.tabs.get('details').setVisible(!on);
+}} />
+<XrmForm onLoad={loadAccount} onFormReady={({ formContext }) => setFormContext(formContext)} />
+```
+
+**To replace one FormXml control and add a ribbon command in XrmForm**:
+```tsx
+<XrmForm onLoad={loadAccount} components={{
+  control: { onRenderControl: props => props.id === 'industrycode' ? <IndustryChoice disabled={props.disabled} /> : ControlComponents.onRenderControl(props) },
+  ribbon: { onRender: props => <Stack horizontal>{FormRibbonComponents.onRender(props)}<ActionButton text='Release hold' onClick={() => formContext?.getAttribute('creditonhold').setValue(false)} /></Stack> },
+}} />
+```
+
+## Pitfalls
+
+- **Controls throw or never draw** without the root providers. Fix: `PcfContextProvider` (pass the PCF `context` in a PCF) and `AppThemeProvider` above the form (see `setup.md`).
+- **`Form.Root` calls Fluent's `initializeIcons()` when its module loads**; calling it again yourself logs Fluent's re-registration warnings. Harmless; skip your own call if the warnings matter.
+- **`reload()` keeps unsaved changes** when `onLoad` returns the same record (the form never resets it); it drops them only when `onLoad` builds a new record. Never build the record in the component body: it is rebuilt every render.
+- **Changing `onLoad` or `enableAutoSave` does nothing** after mount. Fix: give `Form.Root` a new `key`.
+- **`createMemoryRecord({ onSave })` has no effect** → the parameter is `save`.
+- **`useForm()` typed as the root `IForm`** fails to compile: that type is FormV2's. Fix: `ReturnType<typeof useForm>`.
+- **Root `Field` vs `Form.Field`**: `Field.Value` etc. display values; `Form.Field` binds to the record.
+- **`Form.Control` outside `Form.Field`** shows *Unbound controls are currently not supported.*
+- **No error shows under a control** until the user has tried to save once.
+- **A required column that is not on the form still blocks the save** (every record column is validated). Fix: `<Form.Field name='x' requiredLevel={0} />` anywhere in `Form.Root`'s JSX, or fix the column metadata.
+- **`requiredLevel`/`validation` inside your own component don't count** until it renders (e.g. a never-opened tab). Fix: write those `Form.Field`s directly in `Form.Root`'s JSX.
+- **Removing the `validation` prop keeps the last value**. Fix: pass `null` (or `{ error: false, errorMessage: '' }`).
+- **Required mark missing** when the cell has no label (`label=''`, or a FormXml cell with no `<labels>` / `showlabel="false"`): the mark is drawn only beside a label.
+- **`Form.Tabs` is controlled**: both `expandedTab` and `onTabChange` are required; every child needs an `id` or it throws.
+- **Breakpoints follow the container width**, not the window: a form in a 600px panel uses `sm`.
+- **`form.save()` rejects** when a save blocker or the record's save throws; **Save** and auto-save swallow it after `onError`. Fix: `try { await form.save() } catch {}` in your handlers.
+- **`useForm()` does not re-render**. Fix: `useField`, `useValidationSummary`, or subscribe to `form.events` in an effect (returning the remover).
+- **Lookups need `window.Xrm`** (model-driven app host); outside it they do not work.
+- **XrmForm: no visible tab throws** *No visible tabs found in form XML*; don't hide the last visible tab.
+- **XrmForm: `attribute.setValue()` does not fire `addOnChange` handlers**. Fix: call `fireOnChange()` after it.
+- **XrmForm: handlers vanish after `data.refresh()`/`api.reload()`** → a new `formContext` is handed to `onFormReady`; register there, not once.
+- **XrmForm: form libraries in FormXml are not loaded**; run their code in `onFormReady`. `getFormType()` is always `2`; unimplemented members throw.
+- **XrmForm: a subgrid/web resource control** (no `datafieldname`) shows an error in its cell.
+- **Slot props are not the parts' props**: `Form.Tabs`' `onRender` gets `{ tabs, selectedTabId, children, onSelect }` (not `expandedTab`/`onTabChange`), and `Form.Ribbon`'s gets `IFormRibbonRenderProps` (not Fluent's `ICommandBarProps`). There is no `ITabsComponentProps` type.
+- **Root `TextField`, `OptionSet`, `DateTime`… are Base Controls field controls** (PCF-shaped props), not Fluent's components of the same name. Alias one import when you need both.

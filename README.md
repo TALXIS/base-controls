@@ -79,7 +79,17 @@ See the [Usage Guide](./docs/usage.md) for detailed examples covering precision,
 
 ## Storybook
 
-Live, editable examples are available at [talxis.github.io/base-controls](https://talxis.github.io/base-controls).
+See what you can build at [talxis.github.io/base-controls](https://talxis.github.io/base-controls): finished demo apps you can click through, edit in place, and change by asking the built-in AI assistant. The assistant hands a prompt with the library's manual and your code to the AI chat you already use and applies the reply you paste back, so it needs no key. It can also ask a model on your computer through Ollama or LM Studio.
+
+## Building with a coding agent
+
+The package ships a knowledge base for coding agents in `agent/`: every control, its props, slots, hooks and modules, with recipes and pitfalls. Install it into your project:
+
+```bash
+npx base-controls-agent
+```
+
+This adds it as a Claude Code skill in `.claude/skills/base-controls` and a section in `AGENTS.md` that points other agents (Copilot, Cursor, Codex) at it. Run it again after upgrading the package. `npx base-controls-agent --help` lists the options.
 
 ## License
 

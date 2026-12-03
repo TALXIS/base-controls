@@ -32,11 +32,15 @@
   },
   "sideEffects": false,
   "bin": {
-    "base-controls-labels-resx": "scripts/merge-labels-resx.mjs"
+    "base-controls-labels-resx": "scripts/merge-labels-resx.mjs",
+    "base-controls-agent": "scripts/install-agent.mjs"
   },
   "files": [
     "/dist",
     "/scripts/merge-labels-resx.mjs",
+    "/agent/SKILL.md",
+    "/agent/references",
+    "/scripts/install-agent.mjs",
     "/package.json",
     "/README.md"
   ],

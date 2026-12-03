@@ -1,0 +1,474 @@
+# Extension model
+
+Every control in `@talxis/base-controls` is extended through the same ladder, from cheapest to deepest: **props → `components` (pieces and slots) → hooks → modules → services → parts → events → a runtime of your own**. Climb only as far as the change needs: a slot changes how something *looks*, a hook changes what it *holds or does*, a module packages hooks and state so they can be reused, and a runtime is for a whole new control. The words below (runtime, module, part, service, hook, slot, surface, adapter) have exactly one meaning each in this library.
+
+## Imports
+
+```tsx
+import {
+    //slots and plain UI defaults: <Area>Ui<Part>Components, e.g.
+    RibbonUiCommandBarComponents, LoadingBoundaryComponents, RuntimeMountErrorComponents,
+    //hooks, services, parts, events
+    HookRegistry, IHookPoint, ServiceRegistry, IServiceRegistry, IServiceLocator, IEventSubscriber, useEventEmitter, useRerender,
+    useProvidePart, useRuntime, Runtime, RuntimeHost, IRuntime, IRuntimePartMap, IRuntimeModule,
+    //per-control modules and accessors
+    IGridModule, IGrid, useGridModule, useGridService, useGridServices, IGridServiceMap, IGridServiceRegistry, GRID_MODULE_PRIORITY,
+    IDatasetControl, IDatasetControlModule, useDatasetControl, useDatasetControlModule,
+    IMapModule, useMap, useMapModule, IFormModule, useFormV2,
+} from '@talxis/base-controls'
+import { useGantt, useGanttModule, useGanttService, useProvideGanttService, IGanttModule } from '@talxis/base-controls/gantt'
+import { EventEmitter } from '@talxis/client-libraries'
+```
+
+## Decision table
+
+| I want to … | Use | Rung |
+|---|---|---|
+| Turn a built-in feature on/off, set a size, alignment, height | A prop (`enableZebra`, `align`, `height`, `disabled`) | 1 |
+| Change how one piece looks (icon, text, a wrapper, remove it) | `components.<piece>.onRender…` slot | 2 |
+| Restyle a default but keep its behaviour | Slot that calls the exported default with changed props | 2 |
+| Draw a part with no control behind it (own state) | Plain UI: `Ribbon.Ui.*`, `DatasetControl.Ui.*`, `FormV2Ui`, `GanttUi` | 2 |
+| Add/remove/disable commands, columns, menu items | `x.hooks.<thing>.add(hook, priority?)` (`ribbon.hooks.commands`, `grid.services.get('columns').hooks.columnDefinitions`) | 3 |
+| Validate a value, lock a row/cell, tint a cell, change a cell's control | Grid hooks: `validation.hooks.validation`, `editing.locks.hooks.row/cell`, `cells.hooks.theme/control/loading/commands` | 3 |
+| Open a record yourself instead of the provider | `grid.hooks.openRecord.add(request => { request.isHandled = true; … })` | 3 |
+| Turn on an optional built-in feature (sorting, editing, user views, map library) | `modules={[create…Module(parameters)]}` | 4 |
+| Package hooks + state + UI for reuse | A module of your own (`IGridModule<'name'>` + `declare module` map entry) | 4 |
+| Draw something over/inside a control from a module | A *surface*: `grid.services.get('surfaces').hooks.surfaces.add(…)`, `control.surfaces` | 4–5 |
+| Reach the provider, AG Grid api, theme, columns from code or a component | Services: `grid.services.get('provider')`, `useGridService('cells')` | 5 |
+| Share an object between your module's pieces | `services.provide(key, service, { onDestroy })` | 5 |
+| Reach a drawn piece (quick find, ribbon, grid, notifications) from outside | Parts: `control.parts.observe('quickFind', …)` | 6 |
+| Expose a component of your own as reachable from outside | `useProvidePart(runtime, key, create)` + `declare module` part map entry | 6 |
+| React to something that happened (data loaded, command ran, status changed) | `x.events.addEventListener('on…', cb)` → returns remover | 7 |
+| Run your own code under the control's spinner + error dialog | `runtime.execute(operation, parameters)` | 7/8 |
+| A control that must load before it draws, with retry and spinner | Your own `Runtime` in a `RuntimeHost` (`runtime.md`) | 8 |
+| Translate or reword built-in strings | `<LabelsProvider labels={{ 'key': 'text' }}>` | – |
+| Register something globally for good | `define<Thing>(…)` (only `defineLabels`) | – |
+
+Where to put code that extends a mounted control: its `onSetup(runtime)` prop (called for every new runtime, before it loads), or a module's `onLoad(host)`. Both run again on every remount, so whatever they add is added to the new runtime.
+
+---
+
+## 1. Props
+
+Props cover the switches a control was built with. Feature flags are `enable<Feature>` (read back as `is<Feature>Enabled()` on the runtime's settings). Many props are **read once, at mount** (the TSDoc says "read at mount"): `modules`, `enableNavigation`, Grid `rowHeight`; changing them needs a remount. Lifecycle props are the same on every runtime control:
+
+| Prop | Called |
+|---|---|
+| `onSetup(runtime)` | With each new runtime, before its init: add hooks, subscribe, keep refs. |
+| `onLoad(runtime)` | Control-specific load step (Ribbon: returns commands; DatasetControl: returns the store; Grid/Map: awaited after modules). |
+| `onReady(runtime)` | Once per mount, when everything it draws is ready. |
+| `components` | Slots, see rung 2. |
+| `modules` | Modules, see rung 4. |
+
+```tsx
+<Ribbon onLoad={loadCommands} align='end' disabled={isReadOnly} onSetup={ribbon => { ribbonRef.current = ribbon }} />
+<ClientSideGrid enableZebra enableOptionSetColors rowHeight={40} modules={[createSortingModule()]} />
+```
+
+## 2. `components`: pieces and slots
+
+- A **slot** is a function `(props) => JSX.Element | null` named `onRender…`. `onRender` draws the part's own root element; `onRender<Piece>` draws a piece inside it (`onRenderSpinner`, `onRenderText`, `onRenderMessage`).
+- A **piece** is a key of a `components` map that holds another part's slots: `components.commandBar.onRender`, `components.shimmer.onRender`, `components.callout.columnList.onRenderColumn`. A widget nests a part's slots under its key; it is never `onRenderCommandBar` at the widget level.
+- **Render props** — what a slot is handed — are typed `I<Component>RenderProps` and exported beside the defaults (`IRibbonUiCommandBarRenderProps`, `IRuntimeMountErrorRenderProps`). They carry the look as one `className`, the data by name (`commands`, `level`, `descending`), the state (`text`, `disabled`, `isLoading`) and plain callbacks (`onRetry()`, `onDismiss()`, `onToggle()`, `onExecute()`); never a library event signature. A slot can redraw everything from its props alone.
+- **Defaults** are exported as `<Component>Components` objects (`RibbonUiCommandBarComponents`, `LoadingBoundaryComponents`, `NotificationMessageBarComponents`, `DatasetControlUiQuickFindComponents`, `GridSortingIconComponents`…).
+- **Merging**: every component does `const components = { ...Defaults, ...props.components }`. Within one piece, a slot you leave out keeps its default; a nested piece is merged by the child part that owns it. Types are `Partial<I…Components>`.
+- Box slots that only take `className`/`children` are typed `React.HTMLAttributes<HTMLDivElement>`: spread the props.
+
+| To | Write |
+|---|---|
+| Change one prop of the default | `props => RibbonUiCommandBarComponents.onRender({ ...props, align: 'end' })` |
+| Wrap the default | `props => <div title='Commands'>{RibbonUiCommandBarComponents.onRender(props)}</div>` |
+| Replace it | `props => <MyBar commands={props.commands} className={props.className} />` |
+| Remove it | `() => null` |
+| Use React hooks in it | `props => <MyPiece {...props} />` (a slot is called during render, so it must not call `use…` itself) |
+
+Module factories take `components` for what the module draws: `createSortingModule({ components: { sortIcon: { onRenderIcon: props => … } } })`.
+
+Plain UI: every widget is a namespace exposing its UI parts that take props only: `Ribbon.Ui.CommandBar`, `DatasetControl.Ui.Container/Header/ViewSwitcher/…`, `FormV2Ui`, `Map.Ui.MarkerPin`, `GanttUi` (from `/gantt`). Use them to draw the same look from your own state.
+
+Worked example — icon-only commands, a narrower shimmer, a custom mount error:
+```tsx
+import { ErrorMessageBar, IRibbonComponents, Ribbon, RibbonUiCommandBarComponents, RibbonUiShimmerComponents } from '@talxis/base-controls'
+
+const components: IRibbonComponents = {
+    commandBar: {
+        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true })) }),
+    },
+    shimmer: {
+        onRender: props => RibbonUiShimmerComponents.onRender({ ...props, width: 80 }),
+    },
+    mountError: {
+        onRender: props => <ErrorMessageBar title={`Commands unavailable: ${props.title}`} onRetry={props.onRetry} />,
+    },
+}
+
+export const Commands = () => <Ribbon onLoad={loadCommands} components={components} />
+```
+
+Nested pieces (DatasetControl quick find → its callout → its column list):
+```tsx
+<DatasetControl.QuickFind components={{ callout: { columnList: { onRenderColumn: props => <Text className={props.className}>{props.text} ({props.columnName})</Text> } } }} />
+```
+
+A slot only changes the look. To change *which* commands, columns or menu items exist, use a hook.
+
+## 3. Hooks
+
+A hook point is `IHookPoint<THook>` exposed as `x.hooks.<thing>`:
+
+```ts
+interface IHookPoint<THook extends (...args: any[]) => void> {
+    /** @param priority Ascending: a higher number runs later. */
+    add(hook: THook, priority?: number): () => void
+}
+```
+
+- A hook **mutates what it is handed and returns nothing**: push to an array, set a field on a result object (`result.isLocked = true`, `request.isHandled = true`, `builder.tint(…)`).
+- `priority` defaults to `0`; ascending; equal priorities run in the order added. Built-in grid modules use `GRID_MODULE_PRIORITY` (`rowModel: 10, editing: 15, rowSelection: 20, cellSelection: 30, sorting: 40, filtering: 50, grouping: 60, aggregation: 70, clipboard: 80`); TaskGrid uses `TASK_GRID_PRIORITY`. Pass a higher number to see their results.
+- `add` returns the **remover**; keep it when the hook lives shorter than the control (returning it from an `observe` effect removes it automatically when the observed object goes).
+- Hooks are applied when the owner next computes the result. Most run on every load/render; some owners must be told to re-apply: `ribbon.reload()`, `grid.refreshAgGridOptions()`, `grid.services.get('cells').render({ columnNames })`. `validation.hooks.validation` and `locks.hooks.column` react to a hook being added or removed by themselves.
+- Add hooks in `onSetup` (before the first load) or a module's `onLoad`, not in a React effect after the control is ready.
+
+Common hook points:
+
+| Owner | Hook point | Hook signature (abridged) |
+|---|---|---|
+| `IRibbon` | `hooks.commands` | `(commands: IRibbonCommand[]) => void` |
+| `IGrid` | `hooks.openRecord` / `agGridOptions` / `agGridInitialOptions` | `(request: IGridOpenRecordRequest)`, `(result: { options })` |
+| `grid.services.get('columns')` | `hooks.columnDefinitions` | `(columnDefs: ColDef<IRecord>[]) => void` |
+| `grid.services.get('cells')` | `hooks.control`, `theme`, `loading`, `commands`, `row` | `(result, { record, columnName, … })`; `theme` gets `(builder, parameters)` |
+| `grid.services.get('rows')` | `hooks.height` | `(result: { height }, { record })` |
+| `grid.services.get('validation')` | `hooks.validation` | `(result: { error, errorMessage }, { record, columnName })` |
+| `grid.modules.get('editing').locks` | `hooks.row`, `hooks.cell`, `hooks.column` | `(result: { isLocked }, { record, columnName? })` |
+| `grid.services.get('surfaces')` | `hooks.surfaces` | `(surfaces: IGridSurface[]) => void` |
+
+Worked example — rules on a grid, added for every mount:
+```tsx
+import { ClientSideGrid, createEditingModule, IGrid } from '@talxis/base-controls'
+
+const onSetup = (grid: IGrid) => {
+    grid.hooks.openRecord.add(request => {
+        //handled here, so the provider does not open it
+        request.isHandled = true
+        openSidePanel(request.record.getRecordId())
+    })
+    grid.services.get('validation').hooks.validation.add((result, { record, columnName }) => {
+        if (columnName === 'discount' && Number(record.getValue('discount')) > 10) {
+            result.error = true
+            result.errorMessage = 'A discount over 10% needs approval.'
+        }
+    })
+    grid.modules.observe('editing', editing => editing.locks.hooks.row.add((result, { record }) => {
+        if (Number(record.getValue('stage')) === 4) result.isLocked = true
+    }))
+}
+
+<ClientSideGrid onSetup={onSetup} modules={[createEditingModule()]} />
+```
+
+A hook point of your own (for your own runtime or module) is a `HookRegistry`, exposed as `IHookPoint`:
+```tsx
+type PriceHook = (result: { price: number }, parameters: { quantity: number }) => void
+
+//the public interface shows only IHookPoint
+interface IPricing {
+    readonly hooks: { readonly price: IHookPoint<PriceHook> }
+    getPrice(quantity: number): number
+}
+
+class Pricing implements IPricing {
+    public readonly hooks = { price: new HookRegistry<PriceHook>() }
+
+    public getPrice(quantity: number): number {
+        const result = { price: quantity * 10 }
+        this.hooks.price.apply(result, { quantity })
+        return result.price
+    }
+}
+```
+(`HookRegistry` also has `applyAsync(...)` and takes `{ onChange }` to re-apply when hooks change.)
+
+## 4. Modules
+
+A module is an optional feature a runtime loads on every mount, before its own init, through the `modules` prop. Built-in features ship as factories `create…Module(parameters?)`. A module's `onLoad(host)` gets the control's runtime and returns an *instance* that is then available by the module's `name`.
+
+| Control | `modules` prop type | Module map to augment | Accessors |
+|---|---|---|---|
+| `ClientSideGrid` / `ServerSideGrid` / `Grid` | `IGridModule[]` | `IGridModuleMap` | `grid.modules.get/find/observe`, `useGridModule(name)` |
+| `DatasetControl` / `TaskDatasetControl` | `IDatasetControlModule[]` | `IDatasetControlModuleMap` | `control.modules`, `useDatasetControlModule(name)` |
+| `Map` (`LeafletMap`, …) | `IMapModule[]` (one named `library`) | `IMapModuleMap` | `map.modules`, `useMapModule(name)` |
+| `FormV2` | `IFormModule[]` | `IFormModuleMap` | `form.modules` |
+| `TaskGantt` (`/gantt`) | `IGanttModule[]` | `IGanttModuleMap` | `gantt.modules`, `useGanttModule(name)` |
+| Your own `Runtime` | from `getModules()` | your `TModuleMap` | `runtime.modules` |
+
+Built-in factories — Grid: `createRowSelectionModule`, `createEditingModule`, `createSortingModule`, `createFilteringModule`, `createAggregationModule`, `createGroupingModule`, `createCellSelectionModule`, `createClipboardModule`, `createLicenseModule`, `createChecklistModule`. DatasetControl: `createUserQueriesModule`, `createLocalStorageUserQueriesModule`, `createDataverseUserQueriesModule`, `createTalxisUserQueriesModule`. Map: `createLeafletModule`, `createGoogleMapsModule`. TaskGrid: `createTaskEditingModule`, `createTaskDraggingModule`, `createDependenciesModule`, `createTemplatesModule`, `createProjectModule`, `createCustomColumnsModule`, `createLookupManyModule`, `createTaskChecklistModule` (+ `Memory`/`Dataverse`/`Talxis` store variants). Gantt (`/gantt`): `createLibraryModule`, `createProLibraryModule`, `createTaskDrawingModule`, `createTaskSelectionModule`, `createTaskTooltipModule`, `createBarDraggingModule`, `createLinksModule`, `createMarkersModule`, `createNonWorkingDaysModule`.
+
+### The module interface
+
+```ts
+interface IRuntimeModule<TMap extends object, TName extends keyof TMap, THost> {
+    name: TName                         //unique in the runtime; the instance is provided under it
+    priority?: number                   //default 0, ascending; equal priorities load in parallel
+    onLoad(host: THost, parameters: { signal: AbortSignal }): TMap[TName] | Promise<TMap[TName]>
+    onDestroy?(instance: TMap[TName]): void   //as the mount goes, last loaded first
+}
+//per control: IGridModule<TName> = IRuntimeModule<IGridModuleMap, TName, IGrid> (+ agGridModules?: Module[])
+```
+
+Rules:
+- Declare the name and instance type by **augmenting the control's module map** in a `.ts` file of your app, so `get(name)` and `useGridModule(name)` are typed. A module that returns nothing declares `void`.
+- `onLoad` runs on every mount; hooks and listeners it adds belong to that mount's runtime and go with it. Release what outlives the runtime (provider listeners, timers) in `onDestroy`, or in the cleanup returned from an `observe` effect.
+- Another module may load in the same priority group: reach it with `host.modules.observe(name, instance => …)`, not `get`.
+- Deferred services (`gridApi`, `gridRoot`) do not exist yet during `onLoad`: use `host.services.observe('gridApi', api => …)`.
+- `signal` aborts when the mount goes or a sibling module fails; pass it to `fetch`.
+- A throwing `onLoad` fails the mount (error with **Try again**).
+- Prefer a module over `onSetup` when the behaviour is reusable or has its own instance/UI; use `onSetup` for one-off app wiring.
+
+Worked example — a grid module with an instance, a surface and events:
+```tsx
+// types.ts
+import type { IEventSubscriber } from '@talxis/base-controls'
+
+export interface IUnsavedChangesEvents { onCountChanged: (count: number) => void }
+export interface IUnsavedChanges {
+    getCount(): number
+    readonly events: IEventSubscriber<IUnsavedChangesEvents>
+}
+
+declare module '@talxis/base-controls' {
+    interface IGridModuleMap {
+        unsavedChanges: IUnsavedChanges
+    }
+}
+```
+```tsx
+// unsavedChanges.tsx
+import { IGridModule, useEventEmitter, useGridModule, useRerender } from '@talxis/base-controls'
+import { EventEmitter } from '@talxis/client-libraries'
+import { MessageBar } from '@fluentui/react'
+import { IUnsavedChanges, IUnsavedChangesEvents } from './types'
+
+const UnsavedChangesBar = () => {
+    const unsavedChanges = useGridModule('unsavedChanges')
+    const { rerender } = useRerender()
+    useEventEmitter<IUnsavedChangesEvents>(unsavedChanges.events, 'onCountChanged', rerender)
+    const count = unsavedChanges.getCount()
+    return count === 0 ? null : <MessageBar>{count} deals have unsaved changes.</MessageBar>
+}
+
+export const createUnsavedChangesModule = (): IGridModule<'unsavedChanges'> => ({
+    name: 'unsavedChanges',
+    onLoad: grid => {
+        const provider = grid.services.get('provider')
+        const events = new EventEmitter<IUnsavedChangesEvents>()
+        const getCount = () => provider.getDirtyRecordIds().length
+        const notify = () => events.dispatchEvent('onCountChanged', getCount())
+        //the provider outlives the grid: listen while AG Grid is there
+        grid.services.observe('gridApi', () => {
+            const removers = [
+                provider.addEventListener('onRecordColumnValueChanged', notify),
+                provider.addEventListener('onAfterRecordSaved', notify),
+            ]
+            return () => removers.forEach(remove => remove())
+        })
+        //a surface: drawn inside the grid, after the rows
+        grid.services.get('surfaces').hooks.surfaces.add(surfaces => {
+            surfaces.push({ key: 'unsavedChanges', onRender: () => <UnsavedChangesBar /> })
+        })
+        const instance: IUnsavedChanges = { getCount, events }
+        return instance
+    },
+})
+
+<ClientSideGrid modules={[createEditingModule(), createUnsavedChangesModule()]} />
+```
+
+DatasetControl module (instance read from anywhere inside the control):
+```tsx
+declare module '@talxis/base-controls' {
+    interface IDatasetControlModuleMap { audit: { log(line: string): void } }
+}
+const auditModule: IDatasetControlModule<'audit'> = {
+    name: 'audit',
+    onLoad: control => ({ log: line => console.log(control.getViewId(), line) }),
+}
+const AuditButton = () => {
+    const audit = useDatasetControlModule('audit')
+    return <DefaultButton text='Log' onClick={() => audit.log('clicked')} />
+}
+<DatasetControl modules={[auditModule]} onLoad={loadDeals}>…</DatasetControl>
+```
+
+## 5. Services
+
+A service is an object a runtime provides by key on its `services` registry (`IServiceRegistry<TMap>`). Services are how a control's own pieces and its modules find each other.
+
+| Member | Signature | Notes |
+|---|---|---|
+| `get(key)` | `TMap[K]` | Throws when absent ("use find() … or observe()"). |
+| `find(key)` | `TMap[K] \| undefined` | |
+| `has(key)` | `boolean` | |
+| `observe(key, effect)` | `(service) => void \| (() => void)` → stop | Runs now if present and for every later provide; the effect's cleanup runs when that service goes. |
+| `provide(key, service, { onDestroy }?)` | `() => void` | Replaces (ends) the one there; `onDestroy(service)` releases it when it goes; returns the remover of this one only. Leave `onDestroy` out for a borrowed value. |
+
+| Runtime | Registry | Typical keys | React accessor |
+|---|---|---|---|
+| `IGrid` | `grid.services` (`IGridServiceMap`) | `provider`, `columns`, `cells`, `rows`, `validation`, `surfaces`, `fields`, `state`, `theme`, `gridTheme`, `settings`, `keyboard`, `viewport`, `labels`, `pcfContext`, `datasetControl`, `grid`; deferred `gridApi`, `gridRoot` | `useGridService(key)` (deferred keys may be `undefined`, re-renders when they arrive), `useGridServices<TMap>()` |
+| TaskGrid's grid | `ITaskGridServiceMap` (adds `taskExpansion`, task `provider`) | | `useTaskGridService(key)`, `useTaskGridServices()` |
+| `IDatasetControl` | `control.services` | `runtime`, `provider` (before its first page), `store`, `labels`, `surfaces` | `useDatasetControl().services` |
+| `IMap` | `map.services` | `provider`, `viewport` | `useMap().services` |
+| Gantt (`/gantt`) | `gantt.services` | | `useGanttService(key)`, `useProvideGanttService(key, create)` |
+
+Worked example — a module providing its own service to components it draws:
+```tsx
+interface IAuditServiceMap extends IGridServiceMap {
+    auditLog: { lines: string[]; dispose(): void }
+}
+
+const auditLogModule: IGridModule<'auditLog'> = {   //'auditLog' declared on IGridModuleMap as void
+    name: 'auditLog',
+    onLoad: grid => {
+        const services = grid.services as unknown as IGridServiceRegistry<IAuditServiceMap>
+        services.provide('auditLog', { lines: [], dispose: () => { } }, { onDestroy: log => log.dispose() })
+    },
+}
+
+const AuditLines = () => {
+    const services = useGridServices<IAuditServiceMap>()
+    const gridApi = useGridService('gridApi')     //undefined until AG Grid is ready
+    return <Text>{services.get('auditLog').lines.length} lines{gridApi ? '' : ' (loading)'}</Text>
+}
+```
+
+A registry of your own: `new ServiceRegistry<TMap>()`; `destroy()` ends every service last-provided first and releases anything provided afterwards at once.
+
+## 6. Parts
+
+A part is a named piece of a widget: its UI and, optionally, the runtime object it provides while it is drawn (`runtime.parts`, an `IRuntimeParts<TPartMap>` with the same `get/find/has/observe/provide` as services). Parts exist **only while drawn**: hide the quick find and `parts.get('quickFind')` throws.
+
+| Runtime | Part map | Keys |
+|---|---|---|
+| Every runtime | `IRuntimePartMap` | `notifications` (while a `RuntimeNotificationBar` is drawn) |
+| `IDatasetControl` | `IDatasetControlPartMap` | `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns`, `grid` (while a Grid is in the body), `notifications` |
+| `IForm` (FormV2) | `IFormPartMap` | `notifications` (extend it for your own) |
+
+DatasetControl shortcuts (`control.quickFind`, `control.ribbon`, …) are `parts.get(…)` and throw until drawn: read them from `onReady` on, or `observe` from `onSetup`.
+
+`useProvidePart(runtime, key, create, { afterCommit }?)` creates the part once, provides it while the component is mounted and returns it; `useProvidePart(key, create)` targets the nearest host's runtime under an `IRuntimePartMap` key.
+
+Worked example — a part of your own in a DatasetControl:
+```tsx
+declare module '@talxis/base-controls' {
+    interface IDatasetControlPartMap {
+        selectedValue: { getTotal(): number }
+    }
+}
+
+const SelectedValue = () => {
+    const provider = useDataProviderEvents(['onRecordsSelected'])
+    const getTotal = () => provider.getSelectedRecordIds().reduce((sum, id) => sum + Number(provider.getRecordsMap()[id].getValue('value')), 0)
+    useProvidePart(useDatasetControl(), 'selectedValue', () => ({ getTotal }))
+    return <Text>Selected: {getTotal()}</Text>
+}
+
+//outside, e.g. DatasetControl onSetup: runs for every SelectedValue drawn
+const onSetup = (control: IDatasetControl) => {
+    control.parts.observe('selectedValue', part => console.log(part.getTotal()))
+    control.parts.observe('grid', grid => grid.events.addEventListener('onDataLoaded', () => console.log('rows in')))
+}
+```
+
+## 7. Events
+
+Every runtime object exposes `readonly events: IEventSubscriber<I<Owner>Events>`; the emitter (`EventEmitter` from `@talxis/client-libraries`) stays private.
+
+| Kind | Name | Example |
+|---|---|---|
+| A fact | `on<Subject><Participle>` | `onDataLoaded`, `onDestroyed`, `onTasksCreated` |
+| A state change | `on<Subject>Changed` | `onStatusChanged`, `onCommandsChanged`, `onLoadingChanged` |
+| An ask | `on<Verb>Requested` | `onRemountRequested` |
+| A failure | `on<Verb>Failed` | `onExecuteFailed` |
+| A pair | `onBefore<Verb>` / `onAfter<Verb>` | `onBeforeExecute` / `onAfterExecute` |
+
+- `addEventListener(event, cb)` returns its remover; `removeEventListener` needs the same function.
+- One event name has one signature everywhere. Listeners' return values are ignored.
+- Mount events of any control are on `runtime.lifecycle.events`; failures of `execute` on `runtime.executor.events`.
+- In React use `useEventEmitter(emitter, event | event[], callback)` + `useRerender()`; it subscribes in the commit so early events are not missed.
+- `IDataProvider` events (`onNewDataLoaded`, `onRecordsSelected`, `onRecordColumnValueChanged`, …) are the external `@talxis/client-libraries` API; `useDataProviderEvents([...])` re-renders on them inside a DatasetControl.
+
+Worked example — events on a runtime of your own:
+```tsx
+interface ICounterEvents { onCountChanged: (count: number) => void }
+
+class CounterRuntime extends Runtime {
+    private _events = new EventEmitter<ICounterEvents>()
+    public readonly events: IEventSubscriber<ICounterEvents> = this._events
+    private _count = 0
+
+    public getCount(): number { return this._count }
+    public increment(): void {
+        this._count++
+        this._events.dispatchEvent('onCountChanged', this._count)
+    }
+    protected async onInit(): Promise<void> { }
+    protected onDestroy(): void { this._events.clearEventListeners() }
+}
+
+const Count = () => {
+    const runtime = useRuntime<CounterRuntime>()
+    const { rerender } = useRerender()
+    useEventEmitter<ICounterEvents>(runtime.events, 'onCountChanged', rerender)
+    return <DefaultButton text={`Clicked ${runtime.getCount()}`} onClick={() => runtime.increment()} />
+}
+```
+
+## 8. A runtime of your own
+
+When a component must load before it can draw and should behave like the library's controls (placeholder, error with **Try again**, overlay while working, error dialog for failed actions, parts, modules), extend `Runtime` and render it in a `RuntimeHost`. Full API: `runtime.md`.
+
+```tsx
+class ForecastRuntime extends Runtime {
+    private _visitors = 0
+    constructor(private _storeId: string) { super() }
+    public getVisitors(): number { return this._visitors }
+    //a throw shows the error with Try again
+    protected async onInit(): Promise<void> { this._visitors = await fetchForecast(this._storeId) }
+    protected onDestroy(): void { }
+}
+
+const Forecast = () => <Text>About {useRuntime<ForecastRuntime>().getVisitors()} visitors a day</Text>
+
+export const FootfallForecast = (props: { storeId: string }) => <RuntimeHost createRuntime={() => new ForecastRuntime(props.storeId)}>
+    <Forecast />
+</RuntimeHost>
+```
+
+To make it a full widget like `Ribbon`: take `onSetup`/`onReady`/`components` props and pass them to `RuntimeHost`; put state and logic in the runtime class (no rendering), the drawing in an *adapter* component that reads the runtime and renders a props-only *UI* component with its own `components` slots and `styles.ts`; expose hooks as `IHookPoint`s, events as `IEventSubscriber`, modules through `getModules()`.
+
+## Lifecycle verbs (what a method name tells you)
+
+| Verb | Means |
+|---|---|
+| `init()` | Only `RuntimeLifecycle` and the PCF contract |
+| `configure(…)` | Sets something up before it loads |
+| `load()` / `reload()` | Gets from the source (runs `onLoad`, or fetches) |
+| `refresh…()` | Re-applies hooks to what is loaded (`grid.refreshAgGridOptions()`); `IDataProvider.refresh()` refetches |
+| `render()` | Redraws (`cells.render()`) |
+| `remount()` | Drops the runtime and builds a new one |
+| `mount(container)` / `attach(x)` | Attach to a DOM element / connect and return the detach |
+| `destroy()` | Tears down |
+
+`register` is never used: adding returns a remover. Factory/constructor inputs are `I<Thing>Parameters`.
+
+## Pitfalls
+
+- **Hooks added late do nothing visible** until the owner re-applies them: add in `onSetup`/module `onLoad`, or call `reload()` / `refreshAgGridOptions()` / `cells.render()` after adding.
+- **Returning a new value from a hook is ignored.** Mutate the argument.
+- **A slot that calls `useState`** breaks the rules of hooks (it is a plain function call). Return a component instead: `props => <Mine {...props} />`.
+- **Dropping slot props** loses class names, refs and handlers that make the part work; spread them or pass each one on.
+- **Untyped `modules.get('x')`**: augment the module map with `declare module '@talxis/base-controls' { interface IGridModuleMap { x: IX } }` in a file that is part of the compilation (add `export {}` if it has no other import/export).
+- **Reading another module with `get` in `onLoad`** fails when it loads in the same priority group; use `modules.observe`, or give yours a higher `priority`.
+- **`get('gridApi')` in `onLoad`/`onSetup` throws**: it is deferred; use `services.observe('gridApi', …)`.
+- **Reading a part before it is drawn throws** (`control.quickFind`, `runtime.notifications`): use `parts.observe` or `find`.
+- **Listeners on objects that outlive the runtime** (the data provider, `window`) leak across remounts unless removed: return the removers from an `observe` effect or remove them in `onDestroy`.
+- **Refs to a runtime go stale** after remount/Try again, and "read at mount" props such as `modules` are not re-read; re-capture refs in `onSetup`, remount to change such props.

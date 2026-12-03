@@ -2,6 +2,9 @@ import * as Babel from '@babel/standalone'
 import React from 'react'
 import type { IDataProvider } from '@talxis/client-libraries'
 import { Checklist as ChecklistBase, ClientSideGrid, DatasetControl, Grid, IChecklistProps, IClientSideGridProps, IServerSideGridProps, ServerSideGrid, IsolatedFrameScript, IDatasetControlProps, IGridProps, ITaskGridProps, TaskGrid as TaskGridBase, useDataProvider } from '@talxis/base-controls'
+import * as BaseControlsPackage from '@talxis/base-controls'
+import * as GanttPackage from '@talxis/base-controls/controls/task-grid/gantt'
+import * as ClientLibrariesPackage from '@talxis/client-libraries'
 import { GRID_SANDBOX_IMPORT_ONLY, GRID_SANDBOX_PACKAGES, GRID_SANDBOX_SCOPE } from './gridSandboxScope'
 import { createDealsProvider } from './data'
 import { createSandboxFrameScripts } from '../isolated-frame/sandboxFrame'
@@ -110,10 +113,13 @@ const compileGridExample = (files: IGridExampleFile[], scope: ISandboxScope, pro
     const load = (path: string): ISnippetModule => {
         //an example imports from the packages as an app does, and gets the sandbox's own copies
         if (path === '@talxis/base-controls') {
-            return { exports: { ...scope, ...GRID_SANDBOX_IMPORT_ONLY } }
+            return { exports: { ...BaseControlsPackage, ...scope, ...GRID_SANDBOX_IMPORT_ONLY } }
         }
         if (path === '@talxis/client-libraries') {
-            return { exports: scope }
+            return { exports: { ...ClientLibrariesPackage, ...scope } }
+        }
+        if (path === '@talxis/base-controls/gantt') {
+            return { exports: GanttPackage }
         }
         const sandboxPackage = GRID_SANDBOX_PACKAGES[path]
         if (sandboxPackage) {
@@ -182,22 +188,26 @@ export const GridLivePreview = (props: IGridLivePreviewProps) => {
     const code = JSON.stringify(props.files)
     const compiled = React.useMemo(() => compileGridExample(props.files, scope, props.provider, getSandboxFrameScripts(props.files)), [code])
 
+    const [runtimeError, setRuntimeError] = React.useState<{ code: string, message: string }>()
+    const error = compiled.error ?? (runtimeError?.code === code ? runtimeError.message : null)
+
     React.useEffect(() => {
-        props.onError?.(compiled.error)
-    }, [compiled.error])
+        props.onError?.(error)
+    }, [error])
 
     if (!compiled.Component) {
         return <pre>{compiled.error}</pre>
     }
     const PreviewComponent = compiled.Component
     //keyed by the code: an edit remounts the grid
-    return <GridPreviewBoundary key={code}>
+    return <GridPreviewBoundary key={code} onError={message => setRuntimeError({ code, message })}>
         <PreviewComponent {...props.previewProps} />
     </GridPreviewBoundary>
 }
 
 interface IGridPreviewBoundaryProps {
     children: React.ReactNode
+    onError?: (error: string) => void
 }
 
 interface IGridPreviewBoundaryState {
@@ -209,6 +219,10 @@ class GridPreviewBoundary extends React.Component<IGridPreviewBoundaryProps, IGr
 
     public static getDerivedStateFromError(error: Error): IGridPreviewBoundaryState {
         return { error: error.message }
+    }
+
+    public componentDidCatch(error: Error): void {
+        this.props.onError?.(error.message)
     }
 
     public render(): React.ReactNode {
