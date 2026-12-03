@@ -48,14 +48,4 @@ export const getErrorStateStyles = (theme: ITheme) => mergeStyleSets({
         WebkitLineClamp: 4,
         overflow: 'hidden',
     },
-    buttons: {
-        marginTop: 24,
-        display: 'flex',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-        gap: 8,
-        selectors: {
-            [COMPACT]: { marginTop: 16 },
-        },
-    },
 });

@@ -1,9 +1,8 @@
 import { useMemo } from "react";
-import { concatStyleSets, ITextProps } from "@fluentui/react";
 import { ColumnHeaderUiLabelComponents, IColumnHeaderUiLabelComponents } from "./components";
 import { getColumnHeaderUiLabelStyles } from "./styles";
 
-export interface IColumnHeaderUiLabelProps extends ITextProps {
+export interface IColumnHeaderUiLabelProps {
     /** What the column is called. */
     name?: string;
     components?: Partial<IColumnHeaderUiLabelComponents>;
@@ -11,9 +10,8 @@ export interface IColumnHeaderUiLabelProps extends ITextProps {
 
 /** What a column is called. */
 export const ColumnHeaderUiLabel = (props: IColumnHeaderUiLabelProps) => {
-    const { name, styles: textStyles, components: _, ...textProps } = props;
     const components = { ...ColumnHeaderUiLabelComponents, ...props.components };
     const styles = useMemo(() => getColumnHeaderUiLabelStyles(), []);
 
-    return components.onRender({ ...textProps, styles: concatStyleSets({ root: styles.label }, textStyles), children: name });
+    return components.onRender({ className: styles.label, text: props.name });
 };

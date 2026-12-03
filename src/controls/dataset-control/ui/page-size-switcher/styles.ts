@@ -1,4 +1,5 @@
 import { mergeStyleSets } from "@fluentui/react";
+import { SELECTED_COMMAND_CLASS } from "@ui";
 import { ITheme } from "@theme";
 import { HEADER_PART_HEIGHT } from "../layout";
 
@@ -6,10 +7,12 @@ export const getDatasetControlUiPageSizeSwitcherStyles = (theme: ITheme) => merg
     datasetControlPageSizeSwitcher: {
         height: HEADER_PART_HEIGHT,
     },
-    pageSize: {
-        '.is-checked': {
-            backgroundColor: theme.semanticColors.buttonBackgroundHovered,
-            fontWeight: 600,
+    menu: {
+        selectors: {
+            [`.${SELECTED_COMMAND_CLASS}`]: {
+                backgroundColor: theme.semanticColors.buttonBackgroundHovered,
+                fontWeight: 600,
+            },
         },
     },
 });

@@ -10,9 +10,4 @@ export const getLookupManyUiFilterStyles = () => mergeStyleSets({
     value: {
         flexGrow: 1,
     },
-    buttons: {
-        display: 'flex',
-        justifyContent: 'flex-end',
-        gap: 5,
-    },
 });

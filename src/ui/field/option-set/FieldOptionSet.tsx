@@ -29,6 +29,7 @@ export const FieldOptionSet = (props: IFieldOptionSetProps) => {
 
     return components.onRender({
         className: mergeStyles(styles.fieldOptionSet, props.className),
+        color,
         children: components.onRenderLabel({ className: styles.label, title: props.label, children: props.label }),
     });
 };

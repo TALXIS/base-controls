@@ -16,4 +16,5 @@ export type {
     IColumnHeaderUiRequiredMarkerProps, IColumnHeaderUiPrefixProps, IColumnHeaderUiSuffixProps, IColumnHeaderUiMenuProps,
     IColumnHeaderUiContainerComponents, IColumnHeaderUiContentComponents, IColumnHeaderUiLabelComponents, IColumnHeaderUiMenuComponents,
     IColumnHeaderUiPrefixComponents, IColumnHeaderUiRequiredMarkerComponents, IColumnHeaderUiSuffixComponents,
+    IColumnHeaderUiContainerRenderProps, IColumnHeaderUiLabelRenderProps, IColumnHeaderUiMenuRenderProps, IColumnHeaderUiRequiredMarkerRenderProps,
 } from '../../ui/column-header';

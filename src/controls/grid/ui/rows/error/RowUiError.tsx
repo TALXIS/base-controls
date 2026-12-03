@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { MessageBarType } from "@fluentui/react";
 import { IRowUiErrorComponents, RowUiErrorComponents } from "./components";
 import { getRowUiErrorStyles } from "./styles";
 
@@ -14,9 +13,5 @@ export const RowUiError = (props: IRowUiErrorProps) => {
     const components = { ...RowUiErrorComponents, ...props.components };
     const styles = useMemo(() => getRowUiErrorStyles(), []);
 
-    return components.onRender({
-        messageBarType: MessageBarType.error,
-        styles: { root: styles.messageBarRoot },
-        children: props.message,
-    });
+    return components.onRender({ className: styles.messageBarRoot, message: props.message });
 };

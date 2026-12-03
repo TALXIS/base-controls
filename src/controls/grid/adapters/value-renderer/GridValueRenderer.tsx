@@ -1,6 +1,8 @@
+import { IIconProps } from "@fluentui/react";
 import { DataTypes } from "@talxis/client-libraries";
 import { getSelectedOptions } from "@data";
 import { IFileValue } from "../../ui/value-renderer/field-file";
+import { ICellUiAffixIcon } from "../../ui/value-renderer/affix-icon";
 import { ICellUiValueRendererValue, CellUiValueRenderer } from "../../ui/value-renderer/CellUiValueRenderer";
 import { IGridValueRenderer } from "./interfaces";
 
@@ -74,11 +76,13 @@ export const GridValueRenderer = (props: IGridValueRenderer) => {
         value={getValue()}
         alignment={ColumnAlignment.raw ?? 'left'}
         isMultiline={!!IsMultiline?.raw}
-        prefixIcon={PrefixIcon?.raw ?? undefined}
-        suffixIcon={SuffixIcon?.raw ?? undefined}
+        prefixIcon={toAffixIcon(PrefixIcon?.raw)}
+        suffixIcon={toAffixIcon(SuffixIcon?.raw)}
         className={props.className}
         components={props.components} />;
 };
+
+const toAffixIcon = (icon: IIconProps | null | undefined): ICellUiAffixIcon | undefined => icon ? { iconName: icon.iconName, iconUrl: icon.imageProps?.src, title: icon.title } : undefined;
 
 const getHref = (dataType: string, value: any): string => {
     switch (dataType) {

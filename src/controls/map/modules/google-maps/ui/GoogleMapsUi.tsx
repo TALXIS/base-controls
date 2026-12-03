@@ -1,6 +1,5 @@
+import { css } from "@fluentui/react";
 import { ReactNode, useMemo } from 'react';
-import { ColorScheme } from '@vis.gl/react-google-maps';
-import { getClassNames } from '@core';
 import { useTheme } from '@theme';
 import type { IMapPoint } from '../../../interfaces';
 import { GoogleMapsUiComponents, IGoogleMapsUiComponents } from './components';
@@ -26,12 +25,11 @@ export const GoogleMapsUiRoot = (props: IGoogleMapsUiProps) => {
     const theme = useTheme();
     const styles = useMemo(() => getGoogleMapsUiStyles(), []);
     return components.onRender({
-        className: getClassNames([styles.map, props.className]),
-        defaultCenter: { lat: props.defaultCenter.latitude, lng: props.defaultCenter.longitude },
-        defaultZoom: props.defaultZoom,
+        className: css(styles.map, props.className),
+        center: props.defaultCenter,
+        zoom: props.defaultZoom,
         mapId: props.mapId,
-        colorScheme: theme.isInverted ? ColorScheme.DARK : ColorScheme.LIGHT,
-        disableDefaultUI: true,
+        colorScheme: theme.isInverted ? 'dark' : 'light',
         children: props.children,
     });
 };

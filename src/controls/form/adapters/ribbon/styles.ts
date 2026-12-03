@@ -1,21 +1,24 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
+import type { FormSaveState } from "./components";
 
-export const getRibbonStyles = (theme: ITheme) => {
+export const getRibbonStyles = (theme: ITheme, saveState: FormSaveState) => {
     return mergeStyleSets({
         ribbon: {
-            padding: 0,
-            //boxShadow: theme.effects.elevation4,
-            //border: `1px solid ${theme.semanticColors.bodyDivider}`,
+            selectors: {
+                '.ms-CommandBar': {
+                    padding: 0,
+                },
+                '.ms-CommandBar-primaryCommand .ms-Button-icon': saveState === 'saved' ? {
+                    color: `${theme.palette.greenDark} !important`,
+                } : {},
+                '.ms-CommandBar-secondaryCommand .ms-Button-label': {
+                    fontWeight: 600,
+                    color: theme.semanticColors.inputText,
+                },
+                '.ms-CommandBar-secondaryCommand .ms-Button-icon': {
+                    color: `${theme.palette.yellowDark} !important`,
+                },
+            },
         },
-        unsavedChangesLabel: {
-            fontWeight: 600,
-            color: theme.semanticColors.inputText
-        },
-        unsavedChangesIcon: {
-            color: `${theme.palette.yellowDark} !important`
-        },
-        savedIcon: {
-            color: `${theme.palette.greenDark} !important`
-        }
     });
 };

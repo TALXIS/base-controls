@@ -1,11 +1,10 @@
 import { ColDef, Column } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IColumn, IRecord } from "@talxis/client-libraries";
-import { IContextualMenuItem } from "@fluentui/react";
 import { IAlignment, IEventSubscriber } from "@core";
 import { IGridServiceRegistryInternal } from "..";
 import { getColumnContext, IGridColumnContext } from "../columns/colDef";
 import { GridColumnHeaderTheme, IGridColumnHeaderTheme } from "./GridColumnHeaderTheme";
-import { IColumnHeaderAdornment } from "./GridColumnHeaders";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "./GridColumnHeaders";
 
 export interface IGridColumnHeaderEvents {
     /** Whether the header's menu is to be drawn. */
@@ -44,7 +43,7 @@ export interface IGridColumnHeader {
     /** What the modules draw beside the name, all of them or those of one placement. */
     getAdornments(placement?: IColumnHeaderAdornment['placement']): IColumnHeaderAdornment[];
     /** Everything the modules offer for this column. */
-    getMenuItems(): IContextualMenuItem[];
+    getMenuSections(): IColumnMenuSection[];
     /** The element AG Grid draws the header in. */
     getElement(): HTMLElement | undefined;
 }
@@ -68,7 +67,7 @@ export class GridColumnHeader implements IGridColumnHeader {
     }
 
     public openMenu(): void {
-        if (this.getMenuItems().length === 0) {
+        if (this.getMenuSections().length === 0) {
             return;
         }
         this.events.dispatchEvent('onMenuVisibilityChanged', true);
@@ -112,8 +111,8 @@ export class GridColumnHeader implements IGridColumnHeader {
         return placement ? adornments.filter(adornment => adornment.placement === placement) : adornments;
     }
 
-    public getMenuItems(): IContextualMenuItem[] {
-        return this._headers.getMenuItems(this);
+    public getMenuSections(): IColumnMenuSection[] {
+        return this._headers.getMenuSections(this);
     }
 
     public getElement(): HTMLElement | undefined {

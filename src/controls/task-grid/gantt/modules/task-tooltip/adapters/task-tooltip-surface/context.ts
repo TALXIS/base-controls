@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Task } from "dhtmlx-gantt";
-import type { IPoint } from "@fluentui/react";
+import type { IUiPoint } from "@ui";
 import type { IRecord } from "@talxis/client-libraries";
 import type { IGantt } from "../../../../interfaces";
 import type { GanttSpanEdge, IGanttSpan } from "../../../../schedule";
@@ -12,7 +12,7 @@ export interface ITaskTooltipContext {
     /** The chart's task, whose dates run ahead of the record's while its bar is dragged. */
     task: Task;
     /** Where the pointer is. */
-    target: IPoint;
+    target: IUiPoint;
     /** Where the task's bar runs, ahead of the record while dragged. */
     span?: IGanttSpan;
     /** Where the task's milestone sits, and the columns its date came from. */

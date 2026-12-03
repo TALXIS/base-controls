@@ -9,6 +9,10 @@ export const getRowSelectionUiHeaderCheckboxStyles = () => mergeStyleSets({
         alignItems: 'center',
     },
     checkbox: {
-        marginRight: 0.5,
+        selectors: {
+            '.ms-Checkbox-checkbox': {
+                marginRight: 0.5,
+            },
+        },
     },
 });

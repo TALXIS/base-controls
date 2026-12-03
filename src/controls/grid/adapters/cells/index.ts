@@ -19,5 +19,7 @@ export type {
     ICellUi, ICellUiContainerProps, ICellUiFieldErrorProps, ICellUiResizeGripProps, ICellUiCommandsProps, ICellUiControlProps,
     ICellUiLoadingProps, ICellUiLockIconProps, ICellUiContainerComponents, ICellUiFieldErrorComponents, ICellUiResizeGripComponents,
     ICellUiCommandsComponents, ICellUiControlComponents, ICellUiLoadingComponents, ICellUiLockIconComponents,
+    ICellUiCommandBarRenderProps, ICellUiFieldErrorIconRenderProps, ICellUiLockIconRenderProps, ICellUiLoadingRenderProps,
+    ICellUiResizeGripRenderProps, ICellUiResizeGripGripRenderProps,
 } from '../../ui/cells';
 export { CellUiCommandsComponents } from '../../ui/cells';

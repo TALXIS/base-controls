@@ -17,6 +17,7 @@ export const getTaskDrawingUiPreviewStyles = (theme: ITheme, appTheme: ITheme) =
         borderRadius: 4,
         backgroundColor: theme.palette.themeTertiary,
     },
+    callout: {},
     text: {
         padding: '6px 10px',
         fontSize: appTheme.fonts.small.fontSize,

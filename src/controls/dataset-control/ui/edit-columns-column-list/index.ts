@@ -1,3 +1,3 @@
 export * from './DatasetControlUiEditColumnsColumnList';
-export * from './DatasetControlUiEditColumnsColumn';
+export * from './column';
 export * from './components';

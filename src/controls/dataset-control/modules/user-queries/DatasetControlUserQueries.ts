@@ -1,4 +1,4 @@
-import type { IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import { EventEmitter, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
 import type { IDatasetControlInternal } from "../../runtime/DatasetControlRuntime";
 import type { IDatasetControlView, IDatasetControlViewDefinition } from "../../runtime/interfaces";
@@ -140,15 +140,15 @@ export class DatasetControlUserQueries {
 
 
     //the switcher reads its items as its menu opens
-    private _addCommands = (commands: IContextualMenuItem[]): void => {
+    private _addCommands = (commands: IUiCommand[]): void => {
         if (this._commands.enableSaveChanges !== false && this._isOnUserView()) {
-            commands.push({ key: 'saveChanges', text: this._labels.get('userQueries.saveChanges'), iconProps: { iconName: 'Save' }, onClick: this._saveChanges });
+            commands.push({ key: 'saveChanges', text: this._labels.get('userQueries.saveChanges'), iconName: 'Save', onExecute: this._saveChanges });
         }
         if (this._commands.enableSaveAsNewView !== false) {
-            commands.push({ key: 'saveAsNewView', text: this._labels.get('userQueries.saveAsNewView'), iconProps: { iconName: 'SaveAs' }, onClick: this._saveAsNewView });
+            commands.push({ key: 'saveAsNewView', text: this._labels.get('userQueries.saveAsNewView'), iconName: 'SaveAs', onExecute: this._saveAsNewView });
         }
         if (this._commands.enableManageViews !== false) {
-            commands.push({ key: 'manageViews', text: this._labels.get('userQueries.manageViews'), iconProps: { iconName: 'Settings' }, onClick: this._openManageViews });
+            commands.push({ key: 'manageViews', text: this._labels.get('userQueries.manageViews'), iconName: 'Settings', onExecute: this._openManageViews });
         }
     };
 

@@ -171,7 +171,7 @@ export class GridCell implements IGridCell {
     }
 
     public getCommands(): IGridCellCommands {
-        const result: IGridCellCommands = { items: [], overflowItems: [] };
+        const result: IGridCellCommands = { commands: [], overflowCommands: [] };
         this._cells.applyCellCommandsHooks(result, { record: this._record, columnName: this.getColumnName() });
         return result;
     }

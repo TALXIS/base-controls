@@ -10,5 +10,6 @@ export const EDIT_COLUMNS_LABELS_CS = translateLabels(EDIT_COLUMNS_LABELS, {
     'editColumns.customColumnTooltip': 'Uživatelský sloupec',
     'editColumns.unnamed': '(Bez názvu)',
     'editColumns.noResults': 'Nebyly nalezeny žádné výsledky.',
+    'editColumns.remove': 'Odebrat',
     'editColumns.loading': 'Načítání...',
 });

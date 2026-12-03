@@ -1,5 +1,5 @@
 import { ColDef } from "ag-grid-community";
-import { IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import { DataTypes, IColumn, IInternalDataProvider, IRecord, Sorting } from "@talxis/client-libraries";
 import { LabelsOf } from "@labels";
 import { GRID_SORTING_LABELS } from "./labels";
@@ -109,28 +109,28 @@ export class GridSorting implements IGridSorting {
         if (!column || !header.getColDef().sortable) {
             return;
         }
-        const mine: IContextualMenuItem[] = [{
+        const mine: IUiCommand[] = [{
             key: 'sort_asc',
             checked: this.isSorted(column) && !this.isSortedDescending(column),
             text: this.getSortingLabel(column.name, false),
-            iconProps: { iconName: 'SortUp' },
-            onClick: (event) => this.sortColumn(column.name, false, event?.shiftKey),
+            iconName: 'SortUp',
+            onExecute: parameters => this.sortColumn(column.name, false, parameters?.shiftKey),
         }, {
             key: 'sort_desc',
             checked: this.isSorted(column) && this.isSortedDescending(column),
             text: this.getSortingLabel(column.name, true),
-            iconProps: { iconName: 'SortDown' },
-            onClick: (event) => this.sortColumn(column.name, true, event?.shiftKey),
+            iconName: 'SortDown',
+            onExecute: parameters => this.sortColumn(column.name, true, parameters?.shiftKey),
         }];
         if (this.isSorted(column)) {
             mine.push({
                 key: 'clear',
                 text: this._labels.get('gridSorting.clear'),
-                iconProps: { iconName: 'ClearSelection' },
-                onClick: () => this.clearColumnSorting(column.name),
+                iconName: 'ClearSelection',
+                onExecute: () => this.clearColumnSorting(column.name),
             });
         }
-        sections.push({ key: 'sorting', title: this._labels.get('gridSorting.menuSection'), items: mine });
+        sections.push({ key: 'sorting', title: this._labels.get('gridSorting.menuSection'), commands: mine });
     };
 
     /** The sort direction, as the header shows it. */
@@ -144,7 +144,7 @@ export class GridSorting implements IGridSorting {
             placement: 'suffix',
             onRender: () => {
                 const descending = this.isSortedDescending(column);
-                return ({ ...GridSortingIconComponents, ...this.components.sortIcon }).onRenderIcon({ descending: descending, iconName: descending ? 'SortDown' : 'SortUp' });
+                return ({ ...GridSortingIconComponents, ...this.components.sortIcon }).onRenderIcon({ descending });
             },
         });
     };

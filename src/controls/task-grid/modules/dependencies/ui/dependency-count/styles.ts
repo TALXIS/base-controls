@@ -18,4 +18,5 @@ export const getDependenciesUiCountStyles = (theme: ITheme) => mergeStyleSets({
     arrow: {
         fontSize: 12,
     },
+    count: {},
 });

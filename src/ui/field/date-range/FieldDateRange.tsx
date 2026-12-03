@@ -20,7 +20,7 @@ export const FieldDateRange = (props: IFieldDateRangeProps) => {
     return components.onRender({
         className: styles.dateRange,
         children: <>
-            {components.onRenderIcon({ iconName: 'Calendar', className: styles.icon })}
+            {components.onRenderIcon({ className: styles.icon })}
             {components.onRenderRange({ className: styles.range, children: props.range })}
             {props.duration && components.onRenderDuration({ className: styles.duration, children: props.duration })}
         </>,

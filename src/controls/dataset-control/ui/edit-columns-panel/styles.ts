@@ -6,8 +6,5 @@ export const getDatasetControlUiEditColumnsPanelStyles = () => mergeStyleSets({
         flexDirection: 'column',
         gap: 12,
     },
-    footer: {
-        display: 'flex',
-        gap: 10,
-    },
+    commands: {},
 });

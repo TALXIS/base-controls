@@ -15,6 +15,7 @@ export const getGridGanttUiSplitStyles = (theme: ITheme) => mergeStyleSets({
             overscrollBehaviorY: 'none',
         },
     },
+    gantt: {},
     handle: {
         width: 4,
         backgroundColor: theme.semanticColors.bodyDivider,

@@ -1,7 +1,6 @@
 import Editor from "@monaco-editor/react"
 import {
     ActionButton,
-    CommandBar,
     DefaultButton,
     IconButton,
     MessageBar,
@@ -16,10 +15,9 @@ import {
 } from "@fluentui/react"
 import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/client-libraries"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IRibbonCommand, Panel } from "@talxis/base-controls"
+import { ClientSideGrid, createRowSelectionModule, DatasetControl, FormRibbonComponents, IRibbonCommand, IUiCommand, Panel, RibbonUiCommandBarComponents } from "@talxis/base-controls"
 import { usePcfContext } from "@talxis/base-controls"
 import { createMemoryRecord, Form, useField } from "@talxis/base-controls"
-import type { ICommandBarItemProps } from "@fluentui/react"
 import { IModelOption, TSupportedModelDataType, createModelColumn, getModelTypeDefinition, modelTypeDefinitions } from "./modelDefinition"
 import { parseModelColumns, serializeModelColumns } from "./modelStore"
 import { baseEditorOptions, useMonacoTheme } from "./monacoEditor"
@@ -619,17 +617,15 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         }
     }
 
-    const addFieldCommandBarItem: ICommandBarItemProps = {
+    const addFieldCommand: IUiCommand = {
         key: "add-field",
         text: "Add field",
-        iconProps: { iconName: "Add" },
-        subMenuProps: {
-            items: modelTypeDefinitions.map((definition) => ({
-                key: definition.key,
-                text: definition.label,
-                onClick: () => addColumn(definition.key),
-            })),
-        },
+        iconName: "Add",
+        commands: modelTypeDefinitions.map((definition) => ({
+            key: definition.key,
+            text: definition.label,
+            onExecute: () => addColumn(definition.key),
+        })),
     }
 
     const deleteSelectedFields = async () => {
@@ -718,7 +714,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                         <DatasetControl.Header.Start>
                             <DatasetControl.Ribbon
                                 onLoad={loadFieldCommands}
-                                components={{ commandBar: { onRender: props => <CommandBar {...props} items={[addFieldCommandBarItem, ...props.items]} /> } }} />
+                                components={{ commandBar: { onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: [addFieldCommand, ...props.commands] }) } }} />
                         </DatasetControl.Header.Start>
                         <DatasetControl.Header.End>
                             <DatasetControl.QuickFind />
@@ -759,21 +755,14 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                         <Form.Notifications messages={panelNotificationMessages} />
                         <Form.Ribbon
                             components={{
-                                onRender: (commandBarProps) => (
-                                    <CommandBar
-                                        {...commandBarProps}
-                                        items={[
-                                            ...commandBarProps.items,
-                                            {
-                                                key: "remove-field",
-                                                text: draftColumn ? "Discard" : "Remove field",
-                                                iconProps: { iconName: "Delete" },
-                                                onClick: () => {
-                                                    void discardOrRemoveSelected()
-                                                },
-                                            },
-                                        ]}
-                                    />
+                                onRender: (ribbonProps) => (
+                                    <Stack horizontal verticalAlign="center">
+                                        {FormRibbonComponents.onRender(ribbonProps)}
+                                        <ActionButton
+                                            text={draftColumn ? "Discard" : "Remove field"}
+                                            iconProps={{ iconName: "Delete" }}
+                                            onClick={() => void discardOrRemoveSelected()} />
+                                    </Stack>
                                 ),
                             }}
                         />

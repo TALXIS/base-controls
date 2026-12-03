@@ -1,6 +1,6 @@
 import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
 import type { IColumn } from "@talxis/client-libraries";
-import type { ICommandBarItemProps } from "@legacy";
+import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IDatasetControlServiceRegistry } from "../../interfaces";
 import { DatasetControlEditColumnsSession } from "./DatasetControlEditColumnsSession";
@@ -17,10 +17,10 @@ export interface IDatasetControlEditColumnsParameters {
 }
 
 /** A hook over the commands at the top of the column editor, which it adds to or changes in place. */
-export type EditColumnsCommandsHook = (commands: ICommandBarItemProps[], session: DatasetControlEditColumnsSession) => void;
+export type EditColumnsCommandsHook = (commands: IUiCommand[], session: DatasetControlEditColumnsSession) => void;
 
 /** A hook over the commands of one chosen column, Remove first, which it adds to or changes in place. */
-export type EditColumnsColumnCommandsHook = (commands: ICommandBarItemProps[], column: IColumn, session: DatasetControlEditColumnsSession) => void;
+export type EditColumnsColumnCommandsHook = (commands: IUiCommand[], column: IColumn, session: DatasetControlEditColumnsSession) => void;
 
 export interface IDatasetControlEditColumnsHooks {
     /** The commands at the top of the editor. */
@@ -99,14 +99,14 @@ export class DatasetControlEditColumns implements IDatasetControlEditColumns {
     }
 
     /** The commands at the top of the editor. */
-    public getCommands(session: DatasetControlEditColumnsSession): ICommandBarItemProps[] {
-        const commands: ICommandBarItemProps[] = [];
+    public getCommands(session: DatasetControlEditColumnsSession): IUiCommand[] {
+        const commands: IUiCommand[] = [];
         this.hooks.commands.apply(commands, session);
         return commands;
     }
 
     /** The commands of a chosen column, starting from Remove. */
-    public getColumnCommands(column: IColumn, session: DatasetControlEditColumnsSession, removeCommand: ICommandBarItemProps): ICommandBarItemProps[] {
+    public getColumnCommands(column: IColumn, session: DatasetControlEditColumnsSession, removeCommand: IUiCommand): IUiCommand[] {
         const commands = [removeCommand];
         this.hooks.columnCommands.apply(commands, column, session);
         return commands;

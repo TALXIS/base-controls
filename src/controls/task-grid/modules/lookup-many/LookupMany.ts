@@ -277,9 +277,9 @@ export class LookupMany<TColumn extends ILookupManyColumn = ILookupManyColumn> i
         if (!this.getColumn(columnName)) {
             return;
         }
-        const filterItem = sections.find(section => section.key === 'filtering')?.items.find(item => item.key === 'filter');
-        if (filterItem) {
-            filterItem.onClick = () => this.openFilter(columnName);
+        const filterCommand = sections.find(section => section.key === 'filtering')?.commands.find(command => command.key === 'filter');
+        if (filterCommand) {
+            filterCommand.onExecute = () => this.openFilter(columnName);
         }
     };
 

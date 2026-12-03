@@ -81,41 +81,32 @@ export const GanttUiZoomSlider = (props: IGanttUiZoomSliderProps) => {
         className: styles.root,
         children: <>
             {components.onRenderZoomButton({
-                disabled: disabled,
                 className: styles.zoomButton,
-                iconProps: { iconName: 'Remove' },
-                ariaLabel: props.zoomOutLabel,
+                direction: 'out',
                 title: props.zoomOutLabel,
-                onClick: () => onButtonClick(-1),
-                onMouseDown: () => startHold(-1),
-                onMouseUp: stopHold,
-                onMouseLeave: stopHold,
+                disabled,
+                onStep: () => onButtonClick(-1),
+                onHoldStart: () => startHold(-1),
+                onHoldEnd: stopHold,
             })}
             {components.onRenderSlider({
-                disabled: disabled,
-                ariaLabel: props.ariaLabel,
                 className: styles.slider,
-                min: min,
-                max: max,
-                step: step,
                 value: valueRef.current,
-                showValue: false,
-                styles: {
-                    thumb: styles.thumb,
-                    activeSection: styles.activeSection
-                },
-                onChange: onChange
+                min,
+                max,
+                step,
+                disabled,
+                ariaLabel: props.ariaLabel,
+                onChange,
             })}
             {components.onRenderZoomButton({
-                disabled: disabled,
                 className: styles.zoomButton,
-                iconProps: { iconName: 'Add' },
-                ariaLabel: props.zoomInLabel,
+                direction: 'in',
                 title: props.zoomInLabel,
-                onClick: () => onButtonClick(1),
-                onMouseDown: () => startHold(1),
-                onMouseUp: stopHold,
-                onMouseLeave: stopHold,
+                disabled,
+                onStep: () => onButtonClick(1),
+                onHoldStart: () => startHold(1),
+                onHoldEnd: stopHold,
             })}
         </>,
     });

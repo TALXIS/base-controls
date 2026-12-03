@@ -19,6 +19,6 @@ export const TemplateSelector = (props: ITemplateSelectorProps) => {
         onRecordSelected={props.onTemplateSelected}
         components={{
             frame: templates.components.selector,
-            list: { onRenderRecord: buttonProps => onRenderRecord({ ...buttonProps, iconProps: { iconName: 'AddToShoppingList' } }) },
+            list: { ...templates.components.list, onRenderRecord: recordProps => onRenderRecord({ ...recordProps, iconName: 'AddToShoppingList' }) },
         }} />;
 };

@@ -9,9 +9,11 @@ export const getCellUiLockIconStyles = (theme: ITheme, alignment: IAlignment) =>
         paddingRight: 5,
         //the far edge from the value, past the commands
         order: alignment === 'right' ? -1 : 4,
-    },
-    icon: {
-        fontSize: theme.fonts.small.fontSize,
-        cursor: 'default',
+        selectors: {
+            '[data-icon-name]': {
+                fontSize: theme.fonts.small.fontSize,
+                cursor: 'default',
+            },
+        },
     },
 });

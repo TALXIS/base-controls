@@ -1,6 +1,6 @@
-import { ICommandBarItemProps, IIconProps } from "@fluentui/react";
 import { useEventEmitter, useLatest, useRerender } from "@core";
 import { ErrorMessageBar } from "@ui/error-message-bar";
+import { IUiCommand } from "@ui/slots";
 import { ILoadingBoundaryComponents } from "@ui/loading-boundary";
 import { IRuntimeMountErrorComponents, RuntimeHost, useRuntime } from "@controls/runtime-host";
 import { IRibbonCommand } from "./interfaces";
@@ -36,7 +36,7 @@ export const RibbonRoot = (props: IRibbonProps) => {
         onRender: () => <RibbonUiShimmer align={props.align} components={shimmer} />,
     };
     const mountError: Partial<IRuntimeMountErrorComponents> = {
-        onRender: error => <ErrorMessageBar {...error} />,
+        onRender: error => <ErrorMessageBar title={error.title} details={error.details} onRetry={error.onRetry} onOpenDetails={error.onOpenDetails && (() => error.onOpenDetails!())} />,
         ...props.components?.mountError,
     };
 
@@ -52,27 +52,18 @@ const RibbonMount = (props: IRibbonProps) => {
 
     useEventEmitter<IRibbonEvents>(runtime.events, ['onCommandsChanged', 'onBeforeExecute', 'onAfterExecute'], rerender);
 
-    const toItem = (command: IRibbonCommand): ICommandBarItemProps => {
-        const item: ICommandBarItemProps = {
-            key: command.id,
-            text: command.label,
-            iconOnly: command.icon?.only,
-            //an icon alone shows what it does only on hover
-            title: command.tooltip ?? (command.icon?.only ? command.label : undefined),
-            iconProps: getIconProps(command),
-        };
-        if (command.commands) {
-            return { ...item, disabled: props.disabled || command.disabled, subMenuProps: { items: command.commands.map(toItem) } };
-        }
-        return { ...item, disabled: props.disabled || command.disabled || runtime.isRunning(command.id), onClick: () => { runtime.executeCommand(command); } };
-    };
+    const toCommand = (command: IRibbonCommand): IUiCommand => ({
+        key: command.id,
+        text: command.label,
+        iconName: command.icon?.name,
+        iconUrl: command.icon?.url,
+        iconOnly: command.icon?.only,
+        //an icon alone shows what it does only on hover
+        title: command.tooltip ?? (command.icon?.only ? command.label : undefined),
+        disabled: props.disabled || command.disabled || (!command.commands && runtime.isRunning(command.id)),
+        commands: command.commands?.map(toCommand),
+        onExecute: command.commands ? undefined : () => { runtime.executeCommand(command); },
+    });
 
-    return <RibbonUiCommandBar items={(runtime.getCommands() ?? []).map(toItem)} align={props.align} components={props.components?.commandBar} />;
-};
-
-const getIconProps = (command: IRibbonCommand): IIconProps | undefined => {
-    if (command.icon?.url) {
-        return { imageProps: { src: command.icon.url } };
-    }
-    return command.icon?.name ? { iconName: command.icon.name } : undefined;
+    return <RibbonUiCommandBar commands={(runtime.getCommands() ?? []).map(toCommand)} align={props.align} components={props.components?.commandBar} />;
 };

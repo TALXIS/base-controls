@@ -1,8 +1,8 @@
-import { Checkbox, ContextualMenu, Dialog, DialogFooter, DialogType, IContextualMenuItem, PrimaryButton, SearchBox, Stack, Text, TextField, DefaultButton, IconButton, Pivot as FluentPivot } from "@fluentui/react"
+import { Checkbox, ContextualMenu, Dialog, DialogFooter, DialogType, IContextualMenuItem, PrimaryButton, SearchBox, Stack, Text, TextField, DefaultButton, IconButton, Pivot as FluentPivot, PivotItem } from "@fluentui/react"
 import { DndContext, DragEndEvent, DragMoveEvent, DragOverlay, DragOverEvent, DragStartEvent, PointerSensor, useSensor } from "@dnd-kit/core"
 import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable"
 import { XrmForm, FormUiPivot } from "@talxis/base-controls"
-import type { IXrmFormContext, ITabsComponentProps } from "@talxis/base-controls"
+import type { IXrmFormContext, IFormUiTabsRenderProps } from "@talxis/base-controls"
 import { serializeFormXml } from "@talxis/client-metadata"
 import type { FormXml, FormXmlCell, FormXmlSection } from "@talxis/client-metadata"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -225,11 +225,20 @@ export const FormXmlBuilderPanel = ({
                         // The builder measures every tab header's real DOM position to draw its
                         // drag/edit overlay; Fluent's overflow menu would collapse overflowing tabs
                         // out of the layout entirely, so disable it here (builder-only override).
-                        onRender: (tabsProps: ITabsComponentProps) => (
+                        onRender: (tabsProps: IFormUiTabsRenderProps) => (
                             <FormUiPivot
                                 {...tabsProps}
                                 components={{
-                                    onRender: (pivotProps) => <FluentPivot {...pivotProps} overflowBehavior="none" />,
+                                    onRenderHeaders: (headersProps) => (
+                                        <FluentPivot
+                                            headersOnly
+                                            overflowBehavior="none"
+                                            selectedKey={headersProps.selectedTabId}
+                                            className={headersProps.className}
+                                            onLinkClick={(item) => item?.props.itemKey && headersProps.onSelect(item.props.itemKey)}>
+                                            {headersProps.tabs.map((tab) => <PivotItem key={tab.id} itemKey={tab.id} headerText={tab.label} headerButtonProps={{ "data-id": `tab-header-${tab.id}` }} />)}
+                                        </FluentPivot>
+                                    ),
                                 }}
                             />
                         ),

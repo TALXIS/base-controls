@@ -10,8 +10,10 @@ export const getRowUiLoadingStyles = () => mergeStyleSets({
         paddingLeft: 10,
         paddingRight: 10,
         boxSizing: 'border-box',
-    },
-    shimmerWrapper: {
-        height: 8,
+        selectors: {
+            '.ms-Shimmer-shimmerWrapper': {
+                height: 8,
+            },
+        },
     },
 });

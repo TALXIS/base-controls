@@ -19,4 +19,5 @@ export const getTaskChecklistUiProgressStyles = (theme: ITheme) => mergeStyleSet
         fontSize: 14,
         color: theme.semanticColors.successIcon,
     },
+    text: {},
 });

@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { IPoint } from "@fluentui/react";
+import type { IUiPoint } from "@ui";
 import type { IRecord } from "@talxis/client-libraries";
 import type { ITaskDependency } from "../../../../../modules/dependencies";
 import type { IGantt } from "../../../../interfaces";
@@ -11,7 +11,7 @@ export interface ILinkTooltipContext {
     predecessor?: IRecord;
     successor?: IRecord;
     /** Where the pointer is. */
-    target: IPoint;
+    target: IUiPoint;
 }
 
 export const LinkTooltipContext = createContext<ILinkTooltipContext | undefined>(undefined);

@@ -1,5 +1,5 @@
+import { css } from "@fluentui/react";
 import { ReactNode, useMemo } from 'react';
-import { getClassNames } from '@core';
 import { useTheme } from '@theme';
 import { GoogleMapsUiPopupComponents, IGoogleMapsUiPopupComponents } from './components';
 import { getGoogleMapsUiPopupStyles, GOOGLE_MAPS_UI_POPUP_CLASS } from './styles';
@@ -24,9 +24,8 @@ export const GoogleMapsUiPopup = (props: IGoogleMapsUiPopupProps) => {
     //the card's header fills the corner Google's close button sits in
     return components.onRender({
         anchor: props.anchor,
-        headerDisabled: true,
         onClose: props.onClose,
-        className: getClassNames([GOOGLE_MAPS_UI_POPUP_CLASS, styles.popup, props.className]),
+        className: css(GOOGLE_MAPS_UI_POPUP_CLASS, styles.popup, props.className),
         children: props.children,
     });
 };

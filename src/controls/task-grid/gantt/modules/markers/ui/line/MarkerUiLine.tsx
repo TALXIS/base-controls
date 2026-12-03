@@ -17,8 +17,5 @@ export const MarkerUiLine = (props: IMarkerUiLineProps) => {
     const components = { ...MarkerUiLineComponents, ...props.components };
     const theme = useTheme();
     const styles = useMemo(() => getMarkerUiLineStyles(), []);
-    //the colour its chip is filled with
-    const color = getTintColors(props.color, theme, 'solid').background;
-    const background = props.lineStyle === 'solid' ? color : `repeating-linear-gradient(to bottom, ${color} 0 6px, transparent 6px 11px)`;
-    return components.onRender({ className: styles.line, style: { background } });
+    return components.onRender({ className: styles.line, color: getTintColors(props.color, theme, 'solid').background, lineStyle: props.lineStyle ?? 'dotted' });
 };

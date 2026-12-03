@@ -184,7 +184,7 @@ export class TaskTree implements ITaskGridTree {
             return;
         }
         const label = this._runtime.getLabels(TASK_GRID_LABELS).get('taskGrid.addChild');
-        result.items.push({ key: 'addChild', iconProps: { iconName: 'Add' }, iconOnly: true, title: label, ariaLabel: label, onClick: () => { runQuietly(() => this._runtime.tasks.create(recordId)); } });
+        result.commands.push({ key: 'addChild', text: label, iconName: 'Add', iconOnly: true, onExecute: () => { runQuietly(() => this._runtime.tasks.create(recordId)); } });
     };
 
     private _onOpenRecord: GridOpenRecordHook = request => {

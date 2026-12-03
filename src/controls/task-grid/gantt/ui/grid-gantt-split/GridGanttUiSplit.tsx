@@ -20,13 +20,12 @@ export const GridGanttUiSplit = (props: IGridGanttUiSplitProps) => {
     const styles = useMemo(() => getGridGanttUiSplitStyles(theme), [theme]);
 
     return components.onRender({
-        direction: 'horizontal',
         className: styles.root,
-        onLayout: sizes => props.onGanttSizeChanged(sizes[1]),
+        onResize: props.onGanttSizeChanged,
         children: <>
-            {components.onRenderGridPane({ defaultSize: 100 - props.ganttSize, minSize: 0, className: styles.grid, children: props.grid })}
+            {components.onRenderPane({ className: styles.grid, pane: 'grid', defaultSize: 100 - props.ganttSize, children: props.grid })}
             {components.onRenderHandle({ className: styles.handle })}
-            {components.onRenderGanttPane({ defaultSize: props.ganttSize, minSize: 0, children: props.gantt })}
+            {components.onRenderPane({ className: styles.gantt, pane: 'gantt', defaultSize: props.ganttSize, children: props.gantt })}
         </>,
     });
 };

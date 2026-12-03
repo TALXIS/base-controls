@@ -21,8 +21,8 @@ export const DatasetControlUiEmptyState = (props: IDatasetControlUiEmptyStatePro
     return components.onRender({
         className: getClassNames([styles.datasetControlEmptyState, props.className]),
         children: <>
-            {components.onRenderIcon({ className: styles.icon, iconName: 'SearchAndApps' })}
-            {components.onRenderText({ children: props.message })}
+            {components.onRenderIcon({ className: styles.icon })}
+            {components.onRenderText({ className: styles.text, text: props.message })}
         </>,
     });
 };

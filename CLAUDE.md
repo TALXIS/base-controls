@@ -307,6 +307,21 @@ scope. Follow `ui/pagination/page-number-field`.
 - The default render does the library wiring: Fluent's `(event, value)`, which key commits, `inputMode`.
 - The component keeps its state and its rules; the slot only gets their results.
 - Style inner elements through selectors under that `className`, never a `styles` object the slot must apply.
+- Applies to every library a slot draws with: Fluent, react-select, react-leaflet, the map SDKs, split panes.
+- A box slot stays `React.HTMLAttributes<HTMLDivElement | HTMLSpanElement>` when it only takes `className` and
+  `children`. A box that carries intent (a toggling `onClick`, a measured ref) gets render props.
+- Pass data by name, never only through a className or style: `color`, `level`, `direction`, `isCompleted`.
+- Pass meaning, not icon names: `descending`, not `iconName: 'SortDown'`. The default render picks the icon.
+- When the component needs the element, hand a ref named for its job: `rootRef`, `gripRef`, `anchorRef`.
+- At most five `onRender*` slots on one object. Past that, or when two slots share a shape, split a child
+  component out; the parent renders it directly and passes only its optional `components` key.
+- Every element a component draws goes through a slot, its root included as `onRender`; none is written
+  straight into the component's JSX.
+- A default render draws one piece. When it composes several (an icon and a title, a label and a button), that
+  is a child component with its own slots; the parent renders it and passes its optional `components` key.
+- Shapes shared by several slots live in `@ui` (`ui/slots`): `IUiCommand`, `IUiCommandGroup`,
+  `IUiMenuButtonRenderProps`, `IUiCheckboxRenderProps`, `IUiCalloutRenderProps`, `IUiShimmerRenderProps`. A slot
+  still declares its own `I<Component>RenderProps` that extends or uses them.
 
 ### Event handlers
 

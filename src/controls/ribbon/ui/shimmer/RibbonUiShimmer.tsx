@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { getClassNames } from "@core";
+import { css } from "@fluentui/react";
 import { IRibbonUiShimmerComponents, RibbonUiShimmerComponents } from "./components";
 import { getRibbonUiShimmerStyles } from "./styles";
 
@@ -18,8 +18,8 @@ export const RibbonUiShimmer = (props: IRibbonUiShimmerProps) => {
     const components = { ...RibbonUiShimmerComponents, ...props.components };
     const styles = useMemo(() => getRibbonUiShimmerStyles(props.align ?? 'start'), [props.align]);
     return components.onRender({
+        className: css(styles.ribbonShimmer, props.className),
         width: SHIMMER_WIDTH,
-        className: getClassNames([styles.ribbonShimmer, props.className]),
-        styles: { shimmerWrapper: styles.shimmerWrapper },
+        isLoading: true,
     });
 };

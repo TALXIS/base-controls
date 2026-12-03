@@ -12,7 +12,7 @@ export interface IOptionSetRendererProps {
 }
 
 /** What an option renderer is handed. */
-export interface IOptionProps {
+export interface IOptionSetRendererOptionRenderProps {
     option: IOptionSetRendererOption;
 }
 
@@ -31,9 +31,10 @@ export const OptionSetRenderer = (props: IOptionSetRendererProps) => {
     const styles = useMemo(() => getOptionSetRendererStyles(props.alignment ?? 'left'), [props.alignment]);
     const components = { ...OptionSetRendererComponents, ...props.components };
 
-    return <div className={styles.optionSetRoot}>
-        {props.options.map((option, index) => <Fragment key={option.value ?? `${option.label}-${index}`}>
+    return components.onRender({
+        className: styles.optionSetRoot,
+        children: props.options.map((option, index) => <Fragment key={option.value ?? `${option.label}-${index}`}>
             {components.onRenderOption({ option: option })}
-        </Fragment>)}
-    </div>;
+        </Fragment>),
+    });
 };

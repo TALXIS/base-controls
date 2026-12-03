@@ -20,9 +20,5 @@ export const MarkerUiChip = (props: IMarkerUiChipProps) => {
     const theme = useTheme();
     const styles = useMemo(() => getMarkerUiChipStyles(theme, props.color), [theme, props.color]);
 
-    return components.onRender({
-        hostClassName: styles.host,
-        content: props.title,
-        children: components.onRenderChip({ className: styles.chip, style: { maxWidth: props.maxWidth }, children: props.text }),
-    });
+    return components.onRender({ className: styles.chip, text: props.text, title: props.title, color: props.color, maxWidth: props.maxWidth });
 };

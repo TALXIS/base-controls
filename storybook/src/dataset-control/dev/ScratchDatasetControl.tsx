@@ -1,8 +1,8 @@
 import React from 'react'
-import { ContextualMenuItemType, IButtonProps } from '@fluentui/react'
 import {
     ClientSideGrid, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControl,
     IRibbonCommand, PcfContextProvider, useDataProvider, DatasetControlUiViewSwitcherComponents,
+    DatasetControlUiEditColumnsColumnComponents, IDatasetControlUiViewSwitcherRenderProps,
 } from '@talxis/base-controls'
 import { loadDeals } from '../dealViews'
 
@@ -33,12 +33,9 @@ const ScratchRibbon = () => {
     return <DatasetControl.Ribbon enableRefresh onLoad={onLoad} />
 }
 
-const ViewSwitcherWithCommand = (props: IButtonProps) => DatasetControlUiViewSwitcherComponents.onRender({
+const ViewSwitcherWithCommand = (props: IDatasetControlUiViewSwitcherRenderProps) => DatasetControlUiViewSwitcherComponents.onRender({
     ...props,
-    menuProps: {
-        ...props.menuProps!,
-        items: [...props.menuProps!.items, { key: 'divider', itemType: ContextualMenuItemType.Divider }, { key: 'manage', text: 'Manage views', iconProps: { iconName: 'Settings' } }],
-    },
+    groups: [...props.groups, { key: 'manage', commands: [{ key: 'manage', text: 'Manage views', iconName: 'Settings' }] }],
 })
 
 /**
@@ -80,14 +77,16 @@ export const ScratchDatasetControl = (props: IScratchDatasetControlProps) => {
         <DatasetControl key={mountKey} stateKey='scratch-deals' onLoad={onLoad} onSetup={onSetup} height="640px">
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>
-                    <DatasetControl.ViewSwitcher components={props.overrideSlots ? { onRender: buttonProps => <ViewSwitcherWithCommand {...buttonProps} /> } : undefined} />
+                    <DatasetControl.ViewSwitcher components={props.overrideSlots ? { onRender: switcherProps => <ViewSwitcherWithCommand {...switcherProps} /> } : undefined} />
                 </DatasetControl.Header.Start>
                 <DatasetControl.Header.End>
                     <ScratchRibbon />
                     <DatasetControl.EditColumns
                         components={props.overrideSlots ? {
                             columnList: {
-                                onRenderColumn: columnProps => <DatasetControl.Ui.EditColumnsColumn {...columnProps} commands={[{ key: 'info', iconProps: { iconName: 'Info' }, title: columnProps.column.name }, ...columnProps.commands]} />,
+                                column: {
+                                    onRenderCommands: commandsProps => DatasetControlUiEditColumnsColumnComponents.onRenderCommands({ ...commandsProps, commands: [{ key: 'info', text: 'Info', iconName: 'Info', iconOnly: true }, ...commandsProps.commands] }),
+                                },
                             },
                         } : undefined} />
                     <DatasetControl.QuickFind />

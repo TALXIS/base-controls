@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
-import { ContextualMenuItemType, IContextualMenuItem } from "@fluentui/react";
 import { useRerender } from "@core";
 import { useLabels } from "@labels";
+import { IUiCommandGroup } from "@ui/slots";
 import { useDataProviderEvents } from "@data";
 import { IDatasetControlView, IDatasetControlViewGroup } from "../../runtime";
 import { DatasetControlUi } from "../../ui";
@@ -43,22 +43,23 @@ export const ViewSwitcher = (props: IViewSwitcherProps) => {
         return groups;
     };
 
-    const viewItems: IContextualMenuItem[] = [...getGroups().values()].flatMap(({ group, views: groupViews }) => [
-        { key: `${group.id}-header`, itemType: ContextualMenuItemType.Header, iconProps: { iconName: 'ViewList' }, text: group.name },
-        ...groupViews.map(view => ({ key: view.id, text: view.name, secondaryText: view.default ? labels.get('viewSwitcher.default') : undefined, onClick: () => viewSwitcher.select(view.id) })),
-    ]);
+    const viewGroups: IUiCommandGroup[] = [...getGroups().values()].map(({ group, views: groupViews }) => ({
+        key: group.id,
+        title: group.name,
+        iconName: 'ViewList',
+        commands: groupViews.map(view => ({ key: view.id, text: view.name, secondaryText: view.default ? labels.get('viewSwitcher.default') : undefined, onExecute: () => viewSwitcher.select(view.id) })),
+    }));
     const commands = viewSwitcher.getCommands(currentView && viewSwitcher.canSetDefault(currentView.id)
-        ? [{ key: 'setAsDefault', text: labels.get('viewSwitcher.setAsDefault'), iconProps: { iconName: 'Pinned' }, onClick: () => void viewSwitcher.setDefault(currentView.id) }]
+        ? [{ key: 'setAsDefault', text: labels.get('viewSwitcher.setAsDefault'), iconName: 'Pinned', onExecute: () => void viewSwitcher.setDefault(currentView.id) }]
         : []);
-    const items = commands.length > 0 ? [...viewItems, { key: 'commandsDivider', itemType: ContextualMenuItemType.Divider }, ...commands] : viewItems;
 
     return <>
         <DatasetControlUi.ViewSwitcher
             text={currentView?.name ?? ''}
-            items={items}
+            groups={[...viewGroups, { key: 'commands', commands }]}
             selectedKey={currentView?.id}
-            //the items are read as the menu opens, so what children added is in it
-            onMenuClick={rerender}
+            //the commands are read as the menu opens, so what children added is in it
+            onMenuOpen={rerender}
             disabled={provider.isLoading()}
             components={props.components} />
         {props.children}

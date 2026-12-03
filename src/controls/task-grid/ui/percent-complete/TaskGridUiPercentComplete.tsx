@@ -12,11 +12,5 @@ export interface ITaskGridUiPercentCompleteProps {
 export const TaskGridUiPercentComplete = (props: ITaskGridUiPercentCompleteProps) => {
     const components = { ...TaskGridUiPercentCompleteComponents, ...props.components };
     const styles = useMemo(() => getTaskGridUiPercentCompleteStyles(), []);
-    return components.onRender({
-        className: styles.progress,
-        styles: { itemProgress: styles.itemProgress },
-        barHeight: 5,
-        percentComplete: props.value / 100,
-        description: `${props.value}%`,
-    });
+    return components.onRender({ className: styles.progress, percent: props.value });
 };

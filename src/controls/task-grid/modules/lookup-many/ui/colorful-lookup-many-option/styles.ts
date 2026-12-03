@@ -5,12 +5,13 @@ export const getLookupManyUiColorfulOptionStyles = (color: string) => mergeStyle
         display: 'flex',
         alignItems: 'center',
         gap: 8,
-    },
-    dot: {
-        width: 12,
-        height: 12,
-        flexShrink: 0,
-        borderRadius: '50%',
-        backgroundColor: color,
+        '::before': {
+            content: '""',
+            width: 12,
+            height: 12,
+            flexShrink: 0,
+            borderRadius: '50%',
+            backgroundColor: color,
+        },
     },
 });

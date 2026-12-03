@@ -1,7 +1,8 @@
 import { useMemo, useRef } from "react";
-import type { ICommandBarItemProps } from "@legacy";
+import type { IUiCommand } from "@ui";
 import { DatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsPanelComponents } from "./components";
 import { getDatasetControlUiEditColumnsPanelStyles } from "./styles";
+import { DatasetControlUiEditColumnsPanelFooter } from "./footer";
 
 /** Props for the panel the column editor sits in, as plain UI. */
 export interface IDatasetControlUiEditColumnsPanelProps {
@@ -18,7 +19,7 @@ export interface IDatasetControlUiEditColumnsPanelProps {
     /** Called by the cancel button and on closing the panel. */
     onDismiss: () => void;
     /** Drawn above the selectors. */
-    commands?: ICommandBarItemProps[];
+    commands?: IUiCommand[];
     /** The selectors and the column list. */
     children?: React.ReactNode;
     /** Replacements for its slots. */
@@ -30,31 +31,24 @@ export const DatasetControlUiEditColumnsPanel = (props: IDatasetControlUiEditCol
     const components = { ...DatasetControlUiEditColumnsPanelComponents, ...props.components };
     const styles = useMemo(() => getDatasetControlUiEditColumnsPanelStyles(), []);
     const contentRef = useRef<HTMLDivElement>(null);
-
-    //a panel or dialog opened from the editor sits in a layer of its own
-    const onOuterClick = (event?: React.MouseEvent<HTMLDivElement>) => {
-        const layer = (event?.target as HTMLElement | undefined)?.closest('.ms-Layer');
-        if (!layer || layer.contains(contentRef.current)) {
-            props.onDismiss();
-        }
-    };
-
     return components.onRender({
-        headerText: props.title,
-        isOpen: true,
-        //Escape would drop the edit without asking
-        onDismiss: event => (event as KeyboardEvent | undefined)?.key === 'Escape' ? event?.preventDefault() : props.onDismiss(),
-        onOuterClick,
-        onRenderFooterContent: () => components.onRenderFooter({
-            saveText: props.saveText,
-            cancelText: props.cancelText,
-            isSaveDisabled: props.isSaveDisabled,
-            onSave: props.onSave,
-            onCancel: props.onDismiss,
+        title: props.title,
+        contentRef,
+        onDismiss: props.onDismiss,
+        footer: <DatasetControlUiEditColumnsPanelFooter
+            saveText={props.saveText}
+            cancelText={props.cancelText}
+            isSaveDisabled={props.isSaveDisabled}
+            onSave={props.onSave}
+            onCancel={props.onDismiss}
+            components={components.footer} />,
+        children: components.onRenderContent({
+            className: styles.content,
+            contentRef,
+            children: <>
+                {components.onRenderCommands({ className: styles.commands, commands: props.commands ?? [] })}
+                {props.children}
+            </>,
         }),
-        children: <div ref={contentRef} className={styles.content}>
-            {components.onRenderCommandBar({ items: props.commands ?? [] })}
-            {props.children}
-        </div>,
     });
 };

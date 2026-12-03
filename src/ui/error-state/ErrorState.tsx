@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useTheme } from "@theme";
 import { useLabels } from "@labels";
 import { ErrorStateComponents, IErrorStateComponents } from "./components";
+import { ErrorStateActions } from "./actions";
 import { ErrorStateIllustration } from "./illustration";
 import { ERROR_STATE_LABELS } from "./labels";
 import { getErrorStateStyles } from "./styles";
@@ -24,16 +25,7 @@ export const ErrorStateRoot = (props: IErrorStateProps) => {
     const labels = useLabels(ERROR_STATE_LABELS);
     const theme = useTheme();
     const styles = useMemo(() => getErrorStateStyles(theme), [theme]);
-    const { title, details, onOpenDetails, onRetry } = props;
-    const canOpenDetails = !!details && !!onOpenDetails;
-
-    const renderButtons = () => components.onRenderButtons({
-        className: styles.buttons,
-        children: <>
-            {onRetry && components.onRenderRetryButton({ text: labels.get('errorState.tryAgain'), iconProps: { iconName: 'Refresh' }, onClick: onRetry })}
-            {canOpenDetails && components.onRenderDetailsButton({ text: labels.get('errorState.details'), onClick: () => onOpenDetails!({ title, details: details! }) })}
-        </>,
-    });
+    const { title, details, onOpenDetails } = props;
 
     return components.onRender({
         role: 'alert',
@@ -42,9 +34,14 @@ export const ErrorStateRoot = (props: IErrorStateProps) => {
             className: styles.body,
             children: <>
                 <ErrorStateIllustration components={components.illustration} />
-                {components.onRenderHeading({ as: 'h2', className: styles.heading, children: labels.get('errorState.heading') })}
-                {components.onRenderMessage({ as: 'p', className: styles.message, title, children: title })}
-                {(onRetry || canOpenDetails) && renderButtons()}
+                {components.onRenderHeading({ className: styles.heading, text: labels.get('errorState.heading') })}
+                {components.onRenderMessage({ className: styles.message, text: title })}
+                <ErrorStateActions
+                    retryText={labels.get('errorState.tryAgain')}
+                    detailsText={labels.get('errorState.details')}
+                    onRetry={props.onRetry}
+                    onOpenDetails={details && onOpenDetails ? () => onOpenDetails({ title, details }) : undefined}
+                    components={components.actions} />
             </>,
         }),
     });

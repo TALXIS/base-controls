@@ -22,10 +22,12 @@ export const getCellUiFieldErrorStyles = (theme: ITheme, alignment: IAlignment) 
         paddingRight: 5,
         //the far edge from the value, past the commands
         order: alignment === 'right' ? 0 : 3,
-    },
-    icon: {
-        color: theme.semanticColors.errorText,
-        fontSize: theme.fonts.small.fontSize,
-        cursor: 'default',
+        selectors: {
+            '[data-icon-name]': {
+                color: theme.semanticColors.errorText,
+                fontSize: theme.fonts.small.fontSize,
+                cursor: 'default',
+            },
+        },
     },
 });

@@ -95,7 +95,7 @@ const drawCells = (grid: IGrid) => {
             return
         }
         //new: a week from today, unsaved until Save
-        result.items.push({ key: 'pushAWeek', text: 'Push a week', iconOnly: true, iconProps: { iconName: 'Forward' }, onClick: () => { grid.services.get('fields').get(record, 'closedate').setValue(dayjs().add(7, 'day').startOf('day').toDate()) } })
+        result.commands.push({ key: 'pushAWeek', text: 'Push a week', iconOnly: true, iconName: 'Forward', onExecute: () => { grid.services.get('fields').get(record, 'closedate').setValue(dayjs().add(7, 'day').startOf('day').toDate()) } })
     })
 }
 
@@ -171,9 +171,9 @@ const extendHeaders = (grid: IGrid) => {
         sections.push({
             key: 'quickFilters',
             title: 'Quick filters',
-            items: [
-                { key: 'overdue', text: 'Overdue', iconProps: { iconName: 'Warning' }, onClick: () => { provider.setFiltering(OVERDUE_DEALS); provider.refresh() } },
-                { key: 'showAll', text: 'Show all deals', iconProps: { iconName: 'ClearFilter' }, onClick: () => { provider.setFiltering(null); provider.refresh() } },
+            commands: [
+                { key: 'overdue', text: 'Overdue', iconName: 'Warning', onExecute: () => { provider.setFiltering(OVERDUE_DEALS); provider.refresh() } },
+                { key: 'showAll', text: 'Show all deals', iconName: 'ClearFilter', onExecute: () => { provider.setFiltering(null); provider.refresh() } },
             ],
         })
     }, GRID_MODULE_PRIORITY.aggregation + 1)

@@ -27,10 +27,10 @@ export const FormV2UiTab = (props: IFormV2UiTabProps) => {
 
     return <FormV2UiTabContext.Provider value={{ columnsPerRow }}>
         {components.onRender({
-            ref: containerRef,
             className: styles.tab,
             style: containerStyles,
-            'data-id': `tab-${props.name}`,
+            rootRef: containerRef,
+            name: props.name,
             children: props.children,
         })}
     </FormV2UiTabContext.Provider>;

@@ -151,8 +151,8 @@ const overdueActions: IGridModule = {
             if (columnName !== 'closedate' || !isOverdue(record) || getShownValue(grid, record, columnName) == null) {
                 return
             }
-            result.items.push({ key: 'pushWeek', text: 'Push a week', iconProps: { iconName: 'Forward' }, onClick: () => { pushBack(record, 7) } })
-            result.items.push({ key: 'pushMonth', text: 'Push a month', iconProps: { iconName: 'Calendar' }, onClick: () => { pushBack(record, 30) } })
+            result.commands.push({ key: 'pushWeek', text: 'Push a week', iconName: 'Forward', onExecute: () => { pushBack(record, 7) } })
+            result.commands.push({ key: 'pushMonth', text: 'Push a month', iconName: 'Calendar', onExecute: () => { pushBack(record, 30) } })
         })
     },
 }
@@ -190,9 +190,9 @@ const quickViews: IGridModule = {
             sections.push({
                 key: 'quickViews',
                 title: 'Quick views',
-                items: [
-                    ...views.map(view => ({ key: view.key, text: view.text, iconProps: { iconName: view.iconName }, onClick: () => show(view.conditions) })),
-                    { key: 'showAll', text: 'Show all deals', iconProps: { iconName: 'ClearFilter' }, onClick: () => show(null) },
+                commands: [
+                    ...views.map(view => ({ key: view.key, text: view.text, iconName: view.iconName, onExecute: () => show(view.conditions) })),
+                    { key: 'showAll', text: 'Show all deals', iconName: 'ClearFilter', onExecute: () => show(null) },
                 ],
             })
         }, GRID_MODULE_PRIORITY.aggregation + 1)
@@ -235,7 +235,7 @@ const createOpenInForm = (onOpenDeal: (deal: IRecord) => void): IGridModule => (
             if (columnName !== 'name' || isSummaryRow(record)) {
                 return
             }
-            result.items.push({ key: 'openInForm', text: 'Open in a form', iconOnly: true, iconProps: { iconName: 'OpenPane' }, onClick: () => grid.openRecord({ record, reference: record.getNamedReference(), columnName }) })
+            result.commands.push({ key: 'openInForm', text: 'Open in a form', iconOnly: true, iconName: 'OpenPane', onExecute: () => grid.openRecord({ record, reference: record.getNamedReference(), columnName }) })
         })
         //a handled request is not passed on to the provider
         grid.hooks.openRecord.add(request => {
@@ -370,8 +370,8 @@ const dealCommands: IGridModule = {
             if (columnName !== 'actions' || isSummaryRow(record) || isClosed(record)) {
                 return
             }
-            result.items.push({ key: 'won', text: 'Mark as won', iconOnly: true, iconProps: { iconName: 'Trophy2' }, onClick: () => { closeDeals(record, WON) } })
-            result.items.push({ key: 'lost', text: 'Mark as lost', iconOnly: true, iconProps: { iconName: 'Cancel' }, onClick: () => { closeDeals(record, LOST) } })
+            result.commands.push({ key: 'won', text: 'Mark as won', iconOnly: true, iconName: 'Trophy2', onExecute: () => { closeDeals(record, WON) } })
+            result.commands.push({ key: 'lost', text: 'Mark as lost', iconOnly: true, iconName: 'Cancel', onExecute: () => { closeDeals(record, LOST) } })
         })
     },
 }

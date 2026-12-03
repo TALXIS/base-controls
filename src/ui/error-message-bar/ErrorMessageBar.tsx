@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ICommandBarItemProps, MessageBarType } from "@fluentui/react";
+import { IUiCommand } from "../slots";
 import { ThemeContext, useThemeBuilder, useTheme } from "@theme";
 import { useLabels } from "@labels";
 import { ErrorMessageBarComponents, IErrorMessageBarComponents } from "./components";
@@ -15,7 +15,7 @@ export interface IErrorMessageBarProps {
     onOpenDetails?: (error: { title: string; details: string }) => void;
     /** Adds a *Try again* command that calls this. */
     onRetry?: () => void;
-    /** Replacements for the bar, its title, its tooltip and its commands. */
+    /** Replacements for the bar, its title and its commands. */
     components?: Partial<IErrorMessageBarComponents>;
 }
 
@@ -27,23 +27,21 @@ export const ErrorMessageBar = (props: IErrorMessageBarProps) => {
     const styles = useMemo(() => getErrorMessageBarStyles(), []);
     const commandBarTheme = useThemeBuilder({ colors: { primary: theme.palette.themePrimary, background: theme.semanticColors.errorBackground, text: theme.semanticColors.messageText } });
 
-    const getItems = (): ICommandBarItemProps[] => {
-        const items: ICommandBarItemProps[] = [];
+    const getCommands = (): IUiCommand[] => {
+        const commands: IUiCommand[] = [];
         const { details, onOpenDetails } = props;
         if (details && onOpenDetails) {
-            items.push({ key: 'details', text: labels.get('errorMessageBar.details'), iconProps: { iconName: 'Info' }, onClick: () => onOpenDetails({ title: props.title, details }) });
+            commands.push({ key: 'details', text: labels.get('errorMessageBar.details'), iconName: 'Info', onExecute: () => onOpenDetails({ title: props.title, details }) });
         }
         if (props.onRetry) {
-            items.push({ key: 'tryAgain', text: labels.get('errorMessageBar.tryAgain'), iconProps: { iconName: 'Refresh' }, onClick: props.onRetry });
+            commands.push({ key: 'tryAgain', text: labels.get('errorMessageBar.tryAgain'), iconName: 'Refresh', onExecute: props.onRetry });
         }
-        return items;
+        return commands;
     };
 
     return components.onRender({
-        messageBarType: MessageBarType.error,
-        isMultiline: false,
-        styles: { content: styles.content, actions: styles.actions },
-        actions: <ThemeContext theme={commandBarTheme}>{components.onRenderCommandBar({ items: getItems(), styles: { root: styles.commandBar } })}</ThemeContext>,
-        children: components.onRenderTooltip({ content: props.title, children: components.onRenderTitle({ className: styles.title, children: props.title }) }),
+        className: styles.errorMessageBar,
+        actions: <ThemeContext theme={commandBarTheme}>{components.onRenderCommands({ className: styles.commands, commands: getCommands() })}</ThemeContext>,
+        children: components.onRenderTitle({ className: styles.title, text: props.title }),
     });
 };

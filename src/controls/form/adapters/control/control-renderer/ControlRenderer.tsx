@@ -1,6 +1,6 @@
 import { NestedControlRenderer } from "@fields/nested-control-renderer";
-import { IControlProps } from "../Control";
-import { useField, useForm } from "../../../hooks";
+import type { IControlRenderProps } from "../components";
+import { useForm } from "../../../hooks";
 import { BaseControls, usePcfContext } from "@pcf";
 import { IColumn, Sanitizer } from "@talxis/client-libraries";
 
@@ -31,10 +31,8 @@ const getControlValue = (column: IColumn, value: any): any => {
     }
 }
 
-export const ControlRenderer = (props: IControlProps) => {
-    const { disabled = false } = props;
-    //bound only!!!
-    const field = useField()!;
+export const ControlRenderer = (props: IControlRenderProps) => {
+    const { disabled, field } = props;
     const form = useForm();
     const column = field.getColumn();
     const context = usePcfContext();

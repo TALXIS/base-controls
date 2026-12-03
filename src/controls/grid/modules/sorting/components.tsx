@@ -1,18 +1,18 @@
-import { Icon, IIconProps } from "@fluentui/react";
+import { Icon } from "@fluentui/react";
 
-/** The sort icon's props, with which way the column is sorted. */
-export interface IGridSortingIconProps extends IIconProps {
+/** What the sort icon is handed. */
+export interface IGridSortingIconRenderProps {
     descending: boolean;
 }
 
 /** The replaceable pieces of the icon a sorted column shows in its header. */
 export interface IGridSortingIconComponents {
-    onRenderIcon: (props: IGridSortingIconProps) => JSX.Element | null;
+    onRenderIcon: (props: IGridSortingIconRenderProps) => JSX.Element | null;
 }
 
 /** The defaults for {@link IGridSortingIconComponents}. */
 export const GridSortingIconComponents: IGridSortingIconComponents = {
-    onRenderIcon: ({ descending, ...props }) => <Icon {...props} />,
+    onRenderIcon: props => <Icon iconName={props.descending ? 'SortDown' : 'SortUp'} />,
 };
 
 /** The replaceable parts of what sorting draws, by the piece they belong to. */

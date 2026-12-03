@@ -1,6 +1,6 @@
-import { useTheme } from "@theme";
 import { useMemo } from "react";
-
+import { css } from "@fluentui/react";
+import { useTheme } from "@theme";
 import { IDatasetControlUiQuickFindCompactButtonComponents, DatasetControlUiQuickFindCompactButtonComponents } from "./components";
 import { getDatasetControlUiQuickFindCompactButtonStyles } from "./styles";
 
@@ -24,11 +24,10 @@ export const DatasetControlUiQuickFindCompactButton = (props: IDatasetControlUiQ
     const theme = useTheme();
     const styles = useMemo(() => getDatasetControlUiQuickFindCompactButtonStyles(theme), [theme]);
     return components.onRender({
-        className: props.hasValue ? styles.hasValue : undefined,
-        iconProps: { iconName: 'Search' },
-        title: props.text,
-        ariaLabel: props.text,
+        className: css(props.hasValue && styles.hasValue),
+        text: props.text,
+        hasValue: !!props.hasValue,
         disabled: props.disabled,
-        onClick: props.onClick,
+        onExpand: props.onClick,
     });
 };

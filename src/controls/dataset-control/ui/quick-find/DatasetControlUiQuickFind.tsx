@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { css } from "@fluentui/react";
 import { IColumn } from "@talxis/client-libraries";
 import { useCompact } from "@ui";
 import { IDatasetControlUiQuickFindComponents, IDatasetControlUiQuickFindLabels, DatasetControlUiQuickFindComponents } from "./components";
@@ -34,7 +35,7 @@ export interface IDatasetControlUiQuickFindProps {
 /** A search field, and a callout explaining how it matches while the field is focused; a search button while compact. */
 export const DatasetControlUiQuickFind = (props: IDatasetControlUiQuickFindProps) => {
     const components = { ...DatasetControlUiQuickFindComponents, ...props.components };
-    const id = useMemo(() => `quickfind-${crypto.randomUUID()}`, []);
+    const rootRef = useRef<HTMLDivElement>(null);
     const [isCalloutVisible, setIsCalloutVisible] = useState(false);
     const isCompact = useCompact();
     const [isExpanded, setIsExpanded] = useState(false);
@@ -66,13 +67,6 @@ export const DatasetControlUiQuickFind = (props: IDatasetControlUiQuickFindProps
         props.onClear();
     };
 
-    //focus moving to the field's own buttons keeps it expanded
-    const onBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-        if (isExpanded && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            setIsExpanded(false);
-        }
-    };
-
     if (isCompact && !isExpanded) {
         return components.onRender({
             className: styles.compactQuickFind,
@@ -87,25 +81,25 @@ export const DatasetControlUiQuickFind = (props: IDatasetControlUiQuickFindProps
 
 
     return components.onRender({
-        id,
         className: styles.datasetControlQuickFind,
-        onBlur,
+        rootRef,
+        //focus moving to the field's own buttons keeps it expanded
+        onFocusLeave: isExpanded ? () => setIsExpanded(false) : undefined,
         children: <>
             {components.onRenderTextField({
-                className: isTakingOver ? styles.expandedField : undefined,
-                value: props.value,
+                className: css(isTakingOver && styles.expandedField),
+                text: props.value,
                 placeholder: props.placeholder,
-                disabled: props.disabled || props.columns.length === 0,
+                disabled: !!props.disabled || props.columns.length === 0,
                 autoFocus: isExpanded,
+                onTextChange: props.onChange,
+                onSearch: search,
+                onClear: props.value ? clear : undefined,
                 onClick: () => setIsCalloutVisible(true),
                 onBlur: () => setIsCalloutVisible(false),
-                onChange: (_, value) => props.onChange(value ?? ''),
-                onKeyUp: event => event.key === 'Enter' && search(),
-                deleteButtonProps: props.value ? { key: 'clear', iconProps: { iconName: 'Cancel' }, onClick: clear } : undefined,
-                suffixItems: [{ key: 'search', iconProps: { iconName: 'Search' }, onClick: search }],
             })}
             {isCalloutVisible && (props.columns.length > 0 || props.isLikeQuery) && <DatasetControlUiQuickFindCallout
-                target={`#${id}`}
+                anchor={rootRef}
                 columns={props.columns}
                 isLikeQuery={props.isLikeQuery}
                 labels={props.labels}

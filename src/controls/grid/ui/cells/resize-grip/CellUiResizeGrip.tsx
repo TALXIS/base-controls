@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { getClassNames, useLatest } from "@core";
+import { css } from "@fluentui/react";
+import { useLatest } from "@core";
 import { CellUiResizeGripComponents, ICellUiResizeGripComponents } from "./components";
 import { getCellUiResizeGripStyles } from "./styles";
 
@@ -55,11 +56,11 @@ export const CellUiResizeGrip = (props: ICellUiResizeGripProps) => {
     }, []);
 
     return components.onRender({
-        ref: rootRef,
-        className: getClassNames([styles.gripRoot, props.className]),
+        className: css(styles.gripRoot, props.className),
+        rootRef,
         children: <>
             {children}
-            {components.onRenderGrip({ ref: gripRef, className: styles.grip })}
+            {components.onRenderGrip({ className: styles.grip, gripRef })}
         </>,
     });
 };

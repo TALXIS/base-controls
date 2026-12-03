@@ -4,27 +4,36 @@ export const getNotificationMessageBarStyles = (theme: ITheme, isUnfolded: boole
 	return mergeStyleSets({
 		notification: {
 			flexDirection: 'row',
+			selectors: {
+				'.ms-MessageBar-actions': { margin: 0 },
+			},
+		},
+		groupNotification: {
+			flexDirection: 'row',
+			selectors: {
+				'.ms-MessageBar-actions': { margin: 0 },
+				'.ms-MessageBar-innerText': { fontWeight: 600 },
+			},
 		},
 		groupedNotification: {
 			cursor: 'pointer',
 		},
-		groupedInnerText: {
-			fontWeight: 600
-		},
-		actions: {
-			margin: 0
-		},
-		chevronBtn: {
-			backgroundColor: 'transparent !important',
+		list: {
+			cursor: 'default',
 		},
 		lastGroupedNotificationItem: {
 			borderBottom: `1px solid ${theme.semanticColors.menuDivider}`
 		},
-		chevronBtnIcon: {
-			fontSize: 14,
-			transition: 'transform 0.2s ease-in-out',
-			transform: isUnfolded ? 'rotate(180deg)' : 'rotate(0deg)',
-			color: theme.semanticColors.infoIcon
-		}
+		chevronBtn: {
+			backgroundColor: 'transparent !important',
+			selectors: {
+				'.ms-Button-icon': {
+					fontSize: 14,
+					transition: 'transform 0.2s ease-in-out',
+					transform: isUnfolded ? 'rotate(180deg)' : 'rotate(0deg)',
+					color: theme.semanticColors.infoIcon,
+				},
+			},
+		},
 	});
 };

@@ -15,14 +15,4 @@ export const getFilteringUiCalloutStyles = () => mergeStyleSets({
             padding: '0px !important',
         },
     },
-    header: {
-        display: 'flex',
-        'i': {
-            fontSize: 12,
-        },
-    },
-    title: {
-        fontWeight: 600,
-        flexGrow: 1,
-    },
 });

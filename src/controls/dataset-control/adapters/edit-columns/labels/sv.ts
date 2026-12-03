@@ -10,5 +10,6 @@ export const EDIT_COLUMNS_LABELS_SV = translateLabels(EDIT_COLUMNS_LABELS, {
     'editColumns.customColumnTooltip': 'Användarkolumn',
     'editColumns.unnamed': '(Inget namn)',
     'editColumns.noResults': 'Inga resultat hittades.',
+    'editColumns.remove': 'Ta bort',
     'editColumns.loading': 'Läser in...',
 });

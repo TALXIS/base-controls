@@ -1,9 +1,9 @@
-import type { IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IHookPoint } from "@core";
 import { IDatasetControlServiceRegistry, IDatasetControlView } from "../../interfaces";
 
 /** A hook over the actions under the views, which it adds to or changes in place. */
-export type ViewSwitcherCommandsHook = (commands: IContextualMenuItem[]) => void;
+export type ViewSwitcherCommandsHook = (commands: IUiCommand[]) => void;
 
 export interface IDatasetControlViewSwitcherParameters {
     services: IDatasetControlServiceRegistry;
@@ -95,7 +95,7 @@ export class DatasetControlViewSwitcher implements IDatasetControlViewSwitcher {
     }
 
     /** The actions with what the hooks added to them. */
-    public getCommands(commands: IContextualMenuItem[]): IContextualMenuItem[] {
+    public getCommands(commands: IUiCommand[]): IUiCommand[] {
         const result = [...commands];
         this.hooks.commands.apply(result);
         return result;

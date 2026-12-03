@@ -29,9 +29,9 @@ export const FormV2UiSectionBody = (props: IFormV2UiSectionBodyProps) => {
     const { labelWidth, cellLabelPosition, cellLabelCollapseBreakpoint } = props;
 
     return components.onRender({
-        ref: gridRef,
         className: styles.grid,
         style: containerStyles,
+        rootRef: gridRef,
         children: <FormV2UiSectionBodyContext.Provider value={{ labelWidth, cellLabelPosition, cellLabelCollapseBreakpoint, columnsPerRow, containerWidth }}>
             {props.children}
         </FormV2UiSectionBodyContext.Provider>,

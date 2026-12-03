@@ -33,7 +33,7 @@ const GridExample = () => <DatasetControl modules={[dealViews]} onLoad={loadDeal
             <DealsRibbon />
             <DatasetControl.EditColumns />
             {/* new: a callout slot that adds each column's logical name */}
-            <DatasetControl.QuickFind components={{ callout: { onRenderColumn: ({ column }) => <Text>{column.displayName} ({column.name})</Text> } }} />
+            <DatasetControl.QuickFind components={{ callout: { columnList: { onRenderColumn: props => <Text className={props.className}>{props.text} ({props.columnName})</Text> } } }} />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Notifications />

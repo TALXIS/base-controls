@@ -20,20 +20,8 @@ export const GroupingUiExpandCollapse = (props: IGroupingUiExpandCollapseProps) 
     return components.onRender({
         className: styles.root,
         children: <>
-            {components.onRenderExpandButton({
-                title: props.expandTitle,
-                disabled: !props.canExpand,
-                styles: { root: styles.button },
-                iconProps: { iconName: 'Add', styles: { root: styles.icon } },
-                onClick: props.onExpand,
-            })}
-            {components.onRenderCollapseButton({
-                title: props.collapseTitle,
-                disabled: !props.canCollapse,
-                styles: { root: styles.button },
-                iconProps: { iconName: 'Remove', styles: { root: styles.icon } },
-                onClick: props.onCollapse,
-            })}
+            {components.onRenderButton({ className: styles.button, action: 'expand', title: props.expandTitle, disabled: !props.canExpand, onClick: props.onExpand })}
+            {components.onRenderButton({ className: styles.button, action: 'collapse', title: props.collapseTitle, disabled: !props.canCollapse, onClick: props.onCollapse })}
         </>,
     });
 };

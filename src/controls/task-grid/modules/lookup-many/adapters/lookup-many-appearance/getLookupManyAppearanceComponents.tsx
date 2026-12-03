@@ -1,12 +1,9 @@
-import { components, OptionProps } from "react-select";
 import type { LookupManyAppearance } from "../../LookupMany";
-import { LookupManyUiColorfulOption, LookupManyUiColorfulPill, ILookupManyUiPillProps, LookupManyUiPill, LookupManyUiPersonOption, LookupManyUiPersonPill } from "../../ui";
-
-type Reference = ComponentFramework.EntityReference;
+import { LookupManyUiColorfulOption, LookupManyUiColorfulPill, ILookupManyUiPillProps, ILookupManyUiSelectOptionRenderProps, LookupManyUiSelectComponents, LookupManyUiPill, LookupManyUiPersonOption, LookupManyUiPersonPill } from "../../ui";
 
 export interface ILookupManyAppearanceComponents {
     onRenderPill: (props: ILookupManyUiPillProps) => JSX.Element;
-    onRenderOption: (props: OptionProps<Reference, true, never>) => JSX.Element;
+    onRenderOption: (props: ILookupManyUiSelectOptionRenderProps) => JSX.Element;
 }
 
 /** How a column draws its records, by the appearance the module maps it to. */
@@ -27,7 +24,7 @@ export const getLookupManyAppearanceComponents = (appearance: LookupManyAppearan
         case 'plain': {
             return {
                 onRenderPill: props => <LookupManyUiPill {...props} />,
-                onRenderOption: props => <components.Option {...props} />,
+                onRenderOption: LookupManyUiSelectComponents.onRenderOption,
             };
         }
     }

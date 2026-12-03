@@ -1,16 +1,17 @@
 import { useForm } from '../root/context';
-import { INotificationMessageBarProps } from '@ui/notifications';
+import type { INotificationMessage } from '@core';
 import { useValidationSummary } from '../root';
 import { FormNotificationsComponents, IFormNotificationsComponents } from './components';
 
-export interface IFormNotificationsProps extends Omit<INotificationMessageBarProps, 'components'> {
+export interface IFormNotificationsProps {
+	messages?: INotificationMessage[];
 	components?: Partial<IFormNotificationsComponents>;
 }
 
 export const Notifications = (props: IFormNotificationsProps) => {
 	const form = useForm();
 	const record = form.getRecord();
-	const { messages = [], components: componentsProp, ...notificationsProps } = props;
+	const { messages = [], components: componentsProp } = props;
 	const validationSummary = useValidationSummary();
 	const components = { ...FormNotificationsComponents, ...componentsProp };
 
@@ -37,8 +38,5 @@ export const Notifications = (props: IFormNotificationsProps) => {
 
 	const mergedMessages = [...messages, ...validationNotifications ?? []];
 
-	return components.onRender({
-		...notificationsProps,
-		messages: mergedMessages,
-	});
+	return components.onRender({ messages: mergedMessages });
 };

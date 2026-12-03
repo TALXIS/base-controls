@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-import { ContextualMenuItemType } from "@fluentui/react";
 import { useAppTheme } from "@theme";
-import { useSurfaceMenuProps } from "@ui";
 import { IDatasetControlUiPageSizeSwitcherComponents, DatasetControlUiPageSizeSwitcherComponents } from "./components";
 import { getDatasetControlUiPageSizeSwitcherStyles } from "./styles";
 
@@ -28,18 +26,16 @@ export const DatasetControlUiPageSizeSwitcher = (props: IDatasetControlUiPageSiz
     const components = { ...DatasetControlUiPageSizeSwitcherComponents, ...props.components };
     const appTheme = useAppTheme();
     const styles = useMemo(() => getDatasetControlUiPageSizeSwitcherStyles(appTheme), [appTheme]);
-    const menuProps = useSurfaceMenuProps({
-        items: [
-            { key: 'header', itemType: ContextualMenuItemType.Header, text: props.title },
-            { key: 'divider', itemType: ContextualMenuItemType.Divider },
-            ...props.pageSizes.map(pageSize => ({
-                key: `${pageSize}`,
-                text: `${pageSize}`,
-                className: styles.pageSize,
-                checked: pageSize === props.pageSize,
-                onClick: () => props.onPageSizeChange(pageSize),
-            })),
-        ],
+    return components.onRender({
+        className: styles.datasetControlPageSizeSwitcher,
+        menuClassName: styles.menu,
+        text: props.text,
+        groups: [{
+            key: 'pageSizes',
+            title: props.title,
+            commands: props.pageSizes.map(pageSize => ({ key: `${pageSize}`, text: `${pageSize}`, onExecute: () => props.onPageSizeChange(pageSize) })),
+        }],
+        selectedKey: `${props.pageSize}`,
+        disabled: props.disabled,
     });
-    return components.onRender({ text: props.text, disabled: props.disabled, menuProps, styles: { root: styles.datasetControlPageSizeSwitcher } });
 };

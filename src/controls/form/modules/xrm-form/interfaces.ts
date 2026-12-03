@@ -1,6 +1,6 @@
 import type { IFormApi, IFormEventProps, IFormLoadResult } from "../../interfaces";
 import type { IControlComponents } from "../../adapters/control/components";
-import type { IRibbonComponents } from "../../adapters/ribbon/components";
+import type { IFormRibbonComponents } from "../../adapters/ribbon/components";
 import type { IFormNotificationsComponents } from "../../adapters/notifications/components";
 import { IFormUiTabsComponents } from "../../ui";
 
@@ -237,7 +237,7 @@ export interface IXrmFormProps extends Partial<IFormEventProps> {
 export interface IXrmFormComponents {
     control: Partial<IControlComponents>;
     tabs: Partial<IFormUiTabsComponents>;
-    ribbon: Partial<IRibbonComponents>;
+    ribbon: Partial<IFormRibbonComponents>;
     notifications: Partial<IFormNotificationsComponents>;
 }
 

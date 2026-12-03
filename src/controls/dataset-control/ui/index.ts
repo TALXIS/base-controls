@@ -22,23 +22,23 @@ import { DatasetControlUiEditColumnsColumnList, DatasetControlUiEditColumnsColum
 export type { IDatasetControlUiContainerProps, IDatasetControlUiContainerComponents } from './container';
 export type { IDatasetControlUiSkeletonProps, IDatasetControlUiSkeletonComponents, IDatasetControlUiSkeletonShimmerProps } from './skeleton';
 export type { IDatasetControlUiHeaderProps, IDatasetControlUiHeaderComponents } from './header';
-export type { IDatasetControlUiHeaderButtonProps, IDatasetControlUiHeaderButtonComponents } from './header-button';
+export type { IDatasetControlUiHeaderButtonProps, IDatasetControlUiHeaderButtonComponents, IDatasetControlUiHeaderButtonRenderProps } from './header-button';
 export type { IDatasetControlUiHeaderStartProps, IDatasetControlUiHeaderStartComponents } from './header-start';
 export type { IDatasetControlUiHeaderEndProps, IDatasetControlUiHeaderEndComponents } from './header-end';
 export type { IDatasetControlUiBodyProps, IDatasetControlUiBodyComponents } from './body';
 export type { IDatasetControlUiFooterProps, IDatasetControlUiFooterComponents } from './footer';
 export type { IDatasetControlUiFooterStartProps, IDatasetControlUiFooterStartComponents } from './footer-start';
 export type { IDatasetControlUiFooterEndProps, IDatasetControlUiFooterEndComponents } from './footer-end';
-export type { IDatasetControlUiViewSwitcherProps, IDatasetControlUiViewSwitcherComponents } from './view-switcher';
-export type { IDatasetControlUiQuickFindProps, IDatasetControlUiQuickFindComponents, IDatasetControlUiQuickFindLabels, IDatasetControlUiQuickFindCalloutProps, IDatasetControlUiQuickFindCalloutComponents, IQuickFindCalloutColumnProps, IDatasetControlUiQuickFindCompactButtonProps, IDatasetControlUiQuickFindCompactButtonComponents } from './quick-find';
-export type { IDatasetControlUiPaginationProps, IDatasetControlUiPaginationComponents, IDatasetControlUiPaginationLabels, IDatasetControlUiPageNumberFieldProps, IDatasetControlUiPageNumberFieldComponents, IDatasetControlUiPageNumberFieldRenderProps } from './pagination';
-export type { IDatasetControlUiPageSizeSwitcherProps, IDatasetControlUiPageSizeSwitcherComponents } from './page-size-switcher';
-export type { IDatasetControlUiEmptyStateProps, IDatasetControlUiEmptyStateComponents } from './empty-state';
-export type { IDatasetControlUiEditColumnsPanelProps, IDatasetControlUiEditColumnsPanelComponents, IEditColumnsPanelFooterProps } from './edit-columns-panel';
-export type { IDatasetControlUiEditColumnsSelectorProps, IDatasetControlUiEditColumnsSelectorComponents, IEditColumnsSelectorOptionProps } from './edit-columns-selector';
+export type { IDatasetControlUiViewSwitcherProps, IDatasetControlUiViewSwitcherComponents, IDatasetControlUiViewSwitcherRenderProps } from './view-switcher';
+export type { IDatasetControlUiQuickFindProps, IDatasetControlUiQuickFindComponents, IDatasetControlUiQuickFindLabels, IDatasetControlUiQuickFindCalloutProps, IDatasetControlUiQuickFindRenderProps, IDatasetControlUiQuickFindTextFieldRenderProps, IDatasetControlUiQuickFindCalloutComponents, IDatasetControlUiQuickFindLikeWarningProps, IDatasetControlUiQuickFindLikeWarningComponents, IDatasetControlUiQuickFindLikeWarningIconRenderProps, IDatasetControlUiQuickFindLikeWarningTextRenderProps, IDatasetControlUiQuickFindColumnListProps, IDatasetControlUiQuickFindColumnListComponents, IDatasetControlUiQuickFindColumnListDescriptionRenderProps, IDatasetControlUiQuickFindColumnRenderProps, IDatasetControlUiQuickFindCompactButtonProps, IDatasetControlUiQuickFindCompactButtonComponents, IDatasetControlUiQuickFindCompactButtonRenderProps } from './quick-find';
+export type { IDatasetControlUiPaginationProps, IDatasetControlUiPaginationComponents, IDatasetControlUiPaginationLabels, IDatasetControlUiPaginationButtonRenderProps, DatasetControlUiPaginationTarget, IDatasetControlUiPageNumberFieldProps, IDatasetControlUiPageNumberFieldComponents, IDatasetControlUiPageNumberFieldRenderProps } from './pagination';
+export type { IDatasetControlUiPageSizeSwitcherProps, IDatasetControlUiPageSizeSwitcherComponents, IDatasetControlUiPageSizeSwitcherRenderProps } from './page-size-switcher';
+export type { IDatasetControlUiEmptyStateProps, IDatasetControlUiEmptyStateComponents, IDatasetControlUiEmptyStateIconRenderProps, IDatasetControlUiEmptyStateTextRenderProps } from './empty-state';
+export type { IDatasetControlUiEditColumnsPanelProps, IDatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsPanelRenderProps, IDatasetControlUiEditColumnsPanelContentRenderProps, IDatasetControlUiEditColumnsPanelCommandsRenderProps, IDatasetControlUiEditColumnsPanelFooterProps, IDatasetControlUiEditColumnsPanelFooterComponents, IDatasetControlUiEditColumnsPanelSaveButtonRenderProps, IDatasetControlUiEditColumnsPanelCancelButtonRenderProps } from './edit-columns-panel';
+export type { IDatasetControlUiEditColumnsSelectorProps, IDatasetControlUiEditColumnsSelectorComponents, IDatasetControlUiEditColumnsSelectorOptionRenderProps, IDatasetControlUiEditColumnsSelectorLabelRenderProps } from './edit-columns-selector';
 export type { IDatasetControlUiEditColumnsScopeSelectorProps } from './edit-columns-scope-selector';
 export type { IDatasetControlUiEditColumnsColumnSelectorProps } from './edit-columns-column-selector';
-export type { IDatasetControlUiEditColumnsColumnListProps, IDatasetControlUiEditColumnsColumnListComponents, IEditColumnsListColumn } from './edit-columns-column-list';
+export type { IDatasetControlUiEditColumnsColumnListProps, IDatasetControlUiEditColumnsColumnListComponents, IDatasetControlUiEditColumnsColumnListRenderProps, IDatasetControlUiEditColumnsColumnProps, IDatasetControlUiEditColumnsColumnComponents, IDatasetControlUiEditColumnsColumnRenderProps, IDatasetControlUiEditColumnsColumnTextRenderProps, IDatasetControlUiEditColumnsColumnCommandsRenderProps, IEditColumnsListColumn } from './edit-columns-column-list';
 
 /** The dataset control's parts as plain UI, with no control behind them. */
 export interface IDatasetControlUi {

@@ -18,10 +18,10 @@ export const RowSelectionUiHeaderCheckbox = (props: IRowSelectionUiHeaderCheckbo
     return components.onRender({
         className: styles.container,
         children: props.isCheckboxVisible && components.onRenderCheckbox({
+            className: styles.checkbox,
             checked: props.state === 'checked',
             indeterminate: props.state === 'indeterminate',
-            styles: { checkbox: styles.checkbox },
-            onChange: (event, checked) => props.onChange(!!checked),
+            onToggle: () => props.onChange(props.state === 'unchecked'),
         }),
     });
 };

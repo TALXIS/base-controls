@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { SpinnerSize } from "@fluentui/react";
 import { useLabels } from "@labels";
 import { ILoadingBoundaryComponents, LoadingBoundaryComponents } from "./components";
 import { LOADING_BOUNDARY_LABELS } from "./labels";
@@ -24,8 +23,8 @@ export const LoadingBoundary = (props: ILoadingBoundaryProps) => {
     return components.onRender({
         className: styles.loadingBoundary,
         children: <>
-            {components.onRenderSpinner({ size: SpinnerSize.small })}
-            {components.onRenderText({ children: labels.get('loadingBoundary.loading') })}
+            {components.onRenderSpinner()}
+            {components.onRenderText({ text: labels.get('loadingBoundary.loading') })}
         </>,
     });
 };

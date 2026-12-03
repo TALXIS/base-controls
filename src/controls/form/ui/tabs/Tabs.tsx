@@ -10,14 +10,17 @@ export interface IFormTabsProps {
     components?: Partial<IFormUiTabsComponents>;
 }
 
-
 export const FormUiTabs = (props: IFormTabsProps) => {
-    const { expandedTab, children, onTabChange } = props;
     const components = { ...FormUiTabComponents, ...props.components };
-
+    const children = React.Children.toArray(props.children).filter(child => React.isValidElement(child)) as TabLikeChild[];
+    const missingId = children.find(child => !child.props.id);
+    if (missingId) {
+        throw new Error("Tab child is missing required 'id' prop");
+    }
     return components.onRender({
-        expandedTab,
-        children,
-        onTabChange,
-    })
+        tabs: children.map(child => ({ id: child.props.id, label: child.props.label || child.props.id })),
+        selectedTabId: props.expandedTab,
+        children: children.find(child => child.props.id === props.expandedTab),
+        onSelect: props.onTabChange,
+    });
 };

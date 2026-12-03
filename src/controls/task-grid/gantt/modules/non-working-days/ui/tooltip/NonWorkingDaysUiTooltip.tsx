@@ -1,5 +1,4 @@
 import { Fragment, useMemo } from "react";
-import { DirectionalHint } from "@fluentui/react";
 import { useAppTheme } from "@theme";
 import { INonWorkingDaysUiTooltipComponents, INonWorkingDaysUiTooltipDay, NonWorkingDaysUiTooltipComponents } from "./components";
 import { getNonWorkingDaysUiTooltipStyles } from "./styles";
@@ -19,14 +18,11 @@ export const NonWorkingDaysUiTooltip = (props: INonWorkingDaysUiTooltipProps) =>
     const styles = useMemo(() => getNonWorkingDaysUiTooltipStyles(appTheme), [appTheme]);
 
     return components.onRender({
-        target: props.target,
-        directionalHint: DirectionalHint.bottomCenter,
-        isBeakVisible: false,
-        gapSpace: 4,
-        styles: { root: styles.callout, calloutMain: styles.calloutMain },
+        anchor: props.target,
+        className: styles.callout,
         children: components.onRenderContainer({
             className: styles.container,
-            children: props.days.map(day => <Fragment key={day.id}>{components.onRenderDescription({ day, children: day.description })}</Fragment>),
+            children: props.days.map(day => <Fragment key={day.id}>{components.onRenderDescription({ day })}</Fragment>),
         }),
     });
 };

@@ -234,8 +234,8 @@ const GridExample = () => (
 )
 `
 
-const OWN_UI_CODE = `import { NotificationMessageBar, Runtime, RuntimeHost, useRuntime } from '@talxis/base-controls'
-import { DefaultButton, getTheme, Icon, IMessageBarProps, PrimaryButton, ProgressIndicator, Shimmer, ShimmerElementType, Stack, Text, Toggle } from '@fluentui/react'
+const OWN_UI_CODE = `import { IRuntimeMountErrorRenderProps, NotificationMessageBar, Runtime, RuntimeHost, useRuntime } from '@talxis/base-controls'
+import { DefaultButton, getTheme, Icon, PrimaryButton, ProgressIndicator, Shimmer, ShimmerElementType, Stack, Text, Toggle } from '@fluentui/react'
 
 const theme = getTheme()
 
@@ -303,13 +303,16 @@ const SummarySkeleton = () => <Stack tokens={{ childrenGap: 8 }}>
 </Stack>
 
 //a card in place of the bar: children hold the error's message, actions its commands
-const ErrorCard = (props: IMessageBarProps) => <Stack tokens={{ childrenGap: 12 }} styles={{ root: { padding: 16, borderRadius: 8, backgroundColor: theme.semanticColors.errorBackground } }}>
+const ErrorCard = (props: IRuntimeMountErrorRenderProps) => <Stack tokens={{ childrenGap: 12 }} styles={{ root: { padding: 16, borderRadius: 8, backgroundColor: theme.semanticColors.errorBackground } }}>
     <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }}>
         <Icon iconName='PlugDisconnected' styles={{ root: { fontSize: 20, color: theme.palette.redDark } }} />
         <Text variant='large' styles={{ root: { fontWeight: 600 } }}>The deals could not be loaded</Text>
     </Stack>
-    <Text>{props.children}</Text>
-    {props.actions}
+    <Text>{props.title}</Text>
+    <Stack horizontal tokens={{ childrenGap: 8 }}>
+        {props.onOpenDetails && <DefaultButton text='Details' iconProps={{ iconName: 'Info' }} onClick={props.onOpenDetails} />}
+        {props.onRetry && <DefaultButton text='Try again' iconProps={{ iconName: 'Refresh' }} onClick={props.onRetry} />}
+    </Stack>
 </Stack>
 
 //the bar draws its messages as HTML
@@ -324,11 +327,8 @@ const GridExample = () => {
             container: { onRender: props => <div {...props} style={CARD_STYLE} /> },
             placeholder: { onRender: () => <SummarySkeleton /> },
             mountError: {
+                //Details and Try again are there only when the failure offers them
                 onRender: props => <ErrorCard {...props} />,
-                //the items are Details and Try again, each with its onClick
-                onRenderCommandBar: props => <Stack horizontal tokens={{ childrenGap: 8 }}>
-                    {props.items.map(item => <DefaultButton key={item.key} text={item.text} iconProps={item.iconProps} onClick={() => item.onClick?.()} />)}
-                </Stack>,
             },
             //a progress bar over the card while execute runs, above the message
             loadingOverlay: { onRenderSpinner: () => <ProgressIndicator styles={{ root: { width: 200 } }} /> },

@@ -1,13 +1,15 @@
-import { Fragment, useMemo } from "react";
+import { useMemo } from "react";
 import { IColumn } from "@talxis/client-libraries";
 import type { IDatasetControlUiQuickFindLabels } from "../components";
 import { IDatasetControlUiQuickFindCalloutComponents, DatasetControlUiQuickFindCalloutComponents } from "./components";
+import { DatasetControlUiQuickFindColumnList } from "./column-list";
 import { getDatasetControlUiQuickFindCalloutStyles } from "./styles";
+import { DatasetControlUiQuickFindLikeWarning } from "./like-warning";
 
 /** Props for the callout that explains how the search matches. */
 export interface IDatasetControlUiQuickFindCalloutProps {
-    /** The selector of the element the callout points at. */
-    target: string;
+    /** The element the callout points at. */
+    anchor: React.RefObject<HTMLElement>;
     /** The columns a search matches on. */
     columns: IColumn[];
     /** Whether to show the wildcard warning instead of the columns. */
@@ -26,18 +28,11 @@ export const DatasetControlUiQuickFindCallout = (props: IDatasetControlUiQuickFi
     const styles = useMemo(() => getDatasetControlUiQuickFindCalloutStyles(), []);
 
     return components.onRender({
-        target: props.target,
-        calloutMaxWidth: 250,
-        styles: { calloutMain: styles.calloutMain },
+        className: styles.datasetControlQuickFindCallout,
+        anchor: props.anchor,
         onDismiss: props.onDismiss,
         children: props.isLikeQuery
-            ? components.onRenderLikeWarning({ text: props.labels.leadingWildcardWarning })
-            : <>
-                {components.onRenderDescription(props.labels)}
-                {components.onRenderColumns({
-                    className: styles.columns,
-                    children: props.columns.map(column => <Fragment key={column.name}>{components.onRenderColumn({ column })}</Fragment>),
-                })}
-            </>,
+            ? <DatasetControlUiQuickFindLikeWarning text={props.labels.leadingWildcardWarning} components={components.likeWarning} />
+            : <DatasetControlUiQuickFindColumnList columns={props.columns} labels={props.labels} components={components.columnList} />,
     });
 };

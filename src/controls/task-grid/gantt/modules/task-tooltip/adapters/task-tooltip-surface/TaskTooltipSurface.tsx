@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { IPoint } from "@fluentui/react";
+import type { IUiPoint } from "@ui";
 import { useEventEmitter } from "@core";
 import { GANTT_TASK_LINE_CLASS } from "../../../../chart";
 import { useGantt, useGanttModule, useGanttService } from "../../../../context";
@@ -10,7 +10,7 @@ import { TaskTooltipContext } from "./context";
 
 interface IHoveredTask {
     taskId: string;
-    target: IPoint;
+    target: IUiPoint;
 }
 
 /** Finds the bar under the pointer, or the one being dragged, and draws its tooltip. */
@@ -43,7 +43,7 @@ export const TaskTooltipSurface = () => {
                 return;
             }
             const taskId = draggedTaskId ?? getBarTaskId(event, chart.config.task_attribute);
-            setHovered(taskId && chart.isTaskExists(taskId) ? { taskId, target: { x: event.clientX + 10, y: event.clientY + 12 } } : undefined, !!draggedTaskId);
+            setHovered(taskId && chart.isTaskExists(taskId) ? { taskId, target: { left: event.clientX + 10, top: event.clientY + 12 } } : undefined, !!draggedTaskId);
         };
         const onMouseLeave = () => {
             if (!draggedTaskIdRef.current) {

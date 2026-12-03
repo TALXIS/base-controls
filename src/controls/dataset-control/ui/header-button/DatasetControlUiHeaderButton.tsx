@@ -20,18 +20,12 @@ export const DatasetControlUiHeaderButton = (props: IDatasetControlUiHeaderButto
     const components = { ...DatasetControlUiHeaderButtonComponents, ...props.components };
     const styles = useMemo(() => getDatasetControlUiHeaderButtonStyles(), []);
     const isCompact = useCompact();
-    //always wrapped, so the button is not remounted when it turns compact
     return components.onRender({
-        content: isCompact ? props.text : undefined,
-        setAriaDescribedBy: false,
-        hostClassName: styles.tooltipHost,
-        children: components.onRenderButton({
-            className: styles.button,
-            text: isCompact ? undefined : props.text,
-            ariaLabel: props.text,
-            iconProps: { iconName: props.iconName },
-            onClick: props.onClick,
-            disabled: props.disabled,
-        }),
+        className: styles.datasetControlHeaderButton,
+        text: props.text,
+        iconName: props.iconName,
+        isCompact,
+        disabled: props.disabled,
+        onClick: props.onClick,
     });
 };

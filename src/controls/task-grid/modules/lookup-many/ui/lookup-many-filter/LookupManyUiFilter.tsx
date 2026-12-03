@@ -1,12 +1,11 @@
 import { useMemo } from "react";
-import type { Target } from "@fluentui/react";
-import { IOptionSet, OptionSet } from "@fields/option-set";
-import { TextField } from "@fields/text-field";
+import type { IOptionSet } from "@fields/option-set";
 import type { IDataProvider } from "@talxis/client-libraries";
 import { FilteringUi } from "@controls/grid";
 import { LookupManyUiSelect } from "../lookup-many-select";
 import { ILookupManyUiFilterComponents, LookupManyUiFilterComponents } from "./components";
 import { getLookupManyUiFilterStyles } from "./styles";
+import { LookupManyUiFilterButtons } from "./buttons";
 
 type Reference = ComponentFramework.EntityReference;
 
@@ -14,7 +13,7 @@ type Reference = ComponentFramework.EntityReference;
 export type LookupManyFilterValueKind = 'records' | 'text' | 'none';
 
 export interface ILookupManyUiFilterProps {
-    target?: Target;
+    target?: HTMLElement;
     title: string;
     /** What the operator and text controls are drawn with. */
     context: IOptionSet['context'];
@@ -46,14 +45,11 @@ export const LookupManyUiFilter = (props: ILookupManyUiFilterProps) => {
     const components = { ...LookupManyUiFilterComponents, ...props.components };
     const styles = useMemo(() => getLookupManyUiFilterStyles(), []);
 
-    return <FilteringUi.Callout target={props.target} title={props.title} onDismiss={props.onDismiss} components={components.callout}>
+    return <FilteringUi.Callout anchor={props.target} title={props.title} onDismiss={props.onDismiss} components={components.callout}>
         {components.onRenderContainer({
             className: styles.root,
             children: <>
-                <OptionSet
-                    context={props.context}
-                    parameters={{ value: { raw: props.operator, attributes: { Options: props.operators.map(operator => ({ Value: operator.value, Label: operator.label, Color: '' })) } } as IOptionSet['parameters']['value'] }}
-                    onNotifyOutputChanged={outputs => outputs.value != null && props.onOperatorChange(outputs.value)} />
+                {components.onRenderOperator({ context: props.context, operators: props.operators, operator: props.operator, onChange: props.onOperatorChange })}
                 {components.onRenderValue({
                     className: styles.value,
                     children: <>
@@ -68,19 +64,16 @@ export const LookupManyUiFilter = (props: ILookupManyUiFilterProps) => {
                             placeholder='---'
                             isMenuPopup
                             onChange={props.onRecordsChange} />}
-                        {props.valueKind === 'text' && <TextField
-                            context={props.context}
-                            parameters={{ value: { raw: props.text }, AutoFocus: { raw: true } }}
-                            onNotifyOutputChanged={outputs => props.onTextChange(outputs.value ?? '')} />}
+                        {props.valueKind === 'text' && components.onRenderText({ context: props.context, text: props.text, onChange: props.onTextChange })}
                     </>,
                 })}
-                {components.onRenderButtons({
-                    className: styles.buttons,
-                    children: <>
-                        {components.onRenderApplyButton({ text: props.applyText, onClick: props.onApply })}
-                        {components.onRenderClearButton({ text: props.clearText, disabled: props.isClearDisabled, onClick: props.onClear })}
-                    </>,
-                })}
+                <LookupManyUiFilterButtons
+                    applyText={props.applyText}
+                    clearText={props.clearText}
+                    isClearDisabled={props.isClearDisabled}
+                    onApply={props.onApply}
+                    onClear={props.onClear}
+                    components={components.buttons} />
             </>,
         })}
     </FilteringUi.Callout>;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { getClassNames } from "@core";
+import { css } from "@fluentui/react";
 import { useTheme } from "@theme";
 import { ChecklistUiCompletionCheckboxComponents, IChecklistUiCompletionCheckboxComponents } from "./components";
 import { CHECK_HOST_CLASS, getChecklistUiCompletionCheckboxStyles } from "./styles";
@@ -21,20 +21,18 @@ export const ChecklistUiCompletionCheckbox = (props: IChecklistUiCompletionCheck
     //only a tick the user just made pops, not one a redrawn row already had
     const [isPopping, setIsPopping] = useState(false);
 
-    const onClick = () => {
+    const onToggle = () => {
         setIsPopping(!props.isChecked);
         props.onToggle();
     };
 
     return components.onRender({
-        type: 'button',
-        role: 'checkbox',
-        'aria-checked': props.isChecked,
-        'aria-label': props.label,
-        title: props.label,
+        className: css(styles.root, CHECK_HOST_CLASS),
+        checked: props.isChecked,
         disabled: props.disabled,
-        className: getClassNames([styles.root, CHECK_HOST_CLASS]),
-        onClick,
-        children: components.onRenderCheck({ checked: props.isChecked, className: props.isChecked && isPopping ? styles.popped : undefined }),
+        ariaLabel: props.label,
+        title: props.label,
+        onToggle,
+        children: components.onRenderCheck({ className: css(props.isChecked && isPopping && styles.popped), checked: props.isChecked, isPopping: props.isChecked && isPopping }),
     });
 };

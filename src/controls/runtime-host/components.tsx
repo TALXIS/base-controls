@@ -1,4 +1,4 @@
-import { ErrorState, IErrorStateProps } from "@ui/error-state";
+import { ErrorState } from "@ui/error-state";
 import type { ILoadingBoundaryComponents } from "@ui/loading-boundary";
 import type { ILoadingOverlayComponents } from "@ui/loading";
 import type { IRuntimeExecuteErrorComponents } from "./adapters/execute-error";
@@ -18,13 +18,24 @@ export interface IRuntimeHostComponents {
     executeError: Partial<IRuntimeExecuteErrorComponents>;
 }
 
+/** What the failure drawn in place of the runtime is handed. */
+export interface IRuntimeMountErrorRenderProps {
+    /** What went wrong. */
+    title: string;
+    details?: string;
+    /** Set when there are details to open. */
+    onOpenDetails?: () => void;
+    /** Set when the runtime can be mounted again. */
+    onRetry?: () => void;
+}
+
 /** The replaceable failure drawn in place of the runtime. */
 export interface IRuntimeMountErrorComponents {
     /** Draws the failure; an `ErrorState` by default. */
-    onRender: (props: Omit<IErrorStateProps, 'components'>) => JSX.Element | null;
+    onRender: (props: IRuntimeMountErrorRenderProps) => JSX.Element | null;
 }
 
 /** The defaults for {@link IRuntimeMountErrorComponents}. */
 export const RuntimeMountErrorComponents: IRuntimeMountErrorComponents = {
-    onRender: props => <ErrorState {...props} />,
+    onRender: props => <ErrorState title={props.title} details={props.details} onRetry={props.onRetry} onOpenDetails={props.onOpenDetails && (() => props.onOpenDetails!())} />,
 };

@@ -13,9 +13,5 @@ export const ErrorStateIllustration = (props: IErrorStateIllustrationProps) => {
     const theme = useTheme();
     const styles = useMemo(() => getErrorStateIllustrationStyles(theme), [theme]);
 
-    return components.onRender({
-        className: styles.illustration,
-        iconName: 'PlugDisconnected',
-        'aria-hidden': true,
-    });
+    return components.onRender({ className: styles.illustration });
 };

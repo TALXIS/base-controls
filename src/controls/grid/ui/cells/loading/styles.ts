@@ -5,8 +5,10 @@ export const getCellUiLoadingStyles = () => mergeStyleSets({
         width: '100%',
         paddingLeft: 10,
         paddingRight: 10,
-    },
-    shimmerWrapper: {
-        height: 8,
+        selectors: {
+            '.ms-Shimmer-shimmerWrapper': {
+                height: 8,
+            },
+        },
     },
 });

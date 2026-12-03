@@ -9,18 +9,13 @@ const FLEX_STYLES = {
 export const getFormUiPivotStyles = (theme: ITheme) => {
     return mergeStyleSets({
         pivot: {
-            //boxShadow: theme.effects.elevation4,
             height: 48,
-            //zIndex: 1
         },
         pivotContainer: {
             ...FLEX_STYLES,
         },
-        itemContainer: {
-            ...FLEX_STYLES
+        content: {
+            ...FLEX_STYLES,
         },
-        pivotItem: {
-            ...FLEX_STYLES
-        }
     });
 };

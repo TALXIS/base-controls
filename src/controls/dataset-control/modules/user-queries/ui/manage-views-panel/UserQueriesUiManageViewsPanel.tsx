@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { PanelType } from "@fluentui/react";
 import { IUserQueriesUiManageViewsPanelComponents, UserQueriesUiManageViewsPanelComponents } from "./components";
 import { getUserQueriesUiManageViewsPanelStyles } from "./styles";
 
@@ -21,12 +20,10 @@ export const UserQueriesUiManageViewsPanel = (props: IUserQueriesUiManageViewsPa
     const styles = useMemo(() => getUserQueriesUiManageViewsPanelStyles(), []);
 
     return components.onRender({
-        isOpen: true,
-        type: PanelType.medium,
-        headerText: props.title,
-        styles: { content: styles.content },
+        className: styles.userQueriesManageViewsPanel,
+        title: props.title,
         onDismiss: props.onDismiss,
-        onRenderFooterContent: () => components.onRenderCloseButton({ text: props.closeText, onClick: props.onDismiss }),
+        footer: components.onRenderCloseButton({ text: props.closeText, onClose: props.onDismiss }),
         children: props.children,
     });
 };

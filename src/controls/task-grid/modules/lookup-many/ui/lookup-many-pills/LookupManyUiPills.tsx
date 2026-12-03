@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from "react";
-import { Field, TooltipHost, useResizeEffect } from "@ui";
+import { useResizeEffect } from "@ui";
 import { ILookupManyUiPillsComponents, LookupManyUiPillsComponents } from "./components";
 import { getLookupManyUiPillsStyles, LOOKUP_MANY_PILLS_GAP, LOOKUP_MANY_PILLS_PADDING } from "./styles";
 
@@ -45,16 +45,24 @@ export const LookupManyUiPills = (props: ILookupManyUiPillsProps) => {
     const visible = value.slice(0, visibleCount);
     const hidden = value.slice(visibleCount);
 
-    return <div ref={rootRef} className={styles.root}>
-        {visible.map(reference => <Fragment key={reference.id.guid}>{components.onRenderPill({ reference, onOpen })}</Fragment>)}
-        {hidden.length > 0 && <TooltipHost closeDelay={300} content={<div className={styles.overflowList}>
-            {hidden.map(reference => <Fragment key={reference.id.guid}>{components.onRenderPill({ reference, onOpen })}</Fragment>)}
-        </div>}>
-            <Field.OptionSet label={`+${hidden.length}`} className={styles.overflow} />
-        </TooltipHost>}
-        <div ref={measurerRef} className={styles.measurer} aria-hidden>
-            {value.map(reference => <Fragment key={reference.id.guid}>{components.onRenderPill({ reference })}</Fragment>)}
-            <Field.OptionSet label={`+${value.length}`} className={styles.overflow} />
-        </div>
-    </div>;
+    return components.onRender({
+        className: styles.root,
+        rootRef,
+        children: <>
+            {visible.map(reference => <Fragment key={reference.id.guid}>{components.onRenderPill({ reference, onOpen })}</Fragment>)}
+            {hidden.length > 0 && components.onRenderOverflow({
+                className: styles.overflow,
+                count: hidden.length,
+                list: components.onRenderOverflowList({
+                    className: styles.overflowList,
+                    children: hidden.map(reference => <Fragment key={reference.id.guid}>{components.onRenderPill({ reference, onOpen })}</Fragment>),
+                }),
+            })}
+            {/* sized like what is drawn, to count what fits */}
+            <div ref={measurerRef} className={styles.measurer} aria-hidden>
+                {value.map(reference => <Fragment key={reference.id.guid}>{components.onRenderPill({ reference })}</Fragment>)}
+                {components.onRenderOverflow({ className: styles.overflow, count: value.length })}
+            </div>
+        </>,
+    });
 };

@@ -12,9 +12,7 @@ export const ColumnHeaderContainer = (props: IColumnHeaderContainerProps) => {
 
     return <ColumnHeaderUi.Container
         title={header.getTitle()}
-        onClick={() => header.openMenu()}
-        //needs to be called on a touch as well since AG Grid cancels the click event on them
-        onTouchEnd={() => header.openMenu()}
+        onOpenMenu={() => header.openMenu()}
         components={props.components}>
         {props.children}
     </ColumnHeaderUi.Container>;

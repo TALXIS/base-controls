@@ -1,11 +1,11 @@
 import { ReactNode, useMemo } from "react";
-import { DirectionalHint, IPoint } from "@fluentui/react";
+import { IUiPoint } from "@ui";
 import { useAppTheme } from "@theme";
 import { ITooltipUiCalloutComponents, TooltipUiCalloutComponents } from "./components";
 import { getTooltipUiCalloutStyles } from "./styles";
 
 export interface ITooltipUiCalloutProps {
-    target: IPoint;
+    target: IUiPoint;
     children?: ReactNode;
     components?: Partial<ITooltipUiCalloutComponents>;
 }
@@ -17,11 +17,8 @@ export const TooltipUiCallout = (props: ITooltipUiCalloutProps) => {
     const styles = useMemo(() => getTooltipUiCalloutStyles(appTheme), [appTheme]);
 
     return components.onRender({
-        target: props.target,
-        directionalHint: DirectionalHint.bottomLeftEdge,
-        isBeakVisible: false,
-        gapSpace: 8,
-        styles: { root: styles.callout, calloutMain: styles.calloutMain },
+        anchor: props.target,
+        className: styles.callout,
         children: components.onRenderContainer({ className: styles.container, children: props.children }),
     });
 };

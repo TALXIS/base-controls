@@ -2,9 +2,9 @@ import { mergeStyleSets } from "@fluentui/react";
 
 export const getUserQueriesUiManageViewsPanelStyles = () => mergeStyleSets({
     //the views' grid runs to the panel's edges
-    content: {
+    userQueriesManageViewsPanel: {
         selectors: {
-            '> div': {
+            '.ms-Panel-content > div': {
                 padding: 0,
             },
         },

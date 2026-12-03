@@ -12,4 +12,5 @@ export const getDatasetControlUiEmptyStateStyles = () => mergeStyleSets({
     icon: {
         fontSize: 46,
     },
+    text: {},
 });

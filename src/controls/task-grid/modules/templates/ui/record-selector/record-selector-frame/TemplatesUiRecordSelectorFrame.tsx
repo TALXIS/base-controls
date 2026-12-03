@@ -1,7 +1,6 @@
 import { useMemo } from "react";
-import type { IDatasetControlUiHeaderComponents, IDatasetControlUiQuickFindComponents } from "@controls/dataset-control";
-import { getClassNames } from "@core";
-import { WrapCompactProvider } from "@ui";
+import { DatasetControlUiHeaderComponents, DatasetControlUiQuickFindComponents, IDatasetControlUiHeaderComponents, IDatasetControlUiQuickFindComponents } from "@controls/dataset-control";
+import { css } from "@fluentui/react";
 import { ITemplatesUiRecordSelectorFrameComponents, TemplatesUiRecordSelectorFrameComponents } from "./components";
 import { getTemplatesUiRecordSelectorFrameStyles } from "./styles";
 
@@ -22,8 +21,8 @@ export const TemplatesUiRecordSelectorFrame = (props: ITemplatesUiRecordSelector
     const components = { ...TemplatesUiRecordSelectorFrameComponents, ...props.components };
     const styles = useMemo(() => getTemplatesUiRecordSelectorFrameStyles(), []);
     const parts = useMemo((): IRecordSelectorFrameParts => ({
-        header: { onRender: containerProps => <WrapCompactProvider {...containerProps} className={getClassNames([containerProps.className, styles.header])} /> },
-        quickFind: { onRender: containerProps => <div {...containerProps} className={getClassNames([containerProps.className, styles.quickFind])} /> },
+        header: { onRender: headerProps => DatasetControlUiHeaderComponents.onRender({ ...headerProps, className: css(headerProps.className, styles.header) }) },
+        quickFind: { onRender: quickFindProps => DatasetControlUiQuickFindComponents.onRender({ ...quickFindProps, className: css(quickFindProps.className, styles.quickFind) }) },
     }), [styles]);
 
     return components.onRender({ className: styles.root, children: props.children(parts) });

@@ -18,6 +18,8 @@ export const EDIT_COLUMNS_LABELS = defineLabels({
     'editColumns.unnamed': '(No name)',
     /** Shown by a selector that finds nothing. */
     'editColumns.noResults': 'No results found.',
+    /** The tooltip of a chosen column's remove button. */
+    'editColumns.remove': 'Remove',
     /** Shown by a selector while its options load. */
     'editColumns.loading': 'Loading...',
 });

@@ -1,7 +1,6 @@
 import { useTheme } from "@theme";
 import { useMemo, useRef, useState } from "react";
-import { SpinnerSize } from "@fluentui/react";
-import { IRecordSaveUiErrorCalloutProps } from "../error-callout";
+import { IRecordSaveUiErrorCalloutProps, RecordSaveUiErrorCallout } from "../error-callout";
 import { IRecordSaveUiIndicatorComponents, RecordSaveUiIndicatorComponents } from "./components";
 import { getRecordSaveUiIndicatorStyles } from "./styles";
 
@@ -10,7 +9,7 @@ export type IRecordSaveUiIndicatorState = 'saving' | 'succeeded' | 'failed';
 export interface IRecordSaveUiIndicatorProps {
     state: IRecordSaveUiIndicatorState;
     /** What the callout says when the save failed. */
-    errorCallout?: Omit<IRecordSaveUiErrorCalloutProps, 'target' | 'onDismiss'>;
+    errorCallout?: Omit<IRecordSaveUiErrorCalloutProps, 'anchor' | 'onDismiss'>;
     components?: Partial<IRecordSaveUiIndicatorComponents>;
 }
 
@@ -23,28 +22,15 @@ export const RecordSaveUiIndicator = (props: IRecordSaveUiIndicatorProps) => {
     const components = { ...RecordSaveUiIndicatorComponents, ...props.components };
     const [isErrorCalloutVisible, setIsErrorCalloutVisible] = useState<boolean>(false);
 
-    if (state === 'saving') {
-        return components.onRender({ ref: rootRef, className: styles.root, children: components.onRenderSpinner({ size: SpinnerSize.small }) });
-    }
-    const isSuccess = state === 'succeeded';
-
     return components.onRender({
-        ref: rootRef,
+        rootRef: rootRef,
         className: styles.root,
         children: <>
-            {components.onRenderButton({
-                state: state,
-                onClick: () => setIsErrorCalloutVisible(!isSuccess),
-                iconProps: {
-                    iconName: isSuccess ? 'SkypeCircleCheck' : 'StatusErrorFull',
-                    className: isSuccess ? styles.saveSuccessBtn : styles.saveErrorBtn,
-                },
-            })}
-            {isErrorCalloutVisible && !isSuccess && errorCallout && components.onRenderErrorCallout({
-                ...errorCallout,
-                target: rootRef,
-                onDismiss: () => setIsErrorCalloutVisible(false),
-            })}
+            {components.onRenderStatus({ className: styles.status, state: state, onToggleErrors: () => setIsErrorCalloutVisible(state === 'failed' && !isErrorCalloutVisible) })}
+            {isErrorCalloutVisible && state === 'failed' && errorCallout && <RecordSaveUiErrorCallout
+                {...errorCallout}
+                anchor={rootRef}
+                onDismiss={() => setIsErrorCalloutVisible(false)} />}
         </>,
     });
 };

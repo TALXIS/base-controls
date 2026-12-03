@@ -1,22 +1,40 @@
-import { ICommandBarProps, IMessageBarProps, ITooltipHostProps, MessageBar } from "@fluentui/react";
+import { MessageBar, MessageBarType } from "@fluentui/react";
 import { CommandBar } from "../command-bar";
+import { IUiCommand, toCommandBarItem } from "../slots";
 import { TooltipHost } from "../surfaces";
+
+/** The bar. */
+export interface IErrorMessageBarRenderProps {
+    className: string;
+    /** The title. */
+    children: React.ReactNode;
+    /** Drawn at the bar's end: the commands. */
+    actions: React.ReactNode;
+}
+
+/** The error, cut to one line and shown whole on hover. */
+export interface IErrorMessageBarTitleRenderProps {
+    className: string;
+    text: string;
+}
+
+/** What can be done about the error. */
+export interface IErrorMessageBarCommandsRenderProps {
+    className: string;
+    commands: IUiCommand[];
+}
 
 /** The replaceable pieces of the error message bar. */
 export interface IErrorMessageBarComponents {
-    /** The bar; `children` holds the title, `actions` the command bar. */
-    onRender: (props: IMessageBarProps) => JSX.Element | null;
-    /** Wraps the title; its `children` are the title. */
-    onRenderTooltip: (props: ITooltipHostProps) => JSX.Element | null;
-    onRenderTitle: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
-    /** The details and retry commands; an override can add its own items. */
-    onRenderCommandBar: (props: ICommandBarProps) => JSX.Element | null;
+    onRender: (props: IErrorMessageBarRenderProps) => JSX.Element | null;
+    onRenderTitle: (props: IErrorMessageBarTitleRenderProps) => JSX.Element | null;
+    /** The details and retry commands; an override can add its own. */
+    onRenderCommands: (props: IErrorMessageBarCommandsRenderProps) => JSX.Element | null;
 }
 
 /** The defaults for {@link IErrorMessageBarComponents}. */
 export const ErrorMessageBarComponents: IErrorMessageBarComponents = {
-    onRender: props => <MessageBar {...props} />,
-    onRenderTooltip: props => <TooltipHost {...props} />,
-    onRenderTitle: props => <span {...props} />,
-    onRenderCommandBar: props => <CommandBar {...props} />,
+    onRender: props => <MessageBar className={props.className} messageBarType={MessageBarType.error} isMultiline={false} actions={props.actions as JSX.Element}>{props.children}</MessageBar>,
+    onRenderTitle: props => <TooltipHost content={props.text}><span className={props.className}>{props.text}</span></TooltipHost>,
+    onRenderCommands: props => <CommandBar className={props.className} items={props.commands.map(command => toCommandBarItem(command))} />,
 };

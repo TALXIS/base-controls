@@ -1,5 +1,4 @@
 import { Fragment, useMemo } from "react";
-import { Icon } from "@fluentui/react";
 import { INotificationCardComponents, NotificationCardComponents } from "./components";
 import { getNotificationCardStyles } from "./styles";
 
@@ -26,25 +25,21 @@ export const NotificationCard = (props: INotificationCardProps) => {
     const asLinks = actions.length > 2;
 
     const renderAction = (action: INotificationCardAction, index: number) => <Fragment key={action.key}>
-        {asLinks
-            ? components.onRenderLink({
-                className: styles.link,
-                onClick: action.onClick,
-                children: <>{action.iconName && <Icon iconName={action.iconName} />}{action.text}</>,
-            })
-            : components.onRenderButton({
-                isPrimary: index === 0,
-                text: action.text,
-                iconProps: action.iconName ? { iconName: action.iconName } : undefined,
-                onClick: action.onClick,
-            })}
+        {components.onRenderAction({
+            className: asLinks ? styles.link : undefined,
+            text: action.text,
+            iconName: action.iconName,
+            isPrimary: !asLinks && index === 0,
+            appearance: asLinks ? 'link' : 'button',
+            onExecute: action.onClick,
+        })}
     </Fragment>;
 
     return components.onRender({
         className: styles.root,
         children: <>
-            {title && components.onRenderTitle({ className: styles.title, variant: message ? 'xLarge' : undefined, children: title })}
-            {message && components.onRenderMessage({ children: message })}
+            {title && components.onRenderTitle({ className: styles.title, text: title, hasMessage: !!message })}
+            {message && components.onRenderMessage({ text: message })}
             {actions.length > 0 && components.onRenderActions({ className: asLinks ? styles.links : styles.buttons, children: actions.map(renderAction) })}
         </>,
     });

@@ -21,8 +21,8 @@ export const AggregationUiTotalValue = (props: IAggregationUiTotalValueProps) =>
     return components.onRender({
         className: styles.total,
         children: <>
-            {props.label && components.onRenderLabel({ className: styles.label, children: props.label })}
-            {components.onRenderValue({ className: styles.value, children: props.value })}
+            {props.label && components.onRenderLabel({ className: styles.label, text: props.label })}
+            {components.onRenderValue({ className: styles.value, text: props.value })}
         </>,
     });
 };

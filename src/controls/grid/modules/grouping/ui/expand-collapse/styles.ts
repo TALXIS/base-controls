@@ -13,8 +13,10 @@ export const getGroupingUiExpandCollapseStyles = () => mergeStyleSets({
         width: 20,
         height: 20,
         padding: 0,
-    },
-    icon: {
-        fontSize: 12,
+        selectors: {
+            '.ms-Button-icon': {
+                fontSize: 12,
+            },
+        },
     },
 });

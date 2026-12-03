@@ -6,17 +6,23 @@ export const getFieldProgressStyles = (theme: ITheme) => mergeStyleSets({
         alignItems: 'center',
         gap: 10,
     },
-    track: {
+    bar: {
         flexGrow: 1,
         height: 6,
         borderRadius: 3,
         overflow: 'hidden',
+        position: 'relative',
         backgroundColor: theme.palette.neutralLighter,
-    },
-    fill: {
-        height: '100%',
-        borderRadius: 3,
-        backgroundColor: theme.palette.themePrimary,
+        '::after': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: 'var(--progress-percent)',
+            borderRadius: 3,
+            backgroundColor: `var(--progress-color, ${theme.palette.themePrimary})`,
+        },
     },
     text: {
         ...theme.fonts.small,

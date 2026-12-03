@@ -22,7 +22,7 @@ const duplicateModule: IDatasetControlModule<'duplicate'> = {
                 return
             }
             //new: after the row's +, which turns the two into a menu
-            result.items.push({ key: 'duplicate', text: 'Duplicate', iconProps: { iconName: 'Copy' }, onClick: () => {
+            result.commands.push({ key: 'duplicate', text: 'Duplicate', iconName: 'Copy', onExecute: () => {
                 const { structure } = taskRuntime.getProvider().getRecordTree()
                 const { next } = structure.getNeighbours(taskId)
                 //new: right after the task, under the same parent, with its dates and effort

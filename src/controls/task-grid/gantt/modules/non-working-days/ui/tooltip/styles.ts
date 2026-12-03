@@ -4,9 +4,9 @@ export const getNonWorkingDaysUiTooltipStyles = (theme: ITheme) => mergeStyleSet
     callout: {
         borderRadius: theme.effects.roundedCorner4,
         boxShadow: theme.effects.elevation8,
-    },
-    calloutMain: {
-        borderRadius: theme.effects.roundedCorner4,
+        '.ms-Callout-main': {
+            borderRadius: theme.effects.roundedCorner4,
+        },
     },
     container: {
         maxWidth: 260,

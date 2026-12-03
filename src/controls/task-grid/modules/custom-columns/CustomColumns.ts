@@ -1,5 +1,5 @@
 import { DatasetConstants, IAvailableColumnOptions, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
-import type { ICommandBarItemProps } from "@legacy";
+import type { IUiCommand } from "@ui/slots";
 import type { DatasetControlEditColumnsSession, IDatasetControlEditColumns } from "@controls/dataset-control/adapters/edit-columns";
 import { type LabelsOf } from "@labels";
 import type { ITaskDataProvider } from "../../runtime/provider";
@@ -136,22 +136,21 @@ export class CustomColumns implements ICustomColumns {
         editColumns.hooks.columnCommands.add(this._addColumnCommands);
     };
 
-    private _addCommands = (commands: ICommandBarItemProps[], session: DatasetControlEditColumnsSession): void => {
+    private _addCommands = (commands: IUiCommand[], session: DatasetControlEditColumnsSession): void => {
         if (this._parameters.enableCreation) {
-            commands.push({ key: 'addCustomColumn', text: this._labels.get('customColumns.addCustomColumn'), iconProps: { iconName: 'Add' }, onClick: () => { this._createColumn(session); } });
+            commands.push({ key: 'addCustomColumn', text: this._labels.get('customColumns.addCustomColumn'), iconName: 'Add', onExecute: () => { this._createColumn(session); } });
         }
     };
 
-    //dnd-kit swallows the click
-    private _addColumnCommands = (commands: ICommandBarItemProps[], column: IColumn, session: DatasetControlEditColumnsSession): void => {
+    private _addColumnCommands = (commands: IUiCommand[], column: IColumn, session: DatasetControlEditColumnsSession): void => {
         if (!this.isCustomColumn(column.name)) {
             return;
         }
         if (this._parameters.enableEditing) {
-            commands.unshift({ key: 'editCustomColumn', title: this._labels.get('customColumns.editCustomColumn'), iconProps: { iconName: 'Edit' }, onMouseUp: () => { this._updateColumn(column.name, session); } });
+            commands.unshift({ key: 'editCustomColumn', text: this._labels.get('customColumns.editCustomColumn'), iconName: 'Edit', iconOnly: true, onExecute: () => { this._updateColumn(column.name, session); } });
         }
         if (this._parameters.enableDeletion) {
-            commands.push({ key: 'deleteCustomColumn', title: this._labels.get('customColumns.deleteCustomColumn'), iconProps: { iconName: 'Delete' }, onMouseUp: () => { this._deleteColumn(column.name, session); } });
+            commands.push({ key: 'deleteCustomColumn', text: this._labels.get('customColumns.deleteCustomColumn'), iconName: 'Delete', iconOnly: true, onExecute: () => { this._deleteColumn(column.name, session); } });
         }
     };
 

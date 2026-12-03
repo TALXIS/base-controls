@@ -1,24 +1,19 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
-import { CommandBarButton, type IButtonProps, type ICommandBarItemProps, type IComponentAsProps } from "@fluentui/react";
-import { IRibbonComponents, RibbonComponents } from "./components";
+import { FormRibbonComponents, FormSaveState, IFormRibbonComponents } from "./components";
 import { getRibbonStyles } from "./styles";
 import { useForm } from "../root/context";
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
-import { withButtonLoading } from "@legacy";
 import React from "react";
 import { FORM_LABELS } from "../../labels";
 
 export interface IFormRibbonProps {
     onSave?: () => void;
-    components?: Partial<IRibbonComponents>;
+    components?: Partial<IFormRibbonComponents>;
 }
 
-const SaveButton = withButtonLoading(CommandBarButton);
-const SaveCommandButton = (props: IComponentAsProps<ICommandBarItemProps>) => <SaveButton {...props as IButtonProps} isLoading={!!props.isLoading} />;
 const SUCCESS_STATE_TIMEOUT = 2000;
-type TSaveButtonState = 'save' | 'saving' | 'saved';
 
 export const Ribbon = (props: IFormRibbonProps) => {
     const { onSave } = props;
@@ -34,12 +29,12 @@ export const Ribbon = (props: IFormRibbonProps) => {
     };
     const isDirty = form.isDirty();
     const theme = useTheme();
-    const styles = useMemo(() => getRibbonStyles(theme), [theme]);
-    const components = { ...RibbonComponents, ...props.components };
+    const components = { ...FormRibbonComponents, ...props.components };
     const labels = useLabels(FORM_LABELS);
-    const [saveButtonState, setSaveButtonState] = React.useState<TSaveButtonState>('save');
+    const [saveButtonState, setSaveButtonState] = React.useState<FormSaveState>('save');
     const successStateTimeout = React.useRef<number | null>(null);
     const { rerender } = useRerender();
+    const styles = useMemo(() => getRibbonStyles(theme, saveButtonState), [theme, saveButtonState]);
 
     useEventEmitter(record, ['onFieldValueChanged'], rerender);
     useEventEmitter(form.events, 'onError', () => setSaveButtonState('save'));
@@ -77,40 +72,6 @@ export const Ribbon = (props: IFormRibbonProps) => {
         }, SUCCESS_STATE_TIMEOUT);
     });
 
-    const getFarItems = (): ICommandBarItemProps[] => {
-        return isDirty ? [{
-            key: 'unsaved-changes',
-            text: labels.get('form.unsavedChanges'),
-            iconProps: {
-                iconName: 'Warning',
-                styles: {
-                    root: styles.unsavedChangesIcon
-                }
-            },
-            buttonStyles: {
-                label: styles.unsavedChangesLabel
-            },
-            disabled: true
-        }] : [];
-    };
-
-    const getItems = (): ICommandBarItemProps[] => {
-        return [{
-            key: 'save',
-            text: getSaveText(),
-            iconProps: getSaveIconProps(),
-            isLoading: saveButtonState === 'saving',
-            commandBarButtonAs: SaveCommandButton,
-            onClick: () => {
-                if (onSave) {
-                    onSave();
-                } else {
-                    saveQuietly();
-                }
-            }
-        }];
-    };
-
     const getSaveText = () => {
         if (saveButtonState === 'saving') {
             return labels.get('form.saving');
@@ -123,26 +84,11 @@ export const Ribbon = (props: IFormRibbonProps) => {
         return labels.get('form.save');
     };
 
-    const getSaveIconProps = () => {
-        if (saveButtonState === 'saved') {
-            return {
-                iconName: 'SkypeCircleCheck',
-                styles: {
-                    root: styles.savedIcon
-                }
-            };
-        }
-
-        return {
-            iconName: 'Save'
-        };
-    };
-
     return components.onRender({
-        items: getItems(),
-        farItems: getFarItems(),
-        styles: {
-            root: styles.ribbon
-        }
+        className: styles.ribbon,
+        saveState: saveButtonState,
+        saveText: getSaveText(),
+        unsavedChangesText: isDirty ? labels.get('form.unsavedChanges') : undefined,
+        onSave: () => onSave ? onSave() : saveQuietly(),
     });
 };

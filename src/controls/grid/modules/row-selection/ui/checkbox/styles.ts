@@ -7,9 +7,22 @@ export const getRowSelectionUiCheckboxStyles = () => mergeStyleSets({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        cursor: 'pointer',
     },
+    //the whole cell takes the click
     checkbox: {
-        marginRight: 0.5,
+        width: '100%',
+        height: '100%',
+        selectors: {
+            '.ms-Checkbox-label': {
+                width: '100%',
+                height: '100%',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+            },
+            '.ms-Checkbox-checkbox': {
+                marginRight: 0.5,
+            },
+        },
     },
 });

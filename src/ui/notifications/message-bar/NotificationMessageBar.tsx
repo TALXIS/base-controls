@@ -1,7 +1,6 @@
 import { useTheme } from '@theme';
-import React, { useEffect, useMemo } from 'react';
+import React, { Fragment, useEffect, useMemo } from 'react';
 import { INotificationMessage } from '@core';
-import { IMessageBarProps, IMessageBarStyles, MessageBarType } from '@fluentui/react';
 import { INotificationMessageBarComponents, NotificationMessageBarComponents } from "./components";
 import { getNotificationMessageBarStyles } from './styles';
 import { useLabels } from '@labels';
@@ -13,14 +12,11 @@ export interface INotificationMessageBarProps {
 	components?: Partial<INotificationMessageBarComponents>;
 }
 
-const getMessageBarType = (messages: INotificationMessageBarProps['messages'] = []): MessageBarType => {
-	const hasError = messages.some(message => message.level === 'ERROR');
-	if (hasError) return MessageBarType.error;
-	const hasWarning = messages.some(message => message.level === 'WARNING');
-	if (hasWarning) return MessageBarType.warning;
-	const isSuccess = messages.every(message => message.level === 'SUCCESS');
-	return isSuccess ? MessageBarType.success : MessageBarType.info;
-}
+const getLevel = (messages: INotificationMessage[]): INotificationMessage['level'] => {
+	if (messages.some(message => message.level === 'ERROR')) return 'ERROR';
+	if (messages.some(message => message.level === 'WARNING')) return 'WARNING';
+	return messages.every(message => message.level === 'SUCCESS') ? 'SUCCESS' : 'INFO';
+};
 
 export const NotificationMessageBar = (props: INotificationMessageBarProps) => {
 	const theme = useTheme();
@@ -39,60 +35,40 @@ export const NotificationMessageBar = (props: INotificationMessageBarProps) => {
 		}
 	}, [isGrouped]);
 
-	const messageBarStyles: IMessageBarStyles = {
-		root: styles.notification,
-		actions: styles.actions
-	};
-
-	const messageBarType = getMessageBarType(messages);
-
 	if (messages.length === 0) return <></>;
 
-	const renderMessage = (message: INotificationMessage) => components.onRenderMessage({ dangerouslySetInnerHTML: { __html: message.text } });
-
-	//the click would also reach the grouped bar, which folds the list on a click
-	const getDismissProps = (message: INotificationMessage): Pick<IMessageBarProps, 'onDismiss'> => {
-		const { onDismiss } = message;
-		if (!onDismiss) {
-			return {};
-		}
-		return {
-			onDismiss: event => {
-				event?.stopPropagation();
-				onDismiss();
-			},
-		};
-	};
+	const renderBar = (message: INotificationMessage, variant: 'single' | 'child', className: string) => components.onRenderMessageBar({
+		className,
+		variant,
+		level: message.level,
+		onDismiss: message.onDismiss,
+		children: components.onRenderMessage({ html: message.text }),
+	});
 
 	if (messages.length === 1) {
-		return components.onRenderMessageBar({ variant: 'single', styles: messageBarStyles, messageBarType, ...getDismissProps(messages[0]), children: renderMessage(messages[0]) });
+		return renderBar(messages[0], 'single', styles.notification);
 	}
 
-	return <div ref={groupedNotificationRef} className={styles.groupedNotification} onClick={() => setIsUnfolded(!isUnfolded)}>
-		{components.onRenderMessageBar({
-			variant: 'group',
-			styles: { ...messageBarStyles, innerText: styles.groupedInnerText },
-			messageBarType,
-			actions: components.onRenderToggleButton({ styles: { root: styles.chevronBtn, icon: styles.chevronBtnIcon }, iconProps: { iconName: 'ChevronDown' } }) ?? undefined,
-			children: labels.get('notificationMessageBar.groupedNotificationsSummary', { count: messages.length }),
-		})}
-		{isUnfolded && components.onRenderMenu({
-			items: messages.map((message, index) => ({ key: index.toString() })),
-			onRenderContextualMenuItem: menuItemProps => {
-				const index = parseInt(menuItemProps?.key || '0');
-				const message = messages[index];
-				return components.onRenderMessageBar({
-					variant: 'child',
-					className: index < messages.length - 1 ? styles.lastGroupedNotificationItem : undefined,
-					styles: messageBarStyles,
-					messageBarType: getMessageBarType([message]),
-					...getDismissProps(message),
-					children: renderMessage(message),
-				});
-			},
-			useTargetWidth: true,
-			target: groupedNotificationRef,
-			onDismiss: () => setIsUnfolded(false),
-		})}
-	</div>;
+	return components.onRenderGroup({
+		className: styles.groupedNotification,
+		rootRef: groupedNotificationRef,
+		onToggle: () => setIsUnfolded(!isUnfolded),
+		children: <>
+			{components.onRenderMessageBar({
+				className: styles.groupNotification,
+				variant: 'group',
+				level: getLevel(messages),
+				actions: components.onRenderToggleButton({ className: styles.chevronBtn, isUnfolded }),
+				children: labels.get('notificationMessageBar.groupedNotificationsSummary', { count: messages.length }),
+			})}
+			{isUnfolded && components.onRenderList({
+				className: styles.list,
+				anchor: groupedNotificationRef,
+				onDismiss: () => setIsUnfolded(false),
+				children: messages.map((message, index) => <Fragment key={message.id ?? index}>
+					{renderBar(message, 'child', index < messages.length - 1 ? `${styles.notification} ${styles.lastGroupedNotificationItem}` : styles.notification)}
+				</Fragment>),
+			})}
+		</>,
+	});
 };

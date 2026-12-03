@@ -91,15 +91,13 @@ export class ChecklistColumns {
             return;
         }
         const label = this._services.get('labels').getLabels(CHECKLIST_LABELS).get('checklist.deleteItem');
-        const iconStyle = { color: this._services.get('theme').semanticColors.errorIcon };
-        result.items.push({
+        result.commands.push({
             key: 'delete',
+            text: label,
+            iconName: 'ChromeClose',
             iconOnly: true,
-            iconProps: { iconName: 'ChromeClose' },
-            title: label,
-            ariaLabel: label,
-            buttonStyles: { icon: iconStyle, iconHovered: iconStyle, iconPressed: iconStyle },
-            onClick: () => {
+            destructive: true,
+            onExecute: () => {
                 this._deleteItem(parameters.record);
             },
         });

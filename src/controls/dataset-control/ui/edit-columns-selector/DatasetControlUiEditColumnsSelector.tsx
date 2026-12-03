@@ -1,9 +1,9 @@
 import React, { forwardRef, useMemo } from "react";
-import { DirectionalHint, Label } from "@fluentui/react";
+import { DirectionalHint } from "@fluentui/react";
 import { components as selectComponents, GroupBase, SelectInstance } from "react-select";
 import AsyncSelect from "react-select/async";
 import { AsyncProps } from "react-select/dist/declarations/src/useAsync";
-import { Callout, TooltipHost } from "@ui";
+import { Callout } from "@ui";
 import { useAppTheme, useTheme } from "@theme";
 import { DatasetControlUiEditColumnsSelectorComponents, IDatasetControlUiEditColumnsSelectorComponents } from "./components";
 import { getDatasetControlUiEditColumnsSelectorStyles } from "./styles";
@@ -73,19 +73,18 @@ const EditColumnsSelectorWithRef = <TOption, IsMulti extends boolean = false>(pr
         components={{
             Menu,
             Option: optionProps => <selectComponents.Option {...optionProps}>
-                <TooltipHost content={getOptionTooltip?.(optionProps.data) ?? optionProps.label}>
-                    <div className={styles.option}>
-                        {components.onRenderOption({ option: optionProps.data, text: optionProps.label })}
-                    </div>
-                </TooltipHost>
+                {components.onRenderOption({ className: styles.option, option: optionProps.data, text: optionProps.label, tooltip: getOptionTooltip?.(optionProps.data) ?? optionProps.label })}
             </selectComponents.Option>,
         }}
         {...selectProps} />;
 
-    return <div>
-        {label && <Label>{label}</Label>}
-        {components.onRenderSelector({ children: select })}
-    </div>;
+    return components.onRender({
+        className: styles.selector,
+        children: <>
+            {label && components.onRenderLabel({ className: styles.label, text: label })}
+            {components.onRenderSelector({ children: select })}
+        </>,
+    });
 };
 
 /** An async, searchable selector whose menu opens beside it. */

@@ -1,18 +1,24 @@
-import { IOverlayProps, ISpinnerProps, ITextProps, Overlay, Text } from "@fluentui/react";
+import { Overlay, SpinnerSize, Text } from "@fluentui/react";
 import { Spinner } from "../../spinner";
+
+/** What is being waited on. */
+export interface ILoadingOverlayTextRenderProps {
+    className: string;
+    text: string;
+}
 
 /** The replaceable pieces of the loading overlay. */
 export interface ILoadingOverlayComponents {
     /** What covers the children; its `children` are the spinner and the message. */
-    onRender: (props: IOverlayProps) => JSX.Element | null;
-    onRenderSpinner: (props: ISpinnerProps) => JSX.Element | null;
-    /** What is being waited on, drawn only when there is a message. */
-    onRenderText: (props: ITextProps) => JSX.Element | null;
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    onRenderSpinner: () => JSX.Element | null;
+    /** Drawn only when there is a message. */
+    onRenderText: (props: ILoadingOverlayTextRenderProps) => JSX.Element | null;
 }
 
 /** The defaults for {@link ILoadingOverlayComponents}. */
 export const LoadingOverlayComponents: ILoadingOverlayComponents = {
     onRender: props => <Overlay {...props} />,
-    onRenderSpinner: props => <Spinner {...props} />,
-    onRenderText: props => <Text {...props} />,
+    onRenderSpinner: () => <Spinner size={SpinnerSize.large} />,
+    onRenderText: props => <Text variant="mediumPlus" className={props.className}>{props.text}</Text>,
 };

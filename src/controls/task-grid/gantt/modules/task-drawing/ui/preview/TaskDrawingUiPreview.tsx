@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { DirectionalHint, IPoint } from "@fluentui/react";
+import type { IUiPoint } from "@ui";
 import { useAppTheme, useTheme } from "@theme";
 import { TaskDrawingUiPreviewComponents, ITaskDrawingUiPreviewComponents } from "./components";
 import { getTaskDrawingUiPreviewStyles } from "./styles";
@@ -12,7 +12,7 @@ export interface ITaskDrawingUiPreviewProps {
     /** What the callout says, such as the dates of the span. */
     text: string;
     /** Where the callout points: the pointer, or the span's end when there is a span. */
-    target: IPoint;
+    target: IUiPoint;
     components?: Partial<ITaskDrawingUiPreviewComponents>;
 }
 
@@ -26,15 +26,14 @@ export const TaskDrawingUiPreview = (props: ITaskDrawingUiPreviewProps) => {
     return <>
         {props.row && components.onRenderRow({
             className: styles.row,
-            style: { top: props.row.top, height: props.row.height },
-            children: props.span && components.onRenderSpan({ className: styles.span, style: { left: props.span.left, width: props.span.width, height: props.span.height } }),
+            top: props.row.top,
+            height: props.row.height,
+            children: props.span && components.onRenderSpan({ className: styles.span, ...props.span }),
         })}
         {components.onRenderCallout({
-            target: props.target,
-            directionalHint: DirectionalHint.bottomLeftEdge,
-            isBeakVisible: false,
-            gapSpace: 8,
-            children: components.onRenderText({ className: styles.text, children: props.text }),
+            className: styles.callout,
+            anchor: props.target,
+            children: components.onRenderText({ className: styles.text, text: props.text }),
         })}
     </>;
 };

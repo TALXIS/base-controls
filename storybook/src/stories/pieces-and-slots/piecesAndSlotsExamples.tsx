@@ -19,7 +19,7 @@ const components: IRibbonComponents = {
     //a piece: the slots of the ribbon's command bar
     commandBar: {
         //draws the default command bar with one prop changed
-        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, items: props.items.map(item => ({ ...item, iconOnly: true })) }),
+        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true })) }),
     },
     //a piece: the slots of the shimmer the ribbon shows while it loads
     shimmer: {
@@ -87,7 +87,7 @@ const GridExample = () => {
                 <DatasetControl.Ui.ViewSwitcher
                     text={view.text}
                     selectedKey={view.key}
-                    items={VIEWS.map(option => ({ key: option.key, text: option.text, onClick: () => setView(option) }))} />
+                    groups={[{ key: 'views', commands: VIEWS.map(option => ({ key: option.key, text: option.text, onExecute: () => setView(option) })) }]} />
             </DatasetControl.Ui.HeaderStart>
         </DatasetControl.Ui.Header>
         <DatasetControl.Ui.Body>

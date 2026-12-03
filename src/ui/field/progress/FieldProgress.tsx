@@ -24,10 +24,7 @@ export const FieldProgress = (props: IFieldProgressProps) => {
     return components.onRender({
         className: styles.progress,
         children: <>
-            {components.onRenderTrack({
-                className: styles.track,
-                children: components.onRenderFill({ className: styles.fill, style: { width: `${percent}%`, backgroundColor: props.color } }),
-            })}
+            {components.onRenderBar({ className: styles.bar, percent, color: props.color })}
             {components.onRenderText({ className: styles.text, children: props.text })}
         </>,
     });

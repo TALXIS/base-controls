@@ -1,36 +1,18 @@
-import { FontIcon, ICalloutProps, Text } from "@fluentui/react";
-import { IColumn } from "@talxis/client-libraries";
-import { Callout } from "@ui";
-import type { IDatasetControlUiQuickFindLabels } from "../components";
-import { getDatasetControlUiQuickFindCalloutStyles } from "./styles";
-
-/** Props for one column in the callout. */
-export interface IQuickFindCalloutColumnProps {
-    /** The column a search matches on. */
-    column: IColumn;
-}
+import { Callout, IUiCalloutRenderProps, toCalloutTarget } from "@ui";
+import type { IDatasetControlUiQuickFindColumnListComponents } from "./column-list";
+import type { IDatasetControlUiQuickFindLikeWarningComponents } from "./like-warning";
 
 /** The replaceable pieces of the quick find callout. */
 export interface IDatasetControlUiQuickFindCalloutComponents {
     /** The callout itself. */
-    onRender: (props: ICalloutProps) => JSX.Element | null;
-    /** Shown instead of the description and columns while the query starts with a wildcard. */
-    onRenderLikeWarning: (props: { text: string }) => JSX.Element | null;
-    /** The sentence above the columns. */
-    onRenderDescription: (props: IDatasetControlUiQuickFindLabels) => JSX.Element | null;
-    /** Holds the columns; its `children` are what `onRenderColumn` returns. */
-    onRenderColumns: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** One column a search matches on. */
-    onRenderColumn: (props: IQuickFindCalloutColumnProps) => JSX.Element | null;
+    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** Shown instead of the columns while the query starts with a wildcard. */
+    likeWarning?: Partial<IDatasetControlUiQuickFindLikeWarningComponents>;
+    /** Replacements for the columns' slots. */
+    columnList?: Partial<IDatasetControlUiQuickFindColumnListComponents>;
 }
-
-const styles = getDatasetControlUiQuickFindCalloutStyles();
 
 /** The defaults for {@link IDatasetControlUiQuickFindCalloutComponents}. */
 export const DatasetControlUiQuickFindCalloutComponents: IDatasetControlUiQuickFindCalloutComponents = {
-    onRender: props => <Callout {...props} />,
-    onRenderLikeWarning: props => <Text><FontIcon className={styles.warningIcon} iconName="Warning" />{props.text}</Text>,
-    onRenderDescription: props => <Text>{props.columnsHintStart} <span className={styles.bold}>{props.columnsHintOperator}</span> {props.columnsHintEnd}</Text>,
-    onRenderColumns: props => <div {...props} />,
-    onRenderColumn: props => <Text><span className={styles.bold}>{props.column.displayName}</span></Text>,
+    onRender: props => <Callout target={toCalloutTarget(props.anchor)} className={props.className} onDismiss={() => props.onDismiss?.()}>{props.children}</Callout>,
 };

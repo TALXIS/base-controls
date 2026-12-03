@@ -117,8 +117,7 @@ export const EditColumns = (props: IEditColumnsProps) => {
                 columns={session.getColumns().map(column => ({
                     column,
                     text: column.displayName ?? labels.get('editColumns.unnamed'),
-                    //dnd-kit swallows the click, so the remove button acts on mouse up
-                    commands: editColumns.getColumnCommands(column, session, { key: 'remove', iconProps: { iconName: 'Cancel' }, onMouseUp: () => session.removeColumn(column.name) }),
+                    commands: editColumns.getColumnCommands(column, session, { key: 'remove', text: labels.get('editColumns.remove'), iconName: 'Cancel', iconOnly: true, onExecute: () => session.removeColumn(column.name) }),
                 }))}
                 scrollToName={addedColumn?.name}
                 onMove={(name, targetName) => session.moveColumn(name, targetName)}

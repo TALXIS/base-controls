@@ -1,10 +1,8 @@
 import { createContext, useContext } from "react";
-import type { ILookupManyUiSelectComponents } from "./components";
 
 export interface ILookupManySelectContext {
-    components: ILookupManyUiSelectComponents;
-    onRemove: (reference: ComponentFramework.EntityReference) => void;
-    getRemoveText: (reference: ComponentFramework.EntityReference) => string;
+    renderPill: (reference: ComponentFramework.EntityReference, disabled: boolean) => React.ReactNode;
+    renderOption: (reference: ComponentFramework.EntityReference) => React.ReactNode;
 }
 
 export const LookupManySelectContext = createContext<ILookupManySelectContext | null>(null);

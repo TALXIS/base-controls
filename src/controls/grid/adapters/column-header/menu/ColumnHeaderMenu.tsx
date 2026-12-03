@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommandGroup } from "@ui/slots";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { IGridColumnHeaderEvents } from "../../../runtime/column-header";
 import { useGridColumnHeader } from "../root/context";
@@ -13,10 +13,10 @@ export interface IColumnHeaderMenuProps {
 export const ColumnHeaderMenu = (props: IColumnHeaderMenuProps) => {
     const header = useGridColumnHeader();
     //worked out when the menu opens, not for every header the grid draws
-    const [items, setItems] = useState<IContextualMenuItem[]>();
+    const [groups, setGroups] = useState<IUiCommandGroup[]>();
 
     useEventEmitter<IGridColumnHeaderEvents>(header.events, 'onMenuVisibilityChanged', isOpen => {
-        setItems(isOpen ? header.getMenuItems() : undefined);
+        setGroups(isOpen ? header.getMenuSections() : undefined);
     });
 
     //AG Grid keeps the focus on the element it draws the header in
@@ -35,5 +35,5 @@ export const ColumnHeaderMenu = (props: IColumnHeaderMenuProps) => {
     }, [header]);
 
     //the menu belongs to the whole element AG Grid draws the header in
-    return <ColumnHeaderUi.Menu items={items} target={header.getElement()} onDismiss={() => header.closeMenu()} components={props.components} />;
+    return <ColumnHeaderUi.Menu groups={groups} anchor={header.getElement()} onDismiss={() => header.closeMenu()} components={props.components} />;
 };

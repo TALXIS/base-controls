@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { IShimmerProps } from "@fluentui/react";
-import { getClassNames } from "@core";
+import { css } from "@fluentui/react";
 import { CellUiLoadingComponents, ICellUiLoadingComponents } from "./components";
 import { getCellUiLoadingStyles } from "./styles";
 
@@ -21,10 +20,5 @@ export const CellUiLoading = (props: ICellUiLoadingProps) => {
     if (!props.isLoading) {
         return <>{props.children}</>;
     }
-    //the grid gives `.ag-cell-wrapper:has([data-is-loading="true"])` a full height
-    const shimmerProps: IShimmerProps & { 'data-is-loading': string } = {
-        'data-is-loading': 'true',
-        styles: { root: getClassNames([styles.shimmerRoot, props.className]), shimmerWrapper: styles.shimmerWrapper },
-    };
-    return components.onRender(shimmerProps);
+    return components.onRender({ className: css(styles.shimmerRoot, props.className), isLoading: true });
 };

@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { IContextualMenuItem } from "@fluentui/react";
-import { useSurfaceMenuProps, useCompact } from "@ui";
+import { IUiCommand, useCompact } from "@ui";
 import { ITaskGridUiSettingsMenuComponents, TaskGridUiSettingsMenuComponents } from "./components";
 import { getTaskGridUiSettingsMenuStyles } from "./styles";
 
@@ -8,7 +7,7 @@ export interface ITaskGridUiSettingsMenuProps {
     /** The button's text, only its tooltip while the header is compact. */
     text: string;
     /** The toggles. */
-    items: IContextualMenuItem[];
+    commands: IUiCommand[];
     disabled?: boolean;
     /** Called as the menu opens. */
     onMenuOpen?: () => void;
@@ -20,20 +19,13 @@ export const TaskGridUiSettingsMenu = (props: ITaskGridUiSettingsMenuProps) => {
     const components = { ...TaskGridUiSettingsMenuComponents, ...props.components };
     const styles = useMemo(() => getTaskGridUiSettingsMenuStyles(), []);
     const isCompact = useCompact();
-    const menuProps = useSurfaceMenuProps({ items: props.items });
 
     return components.onRender({
-        content: isCompact ? props.text : undefined,
-        setAriaDescribedBy: false,
-        hostClassName: styles.tooltipHost,
-        children: components.onRenderButton({
-            className: styles.settingsButton,
-            text: isCompact ? undefined : props.text,
-            ariaLabel: props.text,
-            iconProps: { iconName: 'Settings' },
-            menuProps,
-            onMenuClick: props.onMenuOpen,
-            disabled: props.disabled,
-        }),
+        className: styles.settingsMenu,
+        text: props.text,
+        isCompact,
+        commands: props.commands,
+        disabled: props.disabled,
+        onMenuOpen: props.onMenuOpen,
     });
 };

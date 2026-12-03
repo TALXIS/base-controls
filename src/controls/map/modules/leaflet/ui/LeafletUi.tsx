@@ -1,5 +1,5 @@
+import { css } from "@fluentui/react";
 import { ReactNode, useMemo } from 'react';
-import { getClassNames } from '@core';
 import type { IMapPoint } from '../../../interfaces';
 import { ILeafletUiComponents, LeafletUiComponents } from './components';
 import { getLeafletUiStyles } from './styles';
@@ -23,8 +23,8 @@ export const LeafletUiRoot = (props: ILeafletUiProps) => {
     const components = { ...LeafletUiComponents, ...props.components };
     const styles = useMemo(() => getLeafletUiStyles(), []);
     return components.onRender({
-        className: getClassNames([styles.map, props.className]),
-        center: [props.defaultCenter.latitude, props.defaultCenter.longitude],
+        className: css(styles.map, props.className),
+        center: props.defaultCenter,
         zoom: props.defaultZoom,
         children: <>
             {components.onRenderTileLayer({ url: props.tileUrl, attribution: props.attribution })}

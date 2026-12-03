@@ -1,6 +1,6 @@
 import { EventEmitter, IEventEmitter } from "@talxis/client-libraries";
 import { Column } from "ag-grid-community";
-import { ContextualMenuItemType, IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import { ThemeBuilder } from "@theme";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IGridServiceRegistryInternal } from "..";
@@ -22,14 +22,11 @@ export interface IColumnMenuSection {
     key: string;
     /** What the section is called. */
     title: string;
-    items: IContextualMenuItem[];
+    commands: IUiCommand[];
 }
 
 /** A hook over what a column's menu offers. */
 export type GridColumnMenuSectionsHook = (sections: IColumnMenuSection[], header: IGridColumnHeader) => void;
-
-/** A hook over the menu the sections became. */
-export type GridColumnMenuItemsHook = (items: IContextualMenuItem[], header: IGridColumnHeader) => void;
 
 /** A hook over the theme a column header is drawn in. */
 export type GridColumnHeaderThemeHook = (builder: ThemeBuilder, header: IGridColumnHeader) => void;
@@ -50,8 +47,6 @@ export interface IGridColumnHeadersEvents {
 export interface IGridColumnHeadersHooks {
     /** What a column's menu offers, under a heading of its own. */
     readonly menuSections: IHookPoint<GridColumnMenuSectionsHook>;
-    /** The assembled menu, for what a section cannot express. */
-    readonly menuItems: IHookPoint<GridColumnMenuItemsHook>;
     /** What a column header draws beside its name. */
     readonly adornments: IHookPoint<GridColumnHeaderAdornmentsHook>;
     /** The theme a column header is drawn in. */
@@ -72,8 +67,8 @@ export interface IGridColumnHeadersInternal extends IGridColumnHeaders {
         element?: HTMLElement;
     }): IGridColumnHeader;
     readonly events: IEventSubscriber<IGridColumnHeadersEvents>;
-    /** Everything the modules offer for a column, in order. */
-    getMenuItems(header: IGridColumnHeader): IContextualMenuItem[];
+    /** The sections the modules offer for a column that hold anything, in order. */
+    getMenuSections(header: IGridColumnHeader): IColumnMenuSection[];
     /** Run by the header in question. */
     applyColumnHeaderThemeHooks(builder: ThemeBuilder, header: IGridColumnHeader): void;
     /** Everything the modules draw for a column, in order. */
@@ -85,7 +80,6 @@ export class GridColumnHeaders implements IGridColumnHeadersInternal {
     public readonly events: IEventEmitter<IGridColumnHeadersEvents> = new EventEmitter<IGridColumnHeadersEvents>();
     public readonly hooks = {
         menuSections: new HookRegistry<GridColumnMenuSectionsHook>(),
-        menuItems: new HookRegistry<GridColumnMenuItemsHook>(),
         adornments: new HookRegistry<GridColumnHeaderAdornmentsHook>(),
         theme: new HookRegistry<GridColumnHeaderThemeHook>(),
     };
@@ -102,20 +96,10 @@ export class GridColumnHeaders implements IGridColumnHeadersInternal {
         this.events.dispatchEvent('onRenderRequested');
     }
 
-    public getMenuItems(header: IGridColumnHeader): IContextualMenuItem[] {
+    public getMenuSections(header: IGridColumnHeader): IColumnMenuSection[] {
         const sections: IColumnMenuSection[] = [];
         this.hooks.menuSections.apply(sections, header);
-        const items = sections
-            .filter(section => section.items.length > 0)
-            .flatMap(section => [{
-                key: `${section.key}Header`,
-                itemType: ContextualMenuItemType.Header,
-                text: section.title,
-                //a heading names the entries under it
-                onRenderIcon: () => null,
-            }, ...section.items]);
-        this.hooks.menuItems.apply(items, header);
-        return items;
+        return sections.filter(section => section.commands.length > 0);
     }
 
     public applyColumnHeaderThemeHooks(builder: ThemeBuilder, header: IGridColumnHeader): void {

@@ -18,17 +18,19 @@ export const getGroupingUiToggleStyles = (theme: ITheme) => mergeStyleSets({
         width: 28,
         height: '100%',
         padding: 0,
-    },
-    icon: {
-        margin: 0,
-        fontSize: 12,
-        //the palette steps from a mid grey straight to the text colour
-        color: theme.palette.neutralPrimaryAlt,
-    },
-    iconHovered: {
-        color: theme.palette.neutralPrimary,
-    },
-    iconPressed: {
-        color: theme.palette.neutralDark,
+        selectors: {
+            '.ms-Button-icon': {
+                margin: 0,
+                fontSize: 12,
+                //the palette steps from a mid grey straight to the text colour
+                color: theme.palette.neutralPrimaryAlt,
+            },
+            ':hover .ms-Button-icon': {
+                color: theme.palette.neutralPrimary,
+            },
+            ':active .ms-Button-icon': {
+                color: theme.palette.neutralDark,
+            },
+        },
     },
 });

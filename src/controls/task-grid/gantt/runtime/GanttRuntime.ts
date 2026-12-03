@@ -156,7 +156,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
             return;
         }
         const label = this.getLabels(GANTT_LABELS).get('gantt.showTask');
-        result.items.push({ key: 'showOnTimeline', text: label, iconProps: { iconName: 'Timeline' }, iconOnly: true, title: label, ariaLabel: label, onClick: () => this.services.find('zooming')?.showTask(record) });
+        result.commands.push({ key: 'showOnTimeline', text: label, iconName: 'Timeline', iconOnly: true, onExecute: () => this.services.find('zooming')?.showTask(record) });
     };
 
     //every feature starts off until a part or module turns it on

@@ -9,5 +9,5 @@ export type ITaskRibbonProps = IDatasetControlRibbonProps;
 export const Ribbon = (props: ITaskRibbonProps) => {
     const runtime = useTaskRuntime();
     const commandBar = { ...RibbonUiCommandBarComponents, ...props.components?.commandBar };
-    return <DatasetControl.Ribbon {...props} components={{ ...props.components, commandBar: { ...commandBar, onRender: commandBarProps => commandBar.onRender({ ...commandBarProps, items: runtime.getRibbonCommandItems(commandBarProps.items) }) } }} />;
+    return <DatasetControl.Ribbon {...props} components={{ ...props.components, commandBar: { ...commandBar, onRender: commandBarProps => commandBar.onRender({ ...commandBarProps, commands: runtime.getRibbonCommands(commandBarProps.commands) }) } }} />;
 };

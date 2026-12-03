@@ -68,13 +68,13 @@ export const TaskDrawingGesture = (props: ITaskDrawingGestureProps) => {
                 row: { top: activeDrag.rowTop, height: activeDrag.rowHeight },
                 span: { left: startX - chart.getScrollState().x, width: chart.posFromDate(span.end) - startX, height: TASK_BAR_HEIGHT },
                 text: schedule.formatSpan(span).range,
-                target: { x: activeDrag.clientX + 10, y: (pointer?.clientY ?? 0) + 12 },
+                target: { left: activeDrag.clientX + 10, top: (pointer?.clientY ?? 0) + 12 },
             });
             return;
         }
         if (pointer && isCreateTarget(chart, pointer.target)) {
             const date = chart.dateFromPos(timeline.getTimelineX(pointer.clientX));
-            setPreview({ text: schedule.formatSpan(schedule.snapSpan({ start: date, end: date })).start, target: { x: pointer.clientX + 10, y: pointer.clientY + 12 } });
+            setPreview({ text: schedule.formatSpan(schedule.snapSpan({ start: date, end: date })).start, target: { left: pointer.clientX + 10, top: pointer.clientY + 12 } });
             return;
         }
         setPreview(undefined);

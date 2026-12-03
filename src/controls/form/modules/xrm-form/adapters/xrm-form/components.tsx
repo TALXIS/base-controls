@@ -1,10 +1,10 @@
-import { ControlComponents, RibbonComponents, FormNotificationsComponents } from "../../../../adapters";
+import { ControlComponents, FormRibbonComponents, FormNotificationsComponents } from "../../../../adapters";
 import { IXrmFormComponents } from "../../interfaces";
 import { FormUiTabComponents } from "../../../../ui";
 
 export const XrmFormComponents: IXrmFormComponents = {
     control: ControlComponents,
     tabs: FormUiTabComponents,
-    ribbon: RibbonComponents,
+    ribbon: FormRibbonComponents,
     notifications: FormNotificationsComponents
 }

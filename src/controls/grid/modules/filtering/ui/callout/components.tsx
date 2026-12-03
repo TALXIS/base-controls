@@ -1,20 +1,15 @@
-import { IButtonProps, ICalloutProps, IconButton, ITextProps, Text } from "@fluentui/react";
-import { Callout } from "@ui";
+import { Callout, IUiCalloutRenderProps, toCalloutTarget } from "@ui";
+import type { IFilteringUiCalloutHeaderComponents } from "./header";
 
 /** The replaceable pieces of the callout a column's filter is set in. */
 export interface IFilteringUiCalloutComponents {
     /** What everything is drawn in, pointed at the column's header. */
-    onRender: (props: ICalloutProps) => JSX.Element | null;
-    /** What the title and the close button are drawn in. */
-    onRenderHeader: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderTitle: (props: ITextProps) => JSX.Element | null;
-    onRenderCloseButton: (props: IButtonProps) => JSX.Element | null;
+    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** The title and the close button. */
+    header?: Partial<IFilteringUiCalloutHeaderComponents>;
 }
 
 /** The defaults for {@link IFilteringUiCalloutComponents}. */
 export const FilteringUiCalloutComponents: IFilteringUiCalloutComponents = {
-    onRender: props => <Callout {...props} />,
-    onRenderHeader: props => <div {...props} />,
-    onRenderTitle: props => <Text {...props} />,
-    onRenderCloseButton: props => <IconButton {...props} />,
+    onRender: props => <Callout target={toCalloutTarget(props.anchor)} calloutWidth={230} className={props.className} onDismiss={() => props.onDismiss?.()}>{props.children}</Callout>,
 };

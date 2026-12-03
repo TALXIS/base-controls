@@ -1,6 +1,9 @@
 export { Form } from "./Form";
 export { ControlComponents } from './adapters/control';
-export type { IControlComponents } from './adapters/control';
+export type { IControlComponents, IControlRenderProps, IControlErrorRenderProps } from './adapters/control';
+export { FormRibbonComponents } from './adapters/ribbon';
+export type { IFormRibbonComponents, IFormRibbonRenderProps, FormSaveState } from './adapters/ribbon';
+export type { IFormNotificationsComponents, IFormNotificationsRenderProps } from './adapters/notifications';
 export * from './ui';
 export * from './interfaces';
 export * from './hooks';

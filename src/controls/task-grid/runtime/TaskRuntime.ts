@@ -1,5 +1,5 @@
 import { DataTypes, IAvailableColumnOptions, IColumn } from "@talxis/client-libraries";
-import type { ICommandBarItemProps, IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import type { IRibbonCommand } from "@controls/ribbon";
 import type { IDatasetControlInternal } from "@controls/dataset-control/runtime/DatasetControlRuntime";
 import type { IDatasetControlStore } from "@controls/dataset-control/runtime/DatasetControlStore";
@@ -132,8 +132,8 @@ export class TaskRuntime implements ITaskRuntime {
         return this.getProvider().getHoursPerDay();
     }
 
-    public getRibbonCommandItems(items: ICommandBarItemProps[]): ICommandBarItemProps[] {
-        return items.map(this._applyRibbonCommandUi);
+    public getRibbonCommands(commands: IUiCommand[]): IUiCommand[] {
+        return commands.map(this._applyRibbonCommandUi);
     }
 
     /** Called as the mount goes. */
@@ -141,11 +141,10 @@ export class TaskRuntime implements ITaskRuntime {
         this.services.destroy();
     }
 
-    private _applyRibbonCommandUi = (item: IContextualMenuItem): IContextualMenuItem => {
-        const result = { ...item };
+    private _applyRibbonCommandUi = (command: IUiCommand): IUiCommand => {
+        const result = { ...command };
         this.hooks.ribbonCommandUi.apply(result);
-        const subItems = result.subMenuProps?.items;
-        return subItems ? { ...result, subMenuProps: { ...result.subMenuProps!, items: subItems.map(this._applyRibbonCommandUi) } } : result;
+        return result.commands ? { ...result, commands: result.commands.map(this._applyRibbonCommandUi) } : result;
     };
 
     private _addPathColumn = (columns: IColumn[], options?: IAvailableColumnOptions): void => {

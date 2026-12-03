@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { IPoint } from "@fluentui/react";
+import type { IUiPoint } from "@ui";
 import { useEventEmitter } from "@core";
 import type { ITaskDependency } from "../../../../../modules/dependencies";
 import { GANTT_TASK_LINK_CLASS } from "../../../../chart";
@@ -11,7 +11,7 @@ import { LinkTooltipContext } from "./context";
 
 interface IHoveredLink {
     dependency: ITaskDependency;
-    target: IPoint;
+    target: IUiPoint;
 }
 
 /** Finds the dependency line under the pointer and draws its tooltip. */
@@ -33,7 +33,7 @@ export const LinkTooltipSurface = () => {
             const linkId = (event.target as HTMLElement | null)?.closest(`.${GANTT_TASK_LINK_CLASS}[${chart.config.link_attribute}]`)?.getAttribute(chart.config.link_attribute);
             const dependencies = gantt.getTaskRuntime().services.get('datasetControl').modules.find('dependencies');
             const dependency = linkId && !dragging.isDraggingDisabled() && !chart.getState().drag_mode && !isChartPointerBusy(chart, event) ? dependencies?.getDependencies().find(item => item.id === linkId) : undefined;
-            setHovered(dependency ? { dependency, target: { x: event.clientX + 10, y: event.clientY + 12 } } : undefined);
+            setHovered(dependency ? { dependency, target: { left: event.clientX + 10, top: event.clientY + 12 } } : undefined);
         };
         const onMouseLeave = () => setHovered(undefined);
         //the chart may be destroyed first, and its teardown clears $root

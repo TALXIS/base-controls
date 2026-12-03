@@ -1,7 +1,7 @@
-import { getIcon, ICommandBarItemProps, IIconProps } from '@fluentui/react';
+import { getIcon } from '@fluentui/react';
+import type { IUiCommand } from '@ui/slots';
 import { DataProvider, ICommand, IRecord } from '@talxis/client-libraries';
 import type { GridCellCommandsHook, GridCellLoadingHook, GridCellRow, IGrid, IGridColDef, IGridModule } from '@controls/grid';
-import { getRibbonUiCommandBarStyles } from '@controls/ribbon/ui/styles';
 
 //overridable through the view's `colDefs`
 const INLINE_RIBBON_COLUMN_KEY = 'inlineRibbon';
@@ -129,10 +129,10 @@ export class PowerAppsInlineRibbon {
         }
         const cachedCommands = this._recordCommands.get(record.getRecordId());
         if (cachedCommands && isSameRecordIds(cachedCommands.recordIds, recordIds)) {
-            result.items.push(...this._getItems(record, cachedCommands));
+            result.commands.push(...this._getCommands(record, cachedCommands));
         }
         else if (this._isSelected(record)) {
-            result.items.push(...this._getItems(record, this._load(record, recordIds)));
+            result.commands.push(...this._getCommands(record, this._load(record, recordIds)));
         }
         else {
             this._loadOnceHovered(record, row);
@@ -159,10 +159,10 @@ export class PowerAppsInlineRibbon {
         }
     }
 
-    private _getItems(record: IRecord, recordCommands: IRecordCommands): ICommandBarItemProps[] {
+    private _getCommands(record: IRecord, recordCommands: IRecordCommands): IUiCommand[] {
         return (recordCommands.commands ?? [])
             .filter(command => command.shouldBeVisible)
-            .map(command => this._toItem(command, record, recordCommands));
+            .map(command => this._toCommand(command, record, recordCommands));
     }
 
     //a group row acts on the records selected under it, a total row on none
@@ -200,17 +200,16 @@ export class PowerAppsInlineRibbon {
         }
     }
 
-    private _toItem(command: ICommand, record: IRecord, recordCommands: IRecordCommands): ICommandBarItemProps {
+    private _toCommand(command: ICommand, record: IRecord, recordCommands: IRecordCommands): IUiCommand {
         const children: ICommand[] = (command.children ?? []).filter((child: ICommand) => child.shouldBeVisible);
         return {
             key: command.commandButtonId,
-            text: this._fillMarkers(command.label),
+            text: this._fillMarkers(command.label) ?? '',
             title: this._fillMarkers(command.tooltip),
             disabled: !command.canExecute || recordCommands.isExecuting,
-            iconProps: getIconProps(command.icon),
-            ['data-id']: command.commandButtonId,
-            subMenuProps: children.length > 0 ? { items: children.map(child => this._toItem(child, record, recordCommands)) } : undefined,
-            onClick: children.length > 0 ? undefined : () => void this._execute(command, record, recordCommands),
+            ...getCommandIcon(command.icon),
+            commands: children.length > 0 ? children.map(child => this._toCommand(child, record, recordCommands)) : undefined,
+            onExecute: children.length > 0 ? undefined : () => void this._execute(command, record, recordCommands),
         };
     }
 
@@ -292,23 +291,19 @@ const isSameRecordIds = (left: string[], right: string[]): boolean => {
     return left.length === rightIds.size && left.every(recordId => rightIds.has(recordId));
 };
 
-const getIconProps = (icon?: string): IIconProps | undefined => {
+const getCommandIcon = (icon?: string): Pick<IUiCommand, 'iconName' | 'iconUrl'> => {
     if (!icon) {
-        return undefined;
+        return {};
     }
     if (icon.startsWith(WEB_RESOURCE_PREFIX)) {
-        const src = getWebResourceUrl(icon.slice(WEB_RESOURCE_PREFIX.length));
-        return src ? getImageIconProps(src) : undefined;
+        return { iconUrl: getWebResourceUrl(icon.slice(WEB_RESOURCE_PREFIX.length)) };
     }
     if (icon.startsWith('https://')) {
-        return getImageIconProps(icon);
+        return { iconUrl: icon };
     }
     const iconName = FLUENT_ICON_NAMES[icon] ?? icon;
     return { iconName: getIcon(iconName) ? iconName : 'Puzzle' };
 };
-
-//sized like the ribbon's image icons
-const getImageIconProps = (src: string): IIconProps => ({ imageProps: { src }, className: getRibbonUiCommandBarStyles().imageIcon });
 
 //resolved against the document, since an isolated frame has no host of its own
 const getWebResourceUrl = (name: string): string | undefined => {

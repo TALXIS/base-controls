@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import { Target } from "@fluentui/react";
 import { IColumn, IInternalDataProvider } from "@talxis/client-libraries";
 import { getClassNames } from "@core";
 import { useLabels } from "@labels";
@@ -18,7 +17,7 @@ import { getFilterCalloutStyles } from "./styles";
 export interface IFilterCalloutProps {
     column: IColumn;
     /** What the callout points at. */
-    target?: Target;
+    target?: HTMLElement;
     onDismiss: () => void;
     components?: Partial<IFilteringUiCalloutComponents>;
 }
@@ -76,7 +75,7 @@ export const FilterCallout = (props: IFilterCalloutProps) => {
 
     return (
         <FilteringUi.Callout
-            target={props.target}
+            anchor={props.target}
             title={labels.get('gridFiltering.filterMenuFilterBy')}
             onDismiss={onDismiss}
             components={props.components}>

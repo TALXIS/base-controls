@@ -25,11 +25,6 @@ export const CellUiFieldError = (props: ICellUiFieldErrorProps) => {
     }
     return <>
         {components.onRenderOutline({ className: getClassNames([FIELD_ERROR_OUTLINE_CLASS, styles.outline]), 'aria-hidden': true })}
-        {/* `TooltipHost` is styled by `hostClassName`, not `className` */}
-        {components.onRenderTooltip({
-            content: message,
-            hostClassName: styles.fieldErrorRoot,
-            children: components.onRenderIcon({ iconName: 'StatusErrorFull', className: styles.icon, 'aria-label': message }),
-        })}
+        {components.onRenderIcon({ className: styles.fieldErrorRoot, message })}
     </>;
 };

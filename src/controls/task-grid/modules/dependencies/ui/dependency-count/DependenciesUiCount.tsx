@@ -23,9 +23,9 @@ export const DependenciesUiCount = (props: IDependenciesUiCountProps) => {
     return components.onRender({
         className: styles.root,
         children: <>
-            {components.onRenderIcon({ iconName: 'Link', className: styles.icon })}
-            {components.onRenderArrow({ iconName: direction === 'predecessors' ? 'SortDown' : 'SortUp', className: styles.arrow })}
-            {components.onRenderCount({ children: count })}
+            {components.onRenderIcon({ className: styles.icon })}
+            {components.onRenderArrow({ className: styles.arrow, direction })}
+            {components.onRenderCount({ className: styles.count, count })}
         </>,
     });
 };

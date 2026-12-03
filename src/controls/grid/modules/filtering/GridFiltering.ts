@@ -1,7 +1,7 @@
 import { IEventSubscriber, HookRegistry, IHookPoint } from "@core";
 import { LabelsOf } from "@labels";
 import { createElement } from "react";
-import { IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import { ColumnFilter, DataTypes, FieldValue, Filtering, IColumn, IInternalDataProvider, IRecord, Type as FilterType, EventEmitter, IEventEmitter } from "@talxis/client-libraries";
 import { IParameters } from "@pcf/interfaces";
 import { GRID_FILTERING_LABELS } from "./labels";
@@ -189,22 +189,22 @@ export class GridFiltering implements IGridFiltering {
         if (!column || !this.isColumnFilterable(column)) {
             return;
         }
-        const mine: IContextualMenuItem[] = [{
+        const mine: IUiCommand[] = [{
             key: 'filter',
             text: this._labels.get('gridFiltering.filterMenuFilterBy'),
-            iconProps: { iconName: 'Filter' },
+            iconName: 'Filter',
             //the header the menu was opened from is what the filter is drawn against
-            onClick: () => this.openFilter(column.name, header.getElement()),
+            onExecute: () => this.openFilter(column.name, header.getElement()),
         }];
         if (this.isFiltered(column)) {
             mine.push({
                 key: 'clearFilter',
                 text: this._labels.get('gridFiltering.clear'),
-                iconProps: { iconName: 'ClearFilter' },
-                onClick: () => this.removeColumnFilter(column.name, true),
+                iconName: 'ClearFilter',
+                onExecute: () => this.removeColumnFilter(column.name, true),
             });
         }
-        sections.push({ key: 'filtering', title: this._labels.get('gridFiltering.menuSection'), items: mine});
+        sections.push({ key: 'filtering', title: this._labels.get('gridFiltering.menuSection'), commands: mine });
     };
 
     /** The funnel, while a filter is applied to the dataset. */
@@ -216,7 +216,7 @@ export class GridFiltering implements IGridFiltering {
         adornments.push({
             key: 'filter',
             placement: 'suffix',
-            onRender: () => ({ ...GridFilteringIconComponents, ...this.components.filterIcon }).onRenderIcon({ iconName: 'Filter' }),
+            onRender: () => ({ ...GridFilteringIconComponents, ...this.components.filterIcon }).onRenderIcon(),
         });
     };
 

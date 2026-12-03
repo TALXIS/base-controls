@@ -1,20 +1,18 @@
 import { useMemo } from "react";
-import { concatStyleSets, IButtonProps } from "@fluentui/react";
 import { ColumnHeaderUiContainerComponents, IColumnHeaderUiContainerComponents } from "./components";
 import { getColumnHeaderUiContainerStyles } from "./styles";
 
-export interface IColumnHeaderUiContainerProps extends IButtonProps {
+export interface IColumnHeaderUiContainerProps {
+    title?: string;
+    children?: React.ReactNode;
+    onOpenMenu: () => void;
     components?: Partial<IColumnHeaderUiContainerComponents>;
 }
 
 /** What a column header is drawn in: wrap it around the name and what stands beside it. */
 export const ColumnHeaderUiContainer = (props: IColumnHeaderUiContainerProps) => {
-    const { components: _, ...buttonProps } = props;
     const components = { ...ColumnHeaderUiContainerComponents, ...props.components };
     const styles = useMemo(() => getColumnHeaderUiContainerStyles(), []);
 
-    return components.onRender({
-        ...buttonProps,
-        styles: concatStyleSets({ root: styles.containerRoot, flexContainer: styles.containerFlexContainer }, props.styles),
-    });
+    return components.onRender({ className: styles.columnHeaderContainer, title: props.title, onOpenMenu: props.onOpenMenu, children: props.children });
 };

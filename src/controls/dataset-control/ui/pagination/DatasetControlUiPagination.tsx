@@ -1,7 +1,7 @@
-import { useTheme } from "@theme";
 import { useMemo } from "react";
-
-import { IDatasetControlUiPaginationComponents, DatasetControlUiPaginationComponents } from "./components";
+import { css } from "@fluentui/react";
+import { useTheme } from "@theme";
+import { IDatasetControlUiPaginationComponents, DatasetControlUiPaginationComponents, DatasetControlUiPaginationTarget } from "./components";
 import { DatasetControlUiPageNumberField } from "./page-number-field";
 import { getDatasetControlUiPaginationStyles } from "./styles";
 
@@ -59,28 +59,28 @@ export const DatasetControlUiPagination = (props: IDatasetControlUiPaginationPro
     const theme = useTheme();
     const styles = useMemo(() => getDatasetControlUiPaginationStyles(theme, props.align ?? 'end'), [theme, props.align]);
     const { labels } = props;
+    const renderButton = (target: DatasetControlUiPaginationTarget, title: string, canMove: boolean, onMove: () => void) => components.onRenderButton({
+        className: css(styles.button, (target === 'first' || target === 'last') && styles.edgeButton),
+        target,
+        title,
+        disabled: !canMove,
+        onMove,
+    });
     return components.onRender({
         className: styles.datasetControlPagination,
-        styles: { root: styles.commandBar, primarySet: styles.buttons },
-        //the styles hide what does not fit
-        onReduceData: () => undefined,
-        items: [
-            { key: 'firstPage', iconOnly: true, title: labels.firstPageTooltip, className: styles.edgeButton, iconProps: { iconName: 'DoubleChevronLeft' }, disabled: !props.canMovePrevious, onClick: props.onMoveFirst },
-            { key: 'previousPage', iconOnly: true, title: labels.previousPageTooltip, iconProps: { iconName: 'Back' }, disabled: !props.canMovePrevious, onClick: props.onMovePrevious },
-            {
-                key: 'pageNumber',
-                text: [labels.page, props.pageNumber, labels.pageCount].filter(part => part !== undefined).join(' '),
-                onRender: () => components.onRenderPageNumber({
-                    className: styles.pageNumber,
-                    children: <>
-                        {components.onRenderPageText({ className: styles.pageText, children: labels.page })}
-                        <DatasetControlUiPageNumberField pageNumber={props.pageNumber} ariaLabel={labels.pageNumber} disabled={props.pageNumberDisabled} onMoveTo={props.onMoveTo} components={components.pageNumberField} />
-                        {labels.pageCount !== undefined && components.onRenderPageCount({ className: styles.pageCount, children: labels.pageCount })}
-                    </>,
-                }),
-            },
-            { key: 'nextPage', iconOnly: true, title: labels.nextPageTooltip, iconProps: { iconName: 'Forward' }, disabled: !props.canMoveNext, onClick: props.onMoveNext },
-            { key: 'lastPage', iconOnly: true, title: labels.lastPageTooltip, className: styles.edgeButton, iconProps: { iconName: 'DoubleChevronRight' }, disabled: !props.canMoveLast, onClick: props.onMoveLast },
-        ],
+        children: <>
+            {renderButton('first', labels.firstPageTooltip, props.canMovePrevious, props.onMoveFirst)}
+            {renderButton('previous', labels.previousPageTooltip, props.canMovePrevious, props.onMovePrevious)}
+            {components.onRenderPageNumber({
+                className: styles.pageNumber,
+                children: <>
+                    {components.onRenderPageText({ className: styles.pageText, children: labels.page })}
+                    <DatasetControlUiPageNumberField pageNumber={props.pageNumber} ariaLabel={labels.pageNumber} disabled={props.pageNumberDisabled} onMoveTo={props.onMoveTo} components={components.pageNumberField} />
+                    {labels.pageCount !== undefined && components.onRenderPageCount({ className: styles.pageCount, children: labels.pageCount })}
+                </>,
+            })}
+            {renderButton('next', labels.nextPageTooltip, props.canMoveNext, props.onMoveNext)}
+            {renderButton('last', labels.lastPageTooltip, props.canMoveLast, props.onMoveLast)}
+        </>,
     });
 };

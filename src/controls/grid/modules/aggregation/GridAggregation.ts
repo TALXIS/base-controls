@@ -275,13 +275,13 @@ export class GridAggregation implements IGridAggregation {
         sections.push({
             key: 'aggregation',
             title: this._labels.get('gridAggregation.menuSection'),
-            items: [
+            commands: [
                 //a grouped column always totals by its groups
                 ...(grouping?.isColumnGrouped(column) ? [] : [{
                     key: 'none',
                     checked: !column.aggregation,
                     text: this._labels.get('gridAggregation.totalNone'),
-                    onClick: () => {
+                    onExecute: () => {
                         //already none: nothing to remove
                         if (column.aggregation?.alias) {
                             this.removeAggregation(column.aggregation.alias);
@@ -292,7 +292,7 @@ export class GridAggregation implements IGridAggregation {
                     key: aggregationFunction,
                     checked: column.aggregation?.aggregationFunction === aggregationFunction,
                     text: this._labels.get(TOTAL_LABELS[aggregationFunction]),
-                    onClick: () => this.addAggregation(column.name, aggregationFunction),
+                    onExecute: () => this.addAggregation(column.name, aggregationFunction),
                 })),
             ],
         });

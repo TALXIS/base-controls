@@ -1,14 +1,14 @@
-import { Icon, IIconProps } from "@fluentui/react";
+import { Icon } from "@fluentui/react";
 import type { IFilteringUiCalloutComponents } from "./ui";
 
 /** The replaceable pieces of the icon a filtered column shows in its header. */
 export interface IGridFilteringIconComponents {
-    onRenderIcon: (props: IIconProps) => JSX.Element | null;
+    onRenderIcon: () => JSX.Element | null;
 }
 
 /** The defaults for {@link IGridFilteringIconComponents}. */
 export const GridFilteringIconComponents: IGridFilteringIconComponents = {
-    onRenderIcon: props => <Icon {...props} />,
+    onRenderIcon: () => <Icon iconName='Filter' />,
 };
 
 /** The replaceable parts of what filtering draws, by the piece they belong to. */

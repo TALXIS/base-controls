@@ -1,14 +1,14 @@
-import { Icon, IIconProps } from "@fluentui/react";
+import { Icon } from "@fluentui/react";
 import type { IGroupCellComponents } from "./adapters/group-cell/components";
 
 /** The replaceable pieces of the icon a grouped column shows in its header. */
 export interface IGridGroupingIconComponents {
-    onRenderIcon: (props: IIconProps) => JSX.Element | null;
+    onRenderIcon: () => JSX.Element | null;
 }
 
 /** The defaults for {@link IGridGroupingIconComponents}. */
 export const GridGroupingIconComponents: IGridGroupingIconComponents = {
-    onRenderIcon: props => <Icon {...props} />,
+    onRenderIcon: () => <Icon iconName='GroupList' />,
 };
 
 /** The replaceable parts of what grouping draws, by the piece they belong to. */

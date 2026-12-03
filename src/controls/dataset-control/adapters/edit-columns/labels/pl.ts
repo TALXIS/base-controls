@@ -10,5 +10,6 @@ export const EDIT_COLUMNS_LABELS_PL = translateLabels(EDIT_COLUMNS_LABELS, {
     'editColumns.customColumnTooltip': 'Kolumna użytkownika',
     'editColumns.unnamed': '(Bez nazwy)',
     'editColumns.noResults': 'Nie znaleziono wyników.',
+    'editColumns.remove': 'Usuń',
     'editColumns.loading': 'Ładowanie...',
 });

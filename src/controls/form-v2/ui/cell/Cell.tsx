@@ -1,10 +1,8 @@
-import { useTheme } from "@theme";
 import * as React from "react";
-import { Icon, Label, MessageBar, MessageBarType } from "@fluentui/react";
-import { TooltipHost } from "@ui";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
-import { FormV2UiCellComponents, IFormV2UiCellComponents } from "./components";
-import { getFormV2UiCellStyles } from "./styles";
+import { FormV2UiCellComponents, FormV2UiCellRequiredLevel, IFormV2UiCellComponents } from "./components";
+import { getCellLabelPosition, getFormV2UiCellStyles } from "./styles";
+import { FormV2UiCellLabel } from "./label";
 import { useFormV2UiSectionBodyContext } from "../section";
 import { Layout } from "../layout";
 
@@ -25,36 +23,41 @@ export interface IFormV2UiCellProps {
     components?: Partial<IFormV2UiCellComponents>;
 }
 
+const getRequiredLevel = (requiredLevel: RequiredLevelEnum): FormV2UiCellRequiredLevel => {
+    switch (requiredLevel) {
+        case RequiredLevelEnum.None:
+            return 'none';
+        case RequiredLevelEnum.Recommended:
+            return 'recommended';
+        default:
+            return 'required';
+    }
+};
+
 /** One field with its label. */
 export const FormV2UiCell = (props: IFormV2UiCellProps) => {
     const components = { ...FormV2UiCellComponents, ...props.components };
     const section = useFormV2UiSectionBodyContext();
-    const theme = useTheme();
     const { rowspan, label, disabled, hidden, requiredLevel = RequiredLevelEnum.None } = props;
-    const styles = getFormV2UiCellStyles({ requiredLevel, section, theme, label, rowspan, hidden });
+    const styles = getFormV2UiCellStyles({ section, label, rowspan, hidden });
 
     return components.onRender({
         className: styles.cell,
         'data-id': props.name ? `cell-${props.name}` : undefined,
         style: Layout.getColumnStyles(props.colspan, section?.columnsPerRow),
         children: <>
-            {(label || disabled) && components.onRenderLabel({
-                className: styles.labelWrapper,
-                children: <>
-                    {label && <Label className={styles.labelText}><TooltipHost content={label}>{label}</TooltipHost></Label>}
-                    {requiredLevel !== RequiredLevelEnum.None && label &&
-                        <div className={styles.requiredLevelMark}>
-                            {requiredLevel !== RequiredLevelEnum.Recommended ? <span>*</span> : <Icon className={styles.recommendedMark} iconName='Add' />}
-                        </div>
-                    }
-                    {disabled && <Icon iconName="Lock" className={styles.lockIndicator} />}
-                </>,
-            })}
+            {(label || disabled) && <FormV2UiCellLabel
+                className={styles.label}
+                text={label}
+                requiredLevel={getRequiredLevel(requiredLevel)}
+                locked={!!disabled}
+                isTop={getCellLabelPosition(section) === 'Top'}
+                components={components.label} />}
             {components.onRenderControl({
                 className: styles.cellControl,
                 children: <>
                     {props.children}
-                    {props.errorMessage && <MessageBar messageBarType={MessageBarType.error}>{props.errorMessage}</MessageBar>}
+                    {props.errorMessage && components.onRenderError({ message: props.errorMessage })}
                 </>,
             })}
         </>,

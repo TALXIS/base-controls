@@ -1,15 +1,27 @@
 import { FormUiPivot } from "./pivot";
 
-export interface ITabsComponentProps {
-    children: React.ReactNode;
-    expandedTab: string;
-    onTabChange: (tabId: string) => void;
+/** One header in the strip. */
+export interface IFormUiTabsItem {
+    id: string;
+    label: string;
 }
 
+/** What the tab strip is handed. */
+export interface IFormUiTabsRenderProps {
+    tabs: IFormUiTabsItem[];
+    selectedTabId: string;
+    /** The selected tab's content. */
+    children?: React.ReactNode;
+    onSelect: (tabId: string) => void;
+}
+
+/** The replaceable pieces of the tabs. */
 export interface IFormUiTabsComponents {
-    onRender: (props: ITabsComponentProps) => JSX.Element;
+    /** The headers and the selected tab's content. */
+    onRender: (props: IFormUiTabsRenderProps) => JSX.Element | null;
 }
 
+/** The defaults for {@link IFormUiTabsComponents}. */
 export const FormUiTabComponents: IFormUiTabsComponents = {
-    onRender: FormUiPivot
+    onRender: props => <FormUiPivot {...props} />,
 };

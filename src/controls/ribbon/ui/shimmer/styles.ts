@@ -7,10 +7,12 @@ export const getRibbonUiShimmerStyles = (align: 'start' | 'end') => mergeStyleSe
         display: 'flex',
         alignItems: 'center',
         justifyContent: align === 'end' ? 'flex-end' : 'flex-start',
-    },
-    //as slim as the skeleton's header pills
-    shimmerWrapper: {
-        height: 26,
-        maxWidth: '100%',
+        selectors: {
+            //as slim as the skeleton's header pills
+            '.ms-Shimmer-shimmerWrapper': {
+                height: 26,
+                maxWidth: '100%',
+            },
+        },
     },
 });

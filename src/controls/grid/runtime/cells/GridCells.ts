@@ -1,4 +1,4 @@
-import { ICommandBarItemProps } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import { ThemeBuilder } from "@theme";
 import { CellFocusedEvent } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
@@ -60,9 +60,9 @@ export interface IGridCellLoading {
 /** What a cell offers to do, as the hooks leave it. */
 export interface IGridCellCommands {
     /** What the command bar draws. */
-    items: ICommandBarItemProps[];
+    commands: IUiCommand[];
     /** The ones that live in the overflow menu however much room the cell has. */
-    overflowItems: ICommandBarItemProps[];
+    overflowCommands: IUiCommand[];
 }
 
 /** A hook over the commands a cell offers. */

@@ -22,7 +22,7 @@ export const GanttUiChart = (props: IGanttUiChartProps) => {
     return components.onRender({
         className: styles.root,
         children: <>
-            {components.onRenderChart({ ref: props.chartRef, className: styles.chart })}
+            {components.onRenderChart({ className: styles.chart, chartRef: props.chartRef })}
             {props.children}
         </>,
     });

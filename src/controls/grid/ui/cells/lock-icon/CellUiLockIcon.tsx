@@ -1,7 +1,8 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
 
-import { getClassNames, IAlignment } from "@core";
+import { css } from "@fluentui/react";
+import { IAlignment } from "@core";
 import { CellUiLockIconComponents, ICellUiLockIconComponents } from "./components";
 import { getCellUiLockIconStyles } from "./styles";
 
@@ -22,10 +23,5 @@ export const CellUiLockIcon = (props: ICellUiLockIconProps) => {
     const styles = useMemo(() => getCellUiLockIconStyles(theme, alignment), [theme, alignment]);
     const components = { ...CellUiLockIconComponents, ...props.components };
 
-    //`TooltipHost` is styled by `hostClassName`, not `className`
-    return components.onRender({
-        content: props.message,
-        hostClassName: getClassNames([styles.root, props.className]),
-        children: components.onRenderIcon({ iconName: 'Lock', className: styles.icon, 'aria-label': props.message }),
-    });
+    return components.onRender({ className: css(styles.root, props.className), message: props.message });
 };

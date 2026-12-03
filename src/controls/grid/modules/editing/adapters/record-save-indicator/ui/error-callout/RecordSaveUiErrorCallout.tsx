@@ -1,7 +1,9 @@
-import { Fragment, RefObject, useMemo } from "react";
-import { useAppTheme } from "@theme";
+import { RefObject, useMemo } from "react";
 import { IRecordSaveUiErrorCalloutComponents, RecordSaveUiErrorCalloutComponents } from "./components";
 import { getRecordSaveUiErrorCalloutStyles } from "./styles";
+import { RecordSaveUiErrorCalloutHeader } from "./header";
+import { RecordSaveUiErrorCalloutError } from "./error";
+import { RecordSaveUiErrorCalloutFooter } from "./footer";
 
 /** One reason a record refused to save. */
 export interface IRecordSaveUiError {
@@ -12,7 +14,7 @@ export interface IRecordSaveUiError {
 
 export interface IRecordSaveUiErrorCalloutProps {
     /** What the callout points at. */
-    target: RefObject<HTMLElement>;
+    anchor: RefObject<HTMLElement>;
     title: string;
     dismissText: string;
     errors: IRecordSaveUiError[];
@@ -24,39 +26,20 @@ export interface IRecordSaveUiErrorCalloutProps {
 
 /** What a row says when the record behind it refused to save, field by field. */
 export const RecordSaveUiErrorCallout = (props: IRecordSaveUiErrorCalloutProps) => {
-    //the callout is drawn in the surface's theme, not the row's
-    const theme = useAppTheme();
-    const styles = useMemo(() => getRecordSaveUiErrorCalloutStyles(theme), [theme]);
+    const styles = useMemo(() => getRecordSaveUiErrorCalloutStyles(), []);
     const components = { ...RecordSaveUiErrorCalloutComponents, ...props.components };
 
     return components.onRender({
-        target: props.target,
+        anchor: props.anchor,
         onDismiss: props.onDismiss,
-        styles: { calloutMain: styles.errorCallout },
+        className: styles.errorCallout,
         children: <>
-            {components.onRenderHeader({
-                className: styles.header,
-                children: <>
-                    {components.onRenderIcon({ iconName: 'StatusErrorFull', className: styles.icon })}
-                    {components.onRenderTitle({ variant: 'mediumPlus', className: styles.title, children: props.title })}
-                </>,
+            <RecordSaveUiErrorCalloutHeader title={props.title} components={components.header} />
+            {components.onRenderErrors({
+                className: styles.errors,
+                children: props.errors.map((error, index) => <RecordSaveUiErrorCalloutError key={index} fieldName={error.fieldName} message={error.message} components={components.error} />),
             })}
-            {components.onRenderFields({
-                className: styles.fields,
-                children: props.errors.map((error, index) => <Fragment key={index}>
-                    {components.onRenderField({
-                        className: styles.field,
-                        children: <>
-                            {error.fieldName && components.onRenderFieldName({ variant: 'medium', className: styles.fieldName, children: error.fieldName })}
-                            {components.onRenderMessage({ variant: 'medium', className: styles.message, children: error.message })}
-                        </>,
-                    })}
-                </Fragment>),
-            })}
-            {components.onRenderFooter({
-                className: styles.footer,
-                children: components.onRenderDismissButton({ text: props.dismissText, onClick: props.onClear }),
-            })}
+            <RecordSaveUiErrorCalloutFooter dismissText={props.dismissText} onClear={props.onClear} components={components.footer} />
         </>,
     });
 };

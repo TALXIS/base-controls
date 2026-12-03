@@ -10,9 +10,9 @@ export const getTaskGridUiPercentCompleteStyles = () => mergeStyleSets({
         display: 'flex',
         alignItems: 'center',
         gap: 8,
-    },
-    itemProgress: {
-        flexGrow: 1,
-        padding: 0,
+        '.ms-ProgressIndicator-itemProgress': {
+            flexGrow: 1,
+            padding: 0,
+        },
     },
 });

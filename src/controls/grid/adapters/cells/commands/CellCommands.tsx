@@ -10,7 +10,7 @@ export interface ICellCommandsProps {
     components?: Partial<ICellUiCommandsComponents>;
 }
 
-/** A cell's commands, as the command bar wants them. */
+/** A cell's commands, drawn while its row is highlighted. */
 export const CellCommands = (props: ICellCommandsProps) => {
     const cell = useGridCell();
     const rows = useGridServiceInternal('rows');
@@ -30,7 +30,7 @@ export const CellCommands = (props: ICellCommandsProps) => {
         return null;
     }
 
-    const { items, overflowItems } = cell.getCommands();
+    const { commands, overflowCommands } = cell.getCommands();
 
-    return <CellUi.Commands items={items} overflowItems={overflowItems} alignment={cell.getAlignment()} components={props.components} />;
+    return <CellUi.Commands commands={commands} overflowCommands={overflowCommands} alignment={cell.getAlignment()} components={props.components} />;
 };

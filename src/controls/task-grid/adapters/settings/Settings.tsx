@@ -1,6 +1,6 @@
-import { IContextualMenuItem } from "@fluentui/react";
 import { useRerender, useLatest } from "@core";
 import { useLabels } from "@labels";
+import { IUiCommand } from "@ui";
 import { useDataProviderEvents } from "@data";
 import type { IDatasetControlInternal } from "@controls/dataset-control/runtime";
 import { useProvidePart, useRuntime } from "@controls/runtime-host";
@@ -27,23 +27,22 @@ export const Settings = (props: ISettingsProps) => {
     const provider = useDataProviderEvents(['onLoading']);
     const { rerender } = useRerender();
 
-    const items = settings.getSettings().map((setting): IContextualMenuItem => ({
+    const commands = settings.getSettings().map((setting): IUiCommand => ({
         key: setting.key,
         text: setting.label,
-        canCheck: true,
         checked: setting.isChecked,
-        onClick: () => {
+        onExecute: () => {
             setting.onChange(!setting.isChecked);
             rerender();
         },
     }));
 
-    if (items.length === 0) {
+    if (commands.length === 0) {
         return null;
     }
     return <TaskGridUiSettingsMenu
         text={labels.get('taskGrid.settings')}
-        items={items}
+        commands={commands}
         disabled={provider.isLoading()}
         //reads the settings again as the menu opens
         onMenuOpen={rerender}

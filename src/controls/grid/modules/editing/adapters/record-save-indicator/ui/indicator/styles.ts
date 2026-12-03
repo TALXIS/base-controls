@@ -9,11 +9,13 @@ export const getRecordSaveUiIndicatorStyles = (theme: ITheme) => {
             alignItems: 'center',
             justifyContent: 'center'
         },
-        saveSuccessBtn: {
-            color: theme.semanticColors.successIcon,
+        status: {
+            '[data-icon-name="SkypeCircleCheck"]': {
+                color: theme.semanticColors.successIcon,
+            },
+            '[data-icon-name="StatusErrorFull"]': {
+                color: theme.semanticColors.errorIcon,
+            },
         },
-        saveErrorBtn: {
-            color: theme.semanticColors.errorIcon,
-        }
     })
 }

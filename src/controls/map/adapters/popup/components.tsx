@@ -1,3 +1,4 @@
+import type { IRecord } from "@talxis/client-libraries";
 import type { ICardBodyComponents, IFieldListComponents, IFieldValueComponents } from "@ui";
 import type { IMapPopupHeaderComponents } from "./MapPopupHeader";
 
@@ -10,8 +11,14 @@ export interface IMapPopupRendererComponents {
     field?: Partial<IFieldValueComponents>;
 }
 
+/** What a pin's whole popup content is handed. */
+export interface IMapPopupRenderProps {
+    /** The record behind the pin. */
+    record: IRecord;
+}
+
 /** A pin's popup content: the whole of it, or the default's parts. */
 export interface IMapPopupComponents extends IMapPopupRendererComponents {
     /** The whole content, composed from `MapPopup`'s parts; the other keys go unused with it. */
-    onRender?: () => JSX.Element | null;
+    onRender?: (props: IMapPopupRenderProps) => JSX.Element | null;
 }

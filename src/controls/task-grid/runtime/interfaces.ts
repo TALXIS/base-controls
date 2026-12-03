@@ -1,4 +1,4 @@
-import type { ICommandBarItemProps, IContextualMenuItem } from "@fluentui/react";
+import type { IUiCommand } from "@ui/slots";
 import type { ITaskSavingChains } from "./saving";
 import type { IDatasetControl, IDatasetControlStore } from "@controls/dataset-control/runtime";
 import type { IPcfContext } from "@pcf/interfaces";
@@ -8,7 +8,7 @@ import type { IFieldMapping, ITaskDataProvider, ITaskView, ITaskViewData } from 
 import type { ITaskActions } from "./tasks";
 
 /** A hook that changes an item `TaskDatasetControl.Ribbon` draws in place. */
-export type TaskRibbonCommandUiHook = (item: IContextualMenuItem) => void;
+export type TaskRibbonCommandUiHook = (command: IUiCommand) => void;
 
 /** What the runtime reads of the grid's task tree. */
 export interface ITaskGridTree {
@@ -64,8 +64,8 @@ export interface ITaskRuntime extends IRuntime {
     /** How many hours a day of a task's duration holds. */
     getHoursPerDay(): number;
     readonly hooks: ITaskRuntimeHooks;
-    /** Copies of the items with every ribbon command UI hook applied, sub-menus included. */
-    getRibbonCommandItems(items: ICommandBarItemProps[]): ICommandBarItemProps[];
+    /** Copies of the commands with every ribbon command UI hook applied, sub-menus included. */
+    getRibbonCommands(commands: IUiCommand[]): IUiCommand[];
 }
 
 declare module "@controls/dataset-control/runtime/interfaces" {

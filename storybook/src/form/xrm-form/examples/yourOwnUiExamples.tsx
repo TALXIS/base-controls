@@ -21,8 +21,9 @@ const GridExample = () => <XrmForm onLoad={loadAccount} components={{
 }} />
 `
 
-const RIBBON_COMMAND_CODE = `import { CommandBar, XrmForm } from '@talxis/base-controls'
+const RIBBON_COMMAND_CODE = `import { FormRibbonComponents, XrmForm } from '@talxis/base-controls'
 import type { IXrmFormContext } from '@talxis/base-controls'
+import { ActionButton, Stack } from '@fluentui/react'
 import { loadAccount } from './account'
 
 const GridExample = () => {
@@ -30,12 +31,10 @@ const GridExample = () => {
     return <XrmForm onLoad={loadAccount} onFormReady={params => setFormContext(params.formContext)} components={{
         ribbon: {
             //keeps Save and adds a command of your own
-            onRender: props => <CommandBar {...props} items={[...props.items, {
-                key: 'releaseHold',
-                text: 'Release credit hold',
-                iconProps: { iconName: 'Unlock' },
-                onClick: () => formContext?.getAttribute('creditonhold').setValue(false),
-            }]} />,
+            onRender: props => <Stack horizontal verticalAlign='center'>
+                {FormRibbonComponents.onRender(props)}
+                <ActionButton text='Release credit hold' iconProps={{ iconName: 'Unlock' }} onClick={() => formContext?.getAttribute('creditonhold').setValue(false)} />
+            </Stack>,
         },
     }} />
 }

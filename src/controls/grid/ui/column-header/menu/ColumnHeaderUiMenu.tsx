@@ -1,12 +1,15 @@
 import { useMemo } from "react";
-import { IContextualMenuItem, IContextualMenuProps } from "@fluentui/react";
 import { useAppTheme } from "@theme";
+import type { IUiCommandGroup } from "@ui";
 import { ColumnHeaderUiMenuComponents, IColumnHeaderUiMenuComponents } from "./components";
 import { getColumnHeaderUiMenuStyles } from "./styles";
 
-export interface IColumnHeaderUiMenuProps extends Omit<IContextualMenuProps, 'items'> {
+export interface IColumnHeaderUiMenuProps {
     /** What the menu offers. Nothing to offer is nothing to draw. */
-    items?: IContextualMenuItem[];
+    groups?: IUiCommandGroup[];
+    /** The element the menu is drawn against. */
+    anchor?: HTMLElement;
+    onDismiss: () => void;
     components?: Partial<IColumnHeaderUiMenuComponents>;
 }
 
@@ -14,32 +17,11 @@ export interface IColumnHeaderUiMenuProps extends Omit<IContextualMenuProps, 'it
 export const ColumnHeaderUiMenu = (props: IColumnHeaderUiMenuProps) => {
     //the menu is drawn on the surface, not in the header
     const theme = useAppTheme();
-    const { components: _, ...menuProps } = props;
     const components = { ...ColumnHeaderUiMenuComponents, ...props.components };
     const styles = useMemo(() => getColumnHeaderUiMenuStyles(theme), [theme]);
 
-    if (!props.items?.length) {
+    if (!props.groups?.length) {
         return null;
     }
-    return components.onRender({
-        ...menuProps,
-        items: props.items,
-        calloutProps: { preventDismissOnEvent: preventDismissOnEvent, className: styles.menu, ...props.calloutProps },
-    });
+    return components.onRender({ className: styles.menu, groups: props.groups, anchor: props.anchor, onDismiss: props.onDismiss });
 };
-
-const preventDismissOnEvent = (e: Event | React.MouseEvent<Element, MouseEvent> | React.KeyboardEvent<Element> | React.FocusEvent<Element, Element>) => {
-    if (e.type !== 'scroll') {
-        return false;
-    }
-    const target = e.target as HTMLElement;
-    //the grid's viewport scrolls the rows under the header, which stays put
-    if (target?.classList?.contains('ag-grid-viewport') || target?.classList?.contains('ag-body-vertical-scroll-viewport')) {
-        return true;
-    }
-    //ios outputs horizontal scroll if focused in callout btn.
-    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
-        return true;
-    }
-    return false;
-}

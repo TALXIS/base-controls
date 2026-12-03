@@ -1,9 +1,9 @@
 export * from './namespace';
 export type { IFieldListProps, IFieldListComponents } from './list';
-export type { IFieldValueProps, IFieldValueComponents } from './value';
-export type { IFieldOptionSetProps, IFieldOptionSetComponents } from './option-set';
-export type { IFieldDateRangeProps, IFieldDateRangeComponents } from './date-range';
-export type { IFieldProgressProps, IFieldProgressComponents } from './progress';
+export type { IFieldValueProps, IFieldValueComponents, IFieldValueIconRenderProps } from './value';
+export type { IFieldOptionSetProps, IFieldOptionSetComponents, IFieldOptionSetRenderProps } from './option-set';
+export type { IFieldDateRangeProps, IFieldDateRangeComponents, IFieldDateRangeIconRenderProps } from './date-range';
+export type { IFieldProgressProps, IFieldProgressComponents, IFieldProgressBarRenderProps } from './progress';
 export { FieldListComponents } from './list';
 export { FieldValueComponents } from './value';
 export { FieldOptionSetComponents } from './option-set';

@@ -145,15 +145,19 @@ export const RecordDataGrid = (props: { editable?: boolean }) => {
 
 const V9_FILE: IGridExampleFile = {
     name: 'v9.tsx',
-    code: `import { IErrorMessageBarComponents, INotificationMessageBarComponents, useTheme } from '@talxis/base-controls'
-import { ContextualMenuItemType, IButtonProps, ICommandBarItemProps, ICommandBarProps, IContextualMenuItem, Icon, IIconProps, IPanelProps, MessageBarType } from '@fluentui/react'
+    code: `import {
+    ErrorMessageBar, IDatasetControlComponents, IDatasetControlUiEmptyStateComponents, IDatasetControlUiPageSizeSwitcherComponents, IDatasetControlUiPaginationComponents,
+    IDatasetControlUiQuickFindComponents, IEditColumnsComponents, IErrorMessageBarComponents, INotificationMessageBarComponents, IRibbonComponents, IRuntimeMountErrorComponents,
+    IUiCalloutRenderProps, IUiCommand, IUiCommandGroup, IUiMenuButtonRenderProps, IUserQueriesComponents, IViewSwitcherComponents, useTheme,
+} from '@talxis/base-controls'
+import { Icon } from '@fluentui/react'
 import {
     Button, Caption1, DrawerBody, DrawerFooter, DrawerHeader, DrawerHeaderTitle, FluentProvider, Input, Menu, MenuButton, MenuDivider, MenuGroup,
     MenuGroupHeader, MenuItem, MenuList, MenuPopover, MenuTrigger, MessageBar, MessageBarActions, MessageBarBody, MessageBarTitle, OverlayDrawer,
     Overflow, OverflowItem, Popover, PopoverSurface, Subtitle2, Tag, Toolbar, ToolbarButton, Tooltip, useIsOverflowItemVisible, useOverflowMenu, webDarkTheme, webLightTheme,
 } from '@fluentui/react-components'
 import {
-    ArrowClockwiseRegular, ArrowLeftRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ColumnEditRegular, CopyRegular,
+    ArrowClockwiseRegular, ArrowLeftRegular, ArrowNextRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular,
     DeleteRegular, DismissRegular, SaveEditRegular, SaveRegular, SettingsRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SearchRegular, TrophyRegular, WarningRegular,
 } from '@fluentui/react-icons'
 import { RecordDataGrid } from './RecordDataGrid'
@@ -161,7 +165,6 @@ import { RecordDataGrid } from './RecordDataGrid'
 //the parts name their icons the Fluent v8 way
 const ICONS: { [iconName: string]: JSX.Element } = {
     Refresh: <ArrowClockwiseRegular />,
-    DoubleChevronLeft: <ArrowPreviousRegular />,
     Back: <ArrowLeftRegular />,
     Forward: <ArrowRightRegular />,
     Undo: <ArrowUndoRegular />,
@@ -179,20 +182,20 @@ const ICONS: { [iconName: string]: JSX.Element } = {
     ColumnOptions: <ColumnEditRegular />,
 }
 
-const toIcon = (iconProps?: IIconProps) => iconProps?.iconName ? ICONS[iconProps.iconName] ?? <Icon iconName={iconProps.iconName} /> : undefined
+const toIcon = (iconName?: string) => iconName ? ICONS[iconName] ?? <Icon iconName={iconName} /> : undefined
 
 const withTooltip = (content: string | undefined, element: JSX.Element, key?: string) => content ? <Tooltip key={key} content={content} relationship='label'>{element}</Tooltip> : element
 
-const OverflowMenuItem = (props: { item: ICommandBarItemProps }) => {
-    const isVisible = useIsOverflowItemVisible(props.item.key)
-    if (isVisible || !props.item.onClick) {
+const OverflowMenuItem = (props: { command: IUiCommand }) => {
+    const isVisible = useIsOverflowItemVisible(props.command.key)
+    if (isVisible || !props.command.onExecute) {
         return null
     }
-    return <MenuItem icon={toIcon(props.item.iconProps)} disabled={props.item.disabled} onClick={event => props.item.onClick!(event as any, props.item)}>{props.item.text ?? props.item.title}</MenuItem>
+    return <MenuItem icon={toIcon(props.command.iconName)} disabled={props.command.disabled} onClick={event => props.command.onExecute!({ shiftKey: event.shiftKey })}>{props.command.text}</MenuItem>
 }
 
 //the commands that no longer fit, under a "more" button
-const OverflowMenu = (props: { items: ICommandBarItemProps[] }) => {
+const OverflowMenu = (props: { commands: IUiCommand[] }) => {
     const { ref, isOverflowing } = useOverflowMenu()
     if (!isOverflowing) {
         return null
@@ -202,110 +205,111 @@ const OverflowMenu = (props: { items: ICommandBarItemProps[] }) => {
             <ToolbarButton ref={ref} icon={<MoreHorizontalRegular />} aria-label='More commands' style={{ flexShrink: 0, minWidth: 32 }} />
         </MenuTrigger>
         <MenuPopover>
-            <MenuList>{props.items.map(item => <OverflowMenuItem key={item.key} item={item} />)}</MenuList>
+            <MenuList>{props.commands.map(command => <OverflowMenuItem key={command.key} command={command} />)}</MenuList>
         </MenuPopover>
     </Menu>
 }
 
-const ToolbarItem = (props: { item: ICommandBarItemProps }) => {
-    const { item } = props
-    if (!item.onClick) {
-        return <Caption1 style={{ padding: '0 8px', alignSelf: 'center' }}>{item.text}</Caption1>
+const ToolbarItem = (props: { command: IUiCommand }) => {
+    const { command } = props
+    if (!command.onExecute) {
+        return <Caption1 style={{ padding: '0 8px', alignSelf: 'center' }}>{command.text}</Caption1>
     }
-    const button = <ToolbarButton icon={toIcon(item.iconProps)} disabled={item.disabled} onClick={event => item.onClick!(event as any, item)}>{item.iconOnly ? undefined : item.text}</ToolbarButton>
+    const button = <ToolbarButton icon={toIcon(command.iconName)} disabled={command.disabled} onClick={event => command.onExecute!({ shiftKey: event.shiftKey })}>{command.iconOnly ? undefined : command.text}</ToolbarButton>
     //an icon-only command names itself through its tooltip
-    return item.iconOnly ? <Tooltip content={item.title ?? item.text ?? ''} relationship='label'>{button}</Tooltip> : button
+    return command.iconOnly ? <Tooltip content={command.title ?? command.text} relationship='label'>{button}</Tooltip> : button
 }
 
-/** A v8 command bar's items as a v9 toolbar that overflows into a menu. */
-const CommandToolbar = (props: ICommandBarProps & { align?: 'start' | 'end', fixed?: boolean }) => {
-    const items = [...props.items, ...props.farItems ?? []]
-    if (items.length === 0) {
+/** Commands as a v9 toolbar that overflows into a menu. */
+const CommandToolbar = (props: { commands: IUiCommand[], className?: string, align?: 'start' | 'end', fixed?: boolean }) => {
+    if (props.commands.length === 0) {
         return null
     }
     //a few commands in a box sized to its content have nothing to overflow into
     if (props.fixed) {
-        return <Toolbar size='small'>{items.map(item => <ToolbarItem key={item.key} item={item} />)}</Toolbar>
+        return <Toolbar size='small'>{props.commands.map(command => <ToolbarItem key={command.key} command={command} />)}</Toolbar>
     }
     return <Overflow>
         <Toolbar size='small' className={props.className} style={{ width: '100%', minWidth: 0, overflow: 'hidden', flexWrap: 'nowrap', justifyContent: props.align === 'end' ? 'flex-end' : undefined }}>
-            {items.map(item => <OverflowItem key={item.key} id={item.key}>
-                <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}><ToolbarItem item={item} /></span>
+            {props.commands.map(command => <OverflowItem key={command.key} id={command.key}>
+                <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}><ToolbarItem command={command} /></span>
             </OverflowItem>)}
-            <OverflowMenu items={items} />
+            <OverflowMenu commands={props.commands} />
         </Toolbar>
     </Overflow>
 }
 
-//a header and the section after it make one scrolling group
-const renderMenuItems = (items: IContextualMenuItem[], selectedText?: string): React.ReactNode[] => items.map((item, index) => {
-    switch (item.itemType) {
-        case ContextualMenuItemType.Divider:
-            return <MenuDivider key={item.key} />
-        case ContextualMenuItemType.Header:
-            return items[index + 1]?.itemType === ContextualMenuItemType.Section ? null : <MenuGroupHeader key={item.key}>{item.text}</MenuGroupHeader>
-        case ContextualMenuItemType.Section: {
-            const header = items[index - 1]?.itemType === ContextualMenuItemType.Header ? items[index - 1] : undefined
-            return <MenuGroup key={item.key}>
-                {header && <MenuGroupHeader>{header.text}</MenuGroupHeader>}
-                <div style={{ maxHeight: 216, overflowY: 'auto' }}>{renderMenuItems(item.sectionProps?.items ?? [], selectedText)}</div>
-            </MenuGroup>
-        }
-        default:
-            return <MenuItem key={item.key} icon={item.checked || item.text === selectedText ? <CheckmarkRegular /> : toIcon(item.iconProps)} disabled={item.disabled} onClick={event => item.onClick?.(event as any, item)}>{item.text}</MenuItem>
+//a titled group scrolls on its own; untitled ones follow a divider
+const renderGroups = (groups: IUiCommandGroup[], selectedKey?: string) => groups.filter(group => group.commands.length > 0).map((group, index) => {
+    const items = group.commands.map(command => <MenuItem key={command.key} icon={command.checked || command.key === selectedKey ? <CheckmarkRegular /> : toIcon(command.iconName)} disabled={command.disabled} onClick={() => command.onExecute?.()}>{command.text}</MenuItem>)
+    if (group.title === undefined) {
+        return <React.Fragment key={group.key}>{index > 0 && <MenuDivider />}{items}</React.Fragment>
     }
+    return <MenuGroup key={group.key}>
+        <MenuGroupHeader>{group.title}</MenuGroupHeader>
+        <div style={{ maxHeight: 216, overflowY: 'auto' }}>{items}</div>
+    </MenuGroup>
 })
 
 /** A button with a menu, such as the view switcher, as a Fluent v9 menu button. */
-const MenuFromButton = (props: IButtonProps) => <Menu onOpenChange={(_, data) => data.open && props.onMenuClick?.(undefined as any, props)}>
+const MenuFromButton = (props: IUiMenuButtonRenderProps) => <Menu onOpenChange={(_, data) => data.open && props.onMenuOpen?.()}>
     <MenuTrigger disableButtonEnhancement>
         <MenuButton appearance='subtle' disabled={props.disabled} title={props.title}>{props.text}</MenuButton>
     </MenuTrigger>
     <MenuPopover>
-        <MenuList>{renderMenuItems(props.menuProps?.items ?? [], props.text)}</MenuList>
+        <MenuList>{renderGroups(props.groups, props.selectedKey)}</MenuList>
     </MenuPopover>
 </Menu>
 
-const INTENTS: { [type: number]: 'error' | 'warning' | 'success' } = {
-    [MessageBarType.error]: 'error',
-    [MessageBarType.warning]: 'warning',
-    [MessageBarType.success]: 'success',
+//an element, a ref to one, or a point on the page
+const toPopoverTarget = (anchor: IUiCalloutRenderProps['anchor']) => {
+    if (anchor instanceof HTMLElement) {
+        return anchor
+    }
+    if ('current' in anchor) {
+        return anchor.current
+    }
+    return { getBoundingClientRect: () => new DOMRect(anchor.left, anchor.top, 0, 0) }
 }
+
+const INTENTS = { ERROR: 'error', WARNING: 'warning', INFO: 'info', SUCCESS: 'success' } as const
 
 //the bar of one message, the summary of several, and each message unfolded under it
 const notifications: Partial<INotificationMessageBarComponents> = {
-    onRenderMessageBar: props => <MessageBar intent={INTENTS[props.messageBarType ?? MessageBarType.info] ?? 'info'} style={props.variant === 'child' ? undefined : { margin: '0 8px 8px' }}>
+    onRenderMessageBar: props => <MessageBar intent={INTENTS[props.level]} style={props.variant === 'child' ? undefined : { margin: '0 8px 8px' }}>
         <MessageBarBody>{props.children}</MessageBarBody>
-        {(props.actions || props.onDismiss) && <MessageBarActions containerAction={props.onDismiss && <Button appearance='transparent' size='small' icon={<DismissRegular />} aria-label='Close' onClick={event => props.onDismiss!(event as any)} />}>
+        {(props.actions || props.onDismiss) && <MessageBarActions containerAction={props.onDismiss && <Button appearance='transparent' size='small' icon={<DismissRegular />} aria-label='Close' onClick={props.onDismiss} />}>
             {props.actions}
         </MessageBarActions>}
     </MessageBar>,
     //a click anywhere on the summary unfolds the messages
-    onRenderToggleButton: () => <Button appearance='transparent' size='small' icon={<ChevronDownRegular />} aria-label='Show the messages' />,
-    //a list under the summary in place of a menu
-    onRenderMenu: props => <div style={{ display: 'grid', gap: 4, margin: '0 8px 8px' }}>
-        {props.items.map(item => <React.Fragment key={item.key}>{props.onRenderContextualMenuItem?.(item)}</React.Fragment>)}
-    </div>,
+    onRenderToggleButton: props => <Button appearance='transparent' size='small' icon={props.isUnfolded ? <ChevronUpRegular /> : <ChevronDownRegular />} aria-label='Show the messages' />,
+    //a list under the summary in place of a callout
+    onRenderList: props => <div style={{ display: 'grid', gap: 4, margin: '0 8px 8px' }}>{props.children}</div>,
 }
 
-/** A v8 panel's props as a v9 drawer. */
-const PanelDrawer = (props: IPanelProps & { children?: React.ReactNode, keepOpenOnEscape?: boolean, fill?: boolean }) => <OverlayDrawer open position='end' size='medium' onOpenChange={(_, data) => !data.open && !(props.keepOpenOnEscape && data.type === 'escapeKeyDown') && props.onDismiss?.()}>
+/** A panel as a v9 drawer. */
+const PanelDrawer = (props: { title: string, children?: React.ReactNode, footer: React.ReactNode, onDismiss: () => void, keepOpenOnEscape?: boolean, fill?: boolean }) => <OverlayDrawer open position='end' size='medium' onOpenChange={(_, data) => !data.open && !(props.keepOpenOnEscape && data.type === 'escapeKeyDown') && props.onDismiss()}>
     <DrawerHeader>
-        <DrawerHeaderTitle action={<Button appearance='subtle' icon={<DismissRegular />} aria-label='Close' onClick={() => props.onDismiss?.()} />}>{props.headerText}</DrawerHeaderTitle>
+        <DrawerHeaderTitle action={<Button appearance='subtle' icon={<DismissRegular />} aria-label='Close' onClick={props.onDismiss} />}>{props.title}</DrawerHeaderTitle>
     </DrawerHeader>
     <DrawerBody style={props.fill ? { display: 'flex', flexDirection: 'column', padding: 0 } : undefined}>{props.children}</DrawerBody>
-    <DrawerFooter>{props.onRenderFooterContent?.()}</DrawerFooter>
+    <DrawerFooter>{props.footer}</DrawerFooter>
 </OverlayDrawer>
 
-//a failed load of the control, the ribbon or the column editor
+//a failed load of the ribbon or the column editor
 const errorBar: Partial<IErrorMessageBarComponents> = {
     onRender: props => <MessageBar intent='error' style={{ margin: 8 }}>
         <MessageBarBody>{props.children}</MessageBarBody>
         <MessageBarActions>{props.actions}</MessageBarActions>
     </MessageBar>,
-    onRenderTooltip: props => withTooltip(typeof props.content === 'string' ? props.content : undefined, <span>{props.children}</span>),
-    onRenderTitle: props => <MessageBarTitle>{props.children}</MessageBarTitle>,
-    onRenderCommandBar: props => <CommandToolbar {...props} fixed />,
+    onRenderTitle: props => withTooltip(props.text, <MessageBarTitle>{props.text}</MessageBarTitle>),
+    onRenderCommands: props => <CommandToolbar commands={props.commands} fixed />,
+}
+
+//a failed mount of the control or the ribbon, as the same bar
+const mountError: Partial<IRuntimeMountErrorComponents> = {
+    onRender: props => <ErrorMessageBar title={props.title} details={props.details} onRetry={props.onRetry} onOpenDetails={props.onOpenDetails && (() => props.onOpenDetails!())} components={errorBar} />,
 }
 
 //v9 copies the provider's class onto its popups
@@ -316,96 +320,118 @@ const V9Container = (props: JSX.IntrinsicElements['div']) => {
     </FluentProvider>
 }
 
-/** The pieces of every part, drawn with Fluent UI v9. */
-export const V9 = {
-    control: {
-        container: { onRender: props => <V9Container {...props} /> },
-        mountError: errorBar,
+const control: IDatasetControlComponents = {
+    container: { onRender: props => <V9Container {...props} /> },
+    mountError,
+}
+
+const viewSwitcher: IViewSwitcherComponents = {
+    onRender: props => <MenuFromButton {...props} />,
+}
+
+const ribbon: IRibbonComponents = {
+    commandBar: { onRender: props => <CommandToolbar commands={props.commands} className={props.className} align={props.align} /> },
+    mountError,
+}
+
+const quickFind: Partial<IDatasetControlUiQuickFindComponents> = {
+    onRenderTextField: props => <Input
+        className={props.className}
+        style={{ width: '100%' }}
+        value={props.text}
+        placeholder={props.placeholder}
+        disabled={props.disabled}
+        autoFocus={props.autoFocus}
+        onClick={props.onClick}
+        onBlur={props.onBlur}
+        onKeyDown={event => event.key === 'Enter' && props.onSearch()}
+        onChange={(_, data) => props.onTextChange(data.value)}
+        contentAfter={<>
+            {props.onClear && <Button size='small' appearance='transparent' icon={<DismissRegular />} aria-label='Clear' onClick={props.onClear} />}
+            <Button size='small' appearance='transparent' icon={<SearchRegular />} aria-label='Search' onClick={props.onSearch} />
+        </>} />,
+    compact: {
+        onRender: props => withTooltip(props.text, <Button appearance='subtle' icon={<SearchRegular />} aria-label={props.text} disabled={props.disabled} onClick={props.onExpand} />),
     },
-    viewSwitcher: {
-        onRender: props => <MenuFromButton {...props} />,
-    },
-    ribbon: {
-        commandBar: { onRender: props => <CommandToolbar {...props} /> },
-        mountError: errorBar,
-    },
-    quickFind: {
-        onRenderTextField: (props: any) => <Input
-            className={props.className}
-            style={{ width: '100%' }}
-            value={props.value}
-            placeholder={props.placeholder}
-            disabled={props.disabled}
-            autoFocus={props.autoFocus}
-            onClick={props.onClick}
-            onBlur={props.onBlur}
-            onKeyUp={props.onKeyUp}
-            onChange={(event, data) => props.onChange?.(event, data.value)}
-            contentAfter={<>
-                {props.deleteButtonProps && <Button size='small' appearance='transparent' icon={<DismissRegular />} onClick={props.deleteButtonProps.onClick} />}
-                <Button size='small' appearance='transparent' icon={<SearchRegular />} onClick={props.suffixItems?.[0]?.onClick} />
-            </>} />,
-        compact: {
-            onRender: props => withTooltip(props.title, <Button appearance='subtle' icon={<SearchRegular />} aria-label={props.ariaLabel} disabled={props.disabled} onClick={props.onClick as any} />),
+    callout: {
+        onRender: props => <Popover open positioning={{ target: toPopoverTarget(props.anchor), position: 'below', align: 'start' }} onOpenChange={(_, data) => !data.open && props.onDismiss?.()}>
+            <PopoverSurface style={{ maxWidth: 300, display: 'grid', gap: 8 }}>{props.children}</PopoverSurface>
+        </Popover>,
+        likeWarning: {
+            onRender: props => <MessageBar intent='warning'><MessageBarBody>{props.children}</MessageBarBody></MessageBar>,
+            //the bar draws its own icon
+            onRenderIcon: () => null,
         },
-        callout: {
-            //a v9 popover positioned on the field the quick find hands it
-            onRender: props => <Popover open positioning={{ target: document.querySelector(props.target as string) as HTMLElement, position: 'below', align: 'start' }} onOpenChange={(_, data) => !data.open && props.onDismiss?.()}>
-                <PopoverSurface style={{ maxWidth: 300, display: 'grid', gap: 8 }}>{props.children}</PopoverSurface>
-            </Popover>,
-            onRenderLikeWarning: props => <MessageBar intent='warning'><MessageBarBody>{props.text}</MessageBarBody></MessageBar>,
-            onRenderDescription: props => <Caption1>{props.columnsHintStart} <b>{props.columnsHintOperator}</b> {props.columnsHintEnd}</Caption1>,
-            onRenderColumns: props => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{props.children}</div>,
-            onRenderColumn: props => <Tag size='extra-small' appearance='brand' shape='circular'>{props.column.displayName}</Tag>,
+        columnList: {
+            onRender: props => <div {...props} style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }} />,
+            onRenderDescription: props => <Caption1 style={{ flexBasis: '100%' }}>{props.start} <b>{props.operator}</b> {props.end}</Caption1>,
+            onRenderColumn: props => <Tag size='extra-small' appearance='brand' shape='circular'>{props.text}</Tag>,
         },
-    },
-    editColumns: {
-        button: {
-            onRenderButton: props => <Button appearance='subtle' icon={toIcon(props.iconProps)} aria-label={props.ariaLabel} disabled={props.disabled} onClick={props.onClick as any}>{props.text}</Button>,
-            onRender: props => withTooltip(typeof props.content === 'string' ? props.content : undefined, <span>{props.children}</span>),
-        },
-        panel: {
-            //Escape would drop the edit without asking
-            onRender: props => <PanelDrawer {...props} keepOpenOnEscape />,
-            onRenderFooter: props => <>
-                <Button appearance='primary' disabled={props.isSaveDisabled} onClick={props.onSave}>{props.saveText}</Button>
-                <Button onClick={props.onCancel}>{props.cancelText}</Button>
-            </>,
-            onRenderCommandBar: props => <CommandToolbar {...props} />,
-        },
-        errorMessage: errorBar,
-    },
-    notifications,
-    emptyState: {
-        onRenderIcon: () => <DocumentSearchRegular fontSize={48} />,
-        onRenderText: props => <Subtitle2>{props.children}</Subtitle2>,
-    },
-    pagination: {
-        onRender: props => <CommandToolbar {...props} align='end' />,
-    },
-    pageSizeSwitcher: {
-        onRender: props => <MenuFromButton {...props} />,
-    },
-    //the Manage views panel and the control inside it
-    get userQueries() {
-        return {
-            manageViewsPanel: {
-                onRender: (props: IPanelProps) => <PanelDrawer {...props} fill />,
-                onRenderCloseButton: (props: IButtonProps) => <Button onClick={props.onClick as any}>{props.text}</Button>,
-            },
-            manageViews: {
-                datasetControl: {
-                    ...V9.control,
-                    ribbon: V9.ribbon,
-                    quickFind: V9.quickFind,
-                    pagination: V9.pagination,
-                    //the body's slot draws v9's DataGrid in place of the grid
-                    body: { onRender: ({ children, ...props }: React.HTMLAttributes<HTMLDivElement>) => <div {...props}><RecordDataGrid editable /></div> },
-                },
-            },
-        }
     },
 }
+
+const editColumns: IEditColumnsComponents = {
+    button: {
+        onRender: props => withTooltip(props.isCompact ? props.text : undefined, <Button appearance='subtle' icon={toIcon(props.iconName)} aria-label={props.text} disabled={props.disabled} onClick={props.onClick}>{props.isCompact ? undefined : props.text}</Button>),
+    },
+    panel: {
+        //Escape would drop the edit without asking
+        onRender: props => <PanelDrawer {...props} keepOpenOnEscape />,
+        onRenderCommands: props => <CommandToolbar commands={props.commands} className={props.className} />,
+        footer: {
+            onRenderSaveButton: props => <Button appearance='primary' disabled={props.disabled} onClick={props.onSave}>{props.text}</Button>,
+            onRenderCancelButton: props => <Button onClick={props.onCancel}>{props.text}</Button>,
+        },
+    },
+    errorMessage: errorBar,
+}
+
+const emptyState: Partial<IDatasetControlUiEmptyStateComponents> = {
+    onRenderIcon: () => <DocumentSearchRegular fontSize={48} />,
+    onRenderText: props => <Subtitle2>{props.text}</Subtitle2>,
+}
+
+const PAGE_ICONS = { first: <ArrowPreviousRegular />, previous: <ArrowLeftRegular />, next: <ArrowRightRegular />, last: <ArrowNextRegular /> }
+
+const pagination: Partial<IDatasetControlUiPaginationComponents> = {
+    onRenderButton: props => withTooltip(props.title, <Button appearance='subtle' icon={PAGE_ICONS[props.target]} aria-label={props.title} disabled={props.disabled} onClick={props.onMove} />),
+    pageNumberField: {
+        onRender: props => <Input
+            className={props.className}
+            style={{ width: 48 }}
+            value={props.text}
+            aria-label={props.ariaLabel}
+            disabled={props.disabled}
+            onChange={(_, data) => props.onTextChange(data.value)}
+            onBlur={props.onCommit}
+            onKeyDown={event => event.key === 'Enter' ? props.onCommit() : event.key === 'Escape' && props.onCancel()} />,
+    },
+}
+
+const pageSizeSwitcher: Partial<IDatasetControlUiPageSizeSwitcherComponents> = {
+    onRender: props => <MenuFromButton {...props} />,
+}
+
+//the Manage views panel and the control inside it
+const userQueries: IUserQueriesComponents = {
+    manageViewsPanel: {
+        onRender: props => <PanelDrawer {...props} fill />,
+        onRenderCloseButton: props => <Button onClick={props.onClose}>{props.text}</Button>,
+    },
+    manageViews: {
+        datasetControl: {
+            ...control,
+            ribbon,
+            quickFind,
+            pagination,
+            //the body's slot draws v9's DataGrid in place of the grid
+            body: { onRender: ({ children, ...props }) => <div {...props}><RecordDataGrid editable /></div> },
+        },
+    },
+}
+
+/** The pieces of every part, drawn with Fluent UI v9. */
+export const V9 = { control, viewSwitcher, ribbon, quickFind, editColumns, notifications, emptyState, pagination, pageSizeSwitcher, userQueries }
 `,
 }
 

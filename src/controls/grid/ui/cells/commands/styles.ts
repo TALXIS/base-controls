@@ -1,5 +1,6 @@
-import { mergeStyleSets } from "@fluentui/react";
+import { ITheme, mergeStyleSets } from "@fluentui/react";
 import { IAlignment } from "@core";
+import { DESTRUCTIVE_COMMAND_CLASS } from "@ui";
 
 /** What the grid tells a click on a cell's commands apart by. */
 export const CELL_COMMANDS_CLASS = 'talxis__baseControl__GridCellCommands';
@@ -7,7 +8,10 @@ export const CELL_COMMANDS_CLASS = 'talxis__baseControl__GridCellCommands';
 //what a bar is down to once everything it holds is in the menu: the button that opens it
 const OVERFLOW_BUTTON_WIDTH = 40;
 
-export const getCellUiCommandsStyles = (alignment: IAlignment) => mergeStyleSets({
+//Fluent's icon font size in a command bar
+const ICON_SIZE = 16;
+
+export const getCellUiCommandsStyles = (alignment: IAlignment, theme: ITheme) => mergeStyleSets({
     commandsRoot: {
         //after the value, or before it where the column reads from the right
         order: alignment === 'right' ? 1 : 2,
@@ -19,12 +23,26 @@ export const getCellUiCommandsStyles = (alignment: IAlignment) => mergeStyleSets
     commandBar: {
         width: '100%',
         minWidth: 0,
+        selectors: {
+            //the bar brings no inset of its own
+            '.ms-CommandBar': {
+                padding: 0,
+            },
+            '.ms-CommandBar-primaryCommand': {
+                justifyContent: alignment === 'right' ? 'flex-start' : 'flex-end',
+            },
+            [`.${DESTRUCTIVE_COMMAND_CLASS} .ms-Button-icon, .${DESTRUCTIVE_COMMAND_CLASS}:hover .ms-Button-icon, .${DESTRUCTIVE_COMMAND_CLASS}:active .ms-Button-icon`]: {
+                color: theme.semanticColors.errorIcon,
+            },
+        },
     },
-    //the bar brings no inset of its own
-    commandBarRoot: {
-        padding: 0,
-    },
-    primarySet: {
-        justifyContent: alignment === 'right' ? 'flex-start' : 'flex-end',
+    imageIcon: {
+        width: ICON_SIZE,
+        height: ICON_SIZE,
+        '& img': {
+            width: ICON_SIZE,
+            height: ICON_SIZE,
+            objectFit: 'contain',
+        },
     },
 });

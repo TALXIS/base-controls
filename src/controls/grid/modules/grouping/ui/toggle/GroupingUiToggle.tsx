@@ -24,13 +24,10 @@ export const GroupingUiToggle = (props: IGroupingUiToggleProps) => {
     return components.onRender({
         className: getClassNames([GROUPING_TOGGLE_CLASS, styles.container]),
         children: components.onRenderButton({
+            className: styles.button,
             isExpanded: props.isExpanded,
-            iconProps: { iconName: props.isExpanded ? 'ChevronDown' : 'ChevronRight' },
-            ariaLabel: props.isExpanded ? props.collapseText : props.expandText,
-            title: props.isExpanded ? props.collapseText : props.expandText,
-            'aria-expanded': props.isExpanded,
-            styles: { root: styles.button, icon: styles.icon, iconHovered: styles.iconHovered, iconPressed: styles.iconPressed },
-            onClick: props.onToggle,
+            text: props.isExpanded ? props.collapseText : props.expandText,
+            onToggle: props.onToggle,
         }),
     });
 };

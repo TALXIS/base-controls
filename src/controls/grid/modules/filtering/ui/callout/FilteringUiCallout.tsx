@@ -1,11 +1,11 @@
 import { useMemo } from "react";
-import { Target } from "@fluentui/react";
 import { FilteringUiCalloutComponents, IFilteringUiCalloutComponents } from "./components";
 import { getFilteringUiCalloutStyles } from "./styles";
+import { FilteringUiCalloutHeader } from "./header";
 
 export interface IFilteringUiCalloutProps {
     /** What the callout points at. */
-    target?: Target;
+    anchor?: HTMLElement;
     title: string;
     onDismiss: () => void;
     /** What the filter is set with, drawn under the header. */
@@ -18,19 +18,15 @@ export const FilteringUiCallout = (props: IFilteringUiCalloutProps) => {
     const components = { ...FilteringUiCalloutComponents, ...props.components };
     const styles = useMemo(() => getFilteringUiCalloutStyles(), []);
 
+    if (!props.anchor) {
+        return null;
+    }
     return components.onRender({
-        target: props.target,
+        anchor: props.anchor,
         onDismiss: props.onDismiss,
-        calloutWidth: 230,
         className: styles.root,
         children: <>
-            {components.onRenderHeader({
-                className: styles.header,
-                children: <>
-                    {components.onRenderTitle({ className: styles.title, variant: 'mediumPlus', children: props.title })}
-                    {components.onRenderCloseButton({ iconProps: { iconName: 'ChromeClose' }, onClick: () => props.onDismiss() })}
-                </>,
-            })}
+            <FilteringUiCalloutHeader title={props.title} onClose={props.onDismiss} components={components.header} />
             {props.children}
         </>,
     });

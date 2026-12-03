@@ -360,5 +360,15 @@
     ". createLegacyClientApiCompatibilityModule": null,
     ". ILegacyClientApiCompatibilityModule": null,
     ". ITaskGridView": null,
-    ". ViewSwitcherItemsHook": "ViewSwitcherCommandsHook"
+    ". ViewSwitcherItemsHook": "ViewSwitcherCommandsHook",
+    ". ITabsComponentProps": "IFormUiTabsRenderProps",
+    ". IQuickFindCalloutColumnProps": "IDatasetControlUiQuickFindColumnRenderProps",
+    ". IEditColumnsPanelFooterProps": "IDatasetControlUiEditColumnsPanelFooterProps",
+    ". GridColumnMenuItemsHook": null,
+    ". IGridSortingIconProps": "IGridSortingIconRenderProps",
+    ". IGroupingUiToggleButtonProps": "IGroupingUiToggleButtonRenderProps",
+    ". IOptionProps": "IOptionSetRendererOptionRenderProps",
+    ". IRecordSaveUiIndicatorButtonProps": "IRecordSaveUiIndicatorStatusRenderProps",
+    ". IEditColumnsSelectorOptionProps": "IDatasetControlUiEditColumnsSelectorOptionRenderProps",
+    "./gantt INonWorkingDaysUiTooltipDescriptionProps": "INonWorkingDaysUiTooltipDescriptionRenderProps"
 }

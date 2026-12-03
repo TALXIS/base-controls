@@ -23,8 +23,8 @@ export const TaskChecklistUiProgress = (props: ITaskChecklistUiProgressProps) =>
     return components.onRender({
         className: styles.root,
         children: <>
-            {components.onRenderIcon({ iconName: 'Completed', className: completedCount === totalCount ? styles.completedIcon : styles.icon })}
-            {components.onRenderText({ children: `${completedCount}/${totalCount}` })}
+            {components.onRenderIcon({ className: completedCount === totalCount ? styles.completedIcon : styles.icon, isCompleted: completedCount === totalCount })}
+            {components.onRenderText({ className: styles.text, completedCount, totalCount })}
         </>,
     });
 };

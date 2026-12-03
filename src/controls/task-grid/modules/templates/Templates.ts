@@ -143,33 +143,22 @@ export class Templates implements ITemplates {
         }
     };
 
-    private _onRibbonCommandUi: TaskRibbonCommandUiHook = item => {
-        if (item.key !== FROM_TEMPLATE_COMMAND_ID) {
-            return;
+    private _onRibbonCommandUi: TaskRibbonCommandUiHook = command => {
+        if (command.key === FROM_TEMPLATE_COMMAND_ID) {
+            command.onRenderMenu = menu => this._renderSelector(menu.onDismiss);
         }
-        item.subMenuProps = {
-            items: [{
-                key: 'selector',
-                onRender: (_, dismissMenu) => this._renderSelector(() => dismissMenu(undefined, true)),
-            }],
-        };
     };
 
     private _onCellCommands: GridCellCommandsHook = (result, { record, columnName }) => {
-        if (columnName !== TASK_COMMANDS_COLUMN_KEY || !result.items.some(item => item.key === 'addChild')) {
+        if (columnName !== TASK_COMMANDS_COLUMN_KEY || !result.commands.some(command => command.key === 'addChild')) {
             return;
         }
         const recordId = record.getRecordId();
-        result.items.push({
+        result.commands.push({
             key: 'fromTemplate',
             text: this._labels.get('templates.fromTemplate'),
-            iconProps: { iconName: 'PageList' },
-            subMenuProps: {
-                items: [{
-                    key: 'selector',
-                    onRender: (_, dismissMenu) => this._renderSelector(() => dismissMenu(undefined, true), recordId),
-                }],
-            },
+            iconName: 'PageList',
+            onRenderMenu: menu => this._renderSelector(menu.onDismiss, recordId),
         });
     };
 

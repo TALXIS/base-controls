@@ -1,7 +1,6 @@
 import { IField } from "@talxis/client-libraries";
 import { getControlStyles } from "./styles";
 import { useEffect, useMemo } from "react";
-import { MessageBar, MessageBarType } from "@fluentui/react";
 import { useForm } from "../root/context";
 import { useField } from "../field";
 import { useDisabledContext } from "../../ui/cell";
@@ -15,21 +14,20 @@ export interface IControlProps {
 }
 
 const BoundControl = (props: IControlProps & { field: IField }) => {
-    const { field, ...rest } = props;
+    const { field } = props;
     const form = useForm();
     const components = useControlComponents();
     const validationResult = form.saveOperationPerformed ? form.getFieldValidation(field.getColumn().name) : null;
     const styles = useMemo(() => getControlStyles(), []);
 
 
-    return <div className={styles.control}>
-        {components.onRenderControl(rest)}
-        {validationResult?.error &&
-            <MessageBar messageBarType={MessageBarType.error}>
-                {validationResult.errorMessage}
-            </MessageBar>
-        }
-    </div>
+    return <>{components.onRender({
+        className: styles.control,
+        children: <>
+            {components.onRenderControl({ field, id: props.id, disabled: props.disabled ?? false })}
+            {validationResult?.error && components.onRenderError({ message: validationResult.errorMessage ?? '' })}
+        </>,
+    })}</>
 }
 
 export const Control = (props: IControlProps) => {
@@ -43,9 +41,7 @@ export const Control = (props: IControlProps) => {
     }, [disabled, disabledContext?.onDisabledChange]);
 
     if (!field) {
-        return <MessageBar messageBarType={MessageBarType.error}>
-            Unbound controls are currently not supported.
-        </MessageBar>
+        return <>{components.onRenderError({ message: 'Unbound controls are currently not supported.' })}</>
     }
     return <ControlComponentContext.Provider value={components}>
         <BoundControl {...props} field={field} />

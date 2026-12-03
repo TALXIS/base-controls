@@ -1,5 +1,5 @@
+import { css } from "@fluentui/react";
 import { ReactNode, useMemo } from 'react';
-import { getClassNames } from '@core';
 import { useTheme } from '@theme';
 import { ILeafletUiPopupComponents, LeafletUiPopupComponents } from './components';
 import { getLeafletUiPopupStyles } from './styles';
@@ -18,5 +18,5 @@ export const LeafletUiPopup = (props: ILeafletUiPopupProps) => {
     const theme = useTheme();
     const styles = useMemo(() => getLeafletUiPopupStyles(theme), [theme]);
     //the card's header fills the corner Leaflet's close button sits in
-    return components.onRender({ className: getClassNames([styles.popup, props.className]), closeButton: false, children: props.children });
+    return components.onRender({ className: css(styles.popup, props.className), children: props.children });
 };

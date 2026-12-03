@@ -11,14 +11,14 @@ export const getDatasetControlUiPaginationStyles = (theme: ITheme, align: 'start
         flex: '1 1 auto',
         minWidth: 0,
         height: HEADER_PART_HEIGHT,
-        paddingLeft: 0,
-        paddingRight: 0,
-    },
-    commandBar: {
-        height: HEADER_PART_HEIGHT,
-    },
-    buttons: {
+        display: 'flex',
+        alignItems: 'center',
         justifyContent: align === 'end' ? 'flex-end' : 'flex-start',
+    },
+    button: {
+        height: HEADER_PART_HEIGHT,
+        minWidth: 40,
+        backgroundColor: 'transparent',
     },
     edgeButton: {
         selectors: {

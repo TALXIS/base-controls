@@ -1,6 +1,5 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
-import { SpinnerSize } from "@fluentui/react";
 import { ILoadingOverlayComponents, LoadingOverlayComponents } from "./components";
 import { getLoadingOverlayStyles } from "./styles";
 
@@ -24,8 +23,8 @@ export const LoadingOverlay = (props: ILoadingOverlayProps) => {
     return components.onRender({
         className: styles.overlay,
         children: <>
-            {components.onRenderSpinner({ size: SpinnerSize.large })}
-            {props.message && components.onRenderText({ variant: 'mediumPlus', className: styles.message, children: props.message })}
+            {components.onRenderSpinner()}
+            {props.message && components.onRenderText({ className: styles.message, text: props.message })}
         </>,
     });
 };

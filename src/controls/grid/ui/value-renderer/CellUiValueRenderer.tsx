@@ -1,9 +1,9 @@
 import { Fragment, useMemo } from "react";
-import { IIconProps } from "@fluentui/react";
 import { getClassNames, IAlignment } from "@core";
 import { ICellUiValueRendererComponents, CellUiValueRendererComponents } from "./components";
 import { IFileValue } from "./field-file";
-import { IOptionSetRendererOption } from "./option-set-renderer";
+import { IOptionSetRendererOption, OptionSetRenderer } from "./option-set-renderer";
+import { CellUiAffixIcon, ICellUiAffixIcon } from "./affix-icon";
 import { getCellUiValueRendererStyles } from "./styles";
 
 /** One link of a value: an address it navigates to, a click it runs, or neither. */
@@ -28,8 +28,8 @@ export interface ICellUiValueRendererProps {
     alignment?: IAlignment;
     /** Whether the value wraps onto as many lines as it needs. */
     isMultiline?: boolean;
-    prefixIcon?: IIconProps;
-    suffixIcon?: IIconProps;
+    prefixIcon?: ICellUiAffixIcon;
+    suffixIcon?: ICellUiAffixIcon;
     className?: string;
     components?: Partial<ICellUiValueRendererComponents>;
 }
@@ -43,7 +43,7 @@ export const CellUiValueRenderer = (props: ICellUiValueRendererProps) => {
     const renderValue = (): JSX.Element => {
         switch (value.type) {
             case 'placeholder':
-                return components.onRenderPlaceholder({ text: value.text, isMultiline });
+                return components.onRenderText({ text: value.text, isMultiline, isPlaceholder: true });
             case 'link':
                 return components.onRenderLink({ ...value.link, isMultiline });
             case 'lookup':
@@ -53,7 +53,7 @@ export const CellUiValueRenderer = (props: ICellUiValueRendererProps) => {
             case 'file':
                 return components.onRenderFile({ file: value.file, isImage: value.isImage });
             case 'options':
-                return components.onRenderOptions({ options: value.options, alignment });
+                return <OptionSetRenderer options={value.options} alignment={alignment} components={components.options} />;
             default:
                 return components.onRenderText({ text: value.text, isMultiline });
         }
@@ -62,9 +62,9 @@ export const CellUiValueRenderer = (props: ICellUiValueRendererProps) => {
     return components.onRender({
         className: getClassNames([styles.valueRendererUi, props.className]),
         children: <>
-            {props.prefixIcon && components.onRenderPrefixIcon({ ...props.prefixIcon, className: getClassNames([styles.affixIcon, props.prefixIcon.className]) })}
+            {props.prefixIcon && <CellUiAffixIcon {...props.prefixIcon} position="prefix" components={components.affixIcon} />}
             {renderValue()}
-            {props.suffixIcon && components.onRenderSuffixIcon({ ...props.suffixIcon, className: getClassNames([styles.affixIcon, props.suffixIcon.className]) })}
+            {props.suffixIcon && <CellUiAffixIcon {...props.suffixIcon} position="suffix" components={components.affixIcon} />}
         </>,
     });
 };

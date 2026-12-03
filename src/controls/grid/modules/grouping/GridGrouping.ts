@@ -474,7 +474,7 @@ export class GridGrouping implements IGridGrouping {
             key: 'grouping',
             placement: 'prefix',
             title: this._labels.get('gridGrouping.headerTitle'),
-            onRender: () => ({ ...GridGroupingIconComponents, ...this.components.groupingIcon }).onRenderIcon({ iconName: 'GroupList' }),
+            onRender: () => ({ ...GridGroupingIconComponents, ...this.components.groupingIcon }).onRenderIcon(),
         });
     };
 
@@ -488,11 +488,11 @@ export class GridGrouping implements IGridGrouping {
         sections.push({
             key: 'grouping',
             title: this._labels.get('gridGrouping.menuSection'),
-            items: [{
+            commands: [{
                 key: 'group',
                 text: this._labels.get(isGrouped ? 'gridGrouping.ungroup' : 'gridGrouping.group'),
-                iconProps: { iconName: isGrouped ? 'ViewList' : 'GroupList' },
-                onClick: () => this.toggleColumnGroup(column.name),
+                iconName: isGrouped ? 'ViewList' : 'GroupList',
+                onExecute: () => this.toggleColumnGroup(column.name),
             }],
         });
     };
