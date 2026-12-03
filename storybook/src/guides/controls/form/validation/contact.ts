@@ -1,12 +1,13 @@
 import { createMemoryRecord } from '@talxis/base-controls'
 import { DataTypes } from '@talxis/client-libraries'
 
+//RequiredLevel 2 is required, 3 is recommended
 export const contact = createMemoryRecord({
     columns: [
         { name: 'fullname', displayName: 'Full name', dataType: DataTypes.SingleLineText, metadata: { RequiredLevel: 2 } },
-        { name: 'emailaddress1', displayName: 'Email', dataType: DataTypes.SingleLineEmail },
+        { name: 'emailaddress1', displayName: 'Email', dataType: DataTypes.SingleLineEmail, metadata: { RequiredLevel: 2 } },
         { name: 'mobilephone', displayName: 'Mobile', dataType: DataTypes.SingleLinePhone },
-        { name: 'jobtitle', displayName: 'Job title', dataType: DataTypes.SingleLineText },
+        { name: 'jobtitle', displayName: 'Job title', dataType: DataTypes.SingleLineText, metadata: { RequiredLevel: 3 } },
         { name: 'postalcode', displayName: 'Postal code', dataType: DataTypes.SingleLineText, metadata: { MaxLength: 6 } },
     ],
     data: {

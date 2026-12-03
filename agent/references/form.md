@@ -259,6 +259,8 @@ A different form on the shared runtime host (`RuntimeHost`): `FormV2` with `onLo
 
 Each field control (`TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `MultiSelectOptionSet`, `TwoOptions`) is a PCF-shaped component exported from the root: props `{ context: IPcfContext; parameters; onNotifyOutputChanged?(outputs); onOverrideComponentProps? }`. `NestedControlRenderer` takes `{ context, parameters: { ControlName, Bindings: { value: { type, value, formattedValue?, isStatic, error?, errorMessage?, metadata? } }, ControlStates?: { isControlDisabled }, LoadingType? }, onNotifyOutputChanged }`; a `ControlName` that is not a base control loads a custom PCF. `defineBaseControl(name, component)` registers a base control living outside the fields layer.
 
+On its own a field control takes `parameters.value: { raw, error?, errorMessage? }` plus its own flags (`ShowErrorMessage`, `EnableCopyButton`, `EnableDeleteButton`, ...) and reports `{ value }` to `onNotifyOutputChanged`: `TextField`, `Decimal`, `DateTime` and `Duration` when the user leaves them or picks from their calendar or list, the others on each change. It does not keep the value; store it and hand it back as `raw`.
+
 ## Extension points
 
 ### Slots (all live)
@@ -464,7 +466,11 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 - **Breakpoints follow the container width**, not the window: a form in a 600px panel uses `sm`.
 - **`form.save()` rejects** when a save blocker or the record's save throws; **Save** and auto-save swallow it after `onError`. Fix: `try { await form.save() } catch {}` in your handlers.
 - **`useForm()` does not re-render**. Fix: `useField`, `useValidationSummary`, or subscribe to `form.events` in an effect (returning the remover).
-- **Lookups need `window.Xrm`** (model-driven app host); outside it they do not work.
+- **`Lookup` throws *Utility.getEntityMetadata is not implemented*** outside a model-driven app: it reads each target's metadata from `window.Xrm`. Fix: pass `onSearch`, and after `PcfContextProvider` has made the fallback `Xrm`, `Object.assign(window.Xrm.Utility, { getEntityMetadata: async name => ({ LogicalName, DisplayName }) })`. Its record click and New record call `context.navigation.openForm`, which throws there too: set `EnableNavigation`/`IsInlineNewEnabled` to `false`, or hand it a context whose `openForm` returns `{ savedEntityReference }`.
+- **A field control is read only only through `context.mode.isControlDisabled`**; `ForceDisable` is read by nothing. Fix: `context={{ ...context, mode: { ...context.mode, isControlDisabled: true } }}`.
+- **A `Decimal` of `type: 'Currency'` starts empty** without `value.formatted`. Fix: `formatted: context.formatting.formatCurrency(raw, precision)`; text written with a symbol other than the user's does not parse back.
+- **`Decimal` and `Duration` report text that does not parse as the text itself**, though `outputs.value` is typed `number`. Check `typeof outputs.value === 'number'`. `DateTime` puts invalid text back to the last date instead.
+- **`TwoOptions` ignores `onOverrideComponentProps`** and never shows `errorMessage`.
 - **XrmForm: no visible tab throws** *No visible tabs found in form XML*; don't hide the last visible tab.
 - **XrmForm: `attribute.setValue()` does not fire `addOnChange` handlers**. Fix: call `fireOnChange()` after it.
 - **XrmForm: handlers vanish after `data.refresh()`/`api.reload()`** → a new `formContext` is handed to `onFormReady`; register there, not once.

@@ -3,6 +3,7 @@ import Editor, { Monaco, OnMount } from '@monaco-editor/react'
 import { Dropdown, ITheme, mergeStyleSets, useTheme } from '@fluentui/react'
 import { baseEditorOptions, configureTypeScriptCompiler, registerExtraLibs, useMonacoTheme } from '../form/shared/monacoEditor'
 import { gridSandboxDeclarations, gridSandboxImportOnlyDeclarations } from './gridSandboxDeclarations'
+import { gridSandboxReactDeclarations } from './gridSandboxReactDeclarations'
 import type { IGridExampleFile } from './GridLivePreview'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
@@ -72,8 +73,11 @@ let editorCount = 0
 const SANDBOX_PACKAGES = ['@talxis/base-controls', '@talxis/client-libraries']
 //typings a guide adds for what only its examples import, such as the field controls
 const GUIDE_TYPINGS = Object.values(import.meta.glob('../guides/*/*/sandbox-typings.txt', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n')
-const asPackage = (name: string) => `declare module '${name}' {\n${gridSandboxDeclarations.replace(/^declare module .*$/gm, '').replace(/^declare /gm, '')}\n${name === '@talxis/base-controls' ? gridSandboxImportOnlyDeclarations + GUIDE_TYPINGS.replace(/^declare /gm, '') : ''}\n}`
-const SANDBOX_TYPINGS = [gridSandboxDeclarations, ...SANDBOX_PACKAGES.map(asPackage)].join('\n')
+//the package's TextField is the field control a guide declares, not Fluent's global
+const FLUENT_TEXT_FIELD = /^declare const TextField: .*$/m
+const getPackageDeclarations = (name: string) => name === '@talxis/base-controls' ? gridSandboxDeclarations.replace(FLUENT_TEXT_FIELD, '') : gridSandboxDeclarations
+const asPackage = (name: string) => `declare module '${name}' {\n${getPackageDeclarations(name).replace(/^declare module .*$/gm, '').replace(/^declare /gm, '')}\n${name === '@talxis/base-controls' ? gridSandboxImportOnlyDeclarations + GUIDE_TYPINGS.replace(/^declare /gm, '') : ''}\n}`
+const SANDBOX_TYPINGS = [gridSandboxDeclarations, gridSandboxReactDeclarations, ...SANDBOX_PACKAGES.map(asPackage)].join('\n')
 
 //Monaco's typings do not name ModuleDetectionKind.Force
 const MODULE_DETECTION_FORCE = 3

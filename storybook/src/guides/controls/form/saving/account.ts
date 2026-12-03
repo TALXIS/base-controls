@@ -2,7 +2,7 @@ import { createMemoryRecord } from '@talxis/base-controls'
 import { DataTypes } from '@talxis/client-libraries'
 import type { IRecord } from '@talxis/client-libraries'
 
-//stands in for your API, which refuses a credit limit over 50,000
+//stands in for your API
 const save = async (record: IRecord) => {
     await new Promise(resolve => setTimeout(resolve, 800))
     const fields = record.getFields().filter(field => field.isDirty()).map(field => field.getColumn().name)

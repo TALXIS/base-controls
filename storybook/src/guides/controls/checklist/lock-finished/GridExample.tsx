@@ -6,9 +6,11 @@ const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackr
 
 const provider = createItemsProvider()
 
+const LOCKED_WHEN_DONE = [FIELD_MAPPING.name, 'owner', 'duedate']
+
 const lockFinishedItems = (grid: IGrid) => {
     grid.modules.observe('editing', editing => editing.locks.hooks.cell.add((result, { record, columnName }) => {
-        if (columnName !== FIELD_MAPPING.completed && grid.modules.find('checklist')?.isCompleted(record)) {
+        if (LOCKED_WHEN_DONE.includes(columnName) && grid.modules.find('checklist')?.isCompleted(record)) {
             result.isLocked = true
         }
     }))

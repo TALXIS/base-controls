@@ -5448,6 +5448,13 @@ declare const createLookupManyModule: <TColumn extends ILookupManyColumn>(parame
     createStore: (taskRuntime: ITaskRuntime) => ILookupManyStore<TColumn>;
 }) => IDatasetControlModule;
 
+/** The records of one entity a memory lookup-many column picks from. */
+interface IMemoryLookupManySource {
+    records: MemoryTable<IRawRecord>;
+    metadata: IMemoryProviderEntityMetadata;
+    columns: IColumn[];
+}
+
 /** A task's references, by column name; the row of the \`values\` table. */
 interface IMemoryLookupManyValues {
     taskId: string;
@@ -5457,7 +5464,7 @@ interface IMemoryLookupManyValues {
 /** Lookup-many columns over records and references kept in the tables you pass. */
 declare const createMemoryLookupManyModule: (parameters: {
     /** The sources by entity name, matched against each column's entityName. */
-    sources: { [entityName: string]: { records: MemoryTable<IRawRecord>; metadata: IMemoryProviderEntityMetadata; columns: IColumn[] } };
+    sources: { [entityName: string]: IMemoryLookupManySource };
     columns: { [columnName: string]: ILookupManyColumn };
     /** The tasks' references, keyed by taskId. */
     values: MemoryTable<IMemoryLookupManyValues>;
@@ -6325,7 +6332,6 @@ declare const GoogleMapsUi: typeof import('@talxis/base-controls').GoogleMapsUi;
 declare const GoogleMapsUiComponents: typeof import('@talxis/base-controls').GoogleMapsUiComponents;
 declare const GoogleMapsUiPopupComponents: typeof import('@talxis/base-controls').GoogleMapsUiPopupComponents;
 declare module 'react-leaflet';
-declare module 'react';
 declare module 'dayjs';
 declare const ControlComponents: typeof import('@talxis/base-controls').ControlComponents;
 type IXrmFormContext = import('@talxis/base-controls').IXrmFormContext;

@@ -1,0 +1,4 @@
+/** Every label the controls draw, in Polish. */
+declare const POLISH_LABELS: { [key: string]: string };
+/** Every label the controls draw, in Swedish. */
+declare const SWEDISH_LABELS: { [key: string]: string };

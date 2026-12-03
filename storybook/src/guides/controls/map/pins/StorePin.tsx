@@ -12,7 +12,7 @@ const StorePin = (props: IMapUiMarkerPinProps) => {
     return <Map.Ui.MarkerPin {...props} color={getStatusColor(store.getValue('status'))} />
 }
 
-//the teardrop is turned -45deg, so the star is turned back
+//turned back upright inside the turned teardrop
 const StoreDot = (props: React.HTMLAttributes<HTMLDivElement>) => Number(useMapRecord().getValue('sizesqm')) >= FLAGSHIP_SIZE
     ? <Icon iconName='FavoriteStarFill' style={{ color: 'white', fontSize: 12, transform: 'rotate(45deg)' }} />
     : <div {...props} />

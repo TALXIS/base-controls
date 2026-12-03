@@ -29,7 +29,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Lock finished items',
-            text: 'A lock hook on the editing module stops the user changing an item once it is ticked off. Untick it to edit it again.',
+            text: 'A lock hook on the editing module stops the user changing the name, owner or due date of an item once it is ticked off. Untick it to edit it again.',
             example: 'lock-finished',
             suggestions: ['Lock items that belong to someone else'],
         },

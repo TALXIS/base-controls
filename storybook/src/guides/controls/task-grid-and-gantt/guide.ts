@@ -17,13 +17,13 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Tasks the user can add, edit and delete',
-            text: 'Turn on `enableCreation`, `enableEditing` and `enableDeletion` and give the grid `createTaskEditingModule()`. Click a cell to edit it, the + on a row to add a subtask, or tick rows and use New and Delete in the ribbon. Every change saves to the store at once.',
+            text: 'Turn on `enableCreation`, `enableEditing` and `enableDeletion` and give the grid `createTaskEditingModule()`. Click a cell to edit it, the + on a row to add a subtask, or New in the ribbon to add a task. Tick rows to delete them with Delete. Every change saves to the store at once.',
             example: 'editing',
             suggestions: ['Add new tasks at the bottom of their parent instead of the top', 'Hide the Delete command in the ribbon'],
         },
         {
             title: 'Drag tasks to reorder them',
-            text: 'With `createTaskDraggingModule()`, drag a row by its handle above or below another task, or onto it to make it a subtask.',
+            text: 'With `createTaskDraggingModule()`, drag a row above or below another task, or hold it over a task for a moment to make it a subtask. The order saves to the store.',
             example: 'dragging',
             suggestions: ['Show a message when a task is moved under another parent'],
         },

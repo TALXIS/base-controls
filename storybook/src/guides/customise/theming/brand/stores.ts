@@ -28,6 +28,6 @@ export const loadStores = async (): Promise<IDatasetControlStore> => ({
     provider: new MemoryDataProvider({
         dataSource: STORES,
         columns: COLUMNS,
-        metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store', DisplayCollectionName: 'stores', QuickFindColumns: ['name', 'manager'] },
+        metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store', QuickFindColumns: ['name', 'manager'] },
     }),
 })

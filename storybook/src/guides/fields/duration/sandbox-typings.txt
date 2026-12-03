@@ -1,0 +1,81 @@
+interface IPcfContext {
+    /** Hand a field a copy with `isControlDisabled: true` to make it read-only. */
+    mode: IPcfMode;
+}
+
+interface IPcfMode {
+    isControlDisabled: boolean;
+    allocatedHeight: number;
+    allocatedWidth: number;
+}
+
+interface IFieldFlag {
+    raw: boolean;
+}
+
+interface IFieldText {
+    raw: string | null;
+}
+
+interface IFieldParameters {
+    AutoFocus?: IFieldFlag;
+    /** Fills the height of the element around it. */
+    FillAvailableSpace?: IFieldFlag;
+}
+
+interface IInputFieldParameters extends IFieldParameters {
+    EnableCopyButton?: IFieldFlag;
+    EnableDeleteButton?: IFieldFlag;
+    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    ShowErrorMessage?: IFieldFlag;
+}
+
+interface IFieldValueState {
+    error?: boolean;
+    errorMessage?: string;
+}
+
+interface IFieldOption {
+    Value: number;
+    Label: string;
+    /** A hex colour, shown when the field has `EnableOptionSetColors`; `''` for none. */
+    Color: string;
+}
+
+/** The props of a field control. */
+interface IFieldControlProps<TParameters, TOutputs, TComponentProps> {
+    context: IPcfContext;
+    parameters: TParameters;
+    /** Fires with the new value; a field the user types in fires when they leave it. */
+    onNotifyOutputChanged?: (outputs: TOutputs) => void;
+    /** Changes the props of the component the field draws; spread the props it is handed. */
+    onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
+}
+
+/** The props of the Fluent combo box a Duration, OptionSet or MultiSelectOptionSet draws. */
+interface IFieldComboBoxProps extends Omit<import('@fluentui/react').IComboBoxProps, 'errorMessage'> {
+    errorMessage?: string;
+    hideErrorMessage?: boolean;
+    readOnly?: boolean;
+    suffixItems?: import('@fluentui/react').ICommandBarItemProps[];
+}
+
+interface IDurationParameters extends IInputFieldParameters {
+    /** The duration in minutes. */
+    value: IFieldValueState & { raw: number | null };
+    /** How many hours make a day; 24 when unset. */
+    HoursPerDay?: { raw: number | null };
+    /** JSON array of the choices in minutes, such as `'[15,30,60]'`. */
+    DurationOptions?: IFieldText;
+}
+
+interface IDurationOutputs {
+    /** Minutes; text that is not a duration is reported as that text. */
+    value?: number;
+}
+
+/** A duration the user types, such as `2 hours`, or picks from a list. */
+declare const Duration: (props: IFieldControlProps<IDurationParameters, IDurationOutputs, IFieldComboBoxProps>) => JSX.Element;
+
+/** The words a typed duration may use for each unit, separated by commas. */
+declare const DURATION_LABELS: ILabelSetOf<{ 'duration.minuteWords': string; 'duration.hourWords': string; 'duration.dayWords': string }>;

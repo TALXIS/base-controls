@@ -11,7 +11,7 @@ export interface IDemo {
     /** The story id, from the story's title. */
     id: string
     /** The sidebar group the demo sits in. */
-    group?: 'Example apps' | 'Make it yours'
+    group?: 'Example apps'
     title: string
     /** One sentence: what the reader can build. */
     pitch: string

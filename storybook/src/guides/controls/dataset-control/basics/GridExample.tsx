@@ -3,7 +3,7 @@ import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/ba
 import { MemoryDataProvider } from '@talxis/client-libraries'
 import { TICKET_COLUMNS, TICKETS } from './tickets'
 
-//called on every load, so it builds a new provider over the same rows
+//a new provider for every load, over the same rows
 const loadTickets = async (): Promise<IDatasetControlStore> => ({
     provider: new MemoryDataProvider({
         dataSource: TICKETS,

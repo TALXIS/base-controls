@@ -29,10 +29,10 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Required fields and rules of your own',
-            text: 'Clear the email and press Save. A column\'s metadata or `requiredLevel` makes a field required, `validation` adds a rule of your own, and `Form.Notifications` lists what stopped the save.',
+            text: 'Press Save. `RequiredLevel` in a column\'s metadata makes it required or recommended, `validation` on a `Form.Field` adds a rule of your own, and `Form.Notifications` lists what stopped the save.',
             example: 'validation',
             suggestions: [
-                'Make the job title required instead of recommended',
+                'Make the postal code required',
                 'Only accept email addresses at contoso.example',
             ],
         },

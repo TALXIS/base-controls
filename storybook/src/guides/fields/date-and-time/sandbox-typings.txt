@@ -1,0 +1,84 @@
+interface IPcfContext {
+    /** Hand a field a copy with `isControlDisabled: true` to make it read-only. */
+    mode: IPcfMode;
+}
+
+interface IPcfMode {
+    isControlDisabled: boolean;
+    allocatedHeight: number;
+    allocatedWidth: number;
+}
+
+interface IFieldFlag {
+    raw: boolean;
+}
+
+interface IFieldText {
+    raw: string | null;
+}
+
+interface IFieldParameters {
+    AutoFocus?: IFieldFlag;
+    /** Fills the height of the element around it. */
+    FillAvailableSpace?: IFieldFlag;
+}
+
+interface IInputFieldParameters extends IFieldParameters {
+    EnableCopyButton?: IFieldFlag;
+    EnableDeleteButton?: IFieldFlag;
+    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    ShowErrorMessage?: IFieldFlag;
+}
+
+interface IFieldValueState {
+    error?: boolean;
+    errorMessage?: string;
+}
+
+interface IFieldOption {
+    Value: number;
+    Label: string;
+    /** A hex colour, shown when the field has `EnableOptionSetColors`; `''` for none. */
+    Color: string;
+}
+
+/** The props of a field control. */
+interface IFieldControlProps<TParameters, TOutputs, TComponentProps> {
+    context: IPcfContext;
+    parameters: TParameters;
+    /** Fires with the new value; a field the user types in fires when they leave it. */
+    onNotifyOutputChanged?: (outputs: TOutputs) => void;
+    /** Changes the props of the component the field draws; spread the props it is handed. */
+    onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
+}
+
+/** The props of the Fluent date picker a DateTime draws. */
+interface IDateTimeDatePickerProps extends Omit<import('@fluentui/react').IDatePickerProps, 'value' | 'onSelectDate' | 'errorMessage'> {
+    value: Date | undefined;
+    onSelectDate: (date: Date | null | undefined) => void;
+    errorMessage?: string;
+    hideErrorMessage?: boolean;
+    readOnly?: boolean;
+    suffixItems?: import('@fluentui/react').ICommandBarItemProps[];
+}
+
+interface IDateTimeParameters extends IInputFieldParameters {
+    value: IFieldValueState & {
+        raw: Date | null;
+        /** `Format: 'DateAndTime'` adds a time; `'DateOnly'` is a date. `Behavior`: 1 user local, 2 date only, 3 time zone independent. */
+        attributes: { Format: string; Behavior: 0 | 1 | 2 | 3 };
+    };
+    /** JSON array of dates the user cannot pick, such as `'["2026-12-25"]'`; turns typing off. */
+    RestrictedDates?: IFieldText;
+    /** JSON array of week days the user cannot pick, 0 is Sunday, such as `'[0,6]'`; turns typing off. */
+    RestrictedDaysOfWeek?: IFieldText;
+    EnableMonthPicker?: IFieldFlag;
+    EnableDayPicker?: IFieldFlag;
+}
+
+interface IDateTimeOutputs {
+    value?: Date;
+}
+
+/** A date, or a date and a time, typed or picked from a calendar. */
+declare const DateTime: (props: IFieldControlProps<IDateTimeParameters, IDateTimeOutputs, IDateTimeDatePickerProps>) => JSX.Element;

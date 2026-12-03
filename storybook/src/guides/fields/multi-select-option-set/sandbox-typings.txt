@@ -1,0 +1,76 @@
+interface IPcfContext {
+    /** Hand a field a copy with `isControlDisabled: true` to make it read-only. */
+    mode: IPcfMode;
+}
+
+interface IPcfMode {
+    isControlDisabled: boolean;
+    allocatedHeight: number;
+    allocatedWidth: number;
+}
+
+interface IFieldFlag {
+    raw: boolean;
+}
+
+interface IFieldText {
+    raw: string | null;
+}
+
+interface IFieldParameters {
+    AutoFocus?: IFieldFlag;
+    /** Fills the height of the element around it. */
+    FillAvailableSpace?: IFieldFlag;
+}
+
+interface IInputFieldParameters extends IFieldParameters {
+    EnableCopyButton?: IFieldFlag;
+    EnableDeleteButton?: IFieldFlag;
+    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    ShowErrorMessage?: IFieldFlag;
+}
+
+interface IFieldValueState {
+    error?: boolean;
+    errorMessage?: string;
+}
+
+interface IFieldOption {
+    Value: number;
+    Label: string;
+    /** A hex colour, shown when the field has `EnableOptionSetColors`; `''` for none. */
+    Color: string;
+}
+
+/** The props of a field control. */
+interface IFieldControlProps<TParameters, TOutputs, TComponentProps> {
+    context: IPcfContext;
+    parameters: TParameters;
+    /** Fires with the new value; a field the user types in fires when they leave it. */
+    onNotifyOutputChanged?: (outputs: TOutputs) => void;
+    /** Changes the props of the component the field draws; spread the props it is handed. */
+    onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
+}
+
+/** The props of the Fluent combo box a Duration, OptionSet or MultiSelectOptionSet draws. */
+interface IFieldComboBoxProps extends Omit<import('@fluentui/react').IComboBoxProps, 'errorMessage'> {
+    errorMessage?: string;
+    hideErrorMessage?: boolean;
+    readOnly?: boolean;
+    suffixItems?: import('@fluentui/react').ICommandBarItemProps[];
+}
+
+interface IMultiSelectOptionSetParameters extends IInputFieldParameters {
+    /** `raw` holds the `Value` of each chosen option. */
+    value: IFieldValueState & { raw: number[] | null; attributes: { Options: IFieldOption[] } };
+    /** Draws the chosen options as pills in each option's `Color`. */
+    EnableOptionSetColors?: IFieldFlag;
+}
+
+interface IMultiSelectOptionSetOutputs {
+    /** `undefined` once the user clears every option with the clear button. */
+    value?: number[];
+}
+
+/** A choice of any number of options from a list. */
+declare const MultiSelectOptionSet: (props: IFieldControlProps<IMultiSelectOptionSetParameters, IMultiSelectOptionSetOutputs, IFieldComboBoxProps>) => JSX.Element;

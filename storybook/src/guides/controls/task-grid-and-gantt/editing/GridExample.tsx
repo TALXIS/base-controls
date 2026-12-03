@@ -17,11 +17,14 @@ const GridExample = () => {
 
     const onSetup = (control: IDatasetControl<ITaskViewData>) => {
         control.modules.observe('taskRuntime', taskRuntime => taskRuntime.services.observe('provider', provider => {
-            const nameOf = (taskId: string) => tasks.getRow(taskId)?.subject ?? 'a task'
             const removers = [
                 provider.taskEvents.addEventListener('onTasksCreated', records => setLastChange(`Added ${records.length} task(s)`)),
                 provider.taskEvents.addEventListener('onTasksDeleted', taskIds => setLastChange(`Deleted ${taskIds.length} task(s)`)),
-                provider.addEventListener('onAfterRecordSaved', result => setLastChange(`Saved ${nameOf(result.recordId)}: ${result.fields.join(', ')}`)),
+                provider.addEventListener('onAfterRecordSaved', result => {
+                    const subject = provider.getRecordsMap()[result.recordId]?.getValue('subject')
+                    const columns = result.fields.map(name => provider.getColumnsMap()[name]?.displayName ?? name)
+                    setLastChange(`Saved ${subject}: ${columns.join(', ')}`)
+                }),
             ]
             return () => removers.forEach(remove => remove())
         }))

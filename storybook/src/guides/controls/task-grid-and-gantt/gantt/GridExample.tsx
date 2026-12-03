@@ -20,8 +20,8 @@ const GridExample = () => {
     const onSetup = (control: IDatasetControl<ITaskViewData>) => {
         control.modules.observe('taskRuntime', taskRuntime => taskRuntime.services.observe('provider', provider =>
             provider.addEventListener('onAfterRecordSaved', result => {
-                const task = tasks.getRow(result.recordId)
-                setLastChange(`${task?.subject} runs from ${task?.start ?? '-'} to ${task?.due ?? '-'}`)
+                const record = provider.getRecordsMap()[result.recordId]
+                setLastChange(`${record?.getValue('subject')} runs from ${record?.getFormattedValue('start')} to ${record?.getFormattedValue('due')}`)
             })))
     }
 

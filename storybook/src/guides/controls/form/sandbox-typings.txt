@@ -1,0 +1,9 @@
+/** What the form's ribbon slot is handed. */
+interface IFormRibbonRenderProps {
+    className: string;
+    saveState: 'save' | 'saving' | 'saved';
+    saveText: string;
+    /** Set while the record has unsaved changes. */
+    unsavedChangesText?: string;
+    onSave: () => void;
+}

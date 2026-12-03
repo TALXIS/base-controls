@@ -1,0 +1,69 @@
+interface IPcfContext {
+    /** Hand a field a copy with `isControlDisabled: true` to make it read-only. */
+    mode: IPcfMode;
+}
+
+interface IPcfMode {
+    isControlDisabled: boolean;
+    allocatedHeight: number;
+    allocatedWidth: number;
+}
+
+interface IFieldFlag {
+    raw: boolean;
+}
+
+interface IFieldText {
+    raw: string | null;
+}
+
+interface IFieldParameters {
+    AutoFocus?: IFieldFlag;
+    /** Fills the height of the element around it. */
+    FillAvailableSpace?: IFieldFlag;
+}
+
+interface IInputFieldParameters extends IFieldParameters {
+    EnableCopyButton?: IFieldFlag;
+    EnableDeleteButton?: IFieldFlag;
+    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    ShowErrorMessage?: IFieldFlag;
+}
+
+interface IFieldValueState {
+    error?: boolean;
+    errorMessage?: string;
+}
+
+interface IFieldOption {
+    Value: number;
+    Label: string;
+    /** A hex colour, shown when the field has `EnableOptionSetColors`; `''` for none. */
+    Color: string;
+}
+
+/** The props of a field control. */
+interface IFieldControlProps<TParameters, TOutputs, TComponentProps> {
+    context: IPcfContext;
+    parameters: TParameters;
+    /** Fires with the new value; a field the user types in fires when they leave it. */
+    onNotifyOutputChanged?: (outputs: TOutputs) => void;
+    /** Changes the props of the component the field draws; spread the props it is handed. */
+    onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
+}
+
+interface ITwoOptionsParameters extends IFieldParameters {
+    /** `Options` holds the option of `Value` 0, the off label, and of `Value` 1, the on label. */
+    value: IFieldValueState & { raw: boolean; attributes: { Options: [IFieldOption, IFieldOption] } };
+    /** Draws a drop-down in the options' colours instead of a switch. */
+    EnableOptionSetColors?: IFieldFlag;
+}
+
+interface ITwoOptionsOutputs {
+    value?: boolean;
+}
+
+/** A switch between two options; an option without a label says Yes or No. */
+declare const TwoOptions: (props: Omit<IFieldControlProps<ITwoOptionsParameters, ITwoOptionsOutputs, unknown>, 'onOverrideComponentProps'>) => JSX.Element;
+
+declare const TWO_OPTIONS_LABELS: ILabelSetOf<{ 'twoOptions.yes': string; 'twoOptions.no': string }>;

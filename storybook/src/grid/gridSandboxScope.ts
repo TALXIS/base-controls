@@ -28,6 +28,7 @@ import { Checklist, CHECKLIST_LABELS, CompletionCell, NameCell, sortChecklistPro
 import { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, TaskTooltip, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, LinkTooltip, useLinkTooltip } from '@talxis/base-controls/controls/task-grid/gantt'
 import { PATH_COLUMN_NAME, PREDECESSORS_COLUMN_NAME, StackRank, SUCCESSORS_COLUMN_NAME, TASK_CHECKLIST_COLUMN_NAME, TASK_COMMANDS_COLUMN_KEY, TASK_GRID_PRIORITY } from '@talxis/base-controls'
 import { LookupManyUiPillsComponents, TemplatesUiRecordListComponents } from '@talxis/base-controls'
+import { TextField as TextFieldControl } from '@talxis/base-controls'
 import { LookupManyUiPill } from '@talxis/base-controls'
 import { ErrorMessageBar, FormRibbonComponents } from '@talxis/base-controls'
 import { MarkerUiChipComponents, MarkerUiLineComponents } from '@talxis/base-controls/controls/task-grid/gantt'
@@ -370,5 +371,5 @@ export const GRID_SANDBOX_PACKAGES: { [name: string]: { [name: string]: unknown 
     '@talxis/base-controls/gantt': { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, TaskTooltip, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, LinkTooltip, useLinkTooltip },
 }
 
-//importable from the package only, since a global `Map` would hide JavaScript's own
-export const GRID_SANDBOX_IMPORT_ONLY: { [name: string]: unknown } = { Map }
+//importable from the package only, since the globals of these names are JavaScript's and Fluent's
+export const GRID_SANDBOX_IMPORT_ONLY: { [name: string]: unknown } = { Map, TextField: TextFieldControl }

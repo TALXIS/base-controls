@@ -11,5 +11,5 @@ export default meta
 
 export const LaunchChecklist: StoryObj = {
     name: 'Launch checklist',
-    render: () => <DemoPage demo={DEMOS[5]} previous={DEMOS[4]} next={DEMOS[6]} />,
+    render: () => <DemoPage demo={DEMOS[5]} previous={DEMOS[4]} />,
 }

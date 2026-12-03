@@ -1,20 +1,23 @@
 import React from 'react'
+import { Label, Stack, Text } from '@fluentui/react'
 import { Lookup, usePcfContext } from '@talxis/base-controls'
-
-const ACCOUNTS = [
-    { entityType: 'account', id: 'a1', name: 'Contoso Ltd' },
-    { entityType: 'account', id: 'a2', name: 'Fabrikam Inc' },
-]
+import { describeTables, IRecordReference, searchRecords } from './records'
 
 const GridExample = () => {
     const context = usePcfContext()
-    const [value, setValue] = React.useState<{ entityType: string, id: string, name?: string }[]>([])
-    return <div style={{ maxWidth: 360 }}>
+    describeTables()
+    const [account, setAccount] = React.useState<IRecordReference[]>([{ entityType: 'account', id: 'a-1001', name: 'Contoso Coffee' }])
+    return <Stack tokens={{ childrenGap: 8 }} styles={{ root: { maxWidth: 360 } }}>
+        <Label>Account</Label>
         <Lookup
             context={context}
-            parameters={{ value: { raw: value, attributes: { Targets: ['account'] }, getAllViews: async () => [] } }}
-            onSearch={async (_entityNames, query) => ACCOUNTS.filter(account => account.name.toLowerCase().includes(query.toLowerCase()))}
-            onNotifyOutputChanged={outputs => setValue(outputs.value ?? [])} />
-        <p>Value: {JSON.stringify(value)}</p>
-    </div>
+            parameters={{
+                value: { raw: account, attributes: { Targets: ['account'], DisplayName: 'Account' }, getAllViews: async () => [] },
+                IsInlineNewEnabled: { raw: false },
+                EnableNavigation: { raw: false },
+            }}
+            onSearch={searchRecords}
+            onNotifyOutputChanged={outputs => setAccount(outputs.value ?? [])} />
+        <Text>Reported value: {account.length ? `${account[0].name} (${account[0].id})` : 'empty'}</Text>
+    </Stack>
 }

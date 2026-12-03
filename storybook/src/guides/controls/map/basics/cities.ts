@@ -16,7 +16,7 @@ export const loadCities = async () => ({
         columns: [
             { name: 'name', displayName: 'City', dataType: DataTypes.SingleLineText, isPrimary: true },
             { name: 'country', displayName: 'Country', dataType: DataTypes.SingleLineText },
-            //hidden: loaded for the pins, left out of the popup
+            //loaded for the pins, kept out of the popup
             { name: 'lat', displayName: 'Latitude', dataType: DataTypes.Decimal, isHidden: true },
             { name: 'lng', displayName: 'Longitude', dataType: DataTypes.Decimal, isHidden: true },
         ],

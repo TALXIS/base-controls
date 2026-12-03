@@ -39,14 +39,9 @@ export const TICKETS = [
     { ticketid: 't18', title: 'Dashboard totals do not match', customer: 'Wide World Importers', status: 4, priority: 1, opened: '2026-11-01', assignee: 'Ben Carter' },
 ]
 
-export const createTicketsProvider = (pageSize?: number) => {
-    const provider = new MemoryDataProvider({
-        dataSource: TICKETS,
-        metadata: { PrimaryIdAttribute: 'ticketid', PrimaryNameAttribute: 'title', LogicalName: 'ticket', QuickFindColumns: ['title', 'customer'] },
-        columns: TICKET_COLUMNS,
-        pageSize,
-    })
-    //what views and Edit columns may pick from
-    provider.hooks.availableColumns.add(columns => columns.push(...TICKET_COLUMNS))
-    return provider
-}
+export const createTicketsProvider = (pageSize?: number) => new MemoryDataProvider({
+    dataSource: TICKETS,
+    metadata: { PrimaryIdAttribute: 'ticketid', PrimaryNameAttribute: 'title', LogicalName: 'ticket', QuickFindColumns: ['title', 'customer'] },
+    columns: TICKET_COLUMNS,
+    pageSize,
+})

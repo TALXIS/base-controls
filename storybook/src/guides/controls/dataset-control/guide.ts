@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'The frame around a list of records. It loads them from a data provider and adds views, search, paging and commands around whatever draws them, such as a grid, a checklist or a map. Use it for every list.',
     iconName: 'Table',
     imports: "import { DatasetControl, ClientSideGrid } from '@talxis/base-controls'",
-    knowledge: ['dataset-control', 'data-providers', 'grid'],
+    knowledge: ['dataset-control', 'data-providers', 'state-and-layout', 'grid'],
     usedIn: ['Store openings', 'Sales pipeline', 'Trip planner', 'Launch checklist'],
     sections: [
         {

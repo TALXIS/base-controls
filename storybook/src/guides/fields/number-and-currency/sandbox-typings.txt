@@ -1,0 +1,84 @@
+interface IPcfContext {
+    /** Hand a field a copy with `isControlDisabled: true` to make it read-only. */
+    mode: IPcfMode;
+}
+
+interface IPcfMode {
+    isControlDisabled: boolean;
+    allocatedHeight: number;
+    allocatedWidth: number;
+}
+
+interface IFieldFlag {
+    raw: boolean;
+}
+
+interface IFieldText {
+    raw: string | null;
+}
+
+interface IFieldParameters {
+    AutoFocus?: IFieldFlag;
+    /** Fills the height of the element around it. */
+    FillAvailableSpace?: IFieldFlag;
+}
+
+interface IInputFieldParameters extends IFieldParameters {
+    EnableCopyButton?: IFieldFlag;
+    EnableDeleteButton?: IFieldFlag;
+    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    ShowErrorMessage?: IFieldFlag;
+}
+
+interface IFieldValueState {
+    error?: boolean;
+    errorMessage?: string;
+}
+
+interface IFieldOption {
+    Value: number;
+    Label: string;
+    /** A hex colour, shown when the field has `EnableOptionSetColors`; `''` for none. */
+    Color: string;
+}
+
+/** The props of a field control. */
+interface IFieldControlProps<TParameters, TOutputs, TComponentProps> {
+    context: IPcfContext;
+    parameters: TParameters;
+    /** Fires with the new value; a field the user types in fires when they leave it. */
+    onNotifyOutputChanged?: (outputs: TOutputs) => void;
+    /** Changes the props of the component the field draws; spread the props it is handed. */
+    onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
+}
+
+/** The props of the Fluent text field a TextField or Decimal draws. */
+interface IFieldTextFieldProps extends Omit<import('@fluentui/react').ITextFieldProps, 'errorMessage' | 'value'> {
+    value: string | undefined;
+    errorMessage?: string;
+    hideErrorMessage?: boolean;
+    readOnly?: boolean;
+    prefixItems?: import('@fluentui/react').ICommandBarItemProps[];
+    suffixItems?: import('@fluentui/react').ICommandBarItemProps[];
+}
+
+interface IDecimalParameters extends IInputFieldParameters {
+    value: IFieldValueState & {
+        raw: number | null;
+        type: 'Whole.None' | 'Decimal' | 'Currency';
+        /** What a `Currency` field shows, with its symbol. */
+        formatted?: string;
+        /** `Precision` is the number of decimal places shown. */
+        attributes?: { Precision?: number; MinValue?: number; MaxValue?: number };
+    };
+    /** Up and down buttons, and arrow keys, that step by the last decimal place. */
+    EnableSpinButton?: IFieldFlag;
+}
+
+interface IDecimalOutputs {
+    /** Text that is not a number is reported as that text. */
+    value?: number;
+}
+
+/** A number, decimal or currency field; reports the parsed number when the user leaves it. */
+declare const Decimal: (props: IFieldControlProps<IDecimalParameters, IDecimalOutputs, IFieldTextFieldProps>) => JSX.Element;
