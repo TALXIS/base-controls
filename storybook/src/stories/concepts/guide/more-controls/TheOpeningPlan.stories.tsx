@@ -26,7 +26,7 @@ Most of what the plan does comes from modules, as in [**Edit and save**](?path=/
 |---|---|---|
 | \`MemoryTaskStore\` over \`PLANS\`, \`PLAN_FIELD_MAPPING\` | The store's tasks as a tree | [**Your first task grid**](?path=/docs/controls-taskgrid-guide-basics-your-first-task-grid--overview) |
 | \`enableCreation\`, \`enableEditing\`, \`enableDeletion\`, \`TaskDatasetControl.Ribbon\`, \`createTaskEditingModule\`, \`createTaskDraggingModule\`, \`createRowSelectionModule\` | **New**, **Edit** and **Delete**, editing in the cells and dragging rows | [**Let users plan**](?path=/docs/controls-taskgrid-guide-basics-let-users-plan--overview) |
-| \`views: PLAN_VIEWS\` | The *Opening plan* view and its columns | [**Views and the tree**](?path=/docs/controls-taskgrid-guide-basics-views-and-the-tree--overview) |
+| \`getViews\`, \`getView\` and \`PLAN_VIEW_COLUMNS\` | The *Opening plan* view and its columns | [**Views and the tree**](?path=/docs/controls-taskgrid-guide-basics-views-and-the-tree--overview) |
 | \`TaskGantt.Split\`, \`TaskGantt\`, \`TaskGantt.ZoomSlider\`, the dates in \`PLAN_FIELD_MAPPING\`, \`createLibraryModule\`, \`createBarDraggingModule\`, \`createTaskDrawingModule\`, \`createTaskSelectionModule\` | The timeline beside the tree, with bars to drag and draw | [**The timeline**](?path=/docs/controls-taskgrid-guide-basics-the-timeline--overview) |
 | \`planModules\` and \`ganttModules\` | Which part each module goes in | [**How modules work**](?path=/docs/controls-taskgrid-guide-features-how-modules-work--overview) |
 | \`createMemoryLookupManyModule\` | *Assigned to* and *Tags* | [**People and tags**](?path=/docs/controls-taskgrid-guide-features-people-and-tags--overview) |

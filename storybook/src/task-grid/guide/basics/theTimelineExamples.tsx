@@ -2,7 +2,7 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS, withOffice } from '../../examples/shared'
 
-const THE_TIMELINE_CODE = `import { createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const THE_TIMELINE_CODE = `import { createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
 
@@ -11,14 +11,13 @@ const tasks = new MemoryTable({ idKey: 'taskid', rows: OFFICE_TASKS })
 //new: the dates the bars span, and how far each bar is filled
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' }
 
-//new: one view, with only the columns that fit beside the chart
-const views: ITaskGridView[] = [{ id: 'timeline', name: 'Timeline', resolve: () => ({ columns: [{ name: 'subject' }, { name: 'start', visualSizeFactor: 100 }, { name: 'due', visualSizeFactor: 100 }] }) }]
-
 const loadTasks = (taskRuntime: ITaskRuntime) => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
     //new: the view comes with the store
-    views,
+    getViews: async () => [{ id: 'timeline', name: 'Timeline' }],
+    //new: one view, with only the columns that fit beside the chart
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: 'start', visualSizeFactor: 100 }, { name: 'due', visualSizeFactor: 100 }] }),
 })
 
 const controlModules = [createTaskDraggingModule()]

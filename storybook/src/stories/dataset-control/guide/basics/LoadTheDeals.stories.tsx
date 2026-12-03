@@ -18,7 +18,7 @@ Anna Novak opens the list on *My deals*, her own deals, so every load first asks
 
 The deal list is the one from [**Views**](?path=/docs/controls-datasetcontrol-guide-basics-views--overview), with *My deals* first. In **Code**, the new lines carry \`//new:\`.
 
-**Every load mounts the control anew.** The control holds no records of its own: each load calls \`onLoad\`, picks the view and calls its \`resolve\`, loads the first page, and then draws the parts on it. Until then the placeholder stands in for every part, the view switcher included, so put what must show at once, such as a page title, outside the control.
+**Every load mounts the control anew.** The control holds no records of its own: each load calls \`onLoad\`, picks the view and calls \`getView\` for it, loads the first page, and then draws the parts on it. Until then the placeholder stands in for every part, the view switcher included, so put what must show at once, such as a page title, outside the control.
 
 | A load starts on | Where |
 |---|---|
@@ -31,7 +31,7 @@ The deal list is the one from [**Views**](?path=/docs/controls-datasetcontrol-gu
 
 **Load what the views need first.** \`loadDeals\` waits for \`loadSignedInUser()\` before it returns, and \`createDealViews(user)\` makes the views for that user: *My deals* filters by them, with \`owner\` hidden, as on [**Views**](?path=/docs/controls-datasetcontrol-guide-basics-views--overview). It runs on every load, so the placeholder waits for the user on every switch too.
 
-**One provider per load.** Each load makes its own provider, and the control destroys it when it lets it go: on the next load, when the load fails and when the control unmounts. The deals stay in \`deals\`, outside \`onLoad\`, so every new provider starts from them. To keep a provider that the rest of your page uses, return \`destroyProviderOnUnmount: false\` beside it and destroy it yourself: see *Lifetime* on [**Data providers**](?path=/docs/concepts-data-providers--overview).
+**One provider per load.** Each load makes its own provider, and the control destroys it when it lets it go: on the next load, when the load fails and when the control unmounts. The deals stay in \`deals\`, outside \`onLoad\`, so every new provider starts from them. To keep a provider that the rest of your page uses, set \`destroyProviderOnUnmount={false}\` on the control and destroy the provider yourself: see *Lifetime* on [**Data providers**](?path=/docs/concepts-data-providers--overview).
 
 ## Try it
 

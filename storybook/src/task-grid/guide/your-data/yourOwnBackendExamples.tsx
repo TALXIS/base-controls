@@ -219,7 +219,8 @@ const createStore = (): ITaskChecklistStore => ({
 const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping: officeFieldMapping,
-    views: [{ id: 'plan', name: 'Whole plan', resolve: () => ({ columns: [{ name: 'subject' }, { name: 'owner' }, { name: 'due' }, { name: TASK_CHECKLIST_COLUMN_NAME }] }) }],
+    getViews: async () => [{ id: 'plan', name: 'Whole plan' }],
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: 'owner' }, { name: 'due' }, { name: TASK_CHECKLIST_COLUMN_NAME }] }),
 })
 
 //new: the base factory takes your store in place of a memory table

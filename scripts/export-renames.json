@@ -358,5 +358,6 @@
     ". IRibbonParameters": null,
     ". GroupSelectionLimitDialog": null,
     ". createLegacyClientApiCompatibilityModule": null,
-    ". ILegacyClientApiCompatibilityModule": null
+    ". ILegacyClientApiCompatibilityModule": null,
+    ". ITaskGridView": null
 }

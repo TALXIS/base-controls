@@ -18,7 +18,7 @@ The deals service is down now and then, and the list has to recover. When a load
 
 From this step on, *deals.ts* keeps the deals, their provider, the views and \`loadDeals\` of [**Load the deals**](?path=/docs/controls-datasetcontrol-guide-basics-load-the-deals--overview), and the entry imports what it uses. In **Code**, the new lines carry \`//new:\`.
 
-**A failed load.** \`loadDealsOrFail\` throws on every other load, as a service that does not answer would. When a load throws, from \`onLoad\`, a view's \`resolve\`, the provider's first page or a [**module**](?path=/docs/controls-datasetcontrol-guide-your-data-views-of-their-own--overview), the control draws the error in place of its parts and keeps no provider.
+**A failed load.** \`loadDealsOrFail\` throws on every other load, as a service that does not answer would. When a load throws, from \`onLoad\`, \`getView\`, the provider's first page or a [**module**](?path=/docs/controls-datasetcontrol-guide-your-data-views-of-their-own--overview), the control draws the error in place of its parts and keeps no provider.
 
 | The error shows | What it is |
 |---|---|

@@ -20,21 +20,27 @@ const createGanttCode = (data: IGanttStoryData) => `const fieldMapping: IFieldMa
     percentComplete: 'percentcomplete',
 }
 
-//the task grid reads isFlatList from a view's data
-const taskView = (id: string, name: string, columns: IColumn[], data: ITaskViewData = {}, onResolve?: (provider: ITaskDataProvider) => void): ITaskGridView => ({
-    id,
-    name,
-    resolve: provider => {
-        onResolve?.(provider)
-        return { columns, data }
-    },
-})
-
-const VIEWS: ITaskGridView[] = [
-    taskView('all', 'All tasks', ${data.getColumns}('subject', 'description', 'statuscode', 'priority', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes', 'percentcomplete').concat(LOOKUP_MANY_VIEW_COLUMNS, CHECKLIST_COLUMN, DEPENDENCY_COLUMNS), {}, provider => provider.setQuickFindColumns(['subject', 'assignedto', 'tags', 'teams'])),
-    taskView('planning', 'Planning', ${data.getColumns}('subject', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes', 'estimatedeffort', 'actualeffort'), {}, provider => provider.setSorting([{ name: 'scheduledstart', sortDirection: 0 }])),
-    taskView('flat', 'Every task on its own', ${data.getColumns}('subject', 'statuscode').concat(LOOKUP_MANY_VIEW_COLUMNS.filter(column => column.name === 'assignedto')), { isFlatList: true }, provider => provider.setQuickFindColumns(['subject', 'description', 'assignedto'])),
+const VIEWS: IDatasetControlView[] = [
+    { id: 'all', name: 'All tasks' },
+    { id: 'planning', name: 'Planning' },
+    { id: 'flat', name: 'Every task on its own' },
 ]
+
+//the task grid reads isFlatList from a view's data
+const resolveView: Record<string, (provider: ITaskDataProvider) => IDatasetControlViewDefinition<ITaskViewData>> = {
+    all: provider => {
+        provider.setQuickFindColumns(['subject', 'assignedto', 'tags', 'teams'])
+        return { columns: ${data.getColumns}('subject', 'description', 'statuscode', 'priority', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes', 'percentcomplete').concat(LOOKUP_MANY_VIEW_COLUMNS, CHECKLIST_COLUMN, DEPENDENCY_COLUMNS) }
+    },
+    planning: provider => {
+        provider.setSorting([{ name: 'scheduledstart', sortDirection: 0 }])
+        return { columns: ${data.getColumns}('subject', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes', 'estimatedeffort', 'actualeffort') }
+    },
+    flat: provider => {
+        provider.setQuickFindColumns(['subject', 'description', 'assignedto'])
+        return { columns: ${data.getColumns}('subject', 'statuscode').concat(LOOKUP_MANY_VIEW_COLUMNS.filter(column => column.name === 'assignedto')), data: { isFlatList: true } }
+    },
+}
 
 const ONE_DATE_TASKS = [
     { subject: 'Kick-off workshop', scheduledstart: '2025-09-15' },
@@ -232,7 +238,12 @@ const GridExample = () => {
     ], [])
 
     const onLoad = async (taskRuntime: ITaskRuntime): Promise<ITaskGridLoadResult> => {
-        return { store: new MemoryTaskStore({ taskRuntime, tasks: taskTable, metadata: TASK_METADATA, columns: ${data.columns} }), fieldMapping, views: VIEWS }
+        return {
+            store: new MemoryTaskStore({ taskRuntime, tasks: taskTable, metadata: TASK_METADATA, columns: ${data.columns} }),
+            fieldMapping,
+            getViews: async () => VIEWS,
+            getView: async (viewId, provider) => resolveView[viewId](provider),
+        }
     }
 
     return <TaskDatasetControl modules={datasetControlModules} enableCreation enableEditing enableDeletion stateKey='${data.storageKey}' height='100%' onLoad={onLoad}>

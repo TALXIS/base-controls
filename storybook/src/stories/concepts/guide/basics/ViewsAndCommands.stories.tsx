@@ -16,11 +16,11 @@ The team works on the stores that have not opened yet, looks a store up by name,
 
 ## How it works
 
-The list is the one from [**Edit and save**](?path=/docs/concepts-guide-basics-edit-and-save--overview). In **Code**, the new lines carry \`//new:\`, and *StoresRibbon.tsx* is new. A **view** is a named way to look at the stores. Its \`resolve\` sets the provider up as the view opens, as *Not open yet* filters out the open stores and sorts the rest by opening date, and returns the columns the view shows. The view switcher, the ribbon, **Edit columns** and the search field are **parts**: components you put inside the control, which work on its provider. Each has a step of its own in the DatasetControl guide:
+The list is the one from [**Edit and save**](?path=/docs/concepts-guide-basics-edit-and-save--overview). In **Code**, the new lines carry \`//new:\`, and *StoresRibbon.tsx* is new. A **view** is a named way to look at the stores. \`getView\` sets the provider up as the view opens, as *Not open yet* filters out the open stores and sorts the rest by opening date, and returns the columns the view shows. The view switcher, the ribbon, **Edit columns** and the search field are **parts**: components you put inside the control, which work on its provider. Each has a step of its own in the DatasetControl guide:
 
 | In the code | Does | See |
 |---|---|---|
-| \`VIEWS\`, \`views\` in \`loadStores\`, \`DatasetControl.ViewSwitcher\` | The views, which come with the provider, and the switcher that lists them | [**Views**](?path=/docs/controls-datasetcontrol-guide-basics-views--overview) |
+| \`VIEWS\`, \`getViews\` and \`getView\` in \`loadStores\`, \`DatasetControl.ViewSwitcher\` | The views, which come with the provider, and the switcher that lists them | [**Views**](?path=/docs/controls-datasetcontrol-guide-basics-views--overview) |
 | \`DatasetControl.QuickFind\` | Searches the columns \`QuickFindColumns\` names in *stores.ts*: the store, its manager and its country | [**Search and page**](?path=/docs/controls-datasetcontrol-guide-features-search-and-page--overview) |
 | \`DatasetControl.EditColumns\` | Picks the open view's columns among those the provider offers, which \`createStoresProvider\` adds through \`provider.hooks.availableColumns\`, *Seats* among them | [**Choose the columns**](?path=/docs/controls-datasetcontrol-guide-features-choose-the-columns--overview) |
 | \`onLoad\` in *StoresRibbon.tsx* | Returns **Mark N as open** while stores still to open are ticked. The ribbon calls it again on every selection, and \`markOpen\` calls the ribbon's \`reload()\` once the stores are saved | [**Act on deals**](?path=/docs/controls-datasetcontrol-guide-features-act-on-deals--overview) |

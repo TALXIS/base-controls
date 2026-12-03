@@ -201,7 +201,7 @@ export const OPENING_PLAN_FILE: IGridExampleFile = {
     code: `import { createMemoryCustomColumnsModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRecord } from '@talxis/client-libraries'
-import { CHECKLIST_ITEMS, DEPENDENCIES, HOLIDAYS, LOOKUP_MANY_COLUMNS, LOOKUP_MANY_SOURCES, LOOKUP_MANY_VALUES, PLAN_FIELD_MAPPING, PLAN_METADATA, PLAN_VIEWS, PLANS, STANDARD_OPENING, TASK_COLUMNS } from './plans'
+import { CHECKLIST_ITEMS, DEPENDENCIES, HOLIDAYS, LOOKUP_MANY_COLUMNS, LOOKUP_MANY_SOURCES, LOOKUP_MANY_VALUES, PLAN_FIELD_MAPPING, PLAN_METADATA, PLAN_VIEW_COLUMNS, PLANS, STANDARD_OPENING, TASK_COLUMNS } from './plans'
 
 //the templates and custom columns every store's plan shares
 const templates = new MemoryTable<IMemoryTemplate>({ idKey: 'id', rows: [STANDARD_OPENING] })
@@ -217,7 +217,8 @@ export const OpeningPlan = (props: { store: IRecord }) => {
     const loadPlan = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
         store: new MemoryTaskStore({ taskRuntime, tasks, metadata: PLAN_METADATA, columns: TASK_COLUMNS }),
         fieldMapping: PLAN_FIELD_MAPPING,
-        views: PLAN_VIEWS,
+        getViews: async () => [{ id: 'plan', name: 'Opening plan' }],
+        getView: async () => ({ columns: PLAN_VIEW_COLUMNS }),
     })
 
     const planModules = [
@@ -277,7 +278,7 @@ export const OpeningPlan = (props: { store: IRecord }) => {
 /** Every store's tasks, with their people, tags, checklists, dependencies and the opening template. */
 export const PLANS_FILE: IGridExampleFile = {
     name: 'plans.ts',
-    code: `import { ILookupManyColumn, IMemoryLookupManyValues, IMemoryTaskChecklistItem, IMemoryTemplate, ITaskDependency, ITaskGridView, MemoryTable } from '@talxis/base-controls'
+    code: `import { ILookupManyColumn, IMemoryLookupManyValues, IMemoryTaskChecklistItem, IMemoryTemplate, ITaskDependency, MemoryTable } from '@talxis/base-controls'
 import { IMemoryNonWorkingDay } from '@talxis/base-controls/gantt'
 import { DataTypes, IColumn, IRawRecord } from '@talxis/client-libraries'
 import { STORES } from './stores'
@@ -304,9 +305,7 @@ const MODULE_COLUMNS: IColumn[] = [
     { name: 'checklist__virtual', displayName: 'Checklist', dataType: DataTypes.LookupSimple, visualSizeFactor: 110 },
 ]
 
-export const PLAN_VIEWS: ITaskGridView[] = [
-    { id: 'plan', name: 'Opening plan', resolve: () => ({ columns: [TASK_COLUMNS[0], ...MODULE_COLUMNS, ...TASK_COLUMNS.slice(1)] }) },
-]
+export const PLAN_VIEW_COLUMNS: IColumn[] = [TASK_COLUMNS[0], ...MODULE_COLUMNS, ...TASK_COLUMNS.slice(1)]
 
 const TAGS = [
     { tagid: 'legal', name: 'Legal', color: '#d13438' },

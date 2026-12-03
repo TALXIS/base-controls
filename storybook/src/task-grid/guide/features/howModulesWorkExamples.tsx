@@ -3,7 +3,7 @@ import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS } from '../../examples/shared'
 import { CHECKLISTS_FILE, withOfficePlan } from '../officePlanFiles'
 
-const HOW_MODULES_WORK_CODE = `import { createFilteringModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const HOW_MODULES_WORK_CODE = `import { createFilteringModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskRuntime, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
 import { CHECKLISTS } from './checklists'
@@ -14,13 +14,12 @@ const checklists = new MemoryTable({ idKey: 'id', rows: CHECKLISTS })
 
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' }
 
-//new: a view shows a module's column when it names it
-const views: ITaskGridView[] = [{ id: 'plan', name: 'Whole plan', resolve: () => ({ columns: [{ name: 'subject' }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 120 }] }) }]
-
 const loadTasks = (taskRuntime: ITaskRuntime) => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
-    views,
+    getViews: async () => [{ id: 'plan', name: 'Whole plan' }],
+    //new: a view shows a module's column when it names it
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 120 }] }),
 })
 
 //new: a task module: the checklists the tasks carry

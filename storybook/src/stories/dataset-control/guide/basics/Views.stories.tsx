@@ -18,9 +18,9 @@ The team looks at the same deals in different ways: all of them, only the won on
 
 The deal list is the one from [**Your first deal list**](?path=/docs/controls-datasetcontrol-guide-basics-your-first-deal-list--overview), with views and a view switcher. In **Code**, the new lines carry \`//new:\`.
 
-**Views.** \`onLoad\` returns the views beside the provider, and \`DatasetControl.ViewSwitcher\`, in the start of the header, lists them by name; the first view opens first. A view has an \`id\`, unique among the control's views, a \`name\` for the switcher, and a \`resolve(provider)\`, which runs as the view opens: it sets the provider up, such as its filter or sorting, and returns what the view shows, at once or as a promise. An optional \`group\`, \`{ id, name }\`, lists the view under a header such as *Reports*; views without one are listed under *System views*. Every key is under *A view* on [**Reference**](?path=/docs/controls-datasetcontrol-reference--overview).
+**Views.** \`onLoad\` returns \`getViews\` and \`getView\` beside the provider, and \`DatasetControl.ViewSwitcher\`, in the start of the header, lists the views \`getViews\` gives by name; the first view opens first. A view has an \`id\`, unique among the control's views, and a \`name\` for the switcher. \`getView(viewId, provider)\` runs as a view opens: it sets the provider up, such as its filter or sorting, and returns what the view shows. An optional \`group\`, \`{ id, name }\`, lists the view under a header such as *Reports*; views without one are listed under *System views*. Every key is under *A view* on [**Reference**](?path=/docs/controls-datasetcontrol-reference--overview).
 
-\`resolve\` returns the view's \`columns\`, in the order they show, and two optional keys: \`linking\`, the related entities its columns come from, and \`data\`, anything else the view carries. Never set the columns or the linking on the provider in \`resolve\`, and never call \`addAggregation\` or \`addGroupBy\` there: return totals and grouping on the columns instead, as \`aggregation\` and \`grouping\`.
+\`getView\` returns the view's \`columns\`, in the order they show, and two optional keys: \`linking\`, the related entities its columns come from, and \`data\`, anything else the view carries. Never set the columns or the linking on the provider in \`getView\`, and never call \`addAggregation\` or \`addGroupBy\` there: return totals and grouping on the columns instead, as \`aggregation\` and \`grouping\`.
 
 **Available columns.** A view names its columns, and the provider describes them: the control completes each one from the provider's available columns. A provider offers its own columns, and \`provider.hooks.availableColumns.add(...)\` adds or replaces columns on top; \`loadDeals\` adds \`DEAL_COLUMNS\` this way, since a \`MemoryDataProvider\` offers none of its own. More under *Available columns* on [**Data providers**](?path=/docs/concepts-data-providers--overview). A column the provider does not offer is used as the view gives it when it has a \`dataType\`, and left out otherwise. Keys the view gives win over the provider's, such as \`isHidden\`, or the \`order\` that \`columns()\` sets from each name's place.
 
@@ -37,7 +37,7 @@ Picking a view loads the deals again for it, as the next step shows, and **Data*
 ## Remember
 
 - A view names its columns, and the provider describes them.
-- \`resolve\` sets the provider up for the view, such as its filter or sorting.
+- \`getView\` sets the provider up for the view, such as its filter or sorting.
 - Hide a column the view filters or sorts by.
 
 {{block: navigation}}

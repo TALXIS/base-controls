@@ -4,15 +4,18 @@ import type { IGridExampleFile } from '../../../grid/GridLivePreview'
 import { TASK_EXAMPLE_TABS, withOffice } from '../../examples/shared'
 import { PEOPLE_FILE, withOfficePlan } from '../officePlanFiles'
 
-const COLOURS_BY_STATUS_CODE = `import { createTaskEditingModule, DatasetControl, IGrid, IPercentCompleteCellComponents, ITaskGridView, ITaskRuntime, TASK_GRID_PRIORITY, TaskDatasetControl, TaskGrid, useGridCell } from '@talxis/base-controls'
+const COLOURS_BY_STATUS_CODE = `import { createTaskEditingModule, DatasetControl, IGrid, IPercentCompleteCellComponents, ITaskRuntime, TASK_GRID_PRIORITY, TaskDatasetControl, TaskGrid, useGridCell } from '@talxis/base-controls'
 import type { IRecord } from '@talxis/client-libraries'
 import { ProgressIndicator } from '@fluentui/react'
 import { createLibraryModule, IGanttModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { createLoadOffice, STATUS } from './office'
 
-const views: ITaskGridView[] = [{ id: 'status', name: 'Status', resolve: () => ({ columns: [{ name: 'subject' }, { name: 'status' }, { name: 'done', visualSizeFactor: 110 }] }) }]
 const loadOffice = createLoadOffice()
-const loadTasks = (taskRuntime: ITaskRuntime) => ({ ...loadOffice(taskRuntime), views })
+const loadTasks = (taskRuntime: ITaskRuntime) => ({
+    ...loadOffice(taskRuntime),
+    getViews: async () => [{ id: 'status', name: 'Status' }],
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: 'status' }, { name: 'done', visualSizeFactor: 110 }] }),
+})
 
 //new: a hue for each status that needs attention
 const STATUS_HUES: { [status: number]: string } = { [STATUS.waiting]: '#c19c00', [STATUS.done]: '#107c10' }
@@ -68,14 +71,17 @@ const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing h
 </TaskDatasetControl>
 `
 
-const PEOPLE_IN_CELLS_CODE = `import { createMemoryLookupManyModule, DatasetControl, ILookupManyUiPillProps, IMemoryLookupManyValues, ITaskGridView, ITaskRuntime, LookupManyUiPill, MemoryTable, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const PEOPLE_IN_CELLS_CODE = `import { createMemoryLookupManyModule, DatasetControl, ILookupManyUiPillProps, IMemoryLookupManyValues, ITaskRuntime, LookupManyUiPill, MemoryTable, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { Persona, PersonaSize } from '@fluentui/react'
 import { createLoadOffice, OFFICE_TASKS } from './office'
 import { ASSIGNMENTS, PEOPLE, PERSON_COLUMNS, PERSON_METADATA } from './people'
 
-const views: ITaskGridView[] = [{ id: 'people', name: 'People', resolve: () => ({ columns: [{ name: 'subject' }, { name: 'assignedto' }, { name: 'due' }] }) }]
 const loadOffice = createLoadOffice()
-const loadTasks = (taskRuntime: ITaskRuntime) => ({ ...loadOffice(taskRuntime), views })
+const loadTasks = (taskRuntime: ITaskRuntime) => ({
+    ...loadOffice(taskRuntime),
+    getViews: async () => [{ id: 'people', name: 'People' }],
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: 'assignedto' }, { name: 'due' }] }),
+})
 
 const sources = { person: { records: new MemoryTable({ idKey: 'personid', rows: PEOPLE }), metadata: PERSON_METADATA, columns: PERSON_COLUMNS } }
 const columns = { assignedto: { displayName: 'Assigned to', entityName: 'person' } }

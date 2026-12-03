@@ -2,34 +2,37 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS, withOffice } from '../../examples/shared'
 
-const VIEWS_AND_THE_TREE_CODE = `import { createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, PATH_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const VIEWS_AND_THE_TREE_CODE = `import { createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ITaskDataProvider, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, PATH_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
 
 const tasks = new MemoryTable({ idKey: 'taskid', rows: OFFICE_TASKS })
 
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank' }
 
+const views: IDatasetControlView[] = [
+    { id: 'plan', name: 'Whole plan' },
+    { id: 'effort', name: 'By effort' },
+    { id: 'list', name: 'Every task' },
+]
+
 //new: each view sets the tasks up as it opens, and returns the columns it shows
-const views: ITaskGridView[] = [
-    { id: 'plan', name: 'Whole plan', resolve: () => ({ columns: [{ name: 'subject' }, { name: 'owner' }, { name: 'status' }, { name: 'start' }, { name: 'due' }, { name: 'done' }] }) },
-    {
-        id: 'effort',
-        name: 'By effort',
-        resolve: provider => {
-            //new: orders the tasks under each parent, the most hours first
-            provider.setSorting([{ name: 'effort', sortDirection: 1 }])
-            return { columns: [{ name: 'subject' }, { name: 'effort' }, { name: 'owner' }, { name: 'due' }] }
-        },
+const resolveView: Record<string, (provider: ITaskDataProvider) => IDatasetControlViewDefinition<ITaskViewData>> = {
+    plan: () => ({ columns: [{ name: 'subject' }, { name: 'owner' }, { name: 'status' }, { name: 'start' }, { name: 'due' }, { name: 'done' }] }),
+    effort: provider => {
+        //new: orders the tasks under each parent, the most hours first
+        provider.setSorting([{ name: 'effort', sortDirection: 1 }])
+        return { columns: [{ name: 'subject' }, { name: 'effort' }, { name: 'owner' }, { name: 'due' }] }
     },
     //new: every task on its own row, with the tasks above it in the Path column
-    { id: 'list', name: 'Every task', resolve: () => ({ columns: [{ name: 'subject' }, { name: PATH_COLUMN_NAME }, { name: 'status' }, { name: 'due' }], data: { isFlatList: true } }) },
-]
+    list: () => ({ columns: [{ name: 'subject' }, { name: PATH_COLUMN_NAME }, { name: 'status' }, { name: 'due' }], data: { isFlatList: true } }),
+}
 
 const loadTasks = (taskRuntime: ITaskRuntime) => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
     //new: the views come with the store
-    views,
+    getViews: async () => views,
+    getView: async (viewId: string, provider: ITaskDataProvider) => resolveView[viewId](provider),
 })
 
 const controlModules = [createTaskDraggingModule()]

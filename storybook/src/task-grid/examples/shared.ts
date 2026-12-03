@@ -4,7 +4,7 @@ import type { IGridExampleFile } from '../../grid/GridLivePreview'
 /** The sample tasks, their views and a memory loader, imported by the Task Grid examples. */
 export const TASKS_FILE: IGridExampleFile = {
     name: 'tasks.ts',
-    code: `import { IFieldMapping, ITaskGridLoadResult, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore } from '@talxis/base-controls'
+    code: `import { IDatasetControlView, IDatasetControlViewDefinition, IFieldMapping, ITaskDataProvider, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/client-libraries'
 
 //TASKS, TASK_METADATA, TASK_COLUMNS and getTaskColumns are the sample tasks of these docs
@@ -19,27 +19,30 @@ export const fieldMapping: IFieldMapping = {
     percentComplete: 'percentcomplete',
 }
 
-export const TASK_VIEWS: ITaskGridView[] = [
-    { id: 'all', name: 'All tasks', resolve: () => ({ columns: getTaskColumns('subject', 'statuscode', 'priority', 'scheduledstart', 'scheduledend', 'percentcomplete') }) },
-    {
-        id: 'planning',
-        name: 'Planning',
-        resolve: provider => {
-            provider.setSorting([{ name: 'scheduledstart', sortDirection: 0 }])
-            return { columns: getTaskColumns('subject', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes', 'estimatedeffort') }
-        },
-    },
-    { id: 'flat', name: 'Every task on its own', resolve: () => ({ columns: getTaskColumns('subject', 'statuscode', 'priority'), data: { isFlatList: true } }) },
+export const TASK_VIEWS: IDatasetControlView[] = [
+    { id: 'all', name: 'All tasks' },
+    { id: 'planning', name: 'Planning' },
+    { id: 'flat', name: 'Every task on its own' },
 ]
+
+export const resolveTaskView: Record<string, (provider: ITaskDataProvider) => IDatasetControlViewDefinition<ITaskViewData>> = {
+    all: () => ({ columns: getTaskColumns('subject', 'statuscode', 'priority', 'scheduledstart', 'scheduledend', 'percentcomplete') }),
+    planning: provider => {
+        provider.setSorting([{ name: 'scheduledstart', sortDirection: 0 }])
+        return { columns: getTaskColumns('subject', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes', 'estimatedeffort') }
+    },
+    flat: () => ({ columns: getTaskColumns('subject', 'statuscode', 'priority'), data: { isFlatList: true } }),
+}
 
 //one table for the whole example, so changes survive a view switch
 export const createTaskTable = () => new MemoryTable<IRawRecord>({ idKey: TASK_METADATA.PrimaryIdAttribute, rows: TASKS })
 
-export const createLoadTasks = (tasks: MemoryTable<IRawRecord>, views = TASK_VIEWS) => async (taskRuntime: ITaskRuntime): Promise<ITaskGridLoadResult> => {
+export const createLoadTasks = (tasks: MemoryTable<IRawRecord>) => async (taskRuntime: ITaskRuntime): Promise<ITaskGridLoadResult> => {
     return {
         store: new MemoryTaskStore({ taskRuntime, tasks, metadata: TASK_METADATA, columns: TASK_COLUMNS }),
         fieldMapping,
-        views,
+        getViews: async () => TASK_VIEWS,
+        getView: async (viewId, provider) => resolveTaskView[viewId](provider),
     }
 }
 `,

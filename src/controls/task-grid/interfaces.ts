@@ -9,19 +9,29 @@ export interface ITaskGridGridModuleMap { }
 /** A grid module a task grid accepts. */
 export type ITaskGridGridModule = IGridModule<Exclude<keyof IGridModuleMap, 'rowModel' | 'editing' | 'grouping' | 'aggregation' | 'taskTree'>> | ITaskGridGridModuleMap[keyof ITaskGridGridModuleMap];
 
-/** A view of the tasks, set up on the task provider it is opened on. */
-export interface ITaskGridView extends IDatasetControlView {
-    /** Sets up the provider for the view and returns its columns, with any totals or grouping. */
-    resolve: (provider: ITaskDataProvider) => IDatasetControlViewDefinition<ITaskViewData> | Promise<IDatasetControlViewDefinition<ITaskViewData>>;
+interface ITaskGridLoadResultBase extends Pick<ITaskDataProviderParameters, 'fieldMapping' | 'rootTaskId' | 'hoursPerDay'> {
+    /** Where the tasks are kept, such as a `MemoryTaskStore` or a `DataverseTaskStore`. */
+    store: ITaskStore;
+}
+
+/** What `onLoad` returns for a task grid with one view. */
+export interface ITaskGridSingleViewLoadResult extends ITaskGridLoadResultBase {
+    getViews?: never;
+    getView?: never;
+    setDefaultView?: never;
+}
+
+/** What `onLoad` returns for a task grid with views to switch between. */
+export interface ITaskGridViewsLoadResult extends ITaskGridLoadResultBase {
+    getViews(): Promise<IDatasetControlView[]>;
+    /** Sets the task provider up for the view and returns its columns, with any totals or grouping. */
+    getView(viewId: string, provider: ITaskDataProvider): Promise<IDatasetControlViewDefinition<ITaskViewData>>;
+    /** Makes the view the user's default; left out when the host cannot keep one. */
+    setDefaultView?(viewId: string): Promise<void>;
 }
 
 /** What a `TaskDatasetControl`'s `onLoad` returns. */
-export interface ITaskGridLoadResult extends Pick<ITaskDataProviderParameters, 'fieldMapping' | 'rootTaskId' | 'hoursPerDay'> {
-    /** Where the tasks are kept, such as a `MemoryTaskStore` or a `DataverseTaskStore`. */
-    store: ITaskStore;
-    /** The views to switch between; leave out for a task grid with one view. */
-    views?: ITaskGridView[];
-}
+export type ITaskGridLoadResult = ITaskGridSingleViewLoadResult | ITaskGridViewsLoadResult;
 
 /** The tasks of a `TaskDatasetControl`, drawn as a tree in its body. */
 export interface ITaskGridProps extends Omit<IGridProps, 'modules'> {

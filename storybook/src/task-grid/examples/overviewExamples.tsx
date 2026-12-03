@@ -3,7 +3,7 @@ import { GridExampleRunner } from '../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS } from './shared'
 import { CALENDAR_FILE, CHECKLISTS_FILE, DEPENDENCIES_FILE, PEOPLE_FILE, TAGS_FILE, withOfficePlan } from '../guide/officePlanFiles'
 
-const OFFICE_MOVE_CODE = `import { createFilteringModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ILookupManyColumn, IMemoryLookupManyValues, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const OFFICE_MOVE_CODE = `import { createFilteringModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ILookupManyColumn, IMemoryLookupManyValues, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
 import { ASSIGNMENTS, PEOPLE, PERSON_COLUMNS, PERSON_METADATA } from './people'
@@ -35,32 +35,30 @@ const lookupManyColumns: { [columnName: string]: ILookupManyColumn } = {
 
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' }
 
-const views: ITaskGridView[] = [
-    {
-        id: 'plan',
-        name: 'Whole plan',
-        resolve: () => ({ columns: [
-            { name: 'subject', visualSizeFactor: 262 },
-            { name: 'assignedto', visualSizeFactor: 112 },
-            { name: 'tags', visualSizeFactor: 90 },
-            //the tooltip's status pill fails unless the view loads this column
-            { name: 'status', isHidden: true },
-        ] }),
-    },
-    {
-        id: 'list',
-        name: 'Every task',
-        resolve: () => ({
-            columns: [{ name: 'subject' }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 130 }, { name: 'due', visualSizeFactor: 100 }, { name: 'status', isHidden: true }],
-            data: { isFlatList: true },
-        }),
-    },
+const views: IDatasetControlView[] = [
+    { id: 'plan', name: 'Whole plan' },
+    { id: 'list', name: 'Every task' },
 ]
 
-const loadTasks = (taskRuntime: ITaskRuntime) => ({
+const resolveView: Record<string, () => IDatasetControlViewDefinition<ITaskViewData>> = {
+    plan: () => ({ columns: [
+        { name: 'subject', visualSizeFactor: 262 },
+        { name: 'assignedto', visualSizeFactor: 112 },
+        { name: 'tags', visualSizeFactor: 90 },
+        //the tooltip's status pill fails unless the view loads this column
+        { name: 'status', isHidden: true },
+    ] }),
+    list: () => ({
+        columns: [{ name: 'subject' }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 130 }, { name: 'due', visualSizeFactor: 100 }, { name: 'status', isHidden: true }],
+        data: { isFlatList: true },
+    }),
+}
+
+const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
-    views,
+    getViews: async () => views,
+    getView: async viewId => resolveView[viewId](),
 })
 
 //task modules: data the tasks carry, whatever draws them

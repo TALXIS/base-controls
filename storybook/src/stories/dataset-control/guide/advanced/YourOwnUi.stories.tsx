@@ -42,7 +42,7 @@ A part of your own is any component inside the control. \`useDataProviderEvents(
 
 {{canvas: A board per view}}
 
-A view carries anything else in the \`data\` its \`resolve\` returns, and \`getView().data\` reads it, typed by the control's \`TData\`. \`DealsBody\` reads it to draw *Board* as \`DealBoard\` and every other view as the grid. Each view loads anew, so the body reads its view once.
+A view carries anything else in the \`data\` \`getView\` returns for it, and \`getView().data\` reads it, typed by the control's \`TData\`. \`DealsBody\` reads it to draw *Board* as \`DealBoard\` and every other view as the grid. Each view loads anew, so the body reads its view once.
 
 \`DealBoard\` reads the deals from the provider, as every part does, so the quick find narrows the board as it does the grid; \`DatasetControl.EmptyState\` stands in for either while no deal matches. Edit columns changes the provider's columns, so offer it only while the body shows columns.
 

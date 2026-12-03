@@ -8,11 +8,12 @@ Every prop, member, part key, module parameter and slot of the DatasetControl, i
 
 | Prop | Type | Default | Timing | Description |
 |---|---|---|---|---|
-| \`onLoad\` | \`(control) => IDatasetControlLoadResult \\| Promise<…>\` | Required | At mount | Returns the provider and the views, behind the placeholder, on every load. See *What onLoad returns* below. |
+| \`onLoad\` | \`(control) => IDatasetControlStore \\| Promise<…>\` | Required | At mount | Returns the provider and the views, behind the placeholder, on every load. See *What onLoad returns* below. |
 | \`children\` | \`ReactNode\` | Required | Live | The parts, laid out in the regions. See *Parts* below. |
 | \`modules\` | \`IDatasetControlModule[]\` | None | At mount | The control's modules, such as user views, loaded on every load before \`onLoad\`. See *A module* below. |
 | \`height\` | \`string\` | None | Live | A length, such as \`'600px'\`, sets the control's height; \`'100%'\` fills its parent, which needs a height of its own; left out, the control is as tall as what it holds. See [**Lay it out**](?path=/docs/controls-datasetcontrol-guide-features-lay-it-out--overview). |
 | \`className\` | \`string\` | None | Live | Added to the control's box. |
+| \`destroyProviderOnUnmount\` | \`boolean\` | \`true\` | At mount | \`false\` keeps the provider when the control lets it go: on the next load, after a failed load and on unmount. Destroy it yourself, as *Lifetime* on [**Data providers**](?path=/docs/concepts-data-providers--overview) says. |
 | \`stateKey\` | \`string\` | None | At mount | Keeps the open view, and how the user left each view, under this key in the nearest state store. See [**Back where they left off**](?path=/docs/controls-datasetcontrol-guide-your-data-back-where-they-left-off--overview). |
 | \`components\` | \`IDatasetControlComponents\` | Defaults | Live | See *Slots* below. |
 | \`onSetup\` | \`(control: IDatasetControl) => void\` | None | At mount | Gets the control of each load, before its modules and \`onLoad\` run; subscribe to its events here. |
@@ -23,8 +24,9 @@ Every prop, member, part key, module parameter and slot of the DatasetControl, i
 | Key | Type | Default | Description |
 |---|---|---|---|
 | \`provider\` | \`IDataProvider\` | Required | The provider every part works on; a new one on every load. See [**Data providers**](?path=/docs/concepts-data-providers--overview). |
-| \`views\` | \`IDatasetControlView[]\` | None | The views to switch between; the first one opens first. Without views, the provider's own columns show. See *A view* below. |
-| \`destroyProviderOnUnmount\` | \`boolean\` | \`true\` | \`false\` keeps the provider when the control lets it go: on the next load, after a failed load and on unmount. Destroy it yourself, as *Lifetime* on [**Data providers**](?path=/docs/concepts-data-providers--overview) says. |
+| \`getViews\` | \`() => Promise<IDatasetControlView[]>\` | None | The views to switch between; a view marked \`default\` opens first, otherwise the first one. Without views, the provider's own columns show. See *A view* below. |
+| \`getView\` | \`(viewId, provider) => Promise<IDatasetControlViewDefinition>\` | None | Called as a view opens. Sets the provider up for it, such as its filter or sorting, and returns what it shows. Set neither the columns nor the linking here, nor call \`addAggregation\` or \`addGroupBy\`: return them instead. Given with \`getViews\`. See *What getView returns* below. |
+| \`setDefaultView\` | \`(viewId) => Promise<void>\` | None | Keeps the view the user sets as the default, which \`getViews\` then marks \`default\`. Without it, \`DatasetControl.ViewSwitcher enableSetDefault\` offers no system view. |
 
 ## A view
 
@@ -33,11 +35,11 @@ Every prop, member, part key, module parameter and slot of the DatasetControl, i
 | \`id\` | \`string\` | Required | Unique among the control's views. |
 | \`name\` | \`string\` | Required | Shown in the view switcher. |
 | \`group\` | \`{ id, name }\` | None | The header the view is listed under; views without one are listed under *System views*. |
-| \`resolve\` | \`(provider) => IDatasetControlViewDefinition \\| Promise<…>\` | Required | Called as the view opens. Sets the provider up for it, such as its filter or sorting, and returns what it shows. Set neither the columns nor the linking here, nor call \`addAggregation\` or \`addGroupBy\`: return them instead. |
+| \`default\` | \`boolean\` | None | Opens when the control has kept no view of its own. |
 
 A view filters and sorts only by columns it lists: list a column it filters or sorts by, with \`isHidden: true\` to keep it out of sight.
 
-### What resolve returns
+### What getView returns
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -60,7 +62,7 @@ Every load mounts the control anew, with a new control, new modules and new part
 
 | What fails | What the user sees |
 |---|---|
-| A load: a module's \`onLoad\`, the control's \`onLoad\`, a view's \`resolve\` or the provider's first page | The error in place of the parts, with **Details** and **Try again**. See [**When loading fails**](?path=/docs/controls-datasetcontrol-guide-basics-when-loading-fails--overview). |
+| A load: a module's \`onLoad\`, the control's \`onLoad\`, \`getView\` or the provider's first page | The error in place of the parts, with **Details** and **Try again**. See [**When loading fails**](?path=/docs/controls-datasetcontrol-guide-basics-when-loading-fails--overview). |
 | A part, while it draws | The same error; **Try again** draws the parts again, without loading. |
 | A later load of the provider, such as a search or another page | The error in \`DatasetControl.Notifications\`, until a load succeeds. See [**Messages and nothing to show**](?path=/docs/controls-datasetcontrol-guide-features-messages-and-nothing-to-show--overview). |
 | The ribbon's first \`onLoad\` | The error in place of the commands, with **Details** and **Try again**. |
@@ -152,7 +154,6 @@ Declare what \`onLoad\` returns on \`IDatasetControlModuleMap\` in \`declare mod
 
 | Member | Description |
 |---|---|
-| \`hooks.views.add(hook, priority?)\` | Adds to or changes the views \`onLoad\` returned: \`hook(views)\` changes them in place, on every load. |
 | \`getViewStateStore(viewId?)\` | Where the parts keep their state for a view, the open one unless \`viewId\` is given. |
 | \`getHeight()\` | The control's \`height\` prop. |
 

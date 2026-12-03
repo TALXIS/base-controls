@@ -24,7 +24,7 @@ The map moves into a [**DatasetControl**](?path=/docs/controls-datasetcontrol-ov
 
 **While it loads.** While the control loads, it shows a placeholder shaped like a grid; \`Map.Ui.Skeleton\` is one shaped like a header over a map, handed to \`components.skeleton.onRender\` with the props the slot gets. Once the map is drawn, it shows no loading state of its own while the provider loads, so \`LoadingCover\` covers the control while the provider's \`onLoading\` says it loads, with \`useDatasetControl().loading.show()\`: see *Run actions* on [**RuntimeHost**](?path=/docs/controls-runtimehost-get-started--overview). \`loadTrip\` makes each load take a second, so you can see both.
 
-**Views.** Each view's \`resolve\` filters by the trip status and returns its columns. List the latitude, longitude and status columns in every view with \`isHidden: true\`, as \`READ_BY_THE_MAP\` does, so they load for the pins and the popup without being shown. How views work is on [**Views**](?path=/docs/controls-datasetcontrol-guide-basics-views--overview).
+**Views.** \`getView\` filters each view by the trip status and returns its columns. List the latitude, longitude and status columns in every view with \`isHidden: true\`, as \`READ_BY_THE_MAP\` does, so they load for the pins and the popup without being shown. How views work is on [**Views**](?path=/docs/controls-datasetcontrol-guide-basics-views--overview).
 
 **Search.** \`DatasetControl.QuickFind\` searches the provider's \`QuickFindColumns\`, here the capital and its country in *data.ts*. See [**Search and page**](?path=/docs/controls-datasetcontrol-guide-features-search-and-page--overview).
 

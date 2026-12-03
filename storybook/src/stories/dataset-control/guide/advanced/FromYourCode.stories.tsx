@@ -47,7 +47,7 @@ Use a shortcut, or \`get\`, from \`onReady\` on or in code a part runs, such as 
 
 A module is an object in the control's \`modules\`, beside the library's own, such as \`dealViews\`. Its \`onLoad(control)\` runs on every load, before the control's \`onLoad\`, and what it returns is provided under the module's \`name\`, unique within the control. An optional \`priority\` orders the modules, and an optional \`onDestroy\` releases what \`onLoad\` made; every member is under *A module* on [**Reference**](?path=/docs/controls-datasetcontrol-reference--overview).
 
-The control a module gets adds \`hooks.views\`, which runs on the views \`onLoad\` returns, so a module can add a view as \`closingSoonModule\` does. \`control.modules\` finds a module with \`get\`, \`find\`, \`has\` and \`observe\`, as \`saveDealViewData\` does, and \`useDatasetControlModule(name)\` finds it inside the control. *types.ts* declares what each module's \`onLoad\` returns on \`IDatasetControlModuleMap\`, so \`control.modules.get\` is typed. A module draws a dialog or a panel of its own with \`control.surfaces.hooks.surfaces.add\`.
+\`loadDealsClosingSoon\` adds *Closing soon* to the deals' store: \`getViews\` lists it after their views, and \`getView\` opens it. \`control.modules\` finds a module with \`get\`, \`find\`, \`has\` and \`observe\`, as \`saveDealViewData\` does, and \`useDatasetControlModule(name)\` finds it inside the control. *types.ts* declares what each module's \`onLoad\` returns on \`IDatasetControlModuleMap\`, so \`control.modules.get\` is typed. A module draws a dialog or a panel of its own with \`control.surfaces.hooks.surfaces.add\`.
 
 ## Watch it load
 
@@ -74,7 +74,7 @@ Each load runs these steps:
 
 - Every load gives a new control: \`onSetup\` gets it first, \`onReady\` once it is ready.
 - Parts exist once they are drawn: a shortcut such as \`control.quickFind\` throws before, and \`parts.observe\` waits.
-- A module loads before \`onLoad\`, and its \`hooks.views\` add views.
+- A module loads before \`onLoad\`; a store adds a view by listing it in \`getViews\` and opening it in \`getView\`.
 
 {{block: navigation}}
 `
@@ -82,12 +82,12 @@ Each load runs these steps:
 const LIFECYCLE: ILifecycleStep[] = [
     { title: 'The control mounts', hook: 'onSetup', text: '`onSetup` gets the new `IDatasetControl` before anything loads, so subscribe to its events here.' },
     { title: 'The modules load', text: 'Each module\'s `onLoad` runs, lower `priority` first; modules of the same priority load at the same time.' },
-    { title: 'The provider is created', hook: 'onLoad', text: '`onLoad(control)` returns `{ provider, views }`, and the modules\' `hooks.views` add to the views.' },
+    { title: 'The provider is created', hook: 'onLoad', text: '`onLoad(control)` returns `{ provider, getViews, getView }`, and the user views module lists its views after them.' },
     { title: 'The view is picked', text: 'The view asked for, or the one the user was on, while it is listed; else the first.' },
-    { title: 'The view is applied', hook: 'resolve', text: 'The view\'s `resolve(provider)` sets the provider up, then the control sets its linking and columns and puts back what it kept for the view.' },
+    { title: 'The view is applied', hook: 'getView', text: '`getView(viewId, provider)` sets the provider up, then the control sets its linking and columns and puts back what it kept for the view.' },
     { title: 'The first page loads', text: 'Unless `onLoad` already asked for it, the provider loads its first page; the status turns `rendering`, and the parts are drawn.' },
     { title: 'The control is ready', hook: 'onReady', text: 'Once the parts that load on their own, such as the grid and the ribbon, have loaded, the status turns `ready` and `onReady` is called, ahead of your own listeners.' },
-    { title: 'The control unmounts', hook: 'onDestroyed', text: 'On the next load, or when the page removes the control, the status turns `destroyed` and `onDestroyed` fires; then the modules are destroyed, the view\'s state is kept, and the provider is released unless `onLoad` returned `destroyProviderOnUnmount: false`.' },
+    { title: 'The control unmounts', hook: 'onDestroyed', text: 'On the next load, or when the page removes the control, the status turns `destroyed` and `onDestroyed` fires; then the modules are destroyed, the view\'s state is kept, and the provider is released unless `destroyProviderOnUnmount` is `false`.' },
 ]
 
 const meta = {

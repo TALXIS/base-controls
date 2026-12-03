@@ -3,7 +3,7 @@ import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS } from '../../examples/shared'
 import { PROJECT_FILE, TEMPLATES_FILE, withOfficePlan } from '../officePlanFiles'
 
-const TEMPLATES_AND_THE_PROJECT_CODE = `import { createMemoryProjectModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, IMemoryProject, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, useDatasetControlModule } from '@talxis/base-controls'
+const TEMPLATES_AND_THE_PROJECT_CODE = `import { createMemoryProjectModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, IMemoryProject, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, useDatasetControlModule } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createMarkersModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { Text } from '@fluentui/react'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
@@ -19,13 +19,12 @@ const projects = new MemoryTable<IMemoryProject>({ idKey: 'id', rows: [PROJECT] 
 
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' }
 
-//new: only Task and Due, so the grid fits beside a wider chart
-const views: ITaskGridView[] = [{ id: 'timeline', name: 'Timeline', resolve: () => ({ columns: [{ name: 'subject' }, { name: 'due', visualSizeFactor: 100 }] }) }]
-
 const loadTasks = (taskRuntime: ITaskRuntime) => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
-    views,
+    getViews: async () => [{ id: 'timeline', name: 'Timeline' }],
+    //new: only Task and Due, so the grid fits beside a wider chart
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: 'due', visualSizeFactor: 100 }] }),
 })
 
 //new: anything inside the control finds the project module by its name

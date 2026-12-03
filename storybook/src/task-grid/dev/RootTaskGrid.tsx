@@ -11,12 +11,6 @@ const ROOT_CODE = `const fieldMapping: IFieldMapping = {
     percentComplete: 'percentcomplete',
 }
 
-const taskView = (id: string, name: string, columns: IColumn[]): ITaskGridView => ({ id, name, resolve: () => ({ columns }) })
-
-const VIEWS: ITaskGridView[] = [
-    taskView('all', 'All tasks', getTaskColumns('subject', 'statuscode', 'priority', 'scheduledstart', 'scheduledend', 'percentcomplete')),
-]
-
 const getParentId = (task: IRawRecord): string | undefined => task.parentid?.[0]?.id.guid
 
 const getDepth = (task: IRawRecord): number => {
@@ -50,7 +44,8 @@ const GridExample = () => {
         return {
             store: new MemoryTaskStore({ taskRuntime, tasks: taskTable, metadata: TASK_METADATA, columns: TASK_COLUMNS }),
             fieldMapping,
-            views: VIEWS,
+            getViews: async () => [{ id: 'all', name: 'All tasks' }],
+            getView: async () => ({ columns: getTaskColumns('subject', 'statuscode', 'priority', 'scheduledstart', 'scheduledend', 'percentcomplete') }),
             rootTaskId: rootTaskId || undefined,
         }
     }

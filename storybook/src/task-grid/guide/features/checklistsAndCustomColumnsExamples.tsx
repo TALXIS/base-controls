@@ -3,7 +3,7 @@ import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS } from '../../examples/shared'
 import { CHECKLISTS_FILE, withOfficePlan } from '../officePlanFiles'
 
-const CHECKLISTS_AND_CUSTOM_COLUMNS_CODE = `import { createMemoryCustomColumnsModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const CHECKLISTS_AND_CUSTOM_COLUMNS_CODE = `import { createMemoryCustomColumnsModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, ITaskRuntime, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { DatasetConstants } from '@talxis/client-libraries'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
@@ -32,15 +32,12 @@ const customValues = new MemoryTable<ICustomColumnValuesRow>({ idKey: 'taskId', 
 
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' }
 
-//new: the checklist and the custom columns, by their names
-const views: ITaskGridView[] = [
-    { id: 'plan', name: 'Whole plan', resolve: () => ({ columns: [{ name: 'subject' }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 120 }, { name: BUDGET, visualSizeFactor: 100 }, { name: SUPPLIER, visualSizeFactor: 120 }] }) },
-]
-
 const loadTasks = (taskRuntime: ITaskRuntime) => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
-    views,
+    getViews: async () => [{ id: 'plan', name: 'Whole plan' }],
+    //new: the checklist and the custom columns, by their names
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 120 }, { name: BUDGET, visualSizeFactor: 100 }, { name: SUPPLIER, visualSizeFactor: 120 }] }),
 })
 
 const controlModules = [

@@ -18,9 +18,9 @@ Each person on the move looks at the plan their own way: the whole tree, the lar
 
 The plan is the one from [**Let users plan**](?path=/docs/controls-taskgrid-guide-basics-let-users-plan--overview), with a view switcher, a search box and a settings menu in the header. In **Code**, the new lines carry \`//new:\`.
 
-**Views.** \`onLoad\` returns the views with the store, and \`DatasetControl.ViewSwitcher\` lists them; the first one opens first. A view has an \`id\`, a \`name\` and a \`resolve(provider)\` that runs as the view opens:
+**Views.** \`onLoad\` returns \`getViews\` and \`getView\` with the store, and \`DatasetControl.ViewSwitcher\` lists what \`getViews\` gives; the first one opens first. A view has an \`id\` and a \`name\`, and \`getView(viewId, provider)\` runs as it opens:
 
-| To | In \`resolve\` |
+| To | In \`getView\` |
 |---|---|
 | Sort the tasks | Call \`provider.setSorting(…)\`. In the tree, a sort orders the tasks under each parent. |
 | Filter or search them | Call \`provider.setFiltering(…)\` or \`provider.setSearchQuery(…)\`. |
@@ -49,7 +49,7 @@ A switch mounts the control again, so \`onLoad\` runs again, and the table outsi
 
 ## Remember
 
-- A view has an \`id\`, a \`name\` and a \`resolve\` that sorts, filters and picks the columns; \`onLoad\` returns the views with the store.
+- \`getViews\` lists each view's \`id\` and \`name\`; \`getView\` sorts, filters and picks its columns.
 - A search or a filter shows each match under the tasks above it, in italics.
 - The flat list shows the matches on their own rows, and they cannot be dragged.
 - Each view keeps what the user opened, and a \`stateKey\` keeps it when the control mounts again.

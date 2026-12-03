@@ -3,7 +3,7 @@ import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS } from '../../examples/shared'
 import { PEOPLE_FILE, TAGS_FILE, withOfficePlan } from '../officePlanFiles'
 
-const PEOPLE_AND_TAGS_CODE = `import { createFilteringModule, createMemoryLookupManyModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ILookupManyColumn, IMemoryLookupManyValues, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const PEOPLE_AND_TAGS_CODE = `import { createFilteringModule, createMemoryLookupManyModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ILookupManyColumn, IMemoryLookupManyValues, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
 import { ASSIGNMENTS, PEOPLE, PERSON_COLUMNS, PERSON_METADATA } from './people'
@@ -31,15 +31,12 @@ const values = new MemoryTable<IMemoryLookupManyValues>({
 
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' }
 
-//new: Task and the two new columns, sized to fit beside the chart
-const views: ITaskGridView[] = [
-    { id: 'plan', name: 'Whole plan', resolve: () => ({ columns: [{ name: 'subject' }, { name: 'assignedto', visualSizeFactor: 110 }, { name: 'tags', visualSizeFactor: 140 }] }) },
-]
-
 const loadTasks = (taskRuntime: ITaskRuntime) => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
-    views,
+    getViews: async () => [{ id: 'plan', name: 'Whole plan' }],
+    //new: Task and the two new columns, sized to fit beside the chart
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: 'assignedto', visualSizeFactor: 110 }, { name: 'tags', visualSizeFactor: 140 }] }),
 })
 
 //new: a task module: the people and the tags stay with the tasks

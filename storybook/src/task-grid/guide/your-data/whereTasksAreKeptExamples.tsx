@@ -32,7 +32,7 @@ const GridExample = () => <TaskDatasetControl onLoad={loadTasks} height='420px'>
 
 const DATAVERSE_FILE: IGridExampleFile = {
     name: 'dataverse.ts',
-    code: `import { DataverseTaskStore, IDataverseHostRecord, ITaskGridLoadResult, ITaskGridView, ITaskRuntime } from '@talxis/base-controls'
+    code: `import { DataverseTaskStore, IDataverseHostRecord, ITaskGridLoadResult, ITaskRuntime } from '@talxis/base-controls'
 
 //not run on this page: Dataverse tasks regarding the record the form shows
 
@@ -46,10 +46,6 @@ const FETCH_XML = \`<fetch>
 </fetch>\`
 
 const COLUMNS = ['subject', 'ownerid', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes', 'percentcomplete']
-
-const VIEWS: ITaskGridView[] = [
-    { id: 'plan', name: 'Whole plan', resolve: () => ({ columns: COLUMNS.map(name => ({ name })) }) },
-]
 
 //hostRecord is the record the form shows, such as { entityName: 'new_officemove', id }
 export const createLoadTasks = (hostRecord: IDataverseHostRecord) => (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
@@ -66,14 +62,15 @@ export const createLoadTasks = (hostRecord: IDataverseHostRecord) => (taskRuntim
         duration: 'scheduleddurationminutes',
         percentComplete: 'percentcomplete',
     },
-    views: VIEWS,
+    getViews: async () => [{ id: 'plan', name: 'Whole plan' }],
+    getView: async () => ({ columns: COLUMNS.map(name => ({ name })) }),
 })
 `,
 }
 
 const TALXIS_FILE: IGridExampleFile = {
     name: 'talxis.ts',
-    code: `import { createDataverseProjectModule, createTalxisDependenciesModule, createTalxisTaskChecklistModule, DataverseTaskStore, ITaskGridLoadResult, ITaskGridView, ITaskRuntime, PREDECESSORS_COLUMN_NAME, TASK_CHECKLIST_COLUMN_NAME } from '@talxis/base-controls'
+    code: `import { createDataverseProjectModule, createTalxisDependenciesModule, createTalxisTaskChecklistModule, DataverseTaskStore, ITaskGridLoadResult, ITaskRuntime, PREDECESSORS_COLUMN_NAME, TASK_CHECKLIST_COLUMN_NAME } from '@talxis/base-controls'
 
 //not run on this page: the plan as the tasks of a TALXIS project
 
@@ -88,10 +85,6 @@ const FETCH_XML = \`<fetch>
 //the modules' columns show when a view lists them by name
 const COLUMNS = ['talxis_name', 'talxis_estimatedstartdate', 'talxis_estimatedenddate', 'talxis_percentcomplete', TASK_CHECKLIST_COLUMN_NAME, PREDECESSORS_COLUMN_NAME]
 
-const VIEWS: ITaskGridView[] = [
-    { id: 'plan', name: 'Whole plan', resolve: () => ({ columns: COLUMNS.map(name => ({ name })) }) },
-]
-
 export const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     store: new DataverseTaskStore({ taskRuntime, fetchXml: FETCH_XML }),
     fieldMapping: {
@@ -103,7 +96,8 @@ export const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
         endDate: 'talxis_estimatedenddate',
         percentComplete: 'talxis_percentcomplete',
     },
-    views: VIEWS,
+    getViews: async () => [{ id: 'plan', name: 'Whole plan' }],
+    getView: async () => ({ columns: COLUMNS.map(name => ({ name })) }),
 })
 
 //for TaskDatasetControl's modules
@@ -118,7 +112,7 @@ export const createModules = (projectId: string) => [
 `,
 }
 
-const STORE_CALLS_CODE = `import { createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskCreateParameters, ITaskDataProvider, ITaskDeleteParameters, ITaskGridLoadResult, ITaskGridView, ITaskRuntime, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const STORE_CALLS_CODE = `import { createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ITaskCreateParameters, ITaskDataProvider, ITaskDeleteParameters, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import type { IRecord } from '@talxis/client-libraries'
 import { Stack, Text } from '@fluentui/react'
 import { createOfficeTable, OFFICE_COLUMNS, OFFICE_METADATA, officeFieldMapping } from './office'
@@ -163,17 +157,18 @@ class LoggingStore extends MemoryTaskStore {
     }
 }
 
-const VIEWS: ITaskGridView[] = [
-    { id: 'plan', name: 'Whole plan', resolve: () => ({ columns: OFFICE_COLUMNS }) },
-    {
-        id: 'due',
-        name: 'By due date',
-        resolve: provider => {
-            provider.setSorting([{ name: 'due', sortDirection: 0 }])
-            return { columns: OFFICE_COLUMNS }
-        },
-    },
+const VIEWS: IDatasetControlView[] = [
+    { id: 'plan', name: 'Whole plan' },
+    { id: 'due', name: 'By due date' },
 ]
+
+const resolveView: Record<string, (provider: ITaskDataProvider) => IDatasetControlViewDefinition<ITaskViewData>> = {
+    plan: () => ({ columns: OFFICE_COLUMNS }),
+    due: provider => {
+        provider.setSorting([{ name: 'due', sortDirection: 0 }])
+        return { columns: OFFICE_COLUMNS }
+    },
+}
 
 const GridExample = () => {
     const [lines, setLines] = React.useState<string[]>([])
@@ -182,7 +177,12 @@ const GridExample = () => {
     //new: every mount, such as a view switch, runs onLoad and gets a new store
     const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => {
         log('onLoad: a new mount')
-        return { store: new LoggingStore(taskRuntime, log), fieldMapping: officeFieldMapping, views: VIEWS }
+        return {
+            store: new LoggingStore(taskRuntime, log),
+            fieldMapping: officeFieldMapping,
+            getViews: async () => VIEWS,
+            getView: async (viewId, provider) => resolveView[viewId](provider),
+        }
     }
 
     return <Stack tokens={{ childrenGap: 8 }}>

@@ -4535,14 +4535,7 @@ interface IDatasetControlModuleMap {
     taskRuntime: ITaskRuntime;
 }
 
-/** A view of the tasks, set up on the task provider it is opened on. */
-interface ITaskGridView extends IDatasetControlView {
-    /** Sets up the provider for the view and returns its columns, with any totals or grouping. */
-    resolve: (provider: ITaskDataProvider) => IDatasetControlViewDefinition<ITaskViewData> | Promise<IDatasetControlViewDefinition<ITaskViewData>>;
-}
-
-/** What a TaskDatasetControl's onLoad returns. */
-interface ITaskGridLoadResult {
+interface ITaskGridLoadResultBase {
     /** Where the tasks are kept, such as a MemoryTaskStore or a DataverseTaskStore. */
     store: ITaskStore;
     /** \`stateCode\` defaults to \`statecode\`. */
@@ -4551,9 +4544,26 @@ interface ITaskGridLoadResult {
     rootTaskId?: string;
     /** Hours in a day of the duration column, unless its metadata says otherwise; 24 when left out. */
     hoursPerDay?: number;
-    /** The views to switch between; leave out for a task grid with one view. */
-    views?: ITaskGridView[];
 }
+
+/** What onLoad returns for a task grid with one view. */
+interface ITaskGridSingleViewLoadResult extends ITaskGridLoadResultBase {
+    getViews?: never;
+    getView?: never;
+    setDefaultView?: never;
+}
+
+/** What onLoad returns for a task grid with views to switch between. */
+interface ITaskGridViewsLoadResult extends ITaskGridLoadResultBase {
+    getViews(): Promise<IDatasetControlView[]>;
+    /** Sets the task provider up for the view and returns its columns, with any totals or grouping. */
+    getView(viewId: string, provider: ITaskDataProvider): Promise<IDatasetControlViewDefinition<ITaskViewData>>;
+    /** Makes the view the user's default; left out when the host cannot keep one. */
+    setDefaultView?(viewId: string): Promise<void>;
+}
+
+/** What a TaskDatasetControl's onLoad returns. */
+type ITaskGridLoadResult = ITaskGridSingleViewLoadResult | ITaskGridViewsLoadResult;
 
 /** The project the tasks belong to, as its store loads it. */
 interface IProjectData<TData = { [key: string]: unknown }> {

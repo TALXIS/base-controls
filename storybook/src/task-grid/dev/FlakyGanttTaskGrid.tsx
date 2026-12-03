@@ -14,10 +14,6 @@ const fieldMapping: IFieldMapping = {
     percentComplete: 'percentcomplete',
 }
 
-const VIEWS: ITaskGridView[] = [
-    { id: 'all', name: 'All tasks', resolve: () => ({ columns: getTaskColumns('subject', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes'), data: {} }) },
-]
-
 //fails about every other load, so Try again on the Gantt is worth pressing a few times
 const flakyModule = {
     name: 'flaky',
@@ -39,7 +35,12 @@ const GridExample = () => {
     const ganttModules = React.useMemo(() => [createLibraryModule(), flakyModule], [])
 
     const onLoad = async (taskRuntime: ITaskRuntime): Promise<ITaskGridLoadResult> => {
-        return { store: new MemoryTaskStore({ taskRuntime, tasks: taskTable, metadata: TASK_METADATA, columns: TASK_COLUMNS }), fieldMapping, views: VIEWS }
+        return {
+            store: new MemoryTaskStore({ taskRuntime, tasks: taskTable, metadata: TASK_METADATA, columns: TASK_COLUMNS }),
+            fieldMapping,
+            getViews: async () => [{ id: 'all', name: 'All tasks' }],
+            getView: async () => ({ columns: getTaskColumns('subject', 'scheduledstart', 'scheduledend', 'scheduleddurationminutes'), data: {} }),
+        }
     }
 
     const onGanttSetup = (gantt: IGantt) => {

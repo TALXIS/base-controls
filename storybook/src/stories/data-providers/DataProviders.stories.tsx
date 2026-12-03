@@ -105,7 +105,7 @@ Every change raises an event, so whatever shows the records can draw again. \`ad
 
 ## Lifetime
 
-Create a provider once and keep it while it is used, such as in \`React.useState\`; \`destroy()\` frees it for good. A DatasetControl destroys the provider \`onLoad\` returned when the control unmounts or reloads, or when the load fails. To keep a provider the rest of your page uses too, return \`destroyProviderOnUnmount: false\` beside it from \`onLoad\` and destroy it yourself, as the example under *Sort, filter, search and page* does.
+Create a provider once and keep it while it is used, such as in \`React.useState\`; \`destroy()\` frees it for good. A DatasetControl destroys the provider \`onLoad\` returned when the control unmounts or reloads, or when the load fails. To keep a provider the rest of your page uses too, set \`destroyProviderOnUnmount={false}\` on the DatasetControl and destroy it yourself, as the example under *Sort, filter, search and page* does.
 
 ## Available columns
 

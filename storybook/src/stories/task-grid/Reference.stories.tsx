@@ -79,7 +79,9 @@ Every other prop works as on a Grid: see *Grid props* on Grid's [**Reference**](
 |---|---|---|---|
 | \`store\` | \`ITaskStore\` | Required | Where the tasks are kept. See *Stores* below. |
 | \`fieldMapping\` | \`IFieldMapping\` | Required | The columns that make the tree. See *Field mapping* below. |
-| \`views\` | \`ITaskGridView[]\` | None | The views to switch between; the first one opens first. A view's columns and the mapped ones are the columns that load, so \`DataverseTaskStore\` reads only those of the FetchXML's attributes. Without views, the grid shows the columns the store returns: for \`DataverseTaskStore\`, the FetchXML's attributes. |
+| \`getViews\` | \`() => Promise<IDatasetControlView[]>\` | None | The views to switch between, as \`{ id, name, group, default }\`; the \`default\` one opens first, otherwise the first one. Without views, the grid shows the columns the store returns: for \`DataverseTaskStore\`, the FetchXML's attributes. |
+| \`getView\` | \`(viewId, provider) => Promise<IDatasetControlViewDefinition>\` | None | Runs as a view opens: sets the \`ITaskDataProvider\` up and returns the view's \`columns\` and \`data\`. A view's columns and the mapped ones are the columns that load, so \`DataverseTaskStore\` reads only those of the FetchXML's attributes. Given with \`getViews\`. |
+| \`setDefaultView\` | \`(viewId) => Promise<void>\` | None | Keeps the view the user sets as the default, which \`getViews\` then marks \`default\`. Without it, \`DatasetControl.ViewSwitcher enableSetDefault\` offers no system view. |
 | \`rootTaskId\` | \`string\` | None | Shows only the tasks under this task, which the store loads too. |
 | \`hoursPerDay\` | \`number\` | \`24\` | How many hours a day of a task's duration holds, unless the duration column's metadata says otherwise. |
 

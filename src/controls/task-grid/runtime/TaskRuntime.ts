@@ -50,17 +50,13 @@ export class TaskRuntime implements ITaskRuntime {
     }
 
     public async load(): Promise<IDatasetControlStore<ITaskViewData>> {
-        const { store, fieldMapping, rootTaskId, hoursPerDay, views } = await this._getProps().onLoad(this);
+        const { store, fieldMapping, rootTaskId, hoursPerDay, ...views } = await this._getProps().onLoad(this);
         const provider = new TaskDataProvider({ store, formatting: this.services.get('pcfContext').formatting, fieldMapping, rootTaskId, hoursPerDay, defaultCreatePosition: this._getProps().defaultCreatePosition });
         provider.hooks.availableColumns.add(this._addPathColumn);
         //modules waiting for it add columns a user view may keep
         this.services.provide('provider', provider);
-        return {
-            provider,
-            getViews: async () => (views ?? []).map(({ id, name, group, default: isDefault }) => ({ id, name, group, default: isDefault })),
-            //a task view is only ever resolved with this task provider
-            getView: async viewId => await views!.find(view => view.id === viewId)!.resolve(provider),
-        };
+        //a task view is only ever opened on this task provider
+        return { ...views, provider };
     }
 
     public get lifecycle(): IRuntimeLifecycle {

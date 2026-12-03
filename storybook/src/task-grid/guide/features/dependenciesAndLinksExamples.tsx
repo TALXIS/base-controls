@@ -3,7 +3,7 @@ import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { TASK_EXAMPLE_TABS } from '../../examples/shared'
 import { DEPENDENCIES_FILE, withOfficePlan } from '../officePlanFiles'
 
-const DEPENDENCIES_AND_LINKS_CODE = `import { createMemoryDependenciesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskGridView, ITaskRuntime, MemoryTable, MemoryTaskStore, PREDECESSORS_COLUMN_NAME, SUCCESSORS_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+const DEPENDENCIES_AND_LINKS_CODE = `import { createMemoryDependenciesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ITaskRuntime, MemoryTable, MemoryTaskStore, PREDECESSORS_COLUMN_NAME, SUCCESSORS_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createLinksModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
 import { DEPENDENCIES } from './dependencies'
@@ -14,15 +14,12 @@ const dependencies = new MemoryTable({ idKey: 'id', rows: DEPENDENCIES })
 
 const fieldMapping = { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' }
 
-//new: how many tasks each task waits on, and how many wait on it
-const views: ITaskGridView[] = [
-    { id: 'plan', name: 'Whole plan', resolve: () => ({ columns: [{ name: 'subject' }, { name: PREDECESSORS_COLUMN_NAME }, { name: SUCCESSORS_COLUMN_NAME }] }) },
-]
-
 const loadTasks = (taskRuntime: ITaskRuntime) => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
-    views,
+    getViews: async () => [{ id: 'plan', name: 'Whole plan' }],
+    //new: how many tasks each task waits on, and how many wait on it
+    getView: async () => ({ columns: [{ name: 'subject' }, { name: PREDECESSORS_COLUMN_NAME }, { name: SUCCESSORS_COLUMN_NAME }] }),
 })
 
 //new: a task module holds the dependencies
