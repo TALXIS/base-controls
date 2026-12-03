@@ -20,7 +20,7 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='340px'>
+const GridExample = () => <DatasetControl onLoad={loadDeals} height='300px'>
     <DatasetControl.Body>
         <ClientSideGrid onSetup={onSetup} enableOptionSetColors />
     </DatasetControl.Body>

@@ -35,7 +35,11 @@ const toSubMenuProps = (command: IUiCommand, imageIconClassName?: string): ICont
  * A command as a Fluent command bar item.
  * @param imageIconClassName Put on the icon of a command drawn from an `iconUrl`.
  */
-export const toCommandBarItem = (command: IUiCommand, imageIconClassName?: string): ICommandBarItemProps => ({ ...toContextualMenuItem(command, imageIconClassName), iconOnly: command.iconOnly });
+export const toCommandBarItem = (command: IUiCommand, imageIconClassName?: string): ICommandBarItemProps => ({
+    ...toContextualMenuItem(command, imageIconClassName),
+    iconOnly: command.iconOnly,
+    ariaLabel: command.iconOnly ? command.text : undefined,
+});
 
 /** Groups as Fluent menu items, a header and a section for each titled group. */
 export const toGroupedContextualMenuItems = (groups: IUiCommandGroup[], getClassName?: (command: IUiCommand) => string | undefined): IContextualMenuItem[] => groups.filter(group => group.commands.length > 0).flatMap((group, index): IContextualMenuItem[] => {

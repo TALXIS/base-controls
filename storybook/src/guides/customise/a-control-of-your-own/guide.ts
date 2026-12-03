@@ -16,7 +16,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'When loading fails',
-            text: 'When `onInit` throws, the host shows what went wrong with Try again, which makes a new runtime. The service starts down here: switch the toggle off and press Try again.',
+            text: 'When `onInit` throws, the host shows what went wrong with Try again, which makes a new runtime. The service starts down here: switch the toggle off and press Try again. Switch it on and press Load again to see it fail once more.',
             example: 'fails',
             suggestions: ['Try again on its own after five seconds', 'Say when the service last answered'],
         },

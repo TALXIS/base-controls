@@ -23,7 +23,7 @@ const GridExample = () => {
     }
 
     return <>
-        <DatasetControl onLoad={loadDeals} height='340px'>
+        <DatasetControl onLoad={loadDeals} height='300px'>
             <DatasetControl.Body>
                 <ClientSideGrid onSetup={onSetup} enableOptionSetColors />
             </DatasetControl.Body>

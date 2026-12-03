@@ -9,6 +9,7 @@ export class ForecastRuntime extends Runtime {
     }
 
     public async send(manager: string): Promise<void> {
+        this.notifications.remove('sent')
         //a throw opens the error dialog
         const confirmation = await this.execute(() => forecastService.sendToManager(manager, this.getForecast()), {
             loading: { message: 'Sending...' },

@@ -23,7 +23,7 @@ const GridExample = () => {
             {FEATURES.map(feature => <Checkbox key={feature.key} label={feature.text} checked={enabled.includes(feature.key)} onChange={(_, checked) => toggle(feature.key, !!checked)} />)}
         </Stack>
         {/* modules are read at mount */}
-        <DatasetControl key={enabled.join()} onLoad={loadDeals} height='460px'>
+        <DatasetControl key={enabled.join()} onLoad={loadDeals} height='440px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />

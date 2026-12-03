@@ -6,7 +6,7 @@ import { createLockClosedDealsModule } from './lockClosedDeals'
 const WON = 4
 const LOST = 5
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='460px'>
+const GridExample = () => <DatasetControl onLoad={loadDeals} height='390px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />

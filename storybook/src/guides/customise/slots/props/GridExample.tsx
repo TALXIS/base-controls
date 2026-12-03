@@ -8,7 +8,7 @@ const ICONS_ONLY: IRibbonComponents = {
     },
 }
 
-const GridExample = () => <DatasetControl onLoad={loadStores} height='300px'>
+const GridExample = () => <DatasetControl onLoad={loadStores} height='390px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon components={ICONS_ONLY} />

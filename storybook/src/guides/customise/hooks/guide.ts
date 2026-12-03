@@ -11,7 +11,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Lock rows by a rule',
-            text: 'The editing module asks its row hooks whether a row is locked and its cell hooks about each cell. Here won and lost deals are locked, all but their Stage, so a deal can be reopened. Double-click a won deal\'s Value, then its Stage.',
+            text: 'The editing module asks its row hooks whether a row is locked and its cell hooks about each cell. Here won and lost deals are locked, all but their Stage, so a deal can be reopened. Double-click Fabrikam\'s Value, then its Stage: set it to Negotiate and the whole deal can be edited again.',
             example: 'lock',
             suggestions: ['Lock deals whose close date is more than 30 days past', 'Lock the Discount of every deal Anna Novak owns'],
         },

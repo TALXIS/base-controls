@@ -6,7 +6,7 @@ const Stores = () => {
     //dates and numbers follow the culture of the PCF context
     const { formatting } = usePcfContext()
 
-    return <DatasetControl onLoad={() => loadStores(formatting)} height='420px'>
+    return <DatasetControl onLoad={() => loadStores(formatting)} height='350px'>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <DatasetControl.ViewSwitcher />

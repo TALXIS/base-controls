@@ -22,9 +22,9 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Switch the language while it runs',
-            text: 'Hand the provider other labels and the PCF context another culture. A control keeps the words it has already drawn, so give it a new `key` to draw it again in the new language.',
+            text: 'Hand the provider other labels and the PCF context another culture. A control keeps the words it has already drawn, so give it a new `key` to draw it again in the new language. Pick Magyar, then English again: the commands, the search box, the column menus, the paging and the dates follow.',
             example: 'switch',
-            suggestions: ['Add Hungarian with HUNGARIAN_LABELS', 'Remember the chosen language for the next visit'],
+            suggestions: ['Start in the language the browser asks for', 'Remember the chosen language for the next visit'],
         },
     ],
 }

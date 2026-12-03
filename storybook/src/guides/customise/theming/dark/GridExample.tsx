@@ -15,7 +15,7 @@ const GridExample = () => {
 
     return <AppThemeProvider theme={theme} style={{ padding: 16 }}>
         <Toggle label='Dark' inlineLabel checked={isDark} onChange={(_, checked) => setIsDark(!!checked)} />
-        <DatasetControl key={theme.id} onLoad={loadStores} height='380px'>
+        <DatasetControl key={theme.id} onLoad={loadStores} height='350px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />

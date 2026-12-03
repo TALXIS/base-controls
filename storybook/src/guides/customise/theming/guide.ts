@@ -11,13 +11,13 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Your brand\'s colours',
-            text: '`useThemeBuilder` makes a whole theme from three colours, and `AppThemeProvider` hands it to everything inside. Pick another accent: the checkboxes, the links and the menus follow. A control takes its theme as it appears, so the example gives it `key={theme.id}` to draw it again.',
+            text: '`useThemeBuilder` makes a whole theme from three colours, and `AppThemeProvider` hands it to everything inside. Pick another accent, then tick a row and open the Store column\'s menu: the checkboxes, the links and the menu follow. A control reads its theme as it mounts, so the example gives it `key={theme.id}` to mount it again in the new colours.',
             example: 'brand',
             suggestions: ['Use a dark green brand with a cream background', 'Add a button that resets the colours to the brand\'s own'],
         },
         {
             title: 'Light and dark',
-            text: 'A dark theme is made the same way, from a dark background and light text. Keep one set of colours for each and pick by what the page around it is. Switch Dark on and off.',
+            text: 'A dark theme is made the same way, from a dark background and light text. Keep one set of colours for each, and start from the one that matches the page: `useTheme().isInverted` says whether the theme around you is dark. Switch Dark on and off.',
             example: 'dark',
             suggestions: ['Follow the operating system\'s dark mode setting', 'Make the dark theme\'s accent a brighter orange'],
         },
@@ -29,9 +29,9 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'One area in another theme',
-            text: '`ThemeProvider` gives one area its own theme and leaves the rest of the app as it is. Here a banner is tinted red with `useThemeBuilder`, and its buttons follow it.',
+            text: '`ThemeProvider` gives one area its own theme and leaves the rest of the app as it is. Here `useThemeBuilder` tints a banner red from the page\'s theme, and its buttons follow it. Press Sign off: the banner turns green and the grid stays as it is.',
             example: 'area',
-            suggestions: ['Make the banner green and say the store is ready to open', 'Put the grid in a dark side panel of its own'],
+            suggestions: ['Use a subtle tint so the banner is a pale red', 'Put the grid in a dark side panel of its own'],
         },
     ],
 }

@@ -3,7 +3,7 @@ import { ClientSideGrid, createEditingModule, DatasetControl } from '@talxis/bas
 import { loadDeals } from './deals'
 import { createUnsavedDealsModule } from './unsavedDeals'
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='420px'>
+const GridExample = () => <DatasetControl onLoad={loadDeals} height='370px'>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createUnsavedDealsModule()]} />
     </DatasetControl.Body>

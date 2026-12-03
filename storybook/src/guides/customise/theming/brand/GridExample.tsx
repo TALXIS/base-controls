@@ -21,7 +21,7 @@ const GridExample = () => {
             </label>)}
         </Stack>
         {/* a control reads the theme as it mounts */}
-        <DatasetControl key={theme.id} onLoad={loadStores} height='380px'>
+        <DatasetControl key={theme.id} onLoad={loadStores} height='350px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />

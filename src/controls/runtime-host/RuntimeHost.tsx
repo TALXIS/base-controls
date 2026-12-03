@@ -37,6 +37,9 @@ export const RuntimeHost = <TRuntime extends IHostedRuntime>(props: IRuntimeHost
     return <RuntimeMount key={mountKey} {...props} onRemount={() => setMountKey(key => key + 1)} />;
 };
 
+//the lifecycle has already set `failed`, which the host draws
+const IGNORE_FAILURE = () => undefined;
+
 const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<TRuntime> & { onRemount: () => void }) => {
     const propsRef = useLatest(props);
     const parentRuntime = useContext(RuntimeContext);
@@ -59,7 +62,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
     useLayoutEffect(() => {
         propsRef.current.onSetup?.(runtime);
         //a nested control that fails shows its own error, and its parent still gets ready
-        lifecycle.init({ parent: parentRuntime?.lifecycle });
+        lifecycle.init({ parent: parentRuntime?.lifecycle }).catch(IGNORE_FAILURE);
         return () => lifecycle.destroy();
     }, []);
 
@@ -68,7 +71,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
     //runs after the children's effects, so every part drawn has added what to wait for
     useEffect(() => {
         if (status === 'rendering') {
-            lifecycle.awaitReady();
+            lifecycle.awaitReady().catch(IGNORE_FAILURE);
         }
     }, [status]);
 

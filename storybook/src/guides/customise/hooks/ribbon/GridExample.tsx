@@ -14,7 +14,7 @@ const onSetup = (control: IDatasetControl) => {
     }))
 }
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} onSetup={onSetup} height='340px'>
+const GridExample = () => <DatasetControl onLoad={loadDeals} onSetup={onSetup} height='344px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />

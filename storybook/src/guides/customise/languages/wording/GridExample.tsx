@@ -12,7 +12,7 @@ const WORDING = {
 }
 
 const GridExample = () => <LabelsProvider labels={WORDING}>
-    <DatasetControl onLoad={loadStores} height='380px'>
+    <DatasetControl onLoad={loadStores} height='345px'>
         <DatasetControl.Header>
             <DatasetControl.Header.End>
                 <DatasetControl.Ribbon />

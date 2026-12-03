@@ -1,14 +1,16 @@
 import React from 'react'
 import { RuntimeHost, useRuntime } from '@talxis/base-controls'
-import { Stack, Text, Toggle } from '@fluentui/react'
+import { DefaultButton, Stack, Text, Toggle } from '@fluentui/react'
 import { forecastService } from './forecast'
 import { ForecastRuntime } from './ForecastRuntime'
 
 const Forecast = () => {
-    const forecast = useRuntime<ForecastRuntime>().getForecast()
-    return <Stack tokens={{ childrenGap: 8 }}>
+    const runtime = useRuntime<ForecastRuntime>()
+    const forecast = runtime.getForecast()
+    return <Stack tokens={{ childrenGap: 8 }} horizontalAlign='start'>
         <Text variant='xLarge'>About {forecast.visitorsPerDay} visitors a day</Text>
         <Text>Busiest on {forecast.busiestDay}.</Text>
+        <DefaultButton text='Load again' iconProps={{ iconName: 'Refresh' }} onClick={() => runtime.lifecycle.remount()} />
     </Stack>
 }
 

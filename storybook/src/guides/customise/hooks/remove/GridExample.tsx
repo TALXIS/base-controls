@@ -27,7 +27,7 @@ const GridExample = () => {
 
     return <>
         <Toggle label='Highlight deals over 25,000' inlineLabel checked={isHighlighted} onChange={(_, checked) => onChange(!!checked)} />
-        <DatasetControl onLoad={loadDeals} height='340px'>
+        <DatasetControl onLoad={loadDeals} height='300px'>
             <DatasetControl.Body>
                 <ClientSideGrid onSetup={grid => { gridRef.current = grid }} enableOptionSetColors />
             </DatasetControl.Body>

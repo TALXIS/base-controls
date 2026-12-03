@@ -7,7 +7,7 @@ import { loadStores } from './stores'
 const Stores = (props: { language: ILanguage }) => {
     const { formatting } = usePcfContext()
 
-    return <DatasetControl onLoad={() => loadStores(props.language, formatting)} height='340px'>
+    return <DatasetControl onLoad={() => loadStores(props.language, formatting)} height='305px'>
         <DatasetControl.Header>
             <DatasetControl.Header.End>
                 <DatasetControl.Ribbon />

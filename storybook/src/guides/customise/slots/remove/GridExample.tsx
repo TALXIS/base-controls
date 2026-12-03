@@ -7,7 +7,7 @@ const PREVIOUS_AND_NEXT: Partial<IDatasetControlUiPaginationComponents> = {
     onRenderPageCount: () => null,
 }
 
-const GridExample = () => <DatasetControl onLoad={loadStores} height='300px'>
+const GridExample = () => <DatasetControl onLoad={loadStores} height='260px'>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors />
     </DatasetControl.Body>
