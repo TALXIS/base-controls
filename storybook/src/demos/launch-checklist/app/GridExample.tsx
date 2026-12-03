@@ -1,5 +1,6 @@
 import { Checklist, DatasetControl, IChecklistFieldMapping, IGrid, sortChecklistProvider } from '@talxis/base-controls'
 import dayjs from 'dayjs'
+import { createItemsProvider } from './items'
 
 const FIELD_MAPPING: IChecklistFieldMapping = {
     name: 'name',
@@ -16,8 +17,7 @@ const tintOverdueDates = (grid: IGrid) => {
     })
 }
 
-//provider holds the launch plan, as the Data tab shows
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(createItemsProvider(), FIELD_MAPPING) })}>
     <DatasetControl.Body>
         <Checklist fieldMapping={FIELD_MAPPING} onSetup={tintOverdueDates} />
     </DatasetControl.Body>

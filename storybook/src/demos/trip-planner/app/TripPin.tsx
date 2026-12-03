@@ -1,4 +1,4 @@
-import { IMapUiMarkerComponents, IMapUiMarkerPinProps, Map, useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
+import { IMapUiMarkerComponents, IMapUiMarkerPinProps, Map, MapUiMarkerComponents, useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
 import { Icon, Stack, Text } from '@fluentui/react'
 import { REGIONS, VISITED } from './data'
 
@@ -26,7 +26,7 @@ const TripPin = (props: IMapUiMarkerPinProps) => {
 const TripDot = (props: React.HTMLAttributes<HTMLDivElement>) => useCapital().isVisited
     //turned back upright inside the turned teardrop
     ? <Icon iconName='CheckMark' style={{ color: 'white', fontSize: 14, fontWeight: 600, transform: 'rotate(45deg)' }} />
-    : <div {...props} />
+    : MapUiMarkerComponents.onRenderDot(props)
 
 //the pin's slots, for components.marker.pin
 export const TRIP_PINS: Partial<IMapUiMarkerComponents> = {

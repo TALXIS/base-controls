@@ -4,7 +4,7 @@ import { account } from './account'
 import { FORM_XML } from './formXml'
 
 const onFormReady = ({ formContext }: { formContext: IXrmFormContext }) => {
-    formContext.data.entity.addOnSave((context: Xrm.Events.SaveEventContext) => {
+    formContext.data.entity.addOnSave((context: { getEventArgs(): { preventDefault(): void } }) => {
         const website: string | null = formContext.getAttribute('websiteurl').getValue()
         if (website && !website.startsWith('https://')) {
             context.getEventArgs().preventDefault()

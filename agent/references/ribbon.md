@@ -198,7 +198,7 @@ To draw every command icon-only by wrapping the default render:
 ```tsx
 const components: IRibbonComponents = {
     commandBar: {
-        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true })) }),
+        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true, title: command.title ?? command.text })) }),
     },
     shimmer: {
         onRender: props => RibbonUiShimmerComponents.onRender({ ...props, width: 80 }),
@@ -252,3 +252,4 @@ const commands: IUiCommand[] = [
 - **`DatasetControl.Ribbon` has no `onSetup`/`align` prop.** Use `control.parts.observe('ribbon', …)` from the DatasetControl's `onSetup`; alignment follows the header region.
 - **Try again creates a new `IRibbon`.** Refs and listeners set in `onSetup` are set again; ones set elsewhere point at the destroyed ribbon.
 - **`placeholder` is not a ribbon piece.** Replace the loading state with `components.shimmer`.
+- **`iconOnly` set in a slot loses the label.** Only `icon.only` gets the label as tooltip; set `title: command.title ?? command.text` too.

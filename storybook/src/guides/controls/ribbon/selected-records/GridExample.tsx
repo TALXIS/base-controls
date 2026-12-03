@@ -20,7 +20,7 @@ const InvoicesRibbon = () => {
 
         const commands: IRibbonCommand[] = []
         if (drafts.length > 0) {
-            commands.push({ id: 'send', label: `Send ${drafts.length}`, icon: { name: 'Send' }, onExecute: () => setStatus(drafts, SENT) })
+            commands.push({ id: 'send', label: drafts.length === 1 ? 'Send 1 invoice' : `Send ${drafts.length} invoices`, icon: { name: 'Send' }, onExecute: () => setStatus(drafts, SENT) })
         }
         if (sent.length > 0) {
             commands.push({ id: 'paid', label: `Mark ${sent.length} as paid`, icon: { name: 'Money' }, onExecute: () => setStatus(sent, PAID) })
@@ -31,7 +31,7 @@ const InvoicesRibbon = () => {
     return <DatasetControl.Ribbon onLoad={loadCommands} />
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })} height='360px'>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <InvoicesRibbon />

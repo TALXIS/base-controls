@@ -5,6 +5,7 @@ import type { IFeature } from './features'
 
 //the field saves the deal while auto-save is on
 const closeDeal = async (grid: IGrid, deal: IRecord, stage: number) => {
+    deal.setValue('probability', stage === WON ? 100 : 0)
     const result = await grid.services.get('fields').get(deal, 'stage').setValue(stage)
     //a refused save leaves the deal as it was
     if (result && !result.success) {

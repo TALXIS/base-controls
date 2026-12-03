@@ -16,7 +16,7 @@ const onSetup = (control: IDatasetControl) => control.parts.observe('notificatio
     onDismiss: () => notifications.remove('sync'),
 }))
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createTicketsProvider(10) })} onSetup={onSetup} height='480px'>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createTicketsProvider(10) })} onSetup={onSetup}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <Text variant='large'>Support tickets</Text>

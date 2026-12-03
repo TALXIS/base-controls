@@ -132,7 +132,7 @@ import { ErrorMessageBar, IRibbonComponents, Ribbon, RibbonUiCommandBarComponent
 
 const components: IRibbonComponents = {
     commandBar: {
-        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true })) }),
+        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true, title: command.title ?? command.text })) }),
     },
     shimmer: {
         onRender: props => RibbonUiShimmerComponents.onRender({ ...props, width: 80 }),

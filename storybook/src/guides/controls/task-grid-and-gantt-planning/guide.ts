@@ -18,13 +18,13 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Markers and days off',
-            text: 'Markers draw a line and a label on the timeline: today, the design sign-off and a content freeze. Days off are shaded and bars dragged onto them move off: weekends, an away day, and Christmas every year. Open Settings to hide the days off.',
+            text: 'Markers draw a line and a label on the timeline: today, the design sign-off and a content freeze. Zoom in until the scale shows days to see the days off shaded: weekends, an away day and Christmas every year. A bar dropped on a day off moves off it. Open Settings to hide the days off.',
             example: 'calendar',
             suggestions: ['Add a marker for the launch party on the day after launch', 'Make 1 January a day off every year'],
         },
         {
             title: 'Draw tasks on the chart',
-            text: 'With `createTaskDrawingModule`, hold Ctrl and drag along a row to draw a new task. Write the release notes has no dates yet: hold Alt and drag across its row to give it some. `createTaskSelectionModule` selects a task when you click its bar.',
+            text: 'With `createTaskDrawingModule`, hold Ctrl and drag along a row to draw a new task above it, then type its name. Write the release notes has no dates yet: hold Alt and drag across its row to give it some. `createTaskSelectionModule` selects a task when you click its bar, and Ctrl+click adds more.',
             example: 'drawing',
             suggestions: ['Show the drawn dates in a message after each new task', 'Let the user select bars with Shift and a box'],
         },

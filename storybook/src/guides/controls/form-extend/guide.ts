@@ -12,7 +12,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Wrap the ribbon',
-            text: 'The ribbon\'s `onRender` slot is handed the save state, the Save text and `onSave`. This one draws the account\'s name and industry beside the default ribbon, which it gets from `FormRibbonComponents.onRender`. Change the name or the industry and the header follows.',
+            text: 'The ribbon\'s `onRender` slot is handed the save state, the Save text and `onSave`. This one draws the account\'s name and industry above the default ribbon, which it gets from `FormRibbonComponents.onRender`. Change the name or the industry and the header follows.',
             example: 'ribbon',
             suggestions: ['Add a button that clears the phone number', 'Show the website as a link under the name'],
         },

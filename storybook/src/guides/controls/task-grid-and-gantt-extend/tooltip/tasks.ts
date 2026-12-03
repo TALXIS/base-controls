@@ -32,7 +32,7 @@ export const TASK_COLUMNS: IColumn[] = [
     { name: 'reviewer', displayName: 'Reviewer', dataType: 'SingleLine.Text', isHidden: true },
     { name: 'start', displayName: 'Start', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 110 },
     { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 110 },
-    { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 120 },
+    { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 120, metadata: { MinValue: 0, MaxValue: 100 } },
     { name: 'taskid', displayName: 'ID', dataType: 'SingleLine.Text', isHidden: true },
     { name: 'parentid', displayName: 'Parent', dataType: 'Lookup.Simple', isHidden: true },
     { name: 'stackrank', displayName: 'Rank', dataType: 'SingleLine.Text', isHidden: true },

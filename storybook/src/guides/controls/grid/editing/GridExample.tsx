@@ -6,10 +6,13 @@ import { createDealsProvider } from './deals'
 const UnsavedChanges = () => {
     const provider = useDataProviderEvents(['onRecordColumnValueChanged', 'onAfterSaved', 'onNewDataLoaded'])
     const count = provider.getDirtyRecordIds().length
-    return <Text>{count === 0 ? 'Everything is saved' : `${count} deals have unsaved changes`}</Text>
+    if (count === 0) {
+        return <Text>Everything is saved</Text>
+    }
+    return <Text>{count === 1 ? '1 deal has unsaved changes' : `${count} deals have unsaved changes`}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })} height='420px'>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />

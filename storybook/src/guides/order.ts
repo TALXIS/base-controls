@@ -12,6 +12,10 @@ export const GUIDE_ORDER: Record<IGuideGroup, string[]> = {
 
 /** The subpages of a guide, by the parent's title, in their order after its Overview. */
 export const GUIDE_SUBPAGES: Record<string, string[]> = {
+    'Dataset control': ['Views, search and paging', 'Extend it'],
+    Grid: ['Editing and validation', 'Sort, filter, group and total', 'Extend it'],
+    Checklist: ['Extend it'],
+    Ribbon: ['Commands that follow state', 'Extend it'],
     'Task grid and Gantt': ['Planning in the chart', 'Extend it'],
     Form: ['Forms from Dataverse FormXml', 'Extend it'],
     Map: ['Pins and popups', 'Extend it'],

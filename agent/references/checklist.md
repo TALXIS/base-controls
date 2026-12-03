@@ -11,6 +11,7 @@ import type { IChecklistProps, IChecklistFieldMapping, IChecklistGridModule, IGr
     INameCellComponents, IGrid } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
 import type { IRecord, IRecordSaveOperationResult } from '@talxis/client-libraries'
+import { css, Icon, mergeStyles } from '@fluentui/react'
 ```
 
 ## Minimal usage
@@ -212,8 +213,9 @@ const onSetup = (grid: IGrid) => {
 To style finished names:
 
 ```tsx
+const faded = mergeStyles({ opacity: 0.5 })
 const components: INameCellComponents = {
-    name: { onRender: props => <div className={props.className} style={{ opacity: props.isCompleted ? 0.5 : 1 }}>{props.children}</div> },
+    name: { onRender: props => ChecklistUiNameCellComponents.onRender({ ...props, className: css(props.className, props.isCompleted && faded) }) },
 }
 //assign to the name column's cellRendererParams.components as above
 ```

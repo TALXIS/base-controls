@@ -1,3 +1,4 @@
+import React from 'react'
 import { Form } from '@talxis/base-controls'
 import type { IRecord } from '@talxis/client-libraries'
 import { OpeningPlan } from './OpeningPlan'
@@ -6,8 +7,15 @@ import { OpeningPlan } from './OpeningPlan'
 export const StoreForm = (props: { store: IRecord }) => {
     //one field per column the list shows after Edit columns
     const columns = props.store.getColumns().filter(column => !column.isHidden)
+    const [openingDate, setOpeningDate] = React.useState<Date | null>(props.store.getValue('openingdate'))
 
-    return <Form.Root onLoad={async () => ({ record: props.store })}>
+    const onFieldValueChanged = (name: string, value: Date | null) => {
+        if (name === 'openingdate') {
+            setOpeningDate(value)
+        }
+    }
+
+    return <Form.Root onLoad={async () => ({ record: props.store })} onFieldValueChanged={onFieldValueChanged}>
         <Form.Ribbon />
         <Form.Section label='Details' layout={{ lg: 2 }} cellLabelPosition='Top'>
             {columns.map(column => <Form.Field key={column.name} name={column.name}>
@@ -15,7 +23,7 @@ export const StoreForm = (props: { store: IRecord }) => {
             </Form.Field>)}
         </Form.Section>
         <Form.Section label='Opening plan'>
-            <OpeningPlan store={props.store} />
+            <OpeningPlan store={props.store} openingDate={openingDate} />
         </Form.Section>
     </Form.Root>
 }

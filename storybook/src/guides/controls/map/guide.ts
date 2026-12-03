@@ -20,11 +20,11 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Views and search move the pins',
-            text: 'The pins follow every load of the provider around the map. Pick a region in the view switcher or search for a city, and the map shows only those offices and fits them in view. Search for a city with no office to see an empty map.',
+            text: 'The pins follow every load of the provider around the map. Pick a region in the view switcher or search for a city, and the map shows only those offices and fits them in view. The line under the map counts the pins with `useMapRecords`. Search for Rome, which has no office, to see an empty result.',
             example: 'search',
             suggestions: [
                 'Add a view of the offices with more than 50 staff',
-                'Show how many offices are on the map above it',
+                'Show the total staff of the offices on the map',
             ],
         },
         {

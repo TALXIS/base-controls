@@ -11,33 +11,21 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Commands and menus',
-            text: '`onLoad` returns the commands, here after a short wait. A command with `commands` is a menu, and `icon.only` shows the icon alone. Click Send invoice: it is greyed out until it finishes.',
+            text: '`onLoad` returns the commands, here after a short wait. A command with `commands` is a menu, and `icon.only` shows the icon alone with the label as its tooltip. Click Send invoice: it is greyed out until it finishes.',
             example: 'basics',
             suggestions: ['Add a Delete command at the end', 'Add an Email option to the Download menu'],
         },
         {
-            title: 'Commands that follow your state',
-            text: 'The ribbon loads its commands once. Keep the `IRibbon` from `onSetup` and call `reload()` when what they depend on changes. Click Send, then Mark as paid.',
-            example: 'reload',
-            suggestions: ['Disable every command while the invoice is paid', 'Add a tooltip to each command'],
+            title: 'When the commands do not fit',
+            text: 'The ribbon fits its width: what does not fit goes into the overflow menu at the end. A command can be `disabled`, with a `tooltip` that says why. Open the overflow menu, and point at Archive.',
+            example: 'full-bar',
+            suggestions: ['Keep Delete out of the overflow menu', 'Disable Delete with a reason'],
         },
         {
             title: 'Commands for the selected records',
-            text: '`DatasetControl.Ribbon` loads its commands again whenever the selection changes, and adds Refresh, Save and Discard changes. Tick a draft and a sent invoice to see both commands.',
+            text: '`DatasetControl.Ribbon` loads its commands again whenever the selection changes, and adds Refresh. Tick a draft and a sent invoice to see both commands, then run one: the invoices save and the commands follow.',
             example: 'selected-records',
             suggestions: ['Add a command that deletes the selected drafts', 'Hide the Refresh command'],
-        },
-        {
-            title: 'Add a command to a ribbon you did not write',
-            text: 'A hook on `hooks.commands` changes the commands after `onLoad`. Here the `DatasetControl` adds Export to CSV next to the built-in Refresh. Click it to see the file it makes.',
-            example: 'hooks',
-            suggestions: ['Put Export first', 'Export only the selected invoices'],
-        },
-        {
-            title: 'Change how the commands look',
-            text: 'The `components` slots draw the bar and the placeholder. Here they show every command as an icon and draw a shorter placeholder while the commands load.',
-            example: 'icon-only',
-            suggestions: ['Line the commands up on the right', 'Show a spinner while the commands load'],
         },
     ],
 }

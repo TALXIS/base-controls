@@ -24,7 +24,7 @@ const GridExample = () => {
     }, [])
 
     return <div>
-        <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='320px'>
+        <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
             <DatasetControl.Body>
                 <Checklist fieldMapping={FIELD_MAPPING} />
             </DatasetControl.Body>

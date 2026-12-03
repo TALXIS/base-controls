@@ -1,5 +1,6 @@
-import { DatasetControl, ILeaflet, IRibbonCommand, LeafletMap, Map, useDataProvider, useDatasetControl, useEventEmitter, useMap, useMapModule, useMapRecords, useTheme } from '@talxis/base-controls'
+import { DatasetControl, DatasetControlUiEmptyStateComponents, ILeaflet, IRibbonCommand, LeafletMap, Map, useDataProvider, useDatasetControl, useEventEmitter, useMap, useMapModule, useMapRecords, useTheme } from '@talxis/base-controls'
 import type { IDataProviderEventListeners } from '@talxis/client-libraries'
+import React from 'react'
 import { DefaultButton, PrimaryButton, Stack, Text } from '@fluentui/react'
 import { FIELD_MAPPING, VISITED } from './data'
 import { loadTrip } from './views'
@@ -95,6 +96,9 @@ const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px' compo
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <TripMap />
+        {/* a search without matches shows this in place of a map of nowhere */}
+        <DatasetControl.EmptyState components={{ onRenderText: props => DatasetControlUiEmptyStateComponents.onRenderText({ ...props, text: 'No capital matches. Clear the search or pick another view.' }) }}>
+            <TripMap />
+        </DatasetControl.EmptyState>
     </DatasetControl.Body>
 </DatasetControl>

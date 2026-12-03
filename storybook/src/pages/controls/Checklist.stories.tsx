@@ -4,12 +4,12 @@ import { GuidePage } from '../../guides/GuidePage'
 import { getGuide } from '../../guides/guide'
 
 const meta = {
-    title: 'Controls/Checklist',
+    title: 'Controls/Checklist/Overview',
 } satisfies Meta
 
 export default meta
 
-export const Checklist: StoryObj = {
-    name: 'Checklist',
+export const Overview: StoryObj = {
+    name: 'Overview',
     render: () => <GuidePage guide={getGuide('controls/checklist')} />,
 }

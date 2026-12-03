@@ -17,10 +17,13 @@ const RULES: { [columnName: string]: IAttributeMetadata } = {
     probability: { MinValue: 0, MaxValue: 100 },
 }
 
+//wide enough for the header and its lock icon
+const WIDTHS: { [columnName: string]: number } = { probability: 150, owner: 190 }
+
 //a copy of each column for the provider to write into
 export const dealColumns: IColumn[] = COLUMN_NAMES.map((name, order) => {
     const column = [...DEAL_COLUMNS, ...DEAL_DETAIL_COLUMNS].find(candidate => candidate.name === name)!
-    return { ...column, order, metadata: { ...column.metadata, ...RULES[name] } }
+    return { ...column, order, visualSizeFactor: WIDTHS[name] ?? column.visualSizeFactor, metadata: { ...column.metadata, ...RULES[name] } }
 })
 
 const MAX_DISCOUNT = 20

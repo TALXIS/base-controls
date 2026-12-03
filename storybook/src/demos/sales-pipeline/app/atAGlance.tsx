@@ -146,6 +146,8 @@ const FORM_SECTIONS = [
 const DealForm = (props: { deal: IRecord }) => {
     return <Form.Root key={props.deal.getRecordId()} onLoad={async () => ({ record: props.deal })}>
         <Form.Ribbon />
+        {/* why the CRM refused the last save */}
+        <Form.Notifications />
         {FORM_SECTIONS.map(section => <Form.Section key={section.label} label={section.label} layout={{ lg: 2 }} cellLabelPosition='Top'>
             {section.columnNames.map(columnName => <Form.Field key={columnName} name={columnName}>
                 <Form.Cell>

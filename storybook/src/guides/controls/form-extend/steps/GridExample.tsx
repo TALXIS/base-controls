@@ -8,6 +8,7 @@ const GridExample = () => {
 
     return <Form.Root onLoad={async () => ({ record: account })}>
         <Form.Ribbon />
+        <Form.Notifications />
         <Form.Tabs expandedTab={tab} onTabChange={setTab} components={{ onRender: props => <StepTabs {...props} /> }}>
             <Form.Tab id='company' label='Company'>
                 <Form.Column>

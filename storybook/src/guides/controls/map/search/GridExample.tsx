@@ -2,6 +2,7 @@ import React from 'react'
 import { DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, LeafletMap } from '@talxis/base-controls'
 import { IDataProvider, Operators, Type } from '@talxis/client-libraries'
 import { createOfficesProvider, REGIONS } from './offices'
+import { OfficeCount } from './OfficeCount'
 
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }
 
@@ -35,6 +36,8 @@ const GridExample = () => <DatasetControl onLoad={loadOffices} height='520px'>
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <LeafletMap fieldMapping={FIELD_MAPPING} />
+        <LeafletMap fieldMapping={FIELD_MAPPING}>
+            <OfficeCount />
+        </LeafletMap>
     </DatasetControl.Body>
 </DatasetControl>

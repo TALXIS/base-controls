@@ -2,7 +2,7 @@ import { ILeafletComponents, Map, Field, useMapRecords } from '@talxis/base-cont
 import { Link } from '@fluentui/react'
 import { TRIP_PINS, useCapital } from './TripPin'
 
-//the postcard, with the trip status as its tag and a link that selects the capital
+//the postcard: the trip status as its tag, the population next to the largest capital's
 const TripPostcard = () => {
     const { capital, isSelected, toggle } = useCapital()
     const largest = useMapRecords().reduce((a, b) => Number(a.getValue('population')) >= Number(b.getValue('population')) ? a : b, capital)
@@ -15,6 +15,7 @@ const TripPostcard = () => {
                 <Map.Popup.Field columnName='country' iconName='Flag' />
                 {/* Field.Value: Map.Popup.Field would format 1958 as 1,958 */}
                 <Field.Value label='In the EU since' iconName='Calendar'>{capital.getValue('euSince')}</Field.Value>
+                <Map.Popup.Field columnName='population' iconName='People' />
                 <Field.Progress percent={share} text={`${Math.round(share)}% of ${largest.getFormattedValue('name')}`} />
             </Map.Popup.FieldList>
         </Map.Popup.Body>

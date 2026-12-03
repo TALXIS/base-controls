@@ -1,7 +1,8 @@
 import { createMemoryCustomColumnsModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
-import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IMemoryMarker, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
+import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRecord } from '@talxis/client-libraries'
 import dayjs from 'dayjs'
+import React from 'react'
 import { CHECKLIST_ITEMS, DEPENDENCIES, HOLIDAYS, LOOKUP_MANY_COLUMNS, LOOKUP_MANY_SOURCES, LOOKUP_MANY_VALUES, PLAN_FIELD_MAPPING, PLAN_METADATA, PLAN_VIEW_COLUMNS, PLANS, STANDARD_OPENING, TASK_COLUMNS } from './plans'
 
 //the templates and custom columns every store's plan shares
@@ -9,11 +10,27 @@ const templates = new MemoryTable<IMemoryTemplate>({ idKey: 'id', rows: [STANDAR
 const PLAN_COLUMNS = new MemoryTable<ICustomColumnRow>({ idKey: 'name', rows: [{ name: 'budget', displayName: 'Budget', dataType: 'Currency', precision: 0 }, { name: 'supplier', displayName: 'Supplier', dataType: 'SingleLine.Text' }] })
 const PLAN_COLUMN_VALUES = new MemoryTable<ICustomColumnValuesRow>({ idKey: 'taskId' })
 
+interface IOpeningPlanProps {
+    store: IRecord
+    /** The opening date as the form holds it, saved or not. */
+    openingDate: Date | null
+}
+
+const toMarkers = (openingDay: string): IMemoryMarker[] => openingDay ? [{ id: 'opening', text: 'Opening', date: openingDay, color: '#107c10' }] : []
+
 //the store's own TaskDatasetControl, with a Gantt beside its task grid
-export const OpeningPlan = (props: { store: IRecord }) => {
+export const OpeningPlan = (props: IOpeningPlanProps) => {
     const tasks = PLANS[props.store.getRecordId()]
-    //the opening date as the form holds it, saved or not
-    const openingDate = dayjs(props.store.getValue('openingdate'))
+    const openingDay = props.openingDate ? dayjs(props.openingDate).format('YYYY-MM-DD') : ''
+    const [gantt, setGantt] = React.useState<IGantt>()
+    const [markers] = React.useState(() => new MemoryTable<IMemoryMarker>({ idKey: 'id', rows: toMarkers(openingDay) }))
+
+    //the Opening marker moves as soon as the date in the form changes
+    React.useEffect(() => {
+        markers.delete(markers.getRows().map(marker => marker.id))
+        markers.insert(toMarkers(openingDay))
+        gantt?.modules.find('markers')?.reload()
+    }, [gantt, openingDay])
 
     const loadPlan = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
         store: new MemoryTaskStore({ taskRuntime, tasks, metadata: PLAN_METADATA, columns: TASK_COLUMNS }),
@@ -42,7 +59,7 @@ export const OpeningPlan = (props: { store: IRecord }) => {
     const ganttModules = [
         createLibraryModule(),
         //today is marked as well
-        createMemoryMarkersModule({ markers: new MemoryTable<IMemoryMarker>({ idKey: 'id', rows: openingDate.isValid() ? [{ id: 'opening', text: 'Opening', date: openingDate.format('YYYY-MM-DD'), color: '#107c10' }] : [] }) }),
+        createMemoryMarkersModule({ markers }),
         //weekends are shaded as well
         createMemoryNonWorkingDaysModule({ nonWorkingDays: HOLIDAYS }),
         //a dropped bar saves its dates through the task editing module
@@ -68,7 +85,7 @@ export const OpeningPlan = (props: { store: IRecord }) => {
         <DatasetControl.Body>
             <TaskGantt.Split defaultGanttSize={55}>
                 <TaskGrid defaultExpandedLevel={0} modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
-                <TaskGantt modules={ganttModules} />
+                <TaskGantt modules={ganttModules} onSetup={setGantt} />
             </TaskGantt.Split>
         </DatasetControl.Body>
     </TaskDatasetControl>

@@ -3947,6 +3947,10 @@ interface INameCellComponents extends ICellRendererComponents {
 
 /** The cell of an item's name, struck through once finished; put it on a column through the grid's column hooks. */
 declare const NameCell: (props: ICellRendererParams & { components?: INameCellComponents }) => JSX.Element;
+/** The defaults for IChecklistUiNameCellComponents. */
+declare const ChecklistUiNameCellComponents: IChecklistUiNameCellComponents;
+/** The defaults for IChecklistUiCompletionCheckboxComponents. */
+declare const ChecklistUiCompletionCheckboxComponents: IChecklistUiCompletionCheckboxComponents;
 
 /** A grid over the provider's records as a checklist. */
 declare const Checklist: (props: IChecklistProps) => JSX.Element;
@@ -4016,9 +4020,14 @@ interface IDatasetControlViewSwitcher {
     getView(): IDatasetControlView | undefined;
     /** Loads the control for the view. */
     select(viewId: string): void;
+    isSetDefaultEnabled(): boolean;
+    /** Whether the view can be made the user's default. */
+    canSetDefault(viewId: string): boolean;
+    /** Makes the view the user's default through the store. */
+    setDefault(viewId: string): Promise<void>;
     readonly hooks: {
-        /** A hook over the items of the switcher's menu, which it adds to or changes in place. */
-        readonly items: IHookPoint<(items: IContextualMenuItem[]) => void>;
+        /** The actions under the views. */
+        readonly commands: IHookPoint<(commands: IUiCommand[]) => void>;
     };
 }
 
@@ -4352,7 +4361,10 @@ interface IRibbonProps {
 type IRibbonComponents = NonNullable<IRibbonProps['components']>;
 
 /** A command bar of the commands onLoad returns, each run when clicked. */
-declare const Ribbon: (props: IRibbonProps) => JSX.Element;
+declare const Ribbon: ((props: IRibbonProps) => JSX.Element) & {
+    /** The ribbon as plain UI, with no runtime behind it. */
+    Ui: { CommandBar: typeof RibbonUiCommandBar; Shimmer: (props: { align?: 'start' | 'end'; className?: string; components?: Partial<IRibbonUiShimmerComponents> }) => JSX.Element };
+};
 /** One runtime per mount: creates it, drives its lifecycle, shows a failed init with a retry, and makes a new one on remount. */
 declare const RuntimeHost: typeof import('@talxis/base-controls').RuntimeHost;
 /** One mount's status, error and events; a runtime owns one, and the host drives it. */
@@ -4390,7 +4402,7 @@ declare function useProvidePart<TMap extends object, TName extends keyof TMap, T
 /** The runtime of the nearest RuntimeHost; for the control's own mount component only. */
 declare const useRuntime: typeof import('@talxis/base-controls').useRuntime;
 /** The ribbon's commands as plain UI, with no runtime behind them. */
-declare const RibbonUiCommandBar: (props: { items: ICommandBarItemProps[]; align?: 'start' | 'end'; className?: string }) => JSX.Element;
+declare const RibbonUiCommandBar: (props: { commands: IUiCommand[]; align?: 'start' | 'end'; className?: string; components?: Partial<IRibbonUiCommandBarComponents> }) => JSX.Element;
 /** The ribbon's default slot: the command bar. */
 declare const RibbonUiCommandBarComponents: IRibbonUiCommandBarComponents;
 /** The loading boundary's default slots: a spinner with a text beside it. */

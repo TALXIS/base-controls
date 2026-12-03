@@ -1,3 +1,4 @@
+import React from 'react'
 import { Form } from '@talxis/base-controls'
 import { account } from './account'
 import { AccountRibbon } from './AccountRibbon'

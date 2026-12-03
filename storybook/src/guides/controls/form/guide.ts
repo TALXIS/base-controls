@@ -11,7 +11,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'A record you can edit',
-            text: 'Give `Form.Root` the record in `onLoad`, then bind a `Form.Field` to each column. `Form.Control` draws the input for the column\'s type, and `Form.Ribbon` adds a Save button.',
+            text: 'Give `Form.Root` the record in `onLoad`, then bind a `Form.Field` to each column. `Form.Control` draws the input for the column\'s type, and `Form.Ribbon` adds a Save button. Type letters into Credit limit and press Save to see the value checked.',
             example: 'basics',
             suggestions: [
                 'Add a website field to the form',

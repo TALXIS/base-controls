@@ -25,7 +25,7 @@ export const TASK_COLUMNS: IColumn[] = [
     { name: 'owner', displayName: 'Owner', dataType: 'SingleLine.Text', visualSizeFactor: 130 },
     { name: 'start', displayName: 'Start', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 120 },
     { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 120 },
-    { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 130 },
+    { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 130, metadata: { MinValue: 0, MaxValue: 100 } },
     { name: 'taskid', displayName: 'ID', dataType: 'SingleLine.Text', isHidden: true },
     { name: 'parentid', displayName: 'Parent', dataType: 'Lookup.Simple', isHidden: true },
     { name: 'stackrank', displayName: 'Rank', dataType: 'SingleLine.Text', isHidden: true },

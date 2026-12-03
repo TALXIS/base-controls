@@ -7,7 +7,7 @@ const GridExample = () => {
     const [isOpen, setIsOpen] = React.useState(true)
     return <StateProvider>
         <DefaultButton text={isOpen ? 'Close the list' : 'Open the list'} onClick={() => setIsOpen(!isOpen)} />
-        {isOpen && <DatasetControl stateKey='tickets' onLoad={async () => ({ provider: createTicketsProvider(5) })} height='360px'>
+        {isOpen && <DatasetControl stateKey='tickets' onLoad={async () => ({ provider: createTicketsProvider(5) })}>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.QuickFind />

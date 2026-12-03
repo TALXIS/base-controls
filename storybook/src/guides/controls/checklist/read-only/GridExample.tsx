@@ -6,7 +6,7 @@ const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackr
 
 const provider = createItemsProvider()
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='280px'>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
     <DatasetControl.Body>
         <Checklist fieldMapping={FIELD_MAPPING} modules={[]} />
     </DatasetControl.Body>
