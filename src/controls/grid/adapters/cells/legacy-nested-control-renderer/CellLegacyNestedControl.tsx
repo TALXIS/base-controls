@@ -74,7 +74,7 @@ export const CellLegacyNestedControl = (props: ICellLegacyNestedControlProps) =>
                 },
                 onOverrideControlProps: (controlProps: IControl<any, any, any>) => {
                     //the cell's parameters win over the manifest's defaults
-                    const controlParameters = { ...controlProps.parameters, ...parameters, value: controlProps.parameters.value };
+                    const controlParameters = { ...controlProps.parameters, ...parameters, value: getControlValue(controlProps.parameters.value, parameters.value) };
                     return {
                         ...controlProps,
                         parameters: controlParameters,
@@ -94,3 +94,6 @@ export const CellLegacyNestedControl = (props: ICellLegacyNestedControlProps) =>
             })} />
     </CellNestedRoot>;
 };
+
+//keeps the bound value with the views the control hooks shaped
+const getControlValue = <T extends object>(value: T, cellValue?: { getAllViews?: unknown }) => cellValue?.getAllViews ? { ...value, getAllViews: cellValue.getAllViews } : value;

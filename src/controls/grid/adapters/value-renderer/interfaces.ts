@@ -1,13 +1,14 @@
 import { IIconProps } from "@fluentui/react";
 import { IAlignment } from "@core";
-import { IControl, IOutputs, IParameters, IStringProperty, ITwoOptionsProperty } from "@pcf";
+import { IControl, ILookupProperty, IOutputs, IParameters, IStringProperty, ITwoOptionsProperty } from "@pcf";
 import type { IGridCell } from "../../runtime/cells";
 import type { IGrid } from "../../runtime/grid";
 import { IColumn, IDataProvider, IRecord } from "@talxis/client-libraries";
 import { ICellUiValueRendererComponents } from "../../ui/value-renderer/components";
 
 export interface IGridValueRendererParameters extends IParameters {
-    value: { raw: any };
+    /** A lookup's also carries the views it searches, for a control hook to narrow. */
+    value: { raw: any; getAllViews?: ILookupProperty['getAllViews'] };
     ColumnAlignment: Omit<ComponentFramework.PropertyTypes.EnumProperty<IAlignment>, 'type'>;
     CellType: Omit<ComponentFramework.PropertyTypes.EnumProperty<'renderer' | 'editor'>, 'type'>;
     EnableNavigation: Omit<ITwoOptionsProperty, 'attributes'>;

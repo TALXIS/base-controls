@@ -1,5 +1,6 @@
 import { DataType, DataTypes, IColumn } from "@talxis/client-libraries";
 import { BaseControls } from "@pcf";
+import { getDefaultLookupViews } from "@fields/nested-control-renderer/properties/LookupProperty";
 import { IGridValueRendererParameters } from "../../adapters/value-renderer";
 import { IGridServiceRegistryInternal } from "..";
 import { IGridField } from "../fields";
@@ -61,11 +62,26 @@ export class GridFieldControl implements IGridFieldControl {
     public getParameters(): Partial<IGridValueRendererParameters> {
         const column = this.getColumn();
         return {
-            value: { raw: this._field.getValue() },
+            value: this._isLookup() ? { raw: this._field.getValue(), getAllViews: this._getAllViews } : { raw: this._field.getValue() },
             Column: { raw: column },
             EnableNavigation: { raw: this._isNavigationSupported(), type: DataTypes.TwoOptions },
             ...(column.metadata?.HoursPerDay !== undefined && { HoursPerDay: { raw: column.metadata.HoursPerDay } }),
         };
+    }
+
+    //a control hook can narrow the views a lookup searches
+    private _getAllViews = (entityName: string, queryType?: number) => getDefaultLookupViews(this._services.get('pcfContext').webAPI, entityName, queryType);
+
+    private _isLookup(): boolean {
+        switch (this.getColumn().dataType) {
+            case DataTypes.LookupSimple:
+            case DataTypes.LookupOwner:
+            case DataTypes.LookupCustomer:
+            case DataTypes.LookupRegarding: {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether this column's value is one that can be followed at all. */
