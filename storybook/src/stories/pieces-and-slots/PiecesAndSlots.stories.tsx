@@ -33,7 +33,7 @@ A control with a guide lists its pieces and slots under *Slots* on its Reference
 
 ## What slots do not change
 
-A slot changes how something looks, not what it holds. Commands and menu items are added through the part, with \`hooks.commands\`, \`hooks.items\` or \`hooks.columnCommands\`: see *Each part from your code* on DatasetControl's [**Reference**](?path=/docs/controls-datasetcontrol-reference--overview) and *Add your own commands* on [**Ribbon**](?path=/docs/controls-ribbon-get-started--overview).
+A slot changes how something looks, not what it holds. Commands and menu items are added through the part, with \`hooks.commands\` or \`hooks.columnCommands\`: see *Each part from your code* on DatasetControl's [**Reference**](?path=/docs/controls-datasetcontrol-reference--overview) and *Add your own commands* on [**Ribbon**](?path=/docs/controls-ribbon-get-started--overview).
 
 ## Parts without a control
 

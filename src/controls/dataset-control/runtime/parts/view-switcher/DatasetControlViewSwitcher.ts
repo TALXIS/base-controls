@@ -2,8 +2,8 @@ import type { IContextualMenuItem } from "@fluentui/react";
 import { HookRegistry, IHookPoint } from "@core";
 import { IDatasetControlServiceRegistry, IDatasetControlView } from "../../interfaces";
 
-/** A hook over the switcher's menu, which it adds to or changes in place; it runs after the views are listed. */
-export type ViewSwitcherItemsHook = (items: IContextualMenuItem[]) => void;
+/** A hook over the actions under the views, which it adds to or changes in place. */
+export type ViewSwitcherCommandsHook = (commands: IContextualMenuItem[]) => void;
 
 export interface IDatasetControlViewSwitcherParameters {
     services: IDatasetControlServiceRegistry;
@@ -12,8 +12,8 @@ export interface IDatasetControlViewSwitcherParameters {
 }
 
 export interface IDatasetControlViewSwitcherHooks {
-    /** The switcher's menu. */
-    readonly items: IHookPoint<ViewSwitcherItemsHook>;
+    /** The actions under the views. */
+    readonly commands: IHookPoint<ViewSwitcherCommandsHook>;
 }
 
 /** The control's views, and switching between them. */
@@ -36,7 +36,7 @@ export class DatasetControlViewSwitcher implements IDatasetControlViewSwitcher {
     private _services: IDatasetControlServiceRegistry;
     private _enableSetDefault: boolean;
     public readonly hooks = {
-        items: new HookRegistry<ViewSwitcherItemsHook>(),
+        commands: new HookRegistry<ViewSwitcherCommandsHook>(),
     };
 
     constructor(parameters: IDatasetControlViewSwitcherParameters) {
@@ -94,10 +94,10 @@ export class DatasetControlViewSwitcher implements IDatasetControlViewSwitcher {
         }, { loading: { show: false }, error: { rethrow: false } });
     }
 
-    /** The menu with what the hooks added to it. */
-    public getItems(items: IContextualMenuItem[]): IContextualMenuItem[] {
-        const result = [...items];
-        this.hooks.items.apply(result);
+    /** The actions with what the hooks added to them. */
+    public getCommands(commands: IContextualMenuItem[]): IContextualMenuItem[] {
+        const result = [...commands];
+        this.hooks.commands.apply(result);
         return result;
     }
 }

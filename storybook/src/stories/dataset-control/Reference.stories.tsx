@@ -169,7 +169,7 @@ Every \`add\` on this page returns its remover, and a higher \`priority\` runs l
 |---|---|
 | \`getViews()\`, \`getView()\` | The views, and the open one as listed; \`undefined\` when it is not among them. |
 | \`select(viewId)\` | Opens the view, as \`loadView\` does; nothing when it is already open. |
-| \`hooks.items.add(hook, priority?)\` | Adds to the switcher's menu: \`hook(items)\` changes the Fluent \`IContextualMenuItem\`s in place each time the menu opens. |
+| \`hooks.commands.add(hook, priority?)\` | Adds actions to the block under the views: \`hook(commands)\` changes the Fluent \`IContextualMenuItem\`s in place each time the menu opens. |
 
 ### Quick find
 

@@ -359,5 +359,6 @@
     ". GroupSelectionLimitDialog": null,
     ". createLegacyClientApiCompatibilityModule": null,
     ". ILegacyClientApiCompatibilityModule": null,
-    ". ITaskGridView": null
+    ". ITaskGridView": null,
+    ". ViewSwitcherItemsHook": "ViewSwitcherCommandsHook"
 }

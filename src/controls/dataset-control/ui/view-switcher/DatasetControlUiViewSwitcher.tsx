@@ -27,7 +27,7 @@ export const DatasetControlUiViewSwitcher = (props: IDatasetControlUiViewSwitche
     const appTheme = useAppTheme();
     const styles = useMemo(() => getDatasetControlUiViewSwitcherStyles(appTheme), [appTheme]);
     const items = props.items.map(item => item.key === props.selectedKey ? { ...item, className: getClassNames([item.className, styles.selectedItem]) } : item);
-    const menuProps = useSurfaceMenuProps({ items: getGroupSections(items), className: styles.menu });
+    const menuProps = useSurfaceMenuProps({ items: getGroupSections(getTidyItems(items)), className: styles.menu });
 
     return components.onRender({
         text: props.text,
@@ -43,6 +43,20 @@ export const DatasetControlUiViewSwitcher = (props: IDatasetControlUiViewSwitche
             menuIconExpanded: styles.menuIconExpanded,
         },
     });
+};
+
+const isDivider = (item: IContextualMenuItem | undefined) => item?.itemType === ContextualMenuItemType.Divider;
+
+//Fluent draws a separator above every header but the first
+const getTidyItems = (items: IContextualMenuItem[]): IContextualMenuItem[] => {
+    const result: IContextualMenuItem[] = [];
+    for (const [index, item] of items.entries()) {
+        const isStray = result.length === 0 || isDivider(result[result.length - 1]) || items[index + 1]?.itemType === ContextualMenuItemType.Header;
+        if (!isDivider(item) || !isStray) {
+            result.push(item);
+        }
+    }
+    return isDivider(result[result.length - 1]) ? result.slice(0, -1) : result;
 };
 
 const isBoundary = (item: IContextualMenuItem) => item.itemType === ContextualMenuItemType.Header || item.itemType === ContextualMenuItemType.Divider;

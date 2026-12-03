@@ -43,22 +43,19 @@ export const ViewSwitcher = (props: IViewSwitcherProps) => {
         return groups;
     };
 
-    const viewItems: IContextualMenuItem[] = [...getGroups().values()].flatMap(({ group, views: groupViews }, index) => [
-        ...(index > 0 ? [{ key: `${group.id}-divider`, itemType: ContextualMenuItemType.Divider }] : []),
+    const viewItems: IContextualMenuItem[] = [...getGroups().values()].flatMap(({ group, views: groupViews }) => [
         { key: `${group.id}-header`, itemType: ContextualMenuItemType.Header, iconProps: { iconName: 'ViewList' }, text: group.name },
         ...groupViews.map(view => ({ key: view.id, text: view.name, secondaryText: view.default ? labels.get('viewSwitcher.default') : undefined, onClick: () => viewSwitcher.select(view.id) })),
     ]);
-    if (currentView && viewSwitcher.canSetDefault(currentView.id)) {
-        viewItems.push(
-            { key: 'setAsDefaultDivider', itemType: ContextualMenuItemType.Divider },
-            { key: 'setAsDefault', text: labels.get('viewSwitcher.setAsDefault'), iconProps: { iconName: 'Pinned' }, onClick: () => void viewSwitcher.setDefault(currentView.id) },
-        );
-    }
+    const commands = viewSwitcher.getCommands(currentView && viewSwitcher.canSetDefault(currentView.id)
+        ? [{ key: 'setAsDefault', text: labels.get('viewSwitcher.setAsDefault'), iconProps: { iconName: 'Pinned' }, onClick: () => void viewSwitcher.setDefault(currentView.id) }]
+        : []);
+    const items = commands.length > 0 ? [...viewItems, { key: 'commandsDivider', itemType: ContextualMenuItemType.Divider }, ...commands] : viewItems;
 
     return <>
         <DatasetControlUi.ViewSwitcher
             text={currentView?.name ?? ''}
-            items={viewSwitcher.getItems(viewItems)}
+            items={items}
             selectedKey={currentView?.id}
             //the items are read as the menu opens, so what children added is in it
             onMenuClick={rerender}
