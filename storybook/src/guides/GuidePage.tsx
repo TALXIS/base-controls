@@ -60,6 +60,7 @@ const getStyles = (theme: ITheme, color: string) => mergeStyleSets({
     imports: {
         alignSelf: 'flex-start',
         maxWidth: '100%',
+        boxSizing: 'border-box',
         overflowX: 'auto',
         margin: 0,
         padding: '6px 10px',

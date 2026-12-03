@@ -10,7 +10,7 @@ const GridExample = () => {
         <DateTime
             context={context}
             parameters={{ value: { raw: opening, attributes: { Format: 'DateOnly', Behavior: 2 } } }}
-            onNotifyOutputChanged={outputs => setOpening(outputs.value ?? null)} />
+            onNotifyOutputChanged={outputs => setOpening(outputs.value instanceof Date ? outputs.value : null)} />
         <Text>Reported value: {opening?.toDateString() ?? 'empty'}</Text>
     </Stack>
 }

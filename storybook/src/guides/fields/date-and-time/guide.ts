@@ -29,7 +29,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Tell the user what is wrong',
-            text: 'Check the reported date and hand back `errorMessage`. Text that is not a date goes back to the last date when the user leaves the field.',
+            text: 'Check the reported date and hand back `errorMessage`. Text that is not a date can be reported as the text itself, so check that you got a `Date`.',
             example: 'validation',
             suggestions: ['Let the user pick the start date as well', 'Show the error only as a red outline'],
         },

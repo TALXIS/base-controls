@@ -1,7 +1,7 @@
 import { IDatasetControlViewsStore } from '@talxis/base-controls'
 import { DataTypes, IColumn, IFormatting, MemoryDataProvider, Operators, Type } from '@talxis/client-libraries'
 
-//column, view and option names are data, so they are translated here
+//column, view and option names are data, translated here
 const STATUSES = [
     { Value: 1, Label: 'Plánováno', Color: '#8764b8' },
     { Value: 2, Label: 'Ve výstavbě', Color: '#ca5010' },

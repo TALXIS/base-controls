@@ -12,7 +12,7 @@ const GridExample = () => {
         <DateTime
             context={context}
             parameters={{ value: { raw: booking, attributes: { Format: 'DateOnly', Behavior: 2 } } }}
-            onNotifyOutputChanged={outputs => setBooking(outputs.value ?? null)}
+            onNotifyOutputChanged={outputs => setBooking(outputs.value instanceof Date ? outputs.value : null)}
             onOverrideComponentProps={props => ({
                 ...props,
                 minDate: today.toDate(),

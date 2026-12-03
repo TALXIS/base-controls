@@ -3,7 +3,7 @@ import { ClientSideGrid, createEditingModule, DatasetControl, IGrid } from '@tal
 import { isClosed, loadDeals } from './deals'
 
 const onSetup = (grid: IGrid) => {
-    //the editing module loads after onSetup, so wait for it
+    //the editing module loads after onSetup
     grid.modules.observe('editing', editing => {
         editing.locks.hooks.row.add((result, { record }) => {
             if (isClosed(record)) {

@@ -46,7 +46,7 @@ export const createUnsavedDealsModule = (): IGridModule<'unsavedDeals'> => ({
         grid.services.get('surfaces').hooks.surfaces.add(surfaces => {
             surfaces.push({ key: 'unsavedDeals', onRender: () => <UnsavedDealsBar /> })
         })
-        //the provider outlives the grid, so stop listening as the grid goes
+        //the provider outlives the grid
         grid.services.observe('gridApi', () => {
             const removers = [
                 provider.addEventListener('onRecordColumnValueChanged', notify),

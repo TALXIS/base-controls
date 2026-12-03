@@ -2,7 +2,7 @@ import React from 'react'
 import { ClientSideGrid, createSortingModule, DatasetControl, LabelsProvider } from '@talxis/base-controls'
 import { loadStores } from './stores'
 
-//kept outside the component: a new object on every render rebuilds every label
+//a new object on every render rebuilds every label
 const WORDING = {
     'quickFind.searchPlaceholder': 'Find a store or a manager...',
     'ribbon.refresh': 'Reload',

@@ -17,7 +17,7 @@ const GridExample = () => {
                 RestrictedDaysOfWeek: { raw: JSON.stringify(WEEKENDS) },
                 RestrictedDates: { raw: JSON.stringify(BANK_HOLIDAYS) },
             }}
-            onNotifyOutputChanged={outputs => setDelivery(outputs.value ?? null)} />
+            onNotifyOutputChanged={outputs => setDelivery(outputs.value instanceof Date ? outputs.value : null)} />
         <Text>Reported value: {delivery?.toDateString() ?? 'empty'}</Text>
     </Stack>
 }

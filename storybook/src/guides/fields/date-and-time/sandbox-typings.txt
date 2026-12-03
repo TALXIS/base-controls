@@ -77,6 +77,7 @@ interface IDateTimeParameters extends IInputFieldParameters {
 }
 
 interface IDateTimeOutputs {
+    /** Text that is not a date can be reported as that text. */
     value?: Date;
 }
 

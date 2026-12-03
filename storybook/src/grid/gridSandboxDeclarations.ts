@@ -163,6 +163,13 @@ interface IEventEmitter<T extends { [K in keyof T]: (...args: any[]) => any }> {
     clearEventListeners<K extends keyof T>(eventsToIgnore?: Set<K>): void;
 }
 
+declare class EventEmitter<T extends { [K in keyof T]: (...args: any[]) => any }> implements IEventEmitter<T> {
+    addEventListener<K extends keyof T>(event: K, callback: T[K]): () => void;
+    removeEventListener<K extends keyof T>(event: K, callbackToRemove: T[K]): void;
+    dispatchEvent<K extends keyof T>(event: K, ...args: Parameters<T[K]>): boolean;
+    clearEventListeners<K extends keyof T>(eventsToIgnore?: Set<K>): void;
+}
+
 /** Runs in place of the default action handed to it as defaultAction. */
 type IInterceptor<T extends { [K in keyof T]: (parameters: any) => any }, K extends keyof T> = (parameters: Parameters<T[K]>[0], defaultAction: (parameters: Parameters<T[K]>[0]) => ReturnType<T[K]>) => ReturnType<T[K]>;
 
@@ -1662,10 +1669,20 @@ interface IGridColumns {
     createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef;
 }
 
+type GridCellRow = 'record' | 'group' | 'total';
+
 /** Which cell a hook is running for. */
 interface IGridCellHookParameters {
     record: IRecord;
     columnName: string;
+    row: GridCellRow;
+    /** What the cell shows: the record's value, a group's value or an aggregate; undefined where the row shows none. */
+    readonly value: unknown;
+    /** That value as the cell's column formats it; undefined where the row shows none. */
+    readonly formattedValue: string | undefined;
+}
+
+interface IGridControlHookParameters extends IGridCellHookParameters {
     /** Whether the cell draws a control the user types in. */
     takesInput: boolean;
 }
@@ -1677,10 +1694,10 @@ interface IGridCellControl {
     /** What the control is handed, by parameter name. */
     parameters: IParameters;
 }
-type GridControlHook = (result: { control: IGridCellControl }, params: IGridCellHookParameters) => void;
-type GridCellThemeHook = (builder: ThemeBuilder, params: { record: IRecord; columnName: string }) => void;
-type GridCellCommandsHook = (result: IGridCellCommands, params: { record: IRecord; columnName: string }) => void;
-type GridCellLoadingHook = (result: IGridCellLoading, params: { record: IRecord; columnName: string }) => void;
+type GridControlHook = (result: { control: IGridCellControl }, params: IGridControlHookParameters) => void;
+type GridCellThemeHook = (builder: ThemeBuilder, params: IGridCellHookParameters) => void;
+type GridCellCommandsHook = (result: IGridCellCommands, params: IGridCellHookParameters) => void;
+type GridCellLoadingHook = (result: IGridCellLoading, params: IGridCellHookParameters) => void;
 
 interface IGridCellsEvents {
     onFocusedCellChanged: (record: IRecord | undefined, columnName: string | undefined) => void;

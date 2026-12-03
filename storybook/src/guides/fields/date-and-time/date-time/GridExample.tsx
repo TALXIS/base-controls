@@ -11,7 +11,7 @@ const GridExample = () => {
         <DateTime
             context={context}
             parameters={{ value: { raw: meeting, attributes: { Format: 'DateAndTime', Behavior: 1 } } }}
-            onNotifyOutputChanged={outputs => setMeeting(outputs.value ?? null)} />
+            onNotifyOutputChanged={outputs => setMeeting(outputs.value instanceof Date ? outputs.value : null)} />
         <Text>Reported value: {meeting ? dayjs(meeting).format('dddd D MMMM YYYY, HH:mm') : 'empty'}</Text>
     </Stack>
 }

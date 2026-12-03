@@ -9,7 +9,7 @@ export class ForecastRuntime extends Runtime {
     }
 
     public async send(manager: string): Promise<void> {
-        //covers the control while it runs, and shows what it threw in an error dialog
+        //a throw opens the error dialog
         const confirmation = await this.execute(() => forecastService.sendToManager(manager, this.getForecast()), {
             loading: { message: 'Sending...' },
             error: { title: 'The forecast was not sent.', rethrow: false },
