@@ -86,13 +86,19 @@ export const createAiUserMessage = (request: string, files: IGridExampleFile[], 
 
 const BLOCK = /```([^\n`]*)\n([\s\S]*?)\n?```/g
 const OPEN_BLOCK = /```([^\n`]*)\n([\s\S]*)$/
-const NAME_IN_INFO = /\bfile=([^\s`]+)/
-const NAME_LINE = /^\/\/ file: *(\S+)[ \t]*(?:\n|$)/
+const FILE_NAME = /([\w.-]+\.(?:tsx|ts|jsx|js|json))\b/
+const NAME_LINE = /^\/\/ *(?:file: *)?([\w.-]+\.(?:tsx|ts|jsx|js|json))[ \t]*(?:\n|$)/
+const HEADING_NAME = /^(?:file\s+)?([\w.-]+\.(?:tsx|ts|jsx|js|json))$/i
+const CODE_START = /^(?:import |export |const |let |function |interface |type |enum |class |\/\/|\/\*|<)/
 
-//chat apps often drop the info string when a reply is copied, so the first line names the file too
-const nameBlock = (info: string, body: string) => {
+const headingName = (line: string) => HEADING_NAME.exec(line.replace(/[*#`_:>]/g, ' ').trim())?.[1]
+
+const lastLineBefore = (text: string, offset: number) => text.slice(0, offset).trimEnd().split('\n').pop() ?? ''
+
+//chat apps drop the info string on copy or name the file in a heading
+const nameBlock = (info: string, body: string, lineBefore = '') => {
     const line = NAME_LINE.exec(body)
-    const name = NAME_IN_INFO.exec(info)?.[1] ?? line?.[1]
+    const name = FILE_NAME.exec(info)?.[1] ?? line?.[1] ?? headingName(lineBefore)
     return name ? { name, code: line ? body.slice(line[0].length) : body } : undefined
 }
 
@@ -101,28 +107,62 @@ export interface IAiReply {
     text: string
     /** The files the answer writes, in its order. */
     files: IGridExampleFile[]
+    /** Code the answer holds without saying which file it is. */
+    unnamed: string[]
     /** The file still being written while the answer streams. */
     writingFile?: string
 }
 
 /** Splits an answer, finished or still streaming, into its prose and its files. */
 export const parseAiReply = (reply: string): IAiReply => {
+    const normalized = reply.replace(/\r\n/g, '\n')
+    const trimmed = normalized.trim()
+    if (!trimmed.includes('```') && CODE_START.test(trimmed)) {
+        const file = nameBlock('', trimmed)
+        return { text: '', files: file ? [file] : [], unnamed: file ? [] : [trimmed] }
+    }
     const files: IGridExampleFile[] = []
-    const withoutBlocks = reply.replace(/\r\n/g, '\n').replace(BLOCK, (block, info: string, body: string) => {
-        const file = nameBlock(info, body)
+    const unnamed: string[] = []
+    const headings = new Set<string>()
+    const withoutBlocks = normalized.replace(BLOCK, (block, info: string, body: string, offset: number) => {
+        const lineBefore = lastLineBefore(normalized, offset)
+        const file = nameBlock(info, body, lineBefore)
         if (!file) {
+            unnamed.push(body)
             return block
+        }
+        if (headingName(lineBefore) === file.name) {
+            headings.add(lineBefore)
         }
         files.push(file)
         return ''
     })
-    const open = OPEN_BLOCK.exec(withoutBlocks)
-    const writingFile = open ? nameBlock(open[1], open[2])?.name ?? NAME_IN_INFO.exec(open[1])?.[1] : undefined
+    const text = withoutBlocks.split('\n').filter(line => !headings.has(line.trimEnd())).join('\n')
+    const open = OPEN_BLOCK.exec(text)
+    const writingFile = open ? nameBlock(open[1], open[2], lastLineBefore(text, open.index))?.name ?? FILE_NAME.exec(open[1])?.[1] : undefined
     return {
-        text: (writingFile ? withoutBlocks.slice(0, open!.index) : withoutBlocks).replace(/\n{3,}/g, '\n\n').trim(),
+        text: (writingFile ? text.slice(0, open!.index) : text).replace(/\n{3,}/g, '\n\n').trim(),
         files,
+        unnamed,
         writingFile,
     }
+}
+
+const EXPORTED = /export\s+(?:default\s+)?(?:const|let|function|class|interface|type|enum)\s+(\w+)/g
+
+/** The file a piece of code without a name most likely is: one it redefines, or a new one named after its first export. */
+export const guessFileName = (code: string, files: IGridExampleFile[]): string => {
+    if (/\b(?:const|function)\s+GridExample\b/.test(code)) {
+        return files[0].name
+    }
+    const exported = [...code.matchAll(EXPORTED)].map(match => match[1])
+    const scored = files
+        .map(file => ({ name: file.name, score: exported.filter(name => [...file.code.matchAll(EXPORTED)].some(match => match[1] === name)).length }))
+        .sort((a, b) => b.score - a.score)
+    if (scored[0]?.score > 0) {
+        return scored[0].name
+    }
+    return exported[0] ? `${exported[0]}.${/<\w/.test(code) ? 'tsx' : 'ts'}` : files[0].name
 }
 
 /** The files after an answer: written files replaced or added, `// delete` files removed, the entry kept first. */

@@ -14,7 +14,7 @@ const loadFiles = (folder: string, base?: string): IGridExampleFile[] => ORDERS[
     return { name, code }
 })
 
-type IDemoDefinition = Omit<IDemo, 'id'> & { group: 'Apps' | 'Make it yours' }
+type IDemoDefinition = Omit<IDemo, 'id'> & { group: 'Example apps' | 'Make it yours' }
 
 const define = (definition: IDemoDefinition): IDemo & { group: IDemoDefinition['group'] } => ({
     ...definition,
@@ -23,7 +23,7 @@ const define = (definition: IDemoDefinition): IDemo & { group: IDemoDefinition['
 
 export const APP_DEMOS = [
     define({
-        group: 'Apps',
+        group: 'Example apps',
         title: 'Store openings',
         pitch: 'A small app for a coffee chain opening new stores: views, editing, a map, a form in a panel and an opening plan on a timeline.',
         iconName: 'Shop',
@@ -47,7 +47,7 @@ export const APP_DEMOS = [
         knowledge: ['dataset-control', 'grid', 'map', 'form', 'data-providers'],
     }),
     define({
-        group: 'Apps',
+        group: 'Example apps',
         title: 'Sales pipeline',
         pitch: 'An editable deals grid on AG Grid. Switch features on and off to see what the grid does by itself and what a few lines of code add.',
         iconName: 'Financial',
@@ -72,7 +72,7 @@ export const APP_DEMOS = [
         knowledge: ['grid', 'dataset-control', 'data-providers', 'extension-model'],
     }),
     define({
-        group: 'Apps',
+        group: 'Example apps',
         title: 'Office move plan',
         pitch: 'A project plan as a task tree beside a Gantt chart, with people, tags, checklists, dependencies, milestones and holidays.',
         iconName: 'Timeline',
@@ -96,7 +96,7 @@ export const APP_DEMOS = [
         knowledge: ['task-grid', 'gantt', 'dataset-control', 'data-providers', 'extension-model'],
     }),
     define({
-        group: 'Apps',
+        group: 'Example apps',
         title: 'Trip planner',
         pitch: 'Europe\'s capitals on a map, with views, postcards in the popups, a ribbon command and a guided tour from west to east.',
         iconName: 'MapPin',
@@ -118,7 +118,7 @@ export const APP_DEMOS = [
         knowledge: ['map', 'dataset-control', 'ribbon', 'data-providers', 'extension-model'],
     }),
     define({
-        group: 'Apps',
+        group: 'Example apps',
         title: 'Account form',
         pitch: 'A customer record in tabs, columns and sections: a field control for every data type, validation, unsaved-change tracking and a save your server can refuse.',
         iconName: 'ContactCard',
@@ -140,7 +140,7 @@ export const APP_DEMOS = [
         knowledge: ['form', 'data-providers', 'setup'],
     }),
     define({
-        group: 'Apps',
+        group: 'Example apps',
         title: 'Launch checklist',
         pitch: 'A to-do list over any provider: tick items off, rename them, drag them into order, add and delete, with overdue dates in red.',
         iconName: 'CheckList',

@@ -102,9 +102,8 @@ export const PlaygroundPage = (props: IPlaygroundPageProps) => {
             key={starterId}
             seedCode={starter?.files ?? BLANK_FILES}
             dataset={starter?.dataset}
-            tabs={['split', 'preview', 'code']}
-            defaultTab='split'
+            tabs={['preview', 'code']}
             editorHeight='640px'
-            assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: starter?.knowledge ?? BLANK_KNOWLEDGE, isOpen: true }} />
+            assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: starter?.knowledge ?? BLANK_KNOWLEDGE }} />
     </div>
 }

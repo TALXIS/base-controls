@@ -6,7 +6,6 @@ import { fileURLToPath } from 'url';
 
 const storybookDir = path.dirname(fileURLToPath(import.meta.url));
 const githubPagesBasePath = '/base-controls/';
-const isLocalDevelopment = process.env.NODE_ENV !== 'production';
 
 //the library's own `@name` aliases, read from its tsconfig so the two never drift apart
 const libraryPaths: Record<string, string[]> = JSON.parse(fs.readFileSync(path.resolve(storybookDir, '../../tsconfig.json'), 'utf8')).compilerOptions.paths;
@@ -16,11 +15,8 @@ const libraryAliases = Object.entries(libraryPaths)
     ? { find: new RegExp(`^${alias.slice(0, -2)}/(.*)$`), replacement: path.resolve(storybookDir, '../..', target.slice(0, -2), '$1') }
     : { find: new RegExp(`^${alias}$`), replacement: path.resolve(storybookDir, '../..', target) });
 
-const stories: NonNullable<StorybookConfig['stories']> = ['../src/**/*.stories.@(ts|tsx)'];
-
-if (!isLocalDevelopment) {
-  stories.splice(0, stories.length, '../src/pages/**/*.stories.@(ts|tsx)');
-}
+//the stories under src/stories are kept for development and left out of the sidebar
+const stories: NonNullable<StorybookConfig['stories']> = ['../src/pages/**/*.stories.@(ts|tsx)'];
 
 const ISOLATED_FRAME_ENTRY = 'isolated-frame-entry';
 

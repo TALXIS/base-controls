@@ -133,8 +133,8 @@ export const DemoPage = (props: IDemoPageProps) => {
                 {...extras}
                 seedCode={demo.files}
                 dataset={demo.dataset}
-                tabs={demo.dataset ? ['preview', 'code', 'split', 'data'] : ['preview', 'code', 'split']}
-                assistant={{ suggestions: demo.suggestions, knowledge: demo.knowledge, isOpen: true }} />
+                tabs={demo.dataset ? ['preview', 'code', 'data'] : ['preview', 'code']}
+                assistant={{ suggestions: demo.suggestions, knowledge: demo.knowledge }} />
         </div>
         <div className={styles.details}>
             <div>

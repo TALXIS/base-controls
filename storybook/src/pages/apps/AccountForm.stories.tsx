@@ -4,7 +4,7 @@ import { DemoPage } from '../../demos/DemoPage'
 import { DEMOS } from '../../demos/catalog'
 
 const meta = {
-    title: 'Apps/Account form',
+    title: 'Example apps/Account form',
 } satisfies Meta
 
 export default meta

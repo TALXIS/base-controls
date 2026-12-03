@@ -36,41 +36,17 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         flex: 1,
         minHeight: 0,
     },
-    body: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'stretch',
-        gap: 12,
-        flex: 1,
-        minHeight: 0,
-    },
-    main: {
-        display: 'flex',
-        flexDirection: 'column',
-        flex: '1 1 560px',
-        minWidth: 0,
-    },
-    assistant: {
-        flex: '1 1 340px',
-        maxWidth: 440,
-        minHeight: 520,
-        '@media (max-width: 900px)': {
-            maxWidth: 'none',
-            minHeight: 380,
-        },
-    },
-    split: {
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-        gap: 12,
-        '@media (max-width: 1100px)': {
-            gridTemplateColumns: 'minmax(0, 1fr)',
-        },
-    },
-    stacked: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 12,
+    drawer: {
+        position: 'fixed',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 1000,
+        width: 'min(440px, 100vw)',
+        padding: 8,
+        boxSizing: 'border-box',
+        boxShadow: theme.effects.elevation64,
+        background: theme.semanticColors.bodyBackground,
     },
     edited: {
         color: theme.semanticColors.bodySubtext,
@@ -108,7 +84,7 @@ const describeProvider = (provider: IDataProvider) => {
     }, null, 2)
 }
 
-export type IRunnerTab = 'preview' | 'code' | 'split' | 'data'
+export type IRunnerTab = 'preview' | 'code' | 'data'
 
 const ALL_TABS: IRunnerTab[] = ['preview', 'code', 'data']
 
@@ -197,10 +173,7 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
     </div>
 
     const renderEditor = () => <>
-        {files.length > 1 && <Pivot headersOnly selectedKey={activeFile} onLinkClick={item => setActiveFile(item?.props.itemKey!)}>
-            {files.map(file => <PivotItem key={file.name} itemKey={file.name} headerText={file.name} />)}
-        </Pivot>}
-        <GridCodeEditor key={revision} files={files} activeFile={activeFile} onChange={onFileChange} height={props.editorHeight} />
+        <GridCodeEditor key={revision} files={files} activeFile={activeFile} onChange={onFileChange} onActiveFileChange={setActiveFile} height={props.editorHeight} />
     </>
 
     const copy = async () => {
@@ -218,17 +191,6 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
                 </>
             case 'code':
                 return renderEditor()
-            case 'split':
-                //three columns do not fit beside the assistant
-                return isAssistantOpen
-                    ? <div className={styles.stacked}>
-                        {renderPreview()}
-                        <div>{renderEditor()}</div>
-                    </div>
-                    : <div className={styles.split}>
-                        <div>{renderEditor()}</div>
-                        {renderPreview()}
-                    </div>
             case 'data':
                 return <div className={styles.frame}>
                     <Editor height='480px' language='json' value={describeProvider(renderedProvider ?? provider)} options={{ ...baseEditorOptions, readOnly: true, domReadOnly: true, padding: { top: 12, bottom: 12 } }} theme={monacoTheme} />
@@ -241,23 +203,20 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
             <Pivot headersOnly selectedKey={tab} onLinkClick={item => selectTab(item?.props.itemKey as IRunnerTab)}>
                 {tabs.includes('preview') && <PivotItem itemKey='preview' headerText='Preview' itemIcon='View' />}
                 {tabs.includes('code') && <PivotItem itemKey='code' headerText='Code' itemIcon='Code' />}
-                {tabs.includes('split') && <PivotItem itemKey='split' headerText='Side by side' itemIcon='DoubleColumn' />}
                 {tabs.includes('data') && <PivotItem itemKey='data' headerText='Data' itemIcon='Database' />}
             </Pivot>
             <div className={styles.actions}>
-                {props.assistant && !isAssistantOpen && <ActionButton iconProps={{ iconName: 'Lightbulb' }} text='Ask AI' onClick={() => setIsAssistantOpen(true)} />}
+                {props.assistant && <ActionButton iconProps={{ iconName: 'Lightbulb' }} text='Ask AI to change this' checked={isAssistantOpen} onClick={() => setIsAssistantOpen(open => !open)} />}
                 {isEdited && <Text variant='small' className={styles.edited}>Edited</Text>}
                 <ActionButton iconProps={{ iconName: 'Undo' }} text='Reset' title="Restore the example's code and data" onClick={reset} />
                 <ActionButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} text={isCopied ? 'Copied' : files.length > 1 ? 'Copy file' : 'Copy code'} onClick={copy} />
             </div>
         </div>
-        <div className={styles.body}>
-            <div className={styles.main}>
-                {renderTab()}
-                {tab !== 'preview' && syntaxError && <Text variant='small' className={styles.error}>{syntaxError}</Text>}
-                {tab !== 'preview' && !syntaxError && previewError && <Text variant='small' className={styles.error}>The last preview failed: {previewError}</Text>}
-            </div>
-            {props.assistant && isAssistantOpen && <div className={styles.assistant}>
+        {renderTab()}
+        {tab !== 'preview' && syntaxError && <Text variant='small' className={styles.error}>{syntaxError}</Text>}
+        {tab !== 'preview' && !syntaxError && previewError && <Text variant='small' className={styles.error}>The last preview failed: {previewError}</Text>}
+        {/* hidden rather than unmounted, so closing keeps the conversation */}
+        {props.assistant && <div className={styles.drawer} hidden={!isAssistantOpen} role='complementary' aria-label='AI assistant'>
                 <AiAssistantPanel
                     files={files}
                     onFilesChange={replaceFiles}
@@ -265,7 +224,6 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
                     suggestions={props.assistant.suggestions}
                     knowledge={props.assistant.knowledge}
                     onClose={() => setIsAssistantOpen(false)} />
-            </div>}
-        </div>
+        </div>}
     </div>
 }

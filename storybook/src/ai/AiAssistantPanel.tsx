@@ -1,8 +1,8 @@
 import React from 'react'
-import { ActionButton, DefaultButton, Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PrimaryButton, Spinner, SpinnerSize, Text, TextField, useTheme } from '@fluentui/react'
+import { ActionButton, DefaultButton, Dropdown, Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PrimaryButton, Spinner, SpinnerSize, Text, TextField, useTheme } from '@fluentui/react'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 import { IAiMessage, streamAiAnswer } from './aiClient'
-import { applyAiFiles, createAiHandoffPrompt, createAiSystemPrompt, createAiUserMessage, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
+import { applyAiFiles, createAiHandoffPrompt, createAiSystemPrompt, createAiUserMessage, guessFileName, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
 import { HANDOFF_CHATS, isLocalModel, useAiSettings } from './aiSettings'
 import { AiSettingsDialog } from './AiSettingsDialog'
 
@@ -163,6 +163,30 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     hint: {
         color: theme.semanticColors.bodySubtext,
     },
+    pending: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        padding: 12,
+        borderRadius: 8,
+        border: `1px solid ${theme.palette.themeLight}`,
+        background: theme.palette.themeLighterAlt,
+    },
+    snippet: {
+        margin: 0,
+        padding: '4px 8px',
+        borderRadius: 4,
+        fontFamily: 'Consolas, Menlo, monospace',
+        fontSize: 12,
+        whiteSpace: 'pre',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        background: theme.palette.neutralLighter,
+    },
+    pendingActions: {
+        display: 'flex',
+        gap: 8,
+    },
 })
 
 interface ITurn {
@@ -176,7 +200,18 @@ interface ITurn {
     /** What the reader pastes into their chat. */
     prompt?: string
     isPromptCopied?: boolean
+    /** The names of the files the reply wrote. */
+    written?: string[]
 }
+
+interface IPendingCode {
+    reply: string
+    blocks: { code: string, target: string }[]
+    /** Whether the code was pasted where the reader types a request. */
+    isFromComposer: boolean
+}
+
+const PASTED_REQUEST = 'Pasted a reply'
 
 export interface IAiAssistantPanelProps {
     files: IGridExampleFile[]
@@ -226,6 +261,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     const [turns, setTurns] = React.useState<ITurn[]>([])
     const [draft, setDraft] = React.useState('')
     const [pastedReply, setPastedReply] = React.useState('')
+    const [pending, setPending] = React.useState<IPendingCode | null>(null)
     const abortRef = React.useRef<AbortController>()
     const filesRef = React.useRef(props.files)
     filesRef.current = props.files
@@ -246,15 +282,46 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
 
     const updateLastTurn = (changes: Partial<ITurn>) => setTurns(current => current.map((turn, index) => index === current.length - 1 ? { ...turn, ...changes } : turn))
 
-    const finish = (reply: string) => {
-        const written = parseAiReply(reply).files
-        if (written.length === 0) {
-            updateLastTurn({ reply, status: 'done' })
+    const applyReply = (reply: string, extraFiles: IGridExampleFile[] = []) => {
+        const written = [...parseAiReply(reply).files, ...extraFiles]
+        const filesBefore = filesRef.current
+        if (written.length > 0) {
+            props.onFilesChange(applyAiFiles(filesBefore, written))
+        }
+        const result: Partial<ITurn> = { reply, status: 'done', written: written.map(file => file.name), filesBefore: written.length > 0 ? filesBefore : undefined }
+        setTurns(current => {
+            const last = current[current.length - 1]
+            return last && (last.status === 'awaiting-reply' || last.status === 'streaming')
+                ? [...current.slice(0, -1), { ...last, ...result }]
+                : [...current, { request: PASTED_REQUEST, message: '', ...result } as ITurn]
+        })
+    }
+
+    const finish = (reply: string) => applyReply(reply)
+
+    //code without a file name waits for the reader to say where it goes
+    const receiveReply = (reply: string, isFromComposer = false) => {
+        const parsed = parseAiReply(reply)
+        if (parsed.files.length === 0 && parsed.unnamed.length > 0) {
+            setPending({ reply, isFromComposer, blocks: parsed.unnamed.map(code => ({ code, target: guessFileName(code, filesRef.current) })) })
             return
         }
-        const filesBefore = filesRef.current
-        props.onFilesChange(applyAiFiles(filesBefore, written))
-        updateLastTurn({ reply, status: 'done', filesBefore })
+        setPending(null)
+        applyReply(reply)
+    }
+
+    const applyPending = () => {
+        if (pending) {
+            setPending(null)
+            applyReply(pending.reply, pending.blocks.map(block => ({ name: block.target, code: block.code })))
+        }
+    }
+
+    const cancelPending = () => {
+        if (pending?.isFromComposer) {
+            setDraft(current => current + pending.reply)
+        }
+        setPending(null)
     }
 
     const copyPrompt = async (prompt: string) => {
@@ -308,15 +375,28 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     const applyPastedReply = (reply: string) => {
         if (reply.trim()) {
             setPastedReply('')
-            finish(reply)
+            receiveReply(reply)
         }
+    }
+
+    const isReply = (text: string) => {
+        const parsed = parseAiReply(text)
+        return parsed.files.length > 0 || parsed.unnamed.length > 0
     }
 
     const onReplyPaste = (event: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const reply = event.clipboardData.getData('text')
-        if (parseAiReply(reply).files.length > 0) {
+        if (isReply(reply)) {
             event.preventDefault()
             applyPastedReply(reply)
+        }
+    }
+
+    const onComposerPaste = (event: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const reply = event.clipboardData.getData('text')
+        if (!draft.trim() && isReply(reply)) {
+            event.preventDefault()
+            receiveReply(reply, true)
         }
     }
 
@@ -380,22 +460,42 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         </>)}
     </div>
 
+    const firstLine = (code: string) => code.split('\n').find(line => line.trim() && !line.trim().startsWith('import ')) ?? code.split('\n')[0]
+
+    const renderPending = (code: IPendingCode) => {
+        const names = [...new Set([...props.files.map(file => file.name), ...code.blocks.map(block => block.target)])]
+        return <div className={styles.pending}>
+            <Text className={styles.stepTitle}>{code.blocks.length === 1 ? 'Which file is this code?' : 'Which files is this code?'}</Text>
+            <Text variant='small' className={styles.hint}>The reply does not name its files. Check the guess, then apply.</Text>
+            {code.blocks.map((block, index) => <div key={index}>
+                <pre className={styles.snippet}>{firstLine(block.code)}</pre>
+                <Dropdown
+                    ariaLabel='File'
+                    selectedKey={block.target}
+                    options={names.map(name => ({ key: name, text: props.files.some(file => file.name === name) ? name : `${name} (new file)` }))}
+                    onChange={(_event, option) => setPending({ ...code, blocks: code.blocks.map((candidate, candidateIndex) => candidateIndex === index ? { ...candidate, target: String(option!.key) } : candidate) })} />
+            </div>)}
+            <div className={styles.pendingActions}>
+                <PrimaryButton text='Apply' onClick={applyPending} />
+                <DefaultButton text='Cancel' onClick={cancelPending} />
+            </div>
+        </div>
+    }
+
     const renderTurn = (turn: ITurn, index: number) => {
         const reply = parseAiReply(turn.reply)
         const isLast = index === turns.length - 1
-        const hasNamelessCode = turn.status === 'done' && reply.files.length === 0 && reply.text.includes('```')
+        const written = turn.written ?? reply.files.map(file => file.name)
         return <React.Fragment key={index}>
             <div className={styles.user}>{turn.request}</div>
             <div className={styles.assistant}>
                 {turn.status === 'awaiting-reply' && renderHandoff(turn)}
                 {reply.text && <Text>{renderInline(reply.text)}</Text>}
-                {hasNamelessCode && <MessageBar messageBarType={MessageBarType.warning} isMultiline>
-                    The reply has code but no file names, so nothing was applied. Ask the chat to write each file again starting with a <code>// file: Name.tsx</code> line.
-                </MessageBar>}
-                {(reply.files.length > 0 || reply.writingFile) && <div className={styles.files}>
-                    {reply.files.map(file => <span key={file.name} className={styles.file}><Icon iconName={turn.isUndone ? 'Undo' : 'CheckMark'} />{file.name}</span>)}
+                {(written.length > 0 || reply.writingFile) && <div className={styles.files}>
+                    {written.map(name => <span key={name} className={styles.file}><Icon iconName={turn.isUndone ? 'Undo' : 'CheckMark'} />{name}</span>)}
                     {reply.writingFile && <span className={styles.file}><Spinner size={SpinnerSize.xSmall} />Writing {reply.writingFile}…</span>}
                 </div>}
+                {turn.status === 'done' && written.length === 0 && turn.request === PASTED_REQUEST && <Text variant='small' className={styles.intro}>The reply had no code to apply.</Text>}
                 {turn.status === 'streaming' && !reply.text && !reply.writingFile && <Spinner size={SpinnerSize.small} label='Thinking…' labelPosition='right' styles={{ root: { justifyContent: 'flex-start' } }} />}
                 {turn.status === 'failed' && <MessageBar messageBarType={MessageBarType.error} isMultiline actions={<div>
                     <MessageBarButton onClick={() => send(turn.request)}>Try again</MessageBarButton>
@@ -421,13 +521,14 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 <Text className={styles.intro}>
                     {isLocal
                         ? `Describe what you want and ${settings.model} rewrites the code. The preview updates as soon as it answers.`
-                        : 'Pick a suggestion or describe a change. You get a prompt to paste into the AI chat you use, such as Claude or ChatGPT, and its reply rewrites the code here. No key or sign-in.'}
+                        : 'Pick a suggestion or describe a change. You get a prompt to paste into the AI chat you use, such as Claude or ChatGPT. Paste its reply into the box below and the code updates. No key or sign-in.'}
                 </Text>
                 {(props.suggestions?.length ?? 0) > 0 && <div className={styles.suggestions}>
                     {props.suggestions!.map(suggestion => <DefaultButton key={suggestion} className={styles.suggestion} text={suggestion} onClick={() => send(suggestion)} />)}
                 </div>}
             </>}
             {turns.map(renderTurn)}
+            {pending && renderPending(pending)}
             {showsFixOffer && <MessageBar messageBarType={MessageBarType.warning} isMultiline actions={<MessageBarButton onClick={() => send('The preview fails. Fix it.')}>Fix it</MessageBarButton>}>
                 The preview fails: {props.previewError}
             </MessageBar>}
@@ -440,8 +541,9 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 rows={1}
                 resizable={false}
                 value={draft}
-                placeholder='Describe what to change…'
+                placeholder='Describe a change, or paste an AI reply'
                 onChange={(_event, value) => setDraft(value ?? '')}
+                onPaste={onComposerPaste}
                 onKeyDown={onKeyDown} />
             {isStreaming
                 ? <DefaultButton iconProps={{ iconName: 'CircleStopSolid' }} text='Stop' onClick={() => abortRef.current?.abort()} />
