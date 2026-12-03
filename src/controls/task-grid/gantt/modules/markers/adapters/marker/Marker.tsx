@@ -2,21 +2,31 @@ import { useTheme } from "@theme";
 import type { GanttStatic } from "dhtmlx-gantt";
 import { useGantt, useGanttModule } from "../../../../context";
 import type { IMarker } from "../../Markers";
-import { MarkerUiChip, MarkerUiColumn, MarkerUiLine, MarkerUiScale, MarkerUiTrack } from "../../ui";
+import { MarkerChipDirection, MarkerUiChip, MarkerUiColumn, MarkerUiLine, MarkerUiScale, MarkerUiTrack } from "../../ui";
 import { MarkerContext } from "./context";
+
+/** Where a marker's chip sits on the scale. */
+export interface IMarkerChipPlacement {
+    row: number;
+    direction: MarkerChipDirection;
+    /** Set only when the scale has no room for the whole chip. */
+    maxWidth?: number;
+}
 
 export interface IMarkerProps {
     marker: IMarker;
     chart: GanttStatic;
     /** Where the marker's date is on the timeline. */
     left: number;
-    /** The room up to the next marker; none for the last one. */
-    maxChipWidth?: number;
+    chip: IMarkerChipPlacement;
+    /** The height of one row of chips. */
+    rowHeight: number;
+    measureRef: React.Ref<HTMLElement>;
 }
 
 /** One marker: its line down the timeline and its chip on the scale. */
 export const Marker = (props: IMarkerProps) => {
-    const { marker, chart, left } = props;
+    const { marker, chart, left, chip } = props;
     const gantt = useGantt();
     const components = useGanttModule('markers').getComponents();
     const theme = useTheme();
@@ -30,8 +40,8 @@ export const Marker = (props: IMarkerProps) => {
             <MarkerUiTrack scaleHeight={scaleHeight} components={components.track}>
                 <MarkerUiLine color={color} lineStyle={marker.lineStyle} components={components.line} />
             </MarkerUiTrack>
-            <MarkerUiScale scaleHeight={scaleHeight} components={components.scale}>
-                <MarkerUiChip text={marker.text} title={title} color={color} maxWidth={props.maxChipWidth} components={components.chip} />
+            <MarkerUiScale scaleHeight={scaleHeight} row={chip.row} rowHeight={props.rowHeight} direction={chip.direction} components={components.scale}>
+                <MarkerUiChip text={marker.text} title={title} color={color} maxWidth={chip.maxWidth} measureRef={props.measureRef} components={components.chip} />
             </MarkerUiScale>
         </MarkerUiColumn>
     </MarkerContext.Provider>;

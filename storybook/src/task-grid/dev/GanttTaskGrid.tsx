@@ -128,6 +128,33 @@ const betaCutoffStyles = mergeStyleSets({
     },
 })
 
+//dense clusters, same-day pairs and long labels to show how chips share the scale
+const MARKER_ROWS = [
+    { id: 'betaCutoff', text: 'Beta cutoff', date: '2025-12-01', color: '#8764b8' },
+    { id: 'designFreeze', text: 'Design freeze', date: '2025-10-03', color: '#0078d4' },
+    { id: 'apiContract', text: 'API contract signed', date: '2025-10-06', color: '#038387' },
+    { id: 'sprint1', text: 'Sprint 1 review', date: '2025-10-10', color: '#498205' },
+    { id: 'sprint1Retro', text: 'Sprint 1 retro', date: '2025-10-10', color: '#8e562e' },
+    { id: 'securityReview', text: 'Security review', date: '2025-10-13', color: '#c239b3' },
+    { id: 'contentMigration', text: 'Content migration starts', date: '2025-10-20', color: '#d13438' },
+    { id: 'sprint2', text: 'Sprint 2 review', date: '2025-10-24', color: '#498205' },
+    { id: 'accessibilityAudit', text: 'Accessibility audit', date: '2025-11-03', color: '#0078d4' },
+    { id: 'loadTest', text: 'Load test', date: '2025-11-04', color: '#ca5010' },
+    { id: 'penTest', text: 'Penetration test', date: '2025-11-05', color: '#d13438' },
+    { id: 'sprint3', text: 'Sprint 3 review', date: '2025-11-07', color: '#498205' },
+    { id: 'stakeholderDemo', text: 'Stakeholder demo', date: '2025-11-20', color: '#8764b8' },
+    { id: 'codeFreeze', text: 'Code freeze', date: '2025-11-28', color: '#038387' },
+    { id: 'releaseCandidate', text: 'Release candidate 1', date: '2025-12-02', color: '#0078d4' },
+    { id: 'uat', text: 'User acceptance testing', date: '2025-12-08', color: '#c239b3' },
+    { id: 'goLive', text: 'Go-live', date: '2026-01-12', color: '#d13438' },
+    { id: 'hypercare', text: 'Hypercare ends', date: '2026-01-26', color: '#8e562e' },
+    { id: 'handover', text: 'Handover to support', date: '2026-01-30', color: '#498205' },
+    { id: 'retro', text: 'Project retrospective', date: '2026-02-02', color: '#0078d4' },
+    { id: 'planningNext', text: 'Next phase planning', date: '2026-11-30', color: '#038387' },
+    { id: 'budgetReview', text: 'Budget review', date: '2026-12-01', color: '#ca5010' },
+    { id: 'yearEnd', text: 'Year-end freeze', date: '2026-12-15', color: '#8764b8' },
+]
+
 const BetaCutoffChip = (props: IMarkerUiChipRenderProps) => {
     const { marker } = useMarker()
     if (marker.id !== 'betaCutoff') {
@@ -136,7 +163,7 @@ const BetaCutoffChip = (props: IMarkerUiChipRenderProps) => {
     const days = marker.date.startOf('day').diff(dayjs().startOf('day'), 'day')
     const countdown = days === 0 ? 'today' : days > 0 ? 'in ' + days + 'd' : Math.abs(days) + 'd ago'
     return <TooltipHost hostClassName={props.className} content={props.title}>
-        <div className={betaCutoffStyles.chip}>
+        <div ref={props.measureRef} className={betaCutoffStyles.chip}>
             <span className={betaCutoffStyles.icon}><Icon iconName='Rocket' /></span>
             {marker.text}
             <span className={betaCutoffStyles.countdown}>{countdown}</span>
@@ -206,7 +233,7 @@ const GridExample = () => {
         createLibraryModule(),
         fiscalScaleModule,
         createMemoryMarkersModule({
-            markers: new MemoryTable({ idKey: 'id', rows: [{ id: 'betaCutoff', text: 'Beta cutoff', date: '2025-12-01', color: '#8764b8' }] }),
+            markers: new MemoryTable({ idKey: 'id', rows: MARKER_ROWS }),
             project: { color: '#ca5010' },
             components: {
                 chip: { onRender: props => <BetaCutoffChip {...props} /> },

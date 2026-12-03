@@ -11,6 +11,8 @@ export interface IMarkerUiChipProps {
     color: string;
     /** Cuts the text off with an ellipsis past this width. */
     maxWidth?: number;
+    /** Handed the element whose full width the layer measures. */
+    measureRef?: React.Ref<HTMLElement>;
     components?: Partial<IMarkerUiChipComponents>;
 }
 
@@ -20,5 +22,5 @@ export const MarkerUiChip = (props: IMarkerUiChipProps) => {
     const theme = useTheme();
     const styles = useMemo(() => getMarkerUiChipStyles(theme, props.color), [theme, props.color]);
 
-    return components.onRender({ className: styles.chip, text: props.text, title: props.title, color: props.color, maxWidth: props.maxWidth });
+    return components.onRender({ className: styles.chip, text: props.text, title: props.title, color: props.color, maxWidth: props.maxWidth, measureRef: props.measureRef });
 };
