@@ -471,6 +471,9 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 - **A `Decimal` of `type: 'Currency'` starts empty** without `value.formatted`. Fix: `formatted: context.formatting.formatCurrency(raw, precision)`; text written with a symbol other than the user's does not parse back.
 - **`Decimal` and `Duration` report text that does not parse as the text itself**, though `outputs.value` is typed `number`. Check `typeof outputs.value === 'number'`. `DateTime` can do the same with a string; check `instanceof Date`.
 - **`TwoOptions` ignores `onOverrideComponentProps`** and never shows `errorMessage`.
+- **`Duration` writes typed text only when focus leaves the whole field**: Tab first lands on its own chevron button, and Enter commits only text that matches a choice.
+- **`DateTime` with `minDate`/`maxDate` still takes typed dates outside them.** Fix: `allowTextInput: false` in `onOverrideComponentProps`.
+- **`DateTime` with `error` set puts back the last valid date** when the user types text that is not a date, even a date they cleared before.
 - **XrmForm: no visible tab throws** *No visible tabs found in form XML*; don't hide the last visible tab.
 - **XrmForm: `attribute.setValue()` does not fire `addOnChange` handlers**. Fix: call `fireOnChange()` after it.
 - **XrmForm: handlers vanish after `data.refresh()`/`api.reload()`** → a new `formContext` is handed to `onFormReady`; register there, not once.
