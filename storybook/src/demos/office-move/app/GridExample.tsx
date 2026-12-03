@@ -7,7 +7,7 @@ import { CHECKLISTS } from './checklists'
 import { DEPENDENCIES } from './dependencies'
 import { HOLIDAYS, MILESTONES } from './calendar'
 
-//every table lives outside the component, so each change survives the next mount
+//tables outside the component keep their edits across mounts
 const tasks = new MemoryTable({ idKey: 'taskid', rows: OFFICE_TASKS })
 const picks = new MemoryTable<IMemoryLookupManyValues>({
     idKey: 'taskId',
@@ -24,7 +24,7 @@ const sources = {
 }
 
 const lookupManyColumns: { [columnName: string]: ILookupManyColumn } = {
-    assignedto: { displayName: 'Assigned to', entityName: 'person', appearance: { type: 'people' } },
+    assignedto: { displayName: 'People', entityName: 'person', appearance: { type: 'people' } },
     tags: { displayName: 'Tags', entityName: 'tag', appearance: { type: 'colorful' } },
 }
 
@@ -35,16 +35,16 @@ const views: IDatasetControlView[] = [
     { id: 'list', name: 'Every task' },
 ]
 
-const resolveView: Record<string, () => IDatasetControlViewDefinition<ITaskViewData>> = {
+const viewDefinitions: Record<string, () => IDatasetControlViewDefinition<ITaskViewData>> = {
     plan: () => ({ columns: [
-        { name: 'subject', visualSizeFactor: 262 },
-        { name: 'assignedto', visualSizeFactor: 112 },
-        { name: 'tags', visualSizeFactor: 90 },
-        //the tooltip's status pill fails unless the view loads this column
+        { name: 'subject', visualSizeFactor: 250 },
+        { name: 'assignedto', visualSizeFactor: 84 },
+        { name: 'tags', visualSizeFactor: 116 },
+        //the tooltip's status pill reads this column
         { name: 'status', isHidden: true },
     ] }),
     list: () => ({
-        columns: [{ name: 'subject' }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 130 }, { name: 'due', visualSizeFactor: 100 }, { name: 'status', isHidden: true }],
+        columns: [{ name: 'subject', visualSizeFactor: 220 }, { name: 'status', visualSizeFactor: 120 }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 100 }],
         data: { isFlatList: true },
     }),
 }
@@ -53,21 +53,18 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     store: new MemoryTaskStore({ taskRuntime, tasks, metadata: OFFICE_METADATA, columns: OFFICE_COLUMNS }),
     fieldMapping,
     getViews: async () => views,
-    getView: async viewId => resolveView[viewId](),
+    getView: async viewId => viewDefinitions[viewId](),
 })
 
-//task modules: data the tasks carry, whatever draws them
-const controlModules = [
+const taskModules = [
     createTaskDraggingModule(),
     createMemoryLookupManyModule({ sources, columns: lookupManyColumns, values: picks }),
     createMemoryTaskChecklistModule({ items: checklists }),
     createMemoryDependenciesModule({ dependencies }),
 ]
 
-//grid modules: editing in the cells, selecting rows, and Filter By in each column's menu
 const gridModules = [createTaskEditingModule(), createRowSelectionModule({ mode: 'multiple' }), createFilteringModule()]
 
-//Gantt modules: one feature of the chart each
 const ganttModules = [
     createLibraryModule(),
     createBarDraggingModule(),
@@ -79,7 +76,7 @@ const ganttModules = [
     createTaskTooltipModule({ statusColumnName: 'status' }),
 ]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={controlModules} enableCreation enableEditing enableDeletion stateKey='officeMovePlan' height='560px'>
+const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskModules} enableCreation enableEditing enableDeletion stateKey='officeMovePlan' height='640px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
@@ -92,7 +89,7 @@ const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={contro
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <TaskGantt.Split defaultGanttSize={38}>
+        <TaskGantt.Split defaultGanttSize={40}>
             <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>

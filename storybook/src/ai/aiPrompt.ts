@@ -17,7 +17,7 @@ const SANDBOX_RULES = `You are the Base Controls assistant inside the Storybook 
 - The example is one or more TypeScript files. The first file is the entry: it must define a component named \`GridExample\` at the top level (\`const GridExample = () => ...\`), which is rendered across the full width of the page. Give what it draws a height, such as \`height='520px'\` on a DatasetControl.
 - Files import each other by relative path, such as \`import { STORES } from './stores'\`.
 - The only packages: '@talxis/base-controls', '@talxis/base-controls/gantt', '@talxis/client-libraries', '@fluentui/react' (Fluent UI v8, the library's own UI kit; prefer it), '@fluentui/react-components' (Fluent UI v9) and 'react-leaflet' (CircleMarker and Popup only). Nothing else can be imported: no other npm package, no CSS file, no '@fluentui/react-icons' (use Fluent v8 icon names, \`<Icon iconName='Shop' />\` or \`iconProps\`).
-- \`React\` and \`dayjs\` are globals; do not import them. Use \`React.useState\`, \`React.useMemo\` and so on.
+- \`React\` and \`dayjs\` are also globals, so their imports are optional: \`import React from 'react'\`, \`import dayjs from 'dayjs'\`.
 - PcfContextProvider, StateProvider and AppThemeProvider are already around the example. Add a provider only when the change is about it, such as a theme of the user's own.
 - There is no network and no backend. Keep data in memory, in a MemoryDataProvider or a MemoryTable, with realistic names and values. Fake a slow backend with \`await new Promise(resolve => setTimeout(resolve, 400))\` when it helps.
 - The code is compiled by Babel in the browser for React 17: TypeScript types are stripped and never checked.

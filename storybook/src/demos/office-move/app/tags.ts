@@ -33,4 +33,6 @@ export const TASK_TAGS: { [taskId: string]: ComponentFramework.EntityReference[]
     party: tags('event'),
     invites: tags('event'),
     catering: tags('event'),
+    opening: tags('event'),
+    thanks: tags('event'),
 }

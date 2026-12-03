@@ -15,7 +15,7 @@ export const PEOPLE: IRawRecord[] = [
     { personid: 'lucie', name: 'Lucie Králová', initials: 'LK' },
 ]
 
-//a reference carries its record as data, as a pick in the cell does
+//a reference carries its record as data
 const people = (...personIds: string[]) => personIds.map(personId => {
     const person = PEOPLE.find(row => row.personid === personId)!
     return { id: { guid: personId }, etn: 'person', name: person.name, data: person }
@@ -34,4 +34,6 @@ export const ASSIGNMENTS: { [taskId: string]: ComponentFramework.EntityReference
     party: people('lucie'),
     invites: people('lucie'),
     catering: people('lucie', 'petra'),
+    opening: people('jana', 'tomas', 'petra', 'martin', 'lucie'),
+    thanks: people('lucie'),
 }

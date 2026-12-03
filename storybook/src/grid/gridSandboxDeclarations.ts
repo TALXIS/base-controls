@@ -6325,6 +6325,8 @@ declare const GoogleMapsUi: typeof import('@talxis/base-controls').GoogleMapsUi;
 declare const GoogleMapsUiComponents: typeof import('@talxis/base-controls').GoogleMapsUiComponents;
 declare const GoogleMapsUiPopupComponents: typeof import('@talxis/base-controls').GoogleMapsUiPopupComponents;
 declare module 'react-leaflet';
+declare module 'react';
+declare module 'dayjs';
 declare const ControlComponents: typeof import('@talxis/base-controls').ControlComponents;
 type IXrmFormContext = import('@talxis/base-controls').IXrmFormContext;
 declare const useForm: typeof import('@talxis/base-controls').useForm;

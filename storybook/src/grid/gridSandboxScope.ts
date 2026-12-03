@@ -360,6 +360,8 @@ export const GRID_SANDBOX_SCOPE = {
 
 /** The packages a snippet may import by name, as real code would. */
 export const GRID_SANDBOX_PACKAGES: { [name: string]: { [name: string]: unknown } } = {
+    'react': { ...React, default: React, __esModule: true },
+    'dayjs': { default: dayjs, __esModule: true },
     '@fluentui/react': FluentV8,
     '@fluentui/react-components': FluentV9,
     'react-leaflet': { CircleMarker, Popup },
