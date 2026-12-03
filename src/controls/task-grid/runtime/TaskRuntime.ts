@@ -4,6 +4,7 @@ import type { IRibbonCommand } from "@controls/ribbon";
 import type { IDatasetControlInternal } from "@controls/dataset-control/runtime/DatasetControlRuntime";
 import type { IDatasetControlStore } from "@controls/dataset-control/runtime/DatasetControlStore";
 import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
+import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/Ribbon";
 import type { IPcfContext } from "@pcf/interfaces";
 import { HookRegistry, IRuntimeExecutor, IRuntimeLifecycle, IRuntimeLoading, IRuntimeNotifications, IRuntimePartMap, IRuntimeParts, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels } from "@labels";
@@ -172,5 +173,10 @@ export class TaskRuntime implements ITaskRuntime {
             taskCommands.push({ id: 'delete', label: labels.get('taskGrid.delete'), icon: { name: 'Delete' }, onExecute: () => this.tasks.delete(selectedIds) });
         }
         commands.unshift(...taskCommands);
+        const refresh = commands.find(command => command.id === DATASET_CONTROL_RIBBON_COMMAND_IDS.refresh);
+        if (refresh?.onExecute) {
+            //every module and hook loads afresh
+            refresh.onExecute = () => this.services.get('datasetControl').reload();
+        }
     };
 }

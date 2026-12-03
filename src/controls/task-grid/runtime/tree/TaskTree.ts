@@ -149,6 +149,7 @@ export class TaskTree implements ITaskGridTree {
         if (subjectColDef) {
             subjectColDef.cellRenderer = TreeCell;
             subjectColDef.pinned = 'left';
+            subjectColDef.lockPosition = 'left';
         }
         const percentCompleteColDef = percentComplete ? columnDefs.find(colDef => colDef.colId === percentComplete) : undefined;
         if (percentCompleteColDef) {

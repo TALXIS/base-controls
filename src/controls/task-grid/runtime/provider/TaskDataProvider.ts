@@ -103,7 +103,7 @@ export class TaskDataProvider extends MemoryDataProvider implements ITaskDataPro
         this._declaredColumns = columns.filter(column => !column.isHidden || !this._isImplicitColumn(column.name)).map(copyColumn);
         const declaredNames = new Set(this._declaredColumns.map(column => column.name));
         const implicitColumns = this._getImplicitColumnNames().filter(name => !declaredNames.has(name)).map(name => ({ ...this._getDefinition(name), isHidden: true }));
-        super.setColumns([...this._declaredColumns.map(this._completeColumn), ...implicitColumns]);
+        super.setColumns([...this._declaredColumns.map(column => this._completeColumn(copyColumn(column))), ...implicitColumns]);
     }
 
     public setQuickFindColumns(columnNames: string[]): void {
