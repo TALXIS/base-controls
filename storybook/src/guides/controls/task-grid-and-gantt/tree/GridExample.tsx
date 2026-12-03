@@ -10,7 +10,7 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' },
 })
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} height='420px'>
+const GridExample = () => <TaskDatasetControl onLoad={loadTasks} height='480px'>
     <DatasetControl.Body>
         <TaskGrid defaultExpandedLevel={0} />
     </DatasetControl.Body>

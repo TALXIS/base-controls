@@ -19,7 +19,7 @@ export const guide: IGuideDefinition = {
             title: 'A date and a time',
             text: 'With `Format: \'DateAndTime\'` the calendar also asks for a time, and the input shows both.',
             example: 'date-time',
-            suggestions: ['Show the time as 9:30 AM'],
+            suggestions: ['Write the reported time as 9:30 AM'],
         },
         {
             title: 'Days the user cannot pick',
@@ -29,7 +29,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Tell the user what is wrong',
-            text: 'Check the reported date and hand back `errorMessage`. Text that is not a date can be reported as the text itself, so check that you got a `Date`.',
+            text: 'Check the reported date and hand back `errorMessage`; here the end is required and cannot come before the start. Text that is not a date puts the last date back.',
             example: 'validation',
             suggestions: ['Let the user pick the start date as well', 'Show the error only as a red outline'],
         },
@@ -40,7 +40,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'A booking window',
-            text: 'The field draws a Fluent date picker. `onOverrideComponentProps` hands you its props; spread them and set `minDate` and `maxDate`.',
+            text: 'The field draws a Fluent date picker. `onOverrideComponentProps` hands you its props; spread them and set `minDate` and `maxDate`. Typing skips those bounds, so `allowTextInput: false` makes the user pick from the calendar.',
             example: 'customise',
             suggestions: ['Make the window 30 days', 'Start the week on Monday with `firstDayOfWeek`'],
         },

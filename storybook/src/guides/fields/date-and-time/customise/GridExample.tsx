@@ -17,6 +17,7 @@ const GridExample = () => {
                 ...props,
                 minDate: today.toDate(),
                 maxDate: today.add(60, 'day').toDate(),
+                allowTextInput: false,
             })} />
         <Text>Reported value: {booking?.toDateString() ?? 'empty'}</Text>
     </Stack>

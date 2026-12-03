@@ -19,13 +19,13 @@ export const guide: IGuideDefinition = {
             title: 'Whole numbers with spin buttons',
             text: 'The `Whole.None` type takes whole numbers. `EnableSpinButton` adds up and down buttons, and the arrow keys step the value too.',
             example: 'whole-number',
-            suggestions: ['Never let the seats go below 1', 'Step a decimal by 0.5 instead'],
+            suggestions: ['Never let the seats go below 1', 'Show the seats in words under the field'],
         },
         {
             title: 'Money',
             text: 'The `Currency` type shows `formatted`, so hand it the amount written with its symbol. `context.formatting.formatCurrency` writes it in the user\'s format and currency.',
             example: 'currency',
-            suggestions: ['Show the budget in euros, as a German user sees it', 'Show whole amounts without cents'],
+            suggestions: ['Show whole amounts without cents', 'Start with no budget'],
         },
         {
             title: 'Tell the user what is wrong',

@@ -80,7 +80,34 @@ interface ILookupOutputs {
     value?: ILookupValue[];
 }
 
-interface ILookupProps extends Omit<IFieldControlProps<ILookupParameters, ILookupOutputs, unknown>, 'onOverrideComponentProps'> {
+/** A record in the tag picker a Lookup draws: a command bar item. */
+interface ILookupTagProps extends import('@fluentui/react').ICommandBarItemProps {
+    secondaryText?: string;
+    /** The pill's colour. */
+    itemBackgroundColor?: string;
+    buttons?: import('@fluentui/react').ICommandBarItemProps[];
+    deleteButtonProps?: import('@fluentui/react').ICommandBarItemProps;
+}
+
+/** The props of the tag picker a Lookup draws. */
+interface ILookupTagPickerProps extends Omit<import('@fluentui/react').ITagPickerProps, 'selectedItems' | 'onResolveSuggestions' | 'createGenericItem' | 'onRenderSuggestionsItem' | 'onRenderItem' | 'onItemSelected' | 'onChange' | 'ref'> {
+    /** The picked records. */
+    selectedItems?: ILookupTagProps[];
+    onResolveSuggestions: (filter: string, selectedItems?: ILookupTagProps[]) => ILookupTagProps[] | PromiseLike<ILookupTagProps[]>;
+    onChange?: (items?: ILookupTagProps[]) => void;
+    errorMessage?: string;
+    hideErrorMessage?: boolean;
+    readOnly?: boolean;
+    disabled?: boolean;
+    fillAvailableSpace?: boolean;
+    /** Draws the pills without a background. */
+    transparent?: boolean;
+    /** Each pill takes the whole width. */
+    stackItems?: boolean;
+    searchBtnProps?: import('@fluentui/react').ICommandBarItemProps & { showOnlyOnHover?: boolean };
+}
+
+interface ILookupProps extends IFieldControlProps<ILookupParameters, ILookupOutputs, ILookupTagPickerProps> {
     /** Finds the records for what the user typed, in the tables they chose. */
     onSearch?: (entityNames: string[], query: string) => Promise<ILookupValue[]>;
     /** The values a new record's form starts with. */

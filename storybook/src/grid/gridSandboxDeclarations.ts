@@ -6392,6 +6392,8 @@ declare const useForm: typeof import('@talxis/base-controls').useForm;
 declare const useValidationSummary: typeof import('@talxis/base-controls').useValidationSummary;
 type IFormApi = import('@talxis/base-controls').IFormApi;
 type IFormUiTabsRenderProps = import('@talxis/base-controls').IFormUiTabsRenderProps;
+declare const FormUiTabComponents: typeof import('@talxis/base-controls').FormUiTabComponents;
+type IControlRenderProps = import('@talxis/base-controls').IControlRenderProps;
 /** One record of a lookup-many value, drawn as a pill with the option tag's slots. */
 declare const LookupManyUiPill: (props: ILookupManyUiPillProps & { components?: { onRender?: (props: any) => JSX.Element | null; onRenderLabel?: (props: any) => JSX.Element | null } }) => JSX.Element;
 /** The replaceable pieces of the pagination. */

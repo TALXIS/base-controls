@@ -31,7 +31,7 @@ const GridExample = () => {
     }
 
     return <div>
-        <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} enableCreation enableEditing enableDeletion height='420px'>
+        <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} enableCreation enableEditing enableDeletion height='520px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <TaskDatasetControl.Ribbon />

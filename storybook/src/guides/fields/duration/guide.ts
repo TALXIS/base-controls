@@ -40,8 +40,14 @@ export const guide: IGuideDefinition = {
         {
             title: 'Words the user may type',
             text: 'The unit words the field understands are labels. Lay your own over them with a `LabelsProvider`, here short forms such as `h` and `m`.',
-            example: 'customise',
+            example: 'unit-words',
             suggestions: ['Also accept the Czech words hodina and hodiny'],
+        },
+        {
+            title: 'Change the drop-down underneath',
+            text: 'The field draws a Fluent combo box. `onOverrideComponentProps` hands you its props; spread them and change some, here a hint while the field is empty and the minutes beside each choice.',
+            example: 'customise',
+            suggestions: ['Show the choices in bold', 'Make the list wider than the field with `dropdownWidth`'],
         },
     ],
 }

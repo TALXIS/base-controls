@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Form',
     lead: 'A form that edits one record: you lay out its fields in tabs, columns and sections, and it picks the right input for each field, checks the values, keeps track of unsaved changes and saves through your API. Use it for any detail page, such as an account or an order.',
     iconName: 'Questionnaire',
-    imports: "import { Form, XrmForm, createMemoryRecord } from '@talxis/base-controls'",
+    imports: "import { Form, createMemoryRecord } from '@talxis/base-controls'",
     knowledge: ['form', 'setup'],
     usedIn: ['Account form', 'Store openings'],
     sections: [
@@ -51,24 +51,6 @@ export const guide: IGuideDefinition = {
             example: 'read-only',
             suggestions: [
                 'Lock the credit limit once the payment terms are Net 60',
-            ],
-        },
-        {
-            title: 'A ribbon of your own',
-            text: 'Replace the ribbon through its `onRender` slot. It is handed the save state, the Save text and `onSave`, and `useField` reads the record inside it.',
-            example: 'ribbon',
-            suggestions: [
-                'Add a button that clears the phone number',
-                'Show the industry as a coloured tag next to the name',
-            ],
-        },
-        {
-            title: 'A Dataverse form from FormXml',
-            text: '`XrmForm` draws the tabs, sections and fields of a Dataverse FormXml and hands your form script a Dataverse-style `formContext`. Turn on Credit on hold to show the Reason field and make it required.',
-            example: 'form-xml',
-            suggestions: [
-                'Show a form notification while credit is on hold',
-                'Stop the save when the website does not start with https://',
             ],
         },
     ],

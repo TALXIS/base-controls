@@ -25,7 +25,7 @@ const GridExample = () => {
     }
 
     return <div>
-        <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} modules={taskModules} enableEditing height='420px'>
+        <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} modules={taskModules} enableEditing height='480px'>
             <DatasetControl.Body>
                 <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             </DatasetControl.Body>

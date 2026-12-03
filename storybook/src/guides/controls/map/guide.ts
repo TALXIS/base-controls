@@ -19,21 +19,12 @@ export const guide: IGuideDefinition = {
             ],
         },
         {
-            title: 'What a pin shows when clicked',
-            text: 'Compose the popup from `Map.Popup` parts in the `marker.popup.onRender` slot. The header shows the store\'s status as a coloured tag, and each field picks its own icon.',
-            example: 'popups',
+            title: 'Views and search move the pins',
+            text: 'The pins follow every load of the provider around the map. Pick a region in the view switcher or search for a city, and the map shows only those offices and fits them in view. Search for a city with no office to see an empty map.',
+            example: 'search',
             suggestions: [
-                'Add the city to the popup with a map pin icon',
-                'Add a link in the popup footer that opens the store\'s website',
-            ],
-        },
-        {
-            title: 'Pins of your own',
-            text: 'The `marker.pin` slots draw each pin and can read its record with `useMapRecord`. Here the colour shows the store\'s status, and a star marks the flagship stores. Anything you put inside the map, such as the legend, shows under it.',
-            example: 'pins',
-            suggestions: [
-                'Make the pins of planned stores grey and smaller',
-                'Show the floor space as a number inside each pin',
+                'Add a view of the offices with more than 50 staff',
+                'Show how many offices are on the map above it',
             ],
         },
         {

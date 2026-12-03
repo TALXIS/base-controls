@@ -17,7 +17,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Tasks the user can add, edit and delete',
-            text: 'Turn on `enableCreation`, `enableEditing` and `enableDeletion` and give the grid `createTaskEditingModule()`. Click a cell to edit it, the + on a row to add a subtask, or New in the ribbon to add a task. Tick rows to delete them with Delete. Every change saves to the store at once.',
+            text: 'Turn on `enableCreation`, `enableEditing` and `enableDeletion` and give the grid `createTaskEditingModule()`. Double-click a cell to edit it, then press Enter or Tab to keep the value. Click the + on a row to add a subtask, or New to add a task. Tick rows and press Delete to remove them. Every change saves to the store at once.',
             example: 'editing',
             suggestions: ['Add new tasks at the bottom of their parent instead of the top', 'Hide the Delete command in the ribbon'],
         },
@@ -32,18 +32,6 @@ export const guide: IGuideDefinition = {
             text: '`TaskGantt.Split` puts the grid and the chart side by side, row for row. Drag a bar to move a task, drag its ends to change its dates, and hover a bar for its details. Zoom with the slider.',
             example: 'gantt',
             suggestions: ['Let the user draw a new task with Ctrl and drag', 'Give the chart more of the width'],
-        },
-        {
-            title: 'Dependencies, markers and days off',
-            text: 'Arrows show which task waits for which. Drag from the dot at the end of a bar to another bar to add one, and double-click an arrow to delete it. The chart marks today and a content freeze, and shades weekends and an away day. Settings can hide the days off.',
-            example: 'planning',
-            suggestions: ['Add a marker for the launch party on the last day', 'Make Christmas Eve a day off every year'],
-        },
-        {
-            title: 'Colour the bars by a rule',
-            text: 'A hook on the chart\'s tasks sets each bar\'s colour from its record. Here finished tasks are green and late ones are red. Set % done to 100 to see a bar turn green.',
-            example: 'bar-colours',
-            suggestions: ['Colour the bars by owner', 'Show the owner\'s name to the right of each bar'],
         },
     ],
 }

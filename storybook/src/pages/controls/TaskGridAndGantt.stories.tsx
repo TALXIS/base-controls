@@ -4,12 +4,12 @@ import { GuidePage } from '../../guides/GuidePage'
 import { getGuide } from '../../guides/guide'
 
 const meta = {
-    title: 'Controls/Task grid and Gantt',
+    title: 'Controls/Task grid and Gantt/Overview',
 } satisfies Meta
 
 export default meta
 
-export const TaskGridAndGantt: StoryObj = {
-    name: 'Task grid and Gantt',
+export const Overview: StoryObj = {
+    name: 'Overview',
     render: () => <GuidePage guide={getGuide('controls/task-grid-and-gantt')} />,
 }

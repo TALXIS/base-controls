@@ -1,21 +1,26 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, DatasetControl, IRibbonComponents, RibbonUiCommandBarComponents } from '@talxis/base-controls'
-import { loadStores } from './stores'
+import { ClientSideGrid, createEditingModule, DatasetControl, ICellRendererComponents, IGrid } from '@talxis/base-controls'
+import { ProgressIndicator, Stack } from '@fluentui/react'
+import { loadDeals } from './deals'
 
-const ICONS_ONLY: IRibbonComponents = {
-    commandBar: {
-        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true })) }),
+const PROBABILITY_CELL: ICellRendererComponents = {
+    columnControl: {
+        onRender: (props, defaultRender) => <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }} styles={{ root: { width: '100%' } }}>
+            <ProgressIndicator percentComplete={Number(props.parameters.value.raw ?? 0) / 100} styles={{ root: { flex: 1 } }} />
+            {defaultRender(props)}
+        </Stack>,
     },
 }
 
-const GridExample = () => <DatasetControl onLoad={loadStores} height='300px'>
-    <DatasetControl.Header>
-        <DatasetControl.Header.End>
-            <DatasetControl.Ribbon components={ICONS_ONLY} />
-            <DatasetControl.QuickFind />
-        </DatasetControl.Header.End>
-    </DatasetControl.Header>
+const onSetup = (grid: IGrid) => {
+    grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+        const probability = columnDefs.find(colDef => colDef.colId === 'probability')!
+        probability.cellRendererParams = { ...probability.cellRendererParams, components: PROBABILITY_CELL }
+    })
+}
+
+const GridExample = () => <DatasetControl onLoad={loadDeals} height='340px'>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createEditingModule()]} />
+        <ClientSideGrid onSetup={onSetup} enableOptionSetColors modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

@@ -26,7 +26,7 @@ const GridExample = () => {
     }
 
     return <div>
-        <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} enableEditing height='460px'>
+        <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} enableEditing height='520px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>
                     <TaskGantt.ZoomSlider />

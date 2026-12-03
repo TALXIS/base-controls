@@ -43,5 +43,11 @@ export const guide: IGuideDefinition = {
             text: 'Hand the field a copy of the context with `mode.isControlDisabled` set. The record still shows, but the user cannot search or remove it.',
             example: 'read-only',
         },
+        {
+            title: 'Change the picker underneath',
+            text: 'The field draws a Fluent tag picker. `onOverrideComponentProps` hands you its props; spread them and change some, here the hint in the search box, an icon on the picked record and the text when nothing matches.',
+            example: 'customise',
+            suggestions: ['Give the picked record a light blue background with `itemBackgroundColor`', 'Use the Contact icon on the search button too'],
+        },
     ],
 }
