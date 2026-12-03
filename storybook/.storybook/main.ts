@@ -57,7 +57,8 @@ const config: StorybookConfig = {
   stories,
   staticDirs: ['../public'],
   //the theme toggle in the toolbar switches the stories' theme instead
-  features: { backgrounds: false },
+  features: { backgrounds: false, sidebarOnboardingChecklist: false, menuOnboardingChecklist: false },
+  core: { disableWhatsNewNotifications: true },
   addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
   framework: {
     name: '@storybook/react-vite',

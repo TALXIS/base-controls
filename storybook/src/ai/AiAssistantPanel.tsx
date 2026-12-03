@@ -440,7 +440,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 rows={1}
                 resizable={false}
                 value={draft}
-                placeholder='Add a column, change the colours, build a dashboard…'
+                placeholder='Describe what to change…'
                 onChange={(_event, value) => setDraft(value ?? '')}
                 onKeyDown={onKeyDown} />
             {isStreaming

@@ -63,7 +63,7 @@ const today = dayjs().startOf('day')
 
 export const DEAL_ROWS: IRawRecord[] = Array.from({ length: 30 }, (_, index) => ({
     [DEAL_PRIMARY_ID]: `deal-${index + 1}`,
-    name: `${ACCOUNTS[index % ACCOUNTS.length]}: ${DEALS[index % DEALS.length]}`,
+    name: `${ACCOUNTS[index % ACCOUNTS.length]}: ${DEALS[(index + Math.floor(index / ACCOUNTS.length)) % DEALS.length]}`,
     owner: OWNERS[index % OWNERS.length],
     //every ninth deal is lost
     stage: index % 9 === 4 ? 5 : (index % 4) + 1,
