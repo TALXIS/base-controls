@@ -4931,6 +4931,9 @@ declare const useDatasetControlHeader: () => {
 /** The DatasetControl the component is inside of; throws outside one. */
 declare const useDatasetControl: <TData = unknown>() => IDatasetControl<TData>;
 declare const ErrorMessageBarComponents: IErrorMessageBarComponents;
+/** A failure on one line, with Details and Try again commands when it offers them. */
+declare const ErrorMessageBar: typeof import('@talxis/base-controls').ErrorMessageBar;
+declare const FormRibbonComponents: typeof import('@talxis/base-controls').FormRibbonComponents;
 /** The view switcher's default slots, to render the default button with your own items. */
 declare const DatasetControlUiViewSwitcherComponents: IDatasetControlUiViewSwitcherComponents;
 
@@ -6017,19 +6020,21 @@ interface IMarkersOptions {
     today?: { enableMarker?: boolean; color?: string; lineStyle?: 'solid' | 'dotted' };
     /** The project module's start and end: enableMarkers defaults to \`true\`, color to the theme's primary colour. */
     project?: { enableMarkers?: boolean; color?: string; lineStyle?: 'solid' | 'dotted' };
-    /** The replaceable pieces of the markers: layer, column, track, scale and line each have onRender; chip has onRender and onRenderChip. */
+    /** The replaceable pieces of the markers: layer, column, track, scale, line and chip each have onRender. */
     components?: {
         layer?: Partial<{ onRender: MarkerSlot }>;
         column?: Partial<{ onRender: MarkerSlot }>;
         track?: Partial<{ onRender: MarkerSlot }>;
         scale?: Partial<{ onRender: MarkerSlot }>;
-        line?: Partial<{ onRender: MarkerSlot }>;
-        chip?: Partial<{ onRender: MarkerSlot; onRenderChip: MarkerSlot }>;
+        line?: Partial<IMarkerUiLineComponents>;
+        chip?: Partial<IMarkerUiChipComponents>;
     };
 }
 
 /** The marker a slot is drawn for, inside a Gantt marker. */
 declare const useMarker: () => { marker: IMarker; left: number };
+declare const MarkerUiChipComponents: IMarkerUiChipComponents;
+declare const MarkerUiLineComponents: IMarkerUiLineComponents;
 /** Where the markers of your own come from: loadMarkers runs on every mount and on reload. */
 interface IMarkersStore {
     loadMarkers(): Promise<IMarker[]>;
@@ -6458,6 +6463,32 @@ interface IEditColumnsComponents {
     columnList?: Partial<IDatasetControlUiEditColumnsColumnListComponents>;
     /** How a failed column or scope load looks. */
     errorMessage?: Partial<IErrorMessageBarComponents>;
+}
+/** The replaceable pieces of a marker's chip on the scale. */
+interface IMarkerUiChipComponents {
+    onRender: (props: IMarkerUiChipRenderProps) => JSX.Element | null;
+}
+/** What a marker's chip is handed. */
+interface IMarkerUiChipRenderProps {
+    className: string;
+    text: string;
+    /** What the chip says when pointed at, such as the date. */
+    title: string;
+    color: string;
+    /** Cuts the text off with an ellipsis past this width. */
+    maxWidth?: number;
+}
+/** The replaceable pieces of a marker's line. */
+interface IMarkerUiLineComponents {
+    /** The line itself, down the whole timeline. */
+    onRender: (props: IMarkerUiLineRenderProps) => JSX.Element | null;
+}
+/** What a marker's line is handed. */
+interface IMarkerUiLineRenderProps {
+    className: string;
+    /** The colour its chip is filled with. */
+    color: string;
+    lineStyle: 'solid' | 'dotted';
 }
 `
 

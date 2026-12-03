@@ -21,7 +21,7 @@ import { CircleMarker, Popup } from 'react-leaflet'
 import * as FluentV8 from '@fluentui/react'
 import * as FluentV9 from '@fluentui/react-components'
 import { FluentProvider, Toast, ToastBody, Toaster, ToastTitle, useToastController, webLightTheme } from '@fluentui/react-components'
-import { ArrowClockwiseRegular, ArrowLeftRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular, DeleteRegular, DismissRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SaveEditRegular, SaveRegular, SearchRegular, SettingsRegular, TrophyRegular, WarningRegular } from '@fluentui/react-icons'
+import { ArrowClockwiseRegular, ArrowLeftRegular, ArrowNextRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular, DeleteRegular, DismissRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SaveEditRegular, SaveRegular, SearchRegular, SettingsRegular, TrophyRegular, WarningRegular } from '@fluentui/react-icons'
 import { DataProvider, Dataset, DataTypes, MemoryDataProvider, Operators, TotalRow, Type } from '@talxis/client-libraries'
 import { createIsolatedComponent, createIsolatedHost, defineIsolatedContent, CZECH_LABELS, NOTIFICATION_MESSAGE_BAR_LABELS, PcfContextProvider, DatasetControlUiEmptyStateComponents, LocalStorageUserQueriesStore, LabelsProvider, DatasetControlUiPaginationComponents, DatasetControlUiQuickFindComponents, translateLabels, useLabels, useTaskRuntime } from '@talxis/base-controls'
 import { Checklist, CHECKLIST_LABELS, CompletionCell, NameCell, sortChecklistProvider, TaskDatasetControl, TaskGrid, MemoryTaskStore, MemoryTable, createProjectModule, createMemoryProjectModule, createTaskDraggingModule, createTaskEditingModule, createCustomColumnsModule, createMemoryCustomColumnsModule, createLookupManyModule, createMemoryLookupManyModule, createDataverseLookupManyModule, createTemplatesModule, createMemoryTemplatesModule, createTaskChecklistModule, createMemoryTaskChecklistModule, createTalxisTaskChecklistModule, createDependenciesModule, createMemoryDependenciesModule, createDataverseDependenciesModule, createTalxisDependenciesModule } from '@talxis/base-controls'
@@ -29,6 +29,8 @@ import { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersMo
 import { PATH_COLUMN_NAME, PREDECESSORS_COLUMN_NAME, StackRank, SUCCESSORS_COLUMN_NAME, TASK_CHECKLIST_COLUMN_NAME, TASK_COMMANDS_COLUMN_KEY, TASK_GRID_PRIORITY } from '@talxis/base-controls'
 import { LookupManyUiPillsComponents, TemplatesUiRecordListComponents } from '@talxis/base-controls'
 import { LookupManyUiPill } from '@talxis/base-controls'
+import { ErrorMessageBar, FormRibbonComponents } from '@talxis/base-controls'
+import { MarkerUiChipComponents, MarkerUiLineComponents } from '@talxis/base-controls/controls/task-grid/gantt'
 import { DatasetConstants } from '@talxis/client-libraries'
 import { LOOKUP_MANY_COLUMNS, LOOKUP_MANY_SOURCES, LOOKUP_MANY_VIEW_COLUMNS } from '../task-grid/memoryLookupManyData'
 import { TEMPLATES } from '../task-grid/memoryTemplateData'
@@ -42,6 +44,10 @@ import { createDealsProvider, createLaunchPlanProvider, createTicketsProvider, D
 /** Everything a snippet may use without importing it, apart from the injected `provider`. */
 export const GRID_SANDBOX_SCOPE = {
     React,
+    ErrorMessageBar,
+    FormRibbonComponents,
+    MarkerUiChipComponents,
+    MarkerUiLineComponents,
     useForm,
     useValidationSummary,
     ControlComponents,
@@ -359,7 +365,7 @@ export const GRID_SANDBOX_PACKAGES: { [name: string]: { [name: string]: unknown 
     '@fluentui/react-components': FluentV9,
     'react-leaflet': { CircleMarker, Popup },
     //the icons the examples use, so the whole icon set stays out of the bundle
-    '@fluentui/react-icons': { ArrowClockwiseRegular, ArrowLeftRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular, DeleteRegular, DismissRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SaveEditRegular, SaveRegular, SearchRegular, SettingsRegular, TrophyRegular, WarningRegular },
+    '@fluentui/react-icons': { ArrowClockwiseRegular, ArrowLeftRegular, ArrowNextRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular, DeleteRegular, DismissRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SaveEditRegular, SaveRegular, SearchRegular, SettingsRegular, TrophyRegular, WarningRegular },
     '@talxis/base-controls/gantt': { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, TaskTooltip, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, LinkTooltip, useLinkTooltip },
 }
 

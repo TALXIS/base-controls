@@ -7,7 +7,8 @@ export const getMarkerUiChipStyles = (theme: ITheme, color: string) => {
         chip: {
             display: 'inline-block',
             pointerEvents: 'auto',
-            '& > span': {
+            //the tooltip's layer leaves a span of its own after it
+            '& > span:first-child': {
                 display: 'block',
                 padding: '2px 8px',
                 fontSize: theme.fonts.small.fontSize,

@@ -128,18 +128,20 @@ const betaCutoffStyles = mergeStyleSets({
     },
 })
 
-const BetaCutoffChip = (props: React.HTMLAttributes<HTMLDivElement>) => {
+const BetaCutoffChip = (props: IMarkerUiChipRenderProps) => {
     const { marker } = useMarker()
     if (marker.id !== 'betaCutoff') {
-        return <div {...props} />
+        return MarkerUiChipComponents.onRender(props)
     }
     const days = marker.date.startOf('day').diff(dayjs().startOf('day'), 'day')
     const countdown = days === 0 ? 'today' : days > 0 ? 'in ' + days + 'd' : Math.abs(days) + 'd ago'
-    return <div className={betaCutoffStyles.chip}>
-        <span className={betaCutoffStyles.icon}><Icon iconName='Rocket' /></span>
-        {marker.text}
-        <span className={betaCutoffStyles.countdown}>{countdown}</span>
-    </div>
+    return <TooltipHost hostClassName={props.className} content={props.title}>
+        <div className={betaCutoffStyles.chip}>
+            <span className={betaCutoffStyles.icon}><Icon iconName='Rocket' /></span>
+            {marker.text}
+            <span className={betaCutoffStyles.countdown}>{countdown}</span>
+        </div>
+    </TooltipHost>
 }
 
 const weekOfYear = (date: Date) => {
@@ -165,12 +167,12 @@ const fiscalScaleModule = {
     },
 }
 
-const BetaCutoffLine = (props: React.HTMLAttributes<HTMLDivElement>) => {
+const BetaCutoffLine = (props: IMarkerUiLineRenderProps) => {
     const { marker } = useMarker()
     if (marker.id !== 'betaCutoff') {
-        return <div {...props} />
+        return MarkerUiLineComponents.onRender(props)
     }
-    return <div {...props} className={props.className + ' ' + betaCutoffStyles.line} style={{ ...props.style, backgroundColor: 'transparent' }} />
+    return <div className={props.className + ' ' + betaCutoffStyles.line} />
 }
 
 const GridExample = () => {
@@ -207,7 +209,7 @@ const GridExample = () => {
             markers: new MemoryTable({ idKey: 'id', rows: [{ id: 'betaCutoff', text: 'Beta cutoff', date: '2025-12-01', color: '#8764b8' }] }),
             project: { color: '#ca5010' },
             components: {
-                chip: { onRenderChip: props => <BetaCutoffChip {...props} /> },
+                chip: { onRender: props => <BetaCutoffChip {...props} /> },
                 line: { onRender: props => <BetaCutoffLine {...props} /> },
             },
         }),
