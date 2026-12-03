@@ -51,9 +51,16 @@ class DealsProvider extends MemoryDataProvider {
     }
 }
 
-const createDealsProvider = () => {
+//past the sample deals, the rows repeat with a number after the name
+const createDealRows = (rowCount: number) => Array.from({ length: rowCount }, (_, index) => {
+    const row = DEAL_ROWS[index % DEAL_ROWS.length]
+    const cycle = Math.floor(index / DEAL_ROWS.length)
+    return { ...row, [DEAL_PRIMARY_ID]: `deal-${index + 1}`, name: cycle === 0 ? row.name : `${row.name} ${cycle + 1}` }
+})
+
+const createDealsProvider = (rowCount: number) => {
     const provider = new DealsProvider({
-        dataSource: DEAL_ROWS.map(row => ({ ...row })),
+        dataSource: createDealRows(rowCount),
         metadata: { PrimaryIdAttribute: DEAL_PRIMARY_ID, PrimaryNameAttribute: 'name', LogicalName: 'docs_deal', EntitySetName: 'docs_deals' },
     })
     //offers the account's columns in the account scope and the deal's elsewhere
@@ -61,11 +68,14 @@ const createDealsProvider = () => {
     return provider
 }
 
-/** The deals provider and its views; loads like a server would. */
-export const loadDeals = async (): Promise<IDatasetControlViewsStore> => {
+/**
+ * The deals provider and its views; loads like a server would.
+ * @param rowCount How many deals the provider holds; the 30 sample deals when left out.
+ */
+export const loadDeals = async (rowCount = DEAL_ROWS.length): Promise<IDatasetControlViewsStore> => {
     await new Promise(resolve => setTimeout(resolve, 600))
     return {
-        provider: createDealsProvider(),
+        provider: createDealsProvider(rowCount),
         getViews: async () => DEAL_VIEWS,
         getView: async (viewId, provider) => resolveView[viewId](provider),
     }

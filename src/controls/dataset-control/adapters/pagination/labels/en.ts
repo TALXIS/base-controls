@@ -8,6 +8,12 @@ export const PAGINATION_LABELS = defineLabels({
     'pagination.previousPageTooltip': 'Previous',
     /** The next page button's tooltip. */
     'pagination.nextPageTooltip': 'Next',
-    /** `number` is the current page's number. */
-    'pagination.currentPage': 'Page {{ number }}',
+    /** The last page button's tooltip. */
+    'pagination.lastPageTooltip': 'Last page',
+    /** The text before the page number field. */
+    'pagination.page': 'Page',
+    /** `count` is how many pages there are, e.g. `52` or `200+`. */
+    'pagination.pageCount': 'of {{ count }}',
+    /** The page number field's accessible name. */
+    'pagination.pageNumber': 'Page number',
 });

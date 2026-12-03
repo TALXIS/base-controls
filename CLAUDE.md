@@ -173,6 +173,7 @@ One meaning per word, one word per meaning. A new name follows these tables; an 
 | Shape | Name |
 |---|---|
 | React component props | `I<Component>Props`, `props` |
+| What a slot is handed | `I<Component>RenderProps`, `props` |
 | Any other input bag: constructor, factory, hook arguments, control inputs | `I<Thing>Parameters`, `parameters` |
 | `Options` | Only Dataverse option sets and AG Grid's `GridOptions` |
 | `Settings` | Only a runtime's resolved flags (`IGridSettings`) |
@@ -293,6 +294,19 @@ export * from './ComponentName';
 - The slot whose call is the component's returned element is `onRender`; a widget nests a part's slots under a
   key, so `components.skeleton.onRender`, never `components.skeleton.onRenderSkeleton`.
 - Do not add `onRender...` callback scaffolding unless explicitly requested.
+
+### Slot props
+
+A slot draws from its props alone: a replacement must be able to render everything without the component's
+scope. Follow `ui/pagination/page-number-field`.
+
+- Type what a slot is handed as `I<Component>RenderProps`, declared in `components.tsx` beside the slot.
+- Hand it the look as one `className`, the data to show, and the current state's values (`text`, `disabled`).
+- Report what the user did through plain callbacks: `onTextChange(text)`, `onCommit()`, `onCancel()`. Never a
+  library's event signature.
+- The default render does the library wiring: Fluent's `(event, value)`, which key commits, `inputMode`.
+- The component keeps its state and its rules; the slot only gets their results.
+- Style inner elements through selectors under that `className`, never a `styles` object the slot must apply.
 
 ### Event handlers
 

@@ -10,7 +10,7 @@ import { DatasetControlUiFooterStart } from './footer-start';
 import { DatasetControlUiFooterEnd } from './footer-end';
 import { DatasetControlUiViewSwitcher } from './view-switcher';
 import { DatasetControlUiQuickFind, DatasetControlUiQuickFindCallout, DatasetControlUiQuickFindCompactButton } from './quick-find';
-import { DatasetControlUiPagination } from './pagination';
+import { DatasetControlUiPagination, DatasetControlUiPageNumberField } from './pagination';
 import { DatasetControlUiPageSizeSwitcher } from './page-size-switcher';
 import { DatasetControlUiEmptyState } from './empty-state';
 import { DatasetControlUiEditColumnsPanel } from './edit-columns-panel';
@@ -31,7 +31,7 @@ export type { IDatasetControlUiFooterStartProps, IDatasetControlUiFooterStartCom
 export type { IDatasetControlUiFooterEndProps, IDatasetControlUiFooterEndComponents } from './footer-end';
 export type { IDatasetControlUiViewSwitcherProps, IDatasetControlUiViewSwitcherComponents } from './view-switcher';
 export type { IDatasetControlUiQuickFindProps, IDatasetControlUiQuickFindComponents, IDatasetControlUiQuickFindLabels, IDatasetControlUiQuickFindCalloutProps, IDatasetControlUiQuickFindCalloutComponents, IQuickFindCalloutColumnProps, IDatasetControlUiQuickFindCompactButtonProps, IDatasetControlUiQuickFindCompactButtonComponents } from './quick-find';
-export type { IDatasetControlUiPaginationProps, IDatasetControlUiPaginationComponents, IDatasetControlUiPaginationLabels } from './pagination';
+export type { IDatasetControlUiPaginationProps, IDatasetControlUiPaginationComponents, IDatasetControlUiPaginationLabels, IDatasetControlUiPageNumberFieldProps, IDatasetControlUiPageNumberFieldComponents, IDatasetControlUiPageNumberFieldRenderProps } from './pagination';
 export type { IDatasetControlUiPageSizeSwitcherProps, IDatasetControlUiPageSizeSwitcherComponents } from './page-size-switcher';
 export type { IDatasetControlUiEmptyStateProps, IDatasetControlUiEmptyStateComponents } from './empty-state';
 export type { IDatasetControlUiEditColumnsPanelProps, IDatasetControlUiEditColumnsPanelComponents, IEditColumnsPanelFooterProps } from './edit-columns-panel';
@@ -70,6 +70,8 @@ export interface IDatasetControlUi {
     QuickFindCompactButton: typeof DatasetControlUiQuickFindCompactButton;
     /** The page buttons. */
     Pagination: typeof DatasetControlUiPagination;
+    /** The field the user types a page number into. */
+    PageNumberField: typeof DatasetControlUiPageNumberField;
     /** The record range and the page size menu. */
     PageSizeSwitcher: typeof DatasetControlUiPageSizeSwitcher;
     /** The empty state. */
@@ -104,6 +106,7 @@ export const DatasetControlUi: IDatasetControlUi = {
     QuickFindCallout: DatasetControlUiQuickFindCallout,
     QuickFindCompactButton: DatasetControlUiQuickFindCompactButton,
     Pagination: DatasetControlUiPagination,
+    PageNumberField: DatasetControlUiPageNumberField,
     PageSizeSwitcher: DatasetControlUiPageSizeSwitcher,
     EmptyState: DatasetControlUiEmptyState,
     EditColumnsPanel: DatasetControlUiEditColumnsPanel,

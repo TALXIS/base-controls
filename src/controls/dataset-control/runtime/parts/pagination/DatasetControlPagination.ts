@@ -11,22 +11,38 @@ export interface IDatasetControlPaginationParameters {
     provider: IDataProvider;
 }
 
+//what the provider reports past its count limit
+const TOTAL_OVER_LIMIT = -1;
+const RECORD_COUNT_LIMIT = 5000;
+
 /** Moves the provider between its pages. */
 export interface IDatasetControlPagination {
     /** Subscribe to the pagination's events. */
     readonly events: IEventSubscriber<IDatasetControlPaginationEvents>;
     /** The current page, counted from 1. */
     getPageNumber(): number;
+    /** How many pages there are; `undefined` when the provider does not count its records. */
+    getPageCount(): number | undefined;
+    /** Whether the provider stopped counting at its limit, so {@link getPageCount} is a lower bound. */
+    isPageCountLimited(): boolean;
+    /** Whether the provider is loading. */
+    isLoading(): boolean;
     /** Whether there is a page before this one and nothing is loading. */
     canMovePrevious(): boolean;
     /** Whether there is a page after this one and nothing is loading. */
     canMoveNext(): boolean;
+    /** Whether the last page is known, is not this one, and nothing is loading. */
+    canMoveLast(): boolean;
     /** Loads the first page; asks first when there are unsaved changes. */
     moveFirst(): void;
     /** Loads the previous page; asks first when there are unsaved changes. */
     movePrevious(): void;
     /** Loads the next page; asks first when there are unsaved changes. */
     moveNext(): void;
+    /** Loads the last page; asks first when there are unsaved changes. */
+    moveLast(): void;
+    /** Loads `pageNumber`, kept within the known pages; asks first when there are unsaved changes. */
+    moveTo(pageNumber: number): void;
 }
 
 export class DatasetControlPagination implements IDatasetControlPagination {
@@ -46,6 +62,23 @@ export class DatasetControlPagination implements IDatasetControlPagination {
         return this._paging.pageNumber;
     }
 
+    public getPageCount(): number | undefined {
+        const { totalResultCount, pageSize } = this._paging;
+        if (totalResultCount === undefined) {
+            return undefined;
+        }
+        const recordCount = totalResultCount === TOTAL_OVER_LIMIT ? RECORD_COUNT_LIMIT : totalResultCount;
+        return Math.max(1, Math.ceil(recordCount / pageSize));
+    }
+
+    public isPageCountLimited(): boolean {
+        return this._paging.totalResultCount === TOTAL_OVER_LIMIT;
+    }
+
+    public isLoading(): boolean {
+        return this._provider.isLoading();
+    }
+
     public canMovePrevious(): boolean {
         return this._paging.hasPreviousPage && !this._provider.isLoading();
     }
@@ -54,16 +87,34 @@ export class DatasetControlPagination implements IDatasetControlPagination {
         return this._paging.hasNextPage && !this._provider.isLoading();
     }
 
+    public canMoveLast(): boolean {
+        return this._lastPageNumber !== undefined && this.getPageNumber() < this._lastPageNumber && !this._provider.isLoading();
+    }
+
     public moveFirst(): void {
         this._provider.executeWithUnsavedChangesBlocker(() => this._paging.reset());
     }
 
     public movePrevious(): void {
-        this._provider.executeWithUnsavedChangesBlocker(() => this._paging.loadExactPage(this._paging.pageNumber - 1));
+        this.moveTo(this.getPageNumber() - 1);
     }
 
     public moveNext(): void {
-        this._provider.executeWithUnsavedChangesBlocker(() => this._paging.loadExactPage(this._paging.pageNumber + 1));
+        this.moveTo(this.getPageNumber() + 1);
+    }
+
+    public moveLast(): void {
+        if (this._lastPageNumber !== undefined) {
+            this.moveTo(this._lastPageNumber);
+        }
+    }
+
+    public moveTo(pageNumber: number): void {
+        const target = Math.max(1, Math.min(Math.trunc(pageNumber), this._lastPageNumber ?? Infinity));
+        if (target === this.getPageNumber() || this._provider.isLoading()) {
+            return;
+        }
+        this._provider.executeWithUnsavedChangesBlocker(() => this._paging.loadExactPage(target));
     }
 
     //the provider outlives the pagination
@@ -71,9 +122,13 @@ export class DatasetControlPagination implements IDatasetControlPagination {
         this._providerUnsubscribes.forEach(unsubscribe => unsubscribe());
     }
 
-
     private get _paging() {
         return this._provider.getPaging();
+    }
+
+    //past the count limit there are more pages than the count says
+    private get _lastPageNumber(): number | undefined {
+        return this.isPageCountLimited() ? undefined : this.getPageCount();
     }
 
     private _onPagingChanged = (): void => {

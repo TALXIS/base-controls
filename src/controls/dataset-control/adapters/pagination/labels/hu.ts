@@ -5,5 +5,8 @@ export const PAGINATION_LABELS_HU = translateLabels(PAGINATION_LABELS, {
     'pagination.firstPageTooltip': 'Első oldal',
     'pagination.previousPageTooltip': 'Előző',
     'pagination.nextPageTooltip': 'Következő',
-    'pagination.currentPage': '{{ number }}. oldal',
+    'pagination.lastPageTooltip': 'Utolsó oldal',
+    'pagination.page': 'Oldal',
+    'pagination.pageCount': '/ {{ count }}',
+    'pagination.pageNumber': 'Oldalszám',
 });

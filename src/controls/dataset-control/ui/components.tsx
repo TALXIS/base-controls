@@ -10,7 +10,7 @@ export { DatasetControlUiFooterStartComponents } from './footer-start';
 export { DatasetControlUiFooterEndComponents } from './footer-end';
 export { DatasetControlUiViewSwitcherComponents } from './view-switcher';
 export { DatasetControlUiQuickFindComponents, DatasetControlUiQuickFindCalloutComponents, DatasetControlUiQuickFindCompactButtonComponents } from './quick-find';
-export { DatasetControlUiPaginationComponents } from './pagination';
+export { DatasetControlUiPaginationComponents, DatasetControlUiPageNumberFieldComponents } from './pagination';
 export { DatasetControlUiPageSizeSwitcherComponents } from './page-size-switcher';
 export { DatasetControlUiEditColumnsPanelComponents } from './edit-columns-panel';
 export { DatasetControlUiEditColumnsSelectorComponents } from './edit-columns-selector';

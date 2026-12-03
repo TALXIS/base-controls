@@ -68,7 +68,9 @@ export const ScratchDatasetControl = (props: IScratchDatasetControlProps) => {
             await new Promise(resolve => setTimeout(resolve, 600))
             throw new Error('The deals could not be loaded.')
         }
-        return loadDeals()
+        const store = await loadDeals(1284)
+        store.provider.getPaging().setPageSize(50)
+        return store
     }
 
     return <PcfContextProvider>

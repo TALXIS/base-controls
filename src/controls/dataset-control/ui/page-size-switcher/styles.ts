@@ -1,9 +1,10 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { ITheme } from "@theme";
+import { HEADER_PART_HEIGHT } from "../layout";
 
 export const getDatasetControlUiPageSizeSwitcherStyles = (theme: ITheme) => mergeStyleSets({
     datasetControlPageSizeSwitcher: {
-        height: 44,
+        height: HEADER_PART_HEIGHT,
     },
     pageSize: {
         '.is-checked': {

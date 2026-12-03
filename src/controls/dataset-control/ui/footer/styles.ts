@@ -9,5 +9,6 @@ export const getDatasetControlUiFooterStyles = (theme: ITheme) => mergeStyleSets
         minHeight: 44,
         flexShrink: 0,
         borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
+        containerType: 'inline-size',
     },
 });

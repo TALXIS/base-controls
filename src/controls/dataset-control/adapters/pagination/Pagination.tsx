@@ -26,18 +26,28 @@ export const Pagination = (props: IPaginationProps) => {
     useEventEmitter<IDatasetControlPaginationEvents>(pagination.events, 'onPagingChanged', rerender);
     useEffect(() => () => pagination.destroy(), []);
 
+    const pageCount = pagination.getPageCount();
+
     return <DatasetControlUi.Pagination
         align={region === 'start' ? 'start' : 'end'}
+        pageNumber={pagination.getPageNumber()}
+        pageNumberDisabled={pagination.isLoading()}
         canMovePrevious={pagination.canMovePrevious()}
         canMoveNext={pagination.canMoveNext()}
+        canMoveLast={pagination.canMoveLast()}
         labels={{
             firstPageTooltip: labels.get('pagination.firstPageTooltip'),
             previousPageTooltip: labels.get('pagination.previousPageTooltip'),
             nextPageTooltip: labels.get('pagination.nextPageTooltip'),
-            currentPage: labels.get('pagination.currentPage', { number: pagination.getPageNumber() }),
+            lastPageTooltip: labels.get('pagination.lastPageTooltip'),
+            page: labels.get('pagination.page'),
+            pageCount: pageCount === undefined ? undefined : labels.get('pagination.pageCount', { count: `${pageCount}${pagination.isPageCountLimited() ? '+' : ''}` }),
+            pageNumber: labels.get('pagination.pageNumber'),
         }}
         onMoveFirst={() => pagination.moveFirst()}
         onMovePrevious={() => pagination.movePrevious()}
         onMoveNext={() => pagination.moveNext()}
+        onMoveLast={() => pagination.moveLast()}
+        onMoveTo={pageNumber => pagination.moveTo(pageNumber)}
         components={props.components} />;
 };

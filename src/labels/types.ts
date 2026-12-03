@@ -1,6 +1,6 @@
 import type { ILabelSet } from "./defineLabels";
 
-/** Strings by key, such as `'pagination.currentPage'`, already in the user's language. */
+/** Strings by key, such as `'pagination.page'`, already in the user's language. */
 export type Labels = Record<string, string>;
 
 type Trim<S extends string> = S extends ` ${infer R}` ? Trim<R> : S extends `${infer R} ` ? Trim<R> : S;
