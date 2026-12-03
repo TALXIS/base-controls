@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useEventEmitter, useRerender } from "@core";
 import { useGanttModule, useGanttService } from "../../../../context";
 import { MARKERS_MOUNT_POINT_CLASS } from "../../classNames";
-import type { IMarkersEvents } from "../../Markers";
+import type { IMarker, IMarkersEvents } from "../../Markers";
 import { MarkerChipDirection, MarkerUiLayer } from "../../ui";
 import { IMarkerChipPlacement, Marker } from "../marker";
 
@@ -64,7 +64,7 @@ export const MarkerLayer = () => {
     }
     const getMeasureRef = (id: string) => (element: HTMLElement | null) => element ? chipElements.set(id, element) : chipElements.delete(id);
     const placed = markers.getMarkers()
-        .map(marker => ({ marker, left: chart.posFromDate(marker.date.toDate()) }))
+        .map(marker => ({ marker, left: chart.posFromDate(getLineDate(marker)) }))
         .sort((first, second) => first.left - second.left);
     const rowHeight = chipSizes.height + CHIP_GAP;
     const rowCount = chipSizes.height ? Math.max(Math.floor((chart.config.scale_height + CHIP_GAP) / rowHeight), 1) : 1;
@@ -146,3 +146,6 @@ const createMountPoint = (): HTMLDivElement => {
     mountPoint.className = MARKERS_MOUNT_POINT_CLASS;
     return mountPoint;
 };
+
+//a day's end is the next day's start
+const getLineDate = (marker: IMarker): Date => (marker.edge === 'end' ? marker.date.add(1, 'day').startOf('day') : marker.date).toDate();

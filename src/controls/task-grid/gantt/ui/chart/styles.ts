@@ -28,6 +28,8 @@ const getTaskColor = (theme: ITheme) => theme.palette.themeSecondary;
 
 const SUMMARY_CAP_WIDTH = 7;
 const SUMMARY_CAP_HEIGHT = 6;
+//a short task stays visible when zoomed out
+const MIN_BAR_WIDTH = SUMMARY_CAP_WIDTH * 2;
 
 //DHTMLX's own definitions, unchanged
 const DERIVED_GANTT_VARIABLES = {
@@ -113,6 +115,9 @@ export const getGanttUiChartStyles = (theme: ITheme, moduleStyles: IStyle[]) => 
         [`.${GANTT_TASK_LINE_CLASS}`]: {
             '--dhx-gantt-task-progress-color': 'var(--dhx-gantt-task-background)',
             background: getTrackColor(theme),
+        },
+        [`.${GANTT_TASK_LINE_CLASS}:not(.${GANTT_MILESTONE_CLASS})`]: {
+            minWidth: MIN_BAR_WIDTH,
         },
         //flat underneath, where the end caps hang from
         [`.${GANTT_TASK_LINE_CLASS}.${GANTT_TASK_SUMMARY_CLASS}`]: {

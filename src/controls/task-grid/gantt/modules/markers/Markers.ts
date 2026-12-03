@@ -5,6 +5,7 @@ import type { LabelsOf } from "@labels";
 import type { ITaskRuntime } from "../../../runtime";
 import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../surfaces";
+import type { GanttSpanEdge } from "../../schedule";
 import { MARKERS_LABELS } from "./labels";
 import type { MarkerLineStyle, IMarkerUiChipComponents, IMarkerUiColumnComponents, IMarkerUiLayerComponents, IMarkerUiLineComponents, IMarkerUiScaleComponents, IMarkerUiTrackComponents } from "./ui";
 import { MarkerLayer } from "./adapters/marker-layer";
@@ -16,6 +17,8 @@ export interface IMarker {
     id: string;
     text: string;
     date: Dayjs;
+    /** Which edge of its day the line sits on, `start` by default. */
+    edge?: GanttSpanEdge;
     /** The line's and the chip's colour, the theme's primary by default. */
     color?: string;
     /** How the line is drawn, solid by default. */
