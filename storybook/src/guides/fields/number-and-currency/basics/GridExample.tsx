@@ -7,7 +7,7 @@ const GridExample = () => {
     return <div style={{ maxWidth: 320 }}>
         <Decimal
             context={context}
-            parameters={{ value: { raw: value, type: 'Decimal', attributes: { Precision: 2 } } }}
+            parameters={{ value: { raw: value, type: 'Currency', formatted: value === null ? undefined : context.formatting.formatCurrency(value, 2, '€'), attributes: { Precision: 2 } } }}
             onNotifyOutputChanged={outputs => setValue(outputs.value ?? null)} />
         <p>Value: {value ?? 'empty'}</p>
     </div>
