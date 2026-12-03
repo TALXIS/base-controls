@@ -96,7 +96,7 @@ const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px' compo
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        {/* a search without matches shows this in place of a map of nowhere */}
+        {/* in place of the map while nothing matches */}
         <DatasetControl.EmptyState components={{ onRenderText: props => DatasetControlUiEmptyStateComponents.onRenderText({ ...props, text: 'No capital matches. Clear the search or pick another view.' }) }}>
             <TripMap />
         </DatasetControl.EmptyState>

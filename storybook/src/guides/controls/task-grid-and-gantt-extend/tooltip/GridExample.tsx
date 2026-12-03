@@ -19,7 +19,7 @@ const ganttModules = [
     createTaskTooltipModule({ statusColumnName: 'status', components: { onRender: () => <TaskCard /> } }),
 ]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing height='480px'>
+const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing height='440px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={50}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />

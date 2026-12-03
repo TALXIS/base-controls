@@ -477,6 +477,7 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 - **XrmForm: no visible tab throws** *No visible tabs found in form XML*; don't hide the last visible tab.
 - **XrmForm: `attribute.setValue()` does not fire `addOnChange` handlers**. Fix: call `fireOnChange()` after it.
 - **XrmForm: handlers vanish after `data.refresh()`/`api.reload()`** → a new `formContext` is handed to `onFormReady`; register there, not once.
+- **XrmForm: `addOnSave(context => …)` leaves `context` implicitly `any`** under `strict`: the handler type is a union. Fix: type it, `(context: Xrm.Events.SaveEventContext) => …`.
 - **XrmForm: form libraries in FormXml are not loaded**; run their code in `onFormReady`. `getFormType()` is always `2`; unimplemented members throw.
 - **XrmForm: a subgrid/web resource control** (no `datafieldname`) shows an error in its cell.
 - **Slot props are not the parts' props**: `Form.Tabs`' `onRender` gets `{ tabs, selectedTabId, children, onSelect }` (not `expandedTab`/`onTabChange`), and `Form.Ribbon`'s gets `IFormRibbonRenderProps` (not Fluent's `ICommandBarProps`). There is no `ITabsComponentProps` type.
