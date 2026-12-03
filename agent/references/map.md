@@ -132,13 +132,13 @@ A new `IMap` per mount. `Map` runs on the shared runtime host, so `IMap extends 
 
 | Member | Signature | Notes |
 |---|---|---|
-| `fit()` | `() => void` | Asks for the view of the current pins; with none, guesses the user's location. Called on every `onNewDataLoaded`, and by `LeafletMap`/`GoogleMap` once their map is drawn. |
+| `fit()` | `() => void` | Asks for the view of the current pins; with none, guesses the user's location unless pins were shown before. Called on every `onNewDataLoaded`, and by `LeafletMap`/`GoogleMap` once their map is drawn. |
 | `getView()` | `() => IMapViewRequest \| undefined` | Without moving; `undefined` while no record has a position. |
 | `events` | `EventEmitter<IMapViewportEvents>` | `onViewRequested(request: IMapViewRequest)`: the library moves its map. `addEventListener` returns the remover. |
 
 | Pins | View requested (`IMapViewRequest`) |
 |---|---|
-| none | IP lookup at `https://get.geojs.io/v1/ip/geo.json` after 400ms (2.5s timeout): `{ center, zoom: 8 }`; on failure nothing moves |
+| none, nothing shown yet | IP lookup at `https://get.geojs.io/v1/ip/geo.json` after 400ms (2.5s timeout): `{ center, zoom: 8 }`; on failure nothing moves |
 | one | `{ center: IMapPoint, zoom: 15 }` |
 | more | `{ bounds: IMapBounds /* north, south, east, west */, padding: 48 }` |
 

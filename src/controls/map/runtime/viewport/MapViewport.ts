@@ -29,6 +29,7 @@ export class MapViewport {
     public readonly events = new EventEmitter<IMapViewportEvents>();
     private _map: IMap;
     private _cancelGuess?: () => void;
+    private _hasShownRecords = false;
     private _stopListening: () => void;
 
     constructor(parameters: IMapViewportParameters) {
@@ -48,15 +49,18 @@ export class MapViewport {
         return { bounds: this._getBounds(points), padding: BOUNDS_PADDING };
     }
 
-    /** Asks for the view of the current records, or guesses one when there are none. */
+    /** Asks for the view of the current records; with none, guesses one unless records were shown before. */
     public fit(): void {
         this._cancelGuess?.();
         const view = this.getView();
         if (view) {
+            this._hasShownRecords = true;
             this.events.dispatchEvent('onViewRequested', view);
             return;
         }
-        this._guessFromIp();
+        if (!this._hasShownRecords) {
+            this._guessFromIp();
+        }
     }
 
     public destroy(): void {
