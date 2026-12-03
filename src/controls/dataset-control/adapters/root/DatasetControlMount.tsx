@@ -1,4 +1,3 @@
-import { DataProviderContext } from "@data";
 import { useRuntime } from "@controls/runtime-host";
 import type { DatasetControlRuntime } from "../../runtime";
 import { DatasetControlContext } from "./context";
@@ -10,9 +9,7 @@ export const DatasetControlMount = (props: IDatasetControlProps) => {
     const runtime = useRuntime<DatasetControlRuntime>();
 
     return <DatasetControlContext.Provider value={runtime}>
-        <DataProviderContext.Provider value={runtime.provider}>
-            {props.children}
-            <Surfaces />
-        </DataProviderContext.Provider>
+        {props.children}
+        <Surfaces />
     </DatasetControlContext.Provider>;
 };

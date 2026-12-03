@@ -1,7 +1,6 @@
 import { DataTypes, IAvailableColumnOptions, IColumn } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
 import type { IRibbonCommand } from "@controls/ribbon";
-import type { IDatasetControlInternal } from "@controls/dataset-control/runtime/DatasetControlRuntime";
 import type { IDatasetControlStore } from "@controls/dataset-control/runtime/DatasetControlStore";
 import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
 import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/Ribbon";
@@ -19,7 +18,7 @@ import { TaskSavingChains } from "./saving";
 import type { ITaskRuntime, ITaskRuntimeServiceMap, TaskRibbonCommandUiHook } from "./interfaces";
 
 export interface ITaskRuntimeParameters {
-    datasetControl: IDatasetControlInternal;
+    datasetControl: IDatasetControl;
     pcfContext: IPcfContext;
     /** The `TaskDatasetControl`'s current props. */
     getProps: () => ITaskDatasetControlProps;

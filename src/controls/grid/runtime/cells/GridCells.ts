@@ -4,7 +4,7 @@ import { CellFocusedEvent } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IParameters } from "@pcf/interfaces";
-import { IGridServiceRegistryInternal } from "..";
+import { IGridServiceRegistry } from "..";
 import { GridCell, IGridCell, IGridCellParameters } from "./GridCell";
 import { getRowNode } from "../rows/getRowNode";
 import { listenToGridApi } from "../grid/listenToGridApi";
@@ -90,7 +90,7 @@ export interface IGridCellsRenderParameters {
 }
 
 export interface IGridCellsParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 export interface IGridCellsHooks {
@@ -116,10 +116,6 @@ export interface IGridCells {
     /** The cell drawing this field, where one is rendered. */
     getCell(record: IRecord, columnName: string): IGridCell | undefined;
     readonly hooks: IGridCellsHooks;
-}
-
-/** What the grid's own parts read of it. */
-export interface IGridCellsInternal extends IGridCells {
     /** A cell of this grid. */
     createCell(parameters: Omit<IGridCellParameters, 'services'>): IGridCell;
     /** Registers a cell as rendered. */
@@ -136,8 +132,8 @@ export interface IGridCellsInternal extends IGridCells {
     applyCellCommandsHooks(result: IGridCellCommands, cell: IGridCellAddress): void;
 }
 
-export class GridCells implements IGridCellsInternal {
-    private _services: IGridServiceRegistryInternal;
+export class GridCells implements IGridCells {
+    private _services: IGridServiceRegistry;
     private _renderedCells = new Map<string, IGridCell>();
     public readonly hooks = {
         control: new HookRegistry<GridControlHook>(),

@@ -1,6 +1,6 @@
 import { useLabels } from "@labels";
 import { usePcfContext } from "@pcf";
-import { useDataProvider } from "@data";
+import { useDataProvider } from "../../../../adapters/root";
 import type { IRibbonCommand, IRibbonComponents } from "@controls/ribbon";
 import { Ribbon } from "../../../../adapters/ribbon/Ribbon";
 import type { DatasetControlUserQueries } from "../../DatasetControlUserQueries";

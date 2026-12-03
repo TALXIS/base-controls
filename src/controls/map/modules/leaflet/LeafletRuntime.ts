@@ -25,10 +25,6 @@ export interface ILeaflet extends IMapLibrary {
     readonly events: IEventSubscriber<ILeafletEvents>;
     /** `undefined` until Leaflet has drawn the map. */
     getInstance(): LeafletMap | undefined;
-}
-
-/** What the adapter reads of the module. */
-export interface ILeafletInternal extends ILeaflet {
     getTiles(): { tileUrl: string; attribution: string };
     getComponents(): ILeafletComponents;
     /** @returns Unsets `instance`. */
@@ -43,7 +39,7 @@ export interface ILeafletConstructorParameters {
 const OPEN_STREET_MAP_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OPEN_STREET_MAP_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-export class LeafletRuntime implements ILeafletInternal {
+export class LeafletRuntime implements ILeaflet {
     public readonly events = new EventEmitter<ILeafletEvents>();
     private _viewport: MapViewport;
     private _parameters: ILeafletParameters;

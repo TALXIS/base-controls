@@ -3,12 +3,11 @@ import { useCallback, useEffect, useMemo } from "react";
 import { AgGridReact } from "ag-grid-react";
 import { IRecord } from "@talxis/client-libraries";
 
-import { useOptionalDatasetControlInternal } from "@controls/dataset-control/adapters/root/context";
+import { useDatasetControl } from "@controls/dataset-control/adapters/root";
 import { RuntimeHost, useProvidePart, useRuntime } from "@controls/runtime-host";
 import { BaseControls, usePcfContext } from "@pcf";
 import { getClassNames, useControlStateStore, useLatest } from "@core";
 import { useLabelsService } from "@labels";
-import { useDataProvider } from "@data";
 import { defineBaseControl } from "@fields";
 import { IGridProps } from "./interfaces";
 import { GridRuntime } from "./runtime/grid";
@@ -26,13 +25,12 @@ const GRID_CLASS = 'talxis__baseControl__Grid';
 
 
 const NO_COMPONENTS: IGridComponents = {};
-/** Reads the PCF context off `PcfContextProvider` and the provider off `DataProviderContext`. */
+/** Reads the PCF context off `PcfContextProvider` and the provider off the `DatasetControl` around it. */
 export const GridRoot = (props: IGridProps) => {
     const pcfContext = usePcfContext();
-    const provider = useDataProvider();
+    const datasetControl = useDatasetControl();
     const theme = useTheme();
     const state = useControlStateStore(props.stateKey);
-    const datasetControl = useOptionalDatasetControlInternal();
     const labelsServiceRef = useLatest(useLabelsService());
     const propsRef = useLatest(props);
     const height = getGridHeight(props.height ?? undefined, datasetControl);
@@ -40,7 +38,6 @@ export const GridRoot = (props: IGridProps) => {
 
     const createRuntime = () => new GridRuntime({
         getProps: () => propsRef.current,
-        provider,
         pcfContext,
         theme,
         state,
@@ -57,7 +54,7 @@ export const GridRoot = (props: IGridProps) => {
 const GridMount = (props: IGridProps) => {
     const runtime = useRuntime<GridRuntime>();
     //provided before AG Grid reads its initial options below, so the control's modules add to them
-    useProvidePart(useOptionalDatasetControlInternal(), 'grid', () => runtime);
+    useProvidePart(useDatasetControl(), 'grid', () => runtime);
     const settings = runtime.services.get('settings');
     const rowHeight = settings.getDefaultRowHeight();
     const maxVisibleRows = settings.getMaxVisibleRows();

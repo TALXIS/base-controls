@@ -18,14 +18,6 @@ import type { IDatasetControlStore } from "./DatasetControlStore";
 
 const PROVIDER_ERROR_NOTIFICATION_ID = 'provider-error';
 
-export interface IDatasetControlInternal extends IDatasetControl {
-    readonly services: IDatasetControlServiceRegistry;
-    /** The control's height, as the `height` prop gives it. */
-    getHeight(): string | undefined;
-    /** Where the parts keep their state for a view: the one shown, unless another is given. */
-    getViewStateStore(viewId?: string): IStateStore;
-}
-
 export interface IDatasetControlRuntimeParameters {
     getProps: () => IDatasetControlProps;
     /** The control's state, which outlives the runtime: the next mount opens the view it is on. */
@@ -34,7 +26,7 @@ export interface IDatasetControlRuntimeParameters {
     theme: ITheme;
 }
 
-export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IDatasetControlModuleMap, IDatasetControlInternal> implements IDatasetControlInternal {
+export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IDatasetControlModuleMap, IDatasetControl> implements IDatasetControl {
     private _services = new ServiceRegistry<IDatasetControlServiceMap>();
     private _surfaces = new DatasetControlSurfaces();
     private _getProps: () => IDatasetControlProps;

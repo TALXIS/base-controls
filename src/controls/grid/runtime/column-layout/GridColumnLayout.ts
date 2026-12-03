@@ -1,17 +1,17 @@
 import { Column, ColumnMovedEvent, ColumnResizedEvent, ColumnState, GridApi } from "ag-grid-community";
-import { IColumn, IDataProvider, IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistryInternal } from "..";
+import { IDataProvider, IRecord } from "@talxis/client-libraries";
+import { IGridServiceRegistry } from "..";
 import { DEFAULT_COLUMN_WIDTH } from "../columns/GridColumns";
 import { getColumnContext } from "../columns/colDef";
 import { listenToGridApi } from "../grid/listenToGridApi";
 
 export interface IGridColumnLayoutParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 /** Lays out column widths and writes the user's resizes back to the provider. */
 export class GridColumnLayout {
-    private _services: IGridServiceRegistryInternal;
+    private _services: IGridServiceRegistry;
     /** What the widths were last laid out for so a user's drag outlives a reload. */
     private _layoutKey?: string;
     //once the user drags, every column keeps the width it had on screen
@@ -90,7 +90,7 @@ export class GridColumnLayout {
         }
         const resizedColumnName = event.column.getColId();
         const width = this._fixedWidths.get(resizedColumnName)!;
-        this._writeColumns(column => column.name === resizedColumnName
+        this._services.get('columns').updateColumns(column => column.name === resizedColumnName
             ? { ...column, visualSizeFactor: width }
             : column);
         //stops the flex, so a drag lands where it is let go
@@ -104,7 +104,7 @@ export class GridColumnLayout {
         }
         const orderByColumnName = new Map(
             (event.api.getState().columnOrder?.orderedColIds ?? []).map((colId, order) => [colId, order]));
-        this._writeColumns(column => orderByColumnName.has(column.name)
+        this._services.get('columns').updateColumns(column => orderByColumnName.has(column.name)
             ? { ...column, order: orderByColumnName.get(column.name)! }
             : column);
         //a grouped column carries its level with it
@@ -112,11 +112,6 @@ export class GridColumnLayout {
             this._provider.refresh();
         }
     };
-
-    private _writeColumns(update: (column: IColumn) => IColumn): void {
-        this._provider.setColumns(this._provider.getColumns().map(update));
-        this._services.get('columns').events.dispatchEvent('onColumnsChanged', this._provider.getColumns());
-    }
 
     private get _provider(): IDataProvider {
         return this._services.get('provider');

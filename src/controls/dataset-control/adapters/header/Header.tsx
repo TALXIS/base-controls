@@ -1,5 +1,5 @@
 import { DatasetControlUi, IDatasetControlUiHeaderComponents } from "../../ui";
-import { useDatasetControlInternal } from "../root/context";
+import { useDatasetControl } from "../root/context";
 import { HeaderStart } from "./HeaderStart";
 import { HeaderEnd } from "./HeaderEnd";
 
@@ -14,7 +14,7 @@ export interface IHeaderProps {
 }
 
 const HeaderRow = (props: IHeaderProps) => {
-    const runtime = useDatasetControlInternal();
+    const runtime = useDatasetControl();
     return <DatasetControlUi.Header isPadded={runtime.getHeight() === '100%'} {...props} />;
 };
 

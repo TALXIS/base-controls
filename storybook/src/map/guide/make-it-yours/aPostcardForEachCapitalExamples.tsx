@@ -2,8 +2,8 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { CAPITAL_TABS, citiesFile, REGION_PIN_FILE, withCapitals } from '../capitalTripFiles'
 
-const A_POSTCARD_FOR_EACH_CAPITAL_CODE = `import { DataProviderScope, LeafletMap, Map, Field, useMapRecord, useMapRecords } from '@talxis/base-controls'
-import { cities, FIELD_MAPPING } from './data'
+const A_POSTCARD_FOR_EACH_CAPITAL_CODE = `import { DatasetControl, LeafletMap, Map, Field, useMapRecord, useMapRecords } from '@talxis/base-controls'
+import { loadCities, FIELD_MAPPING } from './data'
 import { REGION_PINS } from './RegionPin'
 
 //new: the popup, from Map.Popup's parts and the pin's record
@@ -26,7 +26,7 @@ const Postcard = () => {
     </>
 }
 
-const GridExample = () => <DataProviderScope provider={cities}>
+const GridExample = () => <DatasetControl onLoad={loadCities}>
     <LeafletMap fieldMapping={FIELD_MAPPING} height='480px' components={{
         marker: {
             pin: REGION_PINS,
@@ -34,7 +34,7 @@ const GridExample = () => <DataProviderScope provider={cities}>
             popup: { onRender: () => <Postcard /> },
         },
     }} />
-</DataProviderScope>
+</DatasetControl>
 `
 
 export const APostcardForEachCapitalExample = () => <GridExampleRunner seedCode={withCapitals(A_POSTCARD_FOR_EACH_CAPITAL_CODE, citiesFile(['country', 'population', 'euSince', 'region']), REGION_PIN_FILE)} tabs={CAPITAL_TABS} />

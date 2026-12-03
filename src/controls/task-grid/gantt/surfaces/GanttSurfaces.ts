@@ -18,15 +18,11 @@ export interface IGanttSurfacesHooks {
 /** What the modules draw over the Gantt, assembled from what they added. */
 export interface IGanttSurfaces {
     readonly hooks: IGanttSurfacesHooks;
-}
-
-/** What the Gantt's own parts read of it. */
-export interface IGanttSurfacesInternal extends IGanttSurfaces {
     /** Everything the modules draw over the Gantt, in order. */
     getSurfaces(): IGanttSurface[];
 }
 
-export class GanttSurfaces implements IGanttSurfacesInternal {
+export class GanttSurfaces implements IGanttSurfaces {
     public readonly hooks = {
         surfaces: new HookRegistry<GanttSurfacesHook>(),
     };

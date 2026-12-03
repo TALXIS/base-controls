@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useRerender } from "@core";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { IGridRowsEvents } from "../../../runtime/rows";
-import { useGridServiceInternal } from "../../../useGridService";
+import { useGridService } from "../../../useGridService";
 import { useGridCell } from "../root/context";
 import { CellUi, ICellUiCommandsComponents } from "../../../ui/cells";
 
@@ -13,7 +13,7 @@ export interface ICellCommandsProps {
 /** A cell's commands, drawn while its row is highlighted. */
 export const CellCommands = (props: ICellCommandsProps) => {
     const cell = useGridCell();
-    const rows = useGridServiceInternal('rows');
+    const rows = useGridService('rows');
     const { rerender } = useRerender();
     const isHighlighted = rows.isHighlighted(cell.getRecord());
     //what this cell last drew from.

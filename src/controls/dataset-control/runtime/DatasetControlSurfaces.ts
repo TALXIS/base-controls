@@ -18,15 +18,11 @@ export interface IDatasetControlSurfacesHooks {
 /** What the modules draw in the DatasetControl, assembled from what they added. */
 export interface IDatasetControlSurfaces {
     readonly hooks: IDatasetControlSurfacesHooks;
-}
-
-/** What the control's own parts read of it. */
-export interface IDatasetControlSurfacesInternal extends IDatasetControlSurfaces {
     /** Everything the modules draw in the control, in order. */
     getSurfaces(): IDatasetControlSurface[];
 }
 
-export class DatasetControlSurfaces implements IDatasetControlSurfacesInternal {
+export class DatasetControlSurfaces implements IDatasetControlSurfaces {
     public readonly hooks = {
         surfaces: new HookRegistry<DatasetControlSurfacesHook>(),
     };

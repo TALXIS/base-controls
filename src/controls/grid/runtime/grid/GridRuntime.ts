@@ -7,9 +7,9 @@ import { HookRegistry, IStateStore, IRuntimePartMap, Runtime, ServiceRegistry } 
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import { RowLoading } from "../../adapters/rows/loading";
 import { EmptyStateOverlay } from "../../adapters/overlays/empty-state";
-import type { IDatasetControlInternal } from "@controls/dataset-control/runtime/DatasetControlRuntime";
+import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
 import { IGridProps, IGridModule, IGridModuleMap, IGridOpenRecordParameters } from "../../interfaces";
-import { IGridServiceRegistryInternal, IGridServiceMapInternal } from "../interfaces";
+import { IGridServiceRegistry, IGridServiceMap } from "../interfaces";
 import { IGrid, IGridEvents } from "./interfaces";
 import { GridSettings } from "../settings";
 import { GridRows } from "../rows";
@@ -56,22 +56,20 @@ export type GridOpenRecordHook = (request: IGridOpenRecordRequest) => void;
 export interface IGridRuntimeParameters {
     /** The current props, read on demand so the grid follows them. */
     getProps: () => IGridProps;
-    /** Where the records, the columns and the paging come from. */
-    provider: IDataProvider;
     /** The host context. */
     pcfContext: IPcfContext;
     /** The control's theme. */
     theme: ITheme;
     /** The grid's own entry in the state store. */
     state: IStateStore;
-    /** The DatasetControl the grid is inside, if any. */
-    datasetControl?: IDatasetControlInternal;
+    /** The DatasetControl the grid is inside; its provider is the grid's. */
+    datasetControl: IDatasetControl;
     /** Resolves the strings the grid and its modules render. */
     getLabelsService: () => LabelsService;
 }
 
 export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid> implements IGrid {
-    private _services = new ServiceRegistry<IGridServiceMapInternal>();
+    private _services = new ServiceRegistry<IGridServiceMap>();
     private _getProps: () => IGridProps;
     public readonly hooks = {
         agGridInitialOptions: new HookRegistry<GridAgGridInitialOptionsHook>(),
@@ -86,7 +84,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
     private _columnDefs?: ColDef<IRecord>[];
     public readonly events: IEventEmitter<IGridEvents> = new EventEmitter<IGridEvents>();
 
-    constructor({ getProps, provider, pcfContext, theme, state, datasetControl, getLabelsService }: IGridRuntimeParameters) {
+    constructor({ getProps, pcfContext, theme, state, datasetControl, getLabelsService }: IGridRuntimeParameters) {
         super();
         this._getProps = getProps;
         this._services.provide('grid', this);
@@ -99,7 +97,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         this._services.provide('settings', settings);
         this._services.provide('state', state);
         this._services.provide('pcfContext', pcfContext);
-        this._services.provide('provider', provider);
+        this._services.provide('provider', datasetControl.provider);
         this._services.provide('theme', theme);
         const gridTheme = new GridTheme({ theme, rowHeight: settings.getDefaultRowHeight() });
         this._services.provide('gridTheme', gridTheme);
@@ -123,13 +121,11 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         this._services.provide('surfaces', surfaces);
         this._services.provide('fields', fields);
         this._services.provide('viewport', viewport);
-        if (datasetControl) {
-            this._services.provide('datasetControl', datasetControl);
-        }
+        this._services.provide('datasetControl', datasetControl);
         new GridProviderLoading({ services: this._services });
     }
 
-    public get services(): IGridServiceRegistryInternal {
+    public get services(): IGridServiceRegistry {
         return this._services;
     }
 

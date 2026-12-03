@@ -5,8 +5,7 @@ import { useLabels } from "@labels";
 import { useOpenErrorDialog } from "@pcf";
 import { ErrorMessageBar, IErrorMessageBarComponents } from "@ui/error-message-bar";
 import { DatasetControlUi, IDatasetControlUiHeaderButtonComponents, IDatasetControlUiEditColumnsColumnListComponents, IDatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsSelectorComponents } from "../../ui";
-import { useDataProviderEvents } from "@data";
-import { useDatasetControlInternal } from "../root";
+import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useProvidePart } from "@controls/runtime-host";
 import { EDIT_COLUMNS_LABELS } from "./labels";
 import { DatasetControlEditColumns, IDatasetControlEditColumnsEvents } from "../../runtime/parts/edit-columns/DatasetControlEditColumns";
@@ -38,7 +37,7 @@ const NO_COMPONENTS: IEditColumnsComponents = {};
 
 /** The button that opens the column editor, and the editor while it is open. */
 export const EditColumns = (props: IEditColumnsProps) => {
-    const runtime = useDatasetControlInternal();
+    const runtime = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
     const editColumns = useProvidePart(runtime, 'editColumns', () => new DatasetControlEditColumns({ services: runtime.services, provider }));
     const labels = useLabels(EDIT_COLUMNS_LABELS);

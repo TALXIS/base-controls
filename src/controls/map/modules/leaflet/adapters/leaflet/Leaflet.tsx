@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useMap as useLeafletInstance } from "react-leaflet";
 import { useResizeObserver } from "@core";
 import { useMapModule } from "../../../../context";
-import type { ILeafletInternal } from "../../LeafletRuntime";
+import type { ILeaflet } from "../../LeafletRuntime";
 import { LeafletUi, ILeafletUiComponents } from "../../ui";
 import { ILeafletMarkersComponents, LeafletMarkers } from "../markers";
 
@@ -17,7 +17,7 @@ export interface ILeafletComponents extends Partial<ILeafletMarkersComponents> {
 
 /** Draws the map with Leaflet, a pin for each record, and its view. */
 export const Leaflet = () => {
-    const leaflet = useMapModule('library') as ILeafletInternal;
+    const leaflet = useMapModule('library') as ILeaflet;
     const { tileUrl, attribution } = leaflet.getTiles();
     const { map, ...markerComponents } = leaflet.getComponents();
 
@@ -28,7 +28,7 @@ export const Leaflet = () => {
 };
 
 //inside the Leaflet map, where react-leaflet hands out its instance
-const LeafletInstance = (props: { leaflet: ILeafletInternal }) => {
+const LeafletInstance = (props: { leaflet: ILeaflet }) => {
     const instance = useLeafletInstance();
     useEffect(() => props.leaflet.setInstance(instance), [instance]);
     //Leaflet follows the window's size, not its box's

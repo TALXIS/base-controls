@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRerender } from "@core";
-import { useGridServiceInternal } from "../../../useGridService";
+import { useGridService } from "../../../useGridService";
 import { useIsInsideCellContainer } from "../container/context";
 import { useGridCell } from "../root/context";
 import { CellUi, ICellUiResizeGripComponents } from "../../../ui/cells";
@@ -15,7 +15,7 @@ export const CellResizeGrip = (props: ICellResizeGripProps) => {
     const { children } = props;
     const cell = useGridCell();
     const hasContainerAbove = useIsInsideCellContainer();
-    const rows = useGridServiceInternal('rows');
+    const rows = useGridService('rows');
     const node = cell.getNode();
     const { rerender } = useRerender();
 

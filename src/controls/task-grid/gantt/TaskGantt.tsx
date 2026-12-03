@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef } from "react";
 import type { Dayjs } from "dayjs";
 import { useControlStateStore, useEventEmitter, useLatest, useRerender } from "@core";
 import { useLabelsService } from "@labels";
-import { useOptionalDatasetControlInternal } from "@controls/dataset-control/adapters/root";
+import { useDatasetControl } from "@controls/dataset-control/adapters/root";
 import { RuntimeHost, useProvidePart, useRuntime } from "@controls/runtime-host";
 import { useTaskRuntime } from "../adapters/root/context";
 import { GanttRuntime } from "./runtime";
@@ -62,7 +62,7 @@ export const TaskGanttRoot = (props: ITaskGanttProps) => {
 const GanttMount = (props: ITaskGanttProps) => {
     const runtime = useRuntime<GanttRuntime>();
     //the header's zoom slider observes it
-    const gantt = useProvidePart(useOptionalDatasetControlInternal(), 'gantt', () => runtime, { afterCommit: true });
+    const gantt = useProvidePart(useDatasetControl(), 'gantt', () => runtime, { afterCommit: true });
     const containerRef = useRef<HTMLDivElement>(null);
     const theme = useTheme();
     const { rerender } = useRerender();

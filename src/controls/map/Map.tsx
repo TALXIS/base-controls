@@ -1,12 +1,12 @@
 import { getClassNames, useLatest } from "@core";
-import { useDataProvider } from "@data";
+import { useDataProvider } from "@controls/dataset-control/adapters/root";
 import { IRuntimeHostUiContainerComponents, RuntimeHost, useRuntime } from "@controls/runtime-host";
 import { IMapProps } from "./interfaces";
 import { MapRuntime } from "./runtime/MapRuntime";
 import { MapContext } from "./context";
 import { MapUiContainer } from "./ui";
 
-/** Shows the records of the provider around it as pins, drawn by its library module. */
+/** Shows the records of the DatasetControl around it as pins, drawn by its library module. */
 export const MapRoot = (props: IMapProps) => {
     const provider = useDataProvider();
     const propsRef = useLatest(props);

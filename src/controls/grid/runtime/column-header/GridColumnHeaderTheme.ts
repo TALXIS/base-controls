@@ -1,9 +1,9 @@
 import { createThemeBuilder, ITheme } from "@theme";
-import { IGridServiceRegistryInternal } from "..";
+import { IGridServiceRegistry } from "..";
 import { IGridColumnHeader } from "./GridColumnHeader";
 
 export interface IGridColumnHeaderThemeParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
     /** The header this is the theme of. */
     header: IGridColumnHeader;
 }
@@ -16,7 +16,7 @@ export interface IGridColumnHeaderTheme {
 }
 
 export class GridColumnHeaderTheme implements IGridColumnHeaderTheme {
-    private _services: IGridServiceRegistryInternal;
+    private _services: IGridServiceRegistry;
     private _header: IGridColumnHeader;
     private _seed?: ITheme;
 

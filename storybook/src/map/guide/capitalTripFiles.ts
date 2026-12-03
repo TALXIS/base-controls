@@ -112,7 +112,7 @@ export const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }
 
 `
 
-/** `data.ts` with a provider of the capitals, loaded once, holding only the fields asked for. */
+/** `data.ts` with a store of the capitals for a DatasetControl, holding only the fields asked for. */
 export const citiesFile = (fields: Exclude<CapitalField, 'status'>[] = [], parameters: ICitiesFileParameters = {}): IGridExampleFile => ({
     name: 'data.ts',
     code: `import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
@@ -122,14 +122,16 @@ const CAPITALS = [
 ${formatCapitals(fields, parameters.leaveOut)}
 ]
 
-export const cities = new MemoryDataProvider({
-    dataSource: CAPITALS,
-    metadata: { PrimaryIdAttribute: 'name', PrimaryNameAttribute: 'name', LogicalName: 'capital' },
-    columns: [
-${formatColumns(fields).map(column => `        ${column},`).join('\n')}
-    ],
+//a new provider for each mount of the DatasetControl
+export const loadCities = () => ({
+    provider: new MemoryDataProvider({
+        dataSource: CAPITALS,
+        metadata: { PrimaryIdAttribute: 'name', PrimaryNameAttribute: 'name', LogicalName: 'capital' },
+        columns: [
+${formatColumns(fields).map(column => `            ${column},`).join('\n')}
+        ],
+    }),
 })
-cities.refresh()
 `,
 })
 

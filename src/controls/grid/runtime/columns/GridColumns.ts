@@ -6,8 +6,8 @@ import { CellFieldRenderer } from "../../adapters/cells/field-cell-renderer/Cell
 import { IGridField } from "../fields";
 import { ColumnHeaderRenderer } from "../../adapters/column-header/ColumnHeaderRenderer";
 import { IGridColDef, IGridColumnContext } from "./colDef";
-import { IGridServiceRegistryInternal } from "..";
-import { GridColumnHeaders, IGridColumnHeaders, IGridColumnHeadersInternal } from "../column-header";
+import { IGridServiceRegistry } from "..";
+import { GridColumnHeaders, IGridColumnHeaders } from "../column-header";
 import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
 
 /** What a column is worth when it does not say. */
@@ -22,7 +22,7 @@ const MIN_COLUMN_WIDTH = 40;
 export type GridColumnDefinitionsHook = (columnDefs: ColDef<IRecord>[]) => void;
 
 export interface IGridColumnsParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 export interface IGridColumnsEvents {
@@ -45,22 +45,18 @@ export interface IGridColumns {
     readonly hooks: IGridColumnsHooks;
     /** Makes a column bound to no provider column, with the grid's defaults; `colDef` wins. */
     createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef;
-}
-
-/** What the grid's own parts read of it. */
-export interface IGridColumnsInternal extends IGridColumns {
-    readonly headers: IGridColumnHeadersInternal;
-    readonly events: IEventEmitter<IGridColumnsEvents>;
     /** The definitions the grid is to be given, after every module has had its say. */
     getColumnDefinitions(): ColDef<IRecord>[];
+    /** Writes the provider's columns through `update` and fires `onColumnsChanged`. */
+    updateColumns(update: (column: IColumn) => IColumn): void;
 }
 
-export class GridColumns implements IGridColumnsInternal {
-    private _services: IGridServiceRegistryInternal;
+export class GridColumns implements IGridColumns {
+    private _services: IGridServiceRegistry;
     public readonly hooks = {
         columnDefinitions: new HookRegistry<GridColumnDefinitionsHook>(),
     };
-    private _headers: IGridColumnHeadersInternal;
+    private _headers: IGridColumnHeaders;
     public readonly events: IEventEmitter<IGridColumnsEvents> = new EventEmitter<IGridColumnsEvents>();
 
     constructor(parameters: IGridColumnsParameters) {
@@ -68,7 +64,7 @@ export class GridColumns implements IGridColumnsInternal {
         this._headers = new GridColumnHeaders({ services: parameters.services });
     }
 
-    public get headers(): IGridColumnHeadersInternal {
+    public get headers(): IGridColumnHeaders {
         return this._headers;
     }
 
@@ -76,6 +72,11 @@ export class GridColumns implements IGridColumnsInternal {
         const columnDefs = this._provider.getColumns().filter(column => !column.isHidden).map(column => this._getColumnDefinition(column));
         this.hooks.columnDefinitions.apply(columnDefs);
         return columnDefs;
+    }
+
+    public updateColumns(update: (column: IColumn) => IColumn): void {
+        this._provider.setColumns(this._provider.getColumns().map(update));
+        this.events.dispatchEvent('onColumnsChanged', this._provider.getColumns());
     }
 
     public createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef {

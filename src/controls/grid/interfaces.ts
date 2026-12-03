@@ -24,7 +24,7 @@ export interface IGridOpenRecordParameters {
     columnName?: string;
 }
 
-/** The grid reads its provider from `DataProviderContext`, once, at mount. */
+/** The grid reads its provider from the `DatasetControl` around it, once, at mount. */
 export interface IGridProps {
     /** The grid's modules, loaded by `priority`; read at mount and must hold a row model. */
     modules: IGridModule[];
@@ -38,14 +38,14 @@ export interface IGridProps {
     rowHeight?: number;
     /** How many rows the grid grows to fit before it starts scrolling instead. */
     maxVisibleRows?: number;
-    /** How tall the grid is, as a CSS length, unless a DatasetControl around it has a height. */
+    /** How tall the grid is, as a CSS length, unless its DatasetControl has a height. */
     height?: string;
     /** Put on the grid's own element, alongside its own classes. */
     className?: string;
     /** Overrides for the parts of what the grid draws itself, by piece. */
     components?: IGridComponents;
 
-    /** The key the grid's state is kept under, per view inside a DatasetControl. */
+    /** The key the grid's state is kept under, per view of its DatasetControl. */
     stateKey?: string;
     /** Called with each new grid, before it loads; subscribe and keep refs here. */
     onSetup?: (grid: IGrid) => void;

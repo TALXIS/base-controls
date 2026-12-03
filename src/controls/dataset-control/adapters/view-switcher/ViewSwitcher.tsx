@@ -2,10 +2,9 @@ import { ReactNode } from "react";
 import { useRerender } from "@core";
 import { useLabels } from "@labels";
 import { IUiCommandGroup } from "@ui/slots";
-import { useDataProviderEvents } from "@data";
 import { IDatasetControlView, IDatasetControlViewGroup } from "../../runtime";
 import { DatasetControlUi } from "../../ui";
-import { useDatasetControlInternal } from "../root";
+import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useProvidePart } from "@controls/runtime-host";
 import { VIEW_SWITCHER_LABELS } from "./labels";
 import { DatasetControlViewSwitcher } from "../../runtime/parts/view-switcher/DatasetControlViewSwitcher";
@@ -23,7 +22,7 @@ export interface IViewSwitcherProps {
 
 /** Switches the control between the views its `onLoad` returns, listed by their group. */
 export const ViewSwitcher = (props: IViewSwitcherProps) => {
-    const runtime = useDatasetControlInternal();
+    const runtime = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
     const viewSwitcher = useProvidePart(runtime, 'viewSwitcher', () => new DatasetControlViewSwitcher({ services: runtime.services, enableSetDefault: props.enableSetDefault }));
     const labels = useLabels(VIEW_SWITCHER_LABELS);

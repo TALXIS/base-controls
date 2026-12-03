@@ -1,10 +1,10 @@
 import { IColumn, IField, IFieldValidationResult, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
-import type { IGridServiceRegistryInternal } from "..";
+import type { IGridServiceRegistry } from "..";
 
 export interface IGridFieldParameters {
     record: IRecord;
     columnName: string;
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 /** One column of one record. */
@@ -24,7 +24,7 @@ export interface IGridField {
 export class GridField implements IGridField {
     private _record: IRecord;
     private _columnName: string;
-    private _services: IGridServiceRegistryInternal;
+    private _services: IGridServiceRegistry;
 
     constructor(parameters: IGridFieldParameters) {
         this._record = parameters.record;

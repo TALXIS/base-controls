@@ -2214,11 +2214,9 @@ interface IPcfContext {
 /** Throws outside PcfContextProvider. */
 declare function usePcfContext(): IPcfContext;
 
-/** Hands the provider to every grid below it. */
-declare const DataProviderScope: (props: { provider: IDataProvider; children?: React.ReactNode }) => JSX.Element;
-/** Throws outside DataProviderScope. */
+/** The provider of the DatasetControl around; throws outside one. */
 declare function useDataProvider(): IDataProvider;
-/** Returns the provider and draws the component again on each of the events, read once at mount. */
+/** The provider of the DatasetControl around, drawing the component again on each of the events. */
 declare function useDataProviderEvents(events: (keyof IDataProviderEventListeners)[]): IDataProvider;
 declare const useEventEmitter: typeof import('@talxis/base-controls').useEventEmitter;
 /** Keeps state by id in a plain dictionary, written in place. */

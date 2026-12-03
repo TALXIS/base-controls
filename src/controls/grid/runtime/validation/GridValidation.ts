@@ -1,14 +1,14 @@
 import { GridApi } from "ag-grid-community";
 import { IDataProvider, IFieldValidationResult, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IHookPoint } from "@core";
-import { IGridServiceRegistryInternal } from "..";
+import { IGridServiceRegistry } from "..";
 import { listenToGridApi } from "../grid/listenToGridApi";
 
 /** A hook over whether a record's value in a column is valid. */
 export type GridValidationHook = (result: IFieldValidationResult, parameters: { record: IRecord; columnName: string }) => void;
 
 export interface IGridValidationParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 export interface IGridValidationHooks {
@@ -19,16 +19,12 @@ export interface IGridValidationHooks {
 /** What the grid says about the values its records hold, registered into each record it loads. */
 export interface IGridValidation {
     readonly hooks: IGridValidationHooks;
-}
-
-/** What the grid's own parts read of it. */
-export interface IGridValidationInternal extends IGridValidation {
     /** Whether the record's value in the column is valid, after the `validation` hooks. */
     get(parameters: { record: IRecord; columnName: string }): IFieldValidationResult;
 }
 
-export class GridValidation implements IGridValidationInternal {
-    private _services: IGridServiceRegistryInternal;
+export class GridValidation implements IGridValidation {
+    private _services: IGridServiceRegistry;
     public readonly hooks = {
         validation: new HookRegistry<GridValidationHook>({ onChange: () => this._onHooksChanged() }),
     };

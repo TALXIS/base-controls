@@ -1,5 +1,5 @@
 import { useLabels } from "@labels";
-import { useDataProviderEvents } from "@data";
+import { useDataProviderEvents } from "../root";
 import { DatasetControlUi } from "../../ui";
 import { IDatasetControlUiEmptyStateComponents } from "../../ui/empty-state";
 import { EMPTY_STATE_LABELS } from "./labels";

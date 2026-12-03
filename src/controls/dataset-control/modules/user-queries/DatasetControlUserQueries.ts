@@ -1,6 +1,6 @@
 import type { IUiCommand } from "@ui/slots";
 import { EventEmitter, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import type { IDatasetControlInternal } from "../../runtime/DatasetControlRuntime";
+import type { IDatasetControl } from "../../runtime/interfaces";
 import type { IDatasetControlView, IDatasetControlViewDefinition } from "../../runtime/interfaces";
 import type { IEventSubscriber } from "@core";
 import type { LabelsOf } from "@labels";
@@ -21,7 +21,7 @@ export interface IUserQueriesCommands {
 }
 
 export interface IDatasetControlUserQueriesParameters extends IUserQueriesCommands {
-    datasetControl: IDatasetControlInternal;
+    datasetControl: IDatasetControl;
     store: IUserQueriesStore;
 }
 
@@ -40,7 +40,7 @@ interface ISavedValue {
 /** The user's views of one mount: listed with the control's, saved, and opened with what they kept. */
 export class DatasetControlUserQueries {
     private _events = new EventEmitter<IDatasetControlUserQueriesEvents>();
-    private _datasetControl: IDatasetControlInternal;
+    private _datasetControl: IDatasetControl;
     private _store: IUserQueriesStore;
     private _commands: IUserQueriesCommands;
     private _savedValues = new Map<string, ISavedValue>();

@@ -2,9 +2,9 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { CAPITAL_TABS, citiesFile, POSTCARD_FILE, REGION_PIN_FILE, withCapitals } from '../capitalTripFiles'
 
-const A_TOUR_FROM_WEST_TO_EAST_CODE = `import { DataProviderScope, ILeaflet, LeafletMap, useMap, useMapModule, useMapRecords } from '@talxis/base-controls'
+const A_TOUR_FROM_WEST_TO_EAST_CODE = `import { DatasetControl, ILeaflet, LeafletMap, useMap, useMapModule, useMapRecords } from '@talxis/base-controls'
 import { DefaultButton, PrimaryButton, Stack } from '@fluentui/react'
-import { cities, FIELD_MAPPING } from './data'
+import { loadCities, FIELD_MAPPING } from './data'
 import { REGION_PINS } from './RegionPin'
 import { Postcard } from './Postcard'
 
@@ -35,12 +35,12 @@ const Tour = () => {
     </Stack>
 }
 
-const GridExample = () => <DataProviderScope provider={cities}>
+const GridExample = () => <DatasetControl onLoad={loadCities}>
     <LeafletMap fieldMapping={FIELD_MAPPING} height='480px' components={{ marker: { pin: REGION_PINS, popup: { onRender: () => <Postcard /> } } }}>
         {/* new: drawn under the map, where useMap() reaches it */}
         <Tour />
     </LeafletMap>
-</DataProviderScope>
+</DatasetControl>
 `
 
 export const ATourFromWestToEastExample = () => <GridExampleRunner seedCode={withCapitals(A_TOUR_FROM_WEST_TO_EAST_CODE, citiesFile(['country', 'population', 'euSince', 'region']), REGION_PIN_FILE, POSTCARD_FILE)} tabs={CAPITAL_TABS} />

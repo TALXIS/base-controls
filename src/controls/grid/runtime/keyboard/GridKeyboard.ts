@@ -1,8 +1,8 @@
 import { elementContains } from "@fluentui/react";
-import { IGridServiceRegistryInternal } from "..";
+import { IGridServiceRegistry } from "..";
 
 export interface IGridKeyboardParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 export type GridKeyDownHandler = (event: KeyboardEvent) => void;
@@ -20,7 +20,7 @@ export interface IGridKeyboard {
 }
 
 export class GridKeyboard implements IGridKeyboard {
-    private _services: IGridServiceRegistryInternal;
+    private _services: IGridServiceRegistry;
     private _keyBeingPressed?: KeyboardEvent;
     private _keyDownHandlers: GridKeyDownHandler[] = [];
     private _gridRoot?: HTMLElement;

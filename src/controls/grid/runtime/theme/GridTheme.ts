@@ -44,17 +44,13 @@ export interface IGridThemeHooks {
 /** The AG Grid theme the grid is drawn in, made from its Fluent theme. */
 export interface IGridTheme {
     readonly hooks: IGridThemeHooks;
-}
-
-/** What the grid's own parts read of it. */
-export interface IGridThemeInternal extends IGridTheme {
     /** The AG Grid theme, after the hooks. */
     getAgTheme(): Theme;
     /** What the style hooks add to the grid's own styles. */
     getStyles(): IStyle[];
 }
 
-export class GridTheme implements IGridThemeInternal {
+export class GridTheme implements IGridTheme {
     private _parameters: IGridThemeParameters;
     public readonly hooks = {
         theme: new HookRegistry<GridThemeHook>(),

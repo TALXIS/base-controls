@@ -18,14 +18,6 @@ export interface IGanttThemeHooks {
 /** The styles the Gantt's chart is drawn with. */
 export interface IGanttTheme {
     readonly hooks: IGanttThemeHooks;
-}
-
-export interface IGanttThemeEvents {
-    onStylesChanged: () => void;
-}
-
-/** What the Gantt's own parts read of it. */
-export interface IGanttThemeInternal extends IGanttTheme {
     readonly events: IEventSubscriber<IGanttThemeEvents>;
     /** Changes whenever a style hook is added or removed. */
     getVersion(): number;
@@ -33,7 +25,11 @@ export interface IGanttThemeInternal extends IGanttTheme {
     getStyles(fluentTheme: ITheme): IStyle[];
 }
 
-export class GanttTheme implements IGanttThemeInternal {
+export interface IGanttThemeEvents {
+    onStylesChanged: () => void;
+}
+
+export class GanttTheme implements IGanttTheme {
     public readonly events = new EventEmitter<IGanttThemeEvents>();
     public readonly hooks = {
         styles: new HookRegistry<GanttStylesHook>({ onChange: () => this._onStylesChanged() }),

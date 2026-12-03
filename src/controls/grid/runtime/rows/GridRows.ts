@@ -1,7 +1,7 @@
 import { CellFocusedEvent, CellMouseOutEvent, CellMouseOverEvent, GridApi, IRowNode, RowClassParams, RowClassRules, RowClickedEvent, RowHeightParams } from "ag-grid-community";
-import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
+import { EventEmitter, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IGridServiceRegistryInternal } from "..";
+import { IGridServiceRegistry } from "..";
 import { getRowNode } from "./getRowNode";
 import { listenToGridApi } from "../grid/listenToGridApi";
 
@@ -24,7 +24,7 @@ export type GridRowHeightHook = (result: IGridRowHeight, parameters: { record: I
 export type GridRowClassRule = (parameters: { record: IRecord; node: IRowNode<IRecord> }) => boolean;
 
 export interface IGridRowsParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 export interface IGridRowsHooks {
@@ -42,18 +42,13 @@ export interface IGridRows {
     refreshRowClasses(records: IRecord[]): void;
     /** Whether the row is hovered, focused or selected. */
     isHighlighted(record: IRecord): boolean;
-}
-
-/** What the grid's own parts read of it. */
-export interface IGridRowsInternal extends IGridRows {
-    readonly events: IEventEmitter<IGridRowsEvents>;
     /** Sets how tall the record's row is, over what the hooks decide. */
     setRowHeight(record: IRecord, height: number): void;
 }
 
-export class GridRows implements IGridRowsInternal {
+export class GridRows implements IGridRows {
     public readonly events = new EventEmitter<IGridRowsEvents>();
-    private _services: IGridServiceRegistryInternal;
+    private _services: IGridServiceRegistry;
     private _hoveredRecordId?: string;
     private _focusedRecordId?: string;
     private _selectedRecordIds = new Set<string>();

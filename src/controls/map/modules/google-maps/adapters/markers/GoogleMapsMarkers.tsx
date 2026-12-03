@@ -5,7 +5,7 @@ import { IMapUiMarkerComponents, MapUiMarker } from "../../../../ui";
 import { MapMarkers } from "../../../../adapters/markers";
 import type { IMapPopupComponents } from "../../../../adapters/popup";
 import { MapPopupContent } from "../../../../adapters/popup/MapPopupContent";
-import type { IGoogleMapsEvents, IGoogleMapsInternal } from "../../GoogleMapsRuntime";
+import type { IGoogleMapsEvents, IGoogleMaps } from "../../GoogleMapsRuntime";
 import { GoogleMapsUi, IGoogleMapsUiPopupComponents } from "../../ui";
 
 /** The popup a pin opens. */
@@ -40,7 +40,7 @@ export const GoogleMapsMarkers = (props: IGoogleMapsMarkersProps) => {
 const GoogleMapsMarker = (props: { components?: IGoogleMapsMarkerComponents }) => {
     const record = useMapRecord();
     const point = useMap().getPoint(record)!;
-    const googleMaps = useMapModule('library') as IGoogleMapsInternal;
+    const googleMaps = useMapModule('library') as IGoogleMaps;
     const [markerRef, marker] = useAdvancedMarkerRef();
     const { rerender } = useRerender();
     useEventEmitter<IGoogleMapsEvents>(googleMaps.events, 'onPopupChanged', rerender);

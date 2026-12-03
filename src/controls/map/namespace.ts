@@ -12,7 +12,7 @@ export interface IMapParts {
 
 export type IMapNamespace = typeof MapRoot & IMapParts;
 
-/** Shows the records of the provider around it as pins, drawn by its library module. */
+/** Shows the records of the DatasetControl around it as pins, drawn by its library module. */
 export const Map: IMapNamespace = Object.assign(MapRoot, {
     Popup: MapPopup,
     Ui: MapUi,

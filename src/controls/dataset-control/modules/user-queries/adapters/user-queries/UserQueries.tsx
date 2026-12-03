@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useEventEmitter } from "@core";
 import { useLabels } from "@labels";
-import { useDatasetControlInternal } from "../../../../adapters/root/context";
+import { useDatasetControl } from "../../../../adapters/root/context";
 import type { IDatasetControlUserQueriesEvents } from "../../DatasetControlUserQueries";
 import { USER_QUERIES_LABELS } from "../../labels";
 import { IUserQueriesUiManageViewsPanelComponents, UserQueriesUiManageViewsPanel } from "../../ui";
@@ -21,7 +21,7 @@ export interface IUserQueriesProps {
 
 /** The Manage views panel the module's command opens; goes inside `DatasetControl.ViewSwitcher`. */
 export const UserQueries = (props: IUserQueriesProps) => {
-    const runtime = useDatasetControlInternal();
+    const runtime = useDatasetControl();
     const userQueries = runtime.modules.find('userQueries');
     if (!userQueries) {
         throw new Error('DatasetControl.UserQueries needs the userQueries module.');

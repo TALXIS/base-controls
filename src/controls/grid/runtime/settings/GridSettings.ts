@@ -1,4 +1,4 @@
-import type { IDatasetControlInternal } from "@controls/dataset-control/runtime/DatasetControlRuntime";
+import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
 import { IGridProps } from "../../interfaces";
 
 const DEFAULT_ROW_HEIGHT = 42;
@@ -7,8 +7,8 @@ const DEFAULT_MAX_VISIBLE_ROWS = 15;
 export interface IGridSettingsParameters {
     /** The current props: the mount-only ones are read once, the rest on demand. */
     getProps: () => IGridProps;
-    /** The DatasetControl the grid is inside, if any. */
-    datasetControl?: IDatasetControlInternal;
+    /** The DatasetControl the grid is inside. */
+    datasetControl: IDatasetControl;
 }
 
 /** What the caller asked the grid to be. */
@@ -30,7 +30,7 @@ export interface IGridSettings {
 export class GridSettings implements IGridSettings {
     private _getProps: () => IGridProps;
     private _mountProps: IGridProps;
-    private _datasetControl?: IDatasetControlInternal;
+    private _datasetControl: IDatasetControl;
 
     constructor(parameters: IGridSettingsParameters) {
         this._getProps = parameters.getProps;
@@ -65,9 +65,9 @@ export class GridSettings implements IGridSettings {
 }
 
 /** The grid's height as a CSS length; `undefined` sizes it to its rows. */
-export const getGridHeight = (height: string | undefined, datasetControl: IDatasetControlInternal | undefined): string | undefined => {
+export const getGridHeight = (height: string | undefined, datasetControl: IDatasetControl): string | undefined => {
     //a DatasetControl with a height sizes the grid to its body
-    if (datasetControl?.getHeight()) {
+    if (datasetControl.getHeight()) {
         return '100%';
     }
     return height;

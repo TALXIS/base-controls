@@ -161,7 +161,7 @@ export class GridEditing implements IGridEditing {
         this._services.get('rows').addRowClass(LOCKED_RECORD_ROW_CLASS, ({ record }) => this._isRowLocked(record));
         if (this._isAutoSaveEnabled) {
             //after the DatasetControl's own commands
-            this._services.observe('datasetControl', datasetControl => datasetControl.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._removeSaveCommands, 1)));
+            this._services.get('datasetControl').parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._removeSaveCommands, 1));
         }
     }
 

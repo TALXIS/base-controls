@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { IDataProvider } from "@talxis/client-libraries";
 import { DatasetControl } from "@controls/dataset-control";
 import { Labels, LabelsProvider } from "@labels";
-import { useDataProviderEvents } from "@data";
+import { useDataProviderEvents } from "@controls/dataset-control/adapters/root";
 import { TemplatesUiRecordList, TemplatesUiRecordSelectorFrame } from "../../ui/record-selector";
 import { IRecordSelectorComponents } from "./components";
 

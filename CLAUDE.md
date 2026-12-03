@@ -156,7 +156,7 @@ One meaning per word, one word per meaning. A new name follows these tables; an 
 
 | Word | Means |
 |---|---|
-| runtime | A widget's state and logic with a lifecycle: `I<Widget>` (`IGrid`), class `<Widget>Runtime`, wider side `I<Widget>Internal` |
+| runtime | A widget's state and logic with a lifecycle: `I<Widget>` (`IGrid`), class `<Widget>Runtime` |
 | module | An optional feature loaded through `modules`; a `modules/` folder holds only modules |
 | adapter | Reads a runtime and renders UI; a module's adapter may be its host's child, like `GoogleMapsAdapter` in `Map` |
 | part | A named piece of a widget: its UI and, optionally, the runtime object it provides |
@@ -249,7 +249,7 @@ A private field that holds or implements a callback is `_on<What>`.
 | A widget's or module's UI | Namespace `<Area>Ui`, component `<Area>Ui<Part>`; the shared `ui` layer keeps plain names |
 | React accessor | `use<Thing>()` throws outside its provider, `useOptional<Thing>()` returns `undefined` |
 | React context hook | `use<Thing>Context()` only when it hands back the whole context value |
-| Wider in-library interface | `…Internal`, always a suffix |
+| Runtime object interface | One per object, no `…Internal` twin; the form keeps its own for now |
 | CSS class constant | `…_CLASS` |
 | Spelling | `checklist`, one word |
 

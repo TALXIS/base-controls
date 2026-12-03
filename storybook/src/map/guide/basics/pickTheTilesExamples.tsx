@@ -2,9 +2,9 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { CAPITAL_TABS, citiesFile, withCapitals } from '../capitalTripFiles'
 
-const PICK_THE_TILES_CODE = `import { DataProviderScope, GoogleMap, LeafletMap } from '@talxis/base-controls'
+const PICK_THE_TILES_CODE = `import { DatasetControl, GoogleMap, LeafletMap } from '@talxis/base-controls'
 import { Dropdown, Pivot, PivotItem, TextField } from '@fluentui/react'
-import { cities, FIELD_MAPPING } from './data'
+import { loadCities, FIELD_MAPPING } from './data'
 
 //new: the credit shown with Esri's tiles
 const ESRI = 'Tiles &copy; <a href="https://www.esri.com">Esri</a>'
@@ -21,7 +21,7 @@ const GridExample = () => {
     const [tiles, setTiles] = React.useState(TILES[0])
     const [apiKey, setApiKey] = React.useState('')
 
-    return <DataProviderScope provider={cities}>
+    return <DatasetControl onLoad={loadCities}>
         {/* new: a tab for each map library */}
         <Pivot>
             <PivotItem headerText='Leaflet'>
@@ -35,7 +35,7 @@ const GridExample = () => {
                 {apiKey && <GoogleMap fieldMapping={FIELD_MAPPING} apiKey={apiKey} height='440px' />}
             </PivotItem>
         </Pivot>
-    </DataProviderScope>
+    </DatasetControl>
 }
 `
 

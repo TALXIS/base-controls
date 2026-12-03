@@ -1,8 +1,8 @@
 import { useRerender, useLatest } from "@core";
 import { useLabels } from "@labels";
 import { IUiCommand } from "@ui";
-import { useDataProviderEvents } from "@data";
-import type { IDatasetControlInternal } from "@controls/dataset-control/runtime";
+import { useDataProviderEvents } from "@controls/dataset-control/adapters/root";
+import type { IDatasetControl } from "@controls/dataset-control/runtime";
 import { useProvidePart, useRuntime } from "@controls/runtime-host";
 import { ITaskGridUiSettingsMenuComponents, TaskGridUiSettingsMenu } from "../../ui";
 import { useTaskRuntime } from "../root/context";
@@ -23,7 +23,7 @@ export const Settings = (props: ISettingsProps) => {
     const taskRuntime = useTaskRuntime();
     const propsRef = useLatest(props);
     const labels = useLabels(TASK_GRID_LABELS);
-    const settings = useProvidePart(useRuntime<IDatasetControlInternal>(), 'taskSettings', () => new TaskSettings({ taskRuntime, getProps: () => propsRef.current }));
+    const settings = useProvidePart(useRuntime<IDatasetControl>(), 'taskSettings', () => new TaskSettings({ taskRuntime, getProps: () => propsRef.current }));
     const provider = useDataProviderEvents(['onLoading']);
     const { rerender } = useRerender();
 

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { APIProvider, useMap as useGoogleMapsInstance } from "@vis.gl/react-google-maps";
 import { useMapModule } from "../../../../context";
-import type { IGoogleMapsInternal } from "../../GoogleMapsRuntime";
+import type { IGoogleMaps } from "../../GoogleMapsRuntime";
 import { GoogleMapsUi, IGoogleMapsUiComponents } from "../../ui";
 import { GoogleMapsMarkers, IGoogleMapsMarkersComponents } from "../markers";
 
@@ -18,7 +18,7 @@ export interface IGoogleMapsComponents extends IGoogleMapsMarkersComponents {
 
 /** Draws the map with Google Maps, a pin for each record, and its view. */
 export const GoogleMaps = () => {
-    const googleMaps = useMapModule('library') as IGoogleMapsInternal;
+    const googleMaps = useMapModule('library') as IGoogleMaps;
     const { map, ...markerComponents } = googleMaps.getComponents();
     const { apiKey, mapId } = googleMaps.getParameters();
 
@@ -31,7 +31,7 @@ export const GoogleMaps = () => {
 };
 
 //inside the Google map, where vis.gl hands out its instance
-const GoogleMapsInstance = (props: { googleMaps: IGoogleMapsInternal }) => {
+const GoogleMapsInstance = (props: { googleMaps: IGoogleMaps }) => {
     const instance = useGoogleMapsInstance();
     useEffect(() => instance ? props.googleMaps.setInstance(instance) : undefined, [instance]);
     //a click on the map closes the open popup, as on Leaflet

@@ -370,5 +370,9 @@
     ". IOptionProps": "IOptionSetRendererOptionRenderProps",
     ". IRecordSaveUiIndicatorButtonProps": "IRecordSaveUiIndicatorStatusRenderProps",
     ". IEditColumnsSelectorOptionProps": "IDatasetControlUiEditColumnsSelectorOptionRenderProps",
-    "./gantt INonWorkingDaysUiTooltipDescriptionProps": "INonWorkingDaysUiTooltipDescriptionRenderProps"
+    "./gantt INonWorkingDaysUiTooltipDescriptionProps": "INonWorkingDaysUiTooltipDescriptionRenderProps",
+    ". IDatasetControlInternal": "IDatasetControl",
+    ". DataProviderContext": null,
+    ". DataProviderScope": null,
+    ". IDataProviderScopeProps": null
 }

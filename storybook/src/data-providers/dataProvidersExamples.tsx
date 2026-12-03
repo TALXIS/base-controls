@@ -127,7 +127,7 @@ const GridExample = () => {
 }
 `
 
-const HAND_DOWN_CODE = `import { ClientSideGrid, createRowSelectionModule, DataProviderScope, useDataProviderEvents } from '@talxis/base-controls'
+const HAND_DOWN_CODE = `import { ClientSideGrid, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
 import { Stack, Text } from '@fluentui/react'
 
 //draws again on each of these events
@@ -136,22 +136,13 @@ const SelectedCount = () => {
     return <Text>{provider.getSelectedRecordIds().length} selected</Text>
 }
 
-const GridExample = () => {
-    const [deals] = React.useState(createDealsProvider)
-
-    //nothing inside DataProviderScope loads the provider for you
-    React.useEffect(() => {
-        deals.refresh()
-        return () => deals.destroy()
-    }, [deals])
-
-    return <DataProviderScope provider={deals}>
-        <Stack tokens={{ childrenGap: 12 }}>
-            <SelectedCount />
-            <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' })]} height='360px' />
-        </Stack>
-    </DataProviderScope>
-}
+//the DatasetControl loads the provider and hands it to everything inside it
+const GridExample = () => <DatasetControl onLoad={() => ({ provider: createDealsProvider() })}>
+    <Stack tokens={{ childrenGap: 12 }}>
+        <SelectedCount />
+        <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' })]} height='360px' />
+    </Stack>
+</DatasetControl>
 `
 
 const READ_CODE = `import { IColumn, TotalRow } from '@talxis/client-libraries'

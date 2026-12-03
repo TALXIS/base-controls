@@ -1,15 +1,15 @@
 import { IInternalDataProvider } from "@talxis/client-libraries";
 import { DATASET_CONTROL_LABELS } from "../adapters/root/labels";
 import type { RuntimeStatus } from "@core";
-import type { IDatasetControlInternal } from "./DatasetControlRuntime";
+import type { IDatasetControl } from "./interfaces";
 
 export interface IDatasetControlUnsavedChangesGuardParameters {
-    runtime: IDatasetControlInternal;
+    runtime: IDatasetControl;
 }
 
 /** Asks before anything that reloads the provider throws its unsaved changes away. */
 export class DatasetControlUnsavedChangesGuard {
-    private _runtime: IDatasetControlInternal;
+    private _runtime: IDatasetControl;
 
     constructor(parameters: IDatasetControlUnsavedChangesGuardParameters) {
         this._runtime = parameters.runtime;

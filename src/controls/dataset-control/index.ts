@@ -6,9 +6,8 @@ export type { IDatasetControlSurface, IDatasetControlSurfaces, DatasetControlSur
 export type {
     IDatasetControl, IDatasetControlPartMap, IDatasetControlStore, IDatasetControlSingleViewStore, IDatasetControlViewsStore,
     IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewControl, IDatasetControlResolvedView, IDatasetControlViewGroup, IDatasetControlProviderState, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlModuleLocator,
-    IDatasetControlInternal,
 } from './runtime';
-export { useDatasetControl, useDatasetControlModule } from './adapters/root';
+export { useDatasetControl, useDatasetControlModule, useDataProvider, useDataProviderEvents } from './adapters/root';
 export { useDatasetControlHeader } from './ui/header';
 export type { IDatasetControlHeader } from './ui/header';
 export type { IDatasetControlProps, IDatasetControlComponents } from './adapters/root';

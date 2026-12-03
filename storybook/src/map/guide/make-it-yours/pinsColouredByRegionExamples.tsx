@@ -2,9 +2,9 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { CAPITAL_TABS, citiesFile, withCapitals } from '../capitalTripFiles'
 
-const PINS_COLOURED_BY_REGION_CODE = `import { DataProviderScope, IMapUiMarkerComponents, IMapUiMarkerPinProps, LeafletMap, Map, useMapRecord } from '@talxis/base-controls'
+const PINS_COLOURED_BY_REGION_CODE = `import { DatasetControl, IMapUiMarkerComponents, IMapUiMarkerPinProps, LeafletMap, Map, useMapRecord } from '@talxis/base-controls'
 import { Icon } from '@fluentui/react'
-import { cities, FIELD_MAPPING, REGIONS } from './data'
+import { loadCities, FIELD_MAPPING, REGIONS } from './data'
 
 //new: the teardrop in the colour of the capital's region
 const RegionPin = (props: IMapUiMarkerPinProps) => {
@@ -27,10 +27,10 @@ const REGION_PINS: Partial<IMapUiMarkerComponents> = {
     onRenderDot: props => <CapitalDot {...props} />,
 }
 
-const GridExample = () => <DataProviderScope provider={cities}>
+const GridExample = () => <DatasetControl onLoad={loadCities}>
     {/* new: each pin drawn through its slots */}
     <LeafletMap fieldMapping={FIELD_MAPPING} height='440px' components={{ marker: { pin: REGION_PINS } }} />
-</DataProviderScope>
+</DatasetControl>
 `
 
 export const PinsColouredByRegionExample = () => <GridExampleRunner seedCode={withCapitals(PINS_COLOURED_BY_REGION_CODE, citiesFile(['population', 'region']))} tabs={CAPITAL_TABS} />

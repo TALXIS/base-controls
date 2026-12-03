@@ -1,6 +1,6 @@
 import { GridApi, IRowNode } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistryInternal } from "../interfaces";
+import { IGridServiceRegistry } from "../interfaces";
 import { getRowNode } from "../rows/getRowNode";
 import { listenToGridApi } from "../grid/listenToGridApi";
 import { COLUMNS_HIDDEN_LEFT_ATTRIBUTE, COLUMNS_HIDDEN_RIGHT_ATTRIBUTE } from "../../styles";
@@ -25,12 +25,12 @@ export interface IGridViewport {
 }
 
 export interface IGridViewportParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 /** Where the user is scrolled and focused, kept in the grid's state. */
 export class GridViewport implements IGridViewport {
-    private _services: IGridServiceRegistryInternal;
+    private _services: IGridServiceRegistry;
     private _pending?: IGridViewportState;
     private _hasLoaded = false;
 

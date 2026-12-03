@@ -2,8 +2,8 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { CAPITAL_TABS, citiesFile, withCapitals } from '../capitalTripFiles'
 
-const A_LIBRARY_OF_YOUR_OWN_CODE = `import { DataProviderScope, IMapLibrary, IMapModule, IMapPoint, IMapViewRequest, Map, MapRecordContext, useMap, useMapModule, useMapRecord, useMapRecords, useTheme } from '@talxis/base-controls'
-import { cities, FIELD_MAPPING } from './data'
+const A_LIBRARY_OF_YOUR_OWN_CODE = `import { DatasetControl, IMapLibrary, IMapModule, IMapPoint, IMapViewRequest, Map, MapRecordContext, useMap, useMapModule, useMapRecord, useMapRecords, useTheme } from '@talxis/base-controls'
+import { loadCities, FIELD_MAPPING } from './data'
 
 //new: the airline's home, where every route starts
 const HOME = 'Prague'
@@ -64,12 +64,12 @@ const RouteMapView = () => {
     </svg>
 }
 
-const GridExample = () => <DataProviderScope provider={cities}>
+const GridExample = () => <DatasetControl onLoad={loadCities}>
     {/* new: Map itself, with the library module, and its map as a child */}
     <Map fieldMapping={FIELD_MAPPING} modules={[routeMapLibrary]} height='480px'>
         <RouteMapView />
     </Map>
-</DataProviderScope>
+</DatasetControl>
 `
 
 export const ALibraryOfYourOwnExample = () => <GridExampleRunner seedCode={withCapitals(A_LIBRARY_OF_YOUR_OWN_CODE, citiesFile())} tabs={CAPITAL_TABS} />

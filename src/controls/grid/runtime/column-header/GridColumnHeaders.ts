@@ -3,7 +3,7 @@ import { Column } from "ag-grid-community";
 import type { IUiCommand } from "@ui/slots";
 import { ThemeBuilder } from "@theme";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IGridServiceRegistryInternal } from "..";
+import { IGridServiceRegistry } from "..";
 import { GridColumnHeader, IGridColumnHeader } from "./GridColumnHeader";
 
 /** Something a module draws in a column header beside its name. */
@@ -35,7 +35,7 @@ export type GridColumnHeaderThemeHook = (builder: ThemeBuilder, header: IGridCol
 export type GridColumnHeaderAdornmentsHook = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader) => void;
 
 export interface IGridColumnHeadersParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 /** What a column header offers and what it draws. */
@@ -57,10 +57,6 @@ export interface IGridColumnHeaders {
     /** Draws every header on screen again, for a change their columns do not carry. */
     render(): void;
     readonly hooks: IGridColumnHeadersHooks;
-}
-
-/** What the grid's own parts read of it. */
-export interface IGridColumnHeadersInternal extends IGridColumnHeaders {
     /** The header of one column, as the parts drawing it read it. */
     createHeader(parameters: {
         column: Column;
@@ -75,8 +71,8 @@ export interface IGridColumnHeadersInternal extends IGridColumnHeaders {
     getAdornments(header: IGridColumnHeader): IColumnHeaderAdornment[];
 }
 
-export class GridColumnHeaders implements IGridColumnHeadersInternal {
-    private _services: IGridServiceRegistryInternal;
+export class GridColumnHeaders implements IGridColumnHeaders {
+    private _services: IGridServiceRegistry;
     public readonly events: IEventEmitter<IGridColumnHeadersEvents> = new EventEmitter<IGridColumnHeadersEvents>();
     public readonly hooks = {
         menuSections: new HookRegistry<GridColumnMenuSectionsHook>(),

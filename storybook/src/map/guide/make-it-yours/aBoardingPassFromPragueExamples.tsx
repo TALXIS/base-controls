@@ -2,9 +2,9 @@ import React from 'react'
 import { GridExampleRunner } from '../../../grid/GridExampleRunner'
 import { CAPITAL_TABS, citiesFile, REGION_PIN_FILE, withCapitals } from '../capitalTripFiles'
 
-const A_BOARDING_PASS_FROM_PRAGUE_CODE = `import { DataProviderScope, IMapPoint, LeafletMap, useMap, useMapRecord, useMapRecords, useTheme } from '@talxis/base-controls'
+const A_BOARDING_PASS_FROM_PRAGUE_CODE = `import { DatasetControl, IMapPoint, LeafletMap, useMap, useMapRecord, useMapRecords, useTheme } from '@talxis/base-controls'
 import { FontWeights, Icon, ITheme, mergeStyleSets, Stack, Text } from '@fluentui/react'
-import { cities, FIELD_MAPPING, REGIONS } from './data'
+import { loadCities, FIELD_MAPPING, REGIONS } from './data'
 import { REGION_PINS } from './RegionPin'
 
 //new: where every flight starts
@@ -56,7 +56,7 @@ const BoardingPass = () => {
     </div>
 }
 
-const GridExample = () => <DataProviderScope provider={cities}>
+const GridExample = () => <DatasetControl onLoad={loadCities}>
     <LeafletMap fieldMapping={FIELD_MAPPING} height='480px' components={{
         marker: {
             pin: REGION_PINS,
@@ -64,7 +64,7 @@ const GridExample = () => <DataProviderScope provider={cities}>
             popup: { onRender: () => <BoardingPass /> },
         },
     }} />
-</DataProviderScope>
+</DatasetControl>
 `
 
 export const ABoardingPassFromPragueExample = () => <GridExampleRunner seedCode={withCapitals(A_BOARDING_PASS_FROM_PRAGUE_CODE, citiesFile(['population', 'region']), REGION_PIN_FILE)} tabs={CAPITAL_TABS} />

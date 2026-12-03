@@ -26,10 +26,6 @@ export interface IGoogleMaps extends IMapLibrary {
     readonly events: IEventSubscriber<IGoogleMapsEvents>;
     /** `undefined` until Google Maps has drawn the map. */
     getInstance(): google.maps.Map | undefined;
-}
-
-/** What the adapter reads of the module. */
-export interface IGoogleMapsInternal extends IGoogleMaps {
     getParameters(): IGoogleMapsParameters;
     getComponents(): IGoogleMapsComponents;
     /** @returns Unsets `instance`. */
@@ -45,7 +41,7 @@ export interface IGoogleMapsConstructorParameters {
     parameters: IGoogleMapsParameters;
 }
 
-export class GoogleMapsRuntime implements IGoogleMapsInternal {
+export class GoogleMapsRuntime implements IGoogleMaps {
     public readonly events = new EventEmitter<IGoogleMapsEvents>();
     private _viewport: MapViewport;
     private _parameters: IGoogleMapsParameters;

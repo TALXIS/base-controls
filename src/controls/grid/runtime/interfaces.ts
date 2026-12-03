@@ -6,14 +6,14 @@ import type { IServiceRegistry, IStateStore } from "@core";
 import type { LabelsService } from "@labels";
 import type { IGridSettings } from "./settings";
 import type { IGrid } from "./grid";
-import type { IGridColumns, IGridColumnsInternal } from "./columns";
-import type { IGridCells, IGridCellsInternal } from "./cells";
+import type { IGridColumns } from "./columns";
+import type { IGridCells } from "./cells";
 import type { IGridKeyboard } from "./keyboard";
-import type { IGridRows, IGridRowsInternal } from "./rows";
-import type { IGridValidation, IGridValidationInternal } from "./validation";
-import type { IGridSurfaces, IGridSurfacesInternal } from "./surfaces";
+import type { IGridRows } from "./rows";
+import type { IGridValidation } from "./validation";
+import type { IGridSurfaces } from "./surfaces";
 import type { IGridFields } from "./fields";
-import type { IGridTheme, IGridThemeInternal } from "./theme";
+import type { IGridTheme } from "./theme";
 import type { IGridViewport } from "./viewport";
 import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
 
@@ -53,26 +53,14 @@ export interface IGridServiceMap {
     viewport: IGridViewport;
     /** The running grid. */
     grid: IGrid;
-    /** The DatasetControl the grid is inside, if any. */
+    /** The DatasetControl the grid is inside. */
     datasetControl: IDatasetControl;
-}
-
-/** The services as the grid's own parts use them: what draws the grid; a module adds what its own parts read by augmenting this. */
-export interface IGridServiceMapInternal extends IGridServiceMap {
     /** The grid's own element, there once it is mounted. */
     gridRoot: HTMLElement;
-    rows: IGridRowsInternal;
-    validation: IGridValidationInternal;
-    gridTheme: IGridThemeInternal;
-    columns: IGridColumnsInternal;
-    cells: IGridCellsInternal;
-    surfaces: IGridSurfacesInternal;
 }
 
-/** The services a grid may be without, or have only once it is mounted. */
-export type IGridDeferredService = 'gridRoot' | 'gridApi' | 'datasetControl';
+/** The services the grid has only once it is mounted. */
+export type IGridDeferredService = 'gridRoot' | 'gridApi';
 
 /** Where the grid's parts find each other; a module passes its own map to see the services it adds. */
 export type IGridServiceRegistry<TServices extends IGridServiceMap = IGridServiceMap> = IServiceRegistry<TServices>;
-
-export type IGridServiceRegistryInternal<TServices extends IGridServiceMapInternal = IGridServiceMapInternal> = IServiceRegistry<TServices>;

@@ -1,16 +1,16 @@
 import { GridApi } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistryInternal } from "..";
+import { IGridServiceRegistry } from "..";
 import type { IGridAgGridOptions } from "../grid";
 import { listenToGridApi } from "../grid/listenToGridApi";
 
 export interface IGridEmptyStateParameters {
-    services: IGridServiceRegistryInternal;
+    services: IGridServiceRegistry;
 }
 
 /** Shows AG Grid's no-rows overlay while the provider has loaded no rows. */
 export class GridEmptyState {
-    private _services: IGridServiceRegistryInternal;
+    private _services: IGridServiceRegistry;
     private _isShown = false;
 
     constructor(parameters: IGridEmptyStateParameters) {

@@ -1,8 +1,7 @@
 import type { ITheme } from "@fluentui/react";
 import type { IColumn, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import type { IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator, IServiceRegistry } from "@core";
+import type { IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator, IServiceRegistry, IStateStore } from "@core";
 import type { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
-import type { IDatasetControlInternal } from "./DatasetControlRuntime";
 import type { IDatasetControlViewSwitcher } from "./parts/view-switcher/DatasetControlViewSwitcher";
 import type { IDatasetControlQuickFind } from "./parts/quick-find/DatasetControlQuickFind";
 import type { IDatasetControlPagination } from "./parts/pagination/DatasetControlPagination";
@@ -76,7 +75,7 @@ export interface IDatasetControlPartMap extends IRuntimePartMap {
 export interface IDatasetControlModuleMap { }
 
 /** A feature of the control, loaded on every mount before the control's `onLoad`. */
-export interface IDatasetControlModule<TName extends keyof IDatasetControlModuleMap = keyof IDatasetControlModuleMap> extends IRuntimeModule<IDatasetControlModuleMap, TName, IDatasetControlInternal> { }
+export interface IDatasetControlModule<TName extends keyof IDatasetControlModuleMap = keyof IDatasetControlModuleMap> extends IRuntimeModule<IDatasetControlModuleMap, TName, IDatasetControl> { }
 
 /** Looks up the modules the control loaded. */
 export type IDatasetControlModuleLocator = IServiceLocator<IDatasetControlModuleMap>;
@@ -102,7 +101,7 @@ export interface IDatasetControl<TData = unknown> extends IRuntime {
     /** What modules draw in the control. */
     readonly surfaces: IDatasetControlSurfaces;
     /** What the control provides by key; observe `provider` to reach it before its first page loads. */
-    readonly services: IServiceLocator<IDatasetControlServiceMap>;
+    readonly services: IDatasetControlServiceRegistry;
     /** The provider shown; throws until `onLoad` has handed it over, so read it from `onReady` on. */
     readonly provider: IDataProvider;
     /** The views of this mount, from `onLoad`; empty before they loaded. */
@@ -119,10 +118,14 @@ export interface IDatasetControl<TData = unknown> extends IRuntime {
     getLabels<T extends Labels>(set: ILabelSet<T>): ILabels<T>;
     /** The Fluent theme the control is drawn in. */
     getTheme(): ITheme;
+    /** The control's height, as the `height` prop gives it. */
+    getHeight(): string | undefined;
+    /** Where the parts keep their state for a view: the one shown, unless another is given. */
+    getViewStateStore(viewId?: string): IStateStore;
 }
 
 export interface IDatasetControlServiceMap {
-    runtime: IDatasetControlInternal;
+    runtime: IDatasetControl;
     /** The provider `onLoad` handed over, there before its view resolves. */
     provider: IDataProvider;
     /** The store `onLoad` returned. */

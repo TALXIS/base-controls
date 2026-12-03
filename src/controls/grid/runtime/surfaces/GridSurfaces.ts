@@ -18,15 +18,11 @@ export interface IGridSurfacesHooks {
 /** What the modules draw over the grid, assembled from what they added. */
 export interface IGridSurfaces {
     readonly hooks: IGridSurfacesHooks;
-}
-
-/** What the grid's own parts read of it. */
-export interface IGridSurfacesInternal extends IGridSurfaces {
     /** Everything the modules draw over the grid, in order. */
     getSurfaces(): IGridSurface[];
 }
 
-export class GridSurfaces implements IGridSurfacesInternal {
+export class GridSurfaces implements IGridSurfaces {
     public readonly hooks = {
         surfaces: new HookRegistry<GridSurfacesHook>(),
     };
