@@ -42,13 +42,29 @@ Files you do not write stay as they are. To delete a file, write its block with 
 - When the reader only asks a question, answer it in a few sentences with no file blocks.
 - Comments in code are short, one line each, and only where the code cannot say it.`
 
+//the reference files a request with no topics of its own starts from, in this order
+const DEFAULT_TOPICS: IAiKnowledgeTopic[] = ['extension-model', 'setup', 'dataset-control', 'grid', 'data-providers']
+
+//keeps a hand-off prompt small enough to paste into the common chat apps
+const KNOWLEDGE_BUDGET = 110_000
+
 const formatKnowledge = (topics?: IAiKnowledgeTopic[]) => {
-    const references = Object.entries(REFERENCES)
-        .filter(([path]) => !topics || topics.includes(topicOf(path)))
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([path, text]) => `<reference name="${topicOf(path)}">\n${text}\n</reference>`)
+    const texts = Object.fromEntries(Object.entries(REFERENCES).map(([path, text]) => [topicOf(path), text]))
+    const wanted = (topics ?? DEFAULT_TOPICS).filter(topic => texts[topic] !== undefined)
+    const included: IAiKnowledgeTopic[] = []
+    let size = 0
+    for (const topic of wanted) {
+        if (included.length > 0 && size + texts[topic].length > KNOWLEDGE_BUDGET) {
+            continue
+        }
+        included.push(topic)
+        size += texts[topic].length
+    }
+    const left = AI_KNOWLEDGE_TOPICS.filter(topic => !included.includes(topic))
+    const references = included.map(topic => `<reference name="${topic}">\n${texts[topic]}\n</reference>`)
     const skill = Object.values(SKILL)[0] ?? ''
-    return `# Knowledge: @talxis/base-controls\n\n<skill>\n${skill}\n</skill>\n\n${references.join('\n\n')}`
+    const note = left.length ? `\n\nThe references ${left.join(', ')} are not included here. If the request needs one of them, say which.` : ''
+    return `# Knowledge: @talxis/base-controls\n\n<skill>\n${skill}\n</skill>\n\n${references.join('\n\n')}${note}`
 }
 
 /** The system prompt: the page's rules, then the knowledge base, which is the cached part. */

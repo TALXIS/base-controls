@@ -51,6 +51,8 @@ if (!values['no-agents-md']) {
 This project builds its UI from \`@talxis/base-controls\`. Before you write or change code that uses it, read
 \`${skillPath}/SKILL.md\` and the reference files it points to. Use the library's controls and their
 extension points (props, \`components\` slots, hooks, modules) instead of writing your own grids, forms or maps.
+For custom UI, call a slot's exported default with changed props or wrap it, and build new pieces from the
+control's own parts (such as \`Grid.Cell.*\`), never from raw markup.
 ${END}`;
     const existing = existsSync(agentsMd) ? await readFile(agentsMd, 'utf8') : '';
     const block = new RegExp(`${BEGIN}[\\s\\S]*?${END}`);

@@ -2,7 +2,7 @@ import React from 'react'
 import { Icon, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { storyHref, toStoryId } from '../demos/demo'
-import { GUIDES, IGuide } from './guide'
+import { getParent, getSubpages, GUIDES, IGuide } from './guide'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -90,6 +90,39 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
             background: theme.palette.neutralLighter,
         },
     },
+    parentLink: {
+        fontSize: 14,
+        fontWeight: 600,
+    },
+    subpages: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+        gap: 12,
+    },
+    subpage: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        padding: 16,
+        borderRadius: 8,
+        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        color: 'inherit',
+        textDecoration: 'none',
+        selectors: {
+            ':hover': { background: theme.palette.neutralLighterAlt, borderColor: theme.palette.neutralTertiaryAlt },
+        },
+    },
+    subpageTitle: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        fontSize: 16,
+        fontWeight: 600,
+        color: theme.palette.themePrimary,
+    },
+    subpageText: {
+        color: theme.semanticColors.bodySubtext,
+    },
     usedIn: {
         display: 'flex',
         flexWrap: 'wrap',
@@ -123,6 +156,9 @@ export const GuidePage = (props: IGuidePageProps) => {
     const index = GUIDES.indexOf(guide)
     const previous = GUIDES[index - 1]
     const next = GUIDES[index + 1]
+    const parent = getParent(guide)
+    const subpages = getSubpages(guide)
+    const labelOf = (other: IGuide) => other.parent ? `${other.parent}: ${other.title}` : other.title
 
     const scrollTo = (title: string) => (event: React.MouseEvent) => {
         event.preventDefault()
@@ -133,6 +169,7 @@ export const GuidePage = (props: IGuidePageProps) => {
         <div className={styles.header}>
             <div className={styles.badge}><Icon iconName={guide.iconName} /></div>
             <div className={styles.heading}>
+                {parent && <Link className={styles.parentLink} href={storyHref(parent.id)} target='_top'>{parent.title}</Link>}
                 <h1 className={styles.title}>{guide.title}</h1>
                 <Text className={styles.lead}>{renderInline(guide.lead)}</Text>
                 <pre className={styles.imports}>{guide.imports}</pre>
@@ -141,6 +178,12 @@ export const GuidePage = (props: IGuidePageProps) => {
                 </div>}
             </div>
         </div>
+        {subpages.length > 0 && <div className={styles.subpages}>
+            {subpages.map(subpage => <a key={subpage.id} className={styles.subpage} href={storyHref(subpage.id)} target='_top'>
+                <span className={styles.subpageTitle}><Icon iconName={subpage.iconName} />{subpage.title}</span>
+                <Text className={styles.subpageText}>{renderInline(subpage.lead)}</Text>
+            </a>)}
+        </div>}
         {guide.sections.map(section => <section key={section.title} id={anchorOf(section.title)} className={styles.section}>
             <h2 className={styles.sectionTitle}>{section.title}</h2>
             <Text className={styles.text}>{renderInline(section.text)}</Text>
@@ -155,8 +198,8 @@ export const GuidePage = (props: IGuidePageProps) => {
             {guide.usedIn!.map(title => <Link key={title} href={storyHref(toStoryId(`Example apps/${title}`, title))} target='_top'>{title}</Link>)}
         </div>}
         <div className={styles.nav}>
-            {previous ? <Link href={storyHref(previous.id)} target='_top'>← {previous.title}</Link> : <span />}
-            {next ? <Link href={storyHref(next.id)} target='_top'>{next.title} →</Link> : <span />}
+            {previous ? <Link href={storyHref(previous.id)} target='_top'>← {labelOf(previous)}</Link> : <span />}
+            {next ? <Link href={storyHref(next.id)} target='_top'>{labelOf(next)} →</Link> : <span />}
         </div>
     </div>
 }

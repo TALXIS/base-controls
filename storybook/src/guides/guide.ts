@@ -2,10 +2,10 @@ import type { IGridExampleFile } from '../grid/GridLivePreview'
 import type { IAiKnowledgeTopic } from '../ai/aiPrompt'
 import { toStoryId } from '../demos/demo'
 
-/** The sidebar groups that hold guides, in their order. */
-export const GUIDE_GROUPS = ['Fields', 'Controls', 'Customise'] as const
+import { GUIDE_GROUPS, GUIDE_ORDER, GUIDE_SUBPAGES, IGuideGroup } from './order'
 
-export type IGuideGroup = typeof GUIDE_GROUPS[number]
+export { GUIDE_GROUPS, GUIDE_ORDER, GUIDE_SUBPAGES }
+export type { IGuideGroup }
 
 /** One live example on a guide page, with its own files. */
 export interface IGuideSectionDefinition {
@@ -21,6 +21,8 @@ export interface IGuideSectionDefinition {
 /** What a `guide.ts` exports as `guide`. */
 export interface IGuideDefinition {
     group: IGuideGroup
+    /** The title of the guide this one is a subpage of, in the same group. */
+    parent?: string
     title: string
     /** One or two sentences: what it is and when to use it. */
     lead: string
@@ -42,6 +44,8 @@ export interface IGuideSection extends IGuideSectionDefinition {
 export interface IGuide extends Omit<IGuideDefinition, 'sections'> {
     /** The story id. */
     id: string
+    /** The story's title in the sidebar, such as `Controls/Grid/Editing`. */
+    path: string
     /** The folder under `src/guides`, such as `controls/grid`. */
     folder: string
     sections: IGuideSection[]
@@ -61,24 +65,46 @@ const loadExample = (folder: string, example: string): IGridExampleFile[] => {
     return order.filter(name => names.includes(name)).map(name => ({ name, code: SOURCES[prefix + name] }))
 }
 
-/** Every guide, in the order of `GUIDE_ORDER`. */
-export const GUIDE_ORDER: Record<IGuideGroup, string[]> = {
-    Fields: ['Text', 'Number and currency', 'Date and time', 'Duration', 'Lookup', 'Option set', 'Multi-select option set', 'Two options'],
-    Controls: ['Dataset control', 'Grid', 'Task grid and Gantt', 'Checklist', 'Form', 'Map', 'Ribbon'],
-    Customise: ['Theming', 'Languages', 'Slots', 'Hooks', 'Modules', 'A control of your own'],
+
+
+const OVERVIEW = 'Overview'
+
+const getPath = (definition: IGuideDefinition) => {
+    if (definition.parent) {
+        return `${definition.group}/${definition.parent}/${definition.title}`
+    }
+    return GUIDE_SUBPAGES[definition.title] ? `${definition.group}/${definition.title}/${OVERVIEW}` : `${definition.group}/${definition.title}`
 }
 
+const getStoryName = (definition: IGuideDefinition) => !definition.parent && GUIDE_SUBPAGES[definition.title] ? OVERVIEW : definition.title
+
+const getRank = (guide: IGuide) => {
+    const top = guide.parent ?? guide.title
+    return [GUIDE_GROUPS.indexOf(guide.group), GUIDE_ORDER[guide.group].indexOf(top), guide.parent ? 1 + (GUIDE_SUBPAGES[top] ?? []).indexOf(guide.title) : 0]
+}
+
+const compareRanks = (a: number[], b: number[]) => a.map((value, index) => value - b[index]).find(difference => difference !== 0) ?? 0
+
+/** Every guide, in sidebar order: each parent before its subpages. */
 export const GUIDES: IGuide[] = Object.entries(DEFINITIONS)
     .map(([path, definition]) => {
         const folder = path.slice(2, -'/guide.ts'.length)
+        const storyPath = getPath(definition)
         return {
             ...definition,
             folder,
-            id: toStoryId(`${definition.group}/${definition.title}`, definition.title),
+            path: storyPath,
+            id: toStoryId(storyPath, getStoryName(definition)),
             sections: definition.sections.map(section => ({ ...section, files: loadExample(folder, section.example) })),
         }
     })
-    .sort((a, b) => GUIDE_GROUPS.indexOf(a.group) - GUIDE_GROUPS.indexOf(b.group) || GUIDE_ORDER[a.group].indexOf(a.title) - GUIDE_ORDER[b.group].indexOf(b.title))
+    .sort((a, b) => compareRanks(getRank(a), getRank(b)))
+
+/** The subpages of a guide, in their order. */
+export const getSubpages = (guide: IGuide): IGuide[] => GUIDES.filter(candidate => candidate.group === guide.group && candidate.parent === guide.title)
+
+/** The guide a subpage belongs to. */
+export const getParent = (guide: IGuide): IGuide | undefined => GUIDES.find(candidate => candidate.group === guide.group && !candidate.parent && candidate.title === guide.parent)
 
 /** The guide in a folder under `src/guides`, such as `controls/grid`. */
 export const getGuide = (folder: string): IGuide => {

@@ -1,7 +1,7 @@
 import React from 'react'
 import { DefaultButton, Icon, ITheme, Link, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
-import { IDemo, storyHref, toStoryId } from '../demos/demo'
+import { IDemo, storyHref } from '../demos/demo'
 import { GUIDES, IGuideGroup } from './guide'
 import FIRST_LIST from './introduction/GridExample.tsx?raw'
 
@@ -180,7 +180,7 @@ export interface IIntroductionPageProps {
 export const IntroductionPage = (props: IIntroductionPageProps) => {
     const theme = useTheme()
     const styles = React.useMemo(() => getStyles(theme), [theme])
-    const guideId = (group: IGuideGroup, title: string) => toStoryId(`${group}/${title}`, title)
+    const guideId = (group: IGuideGroup, title: string) => GUIDES.find(guide => guide.group === group && guide.title === title && !guide.parent)!.id
 
     return <div className={styles.root}>
         <div className={styles.hero}>
@@ -203,7 +203,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                     <Text className={styles.partHeader}><Icon iconName={part.iconName} className={styles.partIcon} />{part.group}</Text>
                     <Text className={styles.partText}>{part.text}</Text>
                     <div className={styles.links}>
-                        {GUIDES.filter(guide => guide.group === part.group).map(guide => <Link key={guide.id} href={storyHref(guide.id)} target='_top'>{guide.title}</Link>)}
+                        {GUIDES.filter(guide => guide.group === part.group && !guide.parent).map(guide => <Link key={guide.id} href={storyHref(guide.id)} target='_top'>{guide.title}</Link>)}
                     </div>
                 </div>)}
             </div>
@@ -227,7 +227,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
             <ol className={styles.steps}>
                 <li><Text><b>Props</b> switch features on and off: editing, totals, colours, views, the height.</Text></li>
                 <li><Text><b>Theme and language</b> come from providers around the app. See <Link href={storyHref(guideId('Customise', 'Theming'))} target='_top'>Theming</Link> and <Link href={storyHref(guideId('Customise', 'Languages'))} target='_top'>Languages</Link>.</Text></li>
-                <li><Text><b><Link href={storyHref(guideId('Customise', 'Slots'))} target='_top'>Slots</Link></b> redraw one piece, such as a cell or a map pin, and can wrap the default instead of replacing it.</Text></li>
+                <li><Text><b><Link href={storyHref(guideId('Customise', 'Slots'))} target='_top'>Slots</Link></b> redraw one piece, such as a cell or a map pin: call the default with changed props, wrap it, or replace it, and build new pieces from the control's own parts.</Text></li>
                 <li><Text><b><Link href={storyHref(guideId('Customise', 'Hooks'))} target='_top'>Hooks</Link></b> change one decision a control makes, such as which rows are locked or what opening a record does.</Text></li>
                 <li><Text><b><Link href={storyHref(guideId('Customise', 'Modules'))} target='_top'>Modules</Link></b> add a whole feature: the built-in ones, such as grouping, or one of your own.</Text></li>
                 <li><Text><b><Link href={storyHref(guideId('Customise', 'A control of your own'))} target='_top'>A control of your own</Link></b> loads, fails and retries like the library's, when nothing above fits.</Text></li>

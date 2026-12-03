@@ -75,9 +75,15 @@ for (const group of new Set(definitions.map(demo => demo.group))) {
 }
 
 const GUIDES = path.join(STORYBOOK, 'src/guides');
-const guideSource = read(path.join(GUIDES, 'guide.ts'));
-const guideOrder = Object.fromEntries([...guideSource.match(/GUIDE_ORDER[^=]*= \{([\s\S]*?)\n\}/)[1].matchAll(/(\w+): \[([^\]]*)\]/g)]
-    .map(([, group, titles]) => [group, [...titles.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, title]) => title.replace(/\\'/g, "'"))]));
+const orderSource = read(path.join(GUIDES, 'order.ts'));
+const parseTitles = text => [...text.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, title]) => title.replace(/\\'/g, "'"));
+const parseRecord = name => Object.fromEntries([...orderSource.match(new RegExp(`${name}[^=]*= \\{([\\s\\S]*?)\\n\\}`))[1].matchAll(/(?:'((?:[^'\\]|\\.)*)'|(\w+)): \[([^\]]*)\]/g)]
+    .map(([, quoted, bare, titles]) => [(quoted ?? bare).replace(/\\'/g, "'"), parseTitles(titles)]));
+const guideOrder = parseRecord('GUIDE_ORDER');
+const guideSubpages = parseRecord('GUIDE_SUBPAGES');
+const storyPathOf = guide => guide.parent
+    ? `${guide.group}/${guide.parent}/${guide.title}`
+    : guideSubpages[guide.title] ? `${guide.group}/${guide.title}/Overview` : `${guide.group}/${guide.title}`;
 const guides = globSync(`${GUIDES}/*/*/guide.ts`).map(file => {
     const source = read(file);
     return {
@@ -85,6 +91,7 @@ const guides = globSync(`${GUIDES}/*/*/guide.ts`).map(file => {
         folder: path.relative(GUIDES, path.dirname(file)).split(path.sep).join('/'),
         group: source.match(/group: '([^']+)'/)?.[1],
         title: source.match(/title: '((?:[^'\\]|\\.)*)'/)?.[1].replace(/\\'/g, "'"),
+        parent: source.match(/parent: '((?:[^'\\]|\\.)*)'/)?.[1].replace(/\\'/g, "'"),
         examples: [...source.matchAll(/example: '([^']+)'/g)].map(([, example]) => example),
         knowledge: source.match(/knowledge: \[([^\]]*)\]/)?.[1].match(/'([^']+)'/g)?.map(topic => topic.slice(1, -1)) ?? [],
     };
@@ -99,8 +106,16 @@ for (const guide of guides) {
     if (guide.folder.split('/')[0] !== guide.group.toLowerCase()) {
         report(where, `is in the ${guide.group} group but under src/guides/${guide.folder.split('/')[0]}`);
     }
-    if (!guideOrder[guide.group]?.includes(guide.title)) {
-        report(where, `"${guide.title}" is not in GUIDE_ORDER.${guide.group} in guide.ts`);
+    if (guide.parent) {
+        if (!guideOrder[guide.group]?.includes(guide.parent)) {
+            report(where, `its parent "${guide.parent}" is not in GUIDE_ORDER.${guide.group} in order.ts`);
+        }
+        if (!guideSubpages[guide.parent]?.includes(guide.title)) {
+            report(where, `"${guide.title}" is not in GUIDE_SUBPAGES['${guide.parent}'] in order.ts`);
+        }
+    }
+    else if (!guideOrder[guide.group]?.includes(guide.title)) {
+        report(where, `"${guide.title}" is not in GUIDE_ORDER.${guide.group} in order.ts`);
     }
     for (const example of guide.examples) {
         const folder = path.join(GUIDES, guide.folder, example);
@@ -125,23 +140,31 @@ for (const guide of guides) {
             report(where, `knowledge names "${topic}", which is not in agent/references`);
         }
     }
-    const pageFiles = globSync(`${PAGES}/**/*.stories.tsx`).filter(file => read(file).includes(`title: '${guide.group}/${guide.title.replace(/'/g, "\\'")}'`));
+    const storyPath = storyPathOf(guide);
+    const pageFiles = globSync(`${PAGES}/**/*.stories.tsx`).filter(file => read(file).includes(`title: '${storyPath.replace(/'/g, "\\'")}'`));
     if (pageFiles.length !== 1) {
-        report(where, `expected one story titled "${guide.group}/${guide.title}" under src/pages, found ${pageFiles.length}`);
+        report(where, `expected one story titled "${storyPath}" under src/pages, found ${pageFiles.length}`);
     }
     else if (!read(pageFiles[0]).includes(`getGuide('${guide.folder}')`)) {
         report(path.relative(STORYBOOK, pageFiles[0]), `does not render getGuide('${guide.folder}')`);
     }
 }
 
+const sortSource = preview.match(/storySort:\s*\{\s*order:\s*(\[[\s\S]*?\n\s*\]),?\s*\}/)?.[1];
+const storySort = sortSource ? new Function(`return ${sortSource}`)() : [];
 for (const [group, titles] of Object.entries(guideOrder)) {
-    for (const title of titles.filter(title => !guides.some(guide => guide.group === group && guide.title === title))) {
-        report('guide.ts', `GUIDE_ORDER.${group} lists "${title}", which has no guide`);
+    for (const title of titles.filter(title => !guides.some(guide => guide.group === group && !guide.parent && guide.title === title))) {
+        report('order.ts', `GUIDE_ORDER.${group} lists "${title}", which has no guide`);
     }
-    const order = preview.match(new RegExp(`'${group}',\\s*\\[([^\\]]*)\\]`))?.[1];
-    const sorted = order ? [...order.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, title]) => title.replace(/\\'/g, "'")) : [];
-    if (sorted.join('|') !== titles.join('|')) {
-        report('preview.tsx', `storySort for "${group}" is [${sorted.join(', ')}], GUIDE_ORDER has [${titles.join(', ')}]`);
+    const expected = titles.flatMap(title => guideSubpages[title] ? [title, ['Overview', ...guideSubpages[title]]] : [title]);
+    const sorted = storySort[storySort.indexOf(group) + 1];
+    if (JSON.stringify(sorted) !== JSON.stringify(expected)) {
+        report('preview.tsx', `storySort for "${group}" is ${JSON.stringify(sorted)}, order.ts gives ${JSON.stringify(expected)}`);
+    }
+}
+for (const [parent, titles] of Object.entries(guideSubpages)) {
+    for (const title of titles.filter(title => !guides.some(guide => guide.parent === parent && guide.title === title))) {
+        report('order.ts', `GUIDE_SUBPAGES['${parent}'] lists "${title}", which has no guide`);
     }
 }
 

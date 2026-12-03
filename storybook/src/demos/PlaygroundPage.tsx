@@ -98,12 +98,21 @@ export const PlaygroundPage = (props: IPlaygroundPageProps) => {
                 options={[{ key: 'blank', text: 'A blank list' }, ...props.demos.map(demo => ({ key: demo.id, text: demo.title }))]}
                 onChange={(_event, option) => setStarterId(String(option!.key))} />
         </div>
-        <GridExampleRunner
-            key={starterId}
-            seedCode={starter?.files ?? BLANK_FILES}
-            dataset={starter?.dataset}
-            tabs={['preview', 'code']}
-            editorHeight='640px'
-            assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: starter?.knowledge ?? BLANK_KNOWLEDGE }} />
+        {/* keyed: each starter brings its own runner hooks */}
+        <StarterRunner key={starterId} starter={starter} />
     </div>
+}
+
+const NO_EXTRAS = () => ({})
+
+const StarterRunner = (props: { starter?: IDemo }) => {
+    const { starter } = props
+    const extras = (starter?.useRunnerExtras ?? NO_EXTRAS)()
+    return <GridExampleRunner
+        {...extras}
+        seedCode={starter?.files ?? BLANK_FILES}
+        dataset={starter?.dataset}
+        tabs={starter?.dataset ? ['preview', 'code', 'data'] : ['preview', 'code']}
+        editorHeight='640px'
+        assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: starter?.knowledge ?? BLANK_KNOWLEDGE }} />
 }
