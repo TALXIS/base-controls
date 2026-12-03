@@ -66,6 +66,11 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
             gridTemplateColumns: 'minmax(0, 1fr)',
         },
     },
+    stacked: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 12,
+    },
     edited: {
         color: theme.semanticColors.bodySubtext,
         marginRight: 4,
@@ -213,10 +218,16 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
             case 'code':
                 return renderEditor()
             case 'split':
-                return <div className={styles.split}>
-                    <div>{renderEditor()}</div>
-                    {renderPreview()}
-                </div>
+                //three columns do not fit beside the assistant
+                return isAssistantOpen
+                    ? <div className={styles.stacked}>
+                        {renderPreview()}
+                        <div>{renderEditor()}</div>
+                    </div>
+                    : <div className={styles.split}>
+                        <div>{renderEditor()}</div>
+                        {renderPreview()}
+                    </div>
             case 'data':
                 return <div className={styles.frame}>
                     <Editor height='480px' language='json' value={describeProvider(renderedProvider ?? provider)} options={{ ...baseEditorOptions, readOnly: true, domReadOnly: true, padding: { top: 12, bottom: 12 } }} theme={monacoTheme} />

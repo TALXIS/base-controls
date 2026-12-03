@@ -1,6 +1,6 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
-import { DefaultButton, ITheme, mergeStyleSets, Pivot, PivotItem, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { DefaultButton, Dropdown, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { AiSettingsDialog } from '../ai/AiSettingsDialog'
 import { isLocalModel, useAiSettings } from '../ai/aiSettings'
@@ -75,6 +75,9 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         flexDirection: 'column',
         gap: 6,
     },
+    picker: {
+        maxWidth: 320,
+    },
     frame: {
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
         borderRadius: 6,
@@ -142,9 +145,12 @@ export const BuildWithAiPage = () => {
         <div className={styles.section}>
             <Text className={styles.sectionTitle}>The knowledge base</Text>
             <Text>What your agent reads, file by file.</Text>
-            <Pivot headersOnly overflowBehavior='menu' selectedKey={fileName} onLinkClick={item => setFileName(item?.props.itemKey)}>
-                {KNOWLEDGE.map(candidate => <PivotItem key={candidate.name} itemKey={candidate.name} headerText={candidate.name.replace(/\.md$/, '')} />)}
-            </Pivot>
+            <Dropdown
+                className={styles.picker}
+                label='File'
+                selectedKey={fileName}
+                options={KNOWLEDGE.map(candidate => ({ key: candidate.name, text: candidate.name }))}
+                onChange={(_event, option) => setFileName(option && String(option.key))} />
             <div className={styles.frame}>
                 <Editor height='560px' language='markdown' value={file?.text ?? ''} theme={monacoTheme} options={{ ...baseEditorOptions, readOnly: true, domReadOnly: true, lineNumbers: 'off', padding: { top: 12, bottom: 12 } }} />
             </div>
