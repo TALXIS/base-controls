@@ -9,7 +9,7 @@ const meta = {
 
 export default meta
 
-export const FormsFromDataverseFormXml: StoryObj = {
+export const FormsFromDataverseFormxml: StoryObj = {
     name: 'Forms from Dataverse FormXml',
     render: () => <GuidePage guide={getGuide('controls/form-dataverse')} />,
 }
