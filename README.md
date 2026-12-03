@@ -79,7 +79,7 @@ See the [Usage Guide](./docs/usage.md) for detailed examples covering precision,
 
 ## Storybook
 
-See what you can build at [talxis.github.io/base-controls](https://talxis.github.io/base-controls): finished demo apps you can click through, edit in place, and change by asking the built-in AI assistant. The assistant hands a prompt with the library's manual and your code to the AI chat you already use and applies the reply you paste back, so it needs no key. It can also ask a model on your computer through Ollama or LM Studio.
+[talxis.github.io/base-controls](https://talxis.github.io/base-controls) has a page for every field and control, each showing it working one feature at a time with code you can edit and copy, a guide to each way of customising them, and example apps built from them. Every example can be changed by asking the built-in AI assistant. The assistant hands a prompt with the library's manual and your code to the AI chat you already use and applies the reply you paste back, so it needs no key. It can also ask a model on your computer through Ollama or LM Studio.
 
 ## Building with a coding agent
 

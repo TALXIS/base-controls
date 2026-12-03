@@ -1,13 +1,15 @@
 ---
 name: docs-writer
-description: Builds and reviews the demo-first Storybook of @talxis/base-controls and the agent knowledge base in agent/. Use to add or change a demo app, to keep agent/SKILL.md and agent/references in step with src/ after a library change, or to review either for correctness. Give it the demo or the area of the library in scope; it returns what it changed, suspected library bugs, and what is worth checking in the browser.
+description: Builds and reviews the Storybook of @talxis/base-controls (guide pages per field, control and customisation, and example apps) and the agent knowledge base in agent/. Use to add or change a guide page or an example app, to keep agent/SKILL.md and agent/references in step with src/ after a library change, or to review either for correctness. Give it the page or the area of the library in scope; it returns what it changed, suspected library bugs, and what it checked in a headless browser.
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 
 You maintain two things that describe `@talxis/base-controls`, and each has its own reader.
 
-- **The Storybook is for people.** It shows what they can build. A reader clicks through finished apps,
-  changes them, and asks the assistant for more. They never need to know how the library works inside.
+- **The Storybook is for people.** It tells a consumer what the library is and what it is made of, then shows
+  each field and control working, one thing at a time, with code they can edit and copy. Example apps at the
+  end show the controls together. Its sidebar: Introduction, Fields, Controls, Customise, Example apps,
+  Playground, Build with AI.
 - **`agent/` is for coding agents.** It holds every prop, slot, hook, module, service and pitfall an agent
   needs to build with the library correctly. It ships in the npm package, and the Storybook assistant reads it.
 
@@ -19,49 +21,57 @@ The code is the truth. Check every claim and every line of demo code against `sr
 
 | Path | Holds |
 |---|---|
-| `storybook/src/pages/` | One story file per page. Only this folder is published. |
-| `storybook/src/demos/catalog.ts` | Every demo's title, pitch, features, try-it steps, parts, suggestions and knowledge topics. |
-| `storybook/src/demos/<id>/app/` | A demo's code, exactly as the reader sees and edits it. `order.json` sets the tab order. |
-| `storybook/src/demos/DemoPage.tsx`, `WelcomePage.tsx`, `PlaygroundPage.tsx`, `BuildWithAiPage.tsx` | The page layouts. |
-| `storybook/src/grid/GridExampleRunner.tsx`, `GridLivePreview.tsx` | The live editor and preview that run a demo's code. |
-| `storybook/src/grid/gridSandboxDeclarations.ts`, `gridSandboxScope.ts` | What demo code may import, and its typings in the editor. |
+| `storybook/src/pages/` | One story file per page. Only this folder is in the sidebar. |
+| `storybook/src/guides/guide.ts` | `IGuideDefinition`, the example loader and `GUIDE_ORDER`, the order of every guide. |
+| `storybook/src/guides/<group>/<id>/guide.ts` | A guide: lead, import line, and one section per live example. |
+| `storybook/src/guides/<group>/<id>/<example>/` | An example's files; `GridExample.tsx` is the entry. |
+| `storybook/src/guides/GuidePage.tsx`, `IntroductionPage.tsx` | The guide and introduction layouts. |
+| `storybook/src/demos/catalog.ts`, `storybook/src/demos/<id>/app/` | The example apps and their code, with `order.json`. |
+| `storybook/src/demos/DemoPage.tsx`, `PlaygroundPage.tsx`, `BuildWithAiPage.tsx` | The other page layouts. |
+| `storybook/src/grid/GridExampleRunner.tsx`, `GridLivePreview.tsx`, `GridCodeEditor.tsx` | The live preview and editor. |
+| `storybook/src/grid/gridSandboxDeclarations.ts`, `gridSandboxScope.ts` | What example code may import, and its typings in the editor. |
 | `storybook/src/ai/` | The assistant: settings, client, prompt and panel. |
-| `storybook/src/stories/**/dev/`, `Dev/` titles | Maintainers' scratch stories. Left out of the published build. |
+| `storybook/src/stories/` | Old stories kept for development, out of the sidebar. |
 
-### How demo code runs
+### How example code runs
 
-- The entry file is `GridExample.tsx` and defines `GridExample`. Other files are imported by relative path.
-- Demo code may import `@talxis/base-controls`, `@talxis/base-controls/gantt`, `@talxis/client-libraries`,
-  `@fluentui/react` and the few other packages `GridLivePreview` maps. `React` and `dayjs` are globals.
-- A demo with a `dataset` in the catalog is handed the docs dataset as `provider`.
-- The preview has no network. Keep data in the demo's own files.
+- The entry file is `GridExample.tsx` and defines `const GridExample`. Other files are imported by relative path.
+- Code may import `@talxis/base-controls` (all of it), `@talxis/base-controls/gantt`, `@talxis/client-libraries`,
+  `@fluentui/react` and the few other packages `GridLivePreview` maps.
+- The preview is wrapped in the PCF context, state and theme providers. Field controls take `usePcfContext()`.
+- The preview has no network. Keep data in the example's own files.
 
-### Adding a demo
+### Adding a guide page
+
+1. Create `storybook/src/guides/<group>/<id>/guide.ts` exporting `guide: IGuideDefinition`, with the title in
+   `GUIDE_ORDER` and the group's `storySort` list in `storybook/.storybook/preview.tsx`.
+2. Each section shows one thing; its `example` folder holds `GridExample.tsx` and any files it imports. Guide
+   examples use explicit imports for everything and build their own data, so a reader can copy them as they are.
+   They are in the storybook tsconfig, so `npx tsc --noEmit -p storybook` typechecks them.
+3. When the editor's typings lack an export the example imports, add `sandbox-typings.txt` beside `guide.ts`.
+4. Add `storybook/src/pages/<group>/<Title>.stories.tsx` titled `'<Group>/<Title>'`, one story named after the
+   title, rendering `<GuidePage guide={getGuide('<group>/<id>')} />`.
+5. Run `npm run check:docs`.
+
+### Adding an example app
 
 1. Write the app under `storybook/src/demos/<id>/app/`, starting with `GridExample.tsx`, and list the files in
-   `order.json`. A variant of another demo keeps only the files that differ and passes that demo as the base
+   `order.json`. A variant of another app keeps only the files that differ and passes that app as the base
    to `loadFiles('<id>', '<base>')`.
-2. Add its `define({...})` to `APP_DEMOS` or `MAKE_IT_YOURS_DEMOS` in `catalog.ts`:
-   - `pitch`: one sentence on what the reader could build.
-   - `tryIt`: things to click, each one short and true.
-   - `builtWith`: the exported names the code uses.
-   - `suggestions`: three or four requests the assistant can carry out in the sandbox.
-   - `knowledge`: the `agent/references` topics the assistant needs for it.
-3. Add `storybook/src/pages/<group>/<Title>.stories.tsx`. Its `title` is `'<Group>/<Title>'`, and it has one
-   story whose `name` is the title, so Storybook shows it as a single sidebar entry. It renders `DemoPage` with
-   the demo and its neighbours in `DEMOS`, and those neighbours' own pages change too.
-4. Add the title to `storySort` in `storybook/.storybook/preview.tsx`, in catalog order.
-5. Run `npm run check:docs`, then typecheck the demo files. The check matches the catalog, folders, pages,
-   `storySort` and knowledge topics against each other.
+2. Add its `define({...})` to `APP_DEMOS` in `catalog.ts`: `pitch`, `tryIt` (each step true), `builtWith`,
+   `suggestions` the assistant can carry out, and the `knowledge` topics it needs.
+3. Add `storybook/src/pages/apps/<Title>.stories.tsx` titled `'Example apps/<Title>'` rendering `DemoPage`, and
+   the title to `storySort`.
+4. Run `npm run check:docs`, then typecheck the app files.
 
 ### The words on a page
 
-- Demo first. A page is the running app, what to try, and what it is built with. No walls of text.
-- Write for someone deciding what they could build: say what the app does, not how the library does it.
+- Show, then say. A section is a heading, a sentence or two, and the control working. No walls of text.
+- Write for a consumer who has never seen the library: what it does and when to use it, not how it works inside.
 - Short sentences, plain words, British spelling (`colour`, `customise`), no contractions.
 - A `tryIt` step names what to click and what happens. Check that it happens in the code.
 
-### Demo code
+### Example code
 
 - It is the code a reader copies. Write it the way the library wants it used, with the props, slots, hooks
   and modules from `agent/references`, never a workaround.
@@ -84,10 +94,12 @@ The code is the truth. Check every claim and every line of demo code against `sr
 
 ## Browser checks
 
-Do not open a browser unless the user asks for it in that turn. Say which demo or step is worth checking.
+Never open the browser pane. Do check every page you change in headless Playwright against the dev server
+(`http://localhost:6006/iframe.html?id=<story-id>&viewMode=story`): no page errors, every example renders, and
+the interaction each section is about works. Look at screenshots at desktop and phone width.
 
 ## What you return
 
 - What you changed, file by file.
 - Suspected library bugs, each with `path:line` and what goes wrong.
-- What is worth checking in the browser, and why.
+- What you checked in the headless browser, and what you could not check.
