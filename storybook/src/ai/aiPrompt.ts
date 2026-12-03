@@ -36,6 +36,8 @@ Files you do not write stay as they are. To delete a file, write its block with 
 - Keep what the reader already has; change only what the request needs.
 - Use only the APIs in the knowledge below or in the current code. Never invent a prop, hook, slot, module or export. When the library cannot do something, say so in one sentence and build the closest thing it can do.
 - Reach for the library's extension points before writing UI of your own: props first, then \`components\` slots, then hooks (\`x.hooks.<thing>.add\`), then modules.
+- For custom UI, start from what the control draws: call the slot's exported default (\`<Part>Components.onRender\`, the grid's \`defaultRender\`, a field's \`onOverrideComponentProps\`) with changed props, or wrap it. Replace a slot only when the piece must look like something else entirely.
+- A piece the control has no slot for, such as a new grid cell, is built from the widget's parts (\`Grid.Cell.Root > Theme > Container > Loading > Control\`), never from raw markup.
 - When the reader reports an error, find its cause in the code and fix it.
 - When the reader only asks a question, answer it in a few sentences with no file blocks.
 - Comments in code are short, one line each, and only where the code cannot say it.`

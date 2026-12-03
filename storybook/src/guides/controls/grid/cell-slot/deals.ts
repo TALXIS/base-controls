@@ -11,7 +11,7 @@ export const DEAL_COLUMNS: IColumn[] = [
         { Value: 5, Label: 'Lost', Color: '#a4262c' },
     ] } },
     { name: 'value', displayName: 'Value', dataType: DataTypes.Currency, visualSizeFactor: 130 },
-    { name: 'probability', displayName: 'Probability (%)', dataType: DataTypes.WholeNone, visualSizeFactor: 140 },
+    { name: 'probability', displayName: 'Probability', dataType: DataTypes.WholeNone, visualSizeFactor: 140 },
     { name: 'closedate', displayName: 'Close date', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 130 },
     { name: 'recurring', displayName: 'Recurring', dataType: DataTypes.TwoOptions, visualSizeFactor: 110, metadata: { OptionSet: [
         { Value: 0, Label: 'No', Color: '#8a8886' },

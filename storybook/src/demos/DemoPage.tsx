@@ -5,7 +5,7 @@ import { IDemo, storyHref } from './demo'
 
 const NO_EXTRAS = () => ({})
 
-const getStyles = (theme: ITheme, color: string) => mergeStyleSets({
+const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
         maxWidth: 1600,
         margin: '0 auto',
@@ -32,8 +32,8 @@ const getStyles = (theme: ITheme, color: string) => mergeStyleSets({
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: 24,
-        color: '#fff',
-        background: color,
+        color: theme.palette.themePrimary,
+        background: theme.palette.themeLighterAlt,
     },
     heading: {
         display: 'flex',
@@ -114,7 +114,7 @@ export interface IDemoPageProps {
 export const DemoPage = (props: IDemoPageProps) => {
     const theme = useTheme()
     const { demo } = props
-    const styles = React.useMemo(() => getStyles(theme, demo.color), [theme, demo.color])
+    const styles = React.useMemo(() => getStyles(theme), [theme])
     const extras = (demo.useRunnerExtras ?? NO_EXTRAS)()
 
     return <div className={styles.root}>

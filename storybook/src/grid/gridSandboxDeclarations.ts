@@ -2526,6 +2526,42 @@ interface ICellUi {
     Control: (props: ICellUiControlProps) => JSX.Element | null;
     Loading: (props: ICellUiLoadingProps) => JSX.Element | null;
     LockIcon: (props: ICellUiLockIconProps) => JSX.Element | null;
+    ValueRenderer: (props: ICellUiValueRendererProps) => JSX.Element;
+}
+
+interface ICellUiAffixIcon {
+    iconName?: string;
+    /** An image drawn in place of a named icon. */
+    iconUrl?: string;
+    title?: string;
+}
+
+/** One link of a value: an address it navigates to, a click it runs, or neither. */
+interface ICellUiValueRendererLink {
+    text: string;
+    href?: string;
+    onClick?: () => void;
+}
+
+/** What a value is drawn as. */
+type ICellUiValueRendererValue =
+    | { type: 'placeholder'; text: string }
+    | { type: 'text'; text: string }
+    | { type: 'link'; link: ICellUiValueRendererLink }
+    | { type: 'lookup'; links: (ICellUiValueRendererLink & { key: string })[] }
+    | { type: 'file'; file: IFileValue; isImage: boolean }
+    | { type: 'options'; options: IOptionSetRendererOption[] };
+
+interface ICellUiValueRendererProps {
+    value: ICellUiValueRendererValue;
+    /** Which edge the value reads from; defaults to 'left'. */
+    alignment?: IAlignment;
+    /** Whether the value wraps onto as many lines as it needs. */
+    isMultiline?: boolean;
+    prefixIcon?: ICellUiAffixIcon;
+    suffixIcon?: ICellUiAffixIcon;
+    className?: string;
+    components?: Partial<ICellUiValueRendererComponents>;
 }
 
 interface IFileValue {

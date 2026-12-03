@@ -17,8 +17,6 @@ export interface IDemo {
     pitch: string
     /** A Fluent v8 icon name for the gallery card. */
     iconName: string
-    /** The card's accent colour. */
-    color: string
     /** What the demo shows, as short tags. */
     features: string[]
     /** Things to click in the preview, each one short. */

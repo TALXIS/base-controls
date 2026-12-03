@@ -82,6 +82,46 @@ Props cover the switches a control was built with. Feature flags are `enable<Fea
 | Remove it | `() => null` |
 | Use React hooks in it | `props => <MyPiece {...props} />` (a slot is called during render, so it must not call `use…` itself) |
 
+Always start from the default. A replacement loses what the default did for free: the theme, the labels, keyboard handling, the accessible name. Replace a slot only when the piece must look like something else entirely.
+
+The grid's `columnControl` slot is the one handed its default as an argument. Change the props and hand them back:
+```tsx
+columnControl: {
+    onRender: (props, defaultRender) => defaultRender({
+        ...props,
+        components: { ...props.components, onRenderText: text => CellUiValueRendererComponents.onRenderText({ ...text, text: text.isPlaceholder ? text.text : `${text.text} %` }) },
+    }),
+}
+```
+
+### A new piece from the control's parts
+
+When the control has no slot for what you need, such as a column that is not in the provider, build the piece from the adapters the control is drawn from. Every widget is a namespace of them (`Grid.Cell.*`, `Grid.ColumnHeader.*`, `DatasetControl.Header/ViewSwitcher/QuickFind/Pagination/…`, `Checklist.NameCell`, `TaskGrid.TreeCell`, `FormV2.Tab/Section/Control`, `Map.Popup`). Composed, they keep the control's theme, state and behaviour; only your content is new. Draw that content with the widget's plain `Ui` parts too (`Grid.Cell.Ui.ValueRenderer` draws a value the way every cell does).
+
+```tsx
+const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
+    <Grid.Cell.Theme>
+        <Grid.Cell.Container>
+            <Grid.Cell.Loading>
+                <Grid.Cell.Control><WeightedValue /></Grid.Cell.Control>
+            </Grid.Cell.Loading>
+        </Grid.Cell.Container>
+    </Grid.Cell.Theme>
+</Grid.Cell.Root>
+
+const WeightedValue = () => {
+    const record = useGridCell().getRecord()
+    const text = usePcfContext().formatting.formatCurrency(Number(record.getValue('value')) * Number(record.getValue('probability')) / 100, 2)
+    return <Grid.Cell.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />
+}
+
+columns.hooks.columnDefinitions.add(columnDefs => {
+    columnDefs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted value', cellRenderer: WeightedCell, context: { alignment: 'right' } }))
+})
+```
+
+The library builds its own cells this way: `Checklist.NameCell` is `Grid.Cell.Field > Grid.Cell.Renderer` whose `columnControl` hands `GridValueRenderer` changed props. Never write a cell, header or pin from raw markup or from AG Grid's `ICellRendererParams`.
+
 Module factories take `components` for what the module draws: `createSortingModule({ components: { sortIcon: { onRenderIcon: props => … } } })`.
 
 Plain UI: every widget is a namespace exposing its UI parts that take props only: `Ribbon.Ui.CommandBar`, `DatasetControl.Ui.Container/Header/ViewSwitcher/…`, `FormV2Ui`, `Map.Ui.MarkerPin`, `GanttUi` (from `/gantt`). Use them to draw the same look from your own state.

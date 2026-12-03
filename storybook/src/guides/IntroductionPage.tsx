@@ -70,9 +70,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         flexDirection: 'column',
         gap: 8,
         padding: 20,
-        borderRadius: 12,
+        borderRadius: 8,
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
-        borderTopWidth: 4,
     },
     partHeader: {
         display: 'flex',
@@ -80,6 +79,9 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         gap: 8,
         fontSize: 18,
         fontWeight: 600,
+    },
+    partIcon: {
+        color: theme.palette.themePrimary,
     },
     partText: {
         color: theme.semanticColors.bodySubtext,
@@ -136,7 +138,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: 18,
-        color: '#fff',
+        color: theme.palette.themePrimary,
+        background: theme.palette.themeLighterAlt,
     },
     appText: {
         display: 'flex',
@@ -145,23 +148,20 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
 })
 
-const PARTS: { group: IGuideGroup, iconName: string, color: string, text: string }[] = [
+const PARTS: { group: IGuideGroup, iconName: string, text: string }[] = [
     {
         group: 'Fields',
         iconName: 'TextField',
-        color: '#0f6cbd',
         text: 'An input for one value of each Dataverse data type. Each formats and parses in the user\'s own settings, validates, and reports the new value back to you.',
     },
     {
         group: 'Controls',
         iconName: 'Table',
-        color: '#8764b8',
         text: 'Widgets for many records: lists with views, editable grids, task plans with a Gantt chart, checklists, forms, maps and ribbons. They load from a data provider and draw their cells with the fields.',
     },
     {
         group: 'Customise',
         iconName: 'Edit',
-        color: '#c239b3',
         text: 'Every control changes in steps: your theme and language, then props, slots that redraw a piece, hooks that change a decision, modules that add a feature, and controls of your own.',
     },
 ]
@@ -199,8 +199,8 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
             <h2 className={styles.sectionTitle}>What it is made of</h2>
             <Text className={styles.sectionLead}>Three groups of pages, one for each layer. Each page shows one control working, one thing at a time, with code you can edit and copy.</Text>
             <div className={styles.parts}>
-                {PARTS.map(part => <div key={part.group} className={styles.part} style={{ borderTopColor: part.color }}>
-                    <Text className={styles.partHeader}><Icon iconName={part.iconName} style={{ color: part.color }} />{part.group}</Text>
+                {PARTS.map(part => <div key={part.group} className={styles.part}>
+                    <Text className={styles.partHeader}><Icon iconName={part.iconName} className={styles.partIcon} />{part.group}</Text>
                     <Text className={styles.partText}>{part.text}</Text>
                     <div className={styles.links}>
                         {GUIDES.filter(guide => guide.group === part.group).map(guide => <Link key={guide.id} href={storyHref(guide.id)} target='_top'>{guide.title}</Link>)}
@@ -239,7 +239,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
             <Text className={styles.sectionLead}>Whole apps built from these controls. Click through them, then read and change their code.</Text>
             <div className={styles.apps}>
                 {props.apps.map(app => <a key={app.id} className={styles.app} href={storyHref(app.id)} target='_top'>
-                    <span className={styles.appIcon} style={{ background: app.color }}><Icon iconName={app.iconName} /></span>
+                    <span className={styles.appIcon}><Icon iconName={app.iconName} /></span>
                     <span className={styles.appText}>
                         <Text styles={{ root: { fontWeight: 600 } }}>{app.title}</Text>
                         <Text variant='small' styles={{ root: { color: theme.semanticColors.bodySubtext } }}>{app.pitch}</Text>

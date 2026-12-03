@@ -37,7 +37,11 @@ A React 16.8/17 library of finished business UI built on Fluent UI v8: lists tha
 ## How to customise, cheapest first
 
 1. **Props.** `enable*` flags, `height`, `stateKey`, `fieldMapping`, view definitions. Check the control's reference for what each prop does and whether it is read live or only at mount.
-2. **Slots.** Every element a control draws is a slot in its `components` prop: `components={{ <piece>: { onRender<Piece>: (props, defaultRender) => … } }}`. A slot gets render props and the default render, so you can wrap the default instead of rewriting it. A slot that needs React hooks renders a component of yours.
+2. **Slots and parts.** Start from what the control already draws, in this order:
+   - **Call the default with changed props.** Every slot in a `components` prop has its default exported beside it as `<Part>Components`: `onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, align: 'end' })`. The grid's `columnControl.onRender(props, defaultRender)` is the one slot handed its default as an argument. A field control (all but `TwoOptions`) takes `onOverrideComponentProps` to change the props of the Fluent component it draws.
+   - **Wrap the default**, or return `null` to leave the piece out.
+   - **Replace the slot** with your own component, drawn from the render props alone. A slot that needs React hooks returns a component of yours.
+   - **Build a new piece from the control's parts.** Each widget is a namespace of the adapters it is drawn from: a new grid cell is `Grid.Cell.Root > Theme > Container > Loading > Control > your content`, so it keeps the row's theme, selection and focus. Never draw a cell, header or pin from raw markup or AG Grid params.
 3. **Hooks.** Change one decision a control makes, such as what opening a record does or which rows are locked: `runtime.hooks.<thing>.add(hook, priority?)` inside `onSetup`. `add` returns the remover.
 4. **Modules.** A feature you add to a control's `modules` list: the built-in ones are `create…Module()` factories; one of your own is an object with a `name` and `onLoad`, typed by augmenting the control's module map (`IGridModuleMap`, …) with `declare module '@talxis/base-controls'`.
 5. **Parts of your own.** A component placed among a control's parts (inside `DatasetControl`, beside the ribbon) that reads the control with `useDatasetControl()`, `useDataProvider()` and the like.
@@ -54,7 +58,7 @@ A React 16.8/17 library of finished business UI built on Fluent UI v8: lists tha
 - Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
 - `LeafletMap` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
 - Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls; v9 works too but the controls draw v8.
-- Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a component placed inside a control; a *service* is an object a runtime provides by key; a *runtime* is a control's state and logic.
+- Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, and its plain `Ui`; a *service* is an object a runtime provides by key; a *runtime* is a control's state and logic.
 
 ## Reference files
 

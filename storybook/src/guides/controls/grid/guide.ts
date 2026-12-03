@@ -46,10 +46,10 @@ export const guide: IGuideDefinition = {
             suggestions: ['Lock only the Value column of won deals', 'Lock deals that close in the past'],
         },
         {
-            title: 'Draw a cell your own way',
-            text: 'A column\'s `columnControl` slot draws its values. Here the probability shows as a bar, and `defaultRender` keeps the usual look where you want it.',
+            title: 'Change how a column draws its values',
+            text: 'A column\'s `columnControl` slot is handed the cell\'s props and `defaultRender`, the grid\'s own drawing. Hand the props back changed and the cell keeps everything else: here the text slot inside the default adds a percent sign to each probability. To draw the value as something else entirely, see Slots.',
             example: 'cell-slot',
-            suggestions: ['Colour the bar red below 30%', 'Show the value of won deals in bold'],
+            suggestions: ['Write the probability of won deals as Won', 'Write each close date as the number of days left'],
         },
     ],
 }

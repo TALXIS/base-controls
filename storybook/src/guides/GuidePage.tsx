@@ -2,15 +2,9 @@ import React from 'react'
 import { Icon, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { storyHref, toStoryId } from '../demos/demo'
-import { GUIDES, IGuide, IGuideGroup } from './guide'
+import { GUIDES, IGuide } from './guide'
 
-const GROUP_COLORS: Record<IGuideGroup, string> = {
-    Fields: '#0f6cbd',
-    Controls: '#8764b8',
-    Customise: '#c239b3',
-}
-
-const getStyles = (theme: ITheme, color: string) => mergeStyleSets({
+const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
         maxWidth: 1600,
         margin: '0 auto',
@@ -32,13 +26,13 @@ const getStyles = (theme: ITheme, color: string) => mergeStyleSets({
         flex: '0 0 auto',
         width: 48,
         height: 48,
-        borderRadius: 12,
+        borderRadius: 8,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: 24,
-        color: '#fff',
-        background: color,
+        color: theme.palette.themePrimary,
+        background: theme.palette.themeLighterAlt,
     },
     heading: {
         display: 'flex',
@@ -125,7 +119,7 @@ export interface IGuidePageProps {
 export const GuidePage = (props: IGuidePageProps) => {
     const theme = useTheme()
     const { guide } = props
-    const styles = React.useMemo(() => getStyles(theme, GROUP_COLORS[guide.group]), [theme, guide.group])
+    const styles = React.useMemo(() => getStyles(theme), [theme])
     const index = GUIDES.indexOf(guide)
     const previous = GUIDES[index - 1]
     const next = GUIDES[index + 1]

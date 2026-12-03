@@ -75,6 +75,12 @@ The code is the truth. Check every claim and every line of demo code against `sr
 
 - It is the code a reader copies. Write it the way the library wants it used, with the props, slots, hooks
   and modules from `agent/references`, never a workaround.
+- Custom UI starts from what the control draws. Call a slot's exported default (`<Part>Components.onRender`,
+  the grid's `defaultRender`, a field's `onOverrideComponentProps`) with changed props, wrap it, or leave it
+  out; replace a slot only when the piece must look like something else entirely. A piece the control has
+  no slot for, such as a new cell, is composed from the widget's adapters (`Grid.Cell.Root > Theme >
+  Container > Loading > Control`), never from raw markup or AG Grid params. See
+  `agent/references/extension-model.md`.
 - Follow the repository's comment rules in `CLAUDE.md`: few comments, one line each.
 - Keep data small and believable, in its own file.
 

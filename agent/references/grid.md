@@ -452,9 +452,13 @@ probability.cellRendererParams = { components: { columnControl: { onRender: (pro
 
 **Column of your own (unbound)**
 ```tsx
-const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}><Grid.Cell.Theme><Grid.Cell.Container><Grid.Cell.Control>
-    <Weighted /></Grid.Cell.Control></Grid.Cell.Container></Grid.Cell.Theme></Grid.Cell.Root>;
-const Weighted = () => { const record = useGridCell().getRecord(); return <span>{Number(record.getValue('value')) * Number(record.getValue('probability')) / 100}</span>; };
+const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}><Grid.Cell.Theme><Grid.Cell.Container><Grid.Cell.Loading><Grid.Cell.Control>
+    <Weighted /></Grid.Cell.Control></Grid.Cell.Loading></Grid.Cell.Container></Grid.Cell.Theme></Grid.Cell.Root>;
+const Weighted = () => {
+    const record = useGridCell().getRecord();
+    const text = usePcfContext().formatting.formatCurrency(Number(record.getValue('value')) * Number(record.getValue('probability')) / 100, 2);
+    return <Grid.Cell.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />;
+};
 columns.hooks.columnDefinitions.add(defs => defs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted', initialWidth: 140, cellRenderer: WeightedCell, valueGetter: p => p.data ? Number(p.data.getValue('value')) : null, context: { alignment: 'right' } })));
 ```
 

@@ -27,7 +27,6 @@ export const APP_DEMOS = [
         title: 'Store openings',
         pitch: 'A small app for a coffee chain opening new stores: views, editing, a map, a form in a panel and an opening plan on a timeline.',
         iconName: 'Shop',
-        color: '#8764b8',
         features: ['Views', 'Inline editing', 'Totals', 'Ribbon commands', 'Map view', 'Form in a panel', 'Gantt chart'],
         tryIt: [
             'Double-click a floor area, change it, then Save: the sum under it follows.',
@@ -51,7 +50,6 @@ export const APP_DEMOS = [
         title: 'Sales pipeline',
         pitch: 'An editable deals grid on AG Grid. Switch features on and off to see what the grid does by itself and what a few lines of code add.',
         iconName: 'Financial',
-        color: '#107c10',
         features: ['Editing', 'Auto-save', 'Grouping', 'Totals', 'Cell ranges', 'Copy and paste', 'Colour rules', 'Grid modules'],
         tryIt: [
             'Hover an overdue deal (red close date) and use Push a week.',
@@ -76,7 +74,6 @@ export const APP_DEMOS = [
         title: 'Office move plan',
         pitch: 'A project plan as a task tree beside a Gantt chart, with people, tags, checklists, dependencies, milestones and holidays.',
         iconName: 'Timeline',
-        color: '#ca5010',
         features: ['Task tree', 'Gantt chart', 'Drag bars', 'Dependencies', 'Milestones', 'Holidays', 'People and tags', 'Checklists'],
         tryIt: [
             'Drag a bar on the timeline to move the task, or drag its end to stretch it.',
@@ -100,7 +97,6 @@ export const APP_DEMOS = [
         title: 'Trip planner',
         pitch: 'Europe\'s capitals on a map, with views, postcards in the popups, a ribbon command and a guided tour from west to east.',
         iconName: 'MapPin',
-        color: '#0078d4',
         features: ['Map', 'Pins in colour', 'Popups of your own', 'Ribbon command', 'Views', 'Search', 'Fly-to tour'],
         tryIt: [
             'Click a pin to open its postcard. Its colour is the region; a tick means visited.',
@@ -122,7 +118,6 @@ export const APP_DEMOS = [
         title: 'Account form',
         pitch: 'A customer record in tabs, columns and sections: a field control for every data type, validation, unsaved-change tracking and a save your server can refuse.',
         iconName: 'ContactCard',
-        color: '#038387',
         features: ['Tabs and sections', 'Field controls', 'Validation', 'Change tracking', 'Save', 'Messages'],
         tryIt: [
             'Change the city: Unsaved changes shows and Save turns on. Save it.',
@@ -144,7 +139,6 @@ export const APP_DEMOS = [
         title: 'Launch checklist',
         pitch: 'A to-do list over any provider: tick items off, rename them, drag them into order, add and delete, with overdue dates in red.',
         iconName: 'CheckList',
-        color: '#c19c00',
         features: ['Tick off', 'Rename in place', 'Drag to reorder', 'Add and delete', 'Overdue in red'],
         tryIt: [
             'Tick off Ship the first version: its overdue date stops being red.',

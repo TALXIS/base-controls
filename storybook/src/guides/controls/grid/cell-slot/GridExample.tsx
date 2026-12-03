@@ -1,20 +1,16 @@
 import React from 'react'
-import { ProgressIndicator, Stack, Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, ICellRendererComponents, IGrid } from '@talxis/base-controls'
+import { CellUiValueRendererComponents, ClientSideGrid, DatasetControl, ICellRendererComponents, IGrid } from '@talxis/base-controls'
 import { createDealsProvider } from './deals'
 
-const ProbabilityBar = (props: { probability: number }) => <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }} styles={{ root: { width: '100%' } }}>
-    <ProgressIndicator percentComplete={props.probability / 100} barHeight={6} styles={{ root: { flexGrow: 1 } }} />
-    <Text>{props.probability}%</Text>
-</Stack>
-
-//an empty probability keeps the default look
 const probabilityCell: ICellRendererComponents = {
     columnControl: {
-        onRender: (props, defaultRender) => {
-            const probability = props.parameters.Record.raw.getValue('probability')
-            return probability === null ? defaultRender(props) : <ProbabilityBar probability={Number(probability)} />
-        },
+        onRender: (props, defaultRender) => defaultRender({
+            ...props,
+            components: {
+                ...props.components,
+                onRenderText: text => CellUiValueRendererComponents.onRenderText({ ...text, text: text.isPlaceholder ? text.text : `${text.text} %` }),
+            },
+        }),
     },
 }
 
