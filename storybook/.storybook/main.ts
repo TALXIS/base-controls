@@ -98,6 +98,8 @@ const config: StorybookConfig = {
         replacement: path.resolve(storybookDir, './react-dom-shim.ts'),
       },
     ];
+    //the library and the examples must share one leaflet context
+    config.resolve.dedupe = [...(config.resolve.dedupe ?? []), 'react-leaflet', '@react-leaflet/core', 'leaflet'];
 
     config.server ??= {};
     config.server.fs ??= {};

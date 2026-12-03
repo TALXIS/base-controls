@@ -81,6 +81,9 @@ const parseRecord = name => Object.fromEntries([...orderSource.match(new RegExp(
     .map(([, quoted, bare, titles]) => [(quoted ?? bare).replace(/\\'/g, "'"), parseTitles(titles)]));
 const guideOrder = parseRecord('GUIDE_ORDER');
 const guideSubpages = parseRecord('GUIDE_SUBPAGES');
+const slugOf = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+//Storybook ids a story by its export name, split into words as lodash's startCase does
+const storyNameFromExport = name => (name.match(/[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+/g) ?? []).join(' ');
 const storyPathOf = guide => guide.parent
     ? `${guide.group}/${guide.parent}/${guide.title}`
     : guideSubpages[guide.title] ? `${guide.group}/${guide.title}/Overview` : `${guide.group}/${guide.title}`;
@@ -147,6 +150,13 @@ for (const guide of guides) {
     }
     else if (!read(pageFiles[0]).includes(`getGuide('${guide.folder}')`)) {
         report(path.relative(STORYBOOK, pageFiles[0]), `does not render getGuide('${guide.folder}')`);
+    }
+    else {
+        const exportName = read(pageFiles[0]).match(/export const (\w+)/)?.[1] ?? '';
+        const storyName = storyPath.split('/').at(-1);
+        if (slugOf(storyNameFromExport(exportName)) !== slugOf(storyName)) {
+            report(path.relative(STORYBOOK, pageFiles[0]), `export ${exportName} gives a story id other than "${storyName}", which breaks links to it`);
+        }
     }
 }
 
