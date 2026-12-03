@@ -10,6 +10,8 @@ export type IDemoRunnerExtras = Pick<IGridExampleRunnerProps, 'previewProps' | '
 export interface IDemo {
     /** The story id, from the story's title. */
     id: string
+    /** The sidebar group the demo sits in. */
+    group?: 'Apps' | 'Make it yours'
     title: string
     /** One sentence: what the reader can build. */
     pitch: string

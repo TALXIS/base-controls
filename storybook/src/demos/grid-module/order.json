@@ -1,1 +1,1 @@
-["GridExample.tsx", "deals.ts", "DealsRibbon.tsx", "types.ts"]
+["GridExample.tsx", "closedDeals.ts", "unsavedChanges.tsx", "types.ts", "deals.ts", "DealsRibbon.tsx"]

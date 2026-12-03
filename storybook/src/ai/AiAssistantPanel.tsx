@@ -112,16 +112,53 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     handoff: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 8,
-        padding: 10,
+        gap: 12,
+        padding: 12,
         borderRadius: 8,
         background: theme.palette.neutralLighterAlt,
+    },
+    step: {
+        display: 'grid',
+        gridTemplateColumns: '22px minmax(0, 1fr)',
+        columnGap: 8,
+        rowGap: 4,
+        alignItems: 'start',
+    },
+    stepNumber: {
+        width: 22,
+        height: 22,
+        borderRadius: '50%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 12,
+        fontWeight: 600,
+        color: theme.palette.white,
+        background: theme.palette.themePrimary,
+    },
+    stepDone: {
+        background: theme.palette.green,
+    },
+    stepBody: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        minWidth: 0,
+        whiteSpace: 'normal',
+    },
+    stepTitle: {
+        fontWeight: 600,
+        lineHeight: 22,
     },
     handoffLinks: {
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
-        gap: 12,
+        columnGap: 12,
+        '.ms-Button': {
+            height: 24,
+            padding: 0,
+        },
     },
     hint: {
         color: theme.semanticColors.bodySubtext,
@@ -302,37 +339,45 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         }
     }
 
+    const renderStep = (number: number, title: React.ReactNode, children: React.ReactNode, isDone = false) => <div className={styles.step}>
+        <span className={`${styles.stepNumber} ${isDone ? styles.stepDone : ''}`}>{isDone ? <Icon iconName='CheckMark' /> : number}</span>
+        <div className={styles.stepBody}>
+            <Text className={styles.stepTitle}>{title}</Text>
+            {children}
+        </div>
+    </div>
+
     const renderHandoff = (turn: ITurn) => <div className={styles.handoff}>
-        {turn.isPromptCopied
-            ? <Text><Icon iconName='CheckMark' /> Prompt copied, {describeSize(turn.prompt!)}.</Text>
-            : <>
-                <Text>Copy this prompt, {describeSize(turn.prompt!)}:</Text>
-                <TextField multiline readOnly rows={4} value={turn.prompt} onFocus={event => event.currentTarget.select()} onKeyDown={stopShortcuts} />
-            </>}
-        <Text variant='small' className={styles.hint}>
-            {isNewChat
-                ? 'Paste it into a new chat in your AI app. It holds the library\'s manual and the code.'
-                : 'Paste it into the same chat as before.'}
-        </Text>
-        <div className={styles.handoffLinks}>
+        {renderStep(1, turn.isPromptCopied ? `Prompt copied, ${describeSize(turn.prompt!)}` : 'Copy this prompt', <>
+            {!turn.isPromptCopied && <TextField multiline readOnly rows={4} value={turn.prompt} onFocus={event => event.currentTarget.select()} onKeyDown={stopShortcuts} />}
+            <Text variant='small' className={styles.hint}>
+                {isNewChat ? 'It holds your request, the code and the library\'s manual.' : 'It holds your request and the code.'}
+            </Text>
+            <div className={styles.handoffLinks}>
+                <ActionButton iconProps={{ iconName: 'Copy' }} text='Copy again' onClick={() => copyPrompt(turn.prompt!)} />
+                {!isNewChat && <ActionButton
+                    iconProps={{ iconName: 'Page' }}
+                    text='Copy for a new chat'
+                    onClick={() => copyPrompt(createAiHandoffPrompt({ request: turn.request, files: filesRef.current, previewError: props.previewError, topics: props.knowledge, isNewChat: true }))} />}
+            </div>
+        </>, turn.isPromptCopied)}
+        {renderStep(2, isNewChat ? 'Paste it into a new chat' : 'Paste it into the same chat as before', <div className={styles.handoffLinks}>
             {HANDOFF_CHATS.map(chat => <Link key={chat.href} href={chat.href} target='_blank' rel='noopener noreferrer'>Open {chat.text}</Link>)}
-            <ActionButton iconProps={{ iconName: 'Copy' }} text='Copy again' onClick={() => copyPrompt(turn.prompt!)} />
-            {!isNewChat && <ActionButton
-                iconProps={{ iconName: 'Page' }}
-                text='Copy for a new chat'
-                onClick={() => copyPrompt(createAiHandoffPrompt({ request: turn.request, files: filesRef.current, previewError: props.previewError, topics: props.knowledge, isNewChat: true }))} />}
-        </div>
-        <TextField
-            multiline
-            rows={3}
-            value={pastedReply}
-            placeholder="Then copy the whole reply with the chat's copy button and paste it here."
-            onChange={(_event, value) => setPastedReply(value ?? '')}
-            onPaste={onReplyPaste}
-            onKeyDown={stopShortcuts} />
-        <div>
-            <PrimaryButton text='Apply the reply' disabled={!pastedReply.trim()} onClick={() => applyPastedReply(pastedReply)} />
-        </div>
+            <Text variant='small' className={styles.hint}>or any AI chat you use</Text>
+        </div>)}
+        {renderStep(3, 'Paste its whole reply here', <>
+            <TextField
+                multiline
+                rows={3}
+                value={pastedReply}
+                placeholder="Use the chat's copy button under its answer. The code updates as soon as you paste."
+                onChange={(_event, value) => setPastedReply(value ?? '')}
+                onPaste={onReplyPaste}
+                onKeyDown={stopShortcuts} />
+            {pastedReply.trim() && <div>
+                <PrimaryButton text='Apply the reply' onClick={() => applyPastedReply(pastedReply)} />
+            </div>}
+        </>)}
     </div>
 
     const renderTurn = (turn: ITurn, index: number) => {
@@ -352,7 +397,10 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                     {reply.writingFile && <span className={styles.file}><Spinner size={SpinnerSize.xSmall} />Writing {reply.writingFile}…</span>}
                 </div>}
                 {turn.status === 'streaming' && !reply.text && !reply.writingFile && <Spinner size={SpinnerSize.small} label='Thinking…' labelPosition='right' styles={{ root: { justifyContent: 'flex-start' } }} />}
-                {turn.status === 'failed' && <MessageBar messageBarType={MessageBarType.error} isMultiline actions={<MessageBarButton onClick={() => send(turn.request)}>Try again</MessageBarButton>}>{turn.error}</MessageBar>}
+                {turn.status === 'failed' && <MessageBar messageBarType={MessageBarType.error} isMultiline actions={<div>
+                    <MessageBarButton onClick={() => send(turn.request)}>Try again</MessageBarButton>
+                    <MessageBarButton onClick={() => setIsSettingsOpen(true)}>Settings</MessageBarButton>
+                </div>}>{turn.error}</MessageBar>}
                 {turn.status === 'stopped' && <Text variant='small' className={styles.intro}>Stopped.</Text>}
                 {turn.filesBefore && !turn.isUndone && isLast && !isStreaming && <div>
                     <ActionButton iconProps={{ iconName: 'Undo' }} text='Undo this change' onClick={() => undo(index)} />
@@ -373,7 +421,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 <Text className={styles.intro}>
                     {isLocal
                         ? `Describe what you want and ${settings.model} rewrites the code. The preview updates as soon as it answers.`
-                        : 'Describe what you want. You get a prompt for the AI chat you already use, and its reply rewrites the code here. No key or sign-in.'}
+                        : 'Pick a suggestion or describe a change. You get a prompt to paste into the AI chat you use, such as Claude or ChatGPT, and its reply rewrites the code here. No key or sign-in.'}
                 </Text>
                 {(props.suggestions?.length ?? 0) > 0 && <div className={styles.suggestions}>
                     {props.suggestions!.map(suggestion => <DefaultButton key={suggestion} className={styles.suggestion} text={suggestion} onClick={() => send(suggestion)} />)}
@@ -397,7 +445,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 onKeyDown={onKeyDown} />
             {isStreaming
                 ? <DefaultButton iconProps={{ iconName: 'CircleStopSolid' }} text='Stop' onClick={() => abortRef.current?.abort()} />
-                : <PrimaryButton iconProps={{ iconName: isLocal ? 'Send' : 'Copy' }} title={isLocal ? 'Send' : 'Copy the prompt'} disabled={!draft.trim()} onClick={() => send(draft)} />}
+                : <PrimaryButton iconProps={{ iconName: isLocal ? 'Send' : 'Copy' }} text={isLocal ? 'Send' : 'Get prompt'} disabled={!draft.trim()} onClick={() => send(draft)} />}
         </div>
         <AiSettingsDialog isOpen={isSettingsOpen} onDismiss={() => setIsSettingsOpen(false)} />
     </div>

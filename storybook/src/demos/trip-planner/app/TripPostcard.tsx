@@ -1,21 +1,6 @@
-import { ILeafletComponents, IMapUiMarkerPinProps, Map, Field, useDataProviderEvents, useMapRecord, useMapRecords } from '@talxis/base-controls'
+import { ILeafletComponents, Map, Field, useMapRecords } from '@talxis/base-controls'
 import { Link } from '@fluentui/react'
-import { CapitalDot, RegionPin } from './RegionPin'
-
-//the pin's capital, and whether it is in the control's selection
-const useCapital = () => {
-    const capital = useMapRecord()
-    //the control's provider; draws again when the selection or a value changes
-    const provider = useDataProviderEvents(['onRecordsSelected', 'onRecordColumnValueChanged'])
-    const id = capital.getRecordId()
-    const selectedIds = provider.getSelectedRecordIds()
-    const isSelected = selectedIds.includes(id)
-    const toggle = () => provider.setSelectedRecordIds(isSelected ? selectedIds.filter(selectedId => selectedId !== id) : [...selectedIds, id])
-    return { capital, isSelected, toggle }
-}
-
-//dark while selected, otherwise in the colour of the capital's region
-const TripPin = (props: IMapUiMarkerPinProps) => useCapital().isSelected ? <Map.Ui.MarkerPin {...props} color='#323130' /> : <RegionPin {...props} />
+import { TRIP_PINS, useCapital } from './TripPin'
 
 //the postcard, with the trip status as its tag and a link that selects the capital
 const TripPostcard = () => {
@@ -28,17 +13,22 @@ const TripPostcard = () => {
         <Map.Popup.Body>
             <Map.Popup.FieldList>
                 <Map.Popup.Field columnName='country' iconName='Flag' />
+                {/* Field.Value: Map.Popup.Field would format 1958 as 1,958 */}
                 <Field.Value label='In the EU since' iconName='Calendar'>{capital.getValue('euSince')}</Field.Value>
                 <Field.Progress percent={share} text={`${Math.round(share)}% of ${largest.getFormattedValue('name')}`} />
             </Map.Popup.FieldList>
-            <Link onClick={toggle}>{isSelected ? 'Deselect' : 'Select'}</Link>
         </Map.Popup.Body>
+        <Map.Popup.Footer>
+            <Map.Popup.Footer.End>
+                <Link onClick={toggle}>{isSelected ? 'Deselect' : 'Select'}</Link>
+            </Map.Popup.Footer.End>
+        </Map.Popup.Footer>
     </>
 }
 
 export const TRIP_COMPONENTS: ILeafletComponents = {
     marker: {
-        pin: { onRenderPin: props => <TripPin {...props} />, onRenderDot: props => <CapitalDot {...props} /> },
+        pin: TRIP_PINS,
         popup: { onRender: () => <TripPostcard /> },
     },
 }

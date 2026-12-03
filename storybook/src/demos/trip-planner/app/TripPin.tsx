@@ -1,24 +1,42 @@
-import { IMapUiMarkerComponents, IMapUiMarkerPinProps, Map, useMapRecord } from '@talxis/base-controls'
-import { Icon } from '@fluentui/react'
-import { REGIONS } from './data'
+import { IMapUiMarkerComponents, IMapUiMarkerPinProps, Map, useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
+import { Icon, Stack, Text } from '@fluentui/react'
+import { REGIONS, VISITED } from './data'
 
-//the teardrop in the colour of the capital's region
-export const RegionPin = (props: IMapUiMarkerPinProps) => {
-    //the record of the pin being drawn
+//redraws when the selection or a value changes
+export const useCapital = () => {
     const capital = useMapRecord()
-    const color = REGIONS.find(region => region.Value === Number(capital.getValue('region')))?.Color
-    return <Map.Ui.MarkerPin {...props} color={color} />
+    const provider = useDataProviderEvents(['onRecordsSelected', 'onRecordColumnValueChanged'])
+    const id = capital.getRecordId()
+    const selectedIds = provider.getSelectedRecordIds()
+    const isSelected = selectedIds.includes(id)
+    const isVisited = Number(capital.getValue('status')) === VISITED
+    const toggle = () => provider.setSelectedRecordIds(isSelected ? selectedIds.filter(selectedId => selectedId !== id) : [...selectedIds, id])
+    return { capital, isSelected, isVisited, toggle }
 }
 
-//a star in place of the dot for a capital of two million or more
-export const CapitalDot = (props: React.HTMLAttributes<HTMLDivElement>) => {
-    const isLarge = Number(useMapRecord().getValue('population')) >= 2000000
-    //turned back upright inside the turned teardrop
-    return isLarge ? <Icon iconName='FavoriteStarFill' style={{ color: 'white', fontSize: 12, transform: 'rotate(45deg)' }} /> : <div {...props} />
+const getRegionColor = (region: unknown) => REGIONS.find(candidate => candidate.Value === Number(region))?.Color
+
+//dark while selected, otherwise in the colour of the capital's region
+const TripPin = (props: IMapUiMarkerPinProps) => {
+    const { capital, isSelected } = useCapital()
+    return <Map.Ui.MarkerPin {...props} color={isSelected ? '#323130' : getRegionColor(capital.getValue('region'))} />
 }
+
+//a tick in place of the dot once the capital is visited
+const TripDot = (props: React.HTMLAttributes<HTMLDivElement>) => useCapital().isVisited
+    //turned back upright inside the turned teardrop
+    ? <Icon iconName='CheckMark' style={{ color: 'white', fontSize: 14, fontWeight: 600, transform: 'rotate(45deg)' }} />
+    : <div {...props} />
 
 //the pin's slots, for components.marker.pin
-export const REGION_PINS: Partial<IMapUiMarkerComponents> = {
-    onRenderPin: props => <RegionPin {...props} />,
-    onRenderDot: props => <CapitalDot {...props} />,
+export const TRIP_PINS: Partial<IMapUiMarkerComponents> = {
+    onRenderPin: props => <TripPin {...props} />,
+    onRenderDot: props => <TripDot {...props} />,
 }
+
+export const PinLegend = () => <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 16 }}>
+    {REGIONS.map(region => <Text key={region.Value} variant='small'>
+        <Icon iconName='CircleFill' style={{ color: region.Color }} /> {region.Label}
+    </Text>)}
+    <Text variant='small'><Icon iconName='CheckMark' /> Visited</Text>
+</Stack>

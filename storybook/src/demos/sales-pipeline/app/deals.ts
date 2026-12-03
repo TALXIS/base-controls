@@ -1,13 +1,12 @@
-import { IDatasetControlStore } from '@talxis/base-controls'
 import { IAttributeMetadata, IColumn, IMemoryProviderEntityMetadata, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/client-libraries'
 
-//the docs dataset's deals, kept outside onLoad so a saved value stays
+//a copy of the docs dataset's deals for the provider to save into
 export const deals = DEAL_ROWS.map(row => ({ ...row }))
 
 export const metadata: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: DEAL_PRIMARY_ID, PrimaryNameAttribute: 'name', LogicalName: 'docs_deal' }
 
 //the columns the grid shows, in this order
-const COLUMN_NAMES = ['name', 'owner', 'stage', 'value', 'discount', 'probability', 'closedate', 'recurring', 'nextstep', 'notes']
+const COLUMN_NAMES = ['name', 'stage', 'value', 'discount', 'closedate', 'probability', 'owner', 'recurring', 'nextstep', 'notes']
 
 //what the CRM allows in each column
 const RULES: { [columnName: string]: IAttributeMetadata } = {
@@ -37,6 +36,3 @@ export class DealsProvider extends MemoryDataProvider {
         return super.onRecordSave(deal)
     }
 }
-
-//called on every load for the provider the grid draws
-export const loadDeals = async (): Promise<IDatasetControlStore> => ({ provider: new DealsProvider({ dataSource: deals, metadata, columns: dealColumns }) })

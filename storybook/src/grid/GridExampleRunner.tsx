@@ -56,6 +56,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         minHeight: 520,
         '@media (max-width: 900px)': {
             maxWidth: 'none',
+            minHeight: 380,
         },
     },
     split: {

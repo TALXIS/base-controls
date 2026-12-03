@@ -93,6 +93,61 @@
           "hint": "Rows are 28 pixels tall, a little roomier than in Excel."
         }
       ]
+    },
+    {
+      "title": "This app's modules",
+      "features": [
+        {
+          "key": "statusIcons",
+          "label": "Status icons",
+          "hint": "A warning icon before overdue close dates and a clock before those due this week."
+        },
+        {
+          "key": "colourRules",
+          "label": "Colour rules",
+          "hint": "Close dates turn red when overdue and amber when due this week; the bigger the deal, the greener its Value."
+        },
+        {
+          "key": "headerExtras",
+          "label": "Header legend",
+          "hint": "An info icon in the Close date header says what its colours mean."
+        },
+        {
+          "key": "overdueActions",
+          "label": "Push back overdue deals",
+          "hint": "Hover an overdue deal: Push a week and Push a month move its close date. Turn on Editing and Auto-save to save it."
+        },
+        {
+          "key": "quickViews",
+          "label": "Quick views",
+          "hint": "Open the Close date or the Value menu for ready-made filters such as Overdue."
+        },
+        {
+          "key": "dealForm",
+          "label": "Deal form",
+          "hint": "Click a deal's name to open it in a form in a side panel."
+        },
+        {
+          "key": "groupByStage",
+          "label": "Group by stage",
+          "hint": "The deals open grouped by stage, with each stage's total value and average probability. Turn on Grouping and Totals too."
+        },
+        {
+          "key": "rowActions",
+          "label": "Win and lose commands",
+          "hint": "Hover a deal for Mark as won and Mark as lost at the end of its row; on a selected deal they close every selected one."
+        },
+        {
+          "key": "closedDealColours",
+          "label": "Outcome colours",
+          "hint": "Won deals turn green and lost ones red."
+        },
+        {
+          "key": "lockClosedDeals",
+          "label": "Lock closed deals",
+          "hint": "Won and lost deals cannot be edited. Turn on Editing too."
+        }
+      ]
     }
   ],
   "presets": [
@@ -150,7 +205,7 @@
       "key": "review",
       "label": "Pipeline review",
       "iconName": "Financial",
-      "description": "Group by stage with totals, and select deals.",
+      "description": "The deals grouped by stage, with totals per stage.",
       "features": [
         "rowSelection",
         "sorting",
@@ -165,7 +220,7 @@
       "key": "closing",
       "label": "Closing deals",
       "iconName": "Trophy2",
-      "description": "A row command marks deals won or lost, a module colours them by outcome and a row lock keeps them from being edited. Select a few deals and close them all at once.",
+      "description": "Mark deals won or lost from their row: they turn green or red and lock. Select a few to close them at once.",
       "features": [
         "editing",
         "autoSave",

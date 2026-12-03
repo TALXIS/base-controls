@@ -47,7 +47,12 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         display: 'block',
         fontSize: 20,
         fontWeight: 600,
+        marginBottom: 4,
+    },
+    sectionLead: {
+        display: 'block',
         marginBottom: 16,
+        color: theme.semanticColors.bodySubtext,
     },
     gallery: {
         display: 'grid',
@@ -154,6 +159,19 @@ export const WelcomePage = (props: IWelcomePageProps) => {
     const styles = React.useMemo(() => getStyles(theme), [theme])
     const [flagship] = props.demos
 
+    const renderGallery = (demos: IDemo[]) => <div className={styles.gallery}>
+        {demos.map(demo => <a key={demo.id} className={styles.card} href={storyHref(demo.id)} target='_top'>
+            <div className={styles.cardBand} style={{ background: demo.color }}><Icon iconName={demo.iconName} /></div>
+            <div className={styles.cardBody}>
+                <Text className={styles.cardTitle}>{demo.title}</Text>
+                <Text className={styles.cardText}>{demo.pitch}</Text>
+                <div className={styles.pills}>
+                    {demo.features.slice(0, 5).map(feature => <span key={feature} className={styles.pill}>{feature}</span>)}
+                </div>
+            </div>
+        </a>)}
+    </div>
+
     return <div className={styles.root}>
         <div className={styles.hero}>
             <h1 className={styles.title}>Business apps from finished parts</h1>
@@ -162,29 +180,25 @@ export const WelcomePage = (props: IWelcomePageProps) => {
             </Text>
             <div className={styles.actions}>
                 <PrimaryButton iconProps={{ iconName: flagship.iconName }} text={`Open ${flagship.title}`} onClick={() => go(flagship.id)} />
-                <DefaultButton iconProps={{ iconName: 'Lightbulb' }} text='Build something in the playground' onClick={() => go(props.playgroundId)} />
+                <DefaultButton iconProps={{ iconName: 'TestBeaker' }} text='Build something in the playground' onClick={() => go(props.playgroundId)} />
                 <DefaultButton iconProps={{ iconName: 'Robot' }} text='Use it with your AI agent' onClick={() => go(props.buildWithAiId)} />
             </div>
         </div>
 
         <section>
             <Text className={styles.sectionTitle}>See what you can build</Text>
-            <div className={styles.gallery}>
-                {props.demos.map(demo => <a key={demo.id} className={styles.card} href={storyHref(demo.id)} target='_top'>
-                    <div className={styles.cardBand} style={{ background: demo.color }}><Icon iconName={demo.iconName} /></div>
-                    <div className={styles.cardBody}>
-                        <Text className={styles.cardTitle}>{demo.title}</Text>
-                        <Text className={styles.cardText}>{demo.pitch}</Text>
-                        <div className={styles.pills}>
-                            {demo.features.slice(0, 5).map(feature => <span key={feature} className={styles.pill}>{feature}</span>)}
-                        </div>
-                    </div>
-                </a>)}
-            </div>
+            <Text className={styles.sectionLead}>Finished apps. Click through them, read their code, and ask for changes.</Text>
+            {renderGallery(props.demos.filter(demo => demo.group !== 'Make it yours'))}
         </section>
 
         <section>
             <Text className={styles.sectionTitle}>Make it yours</Text>
+            <Text className={styles.sectionLead}>Smaller demos of one thing each: your brand, your language, your own pieces in place of the library's.</Text>
+            {renderGallery(props.demos.filter(demo => demo.group === 'Make it yours'))}
+        </section>
+
+        <section>
+            <Text className={styles.sectionTitle}>Three ways to change a demo</Text>
             <div className={styles.ways}>
                 <div className={styles.way}>
                     <Icon iconName='Lightbulb' className={styles.wayIcon} />

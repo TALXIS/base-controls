@@ -4,6 +4,7 @@ import { DefaultButton, Dropdown, ITheme, mergeStyleSets, PrimaryButton, Text, u
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { AiSettingsDialog } from '../ai/AiSettingsDialog'
 import { isLocalModel, useAiSettings } from '../ai/aiSettings'
+import { storyHref, toStoryId } from './demo'
 
 const SKILL = import.meta.glob('../../../agent/SKILL.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const REFERENCES = import.meta.glob('../../../agent/references/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -49,7 +50,13 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     steps: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        alignItems: 'start',
         gap: 16,
+    },
+    actions: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 8,
     },
     step: {
         padding: 20,
@@ -135,10 +142,12 @@ export const BuildWithAiPage = () => {
         <div className={styles.section}>
             <Text className={styles.sectionTitle}>Here in the docs</Text>
             <Text>Every demo and the playground have an assistant that rewrites the running code from what you ask. It gives you a prompt with this knowledge base and your code for the AI chat you already use, and applies the reply you paste back. No key, no sign-in, nothing sent from the page. With Ollama or LM Studio on your computer, it can also ask a local model directly.</Text>
-            <div>
-                {isLocalModel(settings)
-                    ? <DefaultButton iconProps={{ iconName: 'Settings' }} text={`Local model: ${settings.model}`} onClick={() => setIsSettingsOpen(true)} />
-                    : <PrimaryButton iconProps={{ iconName: 'Settings' }} text='Use a model on your computer' onClick={() => setIsSettingsOpen(true)} />}
+            <div className={styles.actions}>
+                <PrimaryButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' href={storyHref(toStoryId('Playground', 'Playground'))} target='_top' />
+                <DefaultButton
+                    iconProps={{ iconName: 'Settings' }}
+                    text={isLocalModel(settings) ? `Local model: ${settings.model}` : 'Use a model on your computer'}
+                    onClick={() => setIsSettingsOpen(true)} />
             </div>
         </div>
 

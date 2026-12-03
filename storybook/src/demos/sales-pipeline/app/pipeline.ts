@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { IDataProvider, IRecord } from '@talxis/client-libraries'
 import { deals } from './deals'
 

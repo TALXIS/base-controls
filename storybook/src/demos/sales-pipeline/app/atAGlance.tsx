@@ -1,10 +1,11 @@
+import dayjs from 'dayjs'
 import { Form, GRID_MODULE_PRIORITY, IGrid, IGridModule, ITintStrength } from '@talxis/base-controls'
 import { IRecord, Operators, Type } from '@talxis/client-libraries'
 import { Icon, Panel, PanelType } from '@fluentui/react'
 import { getCloseDateState, getValueShare, isClosed, isOverdue, isSummaryRow, LOST, WON } from './pipeline'
 import type { IFeature } from './features'
 
-/** What a cell shows: a grouped column draws its value in the group's row rather than in the deal's. */
+/** The value a cell shows, taking grouping into account. */
 const getShownValue = (grid: IGrid, record: IRecord, columnName: string) => {
     const grouping = grid.modules.find('grouping')
     const column = grid.services.get('provider').getColumnsMap()[columnName]
@@ -70,7 +71,7 @@ const headerExtras: IGridModule = {
 }
 
 const LEGENDS: { [columnName: string]: string } = {
-    closedate: 'red when overdue, amber when due this week',
+    closedate: 'Red when overdue, amber when due this week',
 }
 
 /** Commands in the close date of an overdue deal that push it back. */

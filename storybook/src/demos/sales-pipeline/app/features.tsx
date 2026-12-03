@@ -1,3 +1,4 @@
+import React from 'react'
 import { IGridModule, IGridProps } from '@talxis/base-controls'
 import { IDataProvider, IRecord } from '@talxis/client-libraries'
 import { AT_A_GLANCE } from './atAGlance'
