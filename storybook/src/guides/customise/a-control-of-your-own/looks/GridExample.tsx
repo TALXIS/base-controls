@@ -1,7 +1,8 @@
 import React from 'react'
-import { Card, ErrorHelper, ErrorMessageBar, IRuntimeHostComponents, LoadingBoundaryComponents, NotificationMessageBar, RuntimeHost, useRerender, useRuntime } from '@talxis/base-controls'
+import dayjs from 'dayjs'
+import { Card, ErrorHelper, ErrorMessageBar, IRuntimeHostComponents, LoadingBoundaryComponents, NotificationMessageBar, RuntimeHost, usePcfContext, useRerender, useRuntime } from '@talxis/base-controls'
 import { DefaultButton, PrimaryButton, Stack, Toggle } from '@fluentui/react'
-import { calendarService } from './calendar'
+import { calendarService, ISlot } from './calendar'
 import { RoomRuntime } from './RoomRuntime'
 
 const COMPONENTS: Partial<IRuntimeHostComponents> = {
@@ -25,17 +26,21 @@ const COMPONENTS: Partial<IRuntimeHostComponents> = {
 
 const Slots = () => {
     const runtime = useRuntime<RoomRuntime>()
+    const { formatting } = usePcfContext()
     const { rerender } = useRerender()
 
-    const book = async (time: string) => {
-        await runtime.book(time)
+    const book = async (slot: ISlot) => {
+        await runtime.book(slot)
         rerender()
     }
 
     return <Stack horizontal wrap tokens={{ childrenGap: 8 }}>
-        {runtime.getSlots().map(slot => slot.time === runtime.getBooked()
-            ? <PrimaryButton key={slot.time} text={`${slot.time} booked`} iconProps={{ iconName: 'CheckMark' }} />
-            : <DefaultButton key={slot.time} text={slot.time} iconProps={{ iconName: 'Clock' }} disabled={!slot.isFree} onClick={() => book(slot.time)} />)}
+        {runtime.getSlots().map(slot => {
+            const time = dayjs(slot.start).format(formatting.dateFormattingInfo.shortTimePattern)
+            return slot === runtime.getBooked()
+                ? <PrimaryButton key={time} text={time} iconProps={{ iconName: 'CheckMark' }} />
+                : <DefaultButton key={time} text={time} iconProps={{ iconName: 'Clock' }} disabled={!slot.isFree} onClick={() => book(slot)} />
+        })}
     </Stack>
 }
 

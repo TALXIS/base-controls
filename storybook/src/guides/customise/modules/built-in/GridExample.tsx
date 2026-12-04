@@ -1,6 +1,6 @@
 import React from 'react'
 import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createGroupingModule, createRowSelectionModule, createSortingModule, DatasetControl, IGridModule } from '@talxis/base-controls'
-import { DefaultButton, PrimaryButton, Stack } from '@fluentui/react'
+import { DefaultButton, Stack } from '@fluentui/react'
 import { loadOrders } from './orders'
 
 const FEATURES: { key: string; text: string; iconName: string; createModule: () => IGridModule }[] = [
@@ -22,14 +22,16 @@ const GridExample = () => {
 
     return <Stack tokens={{ childrenGap: 12 }}>
         <Stack horizontal wrap tokens={{ childrenGap: 8 }}>
-            {FEATURES.map(feature => {
-                const isOn = enabled.includes(feature.key)
-                const Button = isOn ? PrimaryButton : DefaultButton
-                return <Button key={feature.key} text={feature.text} iconProps={{ iconName: isOn ? 'CheckMark' : feature.iconName }} styles={{ root: { borderRadius: 16 } }} onClick={() => toggle(feature.key)} />
-            })}
+            {FEATURES.map(feature => <DefaultButton
+                key={feature.key}
+                text={feature.text}
+                iconProps={{ iconName: feature.iconName }}
+                toggle
+                checked={enabled.includes(feature.key)}
+                onClick={() => toggle(feature.key)} />)}
         </Stack>
         {/* modules are read at mount */}
-        <DatasetControl key={enabled.join()} onLoad={onLoad} height='520px'>
+        <DatasetControl key={enabled.join()} onLoad={onLoad} height='620px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />

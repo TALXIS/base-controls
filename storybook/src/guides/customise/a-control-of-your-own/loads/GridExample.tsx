@@ -1,36 +1,25 @@
 import React from 'react'
-import { Card, RuntimeHost, useRuntime } from '@talxis/base-controls'
-import { IconButton, Pivot, PivotItem, Stack, Text, useTheme } from '@fluentui/react'
+import { Card, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
+import { IconButton, Pivot, PivotItem, ProgressIndicator, Stack, Text } from '@fluentui/react'
 import { STORES } from './forecast'
 import { ForecastRuntime } from './ForecastRuntime'
-
-const BAR_HEIGHT = 120
 
 //drawn only once the runtime has loaded
 const Forecast = () => {
     const runtime = useRuntime<ForecastRuntime>()
-    const theme = useTheme()
+    const { formatting } = usePcfContext()
     const busiest = runtime.getBusiestDay()
+    const getDayName = (date: Date) => formatting.dateFormattingInfo.abbreviatedDayNames[date.getDay()]
 
-    return <Stack tokens={{ childrenGap: 16 }}>
-        <Stack horizontal horizontalAlign='space-between' verticalAlign='start'>
-            <Stack>
-                <Text variant='xxLarge' style={{ fontWeight: 600 }}>{busiest.visitors}</Text>
-                <Text style={{ color: theme.semanticColors.bodySubtext }}>visitors on {busiest.day}</Text>
-            </Stack>
+    return <Stack tokens={{ childrenGap: 8 }}>
+        <Stack horizontal horizontalAlign='space-between' verticalAlign='center'>
+            <Text variant='xLarge'>{formatting.formatInteger(busiest.visitors)} visitors on {getDayName(busiest.date)}</Text>
             <IconButton iconProps={{ iconName: 'Refresh' }} title='Load again' ariaLabel='Load again' onClick={() => runtime.lifecycle.remount()} />
         </Stack>
-        <Stack horizontal verticalAlign='end' tokens={{ childrenGap: 8 }}>
-            {runtime.getDays().map(day => <Stack key={day.day} grow horizontalAlign='center' tokens={{ childrenGap: 4 }}>
-                <div style={{
-                    width: '100%',
-                    height: BAR_HEIGHT * day.visitors / busiest.visitors,
-                    borderRadius: 4,
-                    background: day === busiest ? theme.palette.themePrimary : theme.palette.themeLight,
-                }} />
-                <Text variant='small'>{day.day}</Text>
-            </Stack>)}
-        </Stack>
+        {runtime.getDays().map(day => <ProgressIndicator
+            key={day.date.toISOString()}
+            label={`${getDayName(day.date)}: ${formatting.formatInteger(day.visitors)}`}
+            percentComplete={day.visitors / busiest.visitors} />)}
     </Stack>
 }
 
@@ -47,7 +36,7 @@ const GridExample = () => {
             <Pivot selectedKey={storeKey} headersOnly onLinkClick={item => setStoreKey(item!.props.itemKey!)}>
                 {STORES.map(store => <PivotItem key={store.key} itemKey={store.key} headerText={store.name} itemIcon='Shop' />)}
             </Pivot>
-            <div style={{ height: 240, marginTop: 16 }}>
+            <div style={{ height: 380, marginTop: 16 }}>
                 {/* createRuntime is read once per mount */}
                 <RuntimeHost key={storeKey} createRuntime={() => new ForecastRuntime(storeKey)}>
                     <Forecast />

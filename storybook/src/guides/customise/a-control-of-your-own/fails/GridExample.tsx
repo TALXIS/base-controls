@@ -1,21 +1,18 @@
 import React from 'react'
-import { Card, RuntimeHost, useRuntime } from '@talxis/base-controls'
-import { Icon, Stack, Text, Toggle, useTheme } from '@fluentui/react'
+import { Card, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
+import { ActivityItem, Icon, Stack, Toggle } from '@fluentui/react'
 import { trackingService } from './tracking'
 import { ParcelRuntime } from './ParcelRuntime'
 
 const Timeline = () => {
     const runtime = useRuntime<ParcelRuntime>()
-    const theme = useTheme()
-    return <Stack tokens={{ childrenGap: 14 }}>
-        {runtime.getEvents().map(event => <Stack key={event.text} horizontal verticalAlign='center' tokens={{ childrenGap: 12 }}>
-            <Icon iconName={event.isDone ? 'CompletedSolid' : 'CircleRing'} style={{ fontSize: 20, color: event.isDone ? theme.palette.green : theme.palette.neutralTertiary }} />
-            <Stack grow>
-                <Text style={{ fontWeight: 600 }}>{event.text}</Text>
-                <Text variant='small' style={{ color: theme.semanticColors.bodySubtext }}>{event.place}</Text>
-            </Stack>
-            <Text variant='small'>{event.time}</Text>
-        </Stack>)}
+    const { formatting } = usePcfContext()
+    return <Stack tokens={{ childrenGap: 16 }}>
+        {runtime.getEvents().map(event => <ActivityItem
+            key={event.text}
+            activityIcon={<Icon iconName={event.isDone ? 'CompletedSolid' : 'CircleRing'} />}
+            activityDescription={`${event.text}, ${event.place}`}
+            timeStamp={event.isDone ? formatting.formatDateShort(event.time, true) : `Expected by ${formatting.formatDateShort(event.time, true)}`} />)}
     </Stack>
 }
 

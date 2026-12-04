@@ -3,21 +3,21 @@ import { calendarService, ISlot } from './calendar'
 
 export class RoomRuntime extends Runtime {
     private _slots: ISlot[] = []
-    private _booked?: string
+    private _booked?: ISlot
 
     public getSlots(): ISlot[] {
         return this._slots
     }
 
-    public getBooked(): string | undefined {
+    public getBooked(): ISlot | undefined {
         return this._booked
     }
 
-    public async book(time: string): Promise<void> {
+    public async book(slot: ISlot): Promise<void> {
         await this.execute(async () => {
-            await calendarService.book(time)
-            this._booked = time
-        }, { loading: { message: `Booking ${time}…` }, error: { title: `${time} was not booked.`, rethrow: false } })
+            await calendarService.book(slot.start)
+            this._booked = slot
+        }, { loading: { message: 'Booking the room…' }, error: { title: 'The room was not booked.', rethrow: false } })
     }
 
     protected async onInit(): Promise<void> {

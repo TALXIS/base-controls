@@ -1,5 +1,8 @@
+import dayjs from 'dayjs'
+
 export interface IInvoice {
     number: string
+    due: Date
     supplier: string
     lines: { text: string; amount: number }[]
 }
@@ -12,6 +15,7 @@ export const financeService = {
         await wait(600)
         return {
             number: 'INV-2093',
+            due: dayjs().startOf('day').add(3, 'day').toDate(),
             supplier: 'Nordlicht Studio',
             lines: [
                 { text: 'Brand workshop, two days', amount: 3200 },
