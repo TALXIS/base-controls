@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { css } from "@fluentui/react";
+import { css, useTheme } from "@fluentui/react";
 import { IUiCommand } from "@ui/slots";
 import { IRibbonUiCommandBarComponents, RibbonUiCommandBarComponents } from "./components";
 import { getRibbonUiCommandBarStyles } from "./styles";
@@ -15,7 +15,8 @@ export interface IRibbonUiCommandBarProps {
 /** The commands as a command bar, fitted to the width it is given. */
 export const RibbonUiCommandBar = (props: IRibbonUiCommandBarProps) => {
     const components = { ...RibbonUiCommandBarComponents, ...props.components };
-    const styles = useMemo(() => getRibbonUiCommandBarStyles(), []);
+    const theme = useTheme();
+    const styles = useMemo(() => getRibbonUiCommandBarStyles(theme), [theme]);
     return components.onRender({
         className: css(styles.ribbon, props.className),
         commands: props.commands,

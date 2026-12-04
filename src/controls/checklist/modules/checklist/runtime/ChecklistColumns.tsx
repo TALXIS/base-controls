@@ -110,10 +110,7 @@ export class ChecklistColumns {
         if (!confirmation.confirmed) {
             return;
         }
-        const result = await this._services.get('provider').deleteRecords([record.getRecordId()]);
-        if (result.success) {
-            this._services.get('gridApi').applyTransaction({ remove: [record] });
-        }
+        await this._services.get('provider').deleteRecords([record.getRecordId()]);
     }
 
     private _assertColumnsExist(): void {

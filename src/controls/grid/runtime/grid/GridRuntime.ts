@@ -1,7 +1,7 @@
 import { IPcfContext } from "@pcf/interfaces";
 import { ColDef, ColumnApiModule, ColumnAutoSizeModule, EventApiModule, GetRowIdParams, GridReadyEvent, GridStateModule, ManagedGridOptionKey, ManagedGridOptions, ModuleRegistry, RenderApiModule, RowApiModule, RowAutoHeightModule, RowStyleModule, ScrollApiModule } from "ag-grid-community";
 import { AgGridReactProps } from "ag-grid-react";
-import { EventEmitter, IDataProvider, IEventEmitter, IRecord } from "@talxis/client-libraries";
+import { EventEmitter, IDataProvider, IEventEmitter, IRecord, IRecordDeleteOperationResult } from "@talxis/client-libraries";
 import { ITheme } from "@theme";
 import { HookRegistry, IStateStore, IRuntimePartMap, Runtime, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
@@ -224,7 +224,10 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
 
     private _onGridApiAvailable(): () => void {
         const provider = this._provider;
-        const unsubscribe = provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded);
+        const unsubscribes = [
+            provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded),
+            provider.addEventListener('onAfterRecordsDeleted', this._onAfterRecordsDeleted),
+        ];
         //loading the provider is the DatasetControl's, so the grid only draws what is there or waits for it
         if (provider.isFirstLoadRequested() && !provider.isLoading()) {
             this._onNewDataLoaded();
@@ -233,7 +236,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
             this._columnDefs = this._services.get('columns').getColumnDefinitions();
             this.refreshAgGridOptions();
         }
-        return unsubscribe;
+        return () => unsubscribes.forEach(unsubscribe => unsubscribe());
     }
 
     private _onNewDataLoaded = (): void => {
@@ -242,6 +245,18 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         this.refreshAgGridOptions();
         this.modules.get('rowModel').refresh();
         this.events.dispatchEvent('onDataLoaded');
+    };
+
+    private _onAfterRecordsDeleted = (results: IRecordDeleteOperationResult[]): void => {
+        const deletedIds = new Set(results.filter(result => result.success).map(result => result.recordId));
+        if (deletedIds.size === 0) {
+            return;
+        }
+        const selectedIds = this._provider.getSelectedRecordIds();
+        if (selectedIds.some(id => deletedIds.has(id))) {
+            this._provider.setSelectedRecordIds(selectedIds.filter(id => !deletedIds.has(id)));
+        }
+        this.modules.get('rowModel').refresh();
     };
 
     private _getRowId = (params: GetRowIdParams<IRecord>): string => `${params.data.getRecordId()}`;
