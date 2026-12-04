@@ -2,52 +2,53 @@ import React from 'react'
 import { Icon } from '@fluentui/react'
 import { ClientSideGrid, createSortingModule, DatasetControl, GRID_MODULE_PRIORITY, IGrid } from '@talxis/base-controls'
 import { Operators, Type } from '@talxis/client-libraries'
-import { createDealsProvider } from './deals'
+import { createProductsProvider } from './products'
 
-const FORECAST_COLUMNS = ['value', 'probability']
+const STOCK_COLUMNS = ['stock', 'reorder', 'delivery']
 
-const STAGE_FILTERS = [
-    { key: 'open', text: 'Open deals', stages: ['1', '2', '3'] },
-    { key: 'won', text: 'Won deals', stages: ['4'] },
-    { key: 'lost', text: 'Lost deals', stages: ['5'] },
+const CATEGORIES = [
+    { key: 'paper', text: 'Paper', value: '1' },
+    { key: 'writing', text: 'Writing', value: '2' },
+    { key: 'desk', text: 'Desk', value: '3' },
+    { key: 'tech', text: 'Tech', value: '4' },
 ]
 
 const onSetup = (grid: IGrid) => {
     const provider = grid.services.get('provider')
     const headers = grid.services.get('columns').headers
-    const showStages = (stages: string[] | null) => {
-        provider.setFiltering(stages ? { filterOperator: Type.And.Value, conditions: [{ attributeName: 'stage', conditionOperator: Operators.In.Value, value: stages }] } : null)
+    const showCategory = (value: string | null) => {
+        provider.setFiltering(value ? { filterOperator: Type.And.Value, conditions: [{ attributeName: 'category', conditionOperator: Operators.Equal.Value, value }] } : null)
         provider.refresh()
     }
-    const getShownStages = () => provider.getFiltering()?.conditions.find(condition => condition.attributeName === 'stage')?.value
+    const getShownCategory = () => provider.getFiltering()?.conditions.find(condition => condition.attributeName === 'category')?.value
 
     headers.hooks.theme.add((builder, header) => {
-        if (FORECAST_COLUMNS.includes(header.getColumn()?.name ?? '')) {
-            builder.tint('#0078d4')
+        if (STOCK_COLUMNS.includes(header.getColumn()?.name ?? '')) {
+            builder.tint('#038387')
         }
     })
     headers.hooks.adornments.add((adornments, header) => {
-        if (header.getColumn()?.name === 'probability') {
-            adornments.push({ key: 'help', placement: 'suffix', title: 'set by the stage', onRender: () => <Icon iconName='Info' /> })
+        if (header.getColumn()?.name === 'reorder') {
+            adornments.push({ key: 'help', placement: 'suffix', title: 'restocked below this', onRender: () => <Icon iconName='Info' /> })
         }
     })
     headers.hooks.menuSections.add((sections, header) => {
-        if (header.getColumn()?.name !== 'stage') {
+        if (header.getColumn()?.name !== 'category') {
             return
         }
-        const shown = JSON.stringify(getShownStages())
+        const shown = getShownCategory()
         sections.push({
             key: 'show',
             title: 'Show',
             commands: [
-                ...STAGE_FILTERS.map(filter => ({ key: filter.key, text: filter.text, checked: shown === JSON.stringify(filter.stages), onExecute: () => showStages(filter.stages) })),
-                { key: 'all', text: 'All deals', checked: !getShownStages(), onExecute: () => showStages(null) },
+                ...CATEGORIES.map(category => ({ key: category.key, text: category.text, checked: shown === category.value, onExecute: () => showCategory(category.value) })),
+                { key: 'all', text: 'Every category', checked: !shown, onExecute: () => showCategory(null) },
             ],
         })
     }, GRID_MODULE_PRIORITY.sorting + 1)
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProductsProvider() })}>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors onSetup={onSetup} modules={[createSortingModule()]} />
     </DatasetControl.Body>

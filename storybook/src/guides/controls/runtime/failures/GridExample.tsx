@@ -51,9 +51,9 @@ const GridExample = () => {
     }
 
     return <Stack tokens={{ childrenGap: 12 }}>
-        <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 24 }}>
-            <Toggle label='Invoice service' inlineLabel onText='Up' offText='Down' checked={isInvoicesUp} onChange={(_, checked) => setIsInvoicesUp(!!checked)} styles={{ root: { margin: 0 } }} />
-            <Toggle label='Exchange rates' inlineLabel onText='Up' offText='Down' checked={isRatesUp} onChange={(_, checked) => setIsRatesUp(!!checked)} styles={{ root: { margin: 0 } }} />
+        <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 16 }}>
+            <Toggle label='Invoice service' inlineLabel onText='Up' offText='Down' checked={isInvoicesUp} onChange={(_, checked) => setIsInvoicesUp(!!checked)} />
+            <Toggle label='Exchange rates' inlineLabel onText='Up' offText='Down' checked={isRatesUp} onChange={(_, checked) => setIsRatesUp(!!checked)} />
             <DefaultButton text='Reload' iconProps={{ iconName: 'Sync' }} disabled={!control} onClick={() => control!.reload()} />
         </Stack>
         <Stack horizontal wrap tokens={{ childrenGap: 24 }}>

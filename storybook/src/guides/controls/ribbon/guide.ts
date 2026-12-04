@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Controls',
     title: 'Ribbon',
-    lead: 'A command bar your code fills: menus, busy commands and an overflow menu that fits any width.',
+    lead: 'A command bar your code fills, with menus, busy states and an overflow menu.',
     iconName: 'Ribbon',
     imports: "import { Ribbon, IRibbonCommand } from '@talxis/base-controls'",
     knowledge: ['ribbon', 'dataset-control', 'extension-model'],

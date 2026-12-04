@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Controls',
     title: 'Grid',
-    lead: 'A table that draws every value the way its type needs, with editing, selection, sorting and grouping as modules.',
+    lead: 'A table that draws each value by its type, with editing, selection and grouping as modules.',
     iconName: 'GridViewMedium',
     imports: "import { ClientSideGrid, createEditingModule, createRowSelectionModule } from '@talxis/base-controls'",
     knowledge: ['grid', 'dataset-control', 'data-providers', 'extension-model'],
@@ -11,7 +11,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Every kind of value',
-            text: 'Each column\'s `dataType` decides how a value looks: coloured tags, money, dates, links and yes or no.',
+            text: 'Each column draws by its type: coloured tags, money, dates, links and yes or no.',
             example: 'columns',
             demo: {
                 highlights: [
@@ -23,7 +23,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Rows the user can edit',
-            text: '`createEditingModule` edits each cell with the field of its type, checks it, and keeps changes until Save.',
+            text: 'Each cell edits with the field of its type, and changes wait for Save.',
             example: 'editing',
             demo: {
                 highlights: [{ target: 'cell:INV-2042/discount', label: 'Over the 30% limit' }],
@@ -40,7 +40,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Rows the user can pick',
-            text: '`createRowSelectionModule` adds tick boxes, and the selection lives on the provider for anything to read.',
+            text: 'Tick boxes pick rows, and anything on the page can read what is picked.',
             example: 'selection',
             demo: {
                 highlights: [

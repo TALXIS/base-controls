@@ -13,10 +13,11 @@ export const CUSTOM_COLUMNS: ICustomColumnRow[] = [
 
 //a choice holds the option's number, from 1
 export const CUSTOM_VALUES: ICustomColumnValuesRow[] = [
-    { taskId: 'design', values: { [BUDGET]: 12000, [RISK]: 2 } },
-    { taskId: 'home', values: { [BUDGET]: 5000, [RISK]: 1 } },
-    { taskId: 'products', values: { [BUDGET]: 7000, [RISK]: 3 } },
-    { taskId: 'build', values: { [BUDGET]: 20000, [RISK]: 2 } },
-    { taskId: 'pages', values: { [BUDGET]: 15000, [RISK]: 2 } },
-    { taskId: 'content', values: { [BUDGET]: 3000, [RISK]: 1 } },
+    { taskId: 'stand', values: { [BUDGET]: 24000, [RISK]: 2 } },
+    { taskId: 'design', values: { [BUDGET]: 4000, [RISK]: 1 } },
+    { taskId: 'carpentry', values: { [BUDGET]: 14000, [RISK]: 3 } },
+    { taskId: 'screens', values: { [BUDGET]: 6000, [RISK]: 2 } },
+    { taskId: 'show', values: { [BUDGET]: 9000, [RISK]: 1 } },
+    { taskId: 'brochures', values: { [BUDGET]: 2500, [RISK]: 1 } },
+    { taskId: 'staff', values: { [BUDGET]: 6500, [RISK]: 2 } },
 ]

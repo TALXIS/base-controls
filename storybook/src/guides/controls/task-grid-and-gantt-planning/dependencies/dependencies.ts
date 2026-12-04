@@ -1,9 +1,9 @@
 import type { ITaskDependency } from '@talxis/base-controls'
 
 export const DEPENDENCIES: ITaskDependency[] = [
-    { id: 'goals-sitemap', predecessorTaskId: 'goals', successorTaskId: 'sitemap', type: 'finishToStart' },
-    { id: 'sitemap-home', predecessorTaskId: 'sitemap', successorTaskId: 'home', type: 'finishToStart' },
-    { id: 'home-products', predecessorTaskId: 'home', successorTaskId: 'products', type: 'finishToStart' },
-    { id: 'products-pages', predecessorTaskId: 'products', successorTaskId: 'pages', type: 'finishToStart' },
-    { id: 'pages-launch', predecessorTaskId: 'pages', successorTaskId: 'launch', type: 'finishToStart' },
+    { id: 'lease-movers', predecessorTaskId: 'lease', successorTaskId: 'movers', type: 'finishToStart' },
+    { id: 'movers-desks', predecessorTaskId: 'movers', successorTaskId: 'desks', type: 'finishToStart' },
+    { id: 'desks-furniture', predecessorTaskId: 'desks', successorTaskId: 'furniture', type: 'finishToStart' },
+    { id: 'archive-furniture', predecessorTaskId: 'archive', successorTaskId: 'furniture', type: 'finishToStart' },
+    { id: 'network-firstday', predecessorTaskId: 'network', successorTaskId: 'firstday', type: 'finishToStart' },
 ]

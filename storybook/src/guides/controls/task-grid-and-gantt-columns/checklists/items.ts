@@ -2,14 +2,14 @@ import type { IMemoryTaskChecklistItem } from '@talxis/base-controls'
 
 //each task's items, in their order
 export const ITEMS: IMemoryTaskChecklistItem[] = [
-    { id: 'g1', taskId: 'goals', name: 'Talk to the sales team', isCompleted: true },
-    { id: 'g2', taskId: 'goals', name: 'Write down three goals', isCompleted: true },
-    { id: 's1', taskId: 'sitemap', name: 'List the pages we keep', isCompleted: true },
-    { id: 's2', taskId: 'sitemap', name: 'Group them into sections', isCompleted: false },
-    { id: 's3', taskId: 'sitemap', name: 'Agree it with marketing', isCompleted: false },
-    { id: 'p1', taskId: 'pages', name: 'Set up the templates', isCompleted: false },
-    { id: 'p2', taskId: 'pages', name: 'Build the home page', isCompleted: false },
-    { id: 'l1', taskId: 'launch', name: 'Point the domain at the new site', isCompleted: false },
-    { id: 'l2', taskId: 'launch', name: 'Test every form', isCompleted: false },
-    { id: 'l3', taskId: 'launch', name: 'Tell our customers', isCompleted: false },
+    { id: 'b1', taskId: 'beds', name: 'Fresh linen on every bed', isCompleted: true },
+    { id: 'b2', taskId: 'beds', name: 'Two pillows per guest', isCompleted: true },
+    { id: 'b3', taskId: 'beds', name: 'Throw on the suites', isCompleted: true },
+    { id: 'm1', taskId: 'minibar', name: 'Water and juices', isCompleted: true },
+    { id: 'm2', taskId: 'minibar', name: 'Local snacks', isCompleted: false },
+    { id: 'm3', taskId: 'minibar', name: 'Price list in every room', isCompleted: false },
+    { id: 'k1', taskId: 'booking', name: 'Connect the room types', isCompleted: true },
+    { id: 'k2', taskId: 'booking', name: 'Take a test booking', isCompleted: false },
+    { id: 's1', taskId: 'staff', name: 'Check-in in under five minutes', isCompleted: false },
+    { id: 's2', taskId: 'staff', name: 'Know the fire exits', isCompleted: false },
 ]

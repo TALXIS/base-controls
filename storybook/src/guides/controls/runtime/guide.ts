@@ -63,7 +63,7 @@ export const guide: IGuideDefinition = {
             text: 'A control that fails to load shows Try again in its place; the rest keeps working.',
             example: 'failures',
             demo: {
-                highlights: [{ target: 'text:Try again', label: 'Only the grid failed' }, { target: 'text:Grid: failed', label: 'Status from the runtime' }],
+                highlights: [{ target: 'text:Try again', label: 'Only the grid failed' }, { target: 'text:failed', label: 'Status from the runtime' }],
                 steps: [
                     { say: 'The exchange rates are down, so only the grid failed.', do: 'show', target: 'text:Try again' },
                     { say: 'Bring the rates back.', do: 'click', target: 'text:Exchange rates', pause: 800 },

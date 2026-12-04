@@ -4,7 +4,7 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Form',
     title: 'Forms from Dataverse FormXml',
-    lead: 'Draws a Dataverse FormXml and runs your Dataverse form scripts, with no Dataverse behind it.',
+    lead: 'Draws a Dataverse FormXml and runs its form scripts, with no Dataverse behind it.',
     iconName: 'Code',
     imports: "import { XrmForm, IXrmFormContext, createMemoryRecord } from '@talxis/base-controls'",
     knowledge: ['form'],

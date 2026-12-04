@@ -12,7 +12,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Check values by your own rules',
-            text: 'A hook on the `validation` service marks a value as wrong, and Save keeps the record back until it is fixed.',
+            text: 'A validation hook marks a wrong value, and Save waits until it is fixed.',
             example: 'validation',
             demo: {
                 highlights: [{ target: 'cell:Litware/probability', label: 'Won at 90%: refused by your rule' }],
@@ -31,7 +31,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Lock rows by a rule',
-            text: 'A hook on the editing module\'s `locks` decides which rows, columns or cells the user may change.',
+            text: 'A lock hook decides which rows, columns or cells the user may change.',
             example: 'locking',
             demo: {
                 highlights: [{ target: 'cell:Litware/name', label: 'Won: locked' }, { target: 'cell:Woodgrove/name', label: 'Lost: locked' }],
@@ -47,7 +47,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Save every change at once',
-            text: 'With `enableAutoSave` each change goes to the provider at once, and Save and Discard leave the ribbon.',
+            text: 'With auto-save on, each change is saved the moment it is made.',
             example: 'auto-save',
             demo: {
                 highlights: [{ target: 'text:Every change is saved as soon as it is made', label: 'No Save button needed' }],
@@ -63,7 +63,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'When your server says no',
-            text: 'When `onRecordSave` answers with `success: false` and `errors`, the row keeps its values and shows why.',
+            text: 'When the server refuses a save, the row keeps its values and shows why.',
             example: 'server-refusal',
             demo: {
                 highlights: [{ target: 'cell:Team lunch/amount', label: 'Policy: meals up to $150' }],

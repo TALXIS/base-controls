@@ -1,19 +1,20 @@
-export interface IForecast {
-    visitorsPerDay: number
-    busiestDay: string
+export interface IForecastDay {
+    day: string
+    visitors: number
 }
 
 export const STORES = [
-    { storeid: 'krakow', name: 'Kraków Kazimierz', seats: 54 },
-    { storeid: 'ghent', name: 'Ghent Korenmarkt', seats: 30 },
-    { storeid: 'bologna', name: 'Bologna Santo Stefano', seats: 42 },
+    { key: 'krakow', name: 'Kraków', seats: 54 },
+    { key: 'ghent', name: 'Ghent', seats: 30 },
+    { key: 'bologna', name: 'Bologna', seats: 42 },
 ]
 
-const BUSIEST_DAYS = ['Friday', 'Saturday', 'Sunday']
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const WEEK_SHAPE = [0.55, 0.6, 0.7, 0.75, 1.1, 1.45, 1.2]
 
 //stands in for a forecast service that takes a moment to answer
-export const fetchForecast = async (storeId: string): Promise<IForecast> => {
-    await new Promise(resolve => setTimeout(resolve, 1200))
-    const index = STORES.findIndex(store => store.storeid === storeId)
-    return { visitorsPerDay: STORES[index].seats * 9, busiestDay: BUSIEST_DAYS[index % BUSIEST_DAYS.length] }
+export const fetchForecast = async (storeKey: string): Promise<IForecastDay[]> => {
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    const store = STORES.find(candidate => candidate.key === storeKey)!
+    return DAYS.map((day, index) => ({ day, visitors: Math.round(store.seats * 9 * WEEK_SHAPE[index]) }))
 }

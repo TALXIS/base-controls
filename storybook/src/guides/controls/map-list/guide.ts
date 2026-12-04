@@ -29,7 +29,7 @@ export const guide: IGuideDefinition = {
             text: 'A summary under the map adds up the stores in view as you pan and zoom.',
             example: 'in-view',
             demo: {
-                highlights: [{ target: 'text:In view: 7 stores, €19.5m in sales', label: 'Follows pan and zoom' }],
+                highlights: [{ target: 'text:In view:', label: 'Follows pan and zoom' }],
                 steps: [
                     { say: 'Zoom in…', do: 'click', target: '.leaflet-control-zoom-in', pause: 1000 },
                     { say: 'Zoom in…', do: 'click', target: '.leaflet-control-zoom-in', pause: 1500 },

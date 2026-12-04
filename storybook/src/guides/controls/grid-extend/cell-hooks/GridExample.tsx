@@ -1,41 +1,34 @@
 import React from 'react'
-import dayjs from 'dayjs'
 import { ClientSideGrid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
-import { IRecord } from '@talxis/client-libraries'
-import { createDealsProvider } from './deals'
+import { createShipmentsProvider } from './shipments'
 
-const NEGOTIATE = 3
-const WON = 4
-const LOST = 5
-
-const isOpen = (deal: IRecord) => ![WON, LOST].includes(Number(deal.getValue('stage')))
+const IN_TRANSIT = 1
+const DELIVERED = 2
+const HEAVY_KG = 20
 
 const onSetup = (grid: IGrid) => {
     const cells = grid.services.get('cells')
     const fields = grid.services.get('fields')
     cells.hooks.theme.add((builder, { record, columnName }) => {
-        if (columnName === 'closedate' && isOpen(record) && dayjs(record.getValue('closedate')).isBefore(dayjs(), 'day')) {
-            builder.tint('#d13438')
+        if (columnName === 'weight' && Number(record.getValue('weight')) > HEAVY_KG) {
+            builder.tint('#ca5010')
         }
     })
     cells.hooks.commands.add((result, { record, columnName }) => {
-        if (columnName === 'stage' && Number(record.getValue('stage')) === NEGOTIATE) {
+        if (columnName === 'status' && Number(record.getValue('status')) === IN_TRANSIT) {
             result.commands.push({
-                key: 'win',
-                text: 'Mark as won',
-                iconName: 'Trophy2',
+                key: 'delivered',
+                text: 'Mark as delivered',
+                iconName: 'CheckMark',
                 iconOnly: true,
-                title: 'Mark as won',
-                onExecute: () => {
-                    fields.get(record, 'probability').setValue(100)
-                    fields.get(record, 'stage').setValue(WON)
-                },
+                title: 'Mark as delivered',
+                onExecute: () => fields.get(record, 'status').setValue(DELIVERED),
             })
         }
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createShipmentsProvider() })}>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors onSetup={onSetup} modules={[createEditingModule({ enableAutoSave: true })]} />
     </DatasetControl.Body>

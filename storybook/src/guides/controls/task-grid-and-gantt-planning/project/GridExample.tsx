@@ -13,7 +13,7 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' },
 })
 
-const taskModules = [createMemoryProjectModule({ projects, projectId: 'relaunch' })]
+const taskModules = [createMemoryProjectModule({ projects, projectId: 'app' })]
 const gridModules = [createTaskEditingModule()]
 //marks today and the project's start and end
 const ganttModules = [createLibraryModule(), createBarDraggingModule(), createMarkersModule({ project: { color: '#8764b8', lineStyle: 'solid' } })]

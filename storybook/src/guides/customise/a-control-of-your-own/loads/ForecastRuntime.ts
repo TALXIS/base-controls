@@ -1,22 +1,26 @@
 import { Runtime } from '@talxis/base-controls'
-import { fetchForecast, IForecast } from './forecast'
+import { fetchForecast, IForecastDay } from './forecast'
 
-/** One for each time the control is drawn: it loads the forecast before anything is shown. */
+/** One for each time the control mounts: it loads the forecast before anything is drawn. */
 export class ForecastRuntime extends Runtime {
-    private _storeId: string
-    private _forecast?: IForecast
+    private _storeKey: string
+    private _days: IForecastDay[] = []
 
-    constructor(storeId: string) {
+    constructor(storeKey: string) {
         super()
-        this._storeId = storeId
+        this._storeKey = storeKey
     }
 
-    public getForecast(): IForecast {
-        return this._forecast!
+    public getDays(): IForecastDay[] {
+        return this._days
+    }
+
+    public getBusiestDay(): IForecastDay {
+        return this._days.reduce((busiest, day) => day.visitors > busiest.visitors ? day : busiest)
     }
 
     protected async onInit(): Promise<void> {
-        this._forecast = await fetchForecast(this._storeId)
+        this._days = await fetchForecast(this._storeKey)
     }
 
     protected onDestroy(): void { }

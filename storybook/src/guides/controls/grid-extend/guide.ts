@@ -4,35 +4,68 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Grid',
     title: 'Extend it',
-    lead: 'Every cell and header is drawn from parts you can reach. Hand a cell\'s default changed props, build a column the provider does not have from the grid\'s own cell parts, or let hooks colour cells, add commands and change the headers.',
+    lead: 'Change how cells and headers draw, add columns of your own, and colour cells with hooks.',
     iconName: 'Puzzle',
     imports: "import { ClientSideGrid, Grid, IGrid, CellUiValueRendererComponents, useGridCell } from '@talxis/base-controls'",
     knowledge: ['grid', 'extension-model'],
     usedIn: ['Sales pipeline', 'Store openings'],
     sections: [
         {
-            title: 'Change how a column draws its values',
-            text: 'A column\'s `columnControl` slot is handed the cell\'s props and `defaultRender`, the grid\'s own drawing. Hand the props back changed and the cell keeps everything else: here the text slot inside the default adds a percent sign to each probability.',
+            title: 'Change how values draw',
+            text: 'A column slot hands its default props back changed, and the cell keeps everything else.',
             example: 'cell-slot',
+            demo: {
+                highlights: [{ target: 'cell:Contoso: CRM/probability', label: 'A percent sign from the slot' }],
+            },
             suggestions: ['Write the probability of won deals as Won', 'Write each close date as the number of days left'],
         },
         {
-            title: 'A column the provider does not have',
-            text: 'Build the cell from the grid\'s parts, `Grid.Cell.Root` down to `Grid.Cell.Control`, and draw its value with `Grid.Cell.Ui.ValueRenderer`: it looks and behaves like every other cell. Double-click a close date and change it: Days left follows.',
+            title: 'A column of your own',
+            text: 'A column the provider does not have, built from the grid\'s cell parts, looks like every other.',
             example: 'days-left',
-            suggestions: ['Show the weighted value, value times probability', 'Leave the column out for won and lost deals'],
+            demo: {
+                highlights: [{ target: 'cell:INV-2041/duein', label: 'Worked out, not stored' }],
+                steps: [
+                    { say: 'Contoso has paid INV-2041.', do: 'doubleClick', target: 'cell:INV-2041/status', pause: 400 },
+                    { say: 'Set it to Paid.', do: 'type', text: 'Paid', pause: 500 },
+                    { say: 'Set it to Paid.', do: 'press', text: 'Enter', pause: 600 },
+                    { say: 'Due in follows: a paid invoice is due in nothing.', do: 'show', target: 'cell:INV-2041/duein', pause: 2000 },
+                ],
+            },
+            suggestions: ['Show the amount after discount', 'Leave the column out for paid invoices'],
         },
         {
             title: 'Colour cells and add commands',
-            text: 'Hooks on the `cells` service decide each cell\'s colour and commands. Open deals past their close date turn red. Point at a deal in Negotiate: a trophy appears in its Stage cell. Click it to mark the deal as won, saved at once.',
+            text: 'Hooks tint the cells that need attention and add commands to the ones that can act.',
             example: 'cell-hooks',
-            suggestions: ['Colour deals worth over 40,000 green', 'Add Mark as lost next to Mark as won'],
+            demo: {
+                highlights: [{ target: 'cell:SHP-10484/weight', label: 'Over 20 kg' }],
+                steps: [
+                    { say: 'Point at a shipment in transit.', do: 'hover', target: 'cell:SHP-10482/status', pause: 800 },
+                    { say: 'Click the tick to mark it delivered.', do: 'click', target: '.ag-row[row-id="s1"] .ag-cell[col-id="status"] button', pause: 1500 },
+                    { say: 'It is saved at once.', do: 'show', target: 'cell:SHP-10482/status', pause: 1800 },
+                ],
+            },
+            suggestions: ['Colour delayed shipments red across the whole row', 'Add Mark as delayed next to Mark as delivered'],
         },
         {
             title: 'Headers that do more',
-            text: 'Hooks on `columns.headers` tint a header, draw something beside its name and add a section to its menu. Value and Probability share a colour, and Probability has an icon whose words join its tooltip. Click Stage and pick Won deals under Show, then All deals.',
+            text: 'Header hooks add a tint, an icon beside the name, and commands of your own to the menu.',
             example: 'headers',
-            suggestions: ['Show the number of deals beside the Deal header', 'Add Show to the Account manager menu, one command per manager'],
+            demo: {
+                highlights: [
+                    { target: 'header:stock', label: 'Tinted stock columns' },
+                    { target: 'header:reorder', label: 'An icon of your own' },
+                ],
+                steps: [
+                    { say: 'Open the Category menu.', do: 'click', target: 'header:category', pause: 800 },
+                    { say: 'Show adds a command for each category.', do: 'click', target: 'text:Tech', pause: 1500 },
+                    { say: 'Only the tech products are left.', do: 'show', target: 'header:category', pause: 1000 },
+                    { say: 'Bring every category back.', do: 'click', target: 'header:category', pause: 600 },
+                    { say: 'Bring every category back.', do: 'click', target: 'text:Every category', pause: 1500 },
+                ],
+            },
+            suggestions: ['Show the number of products beside the Product header', 'Add Show to the Unit price menu, for cheap and dear products'],
         },
     ],
 }

@@ -5,5 +5,5 @@ import type { IMemoryProject } from '@talxis/base-controls'
 const monday = dayjs().startOf('week').add(1, 'day').subtract(1, 'week')
 
 export const PROJECTS: IMemoryProject[] = [
-    { id: 'relaunch', name: 'Website relaunch', startDate: monday.format('YYYY-MM-DD'), endDate: monday.add(4, 'week').format('YYYY-MM-DD') },
+    { id: 'app', name: 'App 2.0', startDate: monday.format('YYYY-MM-DD'), endDate: monday.add(4, 'week').format('YYYY-MM-DD') },
 ]

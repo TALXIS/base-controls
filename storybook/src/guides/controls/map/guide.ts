@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Controls',
     title: 'Map',
-    lead: 'Puts the records of a dataset control on a map as pins, each with a popup about its record.',
+    lead: 'Shows records as pins on a map, each with a popup about its record.',
     iconName: 'MapPin',
     imports: "import { DatasetControl, LeafletMap } from '@talxis/base-controls'\nimport 'leaflet/dist/leaflet.css'",
     knowledge: ['map', 'dataset-control', 'data-providers'],
