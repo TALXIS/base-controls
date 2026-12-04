@@ -29,9 +29,10 @@ export const guide: IGuideDefinition = {
             example: 'lazy-groups',
             demo: {
                 steps: [
-                    { say: 'Open Germany.', do: 'click', target: 'GERMANY_TOGGLE', pause: 300 },
-                    { say: 'A loading row shows while its orders arrive.', do: 'show', target: 'row:Germany', pause: 1500 },
-                    { say: 'Only now are its orders on the page.', do: 'show', target: 'row:Germany', pause: 1500 },
+                    { say: 'Germany holds 1,623 orders. Open it.', do: 'click', target: '.ag-row[row-id="group_Germany"] button[aria-label="Expand"]', pause: 200 },
+                    { say: 'A loading row shows while the server sends its orders.', do: 'show', target: 'cell:Germany/amount', pause: 1500 },
+                    { say: 'Open the Status menu.', do: 'click', target: 'header:status', pause: 1000 },
+                    { say: 'Group by status as well: each country splits when opened.', do: 'click', target: 'text:Group', pause: 2500 },
                 ],
             },
             suggestions: ['Group by Customer inside each country', 'Show the average amount of each country instead of the sum'],

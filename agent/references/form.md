@@ -261,6 +261,9 @@ Each field control (`TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `O
 
 On its own a field control takes `parameters.value: { raw, error?, errorMessage? }` plus its own flags (`ShowErrorMessage`, `EnableCopyButton`, `EnableDeleteButton`, ...) and reports `{ value }` to `onNotifyOutputChanged`: `TextField`, `Decimal`, `DateTime` and `Duration` when the user leaves them or picks from their calendar or list, the others on each change. It does not keep the value; store it and hand it back as `raw`.
 
+- `ShowErrorMessage` unset or `{ raw: false }` hides the whole error: the message and the red outline. Pass `ShowErrorMessage: { raw: true }` to show `value.error`/`errorMessage` on a field of your own.
+- For a minimum or maximum, keep what the user typed and report it: hand back `{ raw, error: true, errorMessage: 'At most 100.' }`. Do not clamp in `onNotifyOutputChanged`: the field resets its text only when `raw` changes, so typing 150 over a stored 100 and clamping back to 100 leaves 150 on screen.
+
 Lay out standalone fields with the form's plain UI rather than your own cards, rows or labels: one `FormUi.Section label` holding a `FormUi.Cell label` per field, the field control inside the cell. It needs no record and draws no ribbon. A total or summary goes in a cell too, as a field with a read-only context. Reach for `Form.Root` + `Form.Section` + `Form.Control` only when the fields edit a record.
 
 ```tsx
@@ -287,9 +290,6 @@ export const WorkshopFields = () => {
 ```
 
 `FormUi.Section` takes `label?`, `layout?: { lg, md, sm, xs }` (cells per row; one row of all cells by default, fewer on narrow widths), `cellLabelPosition?: 'Top' | 'Left'` (left above 371 px by default), `labelWidth?`. `FormUi.Cell` takes `label?`, `colspan?`, `rowspan?`, `requiredLevel?`. Constrain the section's width with a parent; it fills what it is given.
-
-- `ShowErrorMessage` unset or `{ raw: false }` hides the whole error: the message and the red outline. Pass `ShowErrorMessage: { raw: true }` to show `value.error`/`errorMessage` on a field of your own.
-- For a minimum or maximum, keep what the user typed and report it: hand back `{ raw, error: true, errorMessage: 'At most 100.' }`. Do not clamp in `onNotifyOutputChanged`: the field resets its text only when `raw` changes, so typing 150 over a stored 100 and clamping back to 100 leaves 150 on screen.
 
 ## Extension points
 
