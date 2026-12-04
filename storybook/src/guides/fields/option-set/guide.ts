@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Fields',
     title: 'Option set',
-    lead: 'A drop-down for picking one value from a fixed list, such as a stage, a status or a category. Each option has a number and a label, and you get the number back.',
+    lead: 'A drop-down for one value from a fixed list, such as a stage or a status.',
     iconName: 'Dropdown',
     imports: "import { OptionSet } from '@talxis/base-controls'",
     knowledge: ['form', 'theming'],
@@ -11,32 +11,52 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Pick one option',
-            text: 'List the options in `value.attributes.Options`, each with a `Value`, a `Label` and a `Color`. The field reports the `Value` the user picks to `onNotifyOutputChanged` straight away.',
+            text: 'List the options; the field hands back the number of the one the user picks.',
             example: 'basics',
-            suggestions: ['Add a Negotiation stage between Proposal and Won', 'Start with no stage'],
+            suggestions: ['Add a Same day option for $29', 'Start with no shipping method'],
+            demo: {
+                highlights: [{ target: '.ms-ComboBox', label: 'Pick a shipping method' }],
+                steps: [],
+            },
         },
         {
             title: 'Options in colour',
-            text: '`EnableOptionSetColors` draws the chosen option and the list in each option\'s `Color`.',
+            text: 'Give each option a colour and the field wears the colour of the chosen one.',
             example: 'colours',
-            suggestions: ['Use softer colours'],
+            suggestions: ['Use softer colours', 'Add a Negotiation stage'],
+            demo: {
+                highlights: [{ target: 'text:Won', label: 'Each stage in its colour' }],
+                steps: [],
+            },
         },
         {
-            title: 'Tell the user what is wrong',
-            text: 'Hand back `errorMessage` when the choice is not right; here the stage is required. `EnableDeleteButton` adds a button that clears the choice.',
+            title: 'A required choice',
+            text: 'Hand back an error message and the field shows it until the user picks.',
             example: 'validation',
             suggestions: ['Show the error only as a red outline'],
+            demo: {
+                highlights: [{ target: '.ms-ComboBox', label: 'Required: still empty' }],
+                steps: [],
+            },
         },
         {
             title: 'Read only',
-            text: 'Hand the field a copy of the context with `mode.isControlDisabled` set. The list no longer opens.',
+            text: 'A locked field still shows the value in colour, but its list does not open.',
             example: 'read-only',
+            demo: {
+                highlights: [{ target: '.ms-ComboBox', label: 'Locked' }],
+                steps: [],
+            },
         },
         {
-            title: 'Options the user cannot pick',
-            text: 'The field draws a Fluent combo box. `onOverrideComponentProps` hands you its props; spread them and change the `options`, here to turn two of them off.',
+            title: 'Icons beside options',
+            text: 'Wrap what the field draws to add an icon to the value and to each option.',
             example: 'customise',
-            suggestions: ['Hide Lost from the list', 'Show the options in bold'],
+            suggestions: ['Make Urgent options bold', 'Turn off Urgent for this ticket'],
+            demo: {
+                highlights: [{ target: '.ms-ComboBox', label: 'An icon per priority' }],
+                steps: [],
+            },
         },
     ],
 }

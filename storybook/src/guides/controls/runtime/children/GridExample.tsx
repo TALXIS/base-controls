@@ -12,7 +12,7 @@ const EmployeeCard = (props: { employee?: IRecord }) => {
     } }}>
         {employee
             ? <>
-                <Persona text={employee.getFormattedValue('name')} secondaryText={employee.getFormattedValue('role')} size={PersonaSize.size56} />
+                <Persona text={employee.getFormattedValue('name') ?? ''} secondaryText={employee.getFormattedValue('role') ?? ''} size={PersonaSize.size56} />
                 <Text>{employee.getFormattedValue('department')} in {employee.getFormattedValue('office')}</Text>
                 <Text styles={{ root: { color: theme.palette.neutralSecondary } }}>With us since {employee.getFormattedValue('started')}</Text>
             </>

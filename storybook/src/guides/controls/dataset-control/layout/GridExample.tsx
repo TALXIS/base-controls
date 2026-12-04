@@ -1,7 +1,7 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControl, useDataProviderEvents } from '@talxis/base-controls'
-import { createTicketsProvider } from './tickets'
+import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { createStoresProvider } from './stores'
 
 const SelectedCount = () => {
     const provider = useDataProviderEvents(['onRecordsSelected', 'onNewDataLoaded'])
@@ -12,14 +12,20 @@ const SelectedCount = () => {
 const onSetup = (control: IDatasetControl) => control.parts.observe('notifications', notifications => notifications.add({
     id: 'sync',
     level: 'INFO',
-    text: 'Tickets come in from the help desk every 15 minutes.',
+    text: 'Opening hours come from the tills every night.',
     onDismiss: () => notifications.remove('sync'),
 }))
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createTicketsProvider(10) })} onSetup={onSetup}>
+const loadStores = async (): Promise<IDatasetControlStore> => {
+    const provider = createStoresProvider()
+    provider.setSelectedRecordIds(['st1', 'st3'])
+    return { provider }
+}
+
+const GridExample = () => <DatasetControl onLoad={loadStores} onSetup={onSetup}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
-            <Text variant='large'>Support tickets</Text>
+            <Text variant='large'>Coffee shops</Text>
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />

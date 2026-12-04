@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Controls',
     title: 'Task grid and Gantt',
-    lead: 'A project plan: tasks with subtasks in a tree the user can edit and reorder, and a Gantt chart beside it that draws the same tasks on a timeline. Use it for any work that has a structure and dates.',
+    lead: 'An editable tree of tasks, with a Gantt chart that draws them on a timeline.',
     iconName: 'TimelineProgress',
     imports: "import { TaskDatasetControl, TaskGrid } from '@talxis/base-controls'\nimport { TaskGantt } from '@talxis/base-controls/gantt'",
     knowledge: ['task-grid', 'gantt', 'dataset-control'],
@@ -11,26 +11,61 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Tasks as a tree',
-            text: '`TaskDatasetControl` loads the tasks from a store, and `TaskGrid` draws them as a tree by their parent. Click the arrow beside a task to show or hide its subtasks.',
+            text: 'Tasks nest under their parent, and every level folds away.',
             example: 'tree',
+            demo: {
+                highlights: [{ target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', label: 'Fold the subtasks away' }],
+                steps: [
+                    { say: 'Design the pages has two subtasks.', do: 'show', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button' },
+                    { say: 'Fold them away.', do: 'click', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button' },
+                    { say: 'Fold Build and launch too.', do: 'click', target: '.ag-row[row-id="build"] .talxis__baseControl__GroupingToggle button' },
+                    { say: 'Open Design the pages again.', do: 'click', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', pause: 2000 },
+                ],
+            },
             suggestions: ['Open every level of the tree when it loads', 'Add a Priority column with Low, Normal and High'],
         },
         {
-            title: 'Tasks the user can add, edit and delete',
-            text: 'Turn on `enableCreation`, `enableEditing` and `enableDeletion` and give the grid `createTaskEditingModule()`. Double-click a cell to edit it, then press Enter or Tab to keep the value. Click the + on a row to add a subtask, or New to add a task. Tick rows and press Delete to remove them. Every change saves to the store at once.',
+            title: 'Add, edit and delete',
+            text: 'Users add, rename and remove tasks, and each change saves at once.',
             example: 'editing',
+            demo: {
+                highlights: [{ target: 'cell:Book the studio/owner', label: 'Double-click to edit' }, { target: 'text:New', label: 'Add a task' }],
+                steps: [
+                    { say: 'Give the studio booking to Ana.', do: 'doubleClick', target: 'cell:Book the studio/owner', pause: 500 },
+                    { say: 'Give the studio booking to Ana.', do: 'type', text: 'Ana Lima', pause: 300 },
+                    { say: 'Give the studio booking to Ana.', do: 'press', text: 'Enter', pause: 1800 },
+                    { say: 'The + on a row adds a subtask.', do: 'hover', target: 'row:Cast the models', pause: 400 },
+                    { say: 'The + on a row adds a subtask.', do: 'click', target: '.ag-row[row-id="cast"] button[data-id="addChild"]', pause: 900 },
+                    { say: 'Name it and press Enter.', do: 'type', text: 'Book the hair stylist', pause: 300 },
+                    { say: 'Name it and press Enter.', do: 'press', text: 'Enter', pause: 2200 },
+                ],
+            },
             suggestions: ['Add new tasks at the bottom of their parent instead of the top', 'Hide the Delete command in the ribbon'],
         },
         {
-            title: 'Drag tasks to reorder them',
-            text: 'With `createTaskDraggingModule()`, drag a row above or below another task, or hold it over a task for a moment to make it a subtask. The order saves to the store.',
+            title: 'Drag to reorder',
+            text: 'Drag a task above or below another, or hold it over one to nest it.',
             example: 'dragging',
+            demo: {
+                highlights: [{ target: 'row:Book the coach', label: 'Drag any row' }],
+                steps: [
+                    { say: 'The coach must be booked first.', do: 'show', target: 'cell:Book the coach/subject' },
+                    { say: 'Drag it above the dinner.', do: 'drag', target: 'cell:Book the coach/subject', by: { x: 0, y: -96 }, pause: 2500 },
+                ],
+            },
             suggestions: ['Show a message when a task is moved under another parent'],
         },
         {
-            title: 'A Gantt chart beside the tasks',
-            text: '`TaskGantt.Split` puts the grid and the chart side by side, row for row. Drag a bar to move a task, drag its ends to change its dates, and hover a bar for its details. Zoom with the slider.',
+            title: 'A Gantt chart beside it',
+            text: 'Each task is a bar the user can drag, stretch and hover for details.',
             example: 'gantt',
+            demo: {
+                highlights: [{ target: '.gantt_task_line[data-task-id="signage"]', label: 'Drag to move' }, { target: '[aria-label="Zoom in"]', label: 'Zoom the timeline' }],
+                steps: [
+                    { say: 'Hover a bar for its details.', do: 'hover', target: '.gantt_task_line[data-task-id="fitout"]', pause: 2200 },
+                    { say: 'Drag the signage two days later.', do: 'drag', target: '.gantt_task_line[data-task-id="signage"]', by: { x: 60, y: 0 }, pause: 2500 },
+                ],
+            },
             suggestions: ['Let the user draw a new task with Ctrl and drag', 'Give the chart more of the width'],
         },
     ],

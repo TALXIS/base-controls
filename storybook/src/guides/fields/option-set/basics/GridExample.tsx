@@ -1,17 +1,30 @@
 import React from 'react'
-import { Label, Stack, Text } from '@fluentui/react'
+import { Icon, Label, Stack, Text, useTheme } from '@fluentui/react'
 import { OptionSet, usePcfContext } from '@talxis/base-controls'
-import { STAGES } from './stages'
+import { DELIVERY, SHIPPING_METHODS } from './shipping'
 
 const GridExample = () => {
     const context = usePcfContext()
-    const [stage, setStage] = React.useState<number | null>(2)
-    return <Stack tokens={{ childrenGap: 8 }} styles={{ root: { maxWidth: 360 } }}>
-        <Label>Stage</Label>
-        <OptionSet
-            context={context}
-            parameters={{ value: { raw: stage, attributes: { Options: STAGES } } }}
-            onNotifyOutputChanged={outputs => setStage(outputs.value ?? null)} />
-        <Text>Reported value: {stage ?? 'empty'} ({STAGES.find(option => option.Value === stage)?.Label ?? 'no stage'})</Text>
+    const theme = useTheme()
+    const [method, setMethod] = React.useState<number | null>(1)
+    const delivery = method ? DELIVERY[method] : undefined
+    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: {
+        maxWidth: 380, margin: 4, padding: 20, borderRadius: 8, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,
+    } }}>
+        <Text variant='xLarge'>Checkout</Text>
+        <Stack>
+            <Label>Shipping</Label>
+            <OptionSet
+                context={context}
+                parameters={{ value: { raw: method, attributes: { Options: SHIPPING_METHODS } } }}
+                onNotifyOutputChanged={outputs => setMethod(outputs.value ?? null)} />
+        </Stack>
+        {delivery && <Stack horizontal horizontalAlign='space-between' verticalAlign='center' styles={{ root: { padding: 12, borderRadius: 6, background: theme.palette.neutralLighter } }}>
+            <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }}>
+                <Icon iconName='DeliveryTruck' styles={{ root: { fontSize: 18, color: theme.palette.themePrimary } }} />
+                <Text>{delivery.arrives}</Text>
+            </Stack>
+            <Text styles={{ root: { fontWeight: 600 } }}>{delivery.price}</Text>
+        </Stack>}
     </Stack>
 }

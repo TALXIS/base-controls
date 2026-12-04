@@ -15,7 +15,14 @@ export const guide: IGuideDefinition = {
             suggestions: ['Only find customers whose name starts with what the user typed', 'Show at most three results'],
             demo: {
                 highlights: [{ target: '.talxis__lookupControl', label: 'Search your customers' }],
-                steps: [],
+                steps: [
+                    { say: 'Contoso Coffee is the customer. Remove it to pick another.', do: 'hover', target: '.talxis__lookupControl', pause: 600 },
+                    { say: 'Contoso Coffee is the customer. Remove it to pick another.', do: 'click', target: '.talxis__lookupControl [data-icon-name="Cancel"]', pause: 1200 },
+                    { say: 'Click the field: every customer is listed.', do: 'click', target: '.ms-BasePicker-input', pause: 1500 },
+                    { say: 'Type to search.', do: 'type', text: 'north', pause: 1200 },
+                    { say: 'Pick Northwind Traders.', do: 'click', target: 'text:Northwind Traders', pause: 800 },
+                    { say: 'The field reports the record, and the card shows it.', do: 'show', target: '.ms-Persona', pause: 2000 },
+                ],
             },
         },
         {

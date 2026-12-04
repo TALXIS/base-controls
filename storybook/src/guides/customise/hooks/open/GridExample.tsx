@@ -31,9 +31,9 @@ const GridExample = () => {
             {employee && <Stack tokens={{ childrenGap: 24 }}>
                 <Persona
                     size={PersonaSize.size72}
-                    text={employee.getFormattedValue('fullname')}
-                    secondaryText={employee.getFormattedValue('jobtitle')}
-                    tertiaryText={employee.getFormattedValue('department')} />
+                    text={employee.getFormattedValue('fullname') ?? undefined}
+                    secondaryText={employee.getFormattedValue('jobtitle') ?? undefined}
+                    tertiaryText={employee.getFormattedValue('department') ?? undefined} />
                 <Stack tokens={{ childrenGap: 12 }}>
                     {CONTACTS.map(contact => <Stack key={contact.columnName} horizontal verticalAlign='center' tokens={{ childrenGap: 12 }}>
                         <Icon iconName={contact.iconName} />

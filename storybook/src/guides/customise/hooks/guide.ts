@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Customise',
     title: 'Hooks',
-    lead: 'A hook changes what a control holds or does: which rows lock, how cells look, which commands show.',
+    lead: 'A hook changes what a control does: which rows lock, how cells look, which commands show.',
     iconName: 'Plug',
     imports: "import { ClientSideGrid, IGrid } from '@talxis/base-controls'",
     knowledge: ['extension-model', 'grid', 'dataset-control', 'ribbon'],
@@ -11,7 +11,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Lock rows by a rule',
-            text: 'Row and cell hooks decide what the user may change: delivered shipments lock, all but their notes.',
+            text: 'Row and cell hooks decide what users may change: delivered shipments lock, but not notes.',
             example: 'lock',
             demo: {
                 highlights: [{ target: 'cell:SH-2042/shipment', label: 'Delivered: locked' }, { target: 'cell:SH-2042/notes', label: 'Notes stay open' }],

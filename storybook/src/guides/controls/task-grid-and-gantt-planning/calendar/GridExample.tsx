@@ -1,6 +1,7 @@
 import React from 'react'
+import dayjs from 'dayjs'
 import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
-import { createBarDraggingModule, createLibraryModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/base-controls/gantt'
+import { createBarDraggingModule, createLibraryModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/client-libraries'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { DAYS_OFF, MARKERS } from './calendar'
@@ -22,6 +23,10 @@ const ganttModules = [
     createMemoryNonWorkingDaysModule({ nonWorkingDays: daysOff }),
 ]
 
+const showTheNextFortnight = (gantt: IGantt) => {
+    gantt.services.get('zooming').zoomToRange({ start: dayjs().subtract(4, 'day').toDate(), end: dayjs().add(10, 'day').toDate() })
+}
+
 const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing height='520px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
@@ -34,7 +39,7 @@ const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing h
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={60}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
-            <TaskGantt modules={ganttModules} />
+            <TaskGantt modules={ganttModules} onReady={showTheNextFortnight} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskDatasetControl>

@@ -1,28 +1,28 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { createTicketsProvider } from './tickets'
+import { createStoresProvider } from './stores'
 import { getView, VIEWS } from './views'
 
-const DEFAULT_VIEW_KEY = 'guide.tickets.defaultView'
+const DEFAULT_VIEW_KEY = 'guide.stores.defaultView'
 
 //stands in for your server, which keeps each user's default
-const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({
-    provider: createTicketsProvider(),
+const loadStores = async (): Promise<IDatasetControlViewsStore> => ({
+    provider: createStoresProvider(),
     getViews: async () => {
-        const defaultViewId = localStorage.getItem(DEFAULT_VIEW_KEY) ?? 'open'
+        const defaultViewId = localStorage.getItem(DEFAULT_VIEW_KEY) ?? 'sunday'
         return VIEWS.map(view => ({ ...view, default: view.id === defaultViewId }))
     },
     getView,
     setDefaultView: async viewId => localStorage.setItem(DEFAULT_VIEW_KEY, viewId),
 })
 
-const GridExample = () => <DatasetControl onLoad={loadTickets}>
+const GridExample = () => <DatasetControl onLoad={loadStores}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher enableSetDefault />
         </DatasetControl.Header.Start>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <ClientSideGrid />
     </DatasetControl.Body>
 </DatasetControl>

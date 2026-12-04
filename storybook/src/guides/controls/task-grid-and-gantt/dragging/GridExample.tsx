@@ -1,4 +1,5 @@
 import React from 'react'
+import { MessageBar } from '@fluentui/react'
 import { createTaskDraggingModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/client-libraries'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
@@ -30,6 +31,6 @@ const GridExample = () => {
                 <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             </DatasetControl.Body>
         </TaskDatasetControl>
-        <p>Last move: {lastMove}</p>
+        <MessageBar>Last move: {lastMove}</MessageBar>
     </div>
 }

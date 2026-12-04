@@ -1,7 +1,7 @@
 import React from 'react'
 import { Toggle } from '@fluentui/react'
 import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
-import { createTicketsProvider } from './tickets'
+import { createInvoicesProvider } from './invoices'
 
 const GridExample = () => {
     const [isServiceUp, setIsServiceUp] = React.useState(false)
@@ -9,17 +9,17 @@ const GridExample = () => {
     isServiceUpRef.current = isServiceUp
 
     //stands in for your API
-    const loadTickets = async (): Promise<IDatasetControlStore> => {
+    const loadInvoices = async (): Promise<IDatasetControlStore> => {
         await new Promise(resolve => setTimeout(resolve, 600))
         if (!isServiceUpRef.current) {
-            throw Object.assign(new Error('The ticket service did not answer.'), { cause: 'GET /api/tickets returned 503 Service Unavailable.' })
+            throw Object.assign(new Error('The invoice service did not answer.'), { cause: 'GET /api/invoices returned 503 Service Unavailable.' })
         }
-        return { provider: createTicketsProvider() }
+        return { provider: createInvoicesProvider() }
     }
 
     return <>
-        <Toggle label='Ticket service' inlineLabel onText='Up' offText='Down' checked={isServiceUp} onChange={(_, checked) => setIsServiceUp(!!checked)} />
-        <DatasetControl onLoad={loadTickets}>
+        <Toggle label='Invoice service' inlineLabel onText='Up' offText='Down' checked={isServiceUp} onChange={(_, checked) => setIsServiceUp(!!checked)} />
+        <DatasetControl onLoad={loadInvoices}>
             <DatasetControl.Body>
                 <ClientSideGrid enableOptionSetColors />
             </DatasetControl.Body>

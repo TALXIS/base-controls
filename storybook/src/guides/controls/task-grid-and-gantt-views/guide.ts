@@ -4,7 +4,7 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Task grid and Gantt',
     title: 'Views and templates',
-    lead: 'The same tasks in more than one shape: a tree or a flat list sorted your way, new work started from a template, and finished tasks kept out of the way.',
+    lead: 'Show tasks as a tree or a sorted list, start work from templates, and hide finished tasks.',
     iconName: 'ViewList',
     imports: "import { TaskDatasetControl, TaskGrid, createMemoryTemplatesModule, PATH_COLUMN_NAME } from '@talxis/base-controls'",
     knowledge: ['task-grid', 'dataset-control'],
@@ -12,20 +12,44 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'A tree or a flat list',
-            text: '`getViews` and `getView` give the user views to switch between. Switch to By due date: every task in one list, earliest first, with the path to it. Open Settings and turn on Show hierarchy to see the same view as a tree. Type in the search box to find a task in either.',
+            text: 'A view can drop the tree for one list sorted by date, with each task\'s path.',
             example: 'views',
+            demo: {
+                highlights: [{ target: 'header:path__virtual', label: 'Where each task sits' }],
+                steps: [
+                    { say: 'Every task in one list, earliest first.', do: 'show', target: 'cell:Write the last chapter/due' },
+                    { say: 'Switch views.', do: 'click', target: 'text:By due date', pause: 800 },
+                    { say: 'Pick Whole plan.', do: 'click', target: 'text:Whole plan', pause: 2500 },
+                ],
+            },
             suggestions: ['Add a view with only the tasks of Tom Hughes', 'Sort the By due date view by owner, then by due date'],
         },
         {
             title: 'Start from a template',
-            text: 'With `createMemoryTemplatesModule`, open New and choose From template, then Run a usability test: the task and its subtasks are added at once. The + on a row offers the templates as subtasks. Tick a task and use Save as template to keep it, then find it under From template.',
+            text: 'A template adds a task and all its subtasks in one go.',
             example: 'templates',
+            demo: {
+                highlights: [{ target: 'text:New', label: 'From template is here' }],
+                steps: [
+                    { say: 'Open New.', do: 'click', target: 'text:New', pause: 700 },
+                    { say: 'Choose From template.', do: 'click', target: 'text:From template', pause: 700 },
+                    { say: 'Pick Run a usability test.', do: 'click', target: 'text:Run a usability test', pause: 2500 },
+                ],
+            },
             suggestions: ['Add a template for a press release with three steps', 'Give the subtasks of a template dates a week apart'],
         },
         {
             title: 'Finished tasks out of the way',
-            text: 'A task whose state is not 0 is closed: it is greyed out with a lock and cannot be changed. Double-click the owner of Agree the goals and nothing opens. Open Settings and turn on Hide inactive tasks to leave the closed tasks out.',
+            text: 'Closed tasks are greyed out and locked, and one switch hides them.',
             example: 'finished',
+            demo: {
+                highlights: [{ target: 'row:Dig the foundations', label: 'Closed and locked' }],
+                steps: [
+                    { say: 'Closed tasks cannot be changed.', do: 'doubleClick', target: 'cell:Raise the walls/owner', pause: 1200 },
+                    { say: 'Open Settings.', do: 'click', target: 'text:Settings', pause: 700 },
+                    { say: 'Hide the closed tasks.', do: 'click', target: 'text:Hide inactive tasks', pause: 2500 },
+                ],
+            },
             suggestions: ['Show closed tasks in grey', 'Hide closed tasks when the grid loads'],
         },
     ],

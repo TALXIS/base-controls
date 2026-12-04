@@ -1,13 +1,13 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
 import { ClientSideGrid, createSortingModule, DatasetControl, StateProvider } from '@talxis/base-controls'
-import { createTicketsProvider } from './tickets'
+import { createEmployeesProvider } from './employees'
 
 const GridExample = () => {
     const [isOpen, setIsOpen] = React.useState(true)
     return <StateProvider>
-        <DefaultButton text={isOpen ? 'Close the list' : 'Open the list'} onClick={() => setIsOpen(!isOpen)} />
-        {isOpen && <DatasetControl stateKey='tickets' onLoad={async () => ({ provider: createTicketsProvider(5) })}>
+        <DefaultButton iconProps={{ iconName: isOpen ? 'ChromeClose' : 'OpenPane' }} text={isOpen ? 'Close the list' : 'Open the list'} onClick={() => setIsOpen(!isOpen)} />
+        {isOpen && <DatasetControl stateKey='employees' onLoad={async () => ({ provider: createEmployeesProvider(5) })}>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.QuickFind />

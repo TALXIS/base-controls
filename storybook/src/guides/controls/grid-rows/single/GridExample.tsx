@@ -10,9 +10,9 @@ const EmployeeCard = () => {
         return <Persona text='Pick someone' secondaryText='Their card shows here' size={PersonaSize.size48} />
     }
     return <Persona
-        text={employee.getFormattedValue('name')}
+        text={employee.getFormattedValue('name') ?? ''}
         secondaryText={`${employee.getFormattedValue('role')}, ${employee.getFormattedValue('location')}`}
-        tertiaryText={employee.getFormattedValue('email')}
+        tertiaryText={employee.getFormattedValue('email') ?? ''}
         size={PersonaSize.size72}
     />
 }

@@ -1,6 +1,6 @@
 import React from 'react'
 import { ClientSideGrid, createLocalStorageUserQueriesModule, createSortingModule, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { createTicketsProvider } from './tickets'
+import { createEmployeesProvider } from './employees'
 import { getView, VIEWS } from './views'
 
 //names what each view keeps besides its columns
@@ -12,7 +12,7 @@ declare module '@talxis/base-controls' {
     }
 }
 
-const userViews = createLocalStorageUserQueriesModule({ storageKey: 'guide.tickets.searchViews' })
+const userViews = createLocalStorageUserQueriesModule({ storageKey: 'guide.employees.searchViews' })
 
 const onSetup = (control: IDatasetControl) => control.modules.observe('userQueries', userQueries => {
     //the values are read when the user saves a view, after the provider has loaded
@@ -24,13 +24,13 @@ const onSetup = (control: IDatasetControl) => control.modules.observe('userQueri
     return () => removers.forEach(remove => remove())
 })
 
-const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({
-    provider: createTicketsProvider(),
+const loadEmployees = async (): Promise<IDatasetControlViewsStore> => ({
+    provider: createEmployeesProvider(),
     getViews: async () => VIEWS,
     getView,
 })
 
-const GridExample = () => <DatasetControl onLoad={loadTickets} modules={[userViews]} onSetup={onSetup}>
+const GridExample = () => <DatasetControl onLoad={loadEmployees} modules={[userViews]} onSetup={onSetup}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher>

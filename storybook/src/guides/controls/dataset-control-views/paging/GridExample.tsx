@@ -1,8 +1,8 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl } from '@talxis/base-controls'
-import { createTicketsProvider } from './tickets'
+import { createOrdersProvider } from './orders'
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createTicketsProvider(5) })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createOrdersProvider(5) })}>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors />
     </DatasetControl.Body>

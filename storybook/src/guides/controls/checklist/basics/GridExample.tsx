@@ -1,4 +1,5 @@
 import React from 'react'
+import { ProgressIndicator } from '@fluentui/react'
 import { Checklist, DatasetControl, IChecklistFieldMapping, sortChecklistProvider } from '@talxis/base-controls'
 import { createItemsProvider } from './items'
 
@@ -7,12 +8,12 @@ const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackr
 const provider = createItemsProvider()
 
 const GridExample = () => {
-    const [progress, setProgress] = React.useState('')
+    const [progress, setProgress] = React.useState({ done: 0, total: 0 })
 
     React.useEffect(() => {
         const update = () => {
             const items = provider.getRecords()
-            setProgress(`${items.filter(item => item.getValue('completed') === '1').length} of ${items.length} done`)
+            setProgress({ done: items.filter(item => item.getValue('completed') === '1').length, total: items.length })
         }
         const removers = [
             provider.addEventListener('onNewDataLoaded', update),
@@ -24,11 +25,11 @@ const GridExample = () => {
     }, [])
 
     return <div>
+        <ProgressIndicator label={`${progress.done} of ${progress.total} done`} percentComplete={progress.total ? progress.done / progress.total : 0} />
         <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
             <DatasetControl.Body>
                 <Checklist fieldMapping={FIELD_MAPPING} />
             </DatasetControl.Body>
         </DatasetControl>
-        <p>{progress}</p>
     </div>
 }

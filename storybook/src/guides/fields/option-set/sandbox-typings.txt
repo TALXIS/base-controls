@@ -57,6 +57,8 @@ interface IFieldComboBoxProps extends Omit<import('@fluentui/react').IComboBoxPr
     errorMessage?: string;
     hideErrorMessage?: boolean;
     readOnly?: boolean;
+    /** Buttons or icons drawn before the value. */
+    prefixItems?: import('@fluentui/react').ICommandBarItemProps[];
     suffixItems?: import('@fluentui/react').ICommandBarItemProps[];
 }
 

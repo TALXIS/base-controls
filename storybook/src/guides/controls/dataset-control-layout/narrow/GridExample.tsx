@@ -35,7 +35,7 @@ const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({
 })
 
 const GridExample = () => {
-    const [width, setWidth] = React.useState(1200)
+    const [width, setWidth] = React.useState(420)
     return <>
         <Slider label='Width of the list in pixels' min={300} max={1200} step={20} value={width} onChange={setWidth} showValue />
         <div className={styles.frame} style={{ width }}>

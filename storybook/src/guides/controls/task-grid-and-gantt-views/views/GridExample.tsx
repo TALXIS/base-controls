@@ -6,8 +6,8 @@ import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: TASK_ROWS })
 
 const views: IDatasetControlView[] = [
-    { id: 'plan', name: 'Whole plan' },
     { id: 'due', name: 'By due date' },
+    { id: 'plan', name: 'Whole plan' },
 ]
 
 const getView = async (viewId: string, provider: ITaskDataProvider): Promise<IDatasetControlViewDefinition<ITaskViewData>> => {

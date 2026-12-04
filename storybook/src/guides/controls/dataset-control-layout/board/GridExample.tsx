@@ -49,7 +49,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         padding: 10,
         borderRadius: 4,
         background: theme.semanticColors.bodyBackground,
-        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        boxShadow: theme.effects.elevation4,
     },
     meta: {
         color: theme.semanticColors.bodySubtext,

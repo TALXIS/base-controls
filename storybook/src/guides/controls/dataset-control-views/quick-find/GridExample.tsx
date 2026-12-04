@@ -1,19 +1,25 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
-import { createTicketsProvider } from './tickets'
+import { ClientSideGrid, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { createProductsProvider } from './products'
 
 const SearchResult = () => {
     const provider = useDataProviderEvents(['onNewDataLoaded'])
     const query = provider.getSearchQuery()
     const count = provider.getPaging().totalResultCount
     if (!query) {
-        return <Text>{count} tickets</Text>
+        return <Text>{count} products</Text>
     }
-    return <Text>{count === 1 ? `1 ticket matches "${query}"` : `${count} tickets match "${query}"`}</Text>
+    return <Text>{count === 1 ? `1 product matches "${query}"` : `${count} products match "${query}"`}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createTicketsProvider() })} height='429px'>
+const loadProducts = async (): Promise<IDatasetControlStore> => {
+    const provider = createProductsProvider()
+    provider.setSearchQuery('paper')
+    return { provider }
+}
+
+const GridExample = () => <DatasetControl onLoad={loadProducts}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind />

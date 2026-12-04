@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Controls',
     title: 'Dataset control',
-    lead: 'The frame around a list of records. It loads them from a data provider and adds views, search, paging and commands around whatever draws them, such as a grid, a checklist or a map. Use it for every list.',
+    lead: 'The frame around a list: it loads records and adds views, search, paging and commands.',
     iconName: 'Table',
     imports: "import { DatasetControl, ClientSideGrid } from '@talxis/base-controls'",
     knowledge: ['dataset-control', 'data-providers', 'state-and-layout', 'grid'],
@@ -11,26 +11,61 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'A list of your records',
-            text: '`onLoad` returns a data provider, here a `MemoryDataProvider` over an array. `DatasetControl.Body` holds what draws the records: a `ClientSideGrid`.',
+            text: 'Give it a data provider and something to draw the records, such as a grid.',
             example: 'basics',
+            demo: {
+                highlights: [{ target: 'cell:Cannot sign in/status', label: 'Records from the provider' }],
+            },
             suggestions: ['Add a column for the ticket number', 'Sort the tickets by the date they were opened, oldest first'],
         },
         {
-            title: 'Arrange the parts around the records',
-            text: 'Place the parts in the header and footer, `Start` on the left and `End` on the right. Your own components go there too: the selection count reads the provider with `useDataProviderEvents`. Tick a few tickets, search, open Edit columns or dismiss the message.',
+            title: 'Parts around the records',
+            text: 'Put search, commands, messages and your own parts in the header and footer.',
             example: 'layout',
-            suggestions: ['Show how many of the selected tickets are high priority', 'Make the message a warning'],
+            demo: {
+                highlights: [
+                    { target: 'text:Opening hours come from the tills every night.', label: 'A message' },
+                    { target: 'text:2 of 6 selected', label: 'Your own part' },
+                ],
+                steps: [
+                    { say: 'Tick the Harbour Front.', do: 'click', target: 'cell:Harbour Front/__checkbox__virtual', pause: 800 },
+                    { say: 'Your count in the footer follows.', do: 'show', target: 'text:3 of 6 selected', pause: 1200 },
+                    { say: 'Search the shops.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
+                    { say: 'Search the shops.', do: 'type', text: 'Brno', pause: 300 },
+                    { say: 'Search the shops.', do: 'press', text: 'Enter', pause: 1500 },
+                ],
+            },
+            suggestions: ['Show how many of the selected shops open on Sunday', 'Make the message a warning'],
         },
         {
-            title: 'Pick up where the user left off',
-            text: 'With a `stateKey` the control keeps its search, sorting, page and selection in the nearest `StateProvider`. Search, sort or move to page 2, close the list and open it again.',
+            title: 'Pick up where you left off',
+            text: 'With a state key the list keeps its search, sorting, page and selection when it reopens.',
             example: 'state',
-            suggestions: ['Keep the state in localStorage so it survives a page reload', 'Keep the grid\'s scroll position too'],
+            demo: {
+                highlights: [{ target: 'text:Close the list', label: 'Close it, then reopen' }],
+                steps: [
+                    { say: 'Search for Prague.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
+                    { say: 'Search for Prague.', do: 'type', text: 'Prague', pause: 300 },
+                    { say: 'Search for Prague.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'Close the list.', do: 'click', target: 'text:Close the list', pause: 1000 },
+                    { say: 'Open it again.', do: 'click', target: 'text:Open the list', pause: 1500 },
+                    { say: 'The search is still there.', do: 'show', target: 'input[placeholder^="Search"]', pause: 1800 },
+                ],
+            },
+            suggestions: ['Keep the state in localStorage so it survives a page reload', "Keep the grid's scroll position too"],
         },
         {
             title: 'When the list cannot load',
-            text: 'When `onLoad` throws, the control shows the error\'s message in place of the list, with Details and Try again. The service starts down here: press Details to read the error\'s `cause`, then Try again. Switch the service up and press Try again once more.',
+            text: 'A failed load shows the error in place of the list, with Details and Try again.',
             example: 'load-fails',
+            demo: {
+                highlights: [{ target: 'text:The invoice service did not answer.', label: 'The error you threw' }],
+                steps: [
+                    { say: 'Bring the invoice service back up.', do: 'click', target: '.ms-Toggle-background', pause: 800 },
+                    { say: 'Try again.', do: 'click', target: 'text:Try again', pause: 1800 },
+                    { say: 'The invoices load.', do: 'show', target: 'cell:INV-2041/amount', pause: 1500 },
+                ],
+            },
             suggestions: ['Try once more by itself before showing the error', 'Say the service is down for maintenance until 6 pm'],
         },
     ],

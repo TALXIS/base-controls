@@ -39,7 +39,9 @@ const GridExample = () => {
 
     return <Card>
         <Card.Header>
-            <Card.Title>Footfall forecast</Card.Title>
+            <Card.Header.Start>
+                <Card.Title>Footfall forecast</Card.Title>
+            </Card.Header.Start>
         </Card.Header>
         <Card.Body>
             <Pivot selectedKey={storeKey} headersOnly onLinkClick={item => setStoreKey(item!.props.itemKey!)}>

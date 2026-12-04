@@ -1,4 +1,5 @@
 import React from 'react'
+import { MessageBar } from '@fluentui/react'
 import { createRowSelectionModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/client-libraries'
@@ -39,6 +40,6 @@ const GridExample = () => {
                 </TaskGantt.Split>
             </DatasetControl.Body>
         </TaskDatasetControl>
-        <p>Selected: {selected}</p>
+        <MessageBar>Selected: {selected}</MessageBar>
     </div>
 }

@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Customise',
     title: 'Modules',
-    lead: 'A module is a feature a control loads as it mounts: switch on built-in ones, or pack your own.',
+    lead: 'A module is a feature a control loads: switch on built-in ones, or pack your own.',
     iconName: 'Puzzle',
     imports: "import { ClientSideGrid, createEditingModule, IGridModule } from '@talxis/base-controls'",
     knowledge: ['extension-model', 'grid', 'dataset-control', 'data-providers'],
@@ -11,7 +11,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Switch features on and off',
-            text: 'Selection, editing, sorting, filters, groups and totals are modules: the grid has only those you pass.',
+            text: 'Each grid feature is a module: the grid has only the ones you pass.',
             example: 'built-in',
             demo: {
                 highlights: [{ target: 'text:Grouping', label: 'One module each' }, { target: 'row:Europe', label: 'Grouping module' }],
@@ -43,7 +43,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'A module with its own UI',
-            text: 'A module can keep state and draw inside the grid: this one tracks spending against a budget.',
+            text: 'A module can keep state and draw in the grid: this one tracks spending against a budget.',
             example: 'state',
             demo: {
                 highlights: [{ target: 'text:Team budget', label: 'Drawn by your module' }],

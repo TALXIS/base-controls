@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Customise',
     title: 'Languages',
-    lead: 'Every word a control draws can be translated or reworded, and dates and money follow the user\'s culture.',
+    lead: 'Translate or reword every word a control draws, with dates and money in the user\'s culture.',
     iconName: 'LocaleLanguage',
     imports: "import { CZECH_LABELS, LabelsProvider, PcfContextProvider } from '@talxis/base-controls'",
     knowledge: ['localization', 'setup'],

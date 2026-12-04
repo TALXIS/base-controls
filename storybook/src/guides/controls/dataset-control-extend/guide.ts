@@ -4,29 +4,58 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Dataset control',
     title: 'Extend it',
-    lead: 'The control does not care what draws the records, and every part it draws can be changed. Put your own component in the body, change a part by calling its default with new props, or add your own commands to its menus.',
+    lead: 'Draw the records your own way, change any part through its slots, add your own commands.',
     iconName: 'Puzzle',
     imports: "import { DatasetControl, DatasetControlUiViewSwitcherComponents, IDatasetControl, useDataProviderEvents } from '@talxis/base-controls'",
     knowledge: ['dataset-control', 'extension-model', 'state-and-layout'],
     usedIn: ['Trip planner', 'Launch checklist'],
     sections: [
         {
-            title: 'Draw the records your own way',
-            text: 'The body can hold any component. These cards read the page with `useDataProviderEvents`, and search, paging and the empty state still work around them. Search for "Contoso", then for "nothing".',
+            title: 'Records your own way',
+            text: 'Any component can draw the records, and search, paging and the empty state still work.',
             example: 'cards',
-            suggestions: ['Show high priority tickets first on each page', 'Draw each card\'s status as a coloured tag'],
+            demo: {
+                highlights: [{ target: 'text:Anna Novak', label: 'A card per record' }],
+                steps: [
+                    { say: 'Search for Prague.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
+                    { say: 'Search for Prague.', do: 'type', text: 'Prague', pause: 300 },
+                    { say: 'Search for Prague.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'The cards follow the search.', do: 'show', target: 'text:David Kim', pause: 1800 },
+                ],
+            },
+            suggestions: ['Show the department as a coloured tag on each card', 'Put the people with the most holiday left first'],
         },
         {
             title: 'Change a part by its slots',
-            text: 'Each slot hands you its props, and the default is exported. Call it with one prop changed: here the view switcher gets an icon, the search box its own hint and the grid its own words when nothing matches. Search for "zzz".',
+            text: 'Call a slot\'s default with one prop changed: an icon, a hint, your own words.',
             example: 'slots',
+            demo: {
+                highlights: [
+                    { target: 'text:Open tickets', label: 'An icon of your own' },
+                    { target: 'input[placeholder="Ticket or customer"]', label: 'A hint of your own' },
+                ],
+                steps: [
+                    { say: 'Search for something that is not there.', do: 'click', target: 'input[placeholder="Ticket or customer"]', pause: 300 },
+                    { say: 'Search for something that is not there.', do: 'type', text: 'zzz', pause: 300 },
+                    { say: 'Search for something that is not there.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'The empty state says it in your words.', do: 'show', target: 'text:No tickets match. Try a customer, such as Contoso.', pause: 2000 },
+                ],
+            },
             suggestions: ['Show the page number in bold', 'Give the view switcher a tooltip'],
         },
         {
-            title: 'Add a command to the view menu',
-            text: 'A hook on the view switcher\'s `hooks.commands` adds commands under the views. Open the view menu and pick Summarise this view: a message counts the tickets by status. Switch to High priority and summarise again.',
+            title: 'A command in the view menu',
+            text: 'A hook adds commands of your own under the views.',
             example: 'view-command',
-            suggestions: ['Add a command that copies the view\'s ticket titles', 'Count the tickets by assignee instead'],
+            demo: {
+                highlights: [{ target: 'text:All shops', label: 'Your command is inside' }],
+                steps: [
+                    { say: 'Open the view menu.', do: 'click', target: 'text:All shops', pause: 800 },
+                    { say: 'Pick Summarise this view.', do: 'click', target: 'text:Summarise this view', pause: 1200 },
+                    { say: 'Your command counts the shops and seats.', do: 'show', target: 'text:All shops: 6 shops, 175 seats.', pause: 2000 },
+                ],
+            },
+            suggestions: ['Add a command that copies the shop names', 'Count the shops that deliver instead'],
         },
     ],
 }

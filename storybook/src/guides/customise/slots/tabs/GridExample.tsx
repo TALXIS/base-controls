@@ -1,7 +1,7 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl, IDatasetControlUiViewSwitcherRenderProps } from '@talxis/base-controls'
 import { Pivot, PivotItem } from '@fluentui/react'
-import { loadStores } from './stores'
+import { loadShipments } from './shipments'
 
 const ViewTabs = (props: IDatasetControlUiViewSwitcherRenderProps) => {
     const views = props.groups.flatMap(group => group.commands)
@@ -12,7 +12,7 @@ const ViewTabs = (props: IDatasetControlUiViewSwitcherRenderProps) => {
     </Pivot>
 }
 
-const GridExample = () => <DatasetControl onLoad={loadStores} height='400px'>
+const GridExample = () => <DatasetControl onLoad={loadShipments} height='330px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher components={{ onRender: props => <ViewTabs {...props} /> }} />
