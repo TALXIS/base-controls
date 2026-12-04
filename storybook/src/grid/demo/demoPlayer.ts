@@ -13,7 +13,7 @@ export interface IDemoStep {
     /** `show` only points at the target; `type` replaces the focused input's text; `press` sends a key. */
     do?: IDemoAction
     target?: IDemoTarget
-    /** The text typed, or the key pressed: `Enter`, `Escape`, `Tab`, `ArrowDown`, `Delete`. */
+    /** The text typed, or the key pressed, with any modifiers: `Enter`, `Escape`, `Control+C`, `Shift+ArrowDown`. */
     text?: string
     /** How far a drag moves, in pixels. */
     by?: { x: number; y: number }
@@ -228,15 +228,23 @@ const press = (point: { x: number; y: number }, detail: number) => {
     mouse('click', point, { detail })
 }
 
-const key = (target: EventTarget, type: 'keydown' | 'keyup', name: string) => target.dispatchEvent(new KeyboardEvent(type, {
-    key: name,
-    code: name.length === 1 ? `Key${name.toUpperCase()}` : name,
-    keyCode: KEY_CODES[name] ?? name.toUpperCase().charCodeAt(0),
-    which: KEY_CODES[name] ?? name.toUpperCase().charCodeAt(0),
-    bubbles: true,
-    cancelable: true,
-    composed: true,
-}))
+const key = (target: EventTarget, type: 'keydown' | 'keyup', combination: string) => {
+    const parts = combination.length > 1 ? combination.split('+') : [combination]
+    const name = parts.pop()!
+    return target.dispatchEvent(new KeyboardEvent(type, {
+        key: name,
+        code: name.length === 1 ? `Key${name.toUpperCase()}` : name,
+        keyCode: KEY_CODES[name] ?? name.toUpperCase().charCodeAt(0),
+        which: KEY_CODES[name] ?? name.toUpperCase().charCodeAt(0),
+        ctrlKey: parts.includes('Control'),
+        shiftKey: parts.includes('Shift'),
+        altKey: parts.includes('Alt'),
+        metaKey: parts.includes('Meta'),
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+    }))
+}
 
 const setNativeValue = (input: HTMLInputElement | HTMLTextAreaElement, value: string) => {
     const prototype = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
