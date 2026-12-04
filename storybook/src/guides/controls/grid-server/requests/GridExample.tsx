@@ -1,0 +1,41 @@
+import React from 'react'
+import { Text } from '@fluentui/react'
+import { ClientSideGrid, createFilteringModule, createSortingModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { createOrdersProvider } from './orders'
+
+const LastRequest = () => {
+    const provider = useDataProviderEvents(['onNewDataLoaded', 'onLoading'])
+    if (provider.isLoading()) {
+        return <Text>Asking the server…</Text>
+    }
+    const getLabel = (columnName: string) => provider.getColumnsMap()[columnName]?.displayName ?? columnName
+    const sorting = provider.getSorting().map(sort => `${getLabel(sort.name)} ${sort.sortDirection === 1 ? 'descending' : 'ascending'}`)
+    const filters = provider.getFiltering()?.conditions.map(condition => getLabel(condition.attributeName)) ?? []
+    const search = provider.getSearchQuery()
+    const parts = [
+        `page ${provider.getPaging().pageNumber} of ${provider.getPaging().totalResultCount.toLocaleString()} orders`,
+        sorting.length > 0 ? `sorted by ${sorting.join(', ')}` : '',
+        filters.length > 0 ? `filtered by ${filters.join(', ')}` : '',
+        search ? `searching for "${search}"` : '',
+    ]
+    return <Text>Last asked for {parts.filter(part => part).join(', ')}</Text>
+}
+
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createOrdersProvider() })} height='520px'>
+    <DatasetControl.Header>
+        <DatasetControl.Header.End>
+            <DatasetControl.QuickFind />
+        </DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Body>
+        <ClientSideGrid enableOptionSetColors modules={[createSortingModule(), createFilteringModule()]} />
+    </DatasetControl.Body>
+    <DatasetControl.Footer>
+        <DatasetControl.Footer.Start>
+            <LastRequest />
+        </DatasetControl.Footer.Start>
+        <DatasetControl.Footer.End>
+            <DatasetControl.Pagination />
+        </DatasetControl.Footer.End>
+    </DatasetControl.Footer>
+</DatasetControl>

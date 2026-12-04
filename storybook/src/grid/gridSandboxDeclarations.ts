@@ -4476,11 +4476,20 @@ interface DatasetControlEditColumnsSession {
 interface IDatasetControlPagination {
     readonly events: IEventSubscriber<{ onPagingChanged: () => void }>;
     getPageNumber(): number;
+    /** How many pages there are; undefined when the provider does not count its records. */
+    getPageCount(): number | undefined;
+    /** Whether the provider stopped counting at its limit, so getPageCount is a lower bound. */
+    isPageCountLimited(): boolean;
+    isLoading(): boolean;
     canMovePrevious(): boolean;
     canMoveNext(): boolean;
+    canMoveLast(): boolean;
     moveFirst(): void;
     movePrevious(): void;
     moveNext(): void;
+    moveLast(): void;
+    /** Loads the page, kept within the known pages; asks first when there are unsaved changes. */
+    moveTo(pageNumber: number): void;
 }
 
 /** How many records a page holds, and which of them the page shows. */

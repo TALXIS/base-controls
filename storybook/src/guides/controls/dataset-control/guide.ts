@@ -27,5 +27,11 @@ export const guide: IGuideDefinition = {
             example: 'state',
             suggestions: ['Keep the state in localStorage so it survives a page reload', 'Keep the grid\'s scroll position too'],
         },
+        {
+            title: 'When the list cannot load',
+            text: 'When `onLoad` throws, the control shows the error\'s message in place of the list, with Details and Try again. The service starts down here: press Details to read the error\'s `cause`, then Try again. Switch the service up and press Try again once more.',
+            example: 'load-fails',
+            suggestions: ['Try once more by itself before showing the error', 'Say the service is down for maintenance until 6 pm'],
+        },
     ],
 }

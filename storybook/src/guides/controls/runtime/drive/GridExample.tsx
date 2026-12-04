@@ -1,0 +1,67 @@
+import React from 'react'
+import { DefaultButton, Stack, Text } from '@fluentui/react'
+import { ClientSideGrid, DatasetControl, IDatasetControl, IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/base-controls'
+import { IDataProvider, Operators, Type } from '@talxis/client-libraries'
+import { createShipmentsProvider, DELAYED } from './shipments'
+
+const VIEWS: IDatasetControlView[] = [
+    { id: 'all', name: 'All shipments', default: true },
+    { id: 'delayed', name: 'Delayed shipments' },
+]
+
+const getView = async (viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition> => {
+    if (viewId === 'delayed') {
+        provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.Equal.Value, value: String(DELAYED) }] })
+    }
+    return { columns: [{ name: 'reference' }, { name: 'customer' }, { name: 'destination' }, { name: 'status' }, { name: 'due' }] }
+}
+
+const GridExample = () => {
+    const [control, setControl] = React.useState<IDatasetControl>()
+    const [, setRevision] = React.useState(0)
+    const rerender = () => setRevision(revision => revision + 1)
+
+    //a new control for every load, so keep the latest
+    const onSetup = (control: IDatasetControl) => {
+        setControl(control)
+        control.lifecycle.events.addEventListener('onStatusChanged', rerender)
+        control.parts.observe('pagination', pagination => pagination.events.addEventListener('onPagingChanged', rerender))
+    }
+
+    const isReady = control?.lifecycle.getStatus() === 'ready'
+    const pagination = control?.parts.find('pagination')
+    const summary = isReady && pagination
+        ? `${control!.getView()?.name}: page ${pagination.getPageNumber()} of ${pagination.getPageCount()}`
+        : 'Loading...'
+
+    return <Stack tokens={{ childrenGap: 12 }}>
+        <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 8 }}>
+            <DefaultButton text='Show delayed' disabled={!isReady} onClick={() => control!.loadView('delayed')} />
+            <DefaultButton text='Show all' disabled={!isReady} onClick={() => control!.loadView('all')} />
+            <DefaultButton text='Find Contoso' disabled={!isReady} onClick={() => {
+                control!.quickFind.setQuery('Contoso')
+                control!.quickFind.search()
+            }} />
+            <DefaultButton text='Next page' disabled={!isReady || !pagination?.canMoveNext()} onClick={() => control!.pagination.moveNext()} />
+            <Text>{summary}</Text>
+        </Stack>
+        <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createShipmentsProvider(5), getViews: async () => VIEWS, getView })}>
+            <DatasetControl.Header>
+                <DatasetControl.Header.Start>
+                    <DatasetControl.ViewSwitcher />
+                </DatasetControl.Header.Start>
+                <DatasetControl.Header.End>
+                    <DatasetControl.QuickFind />
+                </DatasetControl.Header.End>
+            </DatasetControl.Header>
+            <DatasetControl.Body>
+                <ClientSideGrid enableOptionSetColors />
+            </DatasetControl.Body>
+            <DatasetControl.Footer>
+                <DatasetControl.Footer.End>
+                    <DatasetControl.Pagination />
+                </DatasetControl.Footer.End>
+            </DatasetControl.Footer>
+        </DatasetControl>
+    </Stack>
+}

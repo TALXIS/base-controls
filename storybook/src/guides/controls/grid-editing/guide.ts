@@ -28,5 +28,11 @@ export const guide: IGuideDefinition = {
             example: 'auto-save',
             suggestions: ['Show the time of the last save', 'Turn the saved row green for a moment'],
         },
+        {
+            title: 'When your server says no',
+            text: 'When the provider\'s `onRecordSave` answers with `success: false` and `errors`, the deal keeps the user\'s values and its row shows a red icon. Set Contoso\'s Value to 60,000, change a Fabrikam deal too, and press Save. Click a red icon to read why, per column.',
+            example: 'server-refusal',
+            suggestions: ['Let a deal over $50,000 through when its stage is Won', 'Show how many deals were refused in the footer'],
+        },
     ],
 }

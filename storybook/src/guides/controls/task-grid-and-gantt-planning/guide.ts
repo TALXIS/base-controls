@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Planning in the chart',
     lead: 'Modules turn the Gantt chart into a planning board: arrows between tasks that wait for each other, markers and days off on the timeline, and new tasks drawn straight on the chart.',
     iconName: 'Calendar',
-    imports: "import { TaskDatasetControl, TaskGrid, createMemoryDependenciesModule } from '@talxis/base-controls'\nimport { TaskGantt, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, createTaskDrawingModule } from '@talxis/base-controls/gantt'",
+    imports: "import { TaskDatasetControl, TaskGrid, createMemoryDependenciesModule, createMemoryProjectModule } from '@talxis/base-controls'\nimport { TaskGantt, createLinksModule, createMarkersModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, createTaskDrawingModule } from '@talxis/base-controls/gantt'",
     knowledge: ['gantt', 'task-grid'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [
@@ -27,6 +27,12 @@ export const guide: IGuideDefinition = {
             text: 'With `createTaskDrawingModule`, hold Ctrl and drag along a row to draw a new task above it, then type its name. Write the release notes has no dates yet: hold Alt and drag across its row to give it some. `createTaskSelectionModule` selects a task when you click its bar, and Ctrl+click adds more.',
             example: 'drawing',
             suggestions: ['Show the drawn dates in a message after each new task', 'Let the user select bars with Shift and a box'],
+        },
+        {
+            title: 'The project\'s own dates',
+            text: '`createMemoryProjectModule` loads the project the tasks belong to, and the markers module draws its start and end in purple. The plan runs past Project end: drag the Go live diamond back before the line. Zoom to fit and Go to today in the ribbon move the timeline.',
+            example: 'project',
+            suggestions: ['Hide the today marker', 'Draw the project end as a dotted red line'],
         },
     ],
 }

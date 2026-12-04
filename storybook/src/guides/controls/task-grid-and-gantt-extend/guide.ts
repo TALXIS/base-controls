@@ -4,9 +4,9 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Task grid and Gantt',
     title: 'Extend it',
-    lead: 'The chart takes hooks that change how each bar is drawn, tooltips composed from its own parts, and modules of your own that write on the chart and relabel its scale.',
+    lead: 'The chart takes hooks that change how each bar is drawn, tooltips composed from its own parts, and modules of your own that write on the chart, relabel its scale and add a menu to its bars.',
     iconName: 'Puzzle',
-    imports: "import { TaskDatasetControl, TaskGrid } from '@talxis/base-controls'\nimport { TaskGantt, TaskTooltip, createTaskTooltipModule, IGanttModule } from '@talxis/base-controls/gantt'",
+    imports: "import { TaskDatasetControl, TaskGrid } from '@talxis/base-controls'\nimport { TaskGantt, TaskTooltip, createTaskTooltipModule, IGanttModule, useGantt, useGanttService } from '@talxis/base-controls/gantt'",
     knowledge: ['gantt', 'task-grid', 'extension-model'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [
@@ -27,6 +27,12 @@ export const guide: IGuideDefinition = {
             text: 'A module of your own hooks into the chart: it writes each owner beside their bar and numbers the weeks of the plan on the scale. Zoom in or out to see the weeks relabelled at every level.',
             example: 'chart-text',
             suggestions: ['Show the % done inside each bar', 'Number the months of the plan instead of the weeks'],
+        },
+        {
+            title: 'A menu on the bars',
+            text: 'A module draws a surface of its own inside the chart and listens to the chart\'s right-click. Right-click a bar for Add a subtask, Mark as done and Delete. Each one goes through the task runtime or the grid, so the tree and the bar follow.',
+            example: 'bar-menu',
+            suggestions: ['Add Move a week later to the menu', 'Leave Delete out for tasks that have subtasks'],
         },
     ],
 }

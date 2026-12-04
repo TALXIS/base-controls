@@ -4,9 +4,9 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Map',
     title: 'Extend it',
-    lead: 'The map is built from parts you can reach: add to a pin by wrapping its default, and move the map from your own buttons through its viewport and the Leaflet map underneath.',
+    lead: 'The map is built from parts you can reach: add to a pin by wrapping its default, move the map from your own buttons through its viewport and the Leaflet map underneath, and draw layers of your own inside it.',
     iconName: 'Puzzle',
-    imports: "import { DatasetControl, LeafletMap, MapUiMarkerComponents, useMap, useMapModule, useMapRecord, useMapRecords } from '@talxis/base-controls'",
+    imports: "import { DatasetControl, LeafletMap, LeafletUiComponents, MapUiMarkerComponents, useMap, useMapModule, useMapRecord, useMapRecords } from '@talxis/base-controls'",
     knowledge: ['map', 'extension-model'],
     usedIn: ['Trip planner', 'Store openings'],
     sections: [
@@ -21,6 +21,12 @@ export const guide: IGuideDefinition = {
             text: 'Anything inside the map can use `useMap` and `useMapRecords`. These buttons fly the Leaflet map to a city, from `useMapModule(\'library\').getInstance()`, and Show all asks the viewport to fit every pin again.',
             example: 'jump',
             suggestions: ['Open the city\'s popup after flying to it', 'Sort the buttons by name'],
+        },
+        {
+            title: 'A layer of your own',
+            text: 'The `map.onRender` slot draws the Leaflet map, and whatever it puts among its children is drawn inside it. This one calls `LeafletUiComponents.onRender` with one more child: today\'s deliveries as react-leaflet circles, larger for bigger orders. Click a circle for its order, and switch the layer off and on.',
+            example: 'layer',
+            suggestions: ['Colour the deliveries over £200 red', 'Draw a line from each delivery to its nearest store'],
         },
     ],
 }
