@@ -86,15 +86,16 @@ export class LeafletRuntime implements ILeaflet {
         this.events.clearEventListeners();
     }
 
+    //an animated zoom ends on a timer that throws once the map is removed
     private _onViewRequested = (request: IMapViewRequest): void => {
         if (!this._instance) {
             return;
         }
         if ('bounds' in request) {
             const { north, south, east, west } = request.bounds;
-            this._instance.fitBounds([[south, west], [north, east]], { padding: [request.padding, request.padding] });
+            this._instance.fitBounds([[south, west], [north, east]], { padding: [request.padding, request.padding], animate: false });
             return;
         }
-        this._instance.setView([request.center.latitude, request.center.longitude], request.zoom);
+        this._instance.setView([request.center.latitude, request.center.longitude], request.zoom, { animate: false });
     };
 }

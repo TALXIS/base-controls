@@ -9,7 +9,7 @@ A React 16.8/17 library of finished business UI built on Fluent UI v8: lists tha
 
 ## Before you write code
 
-1. Read `references/setup.md` once per project: packages, root providers, CSS.
+1. Read `references/setup.md` once per project: packages, types, root providers, CSS.
 2. Find the task in the table below and read the reference files it names. Read `references/extension-model.md` before any customisation beyond props.
 3. Use only APIs the references or the package's own types (`node_modules/@talxis/base-controls/dist/index.d.ts`, `.../dist/controls/task-grid/gantt/index.d.ts`) show. Never guess a prop, slot, hook, module or export.
 4. Typecheck what you wrote. The library's types are strict and catch a wrong slot or hook shape.
@@ -33,6 +33,25 @@ A React 16.8/17 library of finished business UI built on Fluent UI v8: lists tha
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a runtime on `RuntimeLifecycle` | `runtime.md` |
 | A control inside a PCF | the entries in `src/pcf/entries`, `PcfContextProvider` | `setup.md`, `state-and-layout.md` |
+
+## Build with the library's controls
+
+Use a control for every piece of UI it covers, also inside screens, panels and dialogs of your own. Hand-made UI where a control fits is a bug.
+
+| The UI needs | Use, not |
+|---|---|
+| One record to view or edit, anywhere: a page, a side panel, a dialog, a wizard step | `Form` over `createMemoryRecord` (or the list's record); not Fluent `TextField`s and a save button |
+| A list or table, even of five rows, or a pick-from-list | `DatasetControl` + `ClientSideGrid`; not a `DetailsList` or a `<table>` |
+| Things to tick off | `Checklist` |
+| Tasks, phases, a schedule or a timeline | `TaskGrid`, with `TaskGantt` for the timeline |
+| Places | `LeafletMap` / `GoogleMap`, which can sit beside the list as another view |
+| Buttons that act on records | the ribbon: `DatasetControl.Ribbon`, `Form.Ribbon`, `Ribbon` |
+| One value outside a form (a date filter, an amount) | the field controls: `TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `TwoOptions` (`form.md`, the fields layer) |
+| A value shown read-only: a progress bar, a coloured status, a date range, a labelled value, a card | the shared pieces `Field.Progress` (`percent` 0–100, `text`, `color?`), `Field.OptionSet` (`label`, `color`), `Field.DateRange`, `Field.Value`, `Field.List`, `Card`; not Fluent's `ProgressIndicator` |
+| A message, an error, a validation result | `DatasetControl.Notifications`, `Form.Notifications`, a field's `error`/`errorMessage` |
+| A cell, header, pin or command that looks different | that control's slot or part (below), never raw markup |
+
+Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` between screens. A panel or dialog is the library's `Panel` / `Dialog` from `@talxis/base-controls` (Fluent's props, drawn in the app theme), with a control inside: a record opened from a list is a `Form` in a `Panel`.
 
 ## How to customise, cheapest first
 

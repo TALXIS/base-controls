@@ -100,7 +100,7 @@ export const App = () => <PcfContextProvider>
 | `order`, `visualSizeFactor` | `number` | Position; width in px |
 | `disableSorting` | `boolean` | Default `true` only for multi-select option sets and action columns |
 | `isVirtual` | `boolean` | Not in the data source; never fetched |
-| `metadata` | `IAttributeMetadata` | `OptionSet: { Value, Label, Color }[]`, `Targets: string[]` (lookups), `Precision`, `Behavior`, `IsValidForUpdate`, `CanBeGrouped`, `SupportedAggregations`, `SupportedFilterConditionOperators`, `HoursPerDay` |
+| `metadata` | `IAttributeMetadata` | `OptionSet: { Value, Label, Color }[]` (`Color`, a hex colour, is required by the type), `Targets: string[]` (lookups), `Precision`, `Behavior`, `IsValidForUpdate`, `CanBeGrouped`, `SupportedAggregations`, `SupportedFilterConditionOperators`, `HoursPerDay` |
 | `aggregation` | `{ aggregationFunction, alias?, columnName? }` | `count`, `countcolumn`, `sum`, `avg`, `min`, `max` |
 | `grouping` | `{ isGrouped, alias? }` | Group by this column |
 | `controls` | `ICustomColumnControl[]` | Custom renderer/editor per column |
@@ -208,6 +208,16 @@ Load order: `onBeforeFirstDataLoaded` (first only) → `onLoading(true)` → `on
 Constructor contract: one argument, passed to `super(args)`; the provider calls its own constructor again with it to make copies (one per group).
 
 ## Recipes
+
+**To show money in a currency other than the user's** (a `Currency` column; the symbol is per record):
+```ts
+provider.addEventListener('onRecordLoaded', record => {
+    record.expressions.setCurrencySymbolExpression('amount', () => '€')
+})
+//a single record, such as one from createMemoryRecord
+customer.expressions.setCurrencySymbolExpression('creditlimit', () => '€')
+```
+The user's own symbol and number format come from `PcfContextProvider`'s `userSettings` (`state-and-layout.md`).
 
 **To save through your API but keep sorting/paging in the browser:**
 ```ts

@@ -195,6 +195,24 @@ const modules = [createEditingModule()]
 <Checklist fieldMapping={FIELD_MAPPING} modules={modules} />
 ```
 
+To let people tick items but not rename, add or delete them (the delete column's id is `'checkListDelete'`; the checklist adds it at priority 81 and the new-item row at 71):
+
+```tsx
+const onSetup = (grid: IGrid) => {
+    grid.modules.observe('editing', editing => editing.locks.hooks.cell.add((result, { columnName }) => {
+        if (columnName === FIELD_MAPPING.name) result.isLocked = true
+    }))
+    grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+        const index = colDefs.findIndex(colDef => colDef.colId === 'checkListDelete')
+        if (index >= 0) colDefs.splice(index, 1)
+    }, 100)
+    grid.hooks.agGridOptions.add(result => {
+        result.options.pinnedBottomRowData = result.options.pinnedBottomRowData?.filter(row => !(row as IRecord).isNew?.())
+    }, 100)
+}
+<Checklist fieldMapping={FIELD_MAPPING} onSetup={onSetup} />
+```
+
 To replace the check with a star:
 
 ```tsx

@@ -1,10 +1,7 @@
 import React from 'react'
-import { ActionButton, DefaultButton, Dropdown, Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PrimaryButton, Spinner, SpinnerSize, Text, TextField, useTheme } from '@fluentui/react'
+import { ActionButton, Checkbox, DefaultButton, Dropdown, Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PrimaryButton, Text, TextField, useTheme } from '@fluentui/react'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
-import { IAiMessage, streamAiAnswer } from './aiClient'
-import { applyAiFiles, createAiHandoffPrompt, createAiSystemPrompt, createAiUserMessage, guessFileName, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
-import { HANDOFF_CHATS, isLocalModel, useAiSettings } from './aiSettings'
-import { AiSettingsDialog } from './AiSettingsDialog'
+import { AI_KNOWLEDGE_TOPICS, applyAiFiles, createAiHandoffPrompt, getAiKnowledgeSize, getAiKnowledgeTitle, getDefaultAiKnowledge, guessFileName, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -45,6 +42,22 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     intro: {
         color: theme.semanticColors.bodySubtext,
+    },
+    knowledge: {
+        borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
+        padding: '4px 12px 8px',
+    },
+    knowledgeSummary: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        color: theme.semanticColors.bodySubtext,
+    },
+    knowledgeList: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
+        gap: 8,
+        padding: '6px 0',
     },
     suggestions: {
         display: 'flex',
@@ -191,10 +204,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
 
 interface ITurn {
     request: string
-    message: string
     reply: string
-    status: 'streaming' | 'awaiting-reply' | 'done' | 'failed' | 'stopped'
-    error?: string
+    status: 'awaiting-reply' | 'done'
     filesBefore?: IGridExampleFile[]
     isUndone?: boolean
     /** What the reader pastes into their chat. */
@@ -213,6 +224,12 @@ interface IPendingCode {
 
 const PASTED_REQUEST = 'Pasted a reply'
 
+/** Chats the reader can paste a prompt into. */
+const HANDOFF_CHATS = [
+    { text: 'Claude', href: 'https://claude.ai/new' },
+    { text: 'ChatGPT', href: 'https://chatgpt.com/' },
+]
+
 export interface IAiAssistantPanelProps {
     files: IGridExampleFile[]
     onFilesChange: (files: IGridExampleFile[]) => void
@@ -220,7 +237,7 @@ export interface IAiAssistantPanelProps {
     previewError: string | null
     /** Requests offered before the conversation starts. */
     suggestions?: string[]
-    /** The reference files the model reads; all of them when omitted. */
+    /** The reference files of the page, read before the others. */
     knowledge?: IAiKnowledgeTopic[]
     onClose?: () => void
 }
@@ -250,35 +267,33 @@ const copyText = async (text: string) => {
     }
 }
 
-const describeSize = (prompt: string) => `about ${Math.max(1, Math.round(prompt.length / 4000))}k tokens`
+const describeSize = (length: number) => `about ${Math.max(1, Math.round(length / 4000))}k tokens`
 
 /** A chat that rewrites the example's files from what the reader asks. */
 export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     const theme = useTheme()
     const styles = React.useMemo(() => getStyles(theme), [theme])
-    const [settings] = useAiSettings()
-    const [isSettingsOpen, setIsSettingsOpen] = React.useState(false)
     const [turns, setTurns] = React.useState<ITurn[]>([])
     const [draft, setDraft] = React.useState('')
     const [pastedReply, setPastedReply] = React.useState('')
     const [pending, setPending] = React.useState<IPendingCode | null>(null)
-    const abortRef = React.useRef<AbortController>()
+    const [knowledge, setKnowledge] = React.useState(() => getDefaultAiKnowledge(props.knowledge))
+    const [isKnowledgeOpen, setIsKnowledgeOpen] = React.useState(false)
     const filesRef = React.useRef(props.files)
     filesRef.current = props.files
     const conversationRef = React.useRef<HTMLDivElement>(null)
-    const system = React.useMemo(() => createAiSystemPrompt(props.knowledge), [props.knowledge?.join()])
     const lastTurn = turns[turns.length - 1]
-    const isStreaming = lastTurn?.status === 'streaming'
-    const isLocal = isLocalModel(settings)
     //the reader's chat has the rules and knowledge once it has answered
     const isNewChat = !turns.some(turn => turn.status === 'done' && turn.prompt)
-    const showsFixOffer = !!props.previewError && !!lastTurn?.filesBefore && !lastTurn.isUndone && !isStreaming
+    const showsFixOffer = !!props.previewError && !!lastTurn?.filesBefore && !lastTurn.isUndone
+
+    React.useEffect(() => {
+        setKnowledge(getDefaultAiKnowledge(props.knowledge))
+    }, [props.knowledge?.join()])
 
     React.useEffect(() => {
         conversationRef.current?.scrollTo({ top: conversationRef.current.scrollHeight })
     }, [turns])
-
-    React.useEffect(() => () => abortRef.current?.abort(), [])
 
     const updateLastTurn = (changes: Partial<ITurn>) => setTurns(current => current.map((turn, index) => index === current.length - 1 ? { ...turn, ...changes } : turn))
 
@@ -291,13 +306,11 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         const result: Partial<ITurn> = { reply, status: 'done', written: written.map(file => file.name), filesBefore: written.length > 0 ? filesBefore : undefined }
         setTurns(current => {
             const last = current[current.length - 1]
-            return last && (last.status === 'awaiting-reply' || last.status === 'streaming')
+            return last?.status === 'awaiting-reply'
                 ? [...current.slice(0, -1), { ...last, ...result }]
-                : [...current, { request: PASTED_REQUEST, message: '', ...result } as ITurn]
+                : [...current, { request: PASTED_REQUEST, ...result } as ITurn]
         })
     }
-
-    const finish = (reply: string) => applyReply(reply)
 
     //code without a file name waits for the reader to say where it goes
     const receiveReply = (reply: string, isFromComposer = false) => {
@@ -329,47 +342,16 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         updateLastTurn({ prompt, isPromptCopied })
     }
 
-    const handOff = (text: string, message: string) => {
-        const prompt = createAiHandoffPrompt({ request: text, files: filesRef.current, previewError: props.previewError, topics: props.knowledge, isNewChat })
-        setPastedReply('')
-        setTurns(current => [...current.filter(turn => turn.status !== 'awaiting-reply'), { request: text, message, reply: '', status: 'awaiting-reply', prompt }])
-        copyPrompt(prompt)
-    }
-
-    const stream = async (text: string, message: string) => {
-        const history: IAiMessage[] = turns
-            .filter(turn => turn.status === 'done')
-            .flatMap(turn => [{ role: 'user' as const, content: turn.message }, { role: 'assistant' as const, content: turn.reply }])
-        setTurns(current => [...current, { request: text, message, reply: '', status: 'streaming' }])
-        const controller = new AbortController()
-        abortRef.current = controller
-        try {
-            finish(await streamAiAnswer({
-                settings,
-                system,
-                messages: [...history, { role: 'user', content: message }],
-                signal: controller.signal,
-                onText: textSoFar => updateLastTurn({ reply: textSoFar }),
-            }))
-        } catch (error) {
-            const isStopped = (error as Error).name === 'AbortError'
-            updateLastTurn({ status: isStopped ? 'stopped' : 'failed', error: isStopped ? undefined : (error as Error).message })
-        }
-    }
-
     const send = (request: string) => {
         const text = request.trim()
-        if (!text || isStreaming) {
+        if (!text) {
             return
         }
         setDraft('')
-        const message = createAiUserMessage(text, filesRef.current, props.previewError)
-        if (isLocal) {
-            stream(text, message)
-        }
-        else {
-            handOff(text, message)
-        }
+        const prompt = createAiHandoffPrompt({ request: text, files: filesRef.current, previewError: props.previewError, knowledge, isNewChat })
+        setPastedReply('')
+        setTurns(current => [...current.filter(turn => turn.status !== 'awaiting-reply'), { request: text, reply: '', status: 'awaiting-reply', prompt }])
+        copyPrompt(prompt)
     }
 
     const applyPastedReply = (reply: string) => {
@@ -428,7 +410,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     </div>
 
     const renderHandoff = (turn: ITurn) => <div className={styles.handoff}>
-        {renderStep(1, turn.isPromptCopied ? `Prompt copied, ${describeSize(turn.prompt!)}` : 'Copy this prompt', <>
+        {renderStep(1, turn.isPromptCopied ? `Prompt copied, ${describeSize(turn.prompt!.length)}` : 'Copy this prompt', <>
             {!turn.isPromptCopied && <TextField multiline readOnly rows={4} value={turn.prompt} onFocus={event => event.currentTarget.select()} onKeyDown={stopShortcuts} />}
             <Text variant='small' className={styles.hint}>
                 {isNewChat ? 'It holds your request, the code and the library\'s manual.' : 'It holds your request and the code.'}
@@ -438,7 +420,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 {!isNewChat && <ActionButton
                     iconProps={{ iconName: 'Page' }}
                     text='Copy for a new chat'
-                    onClick={() => copyPrompt(createAiHandoffPrompt({ request: turn.request, files: filesRef.current, previewError: props.previewError, topics: props.knowledge, isNewChat: true }))} />}
+                    onClick={() => copyPrompt(createAiHandoffPrompt({ request: turn.request, files: filesRef.current, previewError: props.previewError, knowledge, isNewChat: true }))} />}
             </div>
         </>, turn.isPromptCopied)}
         {renderStep(2, isNewChat ? 'Paste it into a new chat' : 'Paste it into the same chat as before', <div className={styles.handoffLinks}>
@@ -482,6 +464,35 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         </div>
     }
 
+    const toggleTopic = (topic: IAiKnowledgeTopic, isIncluded?: boolean) =>
+        setKnowledge(current => AI_KNOWLEDGE_TOPICS.filter(candidate => candidate === topic ? isIncluded : current.includes(candidate)))
+
+    const renderKnowledge = () => {
+        const size = knowledge.reduce((total, topic) => total + getAiKnowledgeSize(topic), 0)
+        return <div className={styles.knowledge}>
+            <div className={styles.knowledgeSummary}>
+                <Text variant='small'>The prompt teaches {knowledge.length} of {AI_KNOWLEDGE_TOPICS.length} parts, {describeSize(size)}</Text>
+                <ActionButton
+                    iconProps={{ iconName: isKnowledgeOpen ? 'ChevronUp' : 'ChevronDown' }}
+                    text={isKnowledgeOpen ? 'Done' : 'Choose'}
+                    onClick={() => setIsKnowledgeOpen(current => !current)} />
+            </div>
+            {isKnowledgeOpen && <>
+                <div className={styles.knowledgeList}>
+                    {AI_KNOWLEDGE_TOPICS.map(topic => <Checkbox
+                        key={topic}
+                        label={getAiKnowledgeTitle(topic)}
+                        checked={knowledge.includes(topic)}
+                        onChange={(_event, checked) => toggleTopic(topic, checked)} />)}
+                </div>
+                <div className={styles.knowledgeSummary}>
+                    <ActionButton text='All' onClick={() => setKnowledge(AI_KNOWLEDGE_TOPICS)} />
+                    <ActionButton text='For this page' onClick={() => setKnowledge(getDefaultAiKnowledge(props.knowledge))} />
+                </div>
+            </>}
+        </div>
+    }
+
     const renderTurn = (turn: ITurn, index: number) => {
         const reply = parseAiReply(turn.reply)
         const isLast = index === turns.length - 1
@@ -491,18 +502,11 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
             <div className={styles.assistant}>
                 {turn.status === 'awaiting-reply' && renderHandoff(turn)}
                 {reply.text && <Text>{renderInline(reply.text)}</Text>}
-                {(written.length > 0 || reply.writingFile) && <div className={styles.files}>
+                {written.length > 0 && <div className={styles.files}>
                     {written.map(name => <span key={name} className={styles.file}><Icon iconName={turn.isUndone ? 'Undo' : 'CheckMark'} />{name}</span>)}
-                    {reply.writingFile && <span className={styles.file}><Spinner size={SpinnerSize.xSmall} />Writing {reply.writingFile}…</span>}
                 </div>}
                 {turn.status === 'done' && written.length === 0 && turn.request === PASTED_REQUEST && <Text variant='small' className={styles.intro}>The reply had no code to apply.</Text>}
-                {turn.status === 'streaming' && !reply.text && !reply.writingFile && <Spinner size={SpinnerSize.small} label='Thinking…' labelPosition='right' styles={{ root: { justifyContent: 'flex-start' } }} />}
-                {turn.status === 'failed' && <MessageBar messageBarType={MessageBarType.error} isMultiline actions={<div>
-                    <MessageBarButton onClick={() => send(turn.request)}>Try again</MessageBarButton>
-                    <MessageBarButton onClick={() => setIsSettingsOpen(true)}>Settings</MessageBarButton>
-                </div>}>{turn.error}</MessageBar>}
-                {turn.status === 'stopped' && <Text variant='small' className={styles.intro}>Stopped.</Text>}
-                {turn.filesBefore && !turn.isUndone && isLast && !isStreaming && <div>
+                {turn.filesBefore && !turn.isUndone && isLast && <div>
                     <ActionButton iconProps={{ iconName: 'Undo' }} text='Undo this change' onClick={() => undo(index)} />
                 </div>}
             </div>
@@ -512,16 +516,13 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     return <div className={styles.root}>
         <div className={styles.header}>
             <Text className={styles.title}><Icon iconName='Lightbulb' className={styles.sparkle} />Ask AI to change this</Text>
-            {turns.length > 0 && <IconButton iconProps={{ iconName: 'Broom' }} title='Start a new conversation' disabled={isStreaming} onClick={() => setTurns([])} />}
-            <IconButton iconProps={{ iconName: 'Settings' }} title='How the assistant answers' onClick={() => setIsSettingsOpen(true)} />
+            {turns.length > 0 && <IconButton iconProps={{ iconName: 'Broom' }} title='Start a new conversation' onClick={() => setTurns([])} />}
             {props.onClose && <IconButton iconProps={{ iconName: 'ChromeClose' }} title='Close' onClick={props.onClose} />}
         </div>
         <div className={styles.conversation} ref={conversationRef}>
             {turns.length === 0 && <>
                 <Text className={styles.intro}>
-                    {isLocal
-                        ? `Describe what you want and ${settings.model} rewrites the code. The preview updates as soon as it answers.`
-                        : 'Pick a suggestion or describe a change. You get a prompt to paste into the AI chat you use, such as Claude or ChatGPT. Paste its reply into the box below and the code updates. No key or sign-in.'}
+                    Pick a suggestion or describe a change. You get a prompt to paste into the AI chat you use, such as Claude or ChatGPT. Paste its reply into the box below and the code updates. No key or sign-in.
                 </Text>
                 {(props.suggestions?.length ?? 0) > 0 && <div className={styles.suggestions}>
                     {props.suggestions!.map(suggestion => <DefaultButton key={suggestion} className={styles.suggestion} text={suggestion} onClick={() => send(suggestion)} />)}
@@ -533,6 +534,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 The preview fails: {props.previewError}
             </MessageBar>}
         </div>
+        {renderKnowledge()}
         <div className={styles.composer}>
             <TextField
                 className={styles.input}
@@ -545,10 +547,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 onChange={(_event, value) => setDraft(value ?? '')}
                 onPaste={onComposerPaste}
                 onKeyDown={onKeyDown} />
-            {isStreaming
-                ? <DefaultButton iconProps={{ iconName: 'CircleStopSolid' }} text='Stop' onClick={() => abortRef.current?.abort()} />
-                : <PrimaryButton iconProps={{ iconName: isLocal ? 'Send' : 'Copy' }} text={isLocal ? 'Send' : 'Get prompt'} disabled={!draft.trim()} onClick={() => send(draft)} />}
+            <PrimaryButton iconProps={{ iconName: 'Copy' }} text='Get prompt' disabled={!draft.trim()} onClick={() => send(draft)} />
         </div>
-        <AiSettingsDialog isOpen={isSettingsOpen} onDismiss={() => setIsSettingsOpen(false)} />
     </div>
 }

@@ -141,6 +141,11 @@ export const GERMAN_LABELS = {
 }
 ```
 
+**To translate the whole app into a language the library lacks:** every set in `BASE_CONTROLS_LABEL_SETS` has a `defaults` map; translate every key of every set the app draws, not a few. `CZECH_LABELS` is the shape to copy: one `translateLabels(set, { …every key… })` per set, spread into one map. A partial map leaves the rest in English.
+```ts
+const keysToTranslate = BASE_CONTROLS_LABEL_SETS.map(set => ({ set, keys: Object.keys(set.defaults) }))
+```
+
 **To give your own component labels:**
 ```tsx
 //labels/en.ts

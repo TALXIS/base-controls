@@ -1,5 +1,6 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import type { Plugin, UserConfig } from 'vite';
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -46,6 +47,22 @@ const isolatedFrameEntryPlugin = (): Plugin => ({
     if (command === 'build') {
       addIsolatedFrameEntry(config);
     }
+  },
+});
+
+const LIBRARY_EXPORTS_MODULE = 'virtual:base-controls-exports';
+
+//every export of the library, as `[entry, name, kind]`, for the Code tab's editor
+const libraryExportsPlugin = (): Plugin => ({
+  name: 'base-controls:library-exports',
+  resolveId: id => id === LIBRARY_EXPORTS_MODULE ? `\0${LIBRARY_EXPORTS_MODULE}` : undefined,
+  load: id => {
+    if (id !== `\0${LIBRARY_EXPORTS_MODULE}`) {
+      return undefined;
+    }
+    const lines = execFileSync('node', ['scripts/list-exports.mjs'], { cwd: path.resolve(storybookDir, '../..'), encoding: 'utf8', maxBuffer: 1 << 26 });
+    const exports = lines.split('\n').filter(Boolean).map(line => line.split(' '));
+    return `export default ${JSON.stringify(exports)};`;
   },
 });
 
@@ -110,7 +127,7 @@ const config: StorybookConfig = {
     // prevents infinite or excessive watch recursion without breaking local source resolution.
     config.server.watch ??= {};
     config.server.watch.followSymlinks = false;
-    config.plugins = [...(config.plugins ?? []), isolatedFrameEntryPlugin()];
+    config.plugins = [...(config.plugins ?? []), isolatedFrameEntryPlugin(), libraryExportsPlugin()];
     return config;
   },
 };

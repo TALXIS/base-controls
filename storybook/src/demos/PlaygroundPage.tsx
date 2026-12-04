@@ -3,6 +3,7 @@ import { Dropdown, ITheme, mergeStyleSets, Text, useTheme } from '@fluentui/reac
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 import type { IDemo } from './demo'
+import { AI_KNOWLEDGE_TOPICS } from '../ai/aiPrompt'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -64,8 +65,6 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
 
 const BLANK_FILES: IGridExampleFile[] = [{ name: 'GridExample.tsx', code: BLANK_CODE }]
 
-const BLANK_KNOWLEDGE = ['dataset-control', 'grid', 'data-providers', 'extension-model']
-
 const SUGGESTIONS = [
     'Turn this into a CRM: companies with an industry, a revenue column with a total and a status in colour',
     'Add a view switcher with "All contacts" and "London only"',
@@ -114,5 +113,5 @@ const StarterRunner = (props: { starter?: IDemo }) => {
         dataset={starter?.dataset}
         tabs={starter?.dataset ? ['preview', 'code', 'data'] : ['preview', 'code']}
         editorHeight='640px'
-        assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: starter?.knowledge ?? BLANK_KNOWLEDGE }} />
+        assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: AI_KNOWLEDGE_TOPICS }} />
 }

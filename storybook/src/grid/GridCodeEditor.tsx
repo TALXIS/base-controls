@@ -3,6 +3,7 @@ import Editor, { Monaco, OnMount } from '@monaco-editor/react'
 import { Dropdown, ITheme, mergeStyleSets, useTheme } from '@fluentui/react'
 import { baseEditorOptions, configureTypeScriptCompiler, registerExtraLibs, useMonacoTheme } from '../form/shared/monacoEditor'
 import { gridSandboxDeclarations, gridSandboxImportOnlyDeclarations } from './gridSandboxDeclarations'
+import LIBRARY_EXPORTS from 'virtual:base-controls-exports'
 import { gridSandboxReactDeclarations } from './gridSandboxReactDeclarations'
 import type { IGridExampleFile } from './GridLivePreview'
 
@@ -77,7 +78,21 @@ const GUIDE_TYPINGS = Object.values(import.meta.glob('../guides/*/*/sandbox-typi
 const FLUENT_TEXT_FIELD = /^declare const TextField: .*$/m
 const getPackageDeclarations = (name: string) => name === '@talxis/base-controls' ? gridSandboxDeclarations.replace(FLUENT_TEXT_FIELD, '') : gridSandboxDeclarations
 const asPackage = (name: string) => `declare module '${name}' {\n${getPackageDeclarations(name).replace(/^declare module .*$/gm, '').replace(/^declare /gm, '')}\n${name === '@talxis/base-controls' ? gridSandboxImportOnlyDeclarations + GUIDE_TYPINGS.replace(/^declare /gm, '') : ''}\n}`
-const SANDBOX_TYPINGS = [gridSandboxDeclarations, gridSandboxReactDeclarations, ...SANDBOX_PACKAGES.map(asPackage)].join('\n')
+const ENTRY_MODULES: Record<string, string> = { '.': '@talxis/base-controls', './gantt': '@talxis/base-controls/gantt' }
+const VALUE_DECLARATION = 'const|let|var|class|function|enum|namespace'
+const TYPE_DECLARATION = 'class|interface|type|enum'
+const isDeclared = (typings: string, name: string, keywords: string) =>
+    new RegExp(`\\b(?:${keywords})\\s+${name}\\b|export\\s*\\{[^}]*\\b${name}\\b`).test(typings)
+//loose typings for the exports the hand-written ones lack
+const getUndeclaredExports = (typings: string) => Object.entries(ENTRY_MODULES).map(([entry, module]) => {
+    const declarations = LIBRARY_EXPORTS.filter(([exportEntry]) => exportEntry === entry).flatMap(([, name, kind]) => [
+        kind !== 'type' && !isDeclared(typings, name, VALUE_DECLARATION) ? `export const ${name}: any;` : '',
+        kind !== 'value' && !isDeclared(typings, name, TYPE_DECLARATION) ? `export type ${name}<A = any, B = any, C = any, D = any> = any;` : '',
+    ])
+    return `declare module '${module}' {\n${declarations.filter(Boolean).join('\n')}\n}`
+}).join('\n')
+const DECLARED_TYPINGS = [gridSandboxDeclarations, gridSandboxReactDeclarations, ...SANDBOX_PACKAGES.map(asPackage)].join('\n')
+const SANDBOX_TYPINGS = [DECLARED_TYPINGS, getUndeclaredExports(DECLARED_TYPINGS)].join('\n')
 
 //Monaco's typings do not name ModuleDetectionKind.Force
 const MODULE_DETECTION_FORCE = 3

@@ -26,6 +26,7 @@ npm install @talxis/base-controls @talxis/client-libraries @fluentui/react@8.121
 | `dhtmlx-gantt` | `^10.0.3` | dependency (`/gantt` only) |
 | `leaflet`, `react-leaflet@3`, `@vis.gl/react-google-maps` | — | dependency (Map) |
 | `@fluentui/react-components` (v9) | — | not used by the library; install only for v9 parts of your own |
+| `@types/powerapps-component-framework`, `@types/xrm` | — | dependency; installed with the package. They type `IColumn.displayName`, `isPrimary`, the metadata's `PrimaryNameAttribute`/`LogicalName` and `context.formatting`. A project whose tsconfig sets `types` must list them: `"types": ["powerapps-component-framework", "xrm"]`. |
 
 CSS: none for most controls (styles are `mergeStyleSets` and AG Grid's JS theme). `LeafletMap` needs `import 'leaflet/dist/leaflet.css'` once in your app. `createLibraryModule()` from `/gantt` imports `dhtmlx-gantt/codebase/dhtmlxgantt.css` itself; with `createProLibraryModule` you import the PRO build's stylesheet.
 

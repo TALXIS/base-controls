@@ -391,6 +391,7 @@ const ganttModules = [createProLibraryModule({ Gantt }), /* … */]
 
 ## Pitfalls
 
+- **Modules own some `chart.templates`**: `createLinksModule` sets `link_class` and `drag_link_class` in its `chartConfig` hook. To add to one, run after it (`gantt.hooks.chartConfig.add(hook, 10)`) and keep its result: `const previous = chart.templates.link_class; chart.templates.link_class = link => [previous(link), link.type === '1' ? 'link-late' : ''].join(' ')`.
 - **Throws "needs a library module"**: put `createLibraryModule()` (or the PRO one) in `TaskGantt.modules`.
 - **Throws "needs startDate and endDate"**: map both in the task `fieldMapping`.
 - **Links throw**: `createLinksModule` needs a dependencies module in `TaskDatasetControl.modules`.

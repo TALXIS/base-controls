@@ -35,6 +35,7 @@ Files you do not write stay as they are. To delete a file, write its block with 
 # Rules
 - Keep what the reader already has; change only what the request needs.
 - Use only the APIs in the knowledge below or in the current code. Never invent a prop, hook, slot, module or export. When the library cannot do something, say so in one sentence and build the closest thing it can do.
+- Build with the library's controls wherever one fits: a \`Form\` to view or edit a record, a \`DatasetControl\` with a grid for any list, the ribbon for commands, the field controls for a single value. Plain Fluent UI is for layout around them.
 - Reach for the library's extension points before writing UI of your own: props first, then \`components\` slots, then hooks (\`x.hooks.<thing>.add\`), then modules.
 - For custom UI, start from what the control draws: call the slot's exported default (\`<Part>Components.onRender\`, the grid's \`defaultRender\`, a field's \`onOverrideComponentProps\`) with changed props, or wrap it. Replace a slot only when the piece must look like something else entirely.
 - A piece the control has no slot for, such as a new grid cell, is built from the widget's parts (\`Grid.Cell.Root > Theme > Container > Loading > Control\`), never from raw markup.
@@ -42,33 +43,55 @@ Files you do not write stay as they are. To delete a file, write its block with 
 - When the reader only asks a question, answer it in a few sentences with no file blocks.
 - Comments in code are short, one line each, and only where the code cannot say it.`
 
-//the reference files a request with no topics of its own starts from, in this order
-const DEFAULT_TOPICS: IAiKnowledgeTopic[] = ['extension-model', 'setup', 'dataset-control', 'grid', 'data-providers']
+const TEXTS: Record<IAiKnowledgeTopic, string> = Object.fromEntries(Object.entries(REFERENCES).map(([path, text]) => [topicOf(path), text]))
 
-//keeps a hand-off prompt small enough to paste into the common chat apps
-const KNOWLEDGE_BUDGET = 110_000
-
-const formatKnowledge = (topics?: IAiKnowledgeTopic[]) => {
-    const texts = Object.fromEntries(Object.entries(REFERENCES).map(([path, text]) => [topicOf(path), text]))
-    const wanted = (topics ?? DEFAULT_TOPICS).filter(topic => texts[topic] !== undefined)
-    const included: IAiKnowledgeTopic[] = []
-    let size = 0
-    for (const topic of wanted) {
-        if (included.length > 0 && size + texts[topic].length > KNOWLEDGE_BUDGET) {
-            continue
-        }
-        included.push(topic)
-        size += texts[topic].length
-    }
-    const left = AI_KNOWLEDGE_TOPICS.filter(topic => !included.includes(topic))
-    const references = included.map(topic => `<reference name="${topic}">\n${texts[topic]}\n</reference>`)
-    const skill = Object.values(SKILL)[0] ?? ''
-    const note = left.length ? `\n\nThe references ${left.join(', ')} are not included here. If the request needs one of them, say which.` : ''
-    return `# Knowledge: @talxis/base-controls\n\n<skill>\n${skill}\n</skill>\n\n${references.join('\n\n')}${note}`
+const TITLES: Record<IAiKnowledgeTopic, string> = {
+    'extension-model': 'Extending: slots, hooks, modules',
+    'data-providers': 'Data and records',
+    'dataset-control': 'Dataset control',
+    'state-and-layout': 'State and layout',
+    'task-grid': 'Task grid',
+    setup: 'Setup and providers',
+    localization: 'Languages and labels',
 }
 
-/** The system prompt: the page's rules, then the knowledge base, which is the cached part. */
-export const createAiSystemPrompt = (topics?: IAiKnowledgeTopic[]): string[] => [SANDBOX_RULES, formatKnowledge(topics)]
+/** The name a reader sees for a reference file. */
+export const getAiKnowledgeTitle = (topic: IAiKnowledgeTopic) => TITLES[topic] ?? topic.charAt(0).toUpperCase() + topic.slice(1).replace(/-/g, ' ')
+
+/** The length in characters of a reference file. */
+export const getAiKnowledgeSize = (topic: IAiKnowledgeTopic) => TEXTS[topic]?.length ?? 0
+
+//after a page's own topics, the references most requests lean on, then the rest as room allows
+const TOPIC_PRIORITY: IAiKnowledgeTopic[] = [
+    'extension-model', 'data-providers', 'dataset-control', 'grid', 'form', 'setup', 'ribbon', 'runtime',
+    'localization', 'theming', 'state-and-layout', 'checklist', 'map', 'task-grid', 'gantt',
+]
+
+//keeps a hand-off prompt small enough to paste into the common chat apps
+const KNOWLEDGE_BUDGET = 200_000
+
+/** The reference files a prompt carries unless the reader picks others. */
+export const getDefaultAiKnowledge = (topics: IAiKnowledgeTopic[] = []): IAiKnowledgeTopic[] => {
+    const own = topics.filter(topic => TEXTS[topic] !== undefined)
+    let size = own.reduce((total, topic) => total + getAiKnowledgeSize(topic), 0)
+    const included = [...own]
+    for (const topic of [...TOPIC_PRIORITY, ...AI_KNOWLEDGE_TOPICS]) {
+        if (!included.includes(topic) && TEXTS[topic] !== undefined && size + getAiKnowledgeSize(topic) <= KNOWLEDGE_BUDGET) {
+            included.push(topic)
+            size += getAiKnowledgeSize(topic)
+        }
+    }
+    return included
+}
+
+const formatKnowledge = (topics: IAiKnowledgeTopic[]) => {
+    const included = topics.filter(topic => TEXTS[topic] !== undefined)
+    const left = AI_KNOWLEDGE_TOPICS.filter(topic => !included.includes(topic))
+    const references = included.map(topic => `<reference name="${topic}">\n${TEXTS[topic]}\n</reference>`)
+    const skill = Object.values(SKILL)[0] ?? ''
+    const note = left.length ? `\n\nThe references ${left.join(', ')} are left out for size. The skill's tables still say what the library has: never claim it lacks something because its reference is missing; use what is shown, and name the reference you would need.` : ''
+    return `# Knowledge: @talxis/base-controls\n\n<skill>\n${skill}\n</skill>\n\n${references.join('\n\n')}${note}`
+}
 
 const fence = (file: IGridExampleFile) => `\`\`\`tsx file=${file.name}\n${file.code}\n\`\`\``
 
@@ -78,8 +101,8 @@ export interface IAiHandoffPromptParameters {
     request: string
     files: IGridExampleFile[]
     previewError?: string | null
-    /** The reference files to include; all of them when omitted. */
-    topics?: IAiKnowledgeTopic[]
+    /** The reference files the prompt carries. */
+    knowledge: IAiKnowledgeTopic[]
     /** Whether the chat is new and needs the rules and the knowledge. */
     isNewChat: boolean
 }
@@ -90,12 +113,10 @@ export const createAiHandoffPrompt = (parameters: IAiHandoffPromptParameters) =>
     if (!parameters.isNewChat) {
         return `Same rules as before: answer with complete file blocks.\n\n${message}`
     }
-    const [rules, knowledge] = createAiSystemPrompt(parameters.topics)
-    return [rules, HANDOFF_NOTE, knowledge, '# The task', message].join('\n\n')
+    return [SANDBOX_RULES, HANDOFF_NOTE, formatKnowledge(parameters.knowledge), '# The task', message].join('\n\n')
 }
 
-/** The reader's request, with the code as it is now and the preview's last error. */
-export const createAiUserMessage = (request: string, files: IGridExampleFile[], previewError?: string | null) => [
+const createAiUserMessage = (request: string, files: IGridExampleFile[], previewError?: string | null) => [
     'The example as it is now:',
     ...files.map(fence),
     previewError ? `The preview currently fails with:\n${previewError}` : '',
@@ -127,11 +148,9 @@ export interface IAiReply {
     files: IGridExampleFile[]
     /** Code the answer holds without saying which file it is. */
     unnamed: string[]
-    /** The file still being written while the answer streams. */
-    writingFile?: string
 }
 
-/** Splits an answer, finished or still streaming, into its prose and its files. */
+/** Splits an answer into its prose and its files. */
 export const parseAiReply = (reply: string): IAiReply => {
     const normalized = reply.replace(/\r\n/g, '\n')
     const trimmed = normalized.trim()
@@ -156,13 +175,16 @@ export const parseAiReply = (reply: string): IAiReply => {
         return ''
     })
     const text = withoutBlocks.split('\n').filter(line => !headings.has(line.trimEnd())).join('\n')
+    //a copied reply can lose its last closing fence
     const open = OPEN_BLOCK.exec(text)
-    const writingFile = open ? nameBlock(open[1], open[2], lastLineBefore(text, open.index))?.name ?? FILE_NAME.exec(open[1])?.[1] : undefined
+    const lastFile = open ? nameBlock(open[1], open[2], lastLineBefore(text, open.index)) : undefined
+    if (lastFile) {
+        files.push(lastFile)
+    }
     return {
-        text: (writingFile ? text.slice(0, open!.index) : text).replace(/\n{3,}/g, '\n\n').trim(),
+        text: (lastFile ? text.slice(0, open!.index) : text).replace(/\n{3,}/g, '\n\n').trim(),
         files,
         unnamed,
-        writingFile,
     }
 }
 

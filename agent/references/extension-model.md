@@ -73,6 +73,7 @@ Props cover the switches a control was built with. Feature flags are `enable<Fea
 - **Defaults** are exported as `<Component>Components` objects (`RibbonUiCommandBarComponents`, `LoadingBoundaryComponents`, `NotificationMessageBarComponents`, `DatasetControlUiQuickFindComponents`, `GridSortingIconComponents`…).
 - **Merging**: every component does `const components = { ...Defaults, ...props.components }`. Within one piece, a slot you leave out keeps its default; a nested piece is merged by the child part that owns it. Types are `Partial<I…Components>`.
 - Box slots that only take `className`/`children` are typed `React.HTMLAttributes<HTMLDivElement>`: spread the props.
+- **A slot's default is `<Component>Components.onRender(props)`**, never the namespace's component: `DatasetControl.Ui.PageNumberField` is the whole UI part with its own `I…Props`, and spreading a slot's render props into it is a type error. Write `props => DatasetControlUiPageNumberFieldComponents.onRender({ ...props, className })`.
 
 | To | Write |
 |---|---|

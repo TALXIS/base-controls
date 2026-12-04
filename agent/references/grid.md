@@ -163,7 +163,7 @@ Row node id = `record.getRecordId()`; `node.data` is the `IRecord`.
 
 From each provider `IColumn` (hidden columns skipped): `name` (= `colId`, record property), `dataType`, `displayName` (header), `visualSizeFactor` (width px, default 200; resize written back), `order` (move written back), `isHidden`, `isPrimary` (link to record), `disableSorting`, `grouping`, `aggregation`, `metadata`.
 
-`metadata` (provider fills omitted keys): `IsValidForUpdate` (default `true`, `false` for File/Image and grouped columns; `false` locks the column), `RequiredLevel` (`1`/`2` = required, header asterisk with editing), `MaxLength`, `MinValue`/`MaxValue` (whole/decimal only), `SupportedFilterConditionOperators` (`[]` disables filtering), `CanBeGrouped`, `SupportedAggregations` (`'sum' | 'avg' | 'min' | 'max' | 'count' | 'countcolumn'`), `OptionSet` (`{ Value, Label, Color }[]`; two options need `0` and `1`), `Precision`.
+`metadata` (provider fills omitted keys): `IsValidForUpdate` (default `true`, `false` for File/Image and grouped columns; `false` locks the column), `RequiredLevel` (`1`/`2` = required, header asterisk with editing; a per-record `setRequiredLevelExpression` validates without the asterisk), `MaxLength`, `MinValue`/`MaxValue` (whole/decimal only), `SupportedFilterConditionOperators` (`[]` disables filtering), `CanBeGrouped`, `SupportedAggregations` (`'sum' | 'avg' | 'min' | 'max' | 'count' | 'countcolumn'`), `OptionSet` (`{ Value, Label, Color }[]`; two options need `0` and `1`), `Precision`.
 
 Editors (editing module): text box, multi-line, number, duration, date picker, option set drop-down, multi-select, toggle (two options), lookup search (needs Xrm + FetchXml provider); File/Image never edit.
 
@@ -405,6 +405,7 @@ grid.services.get('validation').hooks.validation.add((result, { record, columnNa
     if (columnName === 'discount' && Number(record.getValue('discount')) > 10) { result.error = true; result.errorMessage = 'Max 10%.'; }
 });
 ```
+A hook runs for every value, also ones loaded that way; to judge only what the user changed, test `record.isDirty(columnName)`: `columnName === 'closedate' && record.isDirty('closedate') && dayjs(record.getValue('closedate')).isBefore(dayjs(), 'day')`.
 
 **Refuse a save server-side** (in `DealsProvider.onRecordSave`)
 ```ts

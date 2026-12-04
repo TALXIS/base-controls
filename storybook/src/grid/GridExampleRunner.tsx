@@ -92,7 +92,7 @@ const ALL_TABS: IRunnerTab[] = ['preview', 'code', 'data']
 export interface IExampleAssistant {
     /** Requests offered before the conversation starts. */
     suggestions?: string[]
-    /** The reference files of the agent knowledge base the model reads; all of them when omitted. */
+    /** The reference files of the page, read before the others. */
     knowledge?: IAiKnowledgeTopic[]
     /** Whether the panel is open when the page loads. */
     isOpen?: boolean

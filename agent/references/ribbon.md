@@ -188,6 +188,21 @@ ribbon.hooks.commands.add(commands => {
 })
 ```
 
+To keep a command on the bar when the rest overflow, put it in Fluent's `farItems`, which never overflow:
+```tsx
+const PINNED = ['save']
+const components: IRibbonComponents = {
+    commandBar: {
+        onRender: props => <CommandBar
+            className={props.className}
+            align={props.align}
+            items={props.commands.filter(command => !PINNED.includes(command.key)).map(command => toCommandBarItem(command, props.imageIconClassName))}
+            farItems={props.commands.filter(command => PINNED.includes(command.key)).map(command => toCommandBarItem(command, props.imageIconClassName))} />,
+    },
+}
+```
+A command's `IUiCommand.key` is its `id`.
+
 To track running commands:
 ```tsx
 ribbon.events.addEventListener('onBeforeExecute', command => console.log('start', command.id))

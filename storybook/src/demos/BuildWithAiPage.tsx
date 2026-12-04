@@ -1,9 +1,7 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
-import { DefaultButton, Dropdown, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { Dropdown, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
-import { AiSettingsDialog } from '../ai/AiSettingsDialog'
-import { isLocalModel, useAiSettings } from '../ai/aiSettings'
 import { storyHref, toStoryId } from './demo'
 
 const SKILL = import.meta.glob('../../../agent/SKILL.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -105,8 +103,6 @@ export const BuildWithAiPage = () => {
     const theme = useTheme()
     const styles = React.useMemo(() => getStyles(theme), [theme])
     const monacoTheme = useMonacoTheme()
-    const [settings] = useAiSettings()
-    const [isSettingsOpen, setIsSettingsOpen] = React.useState(false)
     const [fileName, setFileName] = React.useState<string | undefined>(KNOWLEDGE[0]?.name)
     const file = KNOWLEDGE.find(candidate => candidate.name === fileName)
 
@@ -141,13 +137,9 @@ export const BuildWithAiPage = () => {
 
         <div className={styles.section}>
             <Text className={styles.sectionTitle}>Here in the docs</Text>
-            <Text>Every demo and the playground have an assistant that rewrites the running code from what you ask. It gives you a prompt with this knowledge base and your code for the AI chat you already use, and applies the reply you paste back. No key, no sign-in, nothing sent from the page. With Ollama or LM Studio on your computer, it can also ask a local model directly.</Text>
+            <Text>Every demo and the playground have an assistant that rewrites the running code from what you ask. It gives you a prompt with this knowledge base and your code for the AI chat you already use, and applies the reply you paste back. No key, no sign-in, nothing sent from the page.</Text>
             <div className={styles.actions}>
                 <PrimaryButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' href={storyHref(toStoryId('Playground', 'Playground'))} target='_top' />
-                <DefaultButton
-                    iconProps={{ iconName: 'Settings' }}
-                    text={isLocalModel(settings) ? `Local model: ${settings.model}` : 'Use a model on your computer'}
-                    onClick={() => setIsSettingsOpen(true)} />
             </div>
         </div>
 
@@ -164,7 +156,5 @@ export const BuildWithAiPage = () => {
                 <Editor height='560px' language='markdown' value={file?.text ?? ''} theme={monacoTheme} options={{ ...baseEditorOptions, readOnly: true, domReadOnly: true, lineNumbers: 'off', padding: { top: 12, bottom: 12 } }} />
             </div>
         </div>
-
-        <AiSettingsDialog isOpen={isSettingsOpen} onDismiss={() => setIsSettingsOpen(false)} />
     </div>
 }

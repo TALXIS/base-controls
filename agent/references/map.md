@@ -156,6 +156,17 @@ Typed `IMapLibrary`; cast to the concrete one.
 | `events.onPopupChanged(recordId \| undefined)` | `IGoogleMaps` | Fires when a pin's popup opens or closes. |
 
 Leaflet keeps its popup state itself: open one through Leaflet's own API (`getInstance()`), not through `ILeaflet`.
+Each Leaflet pin is an `L.Marker` with its popup bound, so a record's popup opens from its coordinates:
+```ts
+const openPopup = (map: IMap, record: IRecord) => {
+    const latLng = [Number(record.getValue('lat')), Number(record.getValue('lng'))]
+    ;(map.modules.get('library') as ILeaflet).getInstance()?.eachLayer((layer: any) => {
+        if (layer.getLatLng?.().equals(latLng) && layer.getPopup?.()) {
+            layer.openPopup()
+        }
+    })
+}
+```
 
 ### `IMapModule`
 
