@@ -2,7 +2,8 @@ import type { IGridExampleFile } from '../../../grid/GridLivePreview'
 
 export const OWNER_LEADERBOARD_FILE: IGridExampleFile = {
     name: 'OwnerLeaderboard.tsx',
-    code: `import { DealCard, OwnerAvatar, useDeals } from './dealParts'
+    code: `import { usePcfContext } from '@talxis/base-controls'
+import { DealCard, OwnerAvatar, useDeals } from './dealParts'
 
 const WON = 4
 
@@ -19,6 +20,7 @@ const styles = mergeStyleSets({
 //the account managers ranked by what their deals are worth; clicking one selects their deals
 export const OwnerLeaderboard = () => {
     const { deals, isSelected, toggle } = useDeals()
+    const { formatting } = usePcfContext()
     const owners = new Map<string, { total: number, won: number, ids: string[] }>()
     for (const deal of deals) {
         const owner = owners.get(deal.getValue('owner')) ?? { total: 0, won: 0, ids: [] }
@@ -39,7 +41,7 @@ export const OwnerLeaderboard = () => {
                 <Text variant='small'>{owner.ids.length} deals · {owner.won} won</Text>
             </div>
             <div className={styles.bar}><div className={styles.fill} style={{ width: \`\${owner.total / best * 100}%\` }} /></div>
-            <Text variant='large' className={styles.total}>{owner.total.toLocaleString()}</Text>
+            <Text variant='large' className={styles.total}>{formatting.formatCurrency(owner.total, 0)}</Text>
         </DealCard>)}
     </div>
 }

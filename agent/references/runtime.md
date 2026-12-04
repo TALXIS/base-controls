@@ -1,6 +1,6 @@
 # Runtime
 
-A *runtime* is one object per mount of a control: it loads what the control needs (`onInit`), reports its status (`initializing` → `rendering` → `ready`, or `failed`, then `destroyed`), runs actions under a spinner with error reporting (`execute`), and holds the *parts* and *modules* of that mount. `RuntimeHost` creates the runtime, drives its lifecycle, draws a placeholder while it loads, an error with **Try again** when it fails, a loading overlay while it works, and makes a new runtime on `remount()`. Every runtime-based control (DatasetControl, Grid, Map, Ribbon, TaskGrid, FormV2) is built this way; build your own control on it when it has to load before it can draw.
+A *runtime* is one object per mount of a control: it loads what the control needs (`onInit`), reports its status (`initializing` → `rendering` → `ready`, or `failed`, then `destroyed`), runs actions under a spinner with error reporting (`execute`), and holds the *parts* and *modules* of that mount. `RuntimeHost` creates the runtime, drives its lifecycle, draws a placeholder while it loads, an error with **Try again** when it fails, a loading overlay while it works, and makes a new runtime on `remount()`. Every runtime-based control (DatasetControl, Grid and the grids built on it such as TaskGrid and Checklist, TaskGantt, Map, Ribbon, FormV2) is built this way; build your own control on it when it has to load before it can draw.
 
 ## Imports
 
@@ -21,7 +21,7 @@ import { EventEmitter } from '@talxis/client-libraries'
 ## Minimal usage
 
 ```tsx
-import { AppThemeProvider, PcfContextProvider, Runtime, RuntimeHost, useRuntime } from '@talxis/base-controls'
+import { AppThemeProvider, PcfContextProvider, Runtime, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
 import { DefaultButton, PrimaryButton, Text } from '@fluentui/react'
 
 const fetchTotal = async (): Promise<number> => 34500
@@ -49,8 +49,9 @@ class DealSummaryRuntime extends Runtime {
 //drawn only once the runtime has loaded
 const DealSummary = () => {
     const runtime = useRuntime<DealSummaryRuntime>()
+    const { formatting } = usePcfContext()
     return <>
-        <Text variant='xLarge'>{runtime.getTotal().toLocaleString()} USD</Text>
+        <Text variant='xLarge'>{formatting.formatCurrency(runtime.getTotal(), 2)}</Text>
         <PrimaryButton text='Send' onClick={() => runtime.send()} />
         <DefaultButton text='Reload' onClick={() => runtime.lifecycle.remount()} />
     </>
@@ -127,6 +128,8 @@ export const App = () => <PcfContextProvider>
 | `loading.message` | `string` | – | Drawn under the spinner. |
 | `error.title` | `string` | label `runtimeExecuteError.title` ("The action could not be completed.") | Details come from what was thrown. |
 | `error.rethrow` | `boolean` | `true` | `false` resolves `undefined` instead of throwing. |
+
+Outside Power Apps the default error dialog is the browser's `window.alert`.
 
 `executor.events`: `onExecuteFailed(error: unknown, title?: string)` — once per thrown error object, even across nested `execute` calls (innermost title wins). Default UI: the PCF error dialog, one failure at a time, oldest first.
 
@@ -291,20 +294,20 @@ export const OwnerSummary = () => {
 
 To load modules on your own runtime:
 ```tsx
-interface ISummaryModuleMap { currency: { format(value: number): string } }
+interface ISummaryModuleMap { rates: { toEur(value: number): number } }
 type ISummaryModule = IRuntimeModule<ISummaryModuleMap, keyof ISummaryModuleMap, IRuntime>
 
-const euroModule: ISummaryModule = {
-    name: 'currency',
+const ratesModule: ISummaryModule = {
+    name: 'rates',
     onLoad: async (_host, { signal }) => {
-        await fetch('/rates', { signal })
-        return { format: value => `${value.toLocaleString()} EUR` }
+        const { eur } = await (await fetch('/rates', { signal })).json()
+        return { toEur: value => value * eur }
     },
 }
 
 class ModularRuntime extends Runtime<IRuntimePartMap, ISummaryModuleMap> {
     constructor(private _modules: ISummaryModule[]) { super() }
-    public format(value: number): string { return this.modules.get('currency').format(value) }
+    public toEur(value: number): number { return this.modules.get('rates').toEur(value) }
     protected getModules(): ISummaryModule[] { return this._modules }
     protected async onInit(): Promise<void> { }
     protected onDestroy(): void { }
@@ -354,7 +357,20 @@ const Child = () => {
 }
 ```
 
+**To drive a library control from your page:** keep its runtime from `onSetup` and call it.
+```tsx
+const [control, setControl] = React.useState<IDatasetControl>()
+<DatasetControl onSetup={setControl} onLoad={...}>...</DatasetControl>
+<DefaultButton text='Delayed' onClick={() => control?.loadView('delayed')} />
+```
+- `IDatasetControlProps`: `onSetup?(control)`, `onReady?(control)`. `IGridProps`: `onSetup?(grid)`, `onReady?(grid)`, `onLoad?(grid)` (awaited after the modules load; a throw fails only the grid, the DatasetControl still gets ready).
+- `control.loadView(viewId)` and `control.reload()` remount behind the unsaved-changes blocker: the next runtime arrives through `onSetup` again.
+- The grid inside: `control.parts.observe('grid', grid => …)`. It is provided while the grid is already `rendering`, so for the grid's `initializing` use the Grid's own `onSetup`. The ribbon: `control.parts.observe('ribbon', …)`, seen from `initializing` on.
+- `grid.events`: `onDataLoaded()` (also for the first data). `grid.services.get('rows').events`: `onRowClicked(record)`, `onHighlightedRowsChanged`.
+
 ## Pitfalls
+
+- **No event for the first status.** A runtime starts `initializing` without `onStatusChanged`; in `onSetup` read `runtime.lifecycle.getStatus()` once, then listen.
 
 - **Missing root providers.** `RuntimeHost` reads the PCF context (error dialog) and the theme; without `PcfContextProvider` and `AppThemeProvider` above it, it throws. Wrap the app once in both (`<PcfContextProvider>` with no `context` makes a sample context outside Power Apps).
 - **`runtime.notifications` throws** until a `RuntimeNotificationBar` is drawn in that host. Read it from `onReady` on, from code that runs after render, or use `runtime.parts.observe('notifications', …)`.

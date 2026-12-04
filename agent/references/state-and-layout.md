@@ -91,6 +91,8 @@ export const App = () => {
 | `StateContext` | `React.Context<IStateStore>` | Default value is one page-wide `StateStore` |
 | `stateKey` prop | `string` | On `DatasetControl`, the grids, `TaskGantt` and `TaskGantt.Split`: the scope id the control keeps its state under |
 
+The provider's state (sort, filter, search, page) is written into the store when the control is destroyed, so a snapshot of the store taken while it is drawn does not hold the current sort or page. Without a `stateKey` a `DatasetControl` keeps a store of its own for the component's life: each view's search, page and selection survive `loadView`, `reload` and Try again, but not an unmount.
+
 A `DatasetControl` with `stateKey='deals'` keeps `{ deals: { viewId, views: { [viewId]: { provider, parts: { grid } } } } }` (provider = sorting, filtering, search, paging; grid = column widths, order, ...).
 
 ### Compact layout

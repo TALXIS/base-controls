@@ -7,6 +7,15 @@ description: Build and extend React and Power Apps UI with @talxis/base-controls
 
 A React 16.8/17 library of finished business UI built on Fluent UI v8: lists that load, sort, filter, edit and save; task plans with a Gantt chart; forms; maps; checklists. The same controls run in a plain React app and inside Power Apps as PCF controls. Build an app by putting these parts together, and change them through their extension points. Do not write your own grid, form, map or task tree when one of these fits.
 
+Two packages, two layers:
+
+| Package | Layer | Holds |
+|---|---|---|
+| `@talxis/client-libraries` | Data | Data providers (`MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider` for your API), records, columns and their `DataTypes`, metadata, sorting, filtering, paging, saving, events, and the user's formatting and parsing |
+| `@talxis/base-controls` | UI | The controls that draw a provider and its records, with their runtimes, slots, hooks and modules |
+
+Data questions (where records come from, how they save, how a value is typed, formatted or parsed) are answered in the data layer: a provider, a record, a column, the formatting. A control only draws them.
+
 ## Before you write code
 
 1. Read `references/setup.md` once per project: packages, types, root providers, CSS.
@@ -27,6 +36,7 @@ A React 16.8/17 library of finished business UI built on Fluent UI v8: lists tha
 | Records with a latitude and longitude as pins | `LeafletMap` or `GoogleMap` inside a `DatasetControl` | `map.md` |
 | A bar of commands | `Ribbon`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
 | Records from memory, Dataverse or your own API | `MemoryDataProvider`, `FetchXmlDataProvider`, or a `DataProvider` subclass | `data-providers.md` |
+| An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parsing`), `record.getFormattedValue` | `client-libraries.md` |
 | Your brand's colours, dark mode | `AppThemeProvider`, `useThemeBuilder`, `ThemeProvider` | `theming.md` |
 | Another language, or your own wording | `LabelsProvider`, `CZECH_LABELS` and the other label maps | `localization.md` |
 | Users coming back to the state they left | `StateProvider`, `stateKey` | `state-and-layout.md` |
@@ -47,7 +57,7 @@ Use a control for every piece of UI it covers, also inside screens, panels and d
 | Places | `LeafletMap` / `GoogleMap`, which can sit beside the list as another view |
 | Buttons that act on records | the ribbon: `DatasetControl.Ribbon`, `Form.Ribbon`, `Ribbon` |
 | One value outside a form (a date filter, an amount) | the field controls: `TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `TwoOptions` (`form.md`, the fields layer) |
-| A value shown read-only: a progress bar, a coloured status, a date range, a labelled value, a card | the shared pieces `Field.Progress` (`percent` 0–100, `text`, `color?`), `Field.OptionSet` (`label`, `color`), `Field.DateRange`, `Field.Value`, `Field.List`, `Card`; not Fluent's `ProgressIndicator` |
+| A value shown read-only: a progress bar, a coloured status, a date range, a labelled value, a card | the shared pieces `Field.Progress` (`percent` 0–100, `text`, `color?`), `Field.OptionSet` (`label`, `color`), `Field.DateRange`, `Field.Value` (`label`, the value as children), `Field.List`, `Card`; not Fluent's `ProgressIndicator` |
 | A message, an error, a validation result | `DatasetControl.Notifications`, `Form.Notifications`, a field's `error`/`errorMessage` |
 | A cell, header, pin or command that looks different | that control's slot or part (below), never raw markup |
 
@@ -70,6 +80,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 
 - Wrap the app once in `PcfContextProvider` and `AppThemeProvider` (and `StateProvider` when state is kept). Call `initializeIcons()` from `@fluentui/react` once.
 - `DatasetControl` gets its provider from `onLoad`, which runs on every load. Build the provider inside `onLoad` over data kept outside the component; never in render.
+- Format and parse every value with the context's formatting, never your own: `usePcfContext().formatting.formatCurrency(n, 2)`, `formatDateShort(date)`, `formatPercent(fraction)`, `parsing.number.parse(...)`, or `record.getFormattedValue(column)`. No `Intl`, `toLocaleString`, `toFixed` or hard-coded `$` (`client-libraries.md`).
 - `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
 - `useGridModule(name)` and the other module accessors throw when that module is not loaded; check the control's `modules` list rather than writing `?.`.
 - Modules, `onSetup` and most structural props are read at mount. To change them, remount the control (a `key`), as the references say for each prop.
@@ -85,6 +96,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 |---|---|
 | `references/setup.md` | Install, peer dependencies, CSS, root providers, PCF hosting, the `/gantt` entry |
 | `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each |
+| `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports |
 | `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |
 | `references/dataset-control.md` | `DatasetControl`: `onLoad`, views, parts and layout, personal views, state, every slot |
 | `references/grid.md` | `Grid`, `ClientSideGrid`, `ServerSideGrid`: props, modules, editing and saving, hooks, services, slots, modules of your own |

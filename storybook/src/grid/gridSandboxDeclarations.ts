@@ -1803,7 +1803,7 @@ interface IGridCell {
 interface IGridCells {
     readonly events: IEventSubscriber<IGridCellsEvents>;
     /** Redraws every cell, or only those in columnNames, for state their records do not hold. */
-    render(parameters?: { columnNames?: string[] }): void;
+    render(parameters?: { columnNames?: string[]; recordIds?: string[] }): void;
     getCells(): IGridCell[];
     /** The cell drawing this field, where one is on screen. */
     getCell(record: IRecord, columnName: string): IGridCell | undefined;

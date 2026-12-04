@@ -331,6 +331,7 @@ const Postcard = () => {
 ```tsx
 const BoardingPass = () => {
   const theme = useTheme();
+  const { formatting } = usePcfContext();
   const map = useMap();
   const capital = useMapRecord();
   const home = useMapRecords().find(record => record.getValue('name') === 'Prague')!;
@@ -339,7 +340,7 @@ const BoardingPass = () => {
   const km = Math.round(Math.hypot(to.latitude - from.latitude, to.longitude - from.longitude) * 111);
   return <div style={{ width: 240, padding: 12, color: theme.semanticColors.bodyText }}>
     <Text variant='xLarge'>PRA → {capital.getFormattedValue('name').slice(0, 3).toUpperCase()}</Text>
-    <Text block>{km.toLocaleString()} km</Text>
+    <Text block>{formatting.formatInteger(km)} km</Text>
   </div>;
 };
 components={{ marker: { popup: { onRender: () => <BoardingPass /> } } }}

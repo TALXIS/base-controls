@@ -1,10 +1,11 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createFilteringModule, createSortingModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { ClientSideGrid, createFilteringModule, createSortingModule, DatasetControl, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
 import { createOrdersProvider } from './orders'
 
 const LastRequest = () => {
     const provider = useDataProviderEvents(['onNewDataLoaded', 'onLoading'])
+    const { formatting } = usePcfContext()
     if (provider.isLoading()) {
         return <Text>Asking the server…</Text>
     }
@@ -13,7 +14,7 @@ const LastRequest = () => {
     const filters = provider.getFiltering()?.conditions.map(condition => getLabel(condition.attributeName)) ?? []
     const search = provider.getSearchQuery()
     const parts = [
-        `page ${provider.getPaging().pageNumber} of ${provider.getPaging().totalResultCount.toLocaleString()} orders`,
+        `page ${provider.getPaging().pageNumber} of ${formatting.formatInteger(provider.getPaging().totalResultCount)} orders`,
         sorting.length > 0 ? `sorted by ${sorting.join(', ')}` : '',
         filters.length > 0 ? `filtered by ${filters.join(', ')}` : '',
         search ? `searching for "${search}"` : '',

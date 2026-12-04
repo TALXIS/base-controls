@@ -103,7 +103,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     subpage: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 4,
+        gap: 12,
         padding: 16,
         borderRadius: 8,
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
@@ -121,8 +121,22 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         fontWeight: 600,
         color: theme.palette.themePrimary,
     },
-    subpageText: {
-        color: theme.semanticColors.bodySubtext,
+    chips: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 6,
+    },
+    chip: {
+        padding: '2px 10px',
+        borderRadius: 12,
+        fontSize: 12,
+        color: theme.palette.themeDarkAlt,
+        background: theme.palette.themeLighterAlt,
+        border: `1px solid ${theme.palette.themeLighter}`,
+        textDecoration: 'none',
+        selectors: {
+            ':hover': { background: theme.palette.themeLighter },
+        },
     },
     usedIn: {
         display: 'flex',
@@ -161,6 +175,20 @@ export const GuidePage = (props: IGuidePageProps) => {
     const subpages = getSubpages(guide)
     const labelOf = (other: IGuide) => other.parent ? `${other.parent}: ${other.title}` : other.title
 
+    React.useEffect(() => {
+        const hash = (() => {
+            try {
+                return window.parent.location.hash
+            } catch {
+                return window.location.hash
+            }
+        })()
+        const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+        if (target) {
+            window.setTimeout(() => target.scrollIntoView({ behavior: 'smooth' }), 600)
+        }
+    }, [guide.id])
+
     const scrollTo = (title: string) => (event: React.MouseEvent) => {
         event.preventDefault()
         document.getElementById(anchorOf(title))?.scrollIntoView({ behavior: 'smooth' })
@@ -180,10 +208,12 @@ export const GuidePage = (props: IGuidePageProps) => {
             </div>
         </div>
         {subpages.length > 0 && <div className={styles.subpages}>
-            {subpages.map(subpage => <a key={subpage.id} className={styles.subpage} href={storyHref(subpage.id)} target='_top'>
-                <span className={styles.subpageTitle}><Icon iconName={subpage.iconName} />{subpage.title}</span>
-                <Text className={styles.subpageText}>{renderInline(subpage.lead)}</Text>
-            </a>)}
+            {subpages.map(subpage => <div key={subpage.id} className={styles.subpage}>
+                <Link className={styles.subpageTitle} href={storyHref(subpage.id)} target='_top'><Icon iconName={subpage.iconName} />{subpage.title}</Link>
+                <div className={styles.chips}>
+                    {subpage.sections.map(section => <a key={section.title} className={styles.chip} href={`${storyHref(subpage.id)}#${anchorOf(section.title)}`} target='_top'>{section.title}</a>)}
+                </div>
+            </div>)}
         </div>}
         {guide.sections.map(section => <section key={section.title} id={anchorOf(section.title)} className={styles.section}>
             <h2 className={styles.sectionTitle}>{section.title}</h2>
@@ -192,7 +222,8 @@ export const GuidePage = (props: IGuidePageProps) => {
                 seedCode={section.files}
                 tabs={['preview', 'code']}
                 editorHeight='480px'
-                assistant={{ suggestions: section.suggestions, knowledge: guide.knowledge }} />
+                assistant={{ suggestions: section.suggestions, knowledge: guide.knowledge }}
+                demo={section.demo} />
         </section>)}
         {(guide.usedIn?.length ?? 0) > 0 && <div className={styles.usedIn}>
             <Text>See it in an app:</Text>

@@ -1,5 +1,6 @@
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 import type { IAiKnowledgeTopic } from '../ai/aiPrompt'
+import type { IExampleDemo } from '../grid/demo'
 import { toStoryId } from '../demos/demo'
 
 import { GUIDE_GROUPS, GUIDE_ORDER, GUIDE_SUBPAGES, IGuideGroup } from './order'
@@ -16,6 +17,8 @@ export interface IGuideSectionDefinition {
     example: string
     /** Requests the AI assistant offers for this example. */
     suggestions?: string[]
+    /** Marks the feature at once and plays it on request: see `grid/demo/demoPlayer.ts` for targets. */
+    demo?: IExampleDemo
 }
 
 /** What a `guide.ts` exports as `guide`. */

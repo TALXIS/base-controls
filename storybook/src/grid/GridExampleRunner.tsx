@@ -1,6 +1,6 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
-import { ActionButton, initializeIcons, ITheme, mergeStyleSets, Pivot, PivotItem, Text, useTheme } from '@fluentui/react'
+import { ActionButton, initializeIcons, ITheme, mergeStyleSets, Pivot, PivotItem, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import type { IDataProvider, IMemoryProvider } from '@talxis/client-libraries'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { GridCodeEditor } from './GridCodeEditor'
@@ -8,6 +8,7 @@ import { getGridExampleSyntaxError, GridLivePreview, IGridExampleFile } from './
 import { createDocsDataset, IGridDocsDataset } from './data'
 import { AiAssistantPanel } from '../ai/AiAssistantPanel'
 import type { IAiKnowledgeTopic } from '../ai/aiPrompt'
+import { DemoCaption, DemoCursor, DemoHighlights, IDemoFrame, IExampleDemo, playDemo } from './demo'
 
 //nothing in the grid's tree registers the Fluent icons it draws
 initializeIcons()
@@ -31,6 +32,10 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         display: 'flex',
         alignItems: 'center',
         gap: 4,
+    },
+    play: {
+        marginRight: 8,
+        borderRadius: 16,
     },
     preview: {
         flex: 1,
@@ -118,6 +123,8 @@ export interface IGridExampleRunnerProps {
     assistant?: IExampleAssistant
     /** The height of the code editor. */
     editorHeight?: string
+    /** Highlights drawn on the preview at once, and steps a Play demo button runs. */
+    demo?: IExampleDemo
 }
 
 /** A live Grid with tabs for its preview, its editable code and the data it is handed. */
@@ -140,6 +147,15 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
     const [provider, setProvider] = React.useState(createProvider)
     const [renderedProvider, setRenderedProvider] = React.useState<IDataProvider>()
     const isEdited = JSON.stringify(files) !== JSON.stringify(seedFiles)
+    const previewRef = React.useRef<HTMLDivElement | null>(null)
+    const [previewElement, setPreviewElement] = React.useState<HTMLDivElement | null>(null)
+    const demoController = React.useRef<AbortController>()
+    const [demoFrame, setDemoFrame] = React.useState<IDemoFrame>()
+    const [demoError, setDemoError] = React.useState<string>()
+    const [hasPlayed, setHasPlayed] = React.useState(false)
+    const [isTouched, setIsTouched] = React.useState(false)
+    const demoSteps = props.demo?.steps ?? []
+    const isPlaying = demoFrame !== undefined && !demoError
     const syntaxError = React.useMemo(() => tab !== 'preview' ? getGridExampleSyntaxError(debouncedCode) : null, [tab, debouncedCode])
 
     const selectTab = (selected: IRunnerTab) => {
@@ -147,11 +163,54 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         props.onTabChange?.(selected)
     }
 
+    const stopDemo = () => {
+        demoController.current?.abort()
+        setDemoFrame(undefined)
+        setDemoError(undefined)
+    }
+
+    React.useEffect(() => () => demoController.current?.abort(), [])
+
     const reset = () => {
+        stopDemo()
+        setIsTouched(false)
         setFiles(seedFiles)
         setProvider(createProvider())
         setRenderedProvider(undefined)
         setRevision(current => current + 1)
+    }
+
+    const play = async () => {
+        stopDemo()
+        const controller = new AbortController()
+        demoController.current = controller
+        selectTab('preview')
+        setIsTouched(true)
+        setDemoFrame({ step: 0, caption: demoSteps[0]?.say })
+        if (hasPlayed || isEdited) {
+            setFiles(seedFiles)
+            setProvider(createProvider())
+            setRenderedProvider(undefined)
+            setRevision(current => current + 1)
+        }
+        setHasPlayed(true)
+        try {
+            await new Promise(resolve => window.setTimeout(resolve, 900))
+            await playDemo({
+                root: previewRef.current!,
+                steps: demoSteps,
+                signal: controller.signal,
+                onFrame: frame => !controller.signal.aborted && setDemoFrame(current => ({ ...current, ...frame })),
+            })
+            if (!controller.signal.aborted) {
+                setDemoFrame(undefined)
+            }
+        }
+        catch (error) {
+            if (!controller.signal.aborted) {
+                setDemoError(error instanceof Error ? error.message : String(error))
+            }
+        }
     }
 
     const onFileChange = (name: string, code: string) => {
@@ -168,7 +227,13 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         setRevision(current => current + 1)
     }
 
-    const renderPreview = () => <div className={styles.preview}>
+    const onPreviewPointerDown = (event: React.PointerEvent) => {
+        if (event.isTrusted && !isPlaying) {
+            setIsTouched(true)
+        }
+    }
+
+    const renderPreview = () => <div className={styles.preview} ref={element => { previewRef.current = element; setPreviewElement(element) }} onPointerDownCapture={onPreviewPointerDown}>
         <GridLivePreview key={revision} files={debouncedFiles} provider={provider} previewProps={props.previewProps} onError={setPreviewError} onProviderRendered={setRenderedProvider} />
     </div>
 
@@ -186,6 +251,7 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         switch (tab) {
             case 'preview':
                 return <>
+                    {demoFrame && <DemoCaption caption={demoFrame.caption ?? ''} step={demoFrame.step ?? 0} total={demoSteps.length} error={demoError} onStop={stopDemo} />}
                     {props.renderAbovePreview?.()}
                     {renderPreview()}
                 </>
@@ -206,6 +272,12 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
                 {tabs.includes('data') && <PivotItem itemKey='data' headerText='Data' itemIcon='Database' />}
             </Pivot>
             <div className={styles.actions}>
+                {demoSteps.length > 0 && <PrimaryButton
+                    className={styles.play}
+                    iconProps={{ iconName: isPlaying ? 'Stop' : 'Play' }}
+                    text={isPlaying ? 'Stop' : hasPlayed ? 'Play again' : 'Play demo'}
+                    title={isEdited ? 'Puts the example back as it was, then plays it' : 'Watch the example being used'}
+                    onClick={() => isPlaying ? stopDemo() : play()} />}
                 {props.assistant && <ActionButton iconProps={{ iconName: 'Lightbulb' }} text='Ask AI to change this' checked={isAssistantOpen} onClick={() => setIsAssistantOpen(open => !open)} />}
                 {isEdited && <Text variant='small' className={styles.edited}>Edited</Text>}
                 <ActionButton iconProps={{ iconName: 'Undo' }} text='Reset' title="Restore the example's code and data" onClick={reset} />
@@ -213,6 +285,8 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
             </div>
         </div>
         {renderTab()}
+        {isPlaying && demoFrame && <DemoCursor frame={demoFrame} />}
+        {tab === 'preview' && props.demo?.highlights && <DemoHighlights root={previewElement} highlights={props.demo.highlights} hidden={isTouched || isPlaying} />}
         {tab !== 'preview' && syntaxError && <Text variant='small' className={styles.error}>{syntaxError}</Text>}
         {tab !== 'preview' && !syntaxError && previewError && <Text variant='small' className={styles.error}>The last preview failed: {previewError}</Text>}
         {/* hidden rather than unmounted, so closing keeps the conversation */}

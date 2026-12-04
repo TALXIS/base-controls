@@ -29,13 +29,15 @@ const SANDBOX_RULES = `You are the Base Controls assistant inside the Storybook 
 // file: GridExample.tsx
 const GridExample = () => ...
 \`\`\`
-Files you do not write stay as they are. To delete a file, write its block with only \`// delete\` inside.
+Files you do not write stay as they are. Usually that means your answer is one block: the entry file.
 3. Write nothing after the last block.
 
 # Rules
 - Keep what the reader already has; change only what the request needs.
+- Put all your code in the entry file, \`GridExample.tsx\`. Never add a file and never move code into a new one: data, helpers and components of your own go in the entry file too. Change another existing file only when the request needs it.
 - Use only the APIs in the knowledge below or in the current code. Never invent a prop, hook, slot, module or export. When the library cannot do something, say so in one sentence and build the closest thing it can do.
 - Build with the library's controls wherever one fits: a \`Form\` to view or edit a record, a \`DatasetControl\` with a grid for any list, the ribbon for commands, the field controls for a single value. Plain Fluent UI is for layout around them.
+- Show and read every amount, date, percentage and duration through the context's formatting (\`usePcfContext().formatting.formatCurrency\`, \`formatDateShort\`, \`parsing\`) or \`record.getFormattedValue\`, never \`Intl\`, \`toLocaleString\`, \`toFixed\` or a hard-coded symbol.
 - Reach for the library's extension points before writing UI of your own: props first, then \`components\` slots, then hooks (\`x.hooks.<thing>.add\`), then modules.
 - For custom UI, start from what the control draws: call the slot's exported default (\`<Part>Components.onRender\`, the grid's \`defaultRender\`, a field's \`onOverrideComponentProps\`) with changed props, or wrap it. Replace a slot only when the piece must look like something else entirely.
 - A piece the control has no slot for, such as a new grid cell, is built from the widget's parts (\`Grid.Cell.Root > Theme > Container > Loading > Control\`), never from raw markup.
@@ -48,6 +50,7 @@ const TEXTS: Record<IAiKnowledgeTopic, string> = Object.fromEntries(Object.entri
 const TITLES: Record<IAiKnowledgeTopic, string> = {
     'extension-model': 'Extending: slots, hooks, modules',
     'data-providers': 'Data and records',
+    'client-libraries': 'Data layer and formatting (client libraries)',
     'dataset-control': 'Dataset control',
     'state-and-layout': 'State and layout',
     'task-grid': 'Task grid',
@@ -63,7 +66,7 @@ export const getAiKnowledgeSize = (topic: IAiKnowledgeTopic) => TEXTS[topic]?.le
 
 //after a page's own topics, the references most requests lean on, then the rest as room allows
 const TOPIC_PRIORITY: IAiKnowledgeTopic[] = [
-    'extension-model', 'data-providers', 'dataset-control', 'grid', 'form', 'setup', 'ribbon', 'runtime',
+    'extension-model', 'data-providers', 'client-libraries', 'dataset-control', 'grid', 'form', 'setup', 'ribbon', 'runtime',
     'localization', 'theming', 'state-and-layout', 'checklist', 'map', 'task-grid', 'gantt',
 ]
 
