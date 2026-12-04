@@ -84,8 +84,8 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: '[data-id="cell-message"] .ms-TextField-description', label: 'Counts as you type' }],
                 steps: [
-                    { say: 'Write a new message.', do: 'click', target: '[data-id="cell-message"] textarea', pause: 300 },
-                    { say: 'The counter follows every key.', do: 'type', text: 'Hi Lena, we added a free bag of our new Colombian roast to your order. See you Friday!', pause: 2500 },
+                    { say: 'One text holds 160 characters. Write Lena a new message.', do: 'click', target: '[data-id="cell-message"] textarea', pause: 300 },
+                    { say: 'Your counter under the input follows every key.', do: 'type', text: 'Hi Lena, we added a free bag of our new Colombian roast to your order. See you Friday!', pause: 2500 },
                 ],
             },
             suggestions: ['Turn the counter red near the limit', 'Add a label above the input with Fluent\'s `label` prop'],

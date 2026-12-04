@@ -7,7 +7,7 @@ const GridExample = () => {
     const [notes, setNotes] = React.useState<string | null>('Ring the bell at the back entrance.\nFragile: glassware inside.')
     const [contact, setContact] = React.useState<string | null>('Marek Dvořák, the porter')
     return <Stack styles={{ root: { maxWidth: 520 } }}>
-        <FormUi.Section label="Shipment SH-1042, Brno to Vienna">
+        <FormUi.Section label="Shipment SH-1042, Brno to Vienna" layout={{ lg: 1 }}>
             <FormUi.Cell id="notes" label="Delivery notes">
                 <TextField
                     context={context}

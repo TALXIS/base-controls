@@ -17,6 +17,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Contoso Coffee is the customer. Remove it to pick another.', do: 'hover', target: '.talxis__lookupControl', pause: 600 },
                     { say: 'Contoso Coffee is the customer. Remove it to pick another.', do: 'click', target: '.talxis__lookupControl [data-icon-name="Cancel"]', pause: 1200 },
+                    { say: 'Type to search: onSearch returns the matches.', do: 'click', target: '.ms-BasePicker-input', pause: 200 },
                     { say: 'Type to search: onSearch returns the matches.', do: 'type', text: 'north', pause: 1500 },
                     { say: 'Pick Northwind Traders.', do: 'click', target: 'text:Northwind Traders', pause: 200 },
                     { say: 'The field reports the record, and the city follows.', do: 'click', target: '[data-id="cell-ships-to"]', pause: 2000 },
