@@ -42,7 +42,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         color: theme.palette.themePrimary,
     },
     codeString: {
-        color: theme.palette.neutralSecondary,
+        color: theme.semanticColors.bodyText,
     },
     section: {
         display: 'flex',

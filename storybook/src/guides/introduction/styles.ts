@@ -80,7 +80,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         prompt: {
             marginRight: 8,
             userSelect: 'none',
-            color: theme.palette.neutralSecondary,
+            color: theme.semanticColors.bodyText,
         },
         start: {
             ...tile,
@@ -108,7 +108,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
             fontFamily: MONOSPACE,
             fontSize: 12,
-            color: theme.palette.neutralSecondary,
+            color: theme.semanticColors.bodyText,
         },
         codeFile: {
             flex: 1,
@@ -130,7 +130,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             color: theme.palette.themeDarkAlt,
         },
         codeString: {
-            color: theme.palette.neutralSecondary,
+            color: theme.semanticColors.bodyText,
         },
         startPreview: {
             flex: '1 1 0',
@@ -201,7 +201,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             fontWeight: 600,
         },
         tileLabel: {
-            color: theme.palette.neutralSecondary,
+            color: theme.semanticColors.bodyText,
         },
         tileAction: {
             display: 'flex',
@@ -296,7 +296,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         },
         appFeatures: {
             ...theme.fonts.small,
-            color: theme.palette.neutralSecondary,
+            color: theme.semanticColors.bodyText,
         },
         appAction: {
             display: 'flex',

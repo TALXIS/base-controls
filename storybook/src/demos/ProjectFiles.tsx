@@ -16,7 +16,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
-        color: theme.palette.neutralSecondary,
+        color: theme.semanticColors.bodyText,
     },
 })
 

@@ -1,9 +1,9 @@
-import { AnimationStyles, ITheme, mergeStyleSets } from "@fluentui/react";
+import { AnimationStyles, ITheme, mergeStyleSets, ZIndexes } from "@fluentui/react";
 
 export const getLoadingOverlayStyles = (theme: ITheme) => mergeStyleSets({
     overlay: {
-        //the largest z-index browsers allow
-        zIndex: 2147483647,
+        //kept under Fluent's portalled layers
+        zIndex: ZIndexes.Layer - 1,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

@@ -21,7 +21,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         },
     },
     subtext: {
-        color: theme.palette.neutralSecondary,
+        color: theme.semanticColors.bodyText,
     },
     runner: {
         minHeight: 600,

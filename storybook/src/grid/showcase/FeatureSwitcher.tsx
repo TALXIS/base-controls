@@ -13,7 +13,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     hint: {
         display: 'block',
         marginTop: 4,
-        color: theme.semanticColors.bodySubtext,
+        color: theme.semanticColors.bodyText,
     },
 })
 

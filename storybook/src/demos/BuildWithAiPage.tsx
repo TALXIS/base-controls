@@ -82,7 +82,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         fontWeight: 600,
     },
     subtext: {
-        color: theme.palette.neutralSecondary,
+        color: theme.semanticColors.bodyText,
     },
     command: {
         fontFamily: 'Consolas, Menlo, monospace',

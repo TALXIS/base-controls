@@ -24,7 +24,7 @@ export const getPageHeaderStyles = (theme: ITheme) => mergeStyleSets({
         fontWeight: 600,
         letterSpacing: '0.08em',
         textTransform: 'uppercase',
-        color: theme.palette.neutralSecondary,
+        color: theme.semanticColors.bodyText,
         'a': {
             fontWeight: 600,
         },
