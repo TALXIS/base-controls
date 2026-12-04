@@ -20,13 +20,13 @@ export interface IDemoStep {
     pause?: number
 }
 
-/** A mark drawn on the preview as soon as it renders, so the feature is seen before anything is read. */
+/** A mark drawn on the preview while its demo plays. */
 export interface IDemoHighlight {
     target: IDemoTarget
     label: string
 }
 
-/** What an example shows by itself: highlights at once, and steps the viewer can play. */
+/** The steps a viewer can play on an example, and the marks drawn while they play. */
 export interface IExampleDemo {
     highlights?: IDemoHighlight[]
     steps?: IDemoStep[]

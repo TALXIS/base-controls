@@ -94,48 +94,11 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         fontSize: 14,
         fontWeight: 600,
     },
-    subpages: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        gap: 12,
-    },
-    subpage: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 12,
-        padding: 16,
-        borderRadius: 8,
-        border: `1px solid ${theme.semanticColors.bodyDivider}`,
-        color: 'inherit',
-        textDecoration: 'none',
-        selectors: {
-            ':hover': { background: theme.palette.neutralLighterAlt, borderColor: theme.palette.neutralTertiaryAlt },
-        },
-    },
-    subpageTitle: {
-        display: 'flex',
+    subpageLink: {
+        display: 'inline-flex',
         alignItems: 'center',
-        gap: 8,
-        fontSize: 16,
-        fontWeight: 600,
-        color: theme.palette.themePrimary,
-    },
-    chips: {
-        display: 'flex',
-        flexWrap: 'wrap',
         gap: 6,
-    },
-    chip: {
-        padding: '2px 10px',
-        borderRadius: 12,
-        fontSize: 12,
-        color: theme.palette.themeDarkAlt,
-        background: theme.palette.themeLighterAlt,
-        border: `1px solid ${theme.palette.themeLighter}`,
-        textDecoration: 'none',
-        selectors: {
-            ':hover': { background: theme.palette.themeLighter },
-        },
+        fontWeight: 600,
     },
     usedIn: {
         display: 'flex',
@@ -195,11 +158,6 @@ export const GuidePage = (props: IGuidePageProps) => {
         window.setTimeout(() => setIsImportCopied(false), 1500)
     }
 
-    const scrollTo = (title: string) => (event: React.MouseEvent) => {
-        event.preventDefault()
-        document.getElementById(anchorOf(title))?.scrollIntoView({ behavior: 'smooth' })
-    }
-
     return <div className={styles.root}>
         <div className={styles.header}>
             <div className={styles.badge}><Icon iconName={guide.iconName} /></div>
@@ -211,19 +169,8 @@ export const GuidePage = (props: IGuidePageProps) => {
                     <code className={styles.importsCode}>{guide.imports}</code>
                     <IconButton iconProps={{ iconName: isImportCopied ? 'CheckMark' : 'Copy' }} title='Copy the import' ariaLabel='Copy the import' onClick={copyImports} />
                 </div>
-                {guide.sections.length > 1 && <div className={styles.chips}>
-                    {guide.sections.map(section => <a key={section.title} className={styles.chip} href={`#${anchorOf(section.title)}`} onClick={scrollTo(section.title)}>{section.title}</a>)}
-                </div>}
             </div>
         </div>
-        {subpages.length > 0 && <div className={styles.subpages}>
-            {subpages.map(subpage => <div key={subpage.id} className={styles.subpage}>
-                <Link className={styles.subpageTitle} href={storyHref(subpage.id)} target='_top'><Icon iconName={subpage.iconName} />{subpage.title}</Link>
-                <div className={styles.chips}>
-                    {subpage.sections.map(section => <a key={section.title} className={styles.chip} href={`${storyHref(subpage.id)}#${anchorOf(section.title)}`} target='_top'>{section.title}</a>)}
-                </div>
-            </div>)}
-        </div>}
         {guide.sections.map(section => <section key={section.title} id={anchorOf(section.title)} className={styles.section}>
             <h2 className={styles.sectionTitle}>{section.title}</h2>
             <Text className={styles.text}>{renderInline(section.text)}</Text>
@@ -234,6 +181,10 @@ export const GuidePage = (props: IGuidePageProps) => {
                 assistant={{ suggestions: section.suggestions, knowledge: guide.knowledge }}
                 demo={section.demo} />
         </section>)}
+        {subpages.length > 0 && <div className={styles.usedIn}>
+            <Text>More on {guide.title}:</Text>
+            {subpages.map(subpage => <Link key={subpage.id} className={styles.subpageLink} href={storyHref(subpage.id)} target='_top'><Icon iconName={subpage.iconName} />{subpage.title}</Link>)}
+        </div>}
         {(guide.usedIn?.length ?? 0) > 0 && <div className={styles.usedIn}>
             <Text>See it in an app:</Text>
             {guide.usedIn!.map(title => <Link key={title} href={storyHref(toStoryId(`Example apps/${title}`, title))} target='_top'>{title}</Link>)}

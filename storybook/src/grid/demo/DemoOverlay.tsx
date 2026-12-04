@@ -48,7 +48,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         padding: '2px 8px',
         borderRadius: 10,
         whiteSpace: 'nowrap',
-        fontSize: 12,
+        ...theme.fonts.small,
         fontWeight: 600,
         color: theme.palette.white,
         background: theme.palette.themePrimary,
@@ -139,7 +139,7 @@ const isSamePlacement = (a: IPlacedHighlight[], b: IPlacedHighlight[]) => a.leng
     return item.label === other.label && item.rect.left === other.rect.left && item.rect.top === other.rect.top && item.rect.width === other.rect.width && item.rect.height === other.rect.height
 })
 
-/** Rings with a label around what an example is about, drawn as soon as it renders. */
+/** Rings with a label around what an example is about, drawn while its demo plays. */
 export const DemoHighlights = (props: IDemoHighlightsProps) => {
     const styles = useStyles()
     const [placed, setPlaced] = React.useState<IPlacedHighlight[]>([])

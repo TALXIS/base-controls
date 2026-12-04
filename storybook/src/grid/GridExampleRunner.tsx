@@ -153,7 +153,6 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
     const [demoFrame, setDemoFrame] = React.useState<IDemoFrame>()
     const [demoError, setDemoError] = React.useState<string>()
     const [hasPlayed, setHasPlayed] = React.useState(false)
-    const [isTouched, setIsTouched] = React.useState(false)
     const demoSteps = props.demo?.steps ?? []
     const isPlaying = demoFrame !== undefined && !demoError
     const syntaxError = React.useMemo(() => tab !== 'preview' ? getGridExampleSyntaxError(debouncedCode) : null, [tab, debouncedCode])
@@ -173,7 +172,6 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
 
     const reset = () => {
         stopDemo()
-        setIsTouched(false)
         setFiles(seedFiles)
         setProvider(createProvider())
         setRenderedProvider(undefined)
@@ -185,7 +183,6 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         const controller = new AbortController()
         demoController.current = controller
         selectTab('preview')
-        setIsTouched(true)
         setDemoFrame({ step: 0, caption: demoSteps[0]?.say })
         if (hasPlayed || isEdited) {
             setFiles(seedFiles)
@@ -227,13 +224,7 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         setRevision(current => current + 1)
     }
 
-    const onPreviewPointerDown = (event: React.PointerEvent) => {
-        if (event.isTrusted && !isPlaying) {
-            setIsTouched(true)
-        }
-    }
-
-    const renderPreview = () => <div className={styles.preview} ref={element => { previewRef.current = element; setPreviewElement(element) }} onPointerDownCapture={onPreviewPointerDown}>
+    const renderPreview = () => <div className={styles.preview} ref={element => { previewRef.current = element; setPreviewElement(element) }}>
         <GridLivePreview key={revision} files={debouncedFiles} provider={provider} previewProps={props.previewProps} onError={setPreviewError} onProviderRendered={setRenderedProvider} />
     </div>
 
@@ -286,7 +277,7 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         </div>
         {renderTab()}
         {isPlaying && demoFrame && <DemoCursor frame={demoFrame} />}
-        {tab === 'preview' && props.demo?.highlights && <DemoHighlights root={previewElement} highlights={props.demo.highlights} hidden={isTouched || isPlaying} />}
+        {tab === 'preview' && props.demo?.highlights && <DemoHighlights root={previewElement} highlights={props.demo.highlights} hidden={!isPlaying} />}
         {tab !== 'preview' && syntaxError && <Text variant='small' className={styles.error}>{syntaxError}</Text>}
         {tab !== 'preview' && !syntaxError && previewError && <Text variant='small' className={styles.error}>The last preview failed: {previewError}</Text>}
         {/* hidden rather than unmounted, so closing keeps the conversation */}
