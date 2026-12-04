@@ -99,10 +99,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
         </PageHeader>
 
         <section className={styles.section} aria-label='The controls'>
-            <div className={styles.sectionHead}>
-                <h2 className={styles.sectionTitle}>The controls</h2>
-                <Text className={styles.sectionLead}>Every one below is live: click, edit and drag.</Text>
-            </div>
+            <h2 className={styles.sectionTitle}>The controls</h2>
             {TILES.map(tile => <div key={tile.title} className={styles.tile}>
                 <div className={[styles.tilePreview, tile.isScrolling && styles.tileScroll, tile.isTall && styles.tileTall].filter(Boolean).join(' ')}><tile.Preview /></div>
                 <a className={styles.tileFooter} href={storyHref(guideId('Controls', tile.guide))} target='_top'>
