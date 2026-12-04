@@ -1,8 +1,8 @@
 import React from 'react'
-import { Icon, IconButton, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
+import { Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarType, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { storyHref, toStoryId } from '../demos/demo'
-import { getParent, getSubpages, GUIDES, IGuide } from './guide'
+import { getParent, getSubpages, GUIDES, IGuide, IGuideSection } from './guide'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -56,9 +56,11 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         display: 'flex',
         alignItems: 'center',
         maxWidth: '100%',
-        borderRadius: 16,
+        overflow: 'hidden',
+        borderRadius: theme.effects.roundedCorner2,
+        border: `1px solid ${theme.palette.neutralQuaternaryAlt}`,
         paddingLeft: 12,
-        background: theme.palette.neutralLighter,
+        background: theme.palette.neutralLighterAlt,
     },
     importsCode: {
         overflowX: 'auto',
@@ -78,6 +80,9 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         margin: 0,
         fontSize: 20,
         fontWeight: 600,
+    },
+    license: {
+        maxWidth: 900,
     },
     text: {
         maxWidth: 900,
@@ -118,6 +123,11 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
 const renderInline = (text: string) => text.split(/(`[^`]+`)/).map((part, index) => part.startsWith('`') && part.endsWith('`')
     ? <code key={index}>{part.slice(1, -1)}</code>
     : <React.Fragment key={index}>{part}</React.Fragment>)
+
+//what pulls in ag-grid-enterprise modules
+const AG_GRID_ENTERPRISE_PATTERN = /\b(ServerSideGrid|createServerSideRowModelModule|createCellSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/
+
+const usesAgGridEnterprise = (section: IGuideSection) => section.files.some(file => AG_GRID_ENTERPRISE_PATTERN.test(file.code))
 
 const anchorOf = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
@@ -174,6 +184,9 @@ export const GuidePage = (props: IGuidePageProps) => {
         {guide.sections.map(section => <section key={section.title} id={anchorOf(section.title)} className={styles.section}>
             <h2 className={styles.sectionTitle}>{section.title}</h2>
             <Text className={styles.text}>{renderInline(section.text)}</Text>
+            {usesAgGridEnterprise(section) && <MessageBar className={styles.license} isMultiline={false} messageBarType={MessageBarType.info}>
+                Uses AG Grid Enterprise, which needs an <Link href='https://www.ag-grid.com/license-pricing/' target='_blank'>AG Grid licence</Link>.
+            </MessageBar>}
             <GridExampleRunner
                 seedCode={section.files}
                 tabs={['preview', 'code']}
