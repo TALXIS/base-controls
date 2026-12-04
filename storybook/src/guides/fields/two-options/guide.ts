@@ -16,8 +16,9 @@ export const guide: IGuideDefinition = {
             suggestions: ['Turn every channel off with one button', 'Say Yes and No instead of On and Off'],
             demo: {
                 steps: [
-                    { say: 'Text messages are off: flip them on, and the summary follows.', do: 'click', target: '[data-id="cell-sms"] button', pause: 1500 },
-                    { say: 'Flip app alerts off.', do: 'click', target: '[data-id="cell-push"] button', pause: 2000 },
+                    { say: 'Lena wants texts in place of app alerts. Flip Text messages on.', do: 'click', target: '[data-id="cell-sms"] button', pause: 1500 },
+                    { say: 'Flip App alerts off.', do: 'click', target: '[data-id="cell-push"] button', pause: 1200 },
+                    { say: 'Each flip hands back true or false, and the summary reads them.', do: 'show', target: 'field:Reaches you by', pause: 2400 },
                 ],
             },
         },
@@ -28,8 +29,10 @@ export const guide: IGuideDefinition = {
             suggestions: ['Make Closed grey'],
             demo: {
                 steps: [
-                    { say: 'Open the status of the Brighton store.', do: 'click', target: '[data-id="cell-harbour"] .ms-ComboBox-Input', pause: 1500 },
-                    { say: 'Pick Closed: the field turns red.', do: 'click', target: 'text:Closed', pause: 2200 },
+                    { say: 'A burst pipe shuts the Brighton store for the day.', do: 'click', target: '[data-id="cell-harbour"] .ms-ComboBox-Input', pause: 1000 },
+                    { say: 'Pick Closed: the field turns red.', do: 'click', target: 'text:Closed', pause: 1800 },
+                    { say: 'Cardiff opens again after its refit.', do: 'click', target: '[data-id="cell-castle"] .ms-ComboBox-Input', pause: 900 },
+                    { say: 'Pick Open: green. The day\'s picture at a glance.', do: 'click', target: 'text:Open', pause: 2400 },
                 ],
             },
         },
@@ -39,7 +42,8 @@ export const guide: IGuideDefinition = {
             example: 'read-only',
             demo: {
                 steps: [
-                    { say: 'The bank checked this. Click the switch: it does not move.', do: 'click', target: '.ms-Toggle button', pause: 2000 },
+                    { say: 'The bank checked Omar\'s identity. Try to flip it.', do: 'click', target: '.ms-Toggle button', pause: 1200 },
+                    { say: 'It stays on: the user sees the value but cannot change it.', do: 'show', target: '.ms-Toggle', pause: 2000 },
                 ],
             },
         },

@@ -12,3 +12,5 @@ export const DAYS_OFF: IMemoryNonWorkingDay[] = [
     { id: 'holiday', date: day(10), description: 'Fitters on holiday' },
     { id: 'christmas', date: '2025-12-24', endDate: '2025-12-26', description: 'Christmas', recurrence: 'FREQ=YEARLY' },
 ]
+
+export const FIT_OUT_DAYS = { start: dayjs(day(7)).toDate(), end: dayjs(day(15)).toDate() }

@@ -149,6 +149,7 @@ const preview: Preview = {
             'Map', ['Overview', 'Pins and popups', 'Map and list together', 'Extend it'],
             'Ribbon', ['Overview', 'Commands that follow state', 'When something fails', 'Extend it'],
             'Runtime',
+            'Isolated frame',
           ],
           'Customise',
           ['Theming', 'Languages', 'Slots', 'Hooks', 'Modules', 'A control of your own'],

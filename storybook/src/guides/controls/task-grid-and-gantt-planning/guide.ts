@@ -16,8 +16,8 @@ export const guide: IGuideDefinition = {
             example: 'dependencies',
             demo: {
                 steps: [
-                    { say: 'Packing the desks runs six days over: stretch its bar and see what moves.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"] .gantt_task_drag.task_end_date', by: { x: 204, y: 0 }, pause: 2800 },
-                    { say: 'The furniture, the network and the first day wait for it, so they move too.', do: 'show', target: '.gantt_task_line[data-task-id="network"]', pause: 2200 },
+                    { say: 'Packing the desks slips by five days: drag the bar and see what moves.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"] .gantt_task_content', by: { x: 170, y: 0 }, pause: 2800 },
+                    { say: 'The furniture and the network wait for the desks, so they move too.', do: 'show', target: '.gantt_task_line[data-task-id="network"]', pause: 2200 },
                     { say: 'Pull the network ahead of the furniture: it goes back to wait its turn.', do: 'drag', target: '.gantt_task_line[data-task-id="network"] .gantt_task_content', by: { x: -170, y: 0 }, pause: 2800 },
                     { say: 'The grid holds the same dates.', do: 'show', target: 'cell:Set up the network/start', pause: 2000 },
                 ],
@@ -29,11 +29,14 @@ export const guide: IGuideDefinition = {
             text: 'Markers flag key dates, and shaded days off keep bars clear of holidays.',
             example: 'calendar',
             demo: {
+                highlights: [{ target: 'text:Worktops arrive', label: 'A marker' }],
                 steps: [
-                    { say: 'Grey days are weekends and the fitters\' holiday.', do: 'show', target: '.gantt_non_working_day' },
-                    { say: 'Drag the worktops earlier: they step over the days off.', do: 'drag', target: '.gantt_task_line[data-task-id="worktops"]', by: { x: -100, y: 0 }, pause: 2500 },
-                    { say: 'Or hide the days off.', do: 'click', target: 'text:Settings', pause: 700 },
-                    { say: 'Or hide the days off.', do: 'click', target: 'text:Hide non-working days', pause: 2500 },
+                    { say: 'The cabinets start a day late: drag them, and mind the fitters\' day off.', do: 'drag', target: '.gantt_task_line[data-task-id="cabinets"] .gantt_task_content', by: { x: 62, y: 0 }, pause: 2500 },
+                    { say: 'Three working days now end on Friday: the holiday does not count.', do: 'show', target: '.gantt_task_line[data-task-id="cabinets"]', pause: 2000 },
+                    { say: 'The worktops arrive on Monday, so they cannot be fitted earlier.', do: 'show', target: 'text:Worktops arrive', pause: 2000 },
+                    { say: 'Settings hide the days off when they get in the way.', do: 'click', target: 'text:Settings', pause: 700 },
+                    { say: 'Settings hide the days off when they get in the way.', do: 'click', target: 'text:Hide non-working days', pause: 1500 },
+                    { say: 'Settings hide the days off when they get in the way.', do: 'press', text: 'Escape', pause: 1500 },
                 ],
             },
             suggestions: ['Add a marker for the handover party the day after the handover', 'Make 1 January a day off every year'],

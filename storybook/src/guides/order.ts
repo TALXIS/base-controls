@@ -6,7 +6,7 @@ export type IGuideGroup = typeof GUIDE_GROUPS[number]
 /** The top-level guides of each group, in sidebar order. */
 export const GUIDE_ORDER: Record<IGuideGroup, string[]> = {
     Fields: ['Text', 'Number and currency', 'Date and time', 'Duration', 'Lookup', 'Option set', 'Multi-select option set', 'Two options'],
-    Controls: ['Dataset control', 'Grid', 'Task grid and Gantt', 'Checklist', 'Form', 'Map', 'Ribbon', 'Runtime'],
+    Controls: ['Dataset control', 'Grid', 'Task grid and Gantt', 'Checklist', 'Form', 'Map', 'Ribbon', 'Runtime', 'Isolated frame'],
     Customise: ['Theming', 'Languages', 'Slots', 'Hooks', 'Modules', 'A control of your own'],
 }
 
