@@ -5,7 +5,7 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 
 export const SALES_COLUMNS: IColumn[] = [
     { name: 'store', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 170 },
-    ...MONTHS.map((month, index) => ({ name: month, displayName: MONTH_NAMES[index], dataType: DataTypes.Currency, visualSizeFactor: 105 })),
+    ...MONTHS.map((month, index) => ({ name: month, displayName: MONTH_NAMES[index], dataType: DataTypes.Currency, visualSizeFactor: 130 })),
     { name: 'total', displayName: 'Year', dataType: DataTypes.Currency, visualSizeFactor: 120 },
 ]
 

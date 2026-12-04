@@ -32,8 +32,8 @@ export const guide: IGuideDefinition = {
                 highlights: [{ target: 'cell:INV-1043/discount', label: '25%: over your limit' }],
                 steps: [
                     { say: 'INV-1043 breaks your 15% rule. Bring it down to 10%…', do: 'doubleClick', target: 'cell:INV-1043/discount', pause: 400 },
-                    { say: 'Bring it down to 10%…', do: 'type', text: '10', pause: 300 },
-                    { say: 'Bring it down to 10%…', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'INV-1043 breaks your 15% rule. Bring it down to 10%…', do: 'type', text: '10', pause: 300 },
+                    { say: 'INV-1043 breaks your 15% rule. Bring it down to 10%…', do: 'press', text: 'Enter', pause: 1200 },
                     { say: 'Valid again. Now give INV-1045 a 30% discount…', do: 'doubleClick', target: 'cell:INV-1045/discount', pause: 400 },
                     { say: 'Valid again. Now give INV-1045 a 30% discount…', do: 'type', text: '30', pause: 300 },
                     { say: 'Valid again. Now give INV-1045 a 30% discount…', do: 'press', text: 'Enter', pause: 600 },

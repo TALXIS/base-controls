@@ -10,7 +10,7 @@ const REGIONS = [
 //what grouping and totals may offer for each column
 const COLUMNS: IColumn[] = [
     { name: 'order', displayName: 'Order', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 110 },
-    { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, visualSizeFactor: 180 },
+    { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, visualSizeFactor: 170 },
     { name: 'region', displayName: 'Region', dataType: DataTypes.OptionSet, metadata: { OptionSet: REGIONS, CanBeGrouped: true }, visualSizeFactor: 140 },
     { name: 'quantity', displayName: 'Quantity', dataType: DataTypes.WholeNone, metadata: { SupportedAggregations: ['sum', 'avg'] }, visualSizeFactor: 100 },
     { name: 'revenue', displayName: 'Revenue', dataType: DataTypes.Currency, metadata: { SupportedAggregations: ['sum', 'avg', 'max', 'min'] }, visualSizeFactor: 130 },

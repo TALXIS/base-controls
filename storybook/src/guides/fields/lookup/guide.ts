@@ -17,10 +17,9 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Contoso Coffee is the customer. Remove it to pick another.', do: 'hover', target: '.talxis__lookupControl', pause: 600 },
                     { say: 'Contoso Coffee is the customer. Remove it to pick another.', do: 'click', target: '.talxis__lookupControl [data-icon-name="Cancel"]', pause: 1200 },
-                    { say: 'Click the field: every customer is listed.', do: 'click', target: '.ms-BasePicker-input', pause: 1500 },
-                    { say: 'Type to search.', do: 'type', text: 'north', pause: 1200 },
-                    { say: 'Pick Northwind Traders.', do: 'click', target: 'text:Northwind Traders', pause: 800 },
-                    { say: 'The field reports the record, and the city follows.', do: 'show', target: '[data-id="cell-ships-to"]', pause: 2000 },
+                    { say: 'Type to search: onSearch returns the matches.', do: 'type', text: 'north', pause: 1500 },
+                    { say: 'Pick Northwind Traders.', do: 'click', target: 'text:Northwind Traders', pause: 200 },
+                    { say: 'The field reports the record, and the city follows.', do: 'click', target: '[data-id="cell-ships-to"]', pause: 2000 },
                 ],
             },
         },
@@ -47,8 +46,8 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Click the field to add someone.', do: 'click', target: '.ms-BasePicker-input', pause: 1200 },
-                    { say: 'Type to search.', do: 'type', text: 'ra', pause: 1000 },
-                    { say: 'Pick Ravi Patel: he gets a pill.', do: 'click', target: 'text:Ravi Patel', pause: 1800 },
+                    { say: 'Type to search.', do: 'type', text: 'sof', pause: 1000 },
+                    { say: 'Pick Sofia Rossi: she gets a pill.', do: 'click', target: 'text:Sofia Rossi', pause: 1800 },
                     { say: 'Remove Ana Bowman with the cross on her pill.', do: 'click', target: '.ms-BasePicker-itemsWrapper > :first-child [data-icon-name="Cancel"]', pause: 2000 },
                 ],
             },
@@ -60,6 +59,7 @@ export const guide: IGuideDefinition = {
             suggestions: ['Ask for the supplier\'s category as well'],
             demo: {
                 steps: [
+                    { say: 'Click a supplier: your own form opens.', do: 'hover', target: 'text:Litware Paper', pause: 300 },
                     { say: 'Click a supplier: your own form opens.', do: 'click', target: 'text:Litware Paper', pause: 1800 },
                     { say: 'Close it.', do: 'click', target: 'text:Close', pause: 600 },
                     { say: 'Click the field: New record sits above the results.', do: 'click', target: '.ms-BasePicker-input', pause: 1500 },

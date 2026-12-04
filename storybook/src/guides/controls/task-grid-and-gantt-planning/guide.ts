@@ -16,7 +16,9 @@ export const guide: IGuideDefinition = {
             example: 'dependencies',
             demo: {
                 steps: [
-                    { say: 'Drag from the end of the furniture bar to the network bar.', do: 'drag', target: '.gantt_task_line[data-task-id="furniture"] .gantt_link_control.task_end_date', by: { x: 40, y: 42 }, pause: 2500 },
+                    { say: 'Hover an arrow to see the tasks it joins.', do: 'hover', target: '.gantt_task_link[data-link-id="desks-furniture"] .gantt_line_wrapper', pause: 2500 },
+                    { say: 'Let the packing run late: the arrow doubles back.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"]', by: { x: 140, y: 0 }, pause: 2500 },
+                    { say: 'The move now starts before the packing ends.', do: 'hover', target: '.gantt_task_link[data-link-id="desks-furniture"] .gantt_line_wrapper', pause: 2500 },
                 ],
             },
             suggestions: ['Colour the arrows into the first day in red', 'Start every new dependency from the end of the task before it'],

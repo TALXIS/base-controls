@@ -22,7 +22,7 @@ export const guide: IGuideDefinition = {
             example: 'days-left',
             demo: {
                 steps: [
-                    { say: 'Contoso has paid INV-2041.', do: 'doubleClick', target: 'cell:INV-2041/status', pause: 400 },
+                    { say: 'INV-2041 is 3 days overdue. Contoso has just paid it.', do: 'doubleClick', target: 'cell:INV-2041/status', pause: 400 },
                     { say: 'Set it to Paid.', do: 'type', text: 'Paid', pause: 500 },
                     { say: 'Set it to Paid.', do: 'press', text: 'Enter', pause: 600 },
                     { say: 'Due in follows: a paid invoice is due in nothing.', do: 'show', target: 'cell:INV-2041/duein', pause: 2000 },
@@ -52,7 +52,7 @@ export const guide: IGuideDefinition = {
                 highlights: [{ target: 'header:reorder', label: 'An icon of your own' }],
                 steps: [
                     { say: 'Open the Category menu.', do: 'click', target: 'header:category', pause: 1000 },
-                    { say: 'Your Show section lists each category. Pick Tech.', do: 'click', target: 'text:Tech', pause: 1500 },
+                    { say: 'Your Show section lists each category. Pick Only tech.', do: 'click', target: 'text:Only tech', pause: 1500 },
                     { say: 'Only the tech products are left.', do: 'show', target: 'cell:Wireless mouse/name', pause: 1500 },
                     { say: 'Bring every category back.', do: 'click', target: 'header:category', pause: 800 },
                     { say: 'Bring every category back.', do: 'click', target: 'text:Every category', pause: 1500 },

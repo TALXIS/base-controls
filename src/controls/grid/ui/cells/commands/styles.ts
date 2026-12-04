@@ -34,6 +34,10 @@ export const getCellUiCommandsStyles = (alignment: IAlignment, theme: ITheme) =>
             [`.${DESTRUCTIVE_COMMAND_CLASS} .ms-Button-icon, .${DESTRUCTIVE_COMMAND_CLASS}:hover .ms-Button-icon, .${DESTRUCTIVE_COMMAND_CLASS}:active .ms-Button-icon`]: {
                 color: theme.semanticColors.errorIcon,
             },
+            //the overflow menu renders in a layer outside the bar
+            [`:global(.ms-ContextualMenu-link.${DESTRUCTIVE_COMMAND_CLASS}), :global(.ms-ContextualMenu-link.${DESTRUCTIVE_COMMAND_CLASS} .ms-ContextualMenu-icon)`]: {
+                color: theme.semanticColors.errorText,
+            },
         },
     },
     imageIcon: {

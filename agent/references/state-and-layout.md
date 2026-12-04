@@ -160,7 +160,7 @@ React.useEffect(() => {
 }, [state])
 ```
 
-**To keep state for the session in a PCF:** build `new StateStore({ state })` over the dictionary `init` receives; in `destroy`, unmount React first, then `context.mode.setControlState(state)` (see setup.md). `PcfEntry` does this.
+**To keep state for the session in a PCF:** build `new StateStore({ state })` over the dictionary `init` receives; in `destroy`, unmount React first, then `context.mode.setControlState(state)` (see pcf.md). `PcfEntry` does this.
 
 **To nest a child's state inside its parent's entry:**
 ```tsx
@@ -183,7 +183,7 @@ formatting.formatDateShort(new Date('2026-03-15T14:30'), true)
 formatting.formatCurrency(12480.5, 2)
 ```
 
-**To isolate a control from the page's CSS (one bundle):** in a PCF prefer `createPcfFrame` + `PcfEntry` (setup.md), which add the root providers and icons.
+**To isolate a control from the page's CSS (one bundle):** in a PCF prefer `createPcfFrame` + `PcfEntry` (pcf.md), which add the root providers and icons.
 ```tsx
 import { initializeIcons } from '@fluentui/react'
 

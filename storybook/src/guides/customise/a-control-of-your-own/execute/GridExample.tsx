@@ -42,7 +42,7 @@ const GridExample = () => <Card>
         </Card.Header.Start>
     </Card.Header>
     <Card.Body>
-        <div style={{ minHeight: 250 }}>
+        <div style={{ minHeight: 220 }}>
             <RuntimeHost createRuntime={() => new InvoiceRuntime()} onSetup={onSetup}>
                 <Invoice />
             </RuntimeHost>

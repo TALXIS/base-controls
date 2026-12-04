@@ -104,7 +104,13 @@ interface IGridCodeEditorProps {
     onChange: (name: string, code: string) => void
     onActiveFileChange: (name: string) => void
     height?: string
+    /** Shows the files without letting the reader change them. */
+    readOnly?: boolean
 }
+
+const LANGUAGES: Record<string, string> = { json: 'json', html: 'html' }
+
+const getLanguage = (name: string) => LANGUAGES[name.split('.').pop() ?? ''] ?? 'typescript'
 
 /** The editable Monaco window behind the Code toggle of the live Grid examples. */
 export const GridCodeEditor = (props: IGridCodeEditorProps) => {
@@ -125,7 +131,7 @@ export const GridCodeEditor = (props: IGridCodeEditorProps) => {
         const monaco = monacoRef.current
         for (const file of props.files) {
             const uri = monaco?.Uri.parse(folder + file.name)
-            const model = uri && (monaco!.editor.getModel(uri) ?? monaco!.editor.createModel(file.code, 'typescript', uri))
+            const model = uri && (monaco!.editor.getModel(uri) ?? monaco!.editor.createModel(file.code, getLanguage(file.name), uri))
             if (model && model.getValue() !== file.code) {
                 model.setValue(file.code)
             }
@@ -150,12 +156,14 @@ export const GridCodeEditor = (props: IGridCodeEditorProps) => {
         path={folder + activeFile.name}
         height={props.height ?? '560px'}
         defaultLanguage="typescript"
-        language="typescript"
+        language={getLanguage(activeFile.name)}
         value={activeFile.code}
         onMount={handleMount}
         onChange={nextValue => props.onChange(activeFile.name, nextValue ?? '')}
         options={{
             ...baseEditorOptions,
+            readOnly: props.readOnly,
+            domReadOnly: props.readOnly,
             padding: { top: 12, bottom: 0 },
             quickSuggestions: { comments: false, other: true, strings: true },
         }}

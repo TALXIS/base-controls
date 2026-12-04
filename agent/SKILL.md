@@ -42,7 +42,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | Users coming back to the state they left | `StateProvider`, `stateKey` | `state-and-layout.md` |
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a runtime on `RuntimeLifecycle` | `runtime.md` |
-| A control inside a PCF | the entries in `src/pcf/entries`, `PcfContextProvider` | `setup.md`, `state-and-layout.md` |
+| A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfRoot`, `createPcfFrame` + `PcfEntry`, `PcfDatasetBindingEntry`, `PcfFieldBindingEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
 
 ## Build with the library's controls
 
@@ -95,7 +95,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 
 | File | Covers |
 |---|---|
-| `references/setup.md` | Install, peer dependencies, CSS, root providers, PCF hosting, the `/gantt` entry |
+| `references/setup.md` | Install, peer dependencies, CSS, root providers, the `/gantt` entry |
 | `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each |
 | `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports |
 | `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |
@@ -110,6 +110,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 | `references/runtime.md` | `RuntimeHost`, `RuntimeLifecycle`, parts, notifications, a control of your own |
 | `references/theming.md` | Themes, the theme builder, colour helpers |
 | `references/localization.md` | Labels, languages, your own wording |
+| `references/pcf.md` | Power Apps PCF controls: which entry, manifest properties, `PcfRoot`, `PcfEntry` and iframes, the dataset, field-binding and form entries, resx, state, pitfalls |
 | `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` |
 
 Live, editable demos of most of this are in the library's Storybook.

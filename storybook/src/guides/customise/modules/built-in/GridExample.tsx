@@ -29,7 +29,7 @@ const GridExample = () => {
             })}
         </Stack>
         {/* modules are read at mount */}
-        <DatasetControl key={enabled.join()} onLoad={onLoad} height='420px'>
+        <DatasetControl key={enabled.join()} onLoad={onLoad} height='520px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />

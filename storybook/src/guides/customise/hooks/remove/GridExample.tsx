@@ -47,7 +47,6 @@ const GridExample = () => {
                 cellWidth={24}
                 colorCells={COLOURS}
                 selectedId={COLOURS.find(colour => colour.color === hue)?.id}
-                disabled={!isOn}
                 onChange={(_, id, color) => color && apply(true, color)} />
         </Stack>
         <DatasetControl onLoad={loadStores} height='260px'>

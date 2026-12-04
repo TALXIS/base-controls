@@ -7,10 +7,10 @@ import { createProductsProvider } from './products'
 const STOCK_COLUMNS = ['stock', 'reorder', 'delivery']
 
 const CATEGORIES = [
-    { key: 'paper', text: 'Paper', value: '1' },
-    { key: 'writing', text: 'Writing', value: '2' },
-    { key: 'desk', text: 'Desk', value: '3' },
-    { key: 'tech', text: 'Tech', value: '4' },
+    { key: 'paper', text: 'Only paper', value: '1' },
+    { key: 'writing', text: 'Only writing', value: '2' },
+    { key: 'desk', text: 'Only desk', value: '3' },
+    { key: 'tech', text: 'Only tech', value: '4' },
 ]
 
 const onSetup = (grid: IGrid) => {

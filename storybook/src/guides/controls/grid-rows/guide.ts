@@ -43,9 +43,9 @@ export const guide: IGuideDefinition = {
             example: 'pick',
             demo: {
                 steps: [
-                    { say: 'Litware is won, so ticking it does nothing.', do: 'click', target: 'cell:Litware/__checkbox__virtual', pause: 1500 },
-                    { say: 'Tick the box in the header.', do: 'click', target: 'header:__checkbox__virtual', pause: 1200 },
-                    { say: 'Only the nine open deals are picked.', do: 'show', target: 'text:9 open deals picked', pause: 2000 },
+                    { say: 'Tick Fabrikam, an open deal.', do: 'click', target: 'cell:Fabrikam: Support/__checkbox__virtual', pause: 1200 },
+                    { say: 'Litware is won: ticking it does nothing.', do: 'click', target: 'cell:Litware/__checkbox__virtual', pause: 1500 },
+                    { say: 'Still three open deals picked.', do: 'show', target: 'text:3 open deals picked', pause: 1800 },
                 ],
             },
             suggestions: ['Allow at most three deals to be picked', "Let only Anna Novak's deals be picked"],

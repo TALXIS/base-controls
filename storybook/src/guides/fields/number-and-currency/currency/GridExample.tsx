@@ -8,7 +8,7 @@ const GridExample = () => {
     const [invoices, setInvoices] = React.useState<IInvoice[]>(INVOICES)
     const setAmount = (id: string, amount: number | null) => setInvoices(current => current.map(invoice => invoice.id === id ? { ...invoice, amount } : invoice))
     return <Stack styles={{ root: { maxWidth: 520 } }}>
-        <FormUi.Section label="Open invoices" labelWidth={200}>
+        <FormUi.Section label="Open invoices" labelWidth={200} layout={{ lg: 1 }}>
             {invoices.map(invoice => <FormUi.Cell key={invoice.id} label={`${invoice.customer} (${invoice.currency})`}>
                 <Decimal
                     context={context}

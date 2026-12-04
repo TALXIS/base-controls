@@ -15,8 +15,8 @@ export const guide: IGuideDefinition = {
             example: 'props',
             demo: {
                 steps: [
-                    { say: 'An icon alone still opens its menu.', do: 'click', target: '[aria-label="Download"]', pause: 2000 },
-                    { say: 'An icon alone still opens its menu.', do: 'press', text: 'Escape', pause: 800 },
+                    { say: 'An icon alone still names itself on hover.', do: 'hover', target: '[aria-label="Print"]', pause: 2200 },
+                    { say: 'An icon alone still names itself on hover.', do: 'hover', target: '[aria-label="Delete"]', pause: 2200 },
                 ],
             },
             suggestions: ['Keep Send invoice with its text and the rest as icons', 'Draw Delete in red'],
@@ -41,7 +41,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:Your slots', label: 'No first, last or count' }],
                 steps: [
-                    { say: 'Press Next on yours: both move to page 2.', do: 'click', target: '[data-is-focusable][aria-label*="Next" i]', pause: 2000 },
+                    { say: 'Press Next on yours: both pagings move to page 2.', do: 'click', target: '[class*=datasetControlFooterEnd] [aria-label="Next"]', pause: 2000 },
                 ],
             },
             suggestions: ['Draw previous and next with their text', 'Leave out the page number as well'],

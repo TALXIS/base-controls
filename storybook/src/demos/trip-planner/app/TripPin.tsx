@@ -28,8 +28,12 @@ const TripDot = (props: React.HTMLAttributes<HTMLDivElement>) => useCapital().is
     ? <Icon iconName='CheckMark' style={{ color: 'white', fontSize: 14, fontWeight: 600, transform: 'rotate(45deg)' }} />
     : MapUiMarkerComponents.onRenderDot(props)
 
+//the capital's name shows on hover
+const TripMarker = (props: React.HTMLAttributes<HTMLDivElement>) => MapUiMarkerComponents.onRender({ ...props, title: useMapRecord().getFormattedValue('name') })
+
 //the pin's slots, for components.marker.pin
 export const TRIP_PINS: Partial<IMapUiMarkerComponents> = {
+    onRender: props => <TripMarker {...props} />,
     onRenderPin: props => <TripPin {...props} />,
     onRenderDot: props => <TripDot {...props} />,
 }

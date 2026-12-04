@@ -1,6 +1,6 @@
 # Setup
 
-`@talxis/base-controls` is a React 16.8/17 library of business controls (DatasetControl, Grid, TaskGrid + Gantt, Checklist, Form, Map, field controls) built on Fluent UI v8 and the PCF (Power Apps Component Framework) contract. It runs in any React app and inside Power Apps as a PCF control. Read this first: install, the root providers every control needs, and the two ways to host it (your own React app, or a PCF).
+`@talxis/base-controls` is a React 16.8/17 library of business controls (DatasetControl, Grid, TaskGrid + Gantt, Checklist, Form, Map, field controls) built on Fluent UI v8 and the PCF (Power Apps Component Framework) contract. It runs in any React app and inside Power Apps as a PCF control. Read this first: install, the root providers every control needs, and the two ways to host it (your own React app, or a PCF: `pcf.md`).
 
 ## Imports
 
@@ -91,107 +91,11 @@ Put them once around the whole application. Order used by the library's own `Pcf
 
 Details: [state-and-layout.md](state-and-layout.md) (PCF context, state), [theming.md](theming.md), [localization.md](localization.md).
 
-### PCF entry points (`src/pcf/entries`, exported from the root)
+### PCF
 
-| Export | Kind | Use |
-|---|---|---|
-| `PcfRoot` | component `{ context, state?, className?, children }` | All root providers from a PCF context in one: `PcfContextProvider`, a `StateStore` over `state`, app theme from `context.fluentDesignLanguage.applicationTheme`, theme from `context.fluentDesignLanguage`, labels from `context.resources` (resx), `initializeIcons()` once |
-| `createPcfFrame(key, Content)` | `(string, ComponentType<TProps>) => PcfFrameHost<TProps>` | Renders `Content` under `PcfRoot` inside an isolated iframe; copies the page's `window.Xrm` into the frame; call at module level |
-| `PcfEntry<TInputs, TProps>` | class implementing `StandardControl` | Constructor `{ frame, title }`; renders the frame, reads the `Height` input (`'100%'` fills the section), keeps `state` via `mode.setControlState` on `destroy`, shows a message while the form's record is unsaved. Override `getFrameProps(context)` to pass more props |
-| `PcfFieldBindingEntry` + `createPcfFieldBindingFrame(key, Body)` + `PcfFieldBindingGrid` | field-bound PCF | A DatasetControl whose views come from the `Views` JSON binding (`IPcfBindingView[]`), provider from `DataProvider` (`'Memory' \| 'FetchXml'`) |
-| `PcfDatasetBindingEntry` + `createPcfDatasetBindingFrame(key, Body)` + `PcfDatasetBindingGrid` + `POWER_APPS_GRID_BODY` | dataset-bound PCF | A DatasetControl over the host's `Dataset` view; grid set up from `Enable*` bindings (`IPcfDatasetBindingGridInputs`) |
-| `PcfXrmFormEntry` | helper class (not a `StandardControl`) | `init(context, container)`, `updateView(context, onRenderForm, onRenderLoading?)`; a FormXml form whose config a client API script sets |
-| `PcfDatasetControlGrid`, `createPcfDatasetControlGridModules(parameters)` | grid body | The grid a view's `control.parameters` (`IPcfDatasetControlGridParameters`) set up |
-| `createPowerAppsInlineRibbonModule` | grid module | Host ribbon commands inside rows |
-
-Binding inputs (`IPcfBindingEntryInputs`): `Height`, `EntityMetadata` (JSON), `Translations` (JSON), `ClientApiWebresourceName`, `ClientApiFunctionName` (called with `IPcfBindingScriptParameters { datasetControl, controlId, config, setConfig }`; the control waits for `setConfig`), `EnablePagination`, `EnablePageSizeSwitcher`. Field binding adds `Views`, `DataProvider`, `EnableViewSwitcher`, `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`. Dataset binding adds `Dataset`, `CommandRecords?`, `Columns` (JSON) and the grid flags.
+To run the controls in a Power Apps PCF control (`PcfRoot`, `PcfEntry`, `createPcfFrame`, the dataset, field-binding and form entries, the manifest, resx), read `pcf.md`.
 
 ## Recipes
-
-**To render inside your own PCF control** (no iframe):
-```tsx
-import ReactDOM from 'react-dom'
-import { AppThemeProvider, IStateDictionary, PcfContextProvider, StateProvider, StateStore } from '@talxis/base-controls'
-import { App } from './App'
-
-export class MyControl implements ComponentFramework.StandardControl<{}, {}> {
-    private _container!: HTMLDivElement
-    private _context!: ComponentFramework.Context<{}>
-    private _state!: IStateDictionary
-    private _store!: StateStore
-
-    public init(context: ComponentFramework.Context<{}>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement) {
-        this._container = container
-        this._state = state ?? {}
-        this._store = new StateStore({ state: this._state })
-    }
-
-    public updateView(context: ComponentFramework.Context<{}>) {
-        this._context = context
-        ReactDOM.render(<PcfContextProvider context={context}>
-            <StateProvider store={this._store}>
-                <AppThemeProvider><App /></AppThemeProvider>
-            </StateProvider>
-        </PcfContextProvider>, this._container)
-    }
-
-    public getOutputs() { return {} }
-
-    public destroy() {
-        //controls write their state as they unmount
-        ReactDOM.unmountComponentAtNode(this._container)
-        this._context.mode.setControlState(this._state)
-    }
-}
-```
-
-**To get every provider (theme, labels from resx, state) from the PCF context in one component:**
-```tsx
-ReactDOM.render(<PcfRoot context={context} state={this._state}><App /></PcfRoot>, container)
-```
-
-**To run your PCF content in an isolated iframe with the stock entry:**
-```tsx
-import { createPcfFrame, IPcfEntryInputs, PcfEntry } from '@talxis/base-controls'
-import { App } from './App'
-
-const Frame = createPcfFrame('my-app', App)
-
-export class MyControl extends PcfEntry<IPcfEntryInputs> {
-    constructor() {
-        super({ frame: Frame, title: 'My app' })
-    }
-}
-```
-
-**To ship the ready-made dataset-bound grid PCF:**
-```tsx
-import { createPcfDatasetBindingFrame, IPcfDatasetBindingEntryInputs, IPcfDatasetBindingGridInputs, PcfDatasetBindingEntry, PcfDatasetBindingGrid, POWER_APPS_GRID_BODY } from '@talxis/base-controls'
-
-const Frame = createPcfDatasetBindingFrame('grid', PcfDatasetBindingGrid)
-
-//the manifest declares these property names
-type IInputs = IPcfDatasetBindingEntryInputs & IPcfDatasetBindingGridInputs
-
-export class Grid extends PcfDatasetBindingEntry<IInputs> {
-    constructor() {
-        super({ frame: Frame, body: POWER_APPS_GRID_BODY })
-    }
-}
-```
-
-**To ship the field-bound grid PCF (views from JSON):**
-```tsx
-import { createPcfFieldBindingFrame, IPcfFieldBindingEntryInputs, PcfFieldBindingEntry, PcfFieldBindingGrid } from '@talxis/base-controls'
-
-const Frame = createPcfFieldBindingFrame('views', PcfFieldBindingGrid)
-
-export class Views extends PcfFieldBindingEntry<IPcfFieldBindingEntryInputs> {
-    constructor() {
-        super({ frame: Frame })
-    }
-}
-```
 
 **To use the Gantt chart:**
 ```tsx
