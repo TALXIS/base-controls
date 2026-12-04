@@ -14,7 +14,6 @@ export const guide: IGuideDefinition = {
             text: 'Sorting, filtering, search and paging go to your server, and the grid waits for each answer.',
             example: 'requests',
             demo: {
-                highlights: [{ target: 'text:Last asked for', label: 'What the grid asked for' }],
                 steps: [
                     { say: 'Open the Amount column menu.', do: 'click', target: 'header:amount', pause: 800 },
                     { say: 'Sort the largest orders first.', do: 'click', target: 'text:Sort larger to smaller', pause: 300 },
@@ -29,7 +28,6 @@ export const guide: IGuideDefinition = {
             text: 'Groups fetch their rows only when they open, and their totals come from the server too.',
             example: 'lazy-groups',
             demo: {
-                highlights: [{ target: 'row:Germany', label: 'Total from the server' }],
                 steps: [
                     { say: 'Open Germany.', do: 'click', target: 'GERMANY_TOGGLE', pause: 300 },
                     { say: 'A loading row shows while its orders arrive.', do: 'show', target: 'row:Germany', pause: 1500 },

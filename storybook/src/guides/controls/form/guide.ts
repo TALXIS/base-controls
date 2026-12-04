@@ -14,7 +14,6 @@ export const guide: IGuideDefinition = {
             text: 'Hand it a record and every field gets the input its type needs.',
             example: 'basics',
             demo: {
-                highlights: [{ target: '[data-id="cell-creditlimit"]', label: 'Currency input' }, { target: 'text:Save', label: 'Saves the record' }],
                 steps: [
                     { say: 'Each field gets the input for its type: text, phone, email, currency, date.', do: 'show', target: '[data-id="cell-creditlimit"]' },
                     { say: 'Type letters into the credit limit…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
@@ -33,7 +32,6 @@ export const guide: IGuideDefinition = {
             text: 'Lay fields out in tabs, columns and sections, with as many cells per row as you like.',
             example: 'layout',
             demo: {
-                highlights: [{ target: '[data-id="tab-header-address"]', label: 'A second tab' }],
                 steps: [
                     { say: 'Two columns, each with a section.', do: 'show', target: 'text:Company' },
                     { say: 'Open the Address tab.', do: 'click', target: '[data-id="tab-header-address"]', pause: 1200 },
@@ -50,7 +48,6 @@ export const guide: IGuideDefinition = {
             text: 'Required and recommended fields come from the column, and you can add rules of your own.',
             example: 'validation',
             demo: {
-                highlights: [{ target: '[data-id="cell-mobilephone"]', label: 'No country code yet' }],
                 steps: [
                     { say: 'Save: the empty email and the mobile without +420 stop it.', do: 'click', target: 'text:Save', pause: 2200 },
                     { say: 'Add the country code…', do: 'click', target: '[data-id="cell-mobilephone"] input', pause: 300 },
@@ -69,7 +66,6 @@ export const guide: IGuideDefinition = {
             text: 'The form saves through your API, and what your server refuses comes back as a message.',
             example: 'saving',
             demo: {
-                highlights: [{ target: '[data-id="cell-creditlimit"]', label: 'Over 50,000 is refused' }],
                 steps: [
                     { say: 'Raise the credit limit to 60,000…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
                     { say: 'Raise the credit limit to 60,000…', do: 'type', text: '60000', pause: 300 },

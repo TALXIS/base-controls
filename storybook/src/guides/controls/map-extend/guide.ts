@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Add to the default pin: a bubble that grows with each store\'s sales.',
             example: 'bubbles',
             demo: {
-                highlights: [{ target: '.leaflet-marker-icon', label: 'Bubble sized by sales' }],
                 steps: [
                     { say: 'London sells most, so its bubble is the biggest.', do: 'show', target: '.leaflet-container' },
                     { say: 'The default pin is still there: its popup works.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
@@ -28,7 +27,6 @@ export const guide: IGuideDefinition = {
             text: 'Buttons of your own fly the map to a city or fit every pin again.',
             example: 'jump',
             demo: {
-                highlights: [{ target: 'text:Show all', label: 'Fits every pin again' }],
                 steps: [
                     { say: 'Fly to a city.', do: 'click', target: '.ms-Button--action', pause: 2500 },
                     { say: 'Show all fits every pin again.', do: 'click', target: 'text:Show all', pause: 2500 },

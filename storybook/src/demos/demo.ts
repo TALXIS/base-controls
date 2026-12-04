@@ -22,8 +22,6 @@ export interface IDemo {
     iconName: string
     /** What the demo shows, as short tags. */
     features: string[]
-    /** Things to click in the preview, each under about 90 characters. */
-    tryIt: string[]
     /** The library parts the demo is built from. */
     builtWith: string[]
     files: IGridExampleFile[]
@@ -33,7 +31,7 @@ export interface IDemo {
     knowledge?: IAiKnowledgeTopic[]
     /** The docs dataset handed to the code as `provider`, for demos that use it. */
     dataset?: IGridDocsDataset
-    /** Highlights at once, and the tour Play demo runs. */
+    /** The tour Play demo runs, with highlights drawn while it plays. */
     demo?: IExampleDemo
     /** The props `GridExample` is rendered with in the project under Your app. */
     appProps?: object

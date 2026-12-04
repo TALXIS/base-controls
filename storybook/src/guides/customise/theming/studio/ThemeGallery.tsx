@@ -69,14 +69,14 @@ export const ThemeGallery = (props: IThemeGalleryProps) => {
             onClick={() => props.onPresetChange(preset)} />)}
         <ThemeCard
             ref={customRef}
-            name='Your accent'
+            name='Custom'
             colors={{ ...props.preset.colors, primary: accent }}
             selected={!!props.accent}
             iconName='Color'
             onClick={() => setIsPickerOpen(true)} />
         {isPickerOpen && <Callout target={customRef} onDismiss={() => setIsPickerOpen(false)} setInitialFocus>
             <div className={styles.picker}>
-                <Text variant='mediumPlus' block>Your accent on {props.preset.name}</Text>
+                <Text variant='mediumPlus' block>Accent on {props.preset.name}</Text>
                 <SwatchColorPicker
                     columnCount={4}
                     cellShape='circle'

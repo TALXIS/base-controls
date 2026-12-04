@@ -50,7 +50,6 @@ export const guide: IGuideDefinition = {
             text: 'With auto-save on, each change is saved the moment it is made.',
             example: 'auto-save',
             demo: {
-                highlights: [{ target: 'text:Every change is saved as soon as it is made', label: 'No Save button needed' }],
                 steps: [
                     { say: 'Ben has 4 days of holiday left. Give him 6.', do: 'doubleClick', target: 'cell:Ben Carter/holiday', pause: 400 },
                     { say: 'Give him 6.', do: 'type', text: '6', pause: 300 },

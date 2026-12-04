@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Each view brings its own filter and columns.',
             example: 'views',
             demo: {
-                highlights: [{ target: 'text:Open tickets', label: 'Pick a view' }],
                 steps: [
                     { say: 'Open the view menu.', do: 'click', target: 'text:Open tickets', pause: 800 },
                     { say: 'Pick High priority.', do: 'click', target: 'text:High priority', pause: 1500 },
@@ -29,7 +28,6 @@ export const guide: IGuideDefinition = {
             text: 'The search box looks through the columns the provider names for search.',
             example: 'quick-find',
             demo: {
-                highlights: [{ target: 'text:matches "paper"', label: 'Opens searched' }],
                 steps: [
                     { say: 'Search for pens instead.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
                     { say: 'Search for pens instead.', do: 'type', text: 'pen', pause: 300 },
@@ -44,7 +42,6 @@ export const guide: IGuideDefinition = {
             text: 'Pages load one at a time, and the user picks how many rows a page shows.',
             example: 'paging',
             demo: {
-                highlights: [{ target: 'text:SO-1001', label: '5 of 64 orders' }],
                 steps: [
                     { say: 'Go to the next page.', do: 'click', target: '[data-icon-name="ChevronRight"]', pause: 1500 },
                     { say: 'Open the page size.', do: 'click', target: '.ms-Dropdown', pause: 800 },

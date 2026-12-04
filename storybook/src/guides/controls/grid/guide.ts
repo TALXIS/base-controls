@@ -13,12 +13,6 @@ export const guide: IGuideDefinition = {
             title: 'Every kind of value',
             text: 'Each column draws by its type: coloured tags, money, dates, links and yes or no.',
             example: 'columns',
-            demo: {
-                highlights: [
-                    { target: 'cell:Contoso: CRM/stage', label: 'Option set as a coloured tag' },
-                    { target: 'cell:Contoso: CRM/name', label: 'Primary column opens the record' },
-                ],
-            },
             suggestions: ['Add a Notes column with text on several lines', 'Make the Deal column narrower'],
         },
         {
@@ -43,10 +37,6 @@ export const guide: IGuideDefinition = {
             text: 'Tick boxes pick rows, and anything on the page can read what is picked.',
             example: 'selection',
             demo: {
-                highlights: [
-                    { target: 'cell:SHP-10482/__checkbox__virtual', label: 'Picked' },
-                    { target: 'text:2 selected, 21.2 kg in total', label: 'Read from the provider' },
-                ],
                 steps: [
                     { say: 'Two shipments are picked, and the footer adds up their weight.', do: 'show', target: 'text:2 selected, 21.2 kg in total' },
                     { say: 'Tick Prague\'s 31 kg as well.', do: 'click', target: 'cell:SHP-10484/__checkbox__virtual' },

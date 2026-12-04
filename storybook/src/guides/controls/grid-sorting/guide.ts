@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Each column menu sorts in the words of its type and filters by the values it holds.',
             example: 'sorting-and-filtering',
             demo: {
-                highlights: [{ target: 'header:value', label: 'Click a header' }],
                 steps: [
                     { say: 'Click Value to open its menu.', do: 'click', target: 'header:value', pause: 800 },
                     { say: 'The same menu also filters the column.', do: 'show', target: 'text:Filter By', pause: 1000 },
@@ -30,9 +29,12 @@ export const guide: IGuideDefinition = {
             text: 'Set a sort and a filter before the first load, and the headers show both from the start.',
             example: 'open-sorted',
             demo: {
-                highlights: [
-                    { target: 'header:due', label: 'Soonest due first' },
-                    { target: 'header:status', label: 'Paid invoices left out' },
+                highlights: [{ target: 'header:due', label: 'Soonest due first' }],
+                steps: [
+                    { say: 'Open the Status menu.', do: 'click', target: 'header:status', pause: 800 },
+                    { say: 'Its filter leaves the paid invoices out.', do: 'show', target: 'text:Filter By', pause: 1500 },
+                    { say: 'Close the menu.', do: 'press', text: 'Escape', pause: 500 },
+                    { say: 'Due is sorted, soonest first.', do: 'show', target: 'header:due', pause: 1800 },
                 ],
             },
             suggestions: ['Show only the invoices of Contoso', 'Sort by amount, largest first'],
@@ -42,7 +44,6 @@ export const guide: IGuideDefinition = {
             text: 'Rows fold into groups, and each group adds up the columns you total.',
             example: 'grouping',
             demo: {
-                highlights: [{ target: 'row:Engineering', label: 'Holiday left per department' }],
                 steps: [
                     { say: 'Open the Office column menu.', do: 'click', target: 'header:location', pause: 800 },
                     { say: 'Group by office as well.', do: 'click', target: 'text:Group', pause: 1500 },

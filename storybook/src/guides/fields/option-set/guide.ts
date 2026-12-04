@@ -15,8 +15,11 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             suggestions: ['Add a Same day option for $29', 'Start with no shipping method'],
             demo: {
-                highlights: [{ target: '.ms-ComboBox', label: 'Pick a shipping method' }],
-                steps: [],
+                steps: [
+                    { say: 'Open the list.', do: 'click', target: '.ms-ComboBox-Input', pause: 1200 },
+                    { say: 'Pick Next day.', do: 'click', target: 'text:Next day', pause: 800 },
+                    { say: 'The field reports it, and the delivery and price follow.', do: 'show', target: 'text:Arrives tomorrow', pause: 2000 },
+                ],
             },
         },
         {
@@ -25,8 +28,10 @@ export const guide: IGuideDefinition = {
             example: 'colours',
             suggestions: ['Use softer colours', 'Add a Negotiation stage'],
             demo: {
-                highlights: [{ target: 'text:Won', label: 'Each stage in its colour' }],
-                steps: [],
+                steps: [
+                    { say: 'Open the stage of the Litware deal: each option in its colour.', do: 'click', target: '.ms-ComboBox-Input', pause: 2000 },
+                    { say: 'Pick Won: the field turns green.', do: 'click', target: 'text:Won', pause: 2000 },
+                ],
             },
         },
         {
@@ -35,8 +40,11 @@ export const guide: IGuideDefinition = {
             example: 'validation',
             suggestions: ['Show the error only as a red outline'],
             demo: {
-                highlights: [{ target: '.ms-ComboBox', label: 'Required: still empty' }],
-                steps: [],
+                steps: [
+                    { say: 'The reason is required and still empty.', do: 'click', target: '.ms-ComboBox-Input', pause: 1200 },
+                    { say: 'Pick a reason.', do: 'click', target: 'text:Wrong size', pause: 800 },
+                    { say: 'The error is gone, and the return can be sent.', do: 'show', target: 'text:Send return', pause: 2000 },
+                ],
             },
         },
         {
@@ -44,8 +52,11 @@ export const guide: IGuideDefinition = {
             text: 'A locked field still shows the value in colour, but its list does not open.',
             example: 'read-only',
             demo: {
-                highlights: [{ target: '.ms-ComboBox', label: 'Locked' }],
-                steps: [],
+                steps: [
+                    { say: 'Click the status: the list stays shut.', do: 'click', target: '.ms-ComboBox-Input', pause: 1500 },
+                    { say: 'Unlock the invoice.', do: 'click', target: '.ms-Toggle button', pause: 800 },
+                    { say: 'Now the list opens.', do: 'click', target: '.ms-ComboBox-Input', pause: 2000 },
+                ],
             },
         },
         {
@@ -54,8 +65,12 @@ export const guide: IGuideDefinition = {
             example: 'customise',
             suggestions: ['Make Urgent options bold', 'Turn off Urgent for this ticket'],
             demo: {
-                highlights: [{ target: '.ms-ComboBox', label: 'An icon per priority' }],
-                steps: [],
+                highlights: [{ target: '.talxis-combobox__prefix-buttons', label: 'Icon of the value' }],
+                steps: [
+                    { say: 'Open the list: each priority has its icon.', do: 'click', target: '.ms-ComboBox-Input', pause: 1800 },
+                    { say: 'Pick Low.', do: 'click', target: 'text:Low', pause: 800 },
+                    { say: 'The icon before the value follows.', do: 'show', target: '.talxis-combobox__prefix-buttons', pause: 2000 },
+                ],
             },
         },
     ],

@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'A view can drop the tree for one list sorted by date, with each task\'s path.',
             example: 'views',
             demo: {
-                highlights: [{ target: 'header:path__virtual', label: 'Where each task sits' }],
                 steps: [
                     { say: 'Every task in one list, earliest first.', do: 'show', target: 'cell:Write the last chapter/due' },
                     { say: 'Switch views.', do: 'click', target: 'text:By due date', pause: 800 },
@@ -29,7 +28,6 @@ export const guide: IGuideDefinition = {
             text: 'A template adds a task and all its subtasks in one go.',
             example: 'templates',
             demo: {
-                highlights: [{ target: 'text:New', label: 'From template is here' }],
                 steps: [
                     { say: 'Open New.', do: 'click', target: 'text:New', pause: 700 },
                     { say: 'Choose From template.', do: 'click', target: 'text:From template', pause: 700 },
@@ -43,7 +41,6 @@ export const guide: IGuideDefinition = {
             text: 'Closed tasks are greyed out and locked, and one switch hides them.',
             example: 'finished',
             demo: {
-                highlights: [{ target: 'row:Dig the foundations', label: 'Closed and locked' }],
                 steps: [
                     { say: 'Closed tasks cannot be changed.', do: 'doubleClick', target: 'cell:Raise the walls/owner', pause: 1200 },
                     { say: 'Open Settings.', do: 'click', target: 'text:Settings', pause: 700 },

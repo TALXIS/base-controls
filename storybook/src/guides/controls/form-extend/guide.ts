@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Wrap the default ribbon with a header that follows the record.',
             example: 'ribbon',
             demo: {
-                highlights: [{ target: '.ms-Persona', label: 'Your header' }],
                 steps: [
                     { say: 'Rename the account…', do: 'click', target: '[data-id="cell-name"] input', pause: 300 },
                     { say: 'Rename the account…', do: 'type', text: 'Fabrikam Robotics', pause: 300 },
@@ -30,7 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'Draw one field your way: here a star rating bound to the record.',
             example: 'control',
             demo: {
-                highlights: [{ target: '.ms-Rating', label: 'Your control, bound to the field' }],
                 steps: [
                     { say: 'Give five stars.', do: 'click', target: '.ms-Rating button:last-of-type', pause: 1200 },
                     { say: 'The form tracks it like any change.', do: 'show', target: 'text:Unsaved changes', pause: 1200 },
@@ -44,7 +42,6 @@ export const guide: IGuideDefinition = {
             text: 'Keep the default tabs, number them and add Back and Next to make a wizard.',
             example: 'steps',
             demo: {
-                highlights: [{ target: 'text:Next', label: 'Added under the tabs' }],
                 steps: [
                     { say: 'Next goes to step 2.', do: 'click', target: 'text:Next', pause: 1200 },
                     { say: 'And on to step 3.', do: 'click', target: 'text:Next', pause: 1200 },

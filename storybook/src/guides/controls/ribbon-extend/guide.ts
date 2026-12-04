@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Add a command to a ribbon another part of the app owns.',
             example: 'hooks',
             demo: {
-                highlights: [{ target: 'text:Export to CSV', label: 'Added by your hook' }],
                 steps: [
                     { say: 'Refresh is the control\'s own; Export to CSV comes from your hook.', do: 'show', target: 'text:Export to CSV' },
                     { say: 'Run it: the file appears under the grid.', do: 'click', target: 'text:Export to CSV', pause: 2500 },
@@ -28,7 +27,6 @@ export const guide: IGuideDefinition = {
             text: 'Call the bar\'s default with one prop changed: every command as an icon.',
             example: 'icon-only',
             demo: {
-                highlights: [{ target: 'button[aria-label="Reply"]', label: 'Label moves to the tooltip' }],
                 steps: [
                     { say: 'Every command is drawn as its icon.', do: 'show', target: 'button[aria-label="Forward"]' },
                     { say: 'Its label is the tooltip.', do: 'hover', target: 'button[aria-label="Archive"]', pause: 2000 },
@@ -42,7 +40,6 @@ export const guide: IGuideDefinition = {
             text: 'Put any UI in a command\'s menu: a colour picker, a calendar.',
             example: 'menus',
             demo: {
-                highlights: [{ target: 'text:Colour', label: 'Opens a colour picker' }, { target: 'text:Due date', label: 'Opens a calendar' }],
                 steps: [
                     { say: 'Colour opens a swatch picker.', do: 'click', target: 'text:Colour', pause: 900 },
                     { say: 'Pick red: the card follows.', do: 'click', target: '.ms-ContextualMenu button[title="Red"]', pause: 1200 },
@@ -57,7 +54,6 @@ export const guide: IGuideDefinition = {
             text: 'Use the bar alone as a toolbar whose buttons stay pressed.',
             example: 'plain-ui',
             demo: {
-                highlights: [{ target: 'button[aria-label="Bold"]', label: 'Stays pressed' }],
                 steps: [
                     { say: 'Bold stays pressed and the text turns bold.', do: 'click', target: 'button[aria-label="Bold"]', pause: 1200 },
                     { say: 'Align is a menu that marks its choice.', do: 'click', target: 'text:Align', pause: 900 },

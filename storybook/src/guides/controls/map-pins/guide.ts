@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Compose a popup from the map\'s parts: a status tag and an icon per field.',
             example: 'popups',
             demo: {
-                highlights: [{ target: '.leaflet-marker-icon', label: 'Click for its popup' }],
                 steps: [
                     { say: 'Open a store.', do: 'click', target: '.leaflet-marker-icon', pause: 1200 },
                     { say: 'Its status is a coloured tag, and each field has its icon.', do: 'show', target: '.leaflet-popup', pause: 2500 },
@@ -32,6 +31,10 @@ export const guide: IGuideDefinition = {
             example: 'pins',
             demo: {
                 highlights: [{ target: 'text:Flagship, 500 m² or more', label: 'Drawn from the record' }],
+                steps: [
+                    { say: 'Green is open, amber is opening soon, and a star marks a flagship.', do: 'show', target: 'text:Flagship, 500 m² or more' },
+                    { say: 'The pin is still a pin: click it for its store.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
+                ],
             },
             suggestions: [
                 'Make the pins of planned stores grey and smaller',

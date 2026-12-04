@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'A Dataverse script shows and requires Reason while credit is on hold.',
             example: 'show-and-require',
             demo: {
-                highlights: [{ target: '[data-id="cell-description"]', label: 'Shown and required by the script' }],
                 steps: [
                     { say: 'Credit is on hold, so the script shows Reason and requires it.', do: 'show', target: '[data-id="cell-description"]' },
                     { say: 'Take credit off hold: Reason goes.', do: 'click', target: 'button[role=switch]', pause: 1500 },
@@ -30,7 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'A Dataverse save handler refuses a website without https:// and says why.',
             example: 'save-check',
             demo: {
-                highlights: [{ target: '[data-id="cell-websiteurl"]', label: 'Not https://' }],
                 steps: [
                     { say: 'Save: the script refuses the http:// website.', do: 'click', target: 'text:Save', pause: 2000 },
                     { say: 'Fix the website…', do: 'click', target: '[data-id="cell-websiteurl"] input', pause: 300 },

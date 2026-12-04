@@ -29,7 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'Users add, rename and remove tasks, and each change saves at once.',
             example: 'editing',
             demo: {
-                highlights: [{ target: 'cell:Book the studio/owner', label: 'Double-click to edit' }, { target: 'text:New', label: 'Add a task' }],
                 steps: [
                     { say: 'Give the studio booking to Ana.', do: 'doubleClick', target: 'cell:Book the studio/owner', pause: 500 },
                     { say: 'Give the studio booking to Ana.', do: 'type', text: 'Ana Lima', pause: 300 },
@@ -47,7 +46,6 @@ export const guide: IGuideDefinition = {
             text: 'Drag a task above or below another, or hold it over one to nest it.',
             example: 'dragging',
             demo: {
-                highlights: [{ target: 'row:Book the coach', label: 'Drag any row' }],
                 steps: [
                     { say: 'The coach must be booked first.', do: 'show', target: 'cell:Book the coach/subject' },
                     { say: 'Drag it above the dinner.', do: 'drag', target: 'cell:Book the coach/subject', by: { x: 0, y: -96 }, pause: 2500 },
@@ -60,7 +58,6 @@ export const guide: IGuideDefinition = {
             text: 'Each task is a bar the user can drag, stretch and hover for details.',
             example: 'gantt',
             demo: {
-                highlights: [{ target: '.gantt_task_line[data-task-id="signage"]', label: 'Drag to move' }, { target: '[aria-label="Zoom in"]', label: 'Zoom the timeline' }],
                 steps: [
                     { say: 'Hover a bar for its details.', do: 'hover', target: '.gantt_task_line[data-task-id="fitout"]', pause: 2200 },
                     { say: 'Drag the signage two days later.', do: 'drag', target: '.gantt_task_line[data-task-id="signage"]', by: { x: 60, y: 0 }, pause: 2500 },

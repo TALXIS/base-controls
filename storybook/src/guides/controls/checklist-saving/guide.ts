@@ -30,7 +30,6 @@ export const guide: IGuideDefinition = {
             text: 'Changes wait for Save, and Discard changes puts them back.',
             example: 'save',
             demo: {
-                highlights: [{ target: 'cell:Pack the kitchen/completed', label: 'Changes wait for Save' }],
                 steps: [
                     { say: 'Tick two items.', do: 'click', target: 'cell:Pack the kitchen/completed', pause: 500 },
                     { say: 'Tick two items.', do: 'click', target: 'cell:Redirect the post/completed', pause: 900 },
@@ -45,7 +44,6 @@ export const guide: IGuideDefinition = {
             text: 'Labels change every word the list shows, here for a recipe.',
             example: 'wording',
             demo: {
-                highlights: [{ target: 'text:Add a step...', label: 'Your own placeholder' }],
                 steps: [
                     { say: 'The check has a new name.', do: 'hover', target: 'cell:Steam 150 ml of milk/completed', pause: 2200 },
                     { say: 'So does the empty row.', do: 'show', target: '.ag-row-pinned input', pause: 2000 },

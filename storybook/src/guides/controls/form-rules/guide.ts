@@ -33,7 +33,6 @@ export const guide: IGuideDefinition = {
             text: 'Your code fills fields in through the form\'s API, just as if the user had typed.',
             example: 'fill',
             demo: {
-                highlights: [{ target: '.ms-Dropdown', label: 'Fills the form below' }],
                 steps: [
                     { say: 'Pick a company from the register.', do: 'click', target: '.ms-Dropdown', pause: 800 },
                     { say: 'Pick a company from the register.', do: 'click', target: 'text:Fourth Coffee Ltd (09877321)', pause: 1200 },
@@ -48,7 +47,6 @@ export const guide: IGuideDefinition = {
             text: 'Show warnings and notes of your own above the form\'s own errors.',
             example: 'messages',
             demo: {
-                highlights: [{ target: '.ms-MessageBar', label: 'Your warning, from the values' }],
                 steps: [
                     { say: 'Unpaid invoices are over the credit limit, so you warn.', do: 'show', target: '.ms-MessageBar' },
                     { say: 'Put credit on hold: a note joins the warning.', do: 'click', target: 'button[role=switch]', pause: 1500 },

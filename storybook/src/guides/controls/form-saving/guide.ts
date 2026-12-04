@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Every change saves on its own the moment the user leaves the field.',
             example: 'auto',
             demo: {
-                highlights: [{ target: 'text:All changes saved', label: 'Follows every save' }],
                 steps: [
                     { say: 'Change the job title…', do: 'click', target: '[data-id="cell-jobtitle"] input', pause: 300 },
                     { say: 'Change the job title…', do: 'type', text: 'Purchasing director', pause: 300 },
@@ -32,7 +31,6 @@ export const guide: IGuideDefinition = {
             text: 'A save blocker runs before every save and can wait for the user to confirm.',
             example: 'confirm',
             demo: {
-                highlights: [{ target: '[data-id="cell-discount"]', label: 'Over 20%: asks first' }],
                 steps: [
                     { say: 'The discount is 35%. Save…', do: 'click', target: 'text:Save', pause: 1200 },
                     { say: 'The blocker asks first. Go back keeps it unsaved.', do: 'click', target: 'text:Go back', pause: 1200 },

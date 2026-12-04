@@ -13,7 +13,7 @@ export const guide: IGuideDefinition = {
             text: 'Czech, Polish, Hungarian and Swedish ship with the library, with dates and money in each culture.',
             example: 'switch',
             demo: {
-                highlights: [{ target: '[role=radiogroup]', label: 'Pick a language' }, { target: 'cell:ORD-3103/total', label: 'Money in the culture' }],
+                highlights: [{ target: 'cell:ORD-3103/total', label: 'Euros, written the Czech way' }],
                 steps: [
                     { say: 'The orders are in Czech: commands, search, views and paging.', do: 'show', target: 'cell:ORD-3103/total' },
                     { say: 'Pick Magyar: every word turns Hungarian.', do: 'click', target: 'text:Magyar', pause: 2200 },
@@ -29,7 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'Fields translate too: the calendar, yes and no, and what a save says when something is missing.',
             example: 'form',
             demo: {
-                highlights: [{ target: 'text:Uložit', label: 'Save, in Czech' }, { target: 'text:125 000,00 Kč', label: 'Czech crowns' }],
                 steps: [
                     { say: 'The form is in Czech, and Telefon is required.', do: 'show', target: 'text:Telefon' },
                     { say: 'Press Uložit to save without a phone number.', do: 'click', target: 'text:Uložit', pause: 2400 },
@@ -43,7 +42,7 @@ export const guide: IGuideDefinition = {
             text: 'Reword just the labels you want, such as the search hint, and keep the rest.',
             example: 'wording',
             demo: {
-                highlights: [{ target: 'input', label: 'Your search hint' }, { target: 'text:Reload', label: 'Refresh, renamed' }],
+                highlights: [{ target: 'text:Reload', label: 'Refresh, renamed' }],
                 steps: [
                     { say: 'The search box and Reload use your words.', do: 'show', target: 'input' },
                     { say: 'Search for something that is not there…', do: 'click', target: 'input', pause: 300 },

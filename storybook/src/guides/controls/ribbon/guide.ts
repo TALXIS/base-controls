@@ -14,7 +14,7 @@ export const guide: IGuideDefinition = {
             text: 'Commands, menus and icon-only buttons from your code; a running command greys out.',
             example: 'basics',
             demo: {
-                highlights: [{ target: 'text:Download', label: 'A menu' }, { target: 'button[aria-label="Print"]', label: 'Icon only' }],
+                highlights: [{ target: 'button[aria-label="Print"]', label: 'Icon only' }],
                 steps: [
                     { say: 'Download is a menu of two commands.', do: 'click', target: 'text:Download', pause: 800 },
                     { say: 'Pick As PDF: it runs for a second.', do: 'click', target: 'text:As PDF', pause: 1500 },
@@ -43,7 +43,6 @@ export const guide: IGuideDefinition = {
             text: 'Above a grid, the commands follow what is ticked.',
             example: 'selected-records',
             demo: {
-                highlights: [{ target: 'text:Send 1 invoice', label: 'For the ticked draft' }, { target: 'text:Mark 1 as paid', label: 'For the ticked sent one' }],
                 steps: [
                     { say: 'A draft and a sent invoice are ticked: one command for each.', do: 'show', target: 'text:Send 1 invoice' },
                     { say: 'Tick another draft: the command counts it.', do: 'click', target: 'cell:INV-2039/__checkbox__virtual', pause: 1200 },

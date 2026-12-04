@@ -14,7 +14,6 @@ export const guide: IGuideDefinition = {
             text: 'Every record with a latitude and longitude is a pin, and the map fits them all in view.',
             example: 'basics',
             demo: {
-                highlights: [{ target: '.leaflet-marker-icon', label: 'One pin per city' }],
                 steps: [
                     { say: 'Six cities, six pins, all in view.', do: 'show', target: '.leaflet-container' },
                     { say: 'Click a pin: its popup lists the record\'s fields.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
@@ -30,7 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'The pins follow the view and the search, and the map fits whatever is left.',
             example: 'search',
             demo: {
-                highlights: [{ target: 'text:All offices', label: 'Pick a region' }],
                 steps: [
                     { say: 'Pick a region from the views.', do: 'click', target: 'text:All offices', pause: 800 },
                     { say: 'Only the North offices are left, and the map fits them.', do: 'click', target: 'text:North region', pause: 2000 },
@@ -49,7 +47,6 @@ export const guide: IGuideDefinition = {
             text: 'The map shares its selection, so a pin can add its venue to your list.',
             example: 'selection',
             demo: {
-                highlights: [{ target: 'text:Roadshow: O2 universum', label: 'Picked on the map' }],
                 steps: [
                     { say: 'Prague is on the roadshow, so its pin is red.', do: 'show', target: 'text:Roadshow: O2 universum' },
                     { say: 'Open another venue.', do: 'click', target: '.leaflet-marker-icon', pause: 1000 },
@@ -66,7 +63,6 @@ export const guide: IGuideDefinition = {
             text: 'Map tiles ignore the app theme, so pass dark ones when the page is dark.',
             example: 'tiles',
             demo: {
-                highlights: [{ target: 'button[role=switch]', label: 'Dark or light tiles' }],
                 steps: [
                     { say: 'Dark tiles from another provider.', do: 'show', target: '.leaflet-container' },
                     { say: 'Switch to OpenStreetMap\'s own light tiles.', do: 'click', target: 'button[role=switch]', pause: 2500 },

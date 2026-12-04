@@ -14,7 +14,6 @@ export const guide: IGuideDefinition = {
             text: 'Each user types and reads numbers their own way; you always get the same number.',
             example: 'basics',
             demo: {
-                highlights: [{ target: 'input[value="1.250,50"]', label: 'German: comma for decimals' }],
                 steps: [
                     { say: 'One weight, written three ways.', do: 'show', target: 'input[value="1.250,50"]' },
                     { say: 'Type a weight the German way.', do: 'click', target: 'input[value="1.250,50"]', pause: 300 },
@@ -44,7 +43,6 @@ export const guide: IGuideDefinition = {
             text: 'Each record shows its amount in its own currency and precision.',
             example: 'currency',
             demo: {
-                highlights: [{ target: 'input[value="¥1,250,000"]', label: 'Yen: no decimals' }, { target: 'input[value="£8,950.50"]', label: 'Pounds' }],
                 steps: [
                     { say: 'Change the pound invoice.', do: 'click', target: 'input[value="£8,950.50"]', pause: 300 },
                     { say: 'Type just the number.', do: 'type', text: '9200', pause: 400 },
@@ -58,7 +56,6 @@ export const guide: IGuideDefinition = {
             text: 'Check the number against your limits and the field shows why it is refused.',
             example: 'validation',
             demo: {
-                highlights: [{ target: 'text:A discount is between 0 and 50 %.', label: 'Over your 50 % limit' }],
                 steps: [
                     { say: 'A 65 % discount breaks your limit, so there is no total.', do: 'show', target: 'text:A discount is between 0 and 50 %.' },
                     { say: 'Lower the discount.', do: 'click', target: 'input[aria-invalid="true"]', pause: 300 },
@@ -73,7 +70,7 @@ export const guide: IGuideDefinition = {
             text: 'A read-only number hides its spin buttons and keeps its format.',
             example: 'read-only',
             demo: {
-                highlights: [{ target: 'input[value="1,840"]', label: 'Locked, still formatted' }],
+                steps: [{ say: 'Read only: no spin buttons, and nothing to type into.', do: 'show', target: 'input[value="1,840"]', pause: 2500 }],
             },
         },
         {
@@ -81,7 +78,7 @@ export const guide: IGuideDefinition = {
             text: 'Change the input the field draws to put a unit or a code beside the number.',
             example: 'customise',
             demo: {
-                highlights: [{ target: 'text:m²', label: 'Your unit' }, { target: 'text:EUR', label: 'Your prefix' }],
+                highlights: [{ target: 'text:m²', label: 'Your unit' }],
                 steps: [
                     { say: 'Change the floor area.', do: 'click', target: 'input[value="86.5"]', pause: 300 },
                     { say: 'Change the floor area.', do: 'type', text: '120', pause: 400 },

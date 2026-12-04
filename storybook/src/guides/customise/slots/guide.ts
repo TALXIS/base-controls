@@ -14,7 +14,11 @@ export const guide: IGuideDefinition = {
             text: 'Call the default with one prop changed: this ribbon draws its commands as icons.',
             example: 'props',
             demo: {
-                highlights: [{ target: 'text:Default', label: 'As it comes' }, { target: 'text:Your slot: icons only', label: 'Same commands, icons only' }],
+                steps: [
+                    { say: 'The same commands, drawn by the default and by your slot.', do: 'show', target: 'text:Your slot: icons only' },
+                    { say: 'An icon still opens its menu.', do: 'click', target: '[aria-label="Download"]', pause: 2000 },
+                    { say: 'An icon still opens its menu.', do: 'press', text: 'Escape', pause: 800 },
+                ],
             },
             suggestions: ['Keep Send invoice with its text and the rest as icons', 'Draw Delete in red'],
         },
@@ -23,7 +27,6 @@ export const guide: IGuideDefinition = {
             text: 'Put the default inside your own element: each progress keeps its number and gains a bar.',
             example: 'wrap',
             demo: {
-                highlights: [{ target: 'cell:Loyalty app/progress', label: 'Your bar, the default number' }],
                 steps: [
                     { say: 'Your bar sits beside the number the grid draws.', do: 'show', target: 'cell:Loyalty app/progress' },
                     { say: 'Set the progress to 90…', do: 'doubleClick', target: 'cell:Loyalty app/progress', pause: 400 },
@@ -52,7 +55,6 @@ export const guide: IGuideDefinition = {
             text: 'Replace a slot when the piece must look different: these views are tabs.',
             example: 'tabs',
             demo: {
-                highlights: [{ target: '[role=tablist]', label: 'Views drawn as tabs' }],
                 steps: [
                     { say: 'Each tab is one of the control\'s views.', do: 'show', target: '[role=tablist]' },
                     { say: 'Open Delayed.', do: 'click', target: 'text:Delayed', pause: 2000 },
@@ -66,7 +68,6 @@ export const guide: IGuideDefinition = {
             text: 'Return a component when a slot needs React hooks: each pin takes its store\'s colour.',
             example: 'pins',
             demo: {
-                highlights: [{ target: '.leaflet-marker-icon', label: 'Pins in status colours' }],
                 steps: [
                     { say: 'Green is open, orange fitting out, purple planned.', do: 'show', target: '.leaflet-marker-icon' },
                     { say: 'Pick the Open view: only the green pins stay.', do: 'click', target: 'text:All stores', pause: 800 },

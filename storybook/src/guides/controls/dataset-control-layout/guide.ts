@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'When the header runs out of room its parts turn into icons, your own buttons too.',
             example: 'narrow',
             demo: {
-                highlights: [{ target: 'text:Width of the list in pixels', label: 'Drag to widen' }],
                 steps: [
                     { say: 'At 420 pixels the commands are icons.', do: 'show', target: '.ms-Slider-thumb', pause: 1000 },
                     { say: 'Drag the list wider.', do: 'drag', target: '.ms-Slider-thumb', by: { x: 600, y: 0 }, pause: 1500 },
@@ -29,7 +28,6 @@ export const guide: IGuideDefinition = {
             text: 'A view carries data of your own, here which layout draws its records.',
             example: 'board',
             demo: {
-                highlights: [{ target: 'text:Board by status', label: 'Each view picks a layout' }],
                 steps: [
                     { say: 'Open the view menu.', do: 'click', target: 'text:Board by status', pause: 800 },
                     { say: 'Switch to All tickets.', do: 'click', target: 'text:All tickets', pause: 1500 },

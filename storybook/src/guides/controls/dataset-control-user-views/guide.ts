@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Users save the columns they set up as a view of their own, kept where you choose.',
             example: 'save',
             demo: {
-                highlights: [{ target: 'text:Open tickets', label: 'My views live here' }],
                 steps: [
                     { say: 'Open the view menu.', do: 'click', target: 'text:Open tickets', pause: 800 },
                     { say: 'Save as new view keeps the columns under My views.', do: 'show', target: 'text:Save as new view', pause: 1800 },
@@ -30,7 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'Users mark a view as their default, and the list opens on it next time.',
             example: 'default-view',
             demo: {
-                highlights: [{ target: 'text:Open on Sunday', label: 'The default view' }],
                 steps: [
                     { say: 'Open the view menu.', do: 'click', target: 'text:Open on Sunday', pause: 800 },
                     { say: 'Switch to With delivery.', do: 'click', target: 'text:With delivery', pause: 1500 },
@@ -45,7 +43,6 @@ export const guide: IGuideDefinition = {
             text: 'A saved view can keep the filter, search and sorting as well as its columns.',
             example: 'saved-search',
             demo: {
-                highlights: [{ target: 'input[placeholder^="Search"]', label: 'Saved with the view' }],
                 steps: [
                     { say: 'Search for Prague.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
                     { say: 'Search for Prague.', do: 'type', text: 'Prague', pause: 300 },

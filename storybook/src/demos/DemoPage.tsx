@@ -1,5 +1,5 @@
 import React from 'react'
-import { DefaultButton, Icon, ITheme, Link, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { Icon, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { IDemo, storyHref } from './demo'
 import { createProjectFiles } from './project'
@@ -63,11 +63,6 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         fontSize: 15,
         color: theme.semanticColors.bodySubtext,
     },
-    actions: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 8,
-    },
     chips: {
         display: 'flex',
         flexWrap: 'wrap',
@@ -100,50 +95,12 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     sectionIcon: {
         color: theme.palette.themePrimary,
     },
-    cards: {
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr)',
-        gap: 16,
-        '@media (max-width: 900px)': {
-            gridTemplateColumns: 'minmax(0, 1fr)',
-        },
-    },
     card: {
         padding: 20,
         borderRadius: 10,
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
         background: theme.semanticColors.bodyBackground,
         boxShadow: theme.effects.elevation4,
-    },
-    steps: {
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 10,
-        counterReset: 'step',
-    },
-    step: {
-        display: 'flex',
-        gap: 10,
-        alignItems: 'baseline',
-        counterIncrement: 'step',
-        selectors: {
-            '::before': {
-                content: 'counter(step)',
-                flex: '0 0 auto',
-                width: 22,
-                height: 22,
-                lineHeight: '22px',
-                borderRadius: '50%',
-                textAlign: 'center',
-                fontSize: 12,
-                fontWeight: 700,
-                color: theme.palette.white,
-                background: theme.palette.themePrimary,
-            },
-        },
     },
     parts: {
         display: 'flex',
@@ -196,16 +153,7 @@ export const DemoPage = (props: IDemoPageProps) => {
     const { demo } = props
     const styles = React.useMemo(() => getStyles(theme), [theme])
     const extras = (demo.useRunnerExtras ?? NO_EXTRAS)()
-    const runnerRef = React.useRef<HTMLElement>(null)
-    const projectRef = React.useRef<HTMLElement>(null)
     const projectFiles = React.useMemo(() => createProjectFiles({ name: toPackageName(demo.title), files: demo.files, appProps: demo.appProps }), [demo])
-
-    //the runner owns its Play demo button
-    const playTour = () => {
-        runnerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        const play = [...runnerRef.current?.querySelectorAll('button') ?? []].find(button => /^Play/.test(button.textContent?.trim() ?? ''))
-        play?.click()
-    }
 
     return <div className={styles.root}>
         <header className={styles.header}>
@@ -216,15 +164,11 @@ export const DemoPage = (props: IDemoPageProps) => {
                     <Text className={styles.pitch}>{demo.pitch}</Text>
                 </div>
             </div>
-            <div className={styles.actions}>
-                {demo.demo?.steps && <PrimaryButton iconProps={{ iconName: 'Play' }} text='Play the tour' onClick={playTour} />}
-                <DefaultButton iconProps={{ iconName: 'Download' }} text='Run it in your app' onClick={() => projectRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-            </div>
         </header>
         <div className={styles.chips}>
             {demo.features.map(feature => <span key={feature} className={styles.chip}><Icon iconName='CheckMark' />{feature}</span>)}
         </div>
-        <section ref={runnerRef} className={styles.runner} aria-label={demo.title}>
+        <section className={styles.runner} aria-label={demo.title}>
             <GridExampleRunner
                 {...extras}
                 seedCode={demo.files}
@@ -233,21 +177,13 @@ export const DemoPage = (props: IDemoPageProps) => {
                 demo={demo.demo}
                 assistant={{ suggestions: demo.suggestions, knowledge: demo.knowledge }} />
         </section>
-        <div className={styles.cards}>
-            <div className={styles.card}>
-                <h2 className={styles.sectionTitle}><Icon iconName='TouchPointer' className={styles.sectionIcon} />Try it</h2>
-                <ol className={styles.steps}>
-                    {demo.tryIt.map(item => <li key={item} className={styles.step}><Text>{item}</Text></li>)}
-                </ol>
-            </div>
-            <div className={styles.card}>
-                <h2 className={styles.sectionTitle}><Icon iconName='Puzzle' className={styles.sectionIcon} />Built with</h2>
-                <div className={styles.parts}>
-                    {demo.builtWith.map(part => <span key={part} className={styles.part}>{part}</span>)}
-                </div>
+        <div className={styles.card}>
+            <h2 className={styles.sectionTitle}><Icon iconName='Puzzle' className={styles.sectionIcon} />Built with</h2>
+            <div className={styles.parts}>
+                {demo.builtWith.map(part => <span key={part} className={styles.part}>{part}</span>)}
             </div>
         </div>
-        <section ref={projectRef} aria-label='Your app'>
+        <section aria-label='Your app'>
             <div className={styles.projectHeader}>
                 <h2 className={styles.sectionTitle}><Icon iconName='OpenFolderHorizontal' className={styles.sectionIcon} />Your app</h2>
                 <span className={styles.command}>npm install &amp;&amp; npm run dev</span>

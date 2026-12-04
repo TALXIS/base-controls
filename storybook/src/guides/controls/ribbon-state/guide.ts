@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Reload the commands when your state changes, so each status gets its own.',
             example: 'reload',
             demo: {
-                highlights: [{ target: 'text:Send', label: 'All a draft allows' }],
                 steps: [
                     { say: 'A draft can only be sent.', do: 'click', target: 'text:Send', pause: 1500 },
                     { say: 'Sent: the ribbon reloads with what a sent invoice allows.', do: 'click', target: 'text:Mark as paid', pause: 1500 },
@@ -29,7 +28,6 @@ export const guide: IGuideDefinition = {
             text: 'Grey out every command at once while the user may not act.',
             example: 'disabled',
             demo: {
-                highlights: [{ target: 'text:Publish', label: 'Locked while someone edits' }],
                 steps: [
                     { say: 'Someone else is editing, so every command is greyed out.', do: 'show', target: 'text:Insert' },
                     { say: 'They are done: switch the lock off.', do: 'click', target: 'button[role=switch]', pause: 1200 },
@@ -43,7 +41,6 @@ export const guide: IGuideDefinition = {
             text: 'The ribbon tells your page when each command starts and ends.',
             example: 'running',
             demo: {
-                highlights: [{ target: 'text:Book a courier', label: 'Takes three seconds' }],
                 steps: [
                     { say: 'Booking a courier takes a while…', do: 'click', target: 'text:Book a courier', pause: 400 },
                     { say: '…so print the labels meanwhile: the bar lists both.', do: 'click', target: 'text:Print labels', pause: 1200 },

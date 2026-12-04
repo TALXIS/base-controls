@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'A command that throws shows its error in a dialog, and the ribbon carries on.',
             example: 'dialog',
             demo: {
-                highlights: [{ target: 'text:Pay now', label: 'The bank refuses this one' }],
                 steps: [
                     { say: 'Approve works as usual.', do: 'click', target: 'text:Approve', pause: 1500 },
                     { say: 'Pay now throws: its error opens in a dialog.', do: 'click', target: 'text:Pay now', pause: 2500 },
@@ -28,7 +27,6 @@ export const guide: IGuideDefinition = {
             text: 'Show failures where your page wants them, such as bars you can close.',
             example: 'in-page',
             demo: {
-                highlights: [{ target: 'text:Charge the card', label: 'Fails' }, { target: 'text:Send to the warehouse', label: 'Fails too' }],
                 steps: [
                     { say: 'Charge the card: the bank declines it.', do: 'click', target: 'text:Charge the card', pause: 1500 },
                     { say: 'Send to the warehouse fails too: both failures stay listed.', do: 'click', target: 'text:Send to the warehouse', pause: 1500 },
@@ -43,7 +41,6 @@ export const guide: IGuideDefinition = {
             text: 'When the commands cannot load, the ribbon offers Try again in their place.',
             example: 'load',
             demo: {
-                highlights: [{ target: 'text:Try again', label: 'Loads the commands again' }],
                 steps: [
                     { say: 'The server is down, so the commands could not load.', do: 'show', target: 'text:Try again' },
                     { say: 'The server is back.', do: 'click', target: 'text:The server answers', pause: 800 },

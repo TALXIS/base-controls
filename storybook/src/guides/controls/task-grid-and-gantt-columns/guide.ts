@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Each task carries several people as avatars and several tags as coloured pills.',
             example: 'people-and-tags',
             demo: {
-                highlights: [{ target: 'cell:Launch on all channels/assignedto', label: 'Four people on one task' }, { target: 'cell:Agree the budget/tags', label: 'Coloured tags' }],
                 steps: [
                     { say: 'Tag the flyers as urgent.', do: 'doubleClick', target: 'cell:Print the flyers/tags', pause: 700 },
                     { say: 'Type to search the tags.', do: 'type', text: 'Urg', pause: 900 },
@@ -45,7 +44,6 @@ export const guide: IGuideDefinition = {
             text: 'Users keep columns of their own on every task, with no change to the task table.',
             example: 'custom-columns',
             demo: {
-                highlights: [{ target: 'header:budget_talxis_custom_column', label: 'Added by a user' }, { target: 'header:risk_talxis_custom_column', label: 'A choice column' }],
                 steps: [
                     { say: 'The walls cost more than planned.', do: 'doubleClick', target: 'cell:Build the walls/budget_talxis_custom_column', pause: 500 },
                     { say: 'The walls cost more than planned.', do: 'type', text: '17500', pause: 300 },

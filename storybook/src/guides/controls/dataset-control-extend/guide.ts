@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Any component can draw the records, and search, paging and the empty state still work.',
             example: 'cards',
             demo: {
-                highlights: [{ target: 'text:Anna Novak', label: 'A card per record' }],
                 steps: [
                     { say: 'Search for Prague.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
                     { say: 'Search for Prague.', do: 'type', text: 'Prague', pause: 300 },
@@ -30,10 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'Call a slot\'s default with one prop changed: an icon, a hint, your own words.',
             example: 'slots',
             demo: {
-                highlights: [
-                    { target: 'text:Open tickets', label: 'An icon of your own' },
-                    { target: 'input[placeholder="Ticket or customer"]', label: 'A hint of your own' },
-                ],
                 steps: [
                     { say: 'Search for something that is not there.', do: 'click', target: 'input[placeholder="Ticket or customer"]', pause: 300 },
                     { say: 'Search for something that is not there.', do: 'type', text: 'zzz', pause: 300 },
@@ -48,7 +43,6 @@ export const guide: IGuideDefinition = {
             text: 'A hook adds commands of your own under the views.',
             example: 'view-command',
             demo: {
-                highlights: [{ target: 'text:All shops', label: 'Your command is inside' }],
                 steps: [
                     { say: 'Open the view menu.', do: 'click', target: 'text:All shops', pause: 800 },
                     { say: 'Pick Summarise this view.', do: 'click', target: 'text:Summarise this view', pause: 1200 },

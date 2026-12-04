@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Drag across cells and Ctrl+C copies them with their column names, ready for any spreadsheet.',
             example: 'copy',
             demo: {
-                highlights: [{ target: 'cell:Old Town Roastery/jan', label: 'Drag across the months' }],
                 steps: [
                     { say: 'Start at January for the Old Town Roastery.', do: 'show', target: 'cell:Old Town Roastery/jan', pause: 600 },
                     { say: 'Drag across three months and four stores.', do: 'drag', target: 'cell:Old Town Roastery/jan', by: { x: 220, y: 126 }, pause: 1500 },
@@ -29,9 +28,11 @@ export const guide: IGuideDefinition = {
             text: 'Ctrl+V writes a block into the grid, and each value is read the way its column needs.',
             example: 'paste',
             demo: {
-                highlights: [
-                    { target: "text:Copy the supplier's update", label: 'Rows from a spreadsheet' },
-                    { target: 'cell:A4 copy paper/price', label: 'Click here, press Ctrl+V' },
+                highlights: [{ target: 'cell:A4 copy paper/price', label: 'Click here, press Ctrl+V' }],
+                steps: [
+                    { say: 'The supplier sends three rows to copy.', do: 'show', target: "text:Copy the supplier's update", pause: 1500 },
+                    { say: 'Click where the block should start.', do: 'click', target: 'cell:A4 copy paper/price', pause: 1000 },
+                    { say: 'Ctrl+V writes the three rows from here, ready to save.', do: 'show', target: 'cell:A4 copy paper/price', pause: 2000 },
                 ],
             },
             suggestions: ['Save each pasted row at once', 'Refuse a pasted price below 1.00'],
@@ -57,7 +58,6 @@ export const guide: IGuideDefinition = {
             text: 'A column with one-click editing shows a field in every cell, with nothing to open first.',
             example: 'in-cell',
             demo: {
-                highlights: [{ target: 'cell:Riverside Kiosk/sunday', label: 'A switch in the cell' }],
                 steps: [
                     { say: 'The Riverside Kiosk now opens on Sundays.', do: 'click', target: '.ag-row[row-id="st2"] .ag-cell[col-id="sunday"] .ms-Toggle-background', pause: 1200 },
                     { say: 'Harbour Front adds five seats.', do: 'click', target: 'cell:Harbour Front/seats', pause: 400 },

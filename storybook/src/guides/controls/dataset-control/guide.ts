@@ -13,9 +13,6 @@ export const guide: IGuideDefinition = {
             title: 'A list of your records',
             text: 'Give it a data provider and something to draw the records, such as a grid.',
             example: 'basics',
-            demo: {
-                highlights: [{ target: 'cell:Cannot sign in/status', label: 'Records from the provider' }],
-            },
             suggestions: ['Add a column for the ticket number', 'Sort the tickets by the date they were opened, oldest first'],
         },
         {
@@ -23,10 +20,6 @@ export const guide: IGuideDefinition = {
             text: 'Put search, commands, messages and your own parts in the header and footer.',
             example: 'layout',
             demo: {
-                highlights: [
-                    { target: 'text:Opening hours come from the tills every night.', label: 'A message' },
-                    { target: 'text:2 of 6 selected', label: 'Your own part' },
-                ],
                 steps: [
                     { say: 'Tick the Harbour Front.', do: 'click', target: 'cell:Harbour Front/__checkbox__virtual', pause: 800 },
                     { say: 'Your count in the footer follows.', do: 'show', target: 'text:3 of 6 selected', pause: 1200 },
@@ -42,7 +35,6 @@ export const guide: IGuideDefinition = {
             text: 'With a state key the list keeps its search, sorting, page and selection when it reopens.',
             example: 'state',
             demo: {
-                highlights: [{ target: 'text:Close the list', label: 'Close it, then reopen' }],
                 steps: [
                     { say: 'Search for Prague.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
                     { say: 'Search for Prague.', do: 'type', text: 'Prague', pause: 300 },
@@ -59,7 +51,6 @@ export const guide: IGuideDefinition = {
             text: 'A failed load shows the error in place of the list, with Details and Try again.',
             example: 'load-fails',
             demo: {
-                highlights: [{ target: 'text:The invoice service did not answer.', label: 'The error you threw' }],
                 steps: [
                     { say: 'Bring the invoice service back up.', do: 'click', target: '.ms-Toggle-background', pause: 800 },
                     { say: 'Try again.', do: 'click', target: 'text:Try again', pause: 1800 },

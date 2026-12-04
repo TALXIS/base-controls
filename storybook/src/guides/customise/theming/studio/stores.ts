@@ -8,11 +8,11 @@ const STATUSES = [
 ]
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 170 },
-    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 140 },
-    { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, metadata: { OptionSet: STATUSES }, visualSizeFactor: 120 },
-    { name: 'openingdate', displayName: 'Opens', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 110 },
-    { name: 'seats', displayName: 'Seats', dataType: DataTypes.WholeNone, visualSizeFactor: 80 },
+    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 160 },
+    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 130 },
+    { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, metadata: { OptionSet: STATUSES }, visualSizeFactor: 110 },
+    { name: 'openingdate', displayName: 'Opens', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 100 },
+    { name: 'seats', displayName: 'Seats', dataType: DataTypes.WholeNone, visualSizeFactor: 70 },
 ]
 
 const STORES = [

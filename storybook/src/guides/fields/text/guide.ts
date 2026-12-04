@@ -14,7 +14,6 @@ export const guide: IGuideDefinition = {
             text: 'The field hands you the text when the user leaves it, and shows a hint while it is empty.',
             example: 'basics',
             demo: {
-                highlights: [{ target: 'input[placeholder="Such as the name on the shop front"]', label: 'Your hint while empty' }],
                 steps: [
                     { say: 'Rename the supplier.', do: 'click', target: 'input[value="Fabrikam Roasters"]', pause: 300 },
                     { say: 'Rename the supplier.', do: 'type', text: 'Northwind Traders', pause: 400 },
@@ -30,7 +29,10 @@ export const guide: IGuideDefinition = {
             text: 'Notes get a text area that keeps every line break.',
             example: 'long-text',
             demo: {
-                highlights: [{ target: 'textarea', label: 'Three lines, kept as typed' }],
+                steps: [
+                    { say: 'Write new notes.', do: 'click', target: 'textarea', pause: 300 },
+                    { say: 'Every line break is kept.', do: 'type', text: 'Ring twice.\nLeave it with the porter.\nFragile: glass inside.', pause: 2200 },
+                ],
             },
             suggestions: ['Make the text area taller'],
         },
@@ -39,7 +41,7 @@ export const guide: IGuideDefinition = {
             text: 'Each type adds a button that writes the email, calls the number or opens the page.',
             example: 'contact',
             demo: {
-                highlights: [{ target: 'input[type="email"]', label: 'Mail button built in' }, { target: 'input[type="tel"]', label: 'Tap to call' }],
+                highlights: [{ target: '[data-icon-name="Mail"]', label: 'Mail button built in' }],
                 steps: [
                     { say: 'An email address gets a button that writes to it.', do: 'show', target: '[data-icon-name="Mail"]' },
                     { say: 'A phone number gets one that calls it.', do: 'show', target: '[data-icon-name="Phone"]' },
@@ -56,7 +58,6 @@ export const guide: IGuideDefinition = {
             text: 'Check the text your way and the field shows your message under it.',
             example: 'validation',
             demo: {
-                highlights: [{ target: 'text:This is not an email address.', label: 'Your rule, your message' }],
                 steps: [
                     { say: 'The invoice email has no domain, so your rule refuses it.', do: 'show', target: 'text:This is not an email address.' },
                     { say: 'Finish the address.', do: 'click', target: 'input[type="email"]', pause: 300 },

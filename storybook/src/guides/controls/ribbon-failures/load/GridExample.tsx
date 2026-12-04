@@ -11,8 +11,7 @@ const GridExample = () => {
     const [isServerUp, setIsServerUp] = React.useState(false)
 
     //stands in for asking your server which commands the user may run
-    const loadCommands = async (): Promise<IRibbonCommand[]> => {
-        await new Promise(resolve => setTimeout(resolve, 600))
+    const loadCommands = (): IRibbonCommand[] => {
         if (!isServerUp) {
             throw new Error('The commands could not be loaded: the server did not answer.')
         }

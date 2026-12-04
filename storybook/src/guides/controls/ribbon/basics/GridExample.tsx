@@ -13,8 +13,7 @@ const GridExample = () => {
         setLastRun(name)
     }
 
-    const loadCommands = async (): Promise<IRibbonCommand[]> => {
-        await wait(800)
+    const loadCommands = (): IRibbonCommand[] => {
         return [
             { id: 'send', label: 'Send quote', icon: { name: 'Send' }, onExecute: run('Send quote') },
             { id: 'download', label: 'Download', icon: { name: 'Download' }, commands: [

@@ -1,5 +1,4 @@
-import React from 'react'
-import { AppThemeProvider, ClientSideGrid, DatasetControl, PcfContextProvider } from '@talxis/base-controls'
+import { ClientSideGrid, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
 
 const DEALS = [
@@ -9,6 +8,7 @@ const DEALS = [
     { dealid: 'd4', name: 'Litware: Licence upgrade', value: 14000, stage: 2 },
 ]
 
+//onLoad runs on every load, so it builds a new provider over rows kept outside
 const loadDeals = async () => ({
     provider: new MemoryDataProvider({
         dataSource: DEALS,
@@ -25,12 +25,8 @@ const loadDeals = async () => ({
     }),
 })
 
-const GridExample = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <DatasetControl onLoad={loadDeals} height='240px'>
-            <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors />
-            </DatasetControl.Body>
-        </DatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>
+export const GridExample = () => <DatasetControl onLoad={loadDeals} height='240px'>
+    <DatasetControl.Body>
+        <ClientSideGrid enableOptionSetColors />
+    </DatasetControl.Body>
+</DatasetControl>

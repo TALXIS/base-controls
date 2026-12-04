@@ -1,139 +1,172 @@
 import React from 'react'
-import { DefaultButton, Icon, ITheme, Link, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { DefaultButton, Icon, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { IDemo, storyHref } from '../demos/demo'
 import { GUIDES, IGuideGroup } from './guide'
+import { LayersDiagram } from './introduction/LayersDiagram'
+import { StartSteps } from './introduction/StartSteps'
+import { GridTile } from './introduction/gallery/GridTile'
+import { PlanTile } from './introduction/gallery/PlanTile'
+import { MapTile } from './introduction/gallery/MapTile'
+import { FormTile } from './introduction/gallery/FormTile'
+import { ChecklistTile } from './introduction/gallery/ChecklistTile'
 import FIRST_LIST from './introduction/GridExample.tsx?raw'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
         maxWidth: 1280,
         margin: '0 auto',
-        padding: '48px 24px 64px',
+        padding: '24px 24px 64px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 48,
+        gap: 56,
         color: theme.semanticColors.bodyText,
         '@media (max-width: 640px)': {
-            padding: '24px 16px 48px',
-            gap: 36,
+            padding: '12px 12px 48px',
+            gap: 40,
         },
     },
     hero: {
+        position: 'relative',
+        overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
+        alignItems: 'flex-start',
         gap: 16,
-        maxWidth: 860,
+        padding: '56px 48px',
+        borderRadius: 20,
+        color: '#ffffff',
+        background: `radial-gradient(circle at 85% 15%, ${theme.palette.themeTertiary} 0, transparent 45%), linear-gradient(135deg, ${theme.palette.themeDarker}, ${theme.palette.themePrimary})`,
+        boxShadow: theme.effects.elevation16,
+        '@media (max-width: 640px)': {
+            padding: '32px 20px',
+        },
     },
     title: {
         margin: 0,
-        fontSize: 44,
-        lineHeight: 52,
-        fontWeight: 700,
+        fontSize: 56,
+        lineHeight: 60,
+        fontWeight: 800,
+        letterSpacing: -1,
         '@media (max-width: 640px)': {
-            fontSize: 32,
-            lineHeight: 40,
+            fontSize: 38,
+            lineHeight: 44,
         },
     },
-    lead: {
-        fontSize: 18,
-        lineHeight: 28,
-        color: theme.semanticColors.bodySubtext,
+    tagline: {
+        fontSize: 22,
+        lineHeight: 30,
+        color: 'rgba(255, 255, 255, 0.9)',
+        '@media (max-width: 640px)': {
+            fontSize: 18,
+            lineHeight: 26,
+        },
     },
-    actions: {
+    heroActions: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 10,
+        marginTop: 8,
+    },
+    heroPrimary: {
+        height: 40,
+        borderRadius: 20,
+        border: 'none',
+        color: theme.palette.themeDarker,
+        background: '#ffffff',
+        selectors: {
+            ':hover': { color: theme.palette.themeDarker, background: 'rgba(255, 255, 255, 0.9)' },
+            ':active': { color: theme.palette.themeDarker, background: 'rgba(255, 255, 255, 0.8)' },
+        },
+    },
+    heroSecondary: {
+        height: 40,
+        borderRadius: 20,
+        color: '#ffffff',
+        background: 'rgba(255, 255, 255, 0.12)',
+        borderColor: 'rgba(255, 255, 255, 0.6)',
+        selectors: {
+            ':hover': { color: '#ffffff', background: 'rgba(255, 255, 255, 0.22)' },
+            ':active': { color: '#ffffff', background: 'rgba(255, 255, 255, 0.3)' },
+        },
+    },
+    install: {
+        marginTop: 8,
+        padding: '6px 14px',
+        borderRadius: 8,
+        fontFamily: 'Consolas, Menlo, monospace',
+        fontSize: 13,
+        color: '#ffffff',
+        background: 'rgba(0, 0, 0, 0.25)',
+        maxWidth: '100%',
+        overflowX: 'auto',
+        whiteSpace: 'nowrap',
+    },
+    hosts: {
         display: 'flex',
         flexWrap: 'wrap',
         gap: 8,
-        marginTop: 8,
+    },
+    host: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '4px 12px',
+        borderRadius: 14,
+        fontSize: 13,
+        fontWeight: 600,
+        background: 'rgba(255, 255, 255, 0.16)',
     },
     section: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 12,
+        gap: 16,
     },
     sectionTitle: {
         margin: 0,
-        fontSize: 24,
-        fontWeight: 600,
+        fontSize: 28,
+        fontWeight: 700,
     },
-    sectionLead: {
-        maxWidth: 860,
-        color: theme.semanticColors.bodySubtext,
-    },
-    parts: {
+    gallery: {
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-        gap: 16,
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 380px), 1fr))',
+        gap: 20,
     },
-    part: {
+    tile: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 8,
-        padding: 20,
-        borderRadius: 8,
+        borderRadius: 14,
+        overflow: 'hidden',
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        background: theme.semanticColors.bodyBackground,
+        boxShadow: theme.effects.elevation8,
     },
-    partHeader: {
+    tilePreview: {
+        height: 280,
+        padding: 8,
+        overflow: 'hidden',
+        borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
+    },
+    tileScroll: {
+        overflowY: 'auto',
+    },
+    tileFooter: {
         display: 'flex',
         alignItems: 'center',
-        gap: 8,
-        fontSize: 18,
-        fontWeight: 600,
-    },
-    partIcon: {
-        color: theme.palette.themePrimary,
-    },
-    partText: {
-        color: theme.semanticColors.bodySubtext,
-    },
-    links: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '2px 12px',
-        marginTop: 'auto',
-        paddingTop: 4,
-    },
-    code: {
-        margin: 0,
-        padding: '10px 14px',
-        borderRadius: 6,
-        overflowX: 'auto',
-        fontFamily: 'Consolas, Menlo, monospace',
-        fontSize: 13,
-        background: theme.palette.neutralLighter,
-    },
-    steps: {
-        margin: 0,
-        paddingLeft: 22,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        maxWidth: 860,
-    },
-    apps: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
         gap: 12,
-    },
-    app: {
-        display: 'flex',
-        gap: 12,
-        alignItems: 'flex-start',
-        padding: 14,
-        borderRadius: 10,
-        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        padding: '12px 16px',
         textDecoration: 'none',
         color: 'inherit',
         selectors: {
-            ':hover': { boxShadow: theme.effects.elevation8 },
-            ':focus-visible': { outline: `2px solid ${theme.palette.themePrimary}` },
+            ':hover': { background: theme.palette.neutralLighterAlt },
+            ':focus-visible': { outline: `2px solid ${theme.palette.themePrimary}`, outlineOffset: -2 },
         },
     },
-    appIcon: {
+    tileIcon: {
         flex: '0 0 auto',
         width: 36,
         height: 36,
-        borderRadius: 8,
+        borderRadius: 10,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -141,29 +174,178 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         color: theme.palette.themePrimary,
         background: theme.palette.themeLighterAlt,
     },
-    appText: {
+    tileText: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 2,
+        flex: 1,
+        minWidth: 0,
+    },
+    tileTitle: {
+        fontWeight: 600,
+        fontSize: 16,
+    },
+    tileLabel: {
+        fontSize: 13,
+        color: theme.semanticColors.bodySubtext,
+    },
+    tileArrow: {
+        color: theme.palette.themePrimary,
+    },
+    ladder: {
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+        gap: 6,
+        height: '100%',
+        padding: '8px 8px 0',
+        boxSizing: 'border-box',
+    },
+    rung: {
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '7px 12px',
+        borderRadius: 8,
+        textDecoration: 'none',
+        fontWeight: 600,
+        color: theme.palette.white,
+        selectors: {
+            ':hover': { filter: 'brightness(1.1)' },
+            ':focus-visible': { outline: `2px solid ${theme.palette.themePrimary}`, outlineOffset: 2 },
+        },
+    },
+    rungCost: {
+        marginLeft: 'auto',
+        fontSize: 12,
+        fontWeight: 400,
+        opacity: 0.85,
+    },
+    portals: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+        gap: 20,
+    },
+    portal: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 12,
+        padding: 28,
+        borderRadius: 16,
+        textDecoration: 'none',
+        color: theme.palette.white,
+        boxShadow: theme.effects.elevation8,
+        selectors: {
+            ':hover': { boxShadow: theme.effects.elevation16 },
+            ':focus-visible': { outline: `3px solid ${theme.palette.themePrimary}`, outlineOffset: 2 },
+        },
+    },
+    portalIcon: {
+        fontSize: 32,
+    },
+    portalTitle: {
+        fontSize: 24,
+        fontWeight: 700,
+        color: 'inherit',
+    },
+    portalLabel: {
+        fontSize: 15,
+        color: 'rgba(255, 255, 255, 0.9)',
+    },
+    portalCode: {
+        padding: '4px 10px',
+        borderRadius: 6,
+        fontFamily: 'Consolas, Menlo, monospace',
+        fontSize: 13,
+        background: 'rgba(0, 0, 0, 0.25)',
+    },
+    apps: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
+        gap: 16,
+    },
+    app: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+        padding: 18,
+        borderRadius: 14,
+        textDecoration: 'none',
+        color: 'inherit',
+        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        background: theme.semanticColors.bodyBackground,
+        boxShadow: theme.effects.elevation4,
+        selectors: {
+            ':hover': { boxShadow: theme.effects.elevation16 },
+            ':focus-visible': { outline: `2px solid ${theme.palette.themePrimary}` },
+        },
+    },
+    appHead: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+    },
+    appIcon: {
+        flex: '0 0 auto',
+        width: 44,
+        height: 44,
+        borderRadius: 12,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 22,
+        color: theme.palette.white,
+        background: `linear-gradient(135deg, ${theme.palette.themeDark}, ${theme.palette.themeTertiary})`,
+    },
+    appChips: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 4,
+    },
+    appChip: {
+        padding: '2px 8px',
+        borderRadius: 10,
+        fontSize: 11,
+        color: theme.semanticColors.bodySubtext,
+        background: theme.palette.neutralLighter,
+    },
+    appPlay: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        marginTop: 'auto',
+        fontSize: 13,
+        fontWeight: 600,
+        color: theme.palette.themePrimary,
     },
 })
 
-const PARTS: { group: IGuideGroup, iconName: string, text: string }[] = [
-    {
-        group: 'Fields',
-        iconName: 'TextField',
-        text: 'An input for one value of each Dataverse data type. Each formats and parses in the user\'s own settings, validates, and reports the new value back to you.',
-    },
-    {
-        group: 'Controls',
-        iconName: 'Table',
-        text: 'Widgets for many records: lists with views, editable grids, task plans with a Gantt chart, checklists, forms, maps and ribbons. They load from a data provider and draw their cells with the fields.',
-    },
-    {
-        group: 'Customise',
-        iconName: 'Edit',
-        text: 'Every control changes in steps: your theme and language, then props, slots that redraw a piece, hooks that change a decision, modules that add a feature, and controls of your own.',
-    },
+interface ITile {
+    title: string
+    label: string
+    iconName: string
+    group: IGuideGroup
+    guide: string
+    Preview: React.ComponentType
+    isScrolling?: boolean
+}
+
+const TILES: ITile[] = [
+    { title: 'Grid', label: 'Edit, colour and total', iconName: 'Table', group: 'Controls', guide: 'Grid', Preview: GridTile },
+    { title: 'Task plan and Gantt', label: 'Drag bars, link tasks', iconName: 'Timeline', group: 'Controls', guide: 'Task grid and Gantt', Preview: PlanTile },
+    { title: 'Map', label: 'Records as pins', iconName: 'MapPin', group: 'Controls', guide: 'Map', Preview: MapTile },
+    { title: 'Form and fields', label: 'A field for every data type', iconName: 'ContactCard', group: 'Controls', guide: 'Form', Preview: FormTile, isScrolling: true },
+    { title: 'Checklist', label: 'Tick, rename, reorder', iconName: 'CheckList', group: 'Controls', guide: 'Checklist', Preview: ChecklistTile },
+]
+
+const RUNGS: { title: string, cost: string, guide?: string }[] = [
+    { title: 'Props', cost: 'one line' },
+    { title: 'Theming', cost: 'a provider', guide: 'Theming' },
+    { title: 'Slots', cost: 'redraw a piece', guide: 'Slots' },
+    { title: 'Hooks', cost: 'change a decision', guide: 'Hooks' },
+    { title: 'Modules', cost: 'add a feature', guide: 'Modules' },
+    { title: 'A control of your own', cost: 'build it', guide: 'A control of your own' },
 ]
 
 const go = (storyId: string) => {
@@ -176,87 +358,109 @@ export interface IIntroductionPageProps {
     buildWithAiId: string
 }
 
-/** What the library is, what it is made of, how to start, and where to go next. */
+/** The landing page: what the library draws, how it is layered, and how to start. */
 export const IntroductionPage = (props: IIntroductionPageProps) => {
     const theme = useTheme()
     const styles = React.useMemo(() => getStyles(theme), [theme])
     const guideId = (group: IGuideGroup, title: string) => GUIDES.find(guide => guide.group === group && guide.title === title && !guide.parent)!.id
 
     return <div className={styles.root}>
-        <div className={styles.hero}>
-            <h1 className={styles.title}>Base Controls</h1>
-            <Text className={styles.lead}>
-                A React library of ready-made controls for business apps: an input for every Dataverse data type, and the lists, grids, task plans, forms and maps built from them. They run in your own React app and inside Power Apps as PCF controls, and you can change any piece of them without forking.
-            </Text>
-            <div className={styles.actions}>
-                <PrimaryButton iconProps={{ iconName: 'Table' }} text='Start with the Grid' onClick={() => go(guideId('Controls', 'Grid'))} />
-                <DefaultButton iconProps={{ iconName: 'AppIconDefault' }} text='See example apps' onClick={() => go(props.apps[0].id)} />
-                <DefaultButton iconProps={{ iconName: 'Robot' }} text='Use it with your AI agent' onClick={() => go(props.buildWithAiId)} />
+        <header className={styles.hero}>
+            <div className={styles.hosts}>
+                <span className={styles.host}><Icon iconName='Code' />React 16.8 and 17</span>
+                <span className={styles.host}><Icon iconName='PowerApps' />Power Apps PCF</span>
             </div>
+            <h1 className={styles.title}>Base Controls</h1>
+            <Text className={styles.tagline}>Business UI for React and Power Apps, ready to ship.</Text>
+            <div className={styles.heroActions}>
+                <DefaultButton className={styles.heroPrimary} iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
+                <DefaultButton className={styles.heroSecondary} iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
+                <DefaultButton className={styles.heroSecondary} iconProps={{ iconName: 'Robot' }} text='Build with AI' onClick={() => go(props.buildWithAiId)} />
+                <DefaultButton className={styles.heroSecondary} iconProps={{ iconName: 'TestBeaker' }} text='Playground' onClick={() => go(props.playgroundId)} />
+            </div>
+            <code className={styles.install}>npm install @talxis/base-controls @talxis/client-libraries</code>
+        </header>
+
+        <section className={styles.section} aria-label='What it draws'>
+            <h2 className={styles.sectionTitle}>What it draws</h2>
+            <div className={styles.gallery}>
+                {TILES.map(tile => <div key={tile.title} className={styles.tile}>
+                    <div className={tile.isScrolling ? `${styles.tilePreview} ${styles.tileScroll}` : styles.tilePreview}><tile.Preview /></div>
+                    <a className={styles.tileFooter} href={storyHref(guideId(tile.group, tile.guide))} target='_top'>
+                        <span className={styles.tileIcon}><Icon iconName={tile.iconName} /></span>
+                        <span className={styles.tileText}>
+                            <Text className={styles.tileTitle}>{tile.title}</Text>
+                            <Text className={styles.tileLabel}>{tile.label}</Text>
+                        </span>
+                        <Icon iconName='ChevronRight' className={styles.tileArrow} />
+                    </a>
+                </div>)}
+                <div className={styles.tile}>
+                    <div className={styles.tilePreview}>
+                        <div className={styles.ladder}>
+                            {RUNGS.map((rung, index) => <a
+                                key={rung.title}
+                                className={styles.rung}
+                                href={rung.guide ? storyHref(guideId('Customise', rung.guide)) : undefined}
+                                target='_top'
+                                style={{ width: `${50 + index * 10}%`, background: `color-mix(in srgb, ${theme.palette.themePrimary} ${45 + index * 11}%, ${theme.palette.themeDarker})` }}>
+                                {rung.title}<span className={styles.rungCost}>{rung.cost}</span>
+                            </a>)}
+                        </div>
+                    </div>
+                    <a className={styles.tileFooter} href={storyHref(guideId('Customise', 'Slots'))} target='_top'>
+                        <span className={styles.tileIcon}><Icon iconName='Edit' /></span>
+                        <span className={styles.tileText}>
+                            <Text className={styles.tileTitle}>Customise</Text>
+                            <Text className={styles.tileLabel}>Change any piece, cheapest first</Text>
+                        </span>
+                        <Icon iconName='ChevronRight' className={styles.tileArrow} />
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section className={styles.section} aria-label='Two layers'>
+            <h2 className={styles.sectionTitle}>Two layers</h2>
+            <LayersDiagram />
+        </section>
+
+        <div className={styles.portals}>
+            <a className={styles.portal} href={storyHref(props.buildWithAiId)} target='_top' style={{ background: 'linear-gradient(135deg, #5b2a86, #8764b8)' }}>
+                <Icon iconName='Robot' className={styles.portalIcon} />
+                <Text className={styles.portalTitle}>Build with AI</Text>
+                <Text className={styles.portalLabel}>Your coding agent learns every prop.</Text>
+                <code className={styles.portalCode}>npx base-controls-agent</code>
+            </a>
+            <a className={styles.portal} href={storyHref(props.playgroundId)} target='_top' style={{ background: 'linear-gradient(135deg, #004e4f, #038387)' }}>
+                <Icon iconName='TestBeaker' className={styles.portalIcon} />
+                <Text className={styles.portalTitle}>Playground</Text>
+                <Text className={styles.portalLabel}>Write an app in the browser and run it.</Text>
+                <code className={styles.portalCode}>no install</code>
+            </a>
         </div>
 
-        <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>What it is made of</h2>
-            <Text className={styles.sectionLead}>Three groups of pages, one for each layer. Each page shows one control working, one thing at a time, with code you can edit and copy.</Text>
-            <div className={styles.parts}>
-                {PARTS.map(part => <div key={part.group} className={styles.part}>
-                    <Text className={styles.partHeader}><Icon iconName={part.iconName} className={styles.partIcon} />{part.group}</Text>
-                    <Text className={styles.partText}>{part.text}</Text>
-                    <div className={styles.links}>
-                        {GUIDES.filter(guide => guide.group === part.group && !guide.parent).map(guide => <Link key={guide.id} href={storyHref(guide.id)} target='_top'>{guide.title}</Link>)}
-                    </div>
-                </div>)}
-            </div>
-            <Text className={styles.sectionLead}>
-                Records come from a data provider: <code>MemoryDataProvider</code> for data you hold, <code>FetchXmlDataProvider</code> for Dataverse, or a class of your own for any API. Every control reads one, so you can swap the source without touching the UI.
-            </Text>
+        <section className={styles.section} aria-label='Start a new app'>
+            <h2 className={styles.sectionTitle}>Start a new app</h2>
+            <StartSteps firstList={FIRST_LIST} renderFirstList={() => <GridExampleRunner seedCode={[{ name: 'GridExample.tsx', code: FIRST_LIST }]} tabs={['preview', 'code']} editorHeight='480px' />} />
         </section>
 
-        <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Get started</h2>
-            <Text className={styles.sectionLead}>Install the package with its data library and Fluent UI 8:</Text>
-            <pre className={styles.code}>npm install @talxis/base-controls @talxis/client-libraries @fluentui/react@8.121.5</pre>
-            <Text className={styles.sectionLead}>
-                Wrap your app once in <code>PcfContextProvider</code> and <code>AppThemeProvider</code>, and call <code>initializeIcons()</code> from Fluent UI once. Then a list of records is a <code>DatasetControl</code> with a grid inside, loading from a provider. This one is live: open Code and change it.
-            </Text>
-            <GridExampleRunner seedCode={[{ name: 'GridExample.tsx', code: FIRST_LIST }]} tabs={['preview', 'code']} editorHeight='560px' />
-        </section>
-
-        <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Change it, cheapest first</h2>
-            <ol className={styles.steps}>
-                <li><Text><b>Props</b> switch features on and off: editing, totals, colours, views, the height.</Text></li>
-                <li><Text><b>Theme and language</b> come from providers around the app. See <Link href={storyHref(guideId('Customise', 'Theming'))} target='_top'>Theming</Link> and <Link href={storyHref(guideId('Customise', 'Languages'))} target='_top'>Languages</Link>.</Text></li>
-                <li><Text><b><Link href={storyHref(guideId('Customise', 'Slots'))} target='_top'>Slots</Link></b> redraw one piece, such as a cell or a map pin: call the default with changed props, wrap it, or replace it, and build new pieces from the control's own parts.</Text></li>
-                <li><Text><b><Link href={storyHref(guideId('Customise', 'Hooks'))} target='_top'>Hooks</Link></b> change one decision a control makes, such as which rows are locked or what opening a record does.</Text></li>
-                <li><Text><b><Link href={storyHref(guideId('Customise', 'Modules'))} target='_top'>Modules</Link></b> add a whole feature: the built-in ones, such as grouping, or one of your own.</Text></li>
-                <li><Text><b><Link href={storyHref(guideId('Customise', 'A control of your own'))} target='_top'>A control of your own</Link></b> loads, fails and retries like the library's, when nothing above fits.</Text></li>
-            </ol>
-        </section>
-
-        <section className={styles.section}>
+        <section className={styles.section} aria-label='Example apps'>
             <h2 className={styles.sectionTitle}>Example apps</h2>
-            <Text className={styles.sectionLead}>Whole apps built from these controls. Click through them, then read and change their code.</Text>
             <div className={styles.apps}>
                 {props.apps.map(app => <a key={app.id} className={styles.app} href={storyHref(app.id)} target='_top'>
-                    <span className={styles.appIcon}><Icon iconName={app.iconName} /></span>
-                    <span className={styles.appText}>
-                        <Text styles={{ root: { fontWeight: 600 } }}>{app.title}</Text>
-                        <Text variant='small' styles={{ root: { color: theme.semanticColors.bodySubtext } }}>{app.pitch}</Text>
+                    <span className={styles.appHead}>
+                        <span className={styles.appIcon}><Icon iconName={app.iconName} /></span>
+                        <span>
+                            <Text block className={styles.tileTitle}>{app.title}</Text>
+                            <Text block className={styles.tileLabel}>{app.tagline}</Text>
+                        </span>
                     </span>
+                    <span className={styles.appChips}>
+                        {app.features.slice(0, 4).map(feature => <span key={feature} className={styles.appChip}>{feature}</span>)}
+                    </span>
+                    {app.demo?.steps && <span className={styles.appPlay}><Icon iconName='Play' />Guided tour</span>}
                 </a>)}
-            </div>
-        </section>
-
-        <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Build with AI</h2>
-            <Text className={styles.sectionLead}>
-                Every example has an "Ask AI to change this" button. It gives you a prompt with the library's manual for the AI chat you use, and applies the reply you paste back. For a coding agent such as Claude Code, Copilot or Cursor, install the same manual into your project:
-            </Text>
-            <pre className={styles.code}>npx base-controls-agent</pre>
-            <div className={styles.actions}>
-                <DefaultButton iconProps={{ iconName: 'TestBeaker' }} text='Open the playground' onClick={() => go(props.playgroundId)} />
-                <DefaultButton iconProps={{ iconName: 'Robot' }} text='How it works' onClick={() => go(props.buildWithAiId)} />
             </div>
         </section>
     </div>

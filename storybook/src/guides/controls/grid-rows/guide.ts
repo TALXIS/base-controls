@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             text: 'Multi-line text wraps in the cell, and the user can drag a row taller to read the rest.',
             example: 'wrap',
             demo: {
-                highlights: [{ target: 'cell:Jonas Becker/comment', label: 'Wraps over several lines' }],
                 steps: [
                     { say: 'Jonas wrote a long review.', do: 'show', target: 'cell:Jonas Becker/comment', pause: 800 },
                     { say: 'Drag the grip on its bottom edge down.', do: 'drag', target: '.ag-row[row-id="r4"] .ag-cell[col-id="comment"] [class^=grip-]', by: { x: 0, y: 60 }, pause: 1500 },
@@ -30,9 +29,10 @@ export const guide: IGuideDefinition = {
             text: 'Pinned columns stay at the edges while the columns between them scroll.',
             example: 'pin',
             demo: {
-                highlights: [
-                    { target: 'header:store', label: 'Pinned on the left' },
-                    { target: 'header:total', label: 'Pinned on the right' },
+                steps: [
+                    { say: 'Store stays on the left.', do: 'show', target: 'header:store', pause: 1400 },
+                    { say: 'The year total stays on the right.', do: 'show', target: 'header:total', pause: 1400 },
+                    { say: 'The months between them scroll sideways.', do: 'show', target: 'header:mar', pause: 1800 },
                 ],
             },
             suggestions: ['Pin January on the left as well', 'Pin nothing on the right'],
@@ -42,7 +42,6 @@ export const guide: IGuideDefinition = {
             text: 'A hook decides which rows may be selected: here, only open deals.',
             example: 'pick',
             demo: {
-                highlights: [{ target: 'text:2 open deals picked', label: 'Only open deals count' }],
                 steps: [
                     { say: 'Litware is won, so ticking it does nothing.', do: 'click', target: 'cell:Litware/__checkbox__virtual', pause: 1500 },
                     { say: 'Tick the box in the header.', do: 'click', target: 'header:__checkbox__virtual', pause: 1200 },
@@ -56,7 +55,6 @@ export const guide: IGuideDefinition = {
             text: 'Single selection drops the row picked before, and your own part shows the one picked now.',
             example: 'single',
             demo: {
-                highlights: [{ target: '.ms-Persona', label: 'The picked row, as a card' }],
                 steps: [
                     { say: 'Pick Greta instead.', do: 'click', target: 'cell:Greta Lund/__checkbox__virtual', pause: 1500 },
                     { say: 'Chloé is dropped and the card shows Greta.', do: 'show', target: 'text:greta.lund@contoso.example', pause: 2000 },

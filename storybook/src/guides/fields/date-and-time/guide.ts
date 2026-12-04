@@ -14,7 +14,6 @@ export const guide: IGuideDefinition = {
             text: 'Each user types and reads dates their own way; you always get the same `Date`.',
             example: 'date',
             demo: {
-                highlights: [{ target: 'input[value="16/03/2026"]', label: 'UK: day first' }, { target: 'input[value="3/16/2026"]', label: 'US: month first' }],
                 steps: [
                     { say: 'One opening date, written two ways.', do: 'show', target: 'input[value="16/03/2026"]' },
                     { say: 'The London manager types 1/4/2026: the first of April.', do: 'click', target: 'input[value="16/03/2026"]', pause: 300 },
@@ -58,7 +57,6 @@ export const guide: IGuideDefinition = {
             text: 'Check the date your way, such as an end after the start, and show your message.',
             example: 'validation',
             demo: {
-                highlights: [{ target: 'text:The phase cannot end before it starts.', label: 'Your rule, your message' }],
                 steps: [
                     { say: 'The phase ends before it starts, so your rule refuses it.', do: 'show', target: 'text:The phase cannot end before it starts.' },
                     { say: 'Type a later end.', do: 'click', target: 'input[aria-invalid="true"]', pause: 300 },
@@ -73,7 +71,7 @@ export const guide: IGuideDefinition = {
             text: 'A read-only date drops its calendar button and keeps the user\'s format.',
             example: 'read-only',
             demo: {
-                highlights: [{ target: 'input[value="1/12/2026 2:05 PM"]', label: 'No calendar: locked' }],
+                steps: [{ say: 'Read only: no calendar button, and nothing to type into.', do: 'show', target: 'input[value="1/12/2026 2:05 PM"]', pause: 2500 }],
             },
         },
         {

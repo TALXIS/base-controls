@@ -8,7 +8,7 @@ const GridExample = () => {
     const [minutes, setMinutes] = React.useState<number | null>(null)
     return <Stack tokens={{ childrenGap: 12 }} styles={{ root: { maxWidth: 360, padding: 20, borderRadius: 8, background: theme.semanticColors.bodyBackground, boxShadow: theme.effects.elevation8 } }}>
         <Stack horizontal verticalAlign="center" tokens={{ childrenGap: 12 }}>
-            <Icon iconName="Bake" styles={{ root: { fontSize: 22, padding: 10, borderRadius: 8, color: theme.palette.white, background: theme.palette.orange } }} />
+            <Icon iconName="Breakfast" styles={{ root: { fontSize: 22, padding: 10, borderRadius: 8, color: theme.palette.white, background: theme.palette.orange } }} />
             <Text variant="large" styles={{ root: { fontWeight: 600 } }}>Sourdough loaf</Text>
         </Stack>
         <Stack tokens={{ childrenGap: 4 }}>

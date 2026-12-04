@@ -30,13 +30,6 @@ export const APP_DEMOS = [
         tagline: 'Grid, form, map and Gantt',
         iconName: 'Shop',
         features: ['Views', 'Inline editing', 'Totals', 'Ribbon commands', 'Form in a panel', 'Gantt chart', 'Map view'],
-        tryIt: [
-            'Double-click a floor area, change it and Save: the sum follows.',
-            'Tick two stores that are not open, then use Mark 2 as open.',
-            'Click a store\'s name: its form opens with an opening plan.',
-            'Change the opening date: the green Opening marker moves.',
-            'Switch the view to On the map and click a pin.',
-        ],
         builtWith: ['DatasetControl', 'ClientSideGrid', 'DatasetControl.Ribbon', 'LeafletMap', 'Form', 'TaskDatasetControl', 'TaskGrid', 'TaskGantt'],
         files: loadFiles('store-openings'),
         demo: {
@@ -75,13 +68,6 @@ export const APP_DEMOS = [
         tagline: 'Editable grid with modules',
         iconName: 'Financial',
         features: ['Auto-save', 'Grouping', 'Totals', 'Cell ranges', 'Colour rules', 'Row commands', 'Grid modules'],
-        tryIt: [
-            'Hover an overdue deal (red close date) and use Push a week.',
-            'Set a discount over 20: the CRM refuses it, and the red icon says why.',
-            'Pick Pipeline review: the deals grouped by stage, with totals.',
-            'Pick Closing deals and mark a deal won: it turns green and locks.',
-            'Open Features & Modules to switch each module on and off.',
-        ],
         builtWith: ['DatasetControl', 'ClientSideGrid', 'createEditingModule', 'createGroupingModule', 'createAggregationModule', 'IGridModule', 'cells.hooks', 'locks.hooks.row', 'Form'],
         files: loadFiles('sales-pipeline'),
         dataset: 'deals',
@@ -101,13 +87,6 @@ export const APP_DEMOS = [
         tagline: 'Task tree beside a Gantt',
         iconName: 'Timeline',
         features: ['Task tree', 'Gantt chart', 'Drag bars', 'Dependencies', 'Milestones', 'People and tags', 'Checklists'],
-        tryIt: [
-            'Drag a bar to move its task, or drag its end to stretch it.',
-            'Drag a task in the tree onto another to nest it.',
-            'Hover a bar for its details; zoom in to see weekends shaded.',
-            'Switch the view to Every task for a flat list with checklists.',
-            'Click New, type a name and press Enter.',
-        ],
         builtWith: ['TaskDatasetControl', 'TaskGrid', 'TaskGantt', 'MemoryTaskStore', 'createMemoryLookupManyModule', 'createMemoryDependenciesModule', 'createMemoryMarkersModule', 'createMemoryNonWorkingDaysModule'],
         files: loadFiles('office-move'),
         demo: {
@@ -140,12 +119,6 @@ export const APP_DEMOS = [
         tagline: 'Records as pins on a map',
         iconName: 'MapPin',
         features: ['Map', 'Pins in colour', 'Popups of your own', 'Ribbon command', 'Views', 'Search', 'Fly-to tour'],
-        tryIt: [
-            'Click a pin: its postcard opens. The colour is the region.',
-            'Select two capitals in their postcards, then use Mark 2 as visited.',
-            'Switch the view to Wishlist, or search for a country.',
-            'Start the tour under the map, then Show all.',
-        ],
         builtWith: ['DatasetControl', 'LeafletMap', 'Map.Ui.MarkerPin', 'Map.Popup', 'useMapRecord', 'useMap', 'useMapModule', 'DatasetControl.Ribbon', 'DatasetControl.EmptyState'],
         files: loadFiles('trip-planner'),
         demo: {
@@ -180,12 +153,6 @@ export const APP_DEMOS = [
         tagline: 'Record form with validation',
         iconName: 'ContactCard',
         features: ['Tabs and sections', 'Field controls', 'Validation', 'Change tracking', 'Server errors', 'Messages'],
-        tryIt: [
-            'Change the city: Unsaved changes shows beside Save.',
-            'Type a phone number without +: the field says why it is wrong.',
-            'Set the credit limit to 60,000 and Save: the server refuses it.',
-            'Open the Preferences tab, or make the window narrow.',
-        ],
         builtWith: ['Form.Root', 'Form.Tabs', 'Form.Section', 'Form.Field', 'Form.Ribbon', 'FormRibbonComponents', 'Form.Notifications', 'createMemoryRecord'],
         files: loadFiles('account-form'),
         demo: {
@@ -221,12 +188,6 @@ export const APP_DEMOS = [
         tagline: 'To-do list over any data',
         iconName: 'CheckList',
         features: ['Tick off', 'Rename in place', 'Drag to reorder', 'Add and delete', 'Overdue in red'],
-        tryIt: [
-            'Tick off Ship the first version: its date stops being red.',
-            'Double-click an item\'s name to rename it.',
-            'Drag an item to another place in the list.',
-            'Type in Add an item... and press Enter.',
-        ],
         builtWith: ['DatasetControl', 'Checklist', 'sortChecklistProvider', 'cells.hooks.theme'],
         files: loadFiles('launch-checklist'),
         dataset: 'launchPlan',

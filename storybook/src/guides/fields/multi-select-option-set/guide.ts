@@ -3,39 +3,74 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Fields',
     title: 'Multi-select option set',
-    lead: 'A drop-down for picking any number of values from a fixed list, such as delivery days or interests. Each option has a number and a label, and you get the numbers back.',
+    lead: 'A drop-down for any number of values from a fixed list, such as tags or days.',
     iconName: 'MultiSelect',
     imports: "import { MultiSelectOptionSet } from '@talxis/base-controls'",
     knowledge: ['form', 'theming'],
     sections: [
         {
             title: 'Pick several options',
-            text: 'List the options in `value.attributes.Options`. Each tick or untick reports the `Value` of every chosen option to `onNotifyOutputChanged`.',
+            text: 'The user ticks as many options as they like; you get the number of each one.',
             example: 'basics',
-            suggestions: ['Start with every weekday chosen', 'Show the chosen day names under the field'],
+            suggestions: ['Start with English only', 'List the chosen languages under the field'],
+            demo: {
+                steps: [
+                    { say: 'Open the list.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1200 },
+                    { say: 'Tick French.', do: 'click', target: 'text:French', pause: 800 },
+                    { say: 'And German.', do: 'click', target: 'text:German', pause: 800 },
+                    { say: 'The field reports every pick: Sofia now speaks four languages.', do: 'show', target: '.ms-Persona', pause: 2200 },
+                ],
+            },
         },
         {
-            title: 'Options as coloured pills',
-            text: '`EnableOptionSetColors` draws each chosen option as a pill in its `Color`.',
+            title: 'Coloured pills',
+            text: 'Give each option a colour and every pick shows as a pill in it.',
             example: 'colours',
-            suggestions: ['Give every day its own colour'],
+            suggestions: ['Use softer colours', 'Add a Nut-free tag'],
+            demo: {
+                steps: [
+                    { say: 'Open the list: each tag in its colour.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1500 },
+                    { say: 'Tick Gluten-free.', do: 'click', target: 'text:Gluten-free', pause: 800 },
+                    { say: 'A new pill appears in its colour.', do: 'show', target: '.talxis__multiSelectOptionSet__colorfulOptions', pause: 2200 },
+                ],
+            },
         },
         {
-            title: 'Tell the user what is wrong',
-            text: 'Check the reported values and hand back `errorMessage`. `EnableDeleteButton` adds a button that clears every choice.',
+            title: 'Rules on the picks',
+            text: 'Check the picks and hand back an error message; here three days at most.',
             example: 'validation',
             suggestions: ['Require exactly two days', 'Show the error only as a red outline'],
+            demo: {
+                steps: [
+                    { say: 'Four days is one too many.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1500 },
+                    { say: 'Untick Friday.', do: 'click', target: 'text:Friday', pause: 800 },
+                    { say: 'Three days: the error is gone.', do: 'show', target: '.ms-ComboBox', pause: 2200 },
+                ],
+            },
         },
         {
             title: 'Read only',
-            text: 'Hand the field a copy of the context with `mode.isControlDisabled` set. The list no longer opens.',
+            text: 'A locked field still shows every pick, but its list does not open.',
             example: 'read-only',
+            demo: {
+                steps: [
+                    { say: 'Click the certificates: the list stays shut.', do: 'click', target: '.ms-ComboBox', pause: 1500 },
+                    { say: 'Unlock the supplier.', do: 'click', target: '.ms-Toggle button', pause: 800 },
+                    { say: 'Now the list opens.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 2200 },
+                ],
+            },
         },
         {
             title: 'Shortcuts in the list',
-            text: 'The field draws a Fluent combo box. `onOverrideComponentProps` hands you its props; here `onRenderLowerContent` adds buttons under the options that set the value for you.',
+            text: 'Add buttons under the options that pick several at once.',
             example: 'customise',
-            suggestions: ['Add a Weekend button', 'Close the list after a shortcut is used'],
+            suggestions: ['Add an Every day button', 'Close the list after a shortcut is used'],
+            demo: {
+                steps: [
+                    { say: 'Open the list: shortcuts sit under the options.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1500 },
+                    { say: 'Click Weekdays: five days at once.', do: 'click', target: 'text:Weekdays', pause: 2200 },
+                ],
+            },
         },
     ],
 }

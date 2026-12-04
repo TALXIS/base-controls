@@ -21,3 +21,5 @@ export const customer = createMemoryRecord({
     },
     metadata: { PrimaryIdAttribute: 'customerid', PrimaryNameAttribute: 'name' },
 })
+
+customer.expressions.setCurrencySymbolExpression('creditlimit', () => 'Kč')

@@ -14,7 +14,7 @@ export const guide: IGuideDefinition = {
             text: 'Your own buttons can page, search and switch the views of a control they hold.',
             example: 'drive',
             demo: {
-                highlights: [{ target: 'text:Find Contoso', label: 'Your own buttons' }, { target: 'text:page 1 of 4', label: 'Read from the runtime' }],
+                highlights: [{ target: 'text:page 1 of 4', label: 'Read from the runtime' }],
                 steps: [
                     { say: 'Your own button moves the control to the next page.', do: 'click', target: 'text:Next page' },
                     { say: 'The summary reads the page from the runtime.', do: 'show', target: 'text:page 2 of 4' },
@@ -31,7 +31,6 @@ export const guide: IGuideDefinition = {
             text: 'Every runtime reports each step of its load, and waits for the controls inside it.',
             example: 'events',
             demo: {
-                highlights: [{ target: '[aria-label="Event log"]', label: 'Live lifecycle events' }],
                 steps: [
                     { say: 'Start with an empty log.', do: 'click', target: 'text:Clear', pause: 800 },
                     { say: 'Reload destroys every runtime and loads new ones.', do: 'click', target: 'text:Reload', pause: 2500 },
@@ -48,7 +47,6 @@ export const guide: IGuideDefinition = {
             text: 'Reach the grid inside a dataset control and follow the rows the user clicks.',
             example: 'children',
             demo: {
-                highlights: [{ target: '[aria-label="Employee card"]', label: 'Filled from the grid' }],
                 steps: [
                     { say: 'Click a person in the grid.', do: 'click', target: 'cell:Marta Nowak/role' },
                     { say: 'The card follows the grid\'s row clicks.', do: 'show', target: '[aria-label="Employee card"]' },
@@ -63,7 +61,7 @@ export const guide: IGuideDefinition = {
             text: 'A control that fails to load shows Try again in its place; the rest keeps working.',
             example: 'failures',
             demo: {
-                highlights: [{ target: 'text:Try again', label: 'Only the grid failed' }, { target: 'text:failed', label: 'Status from the runtime' }],
+                highlights: [{ target: 'text:failed', label: 'Status from the runtime' }],
                 steps: [
                     { say: 'The exchange rates are down, so only the grid failed.', do: 'show', target: 'text:Try again' },
                     { say: 'Bring the rates back.', do: 'click', target: 'text:Exchange rates', pause: 800 },
@@ -79,7 +77,6 @@ export const guide: IGuideDefinition = {
             text: 'Your code runs under the control\'s spinner, and a message says how it went.',
             example: 'execute',
             demo: {
-                highlights: [{ target: 'text:Pack 2 orders', label: 'Runs under execute' }, { target: 'text:The courier collects', label: 'A notification' }],
                 steps: [
                     { say: 'Two waiting orders are ticked.', do: 'show', target: 'text:Pack 2 orders' },
                     { say: 'Pack them: your code runs under the control\'s spinner.', do: 'click', target: 'text:Pack 2 orders', pause: 600 },

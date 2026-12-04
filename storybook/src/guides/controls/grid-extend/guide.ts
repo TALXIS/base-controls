@@ -16,6 +16,11 @@ export const guide: IGuideDefinition = {
             example: 'cell-slot',
             demo: {
                 highlights: [{ target: 'cell:Contoso: CRM/probability', label: 'A percent sign from the slot' }],
+                steps: [
+                    { say: 'Each probability ends in a percent sign.', do: 'show', target: 'cell:Contoso: CRM/probability', pause: 1500 },
+                    { say: 'The rest is the default cell: alignment and font.', do: 'show', target: 'cell:Litware/probability', pause: 1500 },
+                    { say: 'The column sorts and edits as before.', do: 'show', target: 'header:probability', pause: 1500 },
+                ],
             },
             suggestions: ['Write the probability of won deals as Won', 'Write each close date as the number of days left'],
         },
@@ -24,7 +29,6 @@ export const guide: IGuideDefinition = {
             text: 'A column the provider does not have, built from the grid\'s cell parts, looks like every other.',
             example: 'days-left',
             demo: {
-                highlights: [{ target: 'cell:INV-2041/duein', label: 'Worked out, not stored' }],
                 steps: [
                     { say: 'Contoso has paid INV-2041.', do: 'doubleClick', target: 'cell:INV-2041/status', pause: 400 },
                     { say: 'Set it to Paid.', do: 'type', text: 'Paid', pause: 500 },
@@ -53,10 +57,7 @@ export const guide: IGuideDefinition = {
             text: 'Header hooks add a tint, an icon beside the name, and commands of your own to the menu.',
             example: 'headers',
             demo: {
-                highlights: [
-                    { target: 'header:stock', label: 'Tinted stock columns' },
-                    { target: 'header:reorder', label: 'An icon of your own' },
-                ],
+                highlights: [{ target: 'header:reorder', label: 'An icon of your own' }],
                 steps: [
                     { say: 'Open the Category menu.', do: 'click', target: 'header:category', pause: 800 },
                     { say: 'Show adds a command for each category.', do: 'click', target: 'text:Tech', pause: 1500 },
