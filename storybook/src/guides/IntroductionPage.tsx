@@ -32,6 +32,13 @@ const TILES: ITile[] = [
     { title: 'Checklist', label: 'Tick, rename and reorder over any data', iconName: 'CheckList', guide: 'Checklist', Preview: ChecklistTile },
 ]
 
+const POINTS = [
+    { iconName: 'Database', text: 'One data layer: in memory, Dataverse or your own API' },
+    { iconName: 'Edit', text: 'Edit in place, validate and save without glue code' },
+    { iconName: 'Puzzle', text: 'Change any piece: props, slots, hooks or modules' },
+    { iconName: 'Color', text: 'Fluent UI look, light and dark themes, any language' },
+]
+
 const RUNGS: { title: string, cost: string, guide?: string }[] = [
     { title: 'Props', cost: 'one line' },
     { title: 'Theming', cost: 'a provider', guide: 'Theming' },
@@ -79,7 +86,10 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
     }
 
     return <div className={styles.root}>
-        <PageHeader title='Base Controls' lead='Grids, Gantt charts, forms and maps over one data layer. Change any piece.'>
+        <PageHeader title='Base Controls' lead='React controls for business apps: grids, Gantt plans, forms, maps and checklists.'>
+            <ul className={styles.points}>
+                {POINTS.map(point => <li key={point.text} className={styles.point}><Icon className={styles.pointIcon} iconName={point.iconName} />{point.text}</li>)}
+            </ul>
             <PrimaryButton iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
             <DefaultButton iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
             <div className={styles.install}>

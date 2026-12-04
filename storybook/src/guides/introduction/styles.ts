@@ -39,6 +39,27 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
                 padding: '16px 12px 48px',
             },
         },
+        points: {
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, max-content)',
+            gap: '8px 48px',
+            '@media (max-width: 760px)': {
+                gridTemplateColumns: 'minmax(0, 1fr)',
+            },
+            width: '100%',
+            margin: '0 0 8px',
+            padding: 0,
+            listStyle: 'none',
+        },
+        point: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            ...theme.fonts.medium,
+        },
+        pointIcon: {
+            color: theme.palette.themePrimary,
+        },
         install: {
             display: 'flex',
             alignItems: 'center',

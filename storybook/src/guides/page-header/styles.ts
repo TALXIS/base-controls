@@ -73,6 +73,6 @@ export const getPageHeaderStyles = (theme: ITheme) => mergeStyleSets({
         alignItems: 'flex-end',
         gap: 12,
         marginTop: 4,
-        maxWidth: '100%',
+        alignSelf: 'stretch',
     },
 })
