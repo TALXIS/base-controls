@@ -30,9 +30,9 @@ export const guide: IGuideDefinition = {
             example: 'pin',
             demo: {
                 steps: [
-                    { say: 'Store stays on the left.', do: 'show', target: 'header:store', pause: 1400 },
-                    { say: 'The year total stays on the right.', do: 'show', target: 'header:total', pause: 1400 },
-                    { say: 'The months between them scroll sideways.', do: 'show', target: 'header:mar', pause: 1800 },
+                    { say: 'Scroll across to December.', do: 'show', target: 'cell:Old Town Roastery/dec', pause: 1800 },
+                    { say: 'Store and Year stayed where they were.', do: 'show', target: 'cell:Old Town Roastery/total', pause: 1500 },
+                    { say: 'Back to January: the pinned columns never moved.', do: 'show', target: 'cell:Old Town Roastery/jan', pause: 1800 },
                 ],
             },
             suggestions: ['Pin January on the left as well', 'Pin nothing on the right'],

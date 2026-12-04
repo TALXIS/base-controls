@@ -16,9 +16,8 @@ export const guide: IGuideDefinition = {
             example: 'copy',
             demo: {
                 steps: [
-                    { say: 'Start at January for the Old Town Roastery.', do: 'show', target: 'cell:Old Town Roastery/jan', pause: 600 },
-                    { say: 'Drag across three months and four stores.', do: 'drag', target: 'cell:Old Town Roastery/jan', by: { x: 220, y: 126 }, pause: 1500 },
-                    { say: 'Ctrl+C copies the block under its month names.', do: 'show', target: 'text:Paste here to see what you copied', pause: 2500 },
+                    { say: 'Click January for the Old Town Roastery.', do: 'click', target: 'cell:Old Town Roastery/jan', pause: 500 },
+                    { say: 'Drag across three months and four stores; Ctrl+C then copies them.', do: 'drag', target: 'cell:Old Town Roastery/jan', by: { x: 220, y: 126 }, pause: 2500 },
                 ],
             },
             suggestions: ['Copy the values without the column names', 'Copy amounts as plain numbers, without the currency sign'],
@@ -27,14 +26,6 @@ export const guide: IGuideDefinition = {
             title: 'Paste from a spreadsheet',
             text: 'Ctrl+V writes a block into the grid, and each value is read the way its column needs.',
             example: 'paste',
-            demo: {
-                highlights: [{ target: 'cell:A4 copy paper/price', label: 'Click here, press Ctrl+V' }],
-                steps: [
-                    { say: 'The supplier sends three rows to copy.', do: 'show', target: "text:Copy the supplier's update", pause: 1500 },
-                    { say: 'Click where the block should start.', do: 'click', target: 'cell:A4 copy paper/price', pause: 1000 },
-                    { say: 'Ctrl+V writes the three rows from here, ready to save.', do: 'show', target: 'cell:A4 copy paper/price', pause: 2000 },
-                ],
-            },
             suggestions: ['Save each pasted row at once', 'Refuse a pasted price below 1.00'],
         },
         {

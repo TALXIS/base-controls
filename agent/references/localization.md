@@ -620,7 +620,7 @@ const Invoice = (props: { lines: string[] }) => {
 | `errorMessageBar.details` | Details |
 | `errorMessageBar.tryAgain` | Try again |
 
-#### `ERROR_STATE_LABELS` (not exported; translate its keys by name)
+#### `ERROR_STATE_LABELS` (`@talxis/base-controls`)
 
 | key | English |
 |---|---|

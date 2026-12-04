@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'One weight, written three ways.', do: 'show', target: 'input[value="1.250,50"]' },
                     { say: 'Type a weight the German way.', do: 'click', target: 'input[value="1.250,50"]', pause: 300 },
                     { say: 'Type a weight the German way.', do: 'type', text: '2.499,9', pause: 400 },
                     { say: 'Leave the field: every user sees 2499.9 in their own format.', do: 'click', target: 'input[value="1,250.50"]', pause: 2500 },
@@ -57,9 +56,8 @@ export const guide: IGuideDefinition = {
             example: 'validation',
             demo: {
                 steps: [
-                    { say: 'A 65 % discount breaks your limit, so there is no total.', do: 'show', target: 'text:A discount is between 0 and 50 %.' },
-                    { say: 'Lower the discount.', do: 'click', target: 'input[aria-invalid="true"]', pause: 300 },
-                    { say: 'Lower the discount.', do: 'type', text: '15', pause: 400 },
+                    { say: '65 % breaks your limit, so there is no total. Lower it.', do: 'click', target: 'input[aria-invalid="true"]', pause: 300 },
+                    { say: '65 % breaks your limit, so there is no total. Lower it.', do: 'type', text: '15', pause: 400 },
                     { say: 'Leave the field: the message goes and the total appears.', do: 'click', target: 'input[value="3"]', pause: 2500 },
                 ],
             },
@@ -69,9 +67,6 @@ export const guide: IGuideDefinition = {
             title: 'Read only',
             text: 'A read-only number hides its spin buttons and keeps its format.',
             example: 'read-only',
-            demo: {
-                steps: [{ say: 'Read only: no spin buttons, and nothing to type into.', do: 'show', target: 'input[value="1,840"]', pause: 2500 }],
-            },
         },
         {
             title: 'Units and prefixes',

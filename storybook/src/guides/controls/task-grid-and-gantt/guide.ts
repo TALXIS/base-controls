@@ -16,10 +16,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', label: 'Fold the subtasks away' }],
                 steps: [
-                    { say: 'Design the pages has two subtasks.', do: 'show', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button' },
-                    { say: 'Fold them away.', do: 'click', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button' },
-                    { say: 'Fold Build and launch too.', do: 'click', target: '.ag-row[row-id="build"] .talxis__baseControl__GroupingToggle button' },
-                    { say: 'Open Design the pages again.', do: 'click', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', pause: 2000 },
+                    { say: 'Fold one task away.', do: 'click', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', pause: 1200 },
+                    { say: 'Or fold a whole level at once.', do: 'click', target: '[aria-label="Collapse one level"], [title="Collapse one level"]', pause: 1500 },
+                    { say: 'And open it again.', do: 'click', target: '[aria-label="Expand one level"], [title="Expand one level"]', pause: 2200 },
                 ],
             },
             suggestions: ['Open every level of the tree when it loads', 'Add a Priority column with Low, Normal and High'],

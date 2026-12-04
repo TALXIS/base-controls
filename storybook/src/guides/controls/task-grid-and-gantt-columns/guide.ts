@@ -32,7 +32,7 @@ export const guide: IGuideDefinition = {
                 highlights: [{ target: 'cell:Stock the minibars/checklist__virtual', label: '1 of 3 done' }],
                 steps: [
                     { say: 'Open the minibar task.', do: 'click', target: 'text:Stock the minibars', pause: 1200 },
-                    { say: 'Tick Local snacks.', do: 'click', target: '.ms-Panel .ag-row[row-index="1"] [col-id="completed"]', pause: 1200 },
+                    { say: 'Tick Local snacks.', do: 'click', target: 'cell:Local snacks/iscompleted', pause: 1200 },
                     { say: 'Close the panel.', do: 'press', text: 'Escape', pause: 600 },
                     { say: 'The count in the grid follows.', do: 'show', target: 'cell:Stock the minibars/checklist__virtual', pause: 2200 },
                 ],
@@ -45,9 +45,14 @@ export const guide: IGuideDefinition = {
             example: 'custom-columns',
             demo: {
                 steps: [
-                    { say: 'The walls cost more than planned.', do: 'doubleClick', target: 'cell:Build the walls/budget_talxis_custom_column', pause: 500 },
-                    { say: 'The walls cost more than planned.', do: 'type', text: '17500', pause: 300 },
-                    { say: 'The walls cost more than planned.', do: 'press', text: 'Enter', pause: 2000 },
+                    { say: 'Open Edit columns.', do: 'click', target: 'text:Edit columns', pause: 1000 },
+                    { say: 'Add the Supplier column.', do: 'click', target: '.ms-Panel input[role=combobox]', pause: 500 },
+                    { say: 'Add the Supplier column.', do: 'type', text: 'Supp', pause: 800 },
+                    { say: 'Add the Supplier column.', do: 'press', text: 'Enter', pause: 800 },
+                    { say: 'Save the columns.', do: 'click', target: 'text:Save', pause: 1500 },
+                    { say: 'Every task has the new column.', do: 'doubleClick', target: 'cell:Build the walls/supplier_talxis_custom_column', pause: 500 },
+                    { say: 'Every task has the new column.', do: 'type', text: 'Oak & Pine Ltd', pause: 300 },
+                    { say: 'Every task has the new column.', do: 'press', text: 'Enter', pause: 2200 },
                 ],
             },
             suggestions: ['Start with a Yes or no column called Approved', 'Put the Risk column before the due date'],

@@ -15,7 +15,7 @@ export const INVOICE_COLUMNS: IColumn[] = [
 
 export const INVOICES = [
     { invoiceid: 'i1', number: 'INV-2041', customer: 'Contoso', status: 2, amount: 12400, discount: 10, due: '2026-12-15' },
-    { invoiceid: 'i2', number: 'INV-2042', customer: 'Fabrikam', status: 1, amount: 3150, discount: 45, due: '2027-01-05' },
+    { invoiceid: 'i2', number: 'INV-2042', customer: 'Fabrikam', status: 1, amount: 3150, discount: 15, due: '2027-01-05' },
     { invoiceid: 'i3', number: 'INV-2043', customer: 'Northwind Traders', status: 3, amount: 8900, discount: 0, due: '2026-11-30' },
     { invoiceid: 'i4', number: 'INV-2044', customer: 'Litware', status: 2, amount: 21500, discount: 15, due: '2026-12-20' },
     { invoiceid: 'i5', number: 'INV-2045', customer: 'Tailspin Toys', status: 1, amount: 1780, discount: 5, due: '2027-01-12' },

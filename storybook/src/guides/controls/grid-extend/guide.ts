@@ -14,14 +14,6 @@ export const guide: IGuideDefinition = {
             title: 'Change how values draw',
             text: 'A column slot hands its default props back changed, and the cell keeps everything else.',
             example: 'cell-slot',
-            demo: {
-                highlights: [{ target: 'cell:Contoso: CRM/probability', label: 'A percent sign from the slot' }],
-                steps: [
-                    { say: 'Each probability ends in a percent sign.', do: 'show', target: 'cell:Contoso: CRM/probability', pause: 1500 },
-                    { say: 'The rest is the default cell: alignment and font.', do: 'show', target: 'cell:Litware/probability', pause: 1500 },
-                    { say: 'The column sorts and edits as before.', do: 'show', target: 'header:probability', pause: 1500 },
-                ],
-            },
             suggestions: ['Write the probability of won deals as Won', 'Write each close date as the number of days left'],
         },
         {
@@ -59,10 +51,10 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'header:reorder', label: 'An icon of your own' }],
                 steps: [
-                    { say: 'Open the Category menu.', do: 'click', target: 'header:category', pause: 800 },
-                    { say: 'Show adds a command for each category.', do: 'click', target: 'text:Tech', pause: 1500 },
-                    { say: 'Only the tech products are left.', do: 'show', target: 'header:category', pause: 1000 },
-                    { say: 'Bring every category back.', do: 'click', target: 'header:category', pause: 600 },
+                    { say: 'Open the Category menu.', do: 'click', target: 'header:category', pause: 1000 },
+                    { say: 'Your Show section lists each category. Pick Tech.', do: 'click', target: 'text:Tech', pause: 1500 },
+                    { say: 'Only the tech products are left.', do: 'show', target: 'cell:Wireless mouse/name', pause: 1500 },
+                    { say: 'Bring every category back.', do: 'click', target: 'header:category', pause: 800 },
                     { say: 'Bring every category back.', do: 'click', target: 'text:Every category', pause: 1500 },
                 ],
             },

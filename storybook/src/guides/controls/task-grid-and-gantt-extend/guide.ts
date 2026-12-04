@@ -16,7 +16,6 @@ export const guide: IGuideDefinition = {
             example: 'bar-colours',
             demo: {
                 steps: [
-                    { say: 'The headliner is late.', do: 'show', target: '.gantt_task_line[data-task-id="headliner"]' },
                     { say: 'Mark it 100% done.', do: 'doubleClick', target: 'cell:Sign the headliner/done', pause: 500 },
                     { say: 'Mark it 100% done.', do: 'type', text: '100', pause: 300 },
                     { say: 'Mark it 100% done.', do: 'press', text: 'Enter', pause: 600 },

@@ -43,9 +43,6 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: '[data-icon-name="Mail"]', label: 'Mail button built in' }],
                 steps: [
-                    { say: 'An email address gets a button that writes to it.', do: 'show', target: '[data-icon-name="Mail"]' },
-                    { say: 'A phone number gets one that calls it.', do: 'show', target: '[data-icon-name="Phone"]' },
-                    { say: 'A web address gets one that opens it.', do: 'show', target: '[data-icon-name="Globe"]' },
                     { say: 'Clear the email address.', do: 'click', target: 'input[type="email"]', pause: 300 },
                     { say: 'Clear the email address.', do: 'type', text: '', pause: 300 },
                     { say: 'With nothing to write to, the mail button turns off.', do: 'click', target: 'input[type="tel"]', pause: 2200 },
@@ -59,9 +56,8 @@ export const guide: IGuideDefinition = {
             example: 'validation',
             demo: {
                 steps: [
-                    { say: 'The invoice email has no domain, so your rule refuses it.', do: 'show', target: 'text:This is not an email address.' },
-                    { say: 'Finish the address.', do: 'click', target: 'input[type="email"]', pause: 300 },
-                    { say: 'Finish the address.', do: 'type', text: 'invoices@contoso.com', pause: 400 },
+                    { say: 'No domain, so your rule refuses it. Finish the address.', do: 'click', target: 'input[type="email"]', pause: 300 },
+                    { say: 'No domain, so your rule refuses it. Finish the address.', do: 'type', text: 'invoices@contoso.com', pause: 400 },
                     { say: 'Leave the field: the message goes and the form is ready.', do: 'click', target: 'input[value="Contoso Coffee"]', pause: 2200 },
                 ],
             },
@@ -73,10 +69,6 @@ export const guide: IGuideDefinition = {
             example: 'read-only',
             demo: {
                 highlights: [{ target: '[data-icon-name="Copy"]', label: 'Copy, even when locked' }],
-                steps: [
-                    { say: 'The account number is read only.', do: 'show', target: 'input[value="ACC-20481-NW"]' },
-                    { say: 'Its copy button still works.', do: 'show', target: '[data-icon-name="Copy"]', pause: 2200 },
-                ],
             },
             suggestions: ['Make the field editable when a checkbox is ticked'],
         },

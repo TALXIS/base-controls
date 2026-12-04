@@ -55,9 +55,8 @@ export const guide: IGuideDefinition = {
             example: 'validation',
             demo: {
                 steps: [
-                    { say: 'Five hours is over your limit.', do: 'show', target: 'text:A workshop lasts 4 hours at most.' },
-                    { say: 'Make it three and a half.', do: 'click', target: 'input[value="5 hours"]', pause: 300 },
-                    { say: 'Make it three and a half.', do: 'type', text: '3.5 hours', pause: 400 },
+                    { say: 'Five hours is over your limit. Make it three and a half.', do: 'click', target: 'input[value="5 hours"]', pause: 300 },
+                    { say: 'Five hours is over your limit. Make it three and a half.', do: 'type', text: '3.5 hours', pause: 400 },
                     { say: 'Leave the field: ready to publish.', do: 'click', target: 'input[value="Latte art for beginners"]', pause: 2500 },
                 ],
             },
@@ -67,9 +66,6 @@ export const guide: IGuideDefinition = {
             title: 'Read only',
             text: 'A read-only duration still reads in words.',
             example: 'read-only',
-            demo: {
-                steps: [{ say: 'Read only: 135 minutes, written in words.', do: 'show', target: 'input[value="2.25 hours"]', pause: 2500 }],
-            },
         },
         {
             title: 'Your own unit words',

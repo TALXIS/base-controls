@@ -22,12 +22,10 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'cell:INV-2042/discount', label: 'Over the 30% limit' }],
                 steps: [
-                    { say: 'The discount column allows up to 30%, so 45% is marked.', do: 'show', target: 'cell:INV-2042/discount' },
-                    { say: 'Change it to 20%.', do: 'doubleClick', target: 'cell:INV-2042/discount', pause: 400 },
+                    { say: 'Discounts go up to 30%, so 45% is marked. Change it to 20%.', do: 'doubleClick', target: 'cell:INV-2042/discount', pause: 400 },
                     { say: 'Change it to 20%.', do: 'type', text: '20', pause: 300 },
                     { say: 'Change it to 20%.', do: 'press', text: 'Enter', pause: 800 },
-                    { say: 'The change waits for Save in the ribbon.', do: 'show', target: 'text:Save' },
-                    { say: 'Save sends it to the provider.', do: 'click', target: 'text:Save', pause: 2000 },
+                    { say: 'The mark is gone. Save sends the change to the provider.', do: 'click', target: 'text:Save', pause: 2000 },
                 ],
             },
             suggestions: ['Save every change as soon as it is made', 'Refuse a discount over 10% on drafts'],
@@ -38,9 +36,8 @@ export const guide: IGuideDefinition = {
             example: 'selection',
             demo: {
                 steps: [
-                    { say: 'Two shipments are picked, and the footer adds up their weight.', do: 'show', target: 'text:2 selected, 21.2 kg in total' },
-                    { say: 'Tick Prague\'s 31 kg as well.', do: 'click', target: 'cell:SHP-10484/__checkbox__virtual' },
-                    { say: 'The footer follows.', do: 'show', target: 'text:3 selected, 52.2 kg in total' },
+                    { say: 'Two shipments are picked. Tick Prague\'s 31 kg as well.', do: 'click', target: 'cell:SHP-10484/__checkbox__virtual' },
+                    { say: 'The footer adds up the weight again.', do: 'show', target: 'text:3 selected, 52.2 kg in total' },
                     { say: 'The box in the header picks every row.', do: 'click', target: 'header:__checkbox__virtual', pause: 2000 },
                 ],
             },

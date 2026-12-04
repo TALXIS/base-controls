@@ -44,7 +44,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Approve the invoice.', do: 'click', target: 'text:Approve', pause: 500 },
                     { say: 'The library\'s spinner covers your control while it works.', do: 'show', target: 'text:Approving…', pause: 1500 },
-                    { say: 'Done: a success message replaces the warning.', do: 'show', target: 'text:Approved', pause: 2500 },
+                    { say: 'Done: a success message replaces the warning.', do: 'show', target: 'text:INV-2093 is approved and queued for payment.', pause: 2500 },
                 ],
             },
             suggestions: ['Add a Reject button that asks for a reason', 'Ask "Approve INV-2093?" before approving'],

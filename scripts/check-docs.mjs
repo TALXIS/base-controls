@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { globSync } from 'glob';
+import { spawnSync } from 'child_process';
 
 const STORYBOOK = path.resolve('storybook');
 const DEMOS = path.join(STORYBOOK, 'src/demos');
@@ -198,6 +199,11 @@ for (const topic of topics) {
     if (!indexed.has(topic)) {
         report('agent/SKILL.md', `does not list references/${topic}.md`);
     }
+}
+
+const labelCatalog = spawnSync(process.execPath, [path.resolve('scripts/generate-label-catalog.mjs'), '--check'], { encoding: 'utf8' });
+if (labelCatalog.status !== 0) {
+    problems.push(labelCatalog.stderr.trim() || 'agent/references/localization.md: the label catalog check failed');
 }
 
 if (problems.length > 0) {

@@ -29,8 +29,7 @@ export const guide: IGuideDefinition = {
             example: 'columns',
             demo: {
                 steps: [
-                    { say: 'The laptop is late.', do: 'show', target: 'cell:Set up the laptop/duedate' },
-                    { say: 'Tick it off.', do: 'click', target: 'cell:Set up the laptop/completed', pause: 900 },
+                    { say: 'The laptop is late: tick it off.', do: 'click', target: 'cell:Set up the laptop/completed', pause: 900 },
                     { say: 'Done, so no longer red.', do: 'show', target: 'cell:Set up the laptop/duedate', pause: 2200 },
                 ],
             },

@@ -16,7 +16,6 @@ export const guide: IGuideDefinition = {
             example: 'dependencies',
             demo: {
                 steps: [
-                    { say: 'The network waits for the furniture.', do: 'show', target: '.gantt_task_line[data-task-id="network"]' },
                     { say: 'Drag from the end of the furniture bar to the network bar.', do: 'drag', target: '.gantt_task_line[data-task-id="furniture"] .gantt_link_control.task_end_date', by: { x: 40, y: 42 }, pause: 2500 },
                 ],
             },
@@ -43,8 +42,8 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'row:Write the press release', label: 'No dates yet' }],
                 steps: [
-                    { say: 'Click a bar to select its task.', do: 'click', target: '.gantt_task_line[data-task-id="reviews"]', pause: 1800 },
-                    { say: 'Click another to move the selection.', do: 'click', target: '.gantt_task_line[data-task-id="ads"]', pause: 2200 },
+                    { say: 'Click a bar: its row is selected in the grid.', do: 'click', target: '.gantt_task_line[data-task-id="reviews"]', pause: 1800 },
+                    { say: 'Click another: the selection follows.', do: 'click', target: '.gantt_task_line[data-task-id="ads"]', pause: 2200 },
                 ],
             },
             suggestions: ['Show the drawn dates in a message after each new task', 'Let the user select bars with Shift and a box'],
@@ -55,7 +54,6 @@ export const guide: IGuideDefinition = {
             example: 'project',
             demo: {
                 steps: [
-                    { say: 'The release lands after the project ends.', do: 'show', target: '.gantt_task_line[data-task-id="launch"]' },
                     { say: 'Drag it back before the line.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"]', by: { x: -70, y: 0 }, pause: 2500 },
                 ],
             },

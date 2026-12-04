@@ -16,10 +16,9 @@ export const guide: IGuideDefinition = {
             example: 'sorting-and-filtering',
             demo: {
                 steps: [
-                    { say: 'Click Value to open its menu.', do: 'click', target: 'header:value', pause: 800 },
-                    { say: 'The same menu also filters the column.', do: 'show', target: 'text:Filter By', pause: 1000 },
+                    { say: 'Click Value to open its menu of sorts and filters.', do: 'click', target: 'header:value', pause: 1200 },
                     { say: 'Sort the biggest deals to the top.', do: 'click', target: 'text:Sort larger to smaller', pause: 1500 },
-                    { say: 'The arrow in the header shows the sort.', do: 'show', target: 'header:value', pause: 2000 },
+                    { say: 'Woodgrove, the biggest deal, now leads the list.', do: 'show', target: 'cell:Woodgrove/value', pause: 2000 },
                 ],
             },
             suggestions: ['Stop the Contact column from being filtered', 'Sort by stage, then by value'],
@@ -31,10 +30,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'header:due', label: 'Soonest due first' }],
                 steps: [
-                    { say: 'Open the Status menu.', do: 'click', target: 'header:status', pause: 800 },
-                    { say: 'Its filter leaves the paid invoices out.', do: 'show', target: 'text:Filter By', pause: 1500 },
-                    { say: 'Close the menu.', do: 'press', text: 'Escape', pause: 500 },
-                    { say: 'Due is sorted, soonest first.', do: 'show', target: 'header:due', pause: 1800 },
+                    { say: 'Paid invoices are filtered out. Open the Status menu.', do: 'click', target: 'header:status', pause: 1000 },
+                    { say: 'Clear the filter.', do: 'click', target: 'text:Clear', pause: 1500 },
+                    { say: 'The paid invoices are back, still sorted by due date.', do: 'show', target: 'cell:INV-2046/status', pause: 2000 },
                 ],
             },
             suggestions: ['Show only the invoices of Contoso', 'Sort by amount, largest first'],

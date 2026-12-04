@@ -45,8 +45,9 @@ export const guide: IGuideDefinition = {
             example: 'wording',
             demo: {
                 steps: [
-                    { say: 'The check has a new name.', do: 'hover', target: 'cell:Steam 150 ml of milk/completed', pause: 2200 },
-                    { say: 'So does the empty row.', do: 'show', target: '.ag-row-pinned input', pause: 2000 },
+                    { say: 'The empty row asks for a step.', do: 'click', target: '.ag-row-pinned input', pause: 500 },
+                    { say: 'The empty row asks for a step.', do: 'type', text: 'Wipe the steam wand', pause: 300 },
+                    { say: 'The empty row asks for a step.', do: 'press', text: 'Enter', pause: 2200 },
                 ],
             },
             suggestions: ['Show the list in Czech', 'Call the new-item row Add an ingredient...'],

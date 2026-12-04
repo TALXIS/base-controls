@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             example: 'date',
             demo: {
                 steps: [
-                    { say: 'One opening date, written three ways.', do: 'show', target: 'input[value="16/03/2026"]' },
                     { say: 'The London manager types 1/4/2026: the first of April.', do: 'click', target: 'input[value="16/03/2026"]', pause: 300 },
                     { say: 'The London manager types 1/4/2026: the first of April.', do: 'type', text: '1/4/2026', pause: 400 },
                     { say: 'New York reads 4/1/2026 and Prague 01.04.2026: the same day.', do: 'click', target: 'input[value="3/16/2026"]', pause: 2500 },
@@ -58,9 +57,8 @@ export const guide: IGuideDefinition = {
             example: 'validation',
             demo: {
                 steps: [
-                    { say: 'The phase ends before it starts, so your rule refuses it.', do: 'show', target: 'text:The phase cannot end before it starts.' },
-                    { say: 'Type a later end.', do: 'click', target: 'input[aria-invalid="true"]', pause: 300 },
-                    { say: 'Type a later end.', do: 'type', text: '3/20/2026', pause: 400 },
+                    { say: 'It ends before it starts, so your rule refuses it. Type a later end.', do: 'click', target: 'input[aria-invalid="true"]', pause: 300 },
+                    { say: 'It ends before it starts, so your rule refuses it. Type a later end.', do: 'type', text: '3/20/2026', pause: 400 },
                     { say: 'Leave the field: the message goes and the length shows.', do: 'click', target: 'input[value="3/2/2026"]', pause: 2500 },
                 ],
             },
@@ -70,9 +68,6 @@ export const guide: IGuideDefinition = {
             title: 'Read only',
             text: 'A read-only date drops its calendar button and keeps the user\'s format.',
             example: 'read-only',
-            demo: {
-                steps: [{ say: 'Read only: no calendar button, and nothing to type into.', do: 'show', target: 'input[value="1/12/2026 2:05 PM"]', pause: 2500 }],
-            },
         },
         {
             title: 'A booking window',
