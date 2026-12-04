@@ -5415,6 +5415,8 @@ declare const useTaskRuntime: () => ITaskRuntime;
 declare const LabelsProvider: (props: { labels: { [key: string]: string }; children: React.ReactNode }) => JSX.Element;
 /** Provides the PCF context below it; userSettings set the language and formatting outside a hosted PCF control. */
 declare const PcfContextProvider: (props: { context?: any; userSettings?: { lcid?: number; formatInfoCultureName?: string }; children?: React.ReactNode }) => JSX.Element;
+/** Gives a tree the PCF context, state store, theme and strings every control needs. */
+declare const App: (props: { context?: any; userSettings?: { lcid?: number; formatInfoCultureName?: string }; stateStore?: IStateStore; labels?: { [key: string]: string }; appTheme?: ITheme; className?: string; children?: React.ReactNode }) => JSX.Element;
 /** The Czech translation of every label. */
 declare const CZECH_LABELS: { [key: string]: string };
 

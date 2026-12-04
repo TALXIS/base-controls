@@ -15,7 +15,7 @@ const STEPS: IStep[] = [
     { label: 'Pin the versions', why: 'React 17, Fluent UI 8.121.5', files: ['package.json'], line: 'npm install' },
     { label: 'Add the type packages', why: 'Column types use them', files: ['tsconfig.json'], line: '"types": ["powerapps-component-framework", "xrm"]' },
     { label: 'A plain Vite page', why: 'Nothing special', files: ['vite.config.ts', 'index.html'], line: 'plugins: [react()]' },
-    { label: 'Icons and root providers', why: 'PcfContextProvider, AppThemeProvider', files: ['src/main.tsx'], line: 'initializeIcons()' },
+    { label: 'Wrap it in App', why: 'Context, state, theme, words and icons in one', files: ['src/main.tsx'], line: '<App><GridExample /></App>' },
     { label: 'Your first control', why: 'Live below: edit it', files: ['src/GridExample.tsx'], line: '<DatasetControl onLoad={loadDeals}>' },
     { label: 'Run it', why: 'Opens on localhost', files: [], line: 'npm run dev' },
 ]

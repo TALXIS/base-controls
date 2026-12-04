@@ -4,7 +4,7 @@ import { DocsContainer, DocsContainerProps } from '@storybook/addon-docs/blocks'
 import { GLOBALS_UPDATED } from 'storybook/internal/core-events';
 import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 import 'leaflet/dist/leaflet.css';
-import { AppThemeProvider, createThemeBuilder, PcfContextProvider, StateProvider } from '@talxis/base-controls';
+import { App, createThemeBuilder } from '@talxis/base-controls';
 import { APPLICATION_THEME_COLORS, FLUENT_THEMES, onSystemColorSchemeChange, resolveColorScheme, THEME_GLOBAL } from './fluentTheme';
 import { ModuleRegistry, ValidationModule } from 'ag-grid-community';
 
@@ -32,14 +32,8 @@ const useColorScheme = (setting: unknown) => {
 
 const StoryProviders = (props: { themeSetting: unknown; children: React.ReactNode }) => {
   const scheme = useColorScheme(props.themeSetting);
-  return <PcfContextProvider>
-    <StateProvider>
-      {/* keyed: the controls read the theme as they mount */}
-      <AppThemeProvider key={scheme} theme={APPLICATION_THEMES[scheme]}>
-        {props.children}
-      </AppThemeProvider>
-    </StateProvider>
-  </PcfContextProvider>;
+  //keyed: the controls read the theme as they mount
+  return <App key={scheme} appTheme={APPLICATION_THEMES[scheme]}>{props.children}</App>;
 };
 
 interface IDocsContextWithStore {

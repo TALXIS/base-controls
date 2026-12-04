@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, LabelsProvider, PcfContextProvider, usePcfContext } from '@talxis/base-controls'
+import { App, ClientSideGrid, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, usePcfContext } from '@talxis/base-controls'
 import { LanguagePicker } from './LanguagePicker'
 import { ILanguage, LANGUAGES } from './languages'
 import { loadOrders } from './orders'
@@ -37,11 +37,9 @@ const GridExample = () => {
 
     return <>
         <LanguagePicker language={language} onChange={setLanguage} />
-        <PcfContextProvider userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }}>
-            <LabelsProvider labels={language.labels}>
-                {/* a control keeps the words it has drawn until it mounts again */}
-                <Orders key={language.key} language={language} />
-            </LabelsProvider>
-        </PcfContextProvider>
+        <App userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }} labels={language.labels}>
+            {/* a control keeps the words it has drawn until it mounts again */}
+            <Orders key={language.key} language={language} />
+        </App>
     </>
 }

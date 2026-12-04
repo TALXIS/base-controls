@@ -18,7 +18,7 @@ const SANDBOX_RULES = `You are the Base Controls assistant inside the Storybook 
 - Files import each other by relative path, such as \`import { STORES } from './stores'\`.
 - The only packages: '@talxis/base-controls', '@talxis/base-controls/gantt', '@talxis/client-libraries', '@fluentui/react' (Fluent UI v8, the library's own UI kit; prefer it), '@fluentui/react-components' (Fluent UI v9) and 'react-leaflet' (CircleMarker, Circle, Polyline, Polygon, Rectangle, LayerGroup, Popup, Tooltip and useMap only). Nothing else can be imported: no other npm package, no CSS file, no '@fluentui/react-icons' (use Fluent v8 icon names, \`<Icon iconName='Shop' />\` or \`iconProps\`).
 - \`React\` and \`dayjs\` are also globals, so their imports are optional: \`import React from 'react'\`, \`import dayjs from 'dayjs'\`.
-- PcfContextProvider, StateProvider and AppThemeProvider are already around the example. Add a provider only when the change is about it, such as a theme of the user's own.
+- The page already wraps the example in \`App\`, which gives it the PCF context, state, theme and labels. A real app does the same once, around its root: \`ReactDOM.render(<App><MyPage /></App>, root)\`. Inside, add a single provider only when the change is about it, such as a theme for one area.
 - There is no network and no backend. Keep data in memory, in a MemoryDataProvider or a MemoryTable, with realistic names and values. Fake a slow backend with \`await new Promise(resolve => setTimeout(resolve, 400))\` when it helps.
 - The code is compiled by Babel in the browser for React 17: TypeScript types are stripped and never checked.
 

@@ -23,7 +23,7 @@ import * as FluentV9 from '@fluentui/react-components'
 import { FluentProvider, Toast, ToastBody, Toaster, ToastTitle, useToastController, webLightTheme } from '@fluentui/react-components'
 import { ArrowClockwiseRegular, ArrowLeftRegular, ArrowNextRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular, DeleteRegular, DismissRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SaveEditRegular, SaveRegular, SearchRegular, SettingsRegular, TrophyRegular, WarningRegular } from '@fluentui/react-icons'
 import { DataProvider, Dataset, DataTypes, MemoryDataProvider, Operators, TotalRow, Type } from '@talxis/client-libraries'
-import { createIsolatedComponent, createIsolatedHost, defineIsolatedContent, CZECH_LABELS, NOTIFICATION_MESSAGE_BAR_LABELS, PcfContextProvider, DatasetControlUiEmptyStateComponents, LocalStorageUserQueriesStore, LabelsProvider, DatasetControlUiPaginationComponents, DatasetControlUiQuickFindComponents, translateLabels, useLabels, useTaskRuntime } from '@talxis/base-controls'
+import { createIsolatedComponent, createIsolatedHost, defineIsolatedContent, CZECH_LABELS, NOTIFICATION_MESSAGE_BAR_LABELS, App, PcfContextProvider, DatasetControlUiEmptyStateComponents, LocalStorageUserQueriesStore, LabelsProvider, DatasetControlUiPaginationComponents, DatasetControlUiQuickFindComponents, translateLabels, useLabels, useTaskRuntime } from '@talxis/base-controls'
 import { Checklist, CHECKLIST_LABELS, CompletionCell, NameCell, sortChecklistProvider, TaskDatasetControl, TaskGrid, MemoryTaskStore, MemoryTable, createProjectModule, createMemoryProjectModule, createTaskDraggingModule, createTaskEditingModule, createCustomColumnsModule, createMemoryCustomColumnsModule, createLookupManyModule, createMemoryLookupManyModule, createDataverseLookupManyModule, createTemplatesModule, createMemoryTemplatesModule, createTaskChecklistModule, createMemoryTaskChecklistModule, createTalxisTaskChecklistModule, createDependenciesModule, createMemoryDependenciesModule, createDataverseDependenciesModule, createTalxisDependenciesModule } from '@talxis/base-controls'
 import { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, TaskTooltip, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, LinkTooltip, useLinkTooltip } from '@talxis/base-controls/controls/task-grid/gantt'
 import { PATH_COLUMN_NAME, PREDECESSORS_COLUMN_NAME, StackRank, SUCCESSORS_COLUMN_NAME, TASK_CHECKLIST_COLUMN_NAME, TASK_COMMANDS_COLUMN_KEY, TASK_GRID_PRIORITY } from '@talxis/base-controls'
@@ -248,6 +248,7 @@ export const GRID_SANDBOX_SCOPE = {
     TemplatesUiRecordListComponents,
     DatasetConstants,
     LabelsProvider,
+    App,
     PcfContextProvider,
     CZECH_LABELS,
     useLabels,

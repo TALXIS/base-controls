@@ -1,6 +1,6 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
-import { ActionButton, initializeIcons, ITheme, mergeStyleSets, Pivot, PivotItem, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { ActionButton, ITheme, mergeStyleSets, Pivot, PivotItem, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import type { IDataProvider, IMemoryProvider } from '@talxis/client-libraries'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { GridCodeEditor } from './GridCodeEditor'
@@ -9,9 +9,6 @@ import { createDocsDataset, IGridDocsDataset } from './data'
 import { AiAssistantPanel } from '../ai/AiAssistantPanel'
 import type { IAiKnowledgeTopic } from '../ai/aiPrompt'
 import { DemoCaption, DemoCursor, DemoHighlights, IDemoFrame, IExampleDemo, playDemo } from './demo'
-
-//nothing in the grid's tree registers the Fluent icons it draws
-initializeIcons()
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {

@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Languages',
     lead: 'Translate or reword every word a control draws, with dates and money in the user\'s culture.',
     iconName: 'LocaleLanguage',
-    imports: "import { CZECH_LABELS, LabelsProvider, PcfContextProvider } from '@talxis/base-controls'",
+    imports: "import { App, CZECH_LABELS, LabelsProvider } from '@talxis/base-controls'",
     knowledge: ['localization', 'setup'],
     sections: [
         {
@@ -24,7 +24,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Forms speak it too',
-            text: 'Field controls and the form translate too: yes and no, dates, and what a save says.',
+            text: 'App with a Czech culture and labels: fields and the form speak Czech, dates included.',
             example: 'form',
             demo: {
                 steps: [

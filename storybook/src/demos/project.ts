@@ -94,21 +94,13 @@ const createMain = (parameters: IProjectParameters) => {
     const props = parameters.appProps ? `\nconst APP_PROPS = ${JSON.stringify(parameters.appProps, null, 4)} as const\n` : ''
     const attributes = parameters.appProps ? ' {...APP_PROPS}' : ''
     return `import ReactDOM from 'react-dom'
-import { initializeIcons } from '@fluentui/react'
-import { AppThemeProvider, PcfContextProvider, StateProvider } from '@talxis/base-controls'
+import { App } from '@talxis/base-controls'
 ${cssImports}import { GridExample } from './GridExample'
-
-//once per window: the controls draw Fluent's icon font
-initializeIcons()
 ${props}
 //the library supports React 16.8 and 17, so it mounts with ReactDOM.render
-ReactDOM.render(<PcfContextProvider>
-    <StateProvider>
-        <AppThemeProvider>
-            <GridExample${attributes} />
-        </AppThemeProvider>
-    </StateProvider>
-</PcfContextProvider>, document.getElementById('root'))
+ReactDOM.render(<App>
+    <GridExample${attributes} />
+</App>, document.getElementById('root'))
 `
 }
 
@@ -121,7 +113,7 @@ export const createProjectFiles = (parameters: IProjectParameters): IProjectFile
     {
         name: 'src/main.tsx',
         language: 'typescript',
-        purpose: usesMap(parameters.files) ? 'Icons, the root providers and Leaflet\'s CSS.' : 'Icons and the root providers every control needs.',
+        purpose: usesMap(parameters.files) ? 'The app inside App, and Leaflet\'s CSS.' : 'The app inside App, which gives every control what it needs.',
         code: createMain(parameters),
     },
     ...parameters.files.map((file, index): IProjectFile => ({
