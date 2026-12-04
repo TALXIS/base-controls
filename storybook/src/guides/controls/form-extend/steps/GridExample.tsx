@@ -21,7 +21,7 @@ const GridExample = () => {
             <Form.Tab id='contact' label='Contact'>
                 <Form.Column>
                     <Form.Section label='Main contact' layout={{ lg: 1 }}>
-                        <Form.Field name='contactname'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                        <Form.Field name='contactname'><Form.Cell id='contactname'><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='emailaddress1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                     </Form.Section>
                 </Form.Column>

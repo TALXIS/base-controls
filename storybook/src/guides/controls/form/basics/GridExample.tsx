@@ -13,7 +13,7 @@ const GridExample = () => {
             <Form.Ribbon />
             <Form.Section label='Account' layout={{ lg: 2 }}>
                 <Form.Field name='name'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-                <Form.Field name='telephone1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                <Form.Field name='telephone1'><Form.Cell id='phone'><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='emailaddress1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='creditlimit'><Form.Cell id='creditlimit'><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='customersince'><Form.Cell><Form.Control /></Form.Cell></Form.Field>

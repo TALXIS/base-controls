@@ -16,8 +16,11 @@ export const guide: IGuideDefinition = {
             example: 'side-by-side',
             demo: {
                 steps: [
-                    { say: 'Tick Cologne: its pin turns red too.', do: 'click', target: 'cell:Cologne Schildergasse/__checkbox__virtual', pause: 1500 },
+                    { say: 'Two stores are picked, and their pins are red. Tick Cologne too.', do: 'click', target: 'cell:Cologne Schildergasse/__checkbox__virtual', pause: 1800 },
                     { say: 'Click a name: the map flies to the store.', do: 'click', target: 'text:Ghent Veldstraat', pause: 2500 },
+                    { say: 'Search filters the list and the pins together.', do: 'click', target: 'input[placeholder*="Search"]', pause: 300 },
+                    { say: 'Search filters the list and the pins together.', do: 'type', text: 'Antwerp', pause: 300 },
+                    { say: 'Search filters the list and the pins together.', do: 'press', text: 'Enter', pause: 2500 },
                 ],
             },
             suggestions: ['Fit the map to the selected stores when the selection changes', 'Show the total sales of the selected stores under the list'],
@@ -28,9 +31,9 @@ export const guide: IGuideDefinition = {
             example: 'in-view',
             demo: {
                 steps: [
-                    { say: 'Zoom in…', do: 'click', target: '.leaflet-control-zoom-in', pause: 1000 },
-                    { say: 'Zoom in…', do: 'click', target: '.leaflet-control-zoom-in', pause: 1500 },
-                    { say: 'Drag the map: the count and the sales follow.', do: 'drag', target: '.leaflet-container', by: { x: 0, y: -160 }, pause: 2500 },
+                    { say: 'Seven stores in view. Zoom in and watch the summary under the map.', do: 'click', target: '.leaflet-control-zoom-in', pause: 1200 },
+                    { say: 'Seven stores in view. Zoom in and watch the summary under the map.', do: 'click', target: '.leaflet-control-zoom-in', pause: 1800 },
+                    { say: 'Drag the map south: the count and the sales follow.', do: 'drag', target: '.leaflet-container', by: { x: 0, y: -160 }, pause: 2500 },
                 ],
             },
             suggestions: ['List the managers of the stores in view', 'Show the store with the highest sales in view'],

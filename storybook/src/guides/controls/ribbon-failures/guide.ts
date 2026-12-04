@@ -16,8 +16,9 @@ export const guide: IGuideDefinition = {
             example: 'dialog',
             demo: {
                 steps: [
-                    { say: 'Approve works as usual.', do: 'click', target: 'text:Approve', pause: 1500 },
-                    { say: 'Pay now throws: its error opens in a dialog.', do: 'click', target: 'text:Pay now', pause: 2500 },
+                    { say: 'Pay INV-2041. The bank refuses, and the error opens in a dialog.', do: 'click', target: 'text:Pay now', pause: 1600 },
+                    { say: 'The ribbon carries on: Approve still works.', do: 'click', target: 'text:Approve', pause: 600 },
+                    { say: 'The ribbon carries on: Approve still works.', do: 'show', target: 'text:Invoice INV-2041: Approved', pause: 1800 },
                 ],
             },
             suggestions: ['Disable Pay now until the invoice is approved', 'Say which invoice could not be paid'],
@@ -42,8 +43,10 @@ export const guide: IGuideDefinition = {
             example: 'load',
             demo: {
                 steps: [
-                    { say: 'The server is back.', do: 'click', target: 'text:The server answers', pause: 800 },
-                    { say: 'Try again: the commands load.', do: 'click', target: 'text:Try again', pause: 2500 },
+                    { say: 'The server is down, so the ribbon offers Try again instead of commands.', do: 'show', target: 'text:Try again', pause: 1400 },
+                    { say: 'Try again while it is still down: the same answer.', do: 'click', target: 'text:Try again', pause: 1400 },
+                    { say: 'Now the server is back.', do: 'click', target: 'text:The server answers', pause: 800 },
+                    { say: 'Try again, and the commands load.', do: 'click', target: 'text:Try again', pause: 2000 },
                 ],
             },
             suggestions: ['Try again on its own after five seconds', 'Show a shorter message when the server does not answer'],

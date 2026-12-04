@@ -16,8 +16,9 @@ export const guide: IGuideDefinition = {
             example: 'copy',
             demo: {
                 steps: [
-                    { say: 'Click January for the Old Town Roastery.', do: 'click', target: 'cell:Old Town Roastery/jan', pause: 500 },
-                    { say: 'Drag across three months and four stores; Ctrl+C then copies them.', do: 'drag', target: 'cell:Old Town Roastery/jan', by: { x: 220, y: 126 }, pause: 2500 },
+                    { say: 'Head office wants the first quarter for four stores. Start at January.', do: 'click', target: 'cell:Old Town Roastery/jan', pause: 400 },
+                    { say: 'Drag across three months and four stores.', do: 'drag', target: 'cell:Old Town Roastery/jan', by: { x: 220, y: 126 }, pause: 1200 },
+                    { say: 'Ctrl+C copies the block with its month names. Paste it below or in Excel.', do: 'show', target: 'textarea', pause: 2400 },
                 ],
             },
             suggestions: ['Copy the values without the column names', 'Copy amounts as plain numbers, without the currency sign'],
@@ -33,13 +34,13 @@ export const guide: IGuideDefinition = {
             text: 'A fill handle copies a value into the cells it is dragged over, like in Excel.',
             example: 'fill',
             demo: {
-                highlights: [{ target: 'cell:Anna Novak/mon', label: 'Fill the week from here' }],
                 steps: [
-                    { say: 'Anna works 8 hours on Monday.', do: 'click', target: 'cell:Anna Novak/mon', pause: 600 },
-                    { say: 'Drag the small square at the corner of the cell to Friday.', do: 'drag', target: '.ag-fill-handle', by: { x: 640, y: 0 }, pause: 1800 },
-                    { say: 'Her whole week is filled, ready to save.', do: 'show', target: 'cell:Anna Novak/fri', pause: 1500 },
-                    { say: 'David no longer works on Saturday.', do: 'click', target: 'cell:David Kim/sat', pause: 500 },
-                    { say: 'Delete clears the cell.', do: 'press', text: 'Delete', pause: 2000 },
+                    { say: 'The shop needs 120 hours this week, and 88 are planned.', do: 'show', target: 'text:of the 120 hours', pause: 1400 },
+                    { say: 'David cannot work on Saturday. Delete clears his shift.', do: 'click', target: 'cell:David Kim/sat', pause: 400 },
+                    { say: 'David cannot work on Saturday. Delete clears his shift.', do: 'press', text: 'Delete', pause: 1400 },
+                    { say: 'Anna can do full days instead. Pick her Monday…', do: 'click', target: 'cell:Anna Novak/mon', pause: 500 },
+                    { say: '…and drag the corner of the cell along to Saturday.', do: 'drag', target: '.ag-fill-handle', by: { x: 850, y: 0 }, pause: 1000 },
+                    { say: 'Five shifts in one move, and the week is covered.', do: 'show', target: 'text:the week is covered', pause: 2200 },
                 ],
             },
             suggestions: ['Let the handle fill only downwards', 'Stop a fill that takes a day past 10 hours'],
@@ -50,10 +51,10 @@ export const guide: IGuideDefinition = {
             example: 'in-cell',
             demo: {
                 steps: [
-                    { say: 'The Riverside Kiosk now opens on Sundays.', do: 'click', target: '.ag-row[row-id="st2"] .ag-cell[col-id="sunday"] .ms-Toggle-background', pause: 1200 },
-                    { say: 'Harbour Front adds five seats.', do: 'click', target: 'cell:Harbour Front/seats', pause: 400 },
-                    { say: 'Type 60 straight into the cell.', do: 'type', text: '60', pause: 300 },
-                    { say: 'Type 60 straight into the cell.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'Riverside Kiosk now opens on Sundays. Flip its switch: nothing to open first.', do: 'click', target: '.ag-row[row-id="st2"] .ag-cell[col-id="sunday"] .ms-Toggle-background', pause: 1200 },
+                    { say: 'Harbour Front adds five seats. Click into the cell and type.', do: 'click', target: '.ag-row[row-id="st4"] .ag-cell[col-id="seats"] input', pause: 400 },
+                    { say: 'Harbour Front adds five seats. Click into the cell and type.', do: 'type', text: '60', pause: 300 },
+                    { say: 'Harbour Front adds five seats. Click into the cell and type.', do: 'press', text: 'Enter', pause: 1000 },
                     { say: 'Both changes wait for Save in the ribbon.', do: 'show', target: 'text:Save', pause: 2000 },
                 ],
             },

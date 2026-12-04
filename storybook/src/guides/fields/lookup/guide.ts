@@ -45,10 +45,10 @@ export const guide: IGuideDefinition = {
             suggestions: ['Allow at most five attendees'],
             demo: {
                 steps: [
-                    { say: 'Click the field to add someone.', do: 'click', target: '.ms-BasePicker-input', pause: 1200 },
-                    { say: 'Type to search.', do: 'type', text: 'sof', pause: 1000 },
-                    { say: 'Pick Sofia Rossi: she gets a pill.', do: 'click', target: 'text:Sofia Rossi', pause: 1800 },
-                    { say: 'Remove Ana Bowman with the cross on her pill.', do: 'click', target: '.TALXIS__input-buttons__root:has(button[title="Ana Bowman"]) [data-icon-name="Cancel"]', pause: 2000 },
+                    { say: 'Ravi is on leave for the review. Remove his pill.', do: 'click', target: '.TALXIS__input-buttons__root:has(button[title="Ravi Patel"]) [data-icon-name="Cancel"]', pause: 1400 },
+                    { say: 'Sofia covers for him. Search for her.', do: 'click', target: '.ms-BasePicker-input', pause: 300 },
+                    { say: 'Sofia covers for him. Search for her.', do: 'type', text: 'sof', pause: 1200 },
+                    { say: 'Pick her: three attendees again, each a pill.', do: 'click', target: 'text:Sofia Rossi', pause: 2600 },
                 ],
             },
         },
@@ -76,9 +76,11 @@ export const guide: IGuideDefinition = {
             suggestions: ['Show the error only as a red outline'],
             demo: {
                 steps: [
-                    { say: 'The carrier is required. Open the list.', do: 'click', target: '.ms-BasePicker-input', pause: 1200 },
-                    { say: 'Pick a carrier.', do: 'click', target: 'text:Wingtip Express', pause: 800 },
-                    { say: 'The error is gone.', do: 'show', target: '.talxis__lookupControl', pause: 2000 },
+                    { say: 'The shipment cannot leave without a carrier.', do: 'show', target: 'text:Choose who delivers this shipment.', pause: 1600 },
+                    { say: 'Search for Speedy Post: no such carrier, and the list says so.', do: 'click', target: '.ms-BasePicker-input', pause: 300 },
+                    { say: 'Search for Speedy Post: no such carrier, and the list says so.', do: 'type', text: 'speedy', pause: 1800 },
+                    { say: 'Try wing instead.', do: 'type', text: 'wing', pause: 1000 },
+                    { say: 'Pick Wingtip Express: your message goes.', do: 'click', target: 'text:Wingtip Express', pause: 2400 },
                 ],
             },
         },
@@ -88,11 +90,13 @@ export const guide: IGuideDefinition = {
             example: 'read-only',
             demo: {
                 steps: [
-                    { say: 'The claim is approved: the approver cannot change.', do: 'click', target: '.talxis__lookupControl', pause: 1500 },
-                    { say: 'Reopen the claim.', do: 'click', target: '.ms-Toggle button', pause: 800 },
-                    { say: 'Now the approver can be removed.', do: 'hover', target: '.talxis__lookupControl', pause: 600 },
-                    { say: 'Now the approver can be removed.', do: 'click', target: '.talxis__lookupControl [data-icon-name="Cancel"]', pause: 800 },
-                    { say: 'And another one searched for.', do: 'type', text: 'luk', pause: 2000 },
+                    { say: 'The claim is approved, so Grace is locked in: no search, no cross.', do: 'hover', target: '.talxis__lookupControl', pause: 1800 },
+                    { say: 'Grace is away. Reopen the claim.', do: 'click', target: '.ms-Toggle button', pause: 900 },
+                    { say: 'Now she can be removed, and Lukas searched for.', do: 'hover', target: '.talxis__lookupControl', pause: 400 },
+                    { say: 'Now she can be removed, and Lukas searched for.', do: 'click', target: '.talxis__lookupControl [data-icon-name="Cancel"]', pause: 600 },
+                    { say: 'Now she can be removed, and Lukas searched for.', do: 'type', text: 'luk', pause: 900 },
+                    { say: 'Now she can be removed, and Lukas searched for.', do: 'click', target: 'text:Lukas Novak', pause: 1000 },
+                    { say: 'Approve it again: Lukas is locked in.', do: 'click', target: '.ms-Toggle button', pause: 2400 },
                 ],
             },
         },

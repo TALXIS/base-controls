@@ -48,10 +48,9 @@ export const guide: IGuideDefinition = {
             example: 'open',
             demo: {
                 steps: [
-                    { say: 'Click an employee\'s name.', do: 'click', target: 'text:Zofia Wiśniewska', pause: 600 },
-                    { say: 'Your hook handles it and opens a panel of your own.', do: 'show', target: 'text:+48 512 345 678', pause: 2500 },
-                    { say: 'Close it, and open another.', do: 'click', target: '.ms-Panel-closeButton', pause: 600 },
-                    { say: 'Close it, and open another.', do: 'click', target: 'text:Ingrid Dahl', pause: 2500 },
+                    { say: 'A new hire needs Zofia\'s phone number. Click her name.', do: 'click', target: 'text:Zofia Wiśniewska', pause: 600 },
+                    { say: 'Your hook opens your own panel in place of the record.', do: 'show', target: 'text:+48 512 345 678', pause: 2400 },
+                    { say: 'Close it: the grid is just as you left it.', do: 'click', target: '.ms-Panel-closeButton', pause: 1800 },
                 ],
             },
             suggestions: ['Add a Send email button to the panel', 'Open Finance employees in a new browser tab instead'],
@@ -80,6 +79,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Select one more task…', do: 'click', target: 'cell:Send the invitations/__checkbox__virtual', pause: 800 },
                     { say: 'The command follows the selection.', do: 'show', target: 'text:Mark 3 done' },
                     { say: 'Run it.', do: 'click', target: 'text:Mark 3 done', pause: 800 },
+                    { say: 'Three tasks are done, and the command goes with the selection.', do: 'press', text: 'Escape', pause: 100 },
                     { say: 'Three tasks are done, and the command goes with the selection.', do: 'show', target: 'cell:Send the invitations/status', pause: 2500 },
                 ],
             },

@@ -21,7 +21,7 @@ export const account = createMemoryRecord({
         name: 'Proseware, Inc.',
         websiteurl: 'https://proseware.example',
         contactname: 'Lena Fischer',
-        emailaddress1: 'lena.fischer@proseware.example',
+        emailaddress1: 'purchasing@proseware.example',
         paymentterms: 2,
         creditlimit: 20000,
     },

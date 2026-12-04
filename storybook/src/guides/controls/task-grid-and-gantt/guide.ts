@@ -14,11 +14,10 @@ export const guide: IGuideDefinition = {
             text: 'Tasks nest under their parent, and every level folds away.',
             example: 'tree',
             demo: {
-                highlights: [{ target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', label: 'Fold the subtasks away' }],
                 steps: [
-                    { say: 'Fold one task away.', do: 'click', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', pause: 1200 },
-                    { say: 'Or fold a whole level at once.', do: 'click', target: '[aria-label="Collapse one level"], [title="Collapse one level"]', pause: 1500 },
-                    { say: 'And open it again.', do: 'click', target: '[aria-label="Expand one level"], [title="Expand one level"]', pause: 2200 },
+                    { say: 'Too much detail? Fold a level and only the phases are left.', do: 'click', target: '[aria-label="Collapse one level"], [title="Collapse one level"]', pause: 1800 },
+                    { say: 'Open just the design to work on it.', do: 'click', target: '.ag-row[row-id="design"] .talxis__baseControl__GroupingToggle button', pause: 1800 },
+                    { say: 'Open one level again and the whole plan is back.', do: 'click', target: '[aria-label="Expand one level"], [title="Expand one level"]', pause: 2200 },
                 ],
             },
             suggestions: ['Open every level of the tree when it loads', 'Add a Priority column with Low, Normal and High'],
@@ -29,13 +28,13 @@ export const guide: IGuideDefinition = {
             example: 'editing',
             demo: {
                 steps: [
-                    { say: 'Give the studio booking to Ana.', do: 'doubleClick', target: 'cell:Book the studio/owner', pause: 500 },
-                    { say: 'Give the studio booking to Ana.', do: 'type', text: 'Ana Lima', pause: 300 },
-                    { say: 'Give the studio booking to Ana.', do: 'press', text: 'Enter', pause: 1800 },
-                    { say: 'The + on a row adds a subtask.', do: 'hover', target: 'row:Cast the models', pause: 400 },
-                    { say: 'The + on a row adds a subtask.', do: 'click', target: '.ag-row[row-id="cast"] button[data-id="addChild"]', pause: 900 },
-                    { say: 'Name it and press Enter.', do: 'type', text: 'Book the hair stylist', pause: 300 },
-                    { say: 'Name it and press Enter.', do: 'press', text: 'Enter', pause: 2200 },
+                    { say: 'The casting needs a hair stylist: the + on its row adds a subtask.', do: 'hover', target: 'row:Cast the models', pause: 400 },
+                    { say: 'The casting needs a hair stylist: the + on its row adds a subtask.', do: 'click', target: '.ag-row[row-id="cast"] button[data-id="addChild"]', pause: 900 },
+                    { say: 'Type its name and press Enter: it is saved at once.', do: 'type', text: 'Book the hair stylist', pause: 300 },
+                    { say: 'Type its name and press Enter: it is saved at once.', do: 'press', text: 'Enter', pause: 1800 },
+                    { say: 'Ana takes it on.', do: 'doubleClick', target: 'cell:Book the hair stylist/owner', pause: 500 },
+                    { say: 'Ana takes it on.', do: 'type', text: 'Ana Lima', pause: 300 },
+                    { say: 'Ana takes it on.', do: 'press', text: 'Enter', pause: 2200 },
                 ],
             },
             suggestions: ['Add new tasks at the bottom of their parent instead of the top', 'Hide the Delete command in the ribbon'],
@@ -46,8 +45,9 @@ export const guide: IGuideDefinition = {
             example: 'dragging',
             demo: {
                 steps: [
-                    { say: 'Book the coach first: drag it above the dinner.', do: 'drag', target: 'cell:Book the coach/subject', by: { x: 0, y: -96 }, pause: 1800 },
-                    { say: 'Then the rooms.', do: 'drag', target: 'cell:Book the rooms/subject', by: { x: 0, y: -54 }, pause: 2500 },
+                    { say: 'Put the travel in date order: drag the coach to the top.', do: 'drag', target: 'cell:Book the coach/subject', by: { x: 0, y: -96 }, pause: 1800 },
+                    { say: 'Then the rooms.', do: 'drag', target: 'cell:Book the rooms/subject', by: { x: 0, y: -54 }, pause: 1800 },
+                    { say: 'The dinner is part of the agenda: drag it between the agenda\'s tasks.', do: 'drag', target: 'cell:Reserve the dinner/subject', by: { x: 0, y: -189 }, pause: 2500 },
                 ],
             },
             suggestions: ['Show a message when a task is moved under another parent', 'Keep the travel tasks inside Arrange travel'],
@@ -58,8 +58,11 @@ export const guide: IGuideDefinition = {
             example: 'gantt',
             demo: {
                 steps: [
-                    { say: 'Hover a bar for its details.', do: 'hover', target: '.gantt_task_line[data-task-id="fitout"]', pause: 2200 },
-                    { say: 'Drag the signage two days later.', do: 'drag', target: '.gantt_task_line[data-task-id="signage"]', by: { x: 60, y: 0 }, pause: 2500 },
+                    { say: 'Hover a bar: the tooltip has its owner, progress and dates.', do: 'hover', target: '.gantt_task_line[data-task-id="fitout"]', pause: 2200 },
+                    { say: 'The sign maker is two days late: drag the signage on.', do: 'drag', target: '.gantt_task_line[data-task-id="signage"] .gantt_task_content', by: { x: 60, y: 0 }, pause: 2200 },
+                    { say: 'The fitters finish: set it to 100% in the grid, and its bar fills.', do: 'doubleClick', target: 'cell:Fit out the shop/done', pause: 500 },
+                    { say: 'The fitters finish: set it to 100% in the grid, and its bar fills.', do: 'type', text: '100', pause: 300 },
+                    { say: 'The fitters finish: set it to 100% in the grid, and its bar fills.', do: 'press', text: 'Enter', pause: 2500 },
                 ],
             },
             suggestions: ['Let the user draw a new task with Ctrl and drag', 'Give the chart more of the width'],

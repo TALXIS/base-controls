@@ -1,6 +1,16 @@
 import React from 'react'
-import { ClientSideGrid, createCellSelectionModule, createClipboardModule, createEditingModule, DatasetControl } from '@talxis/base-controls'
-import { createRotaProvider } from './rota'
+import { Text } from '@fluentui/react'
+import { ClientSideGrid, createCellSelectionModule, createClipboardModule, createEditingModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { createRotaProvider, ROTA_DAYS } from './rota'
+
+const HOURS_NEEDED = 120
+
+const PlannedHours = () => {
+    const provider = useDataProviderEvents(['onRecordColumnValueChanged'])
+    const planned = provider.getRecords().reduce((sum, barista) => sum + ROTA_DAYS.reduce((hours, day) => hours + Number(barista.getValue(day) ?? 0), 0), 0)
+    const verdict = planned >= HOURS_NEEDED ? 'the week is covered' : `${HOURS_NEEDED - planned} hours short`
+    return <Text>{planned} of the {HOURS_NEEDED} hours the shop needs: {verdict}</Text>
+}
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createRotaProvider() })}>
     <DatasetControl.Header>
@@ -13,4 +23,9 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             modules={[createEditingModule(), createCellSelectionModule({ handle: { mode: 'fill' } }), createClipboardModule()]}
         />
     </DatasetControl.Body>
+    <DatasetControl.Footer>
+        <DatasetControl.Footer.Start>
+            <PlannedHours />
+        </DatasetControl.Footer.Start>
+    </DatasetControl.Footer>
 </DatasetControl>

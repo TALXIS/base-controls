@@ -16,9 +16,12 @@ export const guide: IGuideDefinition = {
             example: 'lock-finished',
             demo: {
                 steps: [
-                    { say: 'Double-click a finished task: nothing opens.', do: 'doubleClick', target: 'cell:Reconcile the bank accounts/name', pause: 1500 },
-                    { say: 'Untick it.', do: 'click', target: 'cell:Reconcile the bank accounts/completed', pause: 900 },
-                    { say: 'Now it edits.', do: 'doubleClick', target: 'cell:Reconcile the bank accounts/name', pause: 2200 },
+                    { say: 'The bank accounts are reconciled, so the item is locked. Try to rename it.', do: 'doubleClick', target: 'cell:Reconcile the bank accounts/name', pause: 1800 },
+                    { say: 'To fix it, untick it first.', do: 'click', target: 'cell:Reconcile the bank accounts/completed', pause: 900 },
+                    { say: 'Now the name edits.', do: 'doubleClick', target: 'cell:Reconcile the bank accounts/name', pause: 500 },
+                    { say: 'Now the name edits.', do: 'type', text: 'Reconcile the bank and card accounts', pause: 300 },
+                    { say: 'Now the name edits.', do: 'press', text: 'Enter', pause: 1000 },
+                    { say: 'Tick it again and it is locked once more.', do: 'click', target: 'cell:Reconcile the bank and card accounts/completed', pause: 2200 },
                 ],
             },
             suggestions: ['Lock items that belong to someone else'],
@@ -29,8 +32,9 @@ export const guide: IGuideDefinition = {
             example: 'custom-check',
             demo: {
                 steps: [
-                    { say: 'Star a book you have read: its name fades.', do: 'click', target: 'cell:The Remains of the Day/completed', pause: 2200 },
-                    { say: 'Unstar it and the name comes back.', do: 'click', target: 'cell:The Remains of the Day/completed', pause: 2200 },
+                    { say: 'Finished The Remains of the Day? Star it and the title fades.', do: 'click', target: 'cell:The Remains of the Day/completed', pause: 1800 },
+                    { say: 'Things Fall Apart is read too.', do: 'click', target: 'cell:Things Fall Apart/completed', pause: 1800 },
+                    { say: 'Starred the wrong one? Click again and the title comes back.', do: 'click', target: 'cell:Things Fall Apart/completed', pause: 2200 },
                 ],
             },
             suggestions: ['Draw a green tick in a circle instead of a star', 'Show finished names in italics'],
@@ -41,8 +45,11 @@ export const guide: IGuideDefinition = {
             example: 'item-command',
             demo: {
                 steps: [
-                    { say: 'Point at a bug with no owner.', do: 'hover', target: 'row:Export drops the last row', pause: 600 },
-                    { say: 'Assign it to yourself.', do: 'click', target: 'text:Assign to me', pause: 2200 },
+                    { say: 'Two bugs have no owner. Point at the export bug.', do: 'hover', target: 'cell:Export drops the last row/owner', pause: 700 },
+                    { say: 'Assign it to yourself in one click.', do: 'click', target: 'text:Assign to me', pause: 1800 },
+                    { say: 'The dark mode bug as well.', do: 'hover', target: 'cell:Dark mode hides the logo/owner', pause: 700 },
+                    { say: 'The dark mode bug as well.', do: 'click', target: 'text:Assign to me', pause: 1800 },
+                    { say: 'Bugs with an owner offer no command.', do: 'hover', target: 'cell:Search ignores accents/owner', pause: 2000 },
                 ],
             },
             suggestions: ['Add Clear the owner to items that have one', 'Add a command that moves the due date a week later'],

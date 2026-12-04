@@ -16,10 +16,12 @@ export const guide: IGuideDefinition = {
             example: 'bar-colours',
             demo: {
                 steps: [
-                    { say: 'Mark it 100% done.', do: 'doubleClick', target: 'cell:Sign the headliner/done', pause: 500 },
-                    { say: 'Mark it 100% done.', do: 'type', text: '100', pause: 300 },
-                    { say: 'Mark it 100% done.', do: 'press', text: 'Enter', pause: 600 },
-                    { say: 'The bar turns green.', do: 'show', target: '.gantt_task_line[data-task-id="headliner"]', pause: 2200 },
+                    { say: 'Sign the headliner: set it to 100% and its bar turns green.', do: 'doubleClick', target: 'cell:Sign the headliner/done', pause: 500 },
+                    { say: 'Sign the headliner: set it to 100% and its bar turns green.', do: 'type', text: '100', pause: 300 },
+                    { say: 'Sign the headliner: set it to 100% and its bar turns green.', do: 'press', text: 'Enter', pause: 2200 },
+                    { say: 'The stage hire is reopened at 80%. Its due date has passed, so it turns red.', do: 'doubleClick', target: 'cell:Hire the stage/done', pause: 500 },
+                    { say: 'The stage hire is reopened at 80%. Its due date has passed, so it turns red.', do: 'type', text: '80', pause: 300 },
+                    { say: 'The stage hire is reopened at 80%. Its due date has passed, so it turns red.', do: 'press', text: 'Enter', pause: 2500 },
                 ],
             },
             suggestions: ['Colour the bars by owner', 'Make tasks due this week orange'],
@@ -30,8 +32,11 @@ export const guide: IGuideDefinition = {
             example: 'tooltip',
             demo: {
                 steps: [
-                    { say: 'Hover a bar for its card.', do: 'hover', target: '.gantt_task_line[data-task-id="interview"]', pause: 2500 },
-                    { say: 'Each task has its own status.', do: 'hover', target: '.gantt_task_line[data-task-id="cover"]', pause: 2500 },
+                    { say: 'The chef interview is stuck. Hover it: status, owner and reviewer.', do: 'hover', target: '.gantt_task_line[data-task-id="interview"]', pause: 2500 },
+                    { say: 'Clara unblocks it in the grid.', do: 'doubleClick', target: 'cell:Chef interview/status', pause: 800 },
+                    { say: 'Clara unblocks it in the grid.', do: 'click', target: '[role=option][title="In progress"]', pause: 1200 },
+                    { say: 'The card reads the record, so it is up to date.', do: 'hover', target: '.gantt_task_line[data-task-id="interview"]', pause: 2500 },
+                    { say: 'The card reads the record, so it is up to date.', do: 'hover', target: '.gantt_scale_cell', pause: 800 },
                 ],
             },
             suggestions: ['Show how many days are left until the due date', 'Leave the reviewer out of the tooltip of finished tasks'],
@@ -42,8 +47,9 @@ export const guide: IGuideDefinition = {
             example: 'chart-text',
             demo: {
                 steps: [
-                    { say: 'Zoom out: the weeks are renumbered.', do: 'click', target: '[aria-label="Zoom out"]', pause: 900 },
-                    { say: 'Zoom out: the weeks are renumbered.', do: 'click', target: '[aria-label="Zoom out"]', pause: 2200 },
+                    { say: 'Each bar carries its owner. Drag the south lane: Pete goes with it.', do: 'drag', target: '.gantt_task_line[data-task-id="south"] .gantt_task_content', by: { x: 70, y: 0 }, pause: 2200 },
+                    { say: 'Zoom out: the scale numbers the weeks of the plan.', do: 'click', target: '[aria-label="Zoom out"]', pause: 900 },
+                    { say: 'Zoom out: the scale numbers the weeks of the plan.', do: 'click', target: '[aria-label="Zoom out"]', pause: 2500 },
                 ],
             },
             suggestions: ['Show the % done inside each bar', 'Number the months of the plan instead of the weeks'],

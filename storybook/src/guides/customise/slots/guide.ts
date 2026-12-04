@@ -15,8 +15,10 @@ export const guide: IGuideDefinition = {
             example: 'props',
             demo: {
                 steps: [
-                    { say: 'Click the Download icon: its menu opens as before.', do: 'click', target: '[aria-label="Download"]', pause: 2600 },
-                    { say: 'Click the Download icon: its menu opens as before.', do: 'press', text: 'Escape', pause: 600 },
+                    { say: 'Same four commands, drawn as icons by your slot.', do: 'show', target: '[aria-label="Download"]', pause: 1600 },
+                    { say: 'Open the Download icon: its menu is the default one.', do: 'click', target: '[aria-label="Download"]', pause: 1200 },
+                    { say: 'Pick As CSV: the command runs as it does on the full ribbon.', do: 'click', target: 'text:As CSV', pause: 600 },
+                    { say: 'Pick As CSV: the command runs as it does on the full ribbon.', do: 'press', text: 'Escape', pause: 1800 },
                 ],
             },
             suggestions: ['Keep Send invoice with its text and the rest as icons', 'Draw Delete in red'],
@@ -41,7 +43,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:Your slots', label: 'No first, last or count' }],
                 steps: [
-                    { say: 'Press Next on yours: both pagings move to page 2.', do: 'click', target: '[class*=datasetControlFooterEnd] [aria-label="Next"]', pause: 2000 },
+                    { say: 'Both pagings drive the same grid; yours only steps back and forth.', do: 'show', target: '[class*=datasetControlFooterEnd] [aria-label="Next"]', pause: 1600 },
+                    { say: 'Press Next on yours: both move to page 2.', do: 'click', target: '[class*=datasetControlFooterEnd] [aria-label="Next"]', pause: 2000 },
+                    { say: 'Previous on the default brings both back.', do: 'click', target: '[class*=datasetControlFooterStart] [aria-label="Previous"]', pause: 2200 },
                 ],
             },
             suggestions: ['Draw previous and next with their text', 'Leave out the page number as well'],
@@ -64,7 +68,10 @@ export const guide: IGuideDefinition = {
             example: 'pins',
             demo: {
                 steps: [
-                    { say: 'Click a pin: your pin still opens the store\'s popup.', do: 'click', target: '.leaflet-marker-icon', pause: 2800 },
+                    { say: 'Your pin reads its store\'s status: green is open. Click Lyon.', do: 'click', target: '.leaflet-marker-pane > :nth-child(1)', pause: 2000 },
+                    { say: 'Show only the stores still to come.', do: 'click', target: 'text:All stores', pause: 700 },
+                    { say: 'Show only the stores still to come.', do: 'click', target: 'text:Coming soon', pause: 1200 },
+                    { say: 'Orange is fitting out, purple is planned: each pin from its own record.', do: 'show', target: '.leaflet-marker-pane > :nth-child(1)', pause: 2600 },
                 ],
             },
             suggestions: ['Make the pins of open stores bigger', 'Put the number of seats in the middle of each pin'],

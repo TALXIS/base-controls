@@ -48,10 +48,14 @@ export const guide: IGuideDefinition = {
             text: 'Offer your own list of lengths; the user can still type any other.',
             example: 'presets',
             demo: {
-                highlights: [{ target: '[data-id="cell-appointment"] .ms-ComboBox button', label: 'Your slot lengths' }],
+                highlights: [{ target: '[data-id="cell-treatment"] .ms-ComboBox button', label: 'Your slot lengths' }],
                 steps: [
-                    { say: 'Open the list of slot lengths.', do: 'click', target: '[data-id="cell-appointment"] .ms-ComboBox button', pause: 1200 },
-                    { say: 'Pick 45 minutes.', do: 'click', target: 'text:45 minutes', pause: 2200 },
+                    { say: 'A first visit needs a full hour of treatment. Open your slot lengths.', do: 'click', target: '[data-id="cell-treatment"] .ms-ComboBox button', pause: 1200 },
+                    { say: 'Pick 1 hour: the visit now runs to 10:15.', do: 'click', target: 'text:1 hour', pause: 2000 },
+                    { say: 'The exercises take 20 minutes, which is not on the list. Type it.', do: 'click', target: '[data-id="cell-exercises"] input', pause: 300 },
+                    { say: 'The exercises take 20 minutes, which is not on the list. Type it.', do: 'type', text: ' 20 minutes', pause: 600 },
+                    { say: 'Leave the field: it counts like any choice, and the visit ends at 10:20.', do: 'click', target: '[data-id="cell-treatment"] input', pause: 200 },
+                    { say: 'Leave the field: it counts like any choice, and the visit ends at 10:20.', do: 'press', text: 'Escape', pause: 2600 },
                 ],
             },
             suggestions: ['Offer slots from 10 minutes to 1 hour in steps of 10'],
@@ -100,8 +104,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: '[data-id="cell-baking"] .ms-ComboBox button', label: 'Choices with minutes' }],
                 steps: [
-                    { say: 'Open the list: each choice shows its minutes.', do: 'click', target: '[data-id="cell-baking"] .ms-ComboBox button', pause: 1500 },
-                    { say: 'Pick 45 minutes.', do: 'click', target: 'text:45 minutes', pause: 2200 },
+                    { say: 'How long does the loaf bake? Your hint says what to type.', do: 'show', target: '[data-id="cell-baking"] input', pause: 1800 },
+                    { say: 'Open the list: your minutes sit beside each choice.', do: 'click', target: '[data-id="cell-baking"] .ms-ComboBox button', pause: 1800 },
+                    { say: 'Three quarters of an hour it is: pick 45 minutes.', do: 'click', target: 'text:45 minutes', pause: 2400 },
                 ],
             },
             suggestions: ['Show the choices in bold', 'Make the list wider than the field with `dropdownWidth`'],

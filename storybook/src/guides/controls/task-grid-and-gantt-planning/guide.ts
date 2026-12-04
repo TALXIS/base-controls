@@ -12,14 +12,18 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Tasks that wait',
-            text: 'Arrows link tasks that wait for another, and the store pushes them along when one slips.',
+            text: 'Arrows link tasks that wait, and the store reschedules them and their parents when one slips.',
             example: 'dependencies',
             demo: {
                 steps: [
-                    { say: 'Packing the desks slips by five days: drag the bar and see what moves.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"] .gantt_task_content', by: { x: 170, y: 0 }, pause: 2800 },
-                    { say: 'The furniture and the network wait for the desks, so they move too.', do: 'show', target: '.gantt_task_line[data-task-id="network"]', pause: 2200 },
+                    { say: 'Packing the desks runs five days late: drag its bar and watch the plan.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"] .gantt_task_content', by: { x: 170, y: 0 }, pause: 2800 },
+                    { say: 'The furniture, the network and the first day wait for the desks, so they slide too.', do: 'show', target: '.gantt_task_line[data-task-id="network"]', pause: 2200 },
+                    { say: 'Pack up and Move in stretch to cover their subtasks.', do: 'show', target: '.gantt_task_line[data-task-id="pack"]', pause: 2200 },
                     { say: 'Pull the network ahead of the furniture: it goes back to wait its turn.', do: 'drag', target: '.gantt_task_line[data-task-id="network"] .gantt_task_content', by: { x: -170, y: 0 }, pause: 2800 },
-                    { say: 'The grid holds the same dates.', do: 'show', target: 'cell:Set up the network/start', pause: 2000 },
+                    { say: 'Finish the desks in the grid.', do: 'doubleClick', target: 'cell:Pack the desks/done', pause: 500 },
+                    { say: 'Finish the desks in the grid.', do: 'type', text: '100', pause: 300 },
+                    { say: 'Finish the desks in the grid.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'Pack up rolls its % done up from its subtasks.', do: 'show', target: 'cell:Pack up/done', pause: 2200 },
                 ],
             },
             suggestions: ['Colour the arrows into the first day in red', 'Start every new dependency from the end of the task before it'],
@@ -43,13 +47,14 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Draw tasks on the chart',
-            text: 'Ctrl-drag draws a new task, and Alt-drag gives dates to a task with none.',
+            text: 'Click a bar to select its task, Ctrl-drag to draw a new task, Alt-drag to date one with none.',
             example: 'drawing',
             demo: {
                 highlights: [{ target: 'row:Write the press release', label: 'No dates yet' }],
                 steps: [
-                    { say: 'Click a bar: its row is selected in the grid.', do: 'click', target: '.gantt_task_line[data-task-id="reviews"]', pause: 1800 },
-                    { say: 'Click another: the selection follows.', do: 'click', target: '.gantt_task_line[data-task-id="ads"]', pause: 2200 },
+                    { say: 'Which task is that bar? Click it: the grid selects its row.', do: 'click', target: '.gantt_task_line[data-task-id="reviews"]', pause: 1800 },
+                    { say: 'Click another: the selection follows, and the line below names it.', do: 'click', target: '.gantt_task_line[data-task-id="ads"]', pause: 2200 },
+                    { say: 'The press release has no dates yet: hold Alt and drag across its row to draw them.', do: 'show', target: '.gantt_task_row[data-task-id="press"]', pause: 2800 },
                 ],
             },
             suggestions: ['Show the drawn dates in a message after each new task', 'Let the user select bars with Shift and a box'],
@@ -60,8 +65,10 @@ export const guide: IGuideDefinition = {
             example: 'project',
             demo: {
                 steps: [
-                    { say: 'The release lands after Project end: drag it back.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
-                    { say: 'Pull the store review in too.', do: 'drag', target: '.gantt_task_line[data-task-id="review"]', by: { x: -130, y: 0 }, pause: 2500 },
+                    { say: 'App 2.0 has four weeks, from Project start to Project end.', do: 'show', target: 'text:Project end', pause: 2200 },
+                    { say: 'The release lands after the end: drag it back inside.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
+                    { say: 'The store review has to come before it.', do: 'drag', target: '.gantt_task_line[data-task-id="review"]', by: { x: -130, y: 0 }, pause: 2000 },
+                    { say: 'Zoom to fit frames the whole project.', do: 'click', target: 'text:Zoom to fit', pause: 2500 },
                 ],
             },
             suggestions: ['Hide the today marker', 'Draw the project end as a dotted red line'],

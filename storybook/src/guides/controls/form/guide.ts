@@ -15,9 +15,14 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'Type letters into the credit limit…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
-                    { say: 'Type letters into the credit limit…', do: 'type', text: 'lots', pause: 300 },
-                    { say: 'Save checks the value: it is not a number.', do: 'click', target: 'text:Save', pause: 2500 },
+                    { say: 'Contoso is growing. Raise its credit limit to 55,000.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
+                    { say: 'Contoso is growing. Raise its credit limit to 55,000.', do: 'type', text: '55000', pause: 300 },
+                    { say: 'Leave the field: it shows as money, and your handler hears the change.', do: 'click', target: '[data-id="cell-phone"] input', pause: 1000 },
+                    { say: 'Leave the field: it shows as money, and your handler hears the change.', do: 'show', target: 'text:Last changed field: creditlimit', pause: 1200 },
+                    { say: 'The ribbon marks the record as changed.', do: 'show', target: 'text:Unsaved changes', pause: 1300 },
+                    { say: 'Now a slip: words where a number belongs.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
+                    { say: 'Now a slip: words where a number belongs.', do: 'type', text: 'a lot', pause: 300 },
+                    { say: 'Save checks every field first, and this one is not a number.', do: 'click', target: 'text:Save', pause: 2400 },
                 ],
             },
             suggestions: [
@@ -31,8 +36,13 @@ export const guide: IGuideDefinition = {
             example: 'layout',
             demo: {
                 steps: [
-                    { say: 'Open the Address tab.', do: 'click', target: '[data-id="tab-header-address"]', pause: 1200 },
-                    { say: 'Its section puts two cells in a row, with labels on top.', do: 'show', target: 'text:Head office', pause: 2000 },
+                    { say: 'Summary sets Contact and Company side by side, in two columns.', do: 'show', target: 'text:Company', pause: 1500 },
+                    { say: 'Fabrikam moved to Hamburg. The address is on its own tab.', do: 'click', target: '[data-id="tab-header-address"]', pause: 1000 },
+                    { say: 'Two cells a row with labels on top. Type the new city.', do: 'click', target: '[data-id="cell-city"] input', pause: 200 },
+                    { say: 'Two cells a row with labels on top. Type the new city.', do: 'type', text: 'Hamburg', pause: 600 },
+                    { say: 'Look back at Summary…', do: 'click', target: '[data-id="tab-header-summary"]', pause: 1000 },
+                    { say: '…and return: the new city is still there.', do: 'click', target: '[data-id="tab-header-address"]', pause: 900 },
+                    { say: '…and return: the new city is still there.', do: 'show', target: '[data-id="cell-city"] input', pause: 1500 },
                 ],
             },
             suggestions: [
@@ -46,10 +56,12 @@ export const guide: IGuideDefinition = {
             example: 'validation',
             demo: {
                 steps: [
-                    { say: 'Save: the empty email and the mobile without +420 stop it.', do: 'click', target: 'text:Save', pause: 2200 },
-                    { say: 'Add the country code…', do: 'click', target: '[data-id="cell-mobilephone"] input', pause: 300 },
-                    { say: 'Add the country code…', do: 'type', text: '+420 602 123 456', pause: 300 },
-                    { say: 'The rule is met: only the email is left.', do: 'click', target: 'text:Save', pause: 2500 },
+                    { say: 'Jana is a new contact. Save her as she is.', do: 'click', target: 'text:Save', pause: 2000 },
+                    { say: 'Two things stop it: no email, and a mobile without +420. Fix the mobile.', do: 'click', target: '[data-id="cell-mobilephone"] input', pause: 200 },
+                    { say: 'Two things stop it: no email, and a mobile without +420. Fix the mobile.', do: 'type', text: '+420 602 123 456', pause: 600 },
+                    { say: 'Leave the field and your rule is met. Now the email.', do: 'click', target: '[data-id="cell-email"] input', pause: 200 },
+                    { say: 'Leave the field and your rule is met. Now the email.', do: 'type', text: 'jana.novakova@contoso.example', pause: 300 },
+                    { say: 'Save again: it goes through.', do: 'click', target: 'text:Save', pause: 2200 },
                 ],
             },
             suggestions: [
@@ -63,10 +75,14 @@ export const guide: IGuideDefinition = {
             example: 'saving',
             demo: {
                 steps: [
-                    { say: 'Raise the credit limit to 60,000…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
-                    { say: 'Raise the credit limit to 60,000…', do: 'type', text: '60000', pause: 300 },
-                    { say: 'The form knows there are unsaved changes. Save…', do: 'click', target: 'text:Save', pause: 1500 },
-                    { say: 'The server refuses it and says why.', do: 'show', target: '.ms-MessageBar', pause: 2500 },
+                    { say: 'Northwind asks for a 60,000 credit limit.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
+                    { say: 'Northwind asks for a 60,000 credit limit.', do: 'type', text: '60000', pause: 300 },
+                    { say: 'Save. The form waits for your server…', do: 'click', target: 'text:Save', pause: 1200 },
+                    { say: '…which refuses. The message names the field and says why.', do: 'show', target: '.ms-MessageBar', pause: 2200 },
+                    { say: 'Settle for 50,000, the most you can give without finance.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
+                    { say: 'Settle for 50,000, the most you can give without finance.', do: 'type', text: '50000', pause: 300 },
+                    { say: 'Save again.', do: 'click', target: 'text:Save', pause: 1400 },
+                    { say: 'Saved, with no unsaved changes left.', do: 'show', target: 'text:Last save: saved', pause: 1800 },
                 ],
             },
             suggestions: [
@@ -81,8 +97,10 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: '[data-icon-name="Lock"]', label: 'Always read-only' }],
                 steps: [
-                    { say: 'Mark it sent: every field locks.', do: 'click', target: 'button[role=switch]', pause: 2000 },
-                    { say: 'Unmark it: the fields open again, the number stays locked.', do: 'click', target: 'button[role=switch]', pause: 2000 },
+                    { say: 'Until the invoice goes out, the amount can still change.', do: 'click', target: '[data-id="cell-amount"] input', pause: 200 },
+                    { say: 'Until the invoice goes out, the amount can still change.', do: 'type', text: '12980', pause: 600 },
+                    { say: 'Send it to the customer: every field locks.', do: 'click', target: 'button[role=switch]', pause: 1600 },
+                    { say: 'Each one shows a lock, like the invoice number that never opens.', do: 'show', target: '[data-id="cell-amount"] input', pause: 2000 },
                 ],
             },
             suggestions: [

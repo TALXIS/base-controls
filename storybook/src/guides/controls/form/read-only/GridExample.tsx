@@ -12,7 +12,7 @@ const GridExample = () => {
             <Form.Section label='Invoice' layout={{ lg: 1 }}>
                 <Form.Field name='invoicenumber'><Form.Cell><Form.Control disabled /></Form.Cell></Form.Field>
                 <Form.Field name='customer'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
-                <Form.Field name='amount'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
+                <Form.Field name='amount'><Form.Cell id='amount'><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
                 <Form.Field name='paymentterms'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
                 <Form.Field name='duedate'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
             </Form.Section>

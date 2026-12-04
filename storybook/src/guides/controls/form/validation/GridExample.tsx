@@ -20,7 +20,7 @@ const GridExample = () => {
         <Form.Notifications />
         <Form.Section label='Contact' layout={{ lg: 1 }}>
             <Form.Field name='fullname'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-            <Form.Field name='emailaddress1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+            <Form.Field name='emailaddress1'><Form.Cell id='email'><Form.Control /></Form.Cell></Form.Field>
             <Form.Field name='mobilephone' validation={mobileValidation}><Form.Cell id='mobilephone'><Form.Control /></Form.Cell></Form.Field>
             <Form.Field name='jobtitle'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             <Form.Field name='postalcode'><Form.Cell><Form.Control /></Form.Cell></Form.Field>

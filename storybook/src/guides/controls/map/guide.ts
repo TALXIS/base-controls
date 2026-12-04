@@ -15,7 +15,9 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'Click a pin: its popup lists the record\'s fields.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
+                    { say: 'Six capitals, six pins, and the map fits them all. Click Berlin.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 2200 },
+                    { say: 'Its popup lists the record. Warsaw next: one popup at a time.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 2200 },
+                    { say: 'Click the pin again to close it.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 1200 },
                 ],
             },
             suggestions: [
@@ -29,11 +31,13 @@ export const guide: IGuideDefinition = {
             example: 'search',
             demo: {
                 steps: [
-                    { say: 'Pick a region from the views.', do: 'click', target: 'text:All offices', pause: 800 },
-                    { say: 'Only the North offices are left, and the map fits them.', do: 'click', target: 'text:North region', pause: 2000 },
-                    { say: 'Search works the same way.', do: 'click', target: 'input[placeholder*="Search"]', pause: 300 },
-                    { say: 'Search works the same way.', do: 'type', text: 'Oslo', pause: 300 },
-                    { say: 'One office matches: the map zooms to it.', do: 'press', text: 'Enter', pause: 2500 },
+                    { say: 'Which offices are in the north? Pick the region from the views.', do: 'click', target: 'text:All offices', pause: 800 },
+                    { say: 'Which offices are in the north? Pick the region from the views.', do: 'click', target: 'text:North region', pause: 2200 },
+                    { say: 'Search inside it for Oslo: the map zooms to the one match.', do: 'click', target: 'input[placeholder*="Search"]', pause: 300 },
+                    { say: 'Search inside it for Oslo: the map zooms to the one match.', do: 'type', text: 'Oslo', pause: 300 },
+                    { say: 'Search inside it for Oslo: the map zooms to the one match.', do: 'press', text: 'Enter', pause: 2500 },
+                    { say: 'Lisbon has no office, so the map keeps its view.', do: 'type', text: 'Lisbon', pause: 300 },
+                    { say: 'Lisbon has no office, so the map keeps its view.', do: 'press', text: 'Enter', pause: 2500 },
                 ],
             },
             suggestions: [
@@ -47,8 +51,11 @@ export const guide: IGuideDefinition = {
             example: 'selection',
             demo: {
                 steps: [
-                    { say: 'Open another venue.', do: 'click', target: '.leaflet-marker-icon', pause: 1000 },
-                    { say: 'Add it: its pin turns red and it joins the list.', do: 'click', target: 'text:Add to the roadshow', pause: 2500 },
+                    { say: 'The roadshow starts in Prague. Open the Berlin venue.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(7)', pause: 1200 },
+                    { say: 'Add it: its pin turns red and it joins the list below.', do: 'click', target: 'text:Add to the roadshow', pause: 2000 },
+                    { say: 'Warsaw as well.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(6)', pause: 1000 },
+                    { say: 'Warsaw as well.', do: 'click', target: 'text:Add to the roadshow', pause: 2000 },
+                    { say: 'Warsaw as well.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(6)', pause: 1200 },
                 ],
             },
             suggestions: [
@@ -62,7 +69,8 @@ export const guide: IGuideDefinition = {
             example: 'tiles',
             demo: {
                 steps: [
-                    { say: 'Switch to OpenStreetMap\'s own light tiles.', do: 'click', target: 'button[role=switch]', pause: 2500 },
+                    { say: 'These tiles are dark whatever the app theme. Switch to the light ones.', do: 'click', target: 'button[role=switch]', pause: 2500 },
+                    { say: 'And back to dark.', do: 'click', target: 'button[role=switch]', pause: 2000 },
                 ],
             },
             suggestions: [

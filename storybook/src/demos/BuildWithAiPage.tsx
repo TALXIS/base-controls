@@ -1,6 +1,6 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
-import { Dropdown, Icon, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { DefaultButton, Dropdown, Icon, IconButton, ITheme, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { storyHref, toStoryId } from './demo'
 import { PageHeader } from '../guides/page-header'
@@ -43,35 +43,39 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         ...theme.fonts.medium,
         color: theme.semanticColors.bodyText,
     },
-    steps: {
+    tile: {
         alignSelf: 'stretch',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-        alignItems: 'start',
-        gap: 20,
-    },
-    step: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 14,
-        padding: 24,
-        borderRadius: 14,
+        borderRadius: 12,
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
         background: theme.semanticColors.bodyBackground,
         boxShadow: theme.effects.elevation4,
+        overflow: 'hidden',
     },
-    stepHead: {
-        display: 'flex',
+    list: {
+        margin: 0,
+        padding: 0,
+        listStyle: 'none',
+    },
+    step: {
+        display: 'grid',
+        gridTemplateColumns: '32px 220px minmax(0, 1fr)',
         alignItems: 'center',
-        gap: 12,
+        columnGap: 16,
+        rowGap: 8,
+        padding: '16px 20px',
+        selectors: {
+            ':not(:first-child)': { borderTop: `1px solid ${theme.semanticColors.bodyDivider}` },
+        },
+        '@media (max-width: 760px)': {
+            gridTemplateColumns: '32px minmax(0, 1fr)',
+        },
     },
     stepNumber: {
-        flex: '0 0 auto',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 32,
-        height: 32,
+        width: 28,
+        height: 28,
         borderRadius: '50%',
         fontWeight: 600,
         color: theme.palette.white,
@@ -81,43 +85,89 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         ...theme.fonts.mediumPlus,
         fontWeight: 600,
     },
-    subtext: {
-        color: theme.semanticColors.bodyText,
+    stepBody: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 6,
+        minWidth: 0,
+        '@media (max-width: 760px)': {
+            gridColumn: '2',
+        },
     },
     command: {
-        fontFamily: 'Consolas, Menlo, monospace',
-        fontSize: 13,
-        padding: '10px 14px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        maxWidth: 560,
+        padding: '0 0 0 12px',
         borderRadius: theme.effects.roundedCorner4,
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
         background: theme.palette.neutralLighterAlt,
+    },
+    commandText: {
+        flex: 1,
         overflowX: 'auto',
         whiteSpace: 'pre',
+        fontFamily: 'Consolas, Menlo, monospace',
+        fontSize: 13,
     },
     prompts: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 10,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
+        gap: '8px 24px',
+        margin: 0,
+        padding: 0,
+        listStyle: 'none',
     },
     prompt: {
         display: 'flex',
         alignItems: 'flex-start',
-        gap: 10,
+        gap: 8,
     },
     promptIcon: {
         marginTop: 3,
         color: theme.palette.themePrimary,
     },
-    picker: {
-        minWidth: 320,
+    strip: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 16,
+        padding: '16px 20px',
     },
-    frame: {
-        alignSelf: 'stretch',
-        borderRadius: 14,
-        border: `1px solid ${theme.semanticColors.bodyDivider}`,
-        overflow: 'hidden',
+    stripText: {
+        flex: 1,
+        minWidth: 240,
+    },
+    fileBar: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        padding: '8px 12px',
+        borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
+        background: theme.palette.neutralLighterAlt,
+    },
+    picker: {
+        minWidth: 260,
     },
 })
+
+const INSTALL = 'npm install @talxis/base-controls @talxis/client-libraries'
+
+const Command = (props: { text: string }) => {
+    const theme = useTheme()
+    const styles = React.useMemo(() => getStyles(theme), [theme])
+    const [isCopied, setIsCopied] = React.useState(false)
+    const copy = async () => {
+        await navigator.clipboard?.writeText(props.text)
+        setIsCopied(true)
+        window.setTimeout(() => setIsCopied(false), 1500)
+    }
+    return <div className={styles.command}>
+        <code className={styles.commandText}>{props.text}</code>
+        <IconButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} title='Copy' ariaLabel={`Copy ${props.text}`} onClick={copy} />
+    </div>
+}
 
 const EXAMPLE_PROMPTS = [
     'Add a deals list with views for open and won deals, inline editing and a total under the amount.',
@@ -138,47 +188,57 @@ export const BuildWithAiPage = () => {
     return <div className={styles.root}>
         <PageHeader title='Build with AI' iconName='Robot' lead='Your coding agent builds with the library, not around it.' />
 
-        <div className={styles.section}>
+        <section className={styles.section} aria-label='In your project'>
             <h2 className={styles.sectionTitle}>In your project</h2>
-            <div className={styles.steps}>
-                <div className={styles.step}>
-                    <div className={styles.stepHead}><span className={styles.stepNumber}>1</span><Text className={styles.stepTitle}>Install</Text></div>
-                    <code className={styles.command}>npm install @talxis/base-controls</code>
-                </div>
-                <div className={styles.step}>
-                    <div className={styles.stepHead}><span className={styles.stepNumber}>2</span><Text className={styles.stepTitle}>Give your agent the manual</Text></div>
-                    <code className={styles.command}>npx base-controls-agent</code>
-                    <Text className={styles.subtext}>Works with Claude Code, Copilot, Cursor and Codex.</Text>
-                </div>
-                <div className={styles.step}>
-                    <div className={styles.stepHead}><span className={styles.stepNumber}>3</span><Text className={styles.stepTitle}>Ask for what you need</Text></div>
-                    <div className={styles.prompts}>
-                        {EXAMPLE_PROMPTS.map(prompt => <div key={prompt} className={styles.prompt}>
+            <ol className={`${styles.tile} ${styles.list}`}>
+                <li className={styles.step}>
+                    <span className={styles.stepNumber}>1</span>
+                    <Text className={styles.stepTitle}>Install</Text>
+                    <div className={styles.stepBody}><Command text={INSTALL} /></div>
+                </li>
+                <li className={styles.step}>
+                    <span className={styles.stepNumber}>2</span>
+                    <Text className={styles.stepTitle}>Give your agent the manual</Text>
+                    <div className={styles.stepBody}>
+                        <Command text='npx base-controls-agent' />
+                        <Text>Works with Claude Code, Copilot, Cursor and Codex.</Text>
+                    </div>
+                </li>
+                <li className={styles.step}>
+                    <span className={styles.stepNumber}>3</span>
+                    <Text className={styles.stepTitle}>Ask for what you need</Text>
+                    <ul className={`${styles.stepBody} ${styles.prompts}`}>
+                        {EXAMPLE_PROMPTS.map(prompt => <li key={prompt} className={styles.prompt}>
                             <Icon iconName='Lightbulb' className={styles.promptIcon} />
                             <Text>{prompt}</Text>
-                        </div>)}
-                    </div>
-                </div>
-            </div>
-        </div>
+                        </li>)}
+                    </ul>
+                </li>
+            </ol>
+        </section>
 
-        <div className={styles.section}>
+        <section className={styles.section} aria-label='Here in the docs'>
             <h2 className={styles.sectionTitle}>Here in the docs</h2>
-            <Text className={styles.sectionLead}>Ask AI on any example: copy the prompt, paste the reply. No key needed.</Text>
-            <PrimaryButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' href={storyHref(toStoryId('Playground', 'Playground'))} target='_top' />
-        </div>
+            <div className={`${styles.tile} ${styles.strip}`}>
+                <Text className={styles.stripText}>Every example has Ask AI: describe a change, copy the prompt, paste the reply back. No key needed.</Text>
+                <DefaultButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' onClick={() => window.open(storyHref(toStoryId('Playground', 'Playground')), '_top')} />
+            </div>
+        </section>
 
-        <div className={styles.section}>
+        <section className={styles.section} aria-label='The knowledge base'>
             <h2 className={styles.sectionTitle}>The knowledge base</h2>
-            <Dropdown
-                className={styles.picker}
-                label='File'
-                selectedKey={fileName}
-                options={KNOWLEDGE.map(candidate => ({ key: candidate.name, text: candidate.name }))}
-                onChange={(_event, option) => setFileName(option && String(option.key))} />
-            <div className={styles.frame}>
+            <div className={styles.tile}>
+                <div className={styles.fileBar}>
+                    <Icon iconName='TextDocument' />
+                    <Dropdown
+                        className={styles.picker}
+                        ariaLabel='File'
+                        selectedKey={fileName}
+                        options={KNOWLEDGE.map(candidate => ({ key: candidate.name, text: candidate.name }))}
+                        onChange={(_event, option) => setFileName(option && String(option.key))} />
+                </div>
                 <Editor height='560px' language='markdown' value={file?.text ?? ''} theme={monacoTheme} options={{ ...baseEditorOptions, readOnly: true, domReadOnly: true, lineNumbers: 'off', padding: { top: 12, bottom: 12 } }} />
             </div>
-        </div>
+        </section>
     </div>
 }

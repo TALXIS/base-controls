@@ -222,5 +222,8 @@ defineIsolatedContent('deals', FramedDeals)
 - **Frame: no icons / no theme.** The frame is a separate window: render `App` inside the content and pass the theme as a prop for its `appTheme`.
 - **Frame: `instanceof` fails.** Objects from the page belong to the page's realm (`error instanceof Error` is false); read fields instead.
 - **Frame: popups clipped, shortcuts dead.** Callouts cannot leave the iframe; key and click events stay inside it.
+- **Frame: content does not fill a fixed `height`.** The frame's document fills it, the content does not: give the content's `App` a `className` with `height: '100%'` and its control `height='100%'`.
+- **Frame: new globals not seen.** `prepareWindow` runs once, as the frame loads, and `frame.height` is read at mount; remount the host with a new `key` to change them.
+- **Frame: global read on the page, not in the frame.** Inside the content `window` is the frame's own window; module-level code of a one-bundle app runs in both.
 - **Frame is not a security boundary.** Same origin; it isolates styles and globals only.
 - **Fluent `CommandBar`/`Callout` in a themed area** draw in the local theme and fold only on window resize; use base-controls' versions.

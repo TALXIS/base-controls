@@ -7,7 +7,7 @@ import * as GanttPackage from '@talxis/base-controls/controls/task-grid/gantt'
 import * as ClientLibrariesPackage from '@talxis/client-libraries'
 import { GRID_SANDBOX_IMPORT_ONLY, GRID_SANDBOX_PACKAGES, GRID_SANDBOX_SCOPE } from './gridSandboxScope'
 import { createDealsProvider } from './data'
-import { createSandboxFrameScripts } from '../isolated-frame/sandboxFrame'
+import { createSandboxFrameScripts, SandboxFrameGate } from '../isolated-frame/sandboxFrame'
 
 const SCOPE_NAMES = [...Object.keys(GRID_SANDBOX_SCOPE), 'provider', 'SANDBOX_FRAME_SCRIPTS']
 
@@ -158,8 +158,10 @@ const compileGridExample = (files: IGridExampleFile[], scope: ISandboxScope, pro
     }
 }
 
+const isFramed = (files: IGridExampleFile[]) => files.some(file => file.code.includes('SANDBOX_FRAME_SCRIPTS'))
+
 //only an example that isolates a component makes the blob its frame runs
-const getSandboxFrameScripts = (files: IGridExampleFile[]): IsolatedFrameScript[] => files.some(file => file.code.includes('SANDBOX_FRAME_SCRIPTS')) ? createSandboxFrameScripts(files) : []
+const getSandboxFrameScripts = (files: IGridExampleFile[]): IsolatedFrameScript[] => isFramed(files) ? createSandboxFrameScripts(files) : []
 
 /** Runs every file of a live example inside an isolated frame, so the content they register is found there. */
 export const runGridExampleInFrame = (files: IGridExampleFile[]): void => {
@@ -199,9 +201,10 @@ export const GridLivePreview = (props: IGridLivePreviewProps) => {
         return <pre>{compiled.error}</pre>
     }
     const PreviewComponent = compiled.Component
+    const preview = <PreviewComponent {...props.previewProps} />
     //keyed by the code: an edit remounts the grid
     return <GridPreviewBoundary key={code} onError={message => setRuntimeError({ code, message })}>
-        <PreviewComponent {...props.previewProps} />
+        {isFramed(props.files) ? <SandboxFrameGate>{preview}</SandboxFrameGate> : preview}
     </GridPreviewBoundary>
 }
 

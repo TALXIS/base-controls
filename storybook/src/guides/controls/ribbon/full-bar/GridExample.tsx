@@ -1,9 +1,10 @@
 import React from 'react'
-import { Stack, Text } from '@fluentui/react'
+import { Slider, Stack, Text } from '@fluentui/react'
 import { IRibbonCommand, Ribbon } from '@talxis/base-controls'
 
 const GridExample = () => {
     const [lastRun, setLastRun] = React.useState('Nothing yet')
+    const [width, setWidth] = React.useState(760)
 
     const loadCommands = (): IRibbonCommand[] => [
         { id: 'edit', label: 'Edit', icon: { name: 'Edit' }, onExecute: () => setLastRun('Edit') },
@@ -17,8 +18,11 @@ const GridExample = () => {
         { id: 'delete', label: 'Delete', icon: { name: 'Delete' }, onExecute: () => setLastRun('Delete') },
     ]
 
-    return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <Ribbon onLoad={loadCommands} />
+    return <Stack tokens={{ childrenGap: 8 }}>
+        <Slider label='Width of the page' min={200} max={760} step={10} value={width} onChange={setWidth} valueFormat={value => `${value} px`} showValue styles={{ root: { maxWidth: 420 } }} />
+        <Stack styles={{ root: { width, maxWidth: '100%' } }}>
+            <Ribbon onLoad={loadCommands} />
+        </Stack>
         <Text>Last command: {lastRun}</Text>
     </Stack>
 }

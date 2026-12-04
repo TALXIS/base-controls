@@ -16,7 +16,9 @@ export const guide: IGuideDefinition = {
             example: 'bubbles',
             demo: {
                 steps: [
-                    { say: 'The default pin is still there: its popup works.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
+                    { say: 'London sells the most, so its bubble is the biggest. Open it.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(6)', pause: 2500 },
+                    { say: 'Cardiff sells the least: its bubble is the smallest.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(7)', pause: 2500 },
+                    { say: 'Cardiff sells the least: its bubble is the smallest.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(7)', pause: 1000 },
                 ],
             },
             suggestions: ['Colour the bubbles of stores with sales under 2 million red', 'Show the sales as a label beside each pin'],
@@ -27,7 +29,8 @@ export const guide: IGuideDefinition = {
             example: 'jump',
             demo: {
                 steps: [
-                    { say: 'Fly to a city.', do: 'click', target: '.ms-Button--action', pause: 2500 },
+                    { say: 'Buttons of your own steer the map. Fly to Budapest.', do: 'click', target: 'text:Budapest', pause: 2800 },
+                    { say: 'Then on to Warsaw.', do: 'click', target: 'text:Warsaw', pause: 2800 },
                     { say: 'Show all fits every pin again.', do: 'click', target: 'text:Show all', pause: 2500 },
                 ],
             },
@@ -40,9 +43,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'path.leaflet-interactive', label: 'A delivery' }],
                 steps: [
-                    { say: 'Click a delivery for its order.', do: 'click', target: 'path.leaflet-interactive', pause: 2000 },
-                    { say: 'Switch the layer off: the store pins stay.', do: 'click', target: 'button[role=switch]', pause: 1500 },
-                    { say: 'And back on.', do: 'click', target: 'button[role=switch]', pause: 1500 },
+                    { say: 'Green circles are today\'s deliveries, sized by order. Click the smallest.', do: 'click', target: 'path.leaflet-interactive', pause: 2200 },
+                    { say: 'Switch the layer off: the store pins stay.', do: 'click', target: 'button[role=switch]', pause: 1800 },
+                    { say: 'And back on.', do: 'click', target: 'button[role=switch]', pause: 1800 },
                 ],
             },
             suggestions: ['Colour the deliveries over £200 red', 'Draw a line from each delivery to its nearest store'],

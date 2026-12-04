@@ -11,7 +11,7 @@ export const TASK_ROWS: IRawRecord[] = [
     { taskid: 'prepare', subject: 'Prepare the move', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Hana Kral', start: day(0), due: day(4), done: 100 },
     { taskid: 'lease', subject: 'Sign the new lease', parentid: parent('prepare'), stackrank: '0|100000:', statecode: 0, owner: 'Hana Kral', start: day(0), due: day(2), done: 100 },
     { taskid: 'movers', subject: 'Book the movers', parentid: parent('prepare'), stackrank: '0|200000:', statecode: 0, owner: 'Ollie Grant', start: day(3), due: day(4), done: 100 },
-    { taskid: 'pack', subject: 'Pack up', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Ollie Grant', start: day(7), due: day(11), done: 50 },
+    { taskid: 'pack', subject: 'Pack up', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Ollie Grant', start: day(7), due: day(11), done: 45 },
     { taskid: 'desks', subject: 'Pack the desks', parentid: parent('pack'), stackrank: '0|100000:', statecode: 0, owner: 'Ollie Grant', start: day(7), due: day(10), done: 60 },
     { taskid: 'archive', subject: 'Archive old files', parentid: parent('pack'), stackrank: '0|200000:', statecode: 0, owner: 'Hana Kral', start: day(8), due: day(11), done: 30 },
     { taskid: 'movein', subject: 'Move in', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Hana Kral', start: day(14), due: day(21), done: 0 },

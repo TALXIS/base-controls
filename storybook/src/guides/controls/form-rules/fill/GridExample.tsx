@@ -29,7 +29,7 @@ const GridExample = () => {
                 <Form.Field name='name'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='street'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='city'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-                <Form.Field name='employees'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                <Form.Field name='employees'><Form.Cell id='employees'><Form.Control /></Form.Cell></Form.Field>
             </Form.Section>
         </Form.Root>
     </div>

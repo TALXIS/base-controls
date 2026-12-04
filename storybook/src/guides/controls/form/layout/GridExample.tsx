@@ -28,7 +28,7 @@ const GridExample = () => {
                     <Form.Section label='Head office' layout={{ lg: 2 }} cellLabelPosition='Top'>
                         <Form.Field name='address1_line1'><Form.Cell colspan={2}><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='address1_postalcode'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-                        <Form.Field name='address1_city'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                        <Form.Field name='address1_city'><Form.Cell id='city'><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='address1_country'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                     </Form.Section>
                 </Form.Column>
