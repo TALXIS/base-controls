@@ -26,8 +26,13 @@ export const EMPLOYEES = [
     { employeeid: 'e9', name: 'Ines Costa', role: 'Accountant', department: 4, location: 'Lisbon', holiday: 3, email: 'ines.costa@contoso.example' },
 ]
 
-export const createEmployeesProvider = () => new MemoryDataProvider({
-    dataSource: EMPLOYEES,
-    metadata: { PrimaryIdAttribute: 'employeeid', PrimaryNameAttribute: 'name', LogicalName: 'employee', QuickFindColumns: ['name', 'role', 'location'] },
-    columns: EMPLOYEE_COLUMNS,
-})
+export const createEmployeesProvider = () => {
+    const provider = new MemoryDataProvider({
+        dataSource: EMPLOYEES,
+        metadata: { PrimaryIdAttribute: 'employeeid', PrimaryNameAttribute: 'name', LogicalName: 'employee', QuickFindColumns: ['name', 'role', 'location'] },
+        columns: EMPLOYEE_COLUMNS,
+    })
+    //what views and Edit columns may pick from
+    provider.hooks.availableColumns.add(columns => columns.push(...EMPLOYEE_COLUMNS))
+    return provider
+}

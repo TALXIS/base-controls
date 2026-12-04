@@ -24,8 +24,13 @@ export const STORES = [
     { storeid: 'st6', name: 'Airport Gate B', city: 'Munich', manager: 'Paul Wagner', seats: 16, sunday: true, delivery: false },
 ]
 
-export const createStoresProvider = () => new MemoryDataProvider({
-    dataSource: STORES,
-    metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store' },
-    columns: STORE_COLUMNS,
-})
+export const createStoresProvider = () => {
+    const provider = new MemoryDataProvider({
+        dataSource: STORES,
+        metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store' },
+        columns: STORE_COLUMNS,
+    })
+    //what views and Edit columns may pick from
+    provider.hooks.availableColumns.add(columns => columns.push(...STORE_COLUMNS))
+    return provider
+}

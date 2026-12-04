@@ -1,6 +1,5 @@
 import React from 'react'
 import { ActionButton, Checkbox, DefaultButton, Dropdown, Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PrimaryButton, Text, TextField, useTheme } from '@fluentui/react'
-import { FormUi } from '@talxis/base-controls'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 import { AI_KNOWLEDGE_TOPICS, applyAiFiles, createAiHandoffPrompt, getAiKnowledgeSize, getAiKnowledgeTitle, getDefaultAiKnowledge, guessFileName, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
 
@@ -55,8 +54,10 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         color: theme.semanticColors.bodySubtext,
     },
     knowledgeList: {
-        maxHeight: 320,
-        overflowY: 'auto',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
+        gap: 8,
+        padding: '6px 0',
     },
     suggestions: {
         display: 'flex',
@@ -476,14 +477,11 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
             </div>
             {isKnowledgeOpen && <>
                 <div className={styles.knowledgeList}>
-                    <FormUi.Section label='What the prompt teaches' labelWidth={220} cellLabelCollapseBreakpoint={0}>
-                        {AI_KNOWLEDGE_TOPICS.map(topic => <FormUi.Cell key={topic} label={getAiKnowledgeTitle(topic)}>
-                            <Checkbox
-                                ariaLabel={getAiKnowledgeTitle(topic)}
-                                checked={knowledge.includes(topic)}
-                                onChange={(_event, checked) => toggleTopic(topic, checked)} />
-                        </FormUi.Cell>)}
-                    </FormUi.Section>
+                    {AI_KNOWLEDGE_TOPICS.map(topic => <Checkbox
+                        key={topic}
+                        label={getAiKnowledgeTitle(topic)}
+                        checked={knowledge.includes(topic)}
+                        onChange={(_event, checked) => toggleTopic(topic, checked)} />)}
                 </div>
                 <div className={styles.knowledgeSummary}>
                     <ActionButton text='All' onClick={() => setKnowledge(AI_KNOWLEDGE_TOPICS)} />
