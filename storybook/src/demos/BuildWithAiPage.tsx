@@ -1,6 +1,6 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
-import { Dropdown, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { Dropdown, Icon, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { storyHref, toStoryId } from './demo'
 import { PageHeader } from '../guides/page-header'
@@ -15,67 +15,106 @@ const KNOWLEDGE: { name: string, text: string }[] = [
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
-        maxWidth: 1100,
+        maxWidth: 1200,
         margin: '0 auto',
-        padding: '40px 24px 64px',
+        padding: '40px 24px 80px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 40,
+        gap: 56,
         color: theme.semanticColors.bodyText,
         '@media (max-width: 640px)': {
-            padding: '24px 16px 48px',
+            padding: '16px 12px 48px',
+            gap: 40,
         },
     },
     section: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 12,
-    },
-    sectionTitle: {
-        fontSize: 20,
-        fontWeight: 600,
-    },
-    steps: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-        alignItems: 'start',
+        alignItems: 'flex-start',
         gap: 16,
     },
-    actions: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 8,
+    sectionTitle: {
+        margin: 0,
+        fontSize: 28,
+        lineHeight: '1.2',
+        fontWeight: 700,
+        letterSpacing: '-0.01em',
+    },
+    sectionLead: {
+        ...theme.fonts.large,
+        color: theme.semanticColors.bodySubtext,
+    },
+    steps: {
+        alignSelf: 'stretch',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+        alignItems: 'start',
+        gap: 20,
     },
     step: {
-        padding: 20,
-        borderRadius: 12,
-        background: theme.palette.neutralLighterAlt,
         display: 'flex',
         flexDirection: 'column',
-        gap: 8,
+        gap: 14,
+        padding: 24,
+        borderRadius: 14,
+        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        background: theme.semanticColors.bodyBackground,
+        boxShadow: theme.effects.elevation4,
+    },
+    stepHead: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+    },
+    stepNumber: {
+        flex: '0 0 auto',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 32,
+        height: 32,
+        borderRadius: '50%',
+        fontWeight: 700,
+        color: theme.palette.white,
+        background: theme.palette.themePrimary,
+    },
+    stepTitle: {
+        ...theme.fonts.xLarge,
+    },
+    subtext: {
+        color: theme.semanticColors.bodySubtext,
     },
     command: {
         fontFamily: 'Consolas, Menlo, monospace',
         fontSize: 13,
-        padding: '8px 12px',
-        borderRadius: 6,
-        background: theme.palette.neutralLight,
+        padding: '10px 14px',
+        borderRadius: theme.effects.roundedCorner4,
+        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        background: theme.palette.neutralLighterAlt,
         overflowX: 'auto',
         whiteSpace: 'pre',
     },
     prompts: {
-        margin: 0,
-        paddingLeft: 20,
         display: 'flex',
         flexDirection: 'column',
-        gap: 6,
+        gap: 10,
+    },
+    prompt: {
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 10,
+    },
+    promptIcon: {
+        marginTop: 3,
+        color: theme.palette.themePrimary,
     },
     picker: {
-        maxWidth: 320,
+        minWidth: 320,
     },
     frame: {
+        alignSelf: 'stretch',
+        borderRadius: 14,
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
-        borderRadius: 6,
         overflow: 'hidden',
     },
 })
@@ -100,36 +139,37 @@ export const BuildWithAiPage = () => {
         <PageHeader title='Build with AI' iconName='Robot' lead='Your coding agent builds with the library, not around it.' />
 
         <div className={styles.section}>
-            <Text className={styles.sectionTitle}>In your project</Text>
+            <h2 className={styles.sectionTitle}>In your project</h2>
             <div className={styles.steps}>
                 <div className={styles.step}>
-                    <Text variant='large'>1. Install</Text>
+                    <div className={styles.stepHead}><span className={styles.stepNumber}>1</span><Text className={styles.stepTitle}>Install</Text></div>
                     <code className={styles.command}>npm install @talxis/base-controls</code>
                 </div>
                 <div className={styles.step}>
-                    <Text variant='large'>2. Give your agent the manual</Text>
+                    <div className={styles.stepHead}><span className={styles.stepNumber}>2</span><Text className={styles.stepTitle}>Give your agent the manual</Text></div>
                     <code className={styles.command}>npx base-controls-agent</code>
-                    <Text>Works with Claude Code, Copilot, Cursor and Codex.</Text>
+                    <Text className={styles.subtext}>Works with Claude Code, Copilot, Cursor and Codex.</Text>
                 </div>
                 <div className={styles.step}>
-                    <Text variant='large'>3. Ask for what you need</Text>
-                    <ul className={styles.prompts}>
-                        {EXAMPLE_PROMPTS.map(prompt => <li key={prompt}><Text>{prompt}</Text></li>)}
-                    </ul>
+                    <div className={styles.stepHead}><span className={styles.stepNumber}>3</span><Text className={styles.stepTitle}>Ask for what you need</Text></div>
+                    <div className={styles.prompts}>
+                        {EXAMPLE_PROMPTS.map(prompt => <div key={prompt} className={styles.prompt}>
+                            <Icon iconName='Lightbulb' className={styles.promptIcon} />
+                            <Text>{prompt}</Text>
+                        </div>)}
+                    </div>
                 </div>
             </div>
         </div>
 
         <div className={styles.section}>
-            <Text className={styles.sectionTitle}>Here in the docs</Text>
-            <Text>Ask AI on any example: copy the prompt, paste the reply. No key needed.</Text>
-            <div className={styles.actions}>
-                <PrimaryButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' href={storyHref(toStoryId('Playground', 'Playground'))} target='_top' />
-            </div>
+            <h2 className={styles.sectionTitle}>Here in the docs</h2>
+            <Text className={styles.sectionLead}>Ask AI on any example: copy the prompt, paste the reply. No key needed.</Text>
+            <PrimaryButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' href={storyHref(toStoryId('Playground', 'Playground'))} target='_top' />
         </div>
 
         <div className={styles.section}>
-            <Text className={styles.sectionTitle}>The knowledge base</Text>
+            <h2 className={styles.sectionTitle}>The knowledge base</h2>
             <Dropdown
                 className={styles.picker}
                 label='File'

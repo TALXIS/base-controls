@@ -17,9 +17,10 @@ const INSTALL = 'npm install @talxis/base-controls @talxis/client-libraries'
 type ICodeToken = ['keyword' | 'tag' | 'string' | 'text', string]
 
 const MAIN_TSX: ICodeToken[][] = [
-    [['keyword', 'import'], ['text', ' { App, DatasetControl, ClientSideGrid } '], ['keyword', 'from'], ['string', " '@talxis/base-controls'"]],
+    [['keyword', 'import'], ['text', ' { App, DatasetControl, ClientSideGrid }']],
+    [['text', '    '], ['keyword', 'from'], ['string', " '@talxis/base-controls'"]],
     [],
-    [['text', 'ReactDOM.render('], ['tag', '<App>'], ['text', '']],
+    [['text', 'ReactDOM.render('], ['tag', '<App>']],
     [['text', '    '], ['tag', '<DatasetControl'], ['text', ' onLoad={loadDeals}'], ['tag', '>']],
     [['text', '        '], ['tag', '<DatasetControl.Body>']],
     [['text', '            '], ['tag', '<ClientSideGrid />']],
@@ -108,14 +109,13 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                     {line.length === 0 ? ' ' : line.map(([kind, text], tokenIndex) => <span key={tokenIndex} className={tokenClass[kind]}>{text}</span>)}
                 </div>)}</pre>
             </div>
+            <div className={styles.facts}>
+                {facts.map(fact => <div key={fact.label} className={styles.fact}>
+                    <Text className={styles.factValue}>{fact.value}</Text>
+                    <Text className={styles.factLabel}>{fact.label}</Text>
+                </div>)}
+            </div>
         </header>
-
-        <div className={styles.facts}>
-            {facts.map(fact => <div key={fact.label} className={styles.fact}>
-                <Text className={styles.factValue}>{fact.value}</Text>
-                <Text className={styles.factLabel}>{fact.label}</Text>
-            </div>)}
-        </div>
 
         <section className={styles.section} aria-label='The controls'>
             <div className={styles.sectionHead}>
@@ -149,17 +149,15 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                 <Text className={styles.sectionLead}>Change any piece, from a prop to a control of your own. Start with the cheapest.</Text>
             </div>
             <div className={styles.tile}>
-                <div className={styles.tilePreview}>
-                    <div className={styles.ladder}>
-                        {RUNGS.map((rung, index) => <a
-                            key={rung.title}
-                            className={styles.rung}
-                            href={rung.guide ? storyHref(guideId('Customise', rung.guide)) : undefined}
-                            target='_top'
-                            style={{ width: `${50 + index * 10}%`, background: `color-mix(in srgb, ${theme.palette.themePrimary} ${45 + index * 11}%, ${theme.palette.themeDarker})` }}>
-                            {rung.title}<span className={styles.rungCost}>{rung.cost}</span>
-                        </a>)}
-                    </div>
+                <div className={styles.ladder}>
+                    {RUNGS.map((rung, index) => <a
+                        key={rung.title}
+                        className={styles.rung}
+                        href={rung.guide ? storyHref(guideId('Customise', rung.guide)) : undefined}
+                        target='_top'
+                        style={{ width: `${50 + index * 10}%`, background: `color-mix(in srgb, ${theme.palette.themePrimary} ${45 + index * 11}%, ${theme.palette.themeDarker})` }}>
+                        {rung.title}<span className={styles.rungCost}>{rung.cost}</span>
+                    </a>)}
                 </div>
                 <a className={styles.tileFooter} href={storyHref(guideId('Customise', 'Slots'))} target='_top'>
                     <span className={styles.iconSquare}><Icon iconName='Edit' /></span>

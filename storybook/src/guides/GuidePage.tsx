@@ -12,7 +12,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         padding: '24px 24px 48px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 28,
+        gap: 56,
         color: theme.semanticColors.bodyText,
         '@media (max-width: 640px)': {
             padding: '16px 12px 32px',
@@ -46,13 +46,13 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     section: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 8,
+        gap: 12,
         scrollMarginTop: 16,
     },
     sectionTitle: {
         margin: 0,
         fontSize: 24,
-        lineHeight: 1.25,
+        lineHeight: '1.25',
         fontWeight: 700,
         letterSpacing: '-0.01em',
     },
@@ -60,8 +60,10 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         maxWidth: 900,
     },
     text: {
+        ...theme.fonts.mediumPlus,
+        lineHeight: 24,
         maxWidth: 900,
-        marginBottom: 4,
+        color: theme.semanticColors.bodySubtext,
         'code': {
             fontFamily: 'Consolas, Menlo, monospace',
             fontSize: 13,

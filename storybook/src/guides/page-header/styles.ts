@@ -50,7 +50,7 @@ export const getPageHeaderStyles = (theme: ITheme) => mergeStyleSets({
     title: {
         margin: 0,
         fontSize: 40,
-        lineHeight: 1.15,
+        lineHeight: '1.15',
         fontWeight: 700,
         letterSpacing: '-0.02em',
         '@media (max-width: 640px)': {
@@ -60,6 +60,7 @@ export const getPageHeaderStyles = (theme: ITheme) => mergeStyleSets({
     lead: {
         ...theme.fonts.xLarge,
         lineHeight: 28,
+        fontWeight: 400,
         maxWidth: 820,
         color: theme.semanticColors.bodySubtext,
         'code': {

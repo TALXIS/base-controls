@@ -43,7 +43,8 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             display: 'grid',
             gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
             alignItems: 'center',
-            gap: 48,
+            columnGap: 48,
+            rowGap: 40,
             padding: 48,
             borderRadius: TILE_RADIUS,
             border: `1px solid ${theme.semanticColors.bodyDivider}`,
@@ -74,7 +75,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         title: {
             margin: 0,
             fontSize: 56,
-            lineHeight: 1.05,
+            lineHeight: '1.05',
             fontWeight: 700,
             letterSpacing: '-0.02em',
             '@media (max-width: 640px)': {
@@ -84,6 +85,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         tagline: {
             ...theme.fonts.xLarge,
             lineHeight: 30,
+            fontWeight: 400,
             maxWidth: 480,
             color: theme.semanticColors.bodySubtext,
         },
@@ -150,29 +152,39 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             color: theme.semanticColors.bodySubtext,
         },
         facts: {
+            gridColumn: '1 / -1',
             display: 'grid',
             gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-            gap: 16,
-            marginTop: -48,
+            paddingTop: 28,
+            borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
             '@media (max-width: 640px)': {
                 gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                marginTop: -32,
+                rowGap: 20,
             },
         },
         fact: {
-            ...tile,
-            boxShadow: 'none',
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            padding: '16px 20px',
+            padding: '0 24px',
+            borderLeft: `1px solid ${theme.semanticColors.bodyDivider}`,
+            selectors: {
+                ':first-child': { paddingLeft: 0, borderLeft: 'none' },
+            },
+            '@media (max-width: 640px)': {
+                padding: 0,
+                borderLeft: 'none',
+            },
         },
         factValue: {
-            ...theme.fonts.xxLarge,
+            fontSize: 36,
+            lineHeight: '1.1',
             fontWeight: 700,
-            letterSpacing: '-0.01em',
+            letterSpacing: '-0.02em',
+            color: theme.palette.themePrimary,
         },
         factLabel: {
+            ...theme.fonts.medium,
             color: theme.semanticColors.bodySubtext,
         },
         section: {
@@ -188,7 +200,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         sectionTitle: {
             margin: 0,
             fontSize: 32,
-            lineHeight: 1.2,
+            lineHeight: '1.2',
             fontWeight: 700,
             letterSpacing: '-0.01em',
         },
@@ -259,11 +271,9 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         ladder: {
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'flex-end',
             gap: 6,
-            height: '100%',
-            padding: '8px 8px 0',
-            boxSizing: 'border-box',
+            padding: 16,
+            borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
         },
         rung: {
             display: 'flex',
