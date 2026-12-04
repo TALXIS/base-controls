@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { DefaultButton, Icon, ITheme, keyframes, mergeStyleSets, Text, useTheme } from '@fluentui/react'
-import { findDemoTarget, IDemoFrame, IDemoHighlight } from './demoPlayer'
+import { DEMO_OVERLAY_ATTRIBUTE, findDemoTarget, IDemoFrame, IDemoHighlight } from './demoPlayer'
 
 const ripple = keyframes({
     from: { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0.9 },
@@ -113,7 +113,7 @@ export const DemoCursor = (props: IDemoCursorProps) => {
     if (!cursor) {
         return null
     }
-    return ReactDOM.createPortal(<div className={styles.cursor} style={{ transform: `translate(${cursor.x - 4}px, ${cursor.y - 2}px) scale(${cursor.pressed ? 0.85 : 1})` }}>
+    return ReactDOM.createPortal(<div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.cursor} style={{ transform: `translate(${cursor.x - 4}px, ${cursor.y - 2}px) scale(${cursor.pressed ? 0.85 : 1})` }}>
         {clicks > 0 && <div key={clicks} className={styles.ripple} />}
         <svg width='26' height='30' viewBox='0 0 26 30'>
             <path d='M3 2 L3 24 L9 18.5 L13 27 L17 25.2 L13 16.8 L21 16.8 Z' fill='#ffffff' stroke='#201f1e' strokeWidth='1.6' strokeLinejoin='round' />
@@ -168,7 +168,7 @@ export const DemoHighlights = (props: IDemoHighlightsProps) => {
     }, [props.root, props.highlights, props.hidden])
 
     return ReactDOM.createPortal(<>
-        {placed.map(({ label, rect }) => <div key={label} className={styles.highlight} style={{ left: rect.left - 3, top: rect.top - 3, width: rect.width + 2, height: rect.height + 2 }}>
+        {placed.map(({ label, rect }) => <div key={label} {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.highlight} style={{ left: rect.left - 3, top: rect.top - 3, width: rect.width + 2, height: rect.height + 2 }}>
             <span className={styles.label}>{label}</span>
         </div>)}
     </>, document.body)
@@ -185,7 +185,7 @@ export interface IDemoCaptionProps {
 /** What a playing demo is doing, above the preview. */
 export const DemoCaption = (props: IDemoCaptionProps) => {
     const styles = useStyles()
-    return <div className={props.error ? `${styles.caption} ${styles.error}` : styles.caption} role='status' aria-live='polite'>
+    return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={props.error ? `${styles.caption} ${styles.error}` : styles.caption} role='status' aria-live='polite'>
         <Icon iconName={props.error ? 'Warning' : 'Play'} />
         <Text key={props.step} className={styles.captionText}>{props.error ?? props.caption}</Text>
         <div className={styles.progress}>

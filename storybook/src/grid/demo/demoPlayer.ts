@@ -47,7 +47,14 @@ export interface IDemoPlayParameters {
 
 const CURSOR_TRAVEL = 650
 const DEFAULT_PAUSE = 1500
-const TARGET_TIMEOUT = 5000
+const TARGET_TIMEOUT = 12000
+const REVEAL_INTERVAL = 600
+
+/** Marks what the demo draws itself, so a target never resolves to it. */
+export const DEMO_OVERLAY_ATTRIBUTE = 'data-demo-overlay'
+
+//Fluent portals callouts, menus, panels and dialogs into layers
+const LAYER_SELECTOR = '.ms-Layer'
 
 const KEY_CODES: Record<string, number> = { Enter: 13, Escape: 27, Tab: 9, ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Delete: 46, Backspace: 8, ' ': 32 }
 
@@ -62,7 +69,9 @@ const sleep = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, r
     }, { once: true })
 })
 
-const isVisible = (element: Element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden'
+const isVisible = (element: Element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden' && !element.closest(`[${DEMO_OVERLAY_ATTRIBUTE}]`)
+
+const layersOf = () => [...document.querySelectorAll<HTMLElement>(LAYER_SELECTOR)]
 
 const textOf = (element: Element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim()
 
@@ -85,38 +94,74 @@ const findText = (scope: ParentNode, text: string) => {
     return element?.closest<HTMLElement>('button, a, [role=menuitem], [role=option], [role=tab], [role=checkbox], label') ?? element
 }
 
-/** The element a target names, or `undefined` while it is not drawn. */
-export const findDemoTarget = (root: HTMLElement, target: IDemoTarget): HTMLElement | undefined => {
-    const [kind, ...rest] = target.split(':')
-    const value = rest.join(':')
+const findInScope = (scope: HTMLElement, kind: string, value: string, target: IDemoTarget): HTMLElement | undefined => {
     switch (kind) {
         case 'cell': {
             const [rowText, column] = value.split('/')
-            const row = findRow(root, rowText)
+            const row = findRow(scope, rowText)
             const id = row?.getAttribute('row-id')
             if (!row || !column) {
                 return row
             }
-            const rows = id ? [...root.querySelectorAll(`.ag-row[row-id="${CSS.escape(id)}"]`)] : [row]
+            const rows = id ? [...scope.querySelectorAll(`.ag-row[row-id="${CSS.escape(id)}"]`)] : [row]
             return smallest(rows.map(candidate => candidate.querySelector(`.ag-cell[col-id="${CSS.escape(column)}"]`)).filter(Boolean) as Element[])
         }
         case 'row':
-            return findRow(root, value)
+            return findRow(scope, value)
         case 'header':
-            return smallest([...root.querySelectorAll(`.ag-header-cell[col-id="${CSS.escape(value)}"]`)])
+            return smallest([...scope.querySelectorAll(`.ag-header-cell[col-id="${CSS.escape(value)}"]`)])
         case 'text':
-            return findText(root, value) ?? findText(document, value)
+            return findText(scope, value)
         default:
-            return smallest([...root.querySelectorAll(target)]) ?? smallest([...document.querySelectorAll(target)])
+            return smallest([...scope.querySelectorAll(target)])
+    }
+}
+
+/** The element a target names in the preview or an open callout, panel or menu; `undefined` while it is not drawn. */
+export const findDemoTarget = (root: HTMLElement, target: IDemoTarget): HTMLElement | undefined => {
+    const separator = target.indexOf(':')
+    const kind = separator > 0 ? target.slice(0, separator) : ''
+    const isKnownKind = ['cell', 'row', 'header', 'text'].includes(kind)
+    const value = isKnownKind ? target.slice(separator + 1) : target
+    for (const scope of [root, ...layersOf()]) {
+        const element = findInScope(scope, isKnownKind ? kind : '', value, target)
+        if (element) {
+            return element
+        }
+    }
+    return undefined
+}
+
+//AG Grid draws only the rows and columns in view, so a missing cell may be scrolled away
+const revealGridTarget = (root: HTMLElement, attempt: number) => {
+    for (const viewport of [root, ...layersOf()].flatMap(scope => [...scope.querySelectorAll<HTMLElement>('.ag-body-viewport, .ag-center-cols-viewport, .ag-body-horizontal-scroll-viewport')])) {
+        const isHorizontal = !viewport.classList.contains('ag-body-viewport')
+        const [size, page] = isHorizontal ? [viewport.scrollWidth, viewport.clientWidth] : [viewport.scrollHeight, viewport.clientHeight]
+        if (size <= page) {
+            continue
+        }
+        const pages = Math.ceil(size / Math.max(page * 0.8, 1))
+        const offset = (attempt % (pages + 1)) * page * 0.8
+        if (isHorizontal) {
+            viewport.scrollLeft = offset
+        }
+        else {
+            viewport.scrollTop = offset
+        }
     }
 }
 
 const waitForTarget = async (root: HTMLElement, target: IDemoTarget, signal: AbortSignal) => {
-    const deadline = Date.now() + TARGET_TIMEOUT
-    while (Date.now() < deadline) {
+    const start = Date.now()
+    const isGridTarget = /^(cell|row|header):/.test(target)
+    let attempt = 0
+    while (Date.now() - start < TARGET_TIMEOUT) {
         const element = findDemoTarget(root, target)
         if (element) {
             return element
+        }
+        if (isGridTarget && Date.now() - start > REVEAL_INTERVAL * (attempt + 1)) {
+            revealGridTarget(root, ++attempt)
         }
         await sleep(100, signal)
     }
@@ -130,7 +175,12 @@ const centerOf = (element: HTMLElement) => {
 
 const isInView = (element: HTMLElement) => {
     const rect = element.getBoundingClientRect()
-    return rect.top >= 0 && rect.bottom <= window.innerHeight
+    if (rect.top < 0 || rect.bottom > window.innerHeight || rect.left < 0 || rect.right > window.innerWidth) {
+        return false
+    }
+    const { x, y } = centerOf(element)
+    const hit = document.elementFromPoint(x, y)
+    return !!hit && (element.contains(hit) || hit.contains(element) || !!hit.closest(`[${DEMO_OVERLAY_ATTRIBUTE}]`))
 }
 
 const mouse = (type: string, point: { x: number; y: number }, extra: MouseEventInit = {}) => {
@@ -201,7 +251,7 @@ export const playDemo = async (parameters: IDemoPlayParameters) => {
         if (step.target) {
             const element = await waitForTarget(root, step.target, signal)
             if (!isInView(element)) {
-                element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+                element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' })
                 await sleep(450, signal)
             }
             cursor = centerOf(element)
