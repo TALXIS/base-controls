@@ -1,5 +1,6 @@
 import React from 'react'
 import { ActionButton, Checkbox, DefaultButton, Dropdown, Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PrimaryButton, Text, TextField, useTheme } from '@fluentui/react'
+import { FormUi } from '@talxis/base-controls'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 import { AI_KNOWLEDGE_TOPICS, applyAiFiles, createAiHandoffPrompt, getAiKnowledgeSize, getAiKnowledgeTitle, getDefaultAiKnowledge, guessFileName, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
 
@@ -54,24 +55,20 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         color: theme.semanticColors.bodySubtext,
     },
     knowledgeList: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))',
-        gap: 8,
-        padding: '6px 0',
+        maxHeight: 320,
+        overflowY: 'auto',
     },
     suggestions: {
         display: 'flex',
         flexDirection: 'column',
-        gap: 6,
+        alignItems: 'flex-start',
     },
     suggestion: {
-        textAlign: 'left',
         height: 'auto',
         minHeight: 32,
-        padding: '6px 12px',
-        borderRadius: 16,
+        textAlign: 'left',
         '.ms-Button-label': {
-            fontWeight: 400,
+            whiteSpace: 'normal',
             lineHeight: 18,
         },
     },
@@ -479,11 +476,14 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
             </div>
             {isKnowledgeOpen && <>
                 <div className={styles.knowledgeList}>
-                    {AI_KNOWLEDGE_TOPICS.map(topic => <Checkbox
-                        key={topic}
-                        label={getAiKnowledgeTitle(topic)}
-                        checked={knowledge.includes(topic)}
-                        onChange={(_event, checked) => toggleTopic(topic, checked)} />)}
+                    <FormUi.Section label='What the prompt teaches' labelWidth={220} cellLabelCollapseBreakpoint={0}>
+                        {AI_KNOWLEDGE_TOPICS.map(topic => <FormUi.Cell key={topic} label={getAiKnowledgeTitle(topic)}>
+                            <Checkbox
+                                ariaLabel={getAiKnowledgeTitle(topic)}
+                                checked={knowledge.includes(topic)}
+                                onChange={(_event, checked) => toggleTopic(topic, checked)} />
+                        </FormUi.Cell>)}
+                    </FormUi.Section>
                 </div>
                 <div className={styles.knowledgeSummary}>
                     <ActionButton text='All' onClick={() => setKnowledge(AI_KNOWLEDGE_TOPICS)} />
@@ -525,7 +525,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                     Pick or describe a change, paste the prompt into any AI chat, paste its reply back.
                 </Text>
                 {(props.suggestions?.length ?? 0) > 0 && <div className={styles.suggestions}>
-                    {props.suggestions!.map(suggestion => <DefaultButton key={suggestion} className={styles.suggestion} text={suggestion} onClick={() => send(suggestion)} />)}
+                    {props.suggestions!.map(suggestion => <ActionButton key={suggestion} className={styles.suggestion} iconProps={{ iconName: 'Lightbulb' }} text={suggestion} onClick={() => send(suggestion)} />)}
                 </div>}
             </>}
             {turns.map(renderTurn)}

@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { DefaultButton, Icon, ITheme, keyframes, mergeStyleSets, Text, useTheme } from '@fluentui/react'
+import { DefaultButton, ITheme, keyframes, mergeStyleSets, MessageBar, MessageBarType, ProgressIndicator, useTheme } from '@fluentui/react'
 import { DEMO_OVERLAY_ATTRIBUTE, findDemoTarget, IDemoFrame, IDemoHighlight } from './demoPlayer'
 
 const ripple = keyframes({
@@ -54,44 +54,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         background: theme.palette.themePrimary,
     },
     caption: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '6px 12px',
         marginBottom: 8,
-        borderRadius: theme.effects.roundedCorner2,
-        color: theme.semanticColors.bodyText,
-        background: theme.palette.themeLighterAlt,
-        borderLeft: `3px solid ${theme.palette.themePrimary}`,
         animation: `${slideIn} 250ms ease-out`,
-    },
-    captionText: {
-        flex: 1,
-        color: 'inherit',
-    },
-    progress: {
-        display: 'flex',
-        gap: 4,
-    },
-    dot: {
-        width: 8,
-        height: 8,
-        borderRadius: '50%',
-        background: theme.palette.neutralQuaternaryAlt,
-        transition: 'background 200ms',
-    },
-    dotDone: {
-        background: theme.palette.themePrimary,
-    },
-    icon: {
-        color: theme.palette.themePrimary,
-    },
-    error: {
-        background: theme.semanticColors.errorBackground,
-        borderLeftColor: theme.semanticColors.errorIcon,
-    },
-    errorIcon: {
-        color: theme.semanticColors.errorIcon,
     },
 })
 
@@ -189,12 +153,13 @@ export interface IDemoCaptionProps {
 /** What a playing demo is doing, above the preview. */
 export const DemoCaption = (props: IDemoCaptionProps) => {
     const styles = useStyles()
-    return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={props.error ? `${styles.caption} ${styles.error}` : styles.caption} role='status' aria-live='polite'>
-        <Icon iconName={props.error ? 'Warning' : 'Play'} className={props.error ? styles.errorIcon : styles.icon} />
-        <Text key={props.step} className={styles.captionText}>{props.error ?? props.caption}</Text>
-        <div className={styles.progress}>
-            {Array.from({ length: props.total }, (_, index) => <span key={index} className={index <= props.step ? `${styles.dot} ${styles.dotDone}` : styles.dot} />)}
-        </div>
-        <DefaultButton text={props.error ? 'Close' : 'Stop'} onClick={props.onStop} />
+    return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.caption} role='status' aria-live='polite'>
+        <MessageBar
+            messageBarType={props.error ? MessageBarType.error : MessageBarType.info}
+            isMultiline={false}
+            actions={<DefaultButton text={props.error ? 'Close' : 'Stop'} onClick={props.onStop} />}>
+            {props.error ?? props.caption}
+        </MessageBar>
+        {!props.error && <ProgressIndicator percentComplete={(props.step + 1) / Math.max(props.total, 1)} />}
     </div>
 }
