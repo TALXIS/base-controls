@@ -522,7 +522,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         <div className={styles.conversation} ref={conversationRef}>
             {turns.length === 0 && <>
                 <Text className={styles.intro}>
-                    Pick a suggestion or describe a change. You get a prompt to paste into the AI chat you use, such as Claude or ChatGPT. Paste its reply into the box below and the code updates. No key or sign-in.
+                    Pick or describe a change, paste the prompt into any AI chat, paste its reply back.
                 </Text>
                 {(props.suggestions?.length ?? 0) > 0 && <div className={styles.suggestions}>
                     {props.suggestions!.map(suggestion => <DefaultButton key={suggestion} className={styles.suggestion} text={suggestion} onClick={() => send(suggestion)} />)}

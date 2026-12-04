@@ -88,7 +88,7 @@ export const PlaygroundPage = (props: IPlaygroundPageProps) => {
         <div className={styles.bar}>
             <div className={styles.heading}>
                 <h1 className={styles.title}>Playground</h1>
-                <Text className={styles.subtitle}>Describe an app to the assistant, or write it yourself. Everything runs in your browser.</Text>
+                <Text className={styles.subtitle}>Describe an app, or write it. It runs right here.</Text>
             </div>
             <Dropdown
                 className={styles.starter}

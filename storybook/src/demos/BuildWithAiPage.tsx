@@ -110,7 +110,7 @@ export const BuildWithAiPage = () => {
         <div className={styles.section}>
             <h1 className={styles.title}>Build with AI</h1>
             <Text className={styles.lead}>
-                The package ships a knowledge base for coding agents: every control, its props, slots, hooks and modules, with recipes and the mistakes to avoid. Your agent reads it and builds with the library instead of writing its own grids and forms.
+                Your coding agent builds with the library, not around it.
             </Text>
         </div>
 
@@ -124,7 +124,7 @@ export const BuildWithAiPage = () => {
                 <div className={styles.step}>
                     <Text variant='large'>2. Give your agent the manual</Text>
                     <code className={styles.command}>npx base-controls-agent</code>
-                    <Text>Adds the knowledge base as a Claude Code skill in <code>.claude/skills/base-controls</code>, and a section in <code>AGENTS.md</code> that points Copilot, Cursor and Codex at it.</Text>
+                    <Text>Works with Claude Code, Copilot, Cursor and Codex.</Text>
                 </div>
                 <div className={styles.step}>
                     <Text variant='large'>3. Ask for what you need</Text>
@@ -137,7 +137,7 @@ export const BuildWithAiPage = () => {
 
         <div className={styles.section}>
             <Text className={styles.sectionTitle}>Here in the docs</Text>
-            <Text>Every demo and the playground have an assistant that rewrites the running code from what you ask. It gives you a prompt with this knowledge base and your code for the AI chat you already use, and applies the reply you paste back. No key, no sign-in, nothing sent from the page.</Text>
+            <Text>Ask AI on any example: copy the prompt, paste the reply. No key needed.</Text>
             <div className={styles.actions}>
                 <PrimaryButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' href={storyHref(toStoryId('Playground', 'Playground'))} target='_top' />
             </div>
@@ -145,7 +145,6 @@ export const BuildWithAiPage = () => {
 
         <div className={styles.section}>
             <Text className={styles.sectionTitle}>The knowledge base</Text>
-            <Text>What your agent reads, file by file.</Text>
             <Dropdown
                 className={styles.picker}
                 label='File'

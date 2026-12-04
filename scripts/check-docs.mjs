@@ -102,7 +102,7 @@ const guides = globSync(`${GUIDES}/*/*/guide.ts`).map(file => {
 });
 
 //a page is scanned, not read: one short sentence per lead and section
-const MAX_TEXT = 140;
+const MAX_TEXT = 100;
 
 for (const guide of guides) {
     const where = guide.file;
