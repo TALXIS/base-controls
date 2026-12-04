@@ -3,12 +3,6 @@ import ReactDOM from 'react-dom'
 import { DefaultButton, Icon, ITheme, keyframes, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { findDemoTarget, IDemoFrame, IDemoHighlight } from './demoPlayer'
 
-const pulse = keyframes({
-    '0%': { boxShadow: '0 0 0 0 rgba(0, 120, 212, 0.55)' },
-    '70%': { boxShadow: '0 0 0 10px rgba(0, 120, 212, 0)' },
-    '100%': { boxShadow: '0 0 0 0 rgba(0, 120, 212, 0)' },
-})
-
 const ripple = keyframes({
     from: { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0.9 },
     to: { transform: 'translate(-50%, -50%) scale(1.6)', opacity: 0 },
@@ -45,8 +39,6 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         pointerEvents: 'none',
         borderRadius: 4,
         border: `2px solid ${theme.palette.themePrimary}`,
-        animation: `${pulse} 1.8s ease-out infinite`,
-        transition: 'opacity 300ms',
     },
     label: {
         position: 'absolute',
@@ -142,6 +134,11 @@ interface IPlacedHighlight {
 
 const isInside = (rect: DOMRect, bounds: DOMRect) => rect.bottom > bounds.top && rect.top < bounds.bottom && rect.right > bounds.left && rect.left < bounds.right
 
+const isSamePlacement = (a: IPlacedHighlight[], b: IPlacedHighlight[]) => a.length === b.length && a.every((item, index) => {
+    const other = b[index]
+    return item.label === other.label && item.rect.left === other.rect.left && item.rect.top === other.rect.top && item.rect.width === other.rect.width && item.rect.height === other.rect.height
+})
+
 /** Rings with a label around what an example is about, drawn as soon as it renders. */
 export const DemoHighlights = (props: IDemoHighlightsProps) => {
     const styles = useStyles()
@@ -155,10 +152,11 @@ export const DemoHighlights = (props: IDemoHighlightsProps) => {
         }
         const place = () => {
             const bounds = root.getBoundingClientRect()
-            setPlaced(props.highlights.flatMap(highlight => {
+            const next = props.highlights.flatMap(highlight => {
                 const rect = findDemoTarget(root, highlight.target)?.getBoundingClientRect()
                 return rect && rect.width > 0 && isInside(rect, bounds) ? [{ label: highlight.label, rect }] : []
-            }))
+            })
+            setPlaced(previous => isSamePlacement(previous, next) ? previous : next)
         }
         place()
         const interval = window.setInterval(place, 250)
