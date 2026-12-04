@@ -1,7 +1,7 @@
 import { PcfContext } from "./context";
 import { PcfContextFactory } from "./factory/PcfContextFactory";
 
-interface IPcfContextProviderProps {
+export interface IPcfContextProviderProps {
     context?: ComponentFramework.Context<any, any>;
     userSettings?: {
         lcid?: number;
