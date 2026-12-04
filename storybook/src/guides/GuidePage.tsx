@@ -1,5 +1,5 @@
 import React from 'react'
-import { Icon, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
+import { Icon, IconButton, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { storyHref, toStoryId } from '../demos/demo'
 import { getParent, getSubpages, GUIDES, IGuide } from './guide'
@@ -53,21 +53,20 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     imports: {
         alignSelf: 'flex-start',
+        display: 'flex',
+        alignItems: 'center',
         maxWidth: '100%',
-        boxSizing: 'border-box',
-        whiteSpace: 'pre-wrap',
-        overflowWrap: 'anywhere',
-        margin: 0,
-        padding: '6px 10px',
-        borderRadius: 4,
-        fontFamily: 'Consolas, Menlo, monospace',
-        fontSize: 13,
+        borderRadius: 16,
+        paddingLeft: 12,
         background: theme.palette.neutralLighter,
     },
-    contents: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '4px 16px',
+    importsCode: {
+        overflowX: 'auto',
+        whiteSpace: 'nowrap',
+        fontFamily: 'Consolas, Menlo, monospace',
+        fontSize: 12,
+        color: theme.semanticColors.bodySubtext,
+        scrollbarWidth: 'none',
     },
     section: {
         display: 'flex',
@@ -189,6 +188,13 @@ export const GuidePage = (props: IGuidePageProps) => {
         }
     }, [guide.id])
 
+    const [isImportCopied, setIsImportCopied] = React.useState(false)
+    const copyImports = async () => {
+        await navigator.clipboard?.writeText(guide.imports)
+        setIsImportCopied(true)
+        window.setTimeout(() => setIsImportCopied(false), 1500)
+    }
+
     const scrollTo = (title: string) => (event: React.MouseEvent) => {
         event.preventDefault()
         document.getElementById(anchorOf(title))?.scrollIntoView({ behavior: 'smooth' })
@@ -201,9 +207,12 @@ export const GuidePage = (props: IGuidePageProps) => {
                 {parent && <Link className={styles.parentLink} href={storyHref(parent.id)} target='_top'>{parent.title}</Link>}
                 <h1 className={styles.title}>{guide.title}</h1>
                 <Text className={styles.lead}>{renderInline(guide.lead)}</Text>
-                <pre className={styles.imports}>{guide.imports}</pre>
-                {guide.sections.length > 1 && <div className={styles.contents}>
-                    {guide.sections.map(section => <Link key={section.title} href={`#${anchorOf(section.title)}`} onClick={scrollTo(section.title)}>{section.title}</Link>)}
+                <div className={styles.imports}>
+                    <code className={styles.importsCode}>{guide.imports}</code>
+                    <IconButton iconProps={{ iconName: isImportCopied ? 'CheckMark' : 'Copy' }} title='Copy the import' ariaLabel='Copy the import' onClick={copyImports} />
+                </div>
+                {guide.sections.length > 1 && <div className={styles.chips}>
+                    {guide.sections.map(section => <a key={section.title} className={styles.chip} href={`#${anchorOf(section.title)}`} onClick={scrollTo(section.title)}>{section.title}</a>)}
                 </div>}
             </div>
         </div>

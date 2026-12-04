@@ -97,8 +97,12 @@ const guides = globSync(`${GUIDES}/*/*/guide.ts`).map(file => {
         parent: source.match(/parent: '((?:[^'\\]|\\.)*)'/)?.[1].replace(/\\'/g, "'"),
         examples: [...source.matchAll(/example: '([^']+)'/g)].map(([, example]) => example),
         knowledge: source.match(/knowledge: \[([^\]]*)\]/)?.[1].match(/'([^']+)'/g)?.map(topic => topic.slice(1, -1)) ?? [],
+        texts: [...source.matchAll(/^\s*(lead|text): '((?:[^'\\]|\\.)*)'/gm)].map(([, kind, text]) => ({ kind, text: text.replace(/\\'/g, "'") })),
     };
 });
+
+//a page is scanned, not read: one short sentence per lead and section
+const MAX_TEXT = 140;
 
 for (const guide of guides) {
     const where = guide.file;
@@ -119,6 +123,11 @@ for (const guide of guides) {
     }
     else if (!guideOrder[guide.group]?.includes(guide.title)) {
         report(where, `"${guide.title}" is not in GUIDE_ORDER.${guide.group} in order.ts`);
+    }
+    for (const { kind, text } of guide.texts) {
+        if (text.length > MAX_TEXT) {
+            report(where, `${kind} is ${text.length} characters, over ${MAX_TEXT}: "${text.slice(0, 60)}…"`);
+        }
     }
     for (const example of guide.examples) {
         const folder = path.join(GUIDES, guide.folder, example);
