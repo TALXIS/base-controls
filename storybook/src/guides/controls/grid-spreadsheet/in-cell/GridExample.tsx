@@ -1,8 +1,8 @@
 import React from 'react'
 import { ClientSideGrid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
-import { createProductsProvider } from './products'
+import { createStoresProvider } from './stores'
 
-const IN_CELL_COLUMNS = ['stock', 'onsale']
+const IN_CELL_COLUMNS = ['seats', 'sunday', 'delivery']
 
 const onSetup = (grid: IGrid) => {
     grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
@@ -14,7 +14,7 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProductsProvider() })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createStoresProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />

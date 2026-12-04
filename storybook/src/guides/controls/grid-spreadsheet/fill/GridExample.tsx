@@ -1,8 +1,8 @@
 import React from 'react'
 import { ClientSideGrid, createCellSelectionModule, createClipboardModule, createEditingModule, DatasetControl } from '@talxis/base-controls'
-import { createProductsProvider } from './products'
+import { createRotaProvider } from './rota'
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProductsProvider() })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createRotaProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />
@@ -10,7 +10,6 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
     </DatasetControl.Header>
     <DatasetControl.Body>
         <ClientSideGrid
-            enableOptionSetColors
             modules={[createEditingModule(), createCellSelectionModule({ handle: { mode: 'fill' } }), createClipboardModule()]}
         />
     </DatasetControl.Body>

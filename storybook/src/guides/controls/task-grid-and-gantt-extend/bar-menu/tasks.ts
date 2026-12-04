@@ -3,21 +3,21 @@ import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis
 
 //the plan started last Monday
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
-const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'webtask', name: '' }]
+const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'runtask', name: '' }]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'webtask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'runtask' }
 
 export const TASK_ROWS: IRawRecord[] = [
-    { taskid: 'plan', subject: 'Plan the site', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(4), done: 80 },
-    { taskid: 'goals', subject: 'Agree the goals', parentid: parent('plan'), stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(1), done: 100 },
-    { taskid: 'sitemap', subject: 'Write the sitemap', parentid: parent('plan'), stackrank: '0|200000:', statecode: 0, owner: 'Tom Hughes', start: day(2), due: day(4), done: 60 },
-    { taskid: 'design', subject: 'Design the pages', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(18), done: 20 },
-    { taskid: 'home', subject: 'Design the home page', parentid: parent('design'), stackrank: '0|100000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(11), done: 40 },
-    { taskid: 'products', subject: 'Design the product pages', parentid: parent('design'), stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(14), due: day(18), done: 0 },
-    { taskid: 'build', subject: 'Build and launch', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(32), done: 0 },
-    { taskid: 'pages', subject: 'Build the pages', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(29), done: 0 },
-    { taskid: 'content', subject: 'Move the content', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, owner: 'Eva Novak', start: day(24), due: day(30), done: 0 },
-    { taskid: 'launch', subject: 'Go live', parentid: parent('build'), stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: null, due: day(32), done: 0 },
+    { taskid: 'route', subject: 'Plan the route', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Grace Oduya', start: day(0), due: day(9), done: 60 },
+    { taskid: 'map', subject: 'Map the 10 km loop', parentid: parent('route'), stackrank: '0|100000:', statecode: 0, owner: 'Grace Oduya', start: day(0), due: day(3), done: 100 },
+    { taskid: 'council', subject: 'Ask the council', parentid: parent('route'), stackrank: '0|200000:', statecode: 0, owner: 'Felix Braun', start: day(4), due: day(9), done: 30 },
+    { taskid: 'runners', subject: 'Sign up runners', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Felix Braun', start: day(7), due: day(21), done: 20 },
+    { taskid: 'signup', subject: 'Open the sign-up page', parentid: parent('runners'), stackrank: '0|100000:', statecode: 0, owner: 'Felix Braun', start: day(7), due: day(9), done: 100 },
+    { taskid: 'schools', subject: 'Visit the schools', parentid: parent('runners'), stackrank: '0|200000:', statecode: 0, owner: 'Grace Oduya', start: day(10), due: day(16), done: 0 },
+    { taskid: 'bibs', subject: 'Print the bibs', parentid: parent('runners'), stackrank: '0|300000:', statecode: 0, owner: 'Felix Braun', start: day(17), due: day(21), done: 0 },
+    { taskid: 'day', subject: 'Race day', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Grace Oduya', start: day(22), due: day(28), done: 0 },
+    { taskid: 'marshals', subject: 'Brief the marshals', parentid: parent('day'), stackrank: '0|100000:', statecode: 0, owner: 'Grace Oduya', start: day(22), due: day(25), done: 0 },
+    { taskid: 'start', subject: 'Start the race', parentid: parent('day'), stackrank: '0|200000:', statecode: 0, owner: 'Grace Oduya', start: null, due: day(28), done: 0 },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

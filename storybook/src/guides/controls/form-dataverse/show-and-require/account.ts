@@ -19,7 +19,7 @@ export const account = createMemoryRecord({
         name: 'Litware, Inc.',
         telephone1: '+1 425 555 0182',
         websiteurl: 'https://litware.example',
-        creditonhold: false,
+        creditonhold: true,
         description: null,
     },
     metadata: { PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' },

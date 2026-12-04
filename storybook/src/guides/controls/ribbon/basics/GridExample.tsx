@@ -16,10 +16,10 @@ const GridExample = () => {
     const loadCommands = async (): Promise<IRibbonCommand[]> => {
         await wait(800)
         return [
-            { id: 'send', label: 'Send invoice', icon: { name: 'Send' }, onExecute: run('Send invoice') },
+            { id: 'send', label: 'Send quote', icon: { name: 'Send' }, onExecute: run('Send quote') },
             { id: 'download', label: 'Download', icon: { name: 'Download' }, commands: [
-                { id: 'pdf', label: 'As PDF', onExecute: run('Download as PDF') },
-                { id: 'csv', label: 'As CSV', onExecute: run('Download as CSV') },
+                { id: 'pdf', label: 'As PDF', icon: { name: 'PDF' }, onExecute: run('Download as PDF') },
+                { id: 'word', label: 'As Word', icon: { name: 'WordDocument' }, onExecute: run('Download as Word') },
             ] },
             { id: 'print', label: 'Print', icon: { name: 'Print', only: true }, onExecute: run('Print') },
         ]
@@ -27,6 +27,6 @@ const GridExample = () => {
 
     return <div>
         <Ribbon onLoad={loadCommands} />
-        <Text>Last command: {lastRun}</Text>
+        <Text>Quote Q-1042, last command: {lastRun}</Text>
     </div>
 }

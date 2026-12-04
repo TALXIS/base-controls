@@ -10,7 +10,7 @@ export const account = createMemoryRecord({
     data: {
         accountid: '4d6a1e3b-7f2c-4b98-8e05-c3a9f1d7b264',
         name: 'Fabrikam, Inc.',
-        websiteurl: 'https://fabrikam.example',
+        websiteurl: 'http://fabrikam.example',
         telephone1: '+1 206 555 0147',
     },
     metadata: { PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' },

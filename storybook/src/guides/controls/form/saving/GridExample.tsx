@@ -17,7 +17,7 @@ const GridExample = () => {
             <Form.Notifications />
             <Form.Section label='Account' layout={{ lg: 1 }}>
                 <Form.Field name='name'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-                <Form.Field name='creditlimit'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                <Form.Field name='creditlimit'><Form.Cell id='creditlimit'><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='description'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             </Form.Section>
         </Form.Root>

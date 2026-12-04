@@ -31,7 +31,13 @@ const InvoicesRibbon = () => {
     return <DatasetControl.Ribbon onLoad={loadCommands} />
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })}>
+const loadInvoices = async () => {
+    const provider = createInvoicesProvider()
+    provider.setSelectedRecordIds(['i1', 'i2'])
+    return { provider }
+}
+
+const GridExample = () => <DatasetControl onLoad={loadInvoices}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <InvoicesRibbon />

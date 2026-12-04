@@ -1,49 +1,52 @@
 import React from 'react'
 import { PrimaryButton } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, useDataProviderEvents, useDatasetControl } from '@talxis/base-controls'
+import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControl, useDataProviderEvents, useDatasetControl } from '@talxis/base-controls'
 import { IRecord } from '@talxis/client-libraries'
-import { createShipmentsProvider, DELIVERED } from './shipments'
+import { createOrdersProvider, PACKED, WAITING } from './orders'
 
 //stands in for a call to your server
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
-const markDelivered = async (shipments: IRecord[]) => {
-    await wait(1500)
-    const delivered = shipments.find(shipment => Number(shipment.getValue('status')) === DELIVERED)
-    if (delivered) {
-        throw new Error(`${delivered.getValue('reference')} has already been delivered.`)
+const packOrders = async (orders: IRecord[]) => {
+    await wait(1800)
+    const done = orders.find(order => Number(order.getValue('status')) !== WAITING)
+    if (done) {
+        throw new Error(`${done.getValue('number')} is not waiting to be packed.`)
     }
-    shipments.forEach(shipment => shipment.setValue('status', DELIVERED))
+    orders.forEach(order => order.setValue('status', PACKED))
 }
 
-const MarkDeliveredButton = () => {
+const PackButton = () => {
     const control = useDatasetControl()
     const provider = useDataProviderEvents(['onRecordsSelected'])
-    const shipments = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id])
-    const count = shipments.length === 1 ? '1 shipment' : `${shipments.length} shipments`
+    const orders = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id])
+    const count = orders.length === 1 ? '1 order' : `${orders.length} orders`
 
     const onClick = async () => {
         const isDone = await control.execute(async () => {
-            await markDelivered(shipments)
-            await provider.save(shipments)
+            await packOrders(orders)
+            await provider.save(orders)
             return true
         }, {
-            loading: { message: `Marking ${count} as delivered...` },
-            error: { title: 'The shipments could not be marked as delivered.', rethrow: false },
+            loading: { message: `Packing ${count}...` },
+            error: { title: 'The orders could not be packed.', rethrow: false },
         })
         if (isDone) {
             provider.clearSelectedRecordIds()
-            control.notifications.add({ id: 'delivered', level: 'SUCCESS', text: `Marked ${count} as delivered.`, onDismiss: () => control.notifications.remove('delivered') })
+            control.notifications.add({ id: 'courier', level: 'SUCCESS', text: `Packed ${count}. The 14:00 courier collects them.`, onDismiss: () => control.notifications.remove('courier') })
         }
     }
 
-    return <PrimaryButton text={shipments.length === 0 ? 'Mark as delivered' : `Mark ${count} as delivered`} iconProps={{ iconName: 'CheckMark' }} disabled={shipments.length === 0} onClick={onClick} />
+    return <PrimaryButton text={orders.length === 0 ? 'Pack orders' : `Pack ${count}`} iconProps={{ iconName: 'Package' }} disabled={orders.length === 0} onClick={onClick} />
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createShipmentsProvider() })}>
+const onSetup = (control: IDatasetControl) => control.parts.observe('notifications', notifications =>
+    notifications.add({ id: 'courier', level: 'INFO', text: 'The courier collects packed orders at 14:00.' }))
+
+const GridExample = () => <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createOrdersProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
-            <MarkDeliveredButton />
+            <PackButton />
         </DatasetControl.Header.Start>
     </DatasetControl.Header>
     <DatasetControl.Notifications />

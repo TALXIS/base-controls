@@ -1,12 +1,10 @@
 import { IAttributeMetadata, IColumn, IMemoryProviderEntityMetadata, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/client-libraries'
+import { DEAL_COLUMNS, DEAL_PRIMARY_ID, DEAL_ROWS } from './dealData'
 
-//a copy of the docs dataset's deals for the provider to save into
+//a copy of the deals for the provider to save into
 export const deals = DEAL_ROWS.map(row => ({ ...row }))
 
 export const metadata: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: DEAL_PRIMARY_ID, PrimaryNameAttribute: 'name', LogicalName: 'docs_deal' }
-
-//the columns the grid shows, in this order
-const COLUMN_NAMES = ['name', 'stage', 'value', 'discount', 'closedate', 'probability', 'owner', 'recurring', 'nextstep', 'notes']
 
 //what the CRM allows in each column
 const RULES: { [columnName: string]: IAttributeMetadata } = {
@@ -21,10 +19,9 @@ const RULES: { [columnName: string]: IAttributeMetadata } = {
 const WIDTHS: { [columnName: string]: number } = { probability: 150, owner: 190 }
 
 //a copy of each column for the provider to write into
-export const dealColumns: IColumn[] = COLUMN_NAMES.map((name, order) => {
-    const column = [...DEAL_COLUMNS, ...DEAL_DETAIL_COLUMNS].find(candidate => candidate.name === name)!
-    return { ...column, order, visualSizeFactor: WIDTHS[name] ?? column.visualSizeFactor, metadata: { ...column.metadata, ...RULES[name] } }
-})
+export const dealColumns: IColumn[] = DEAL_COLUMNS.map((column, order) => ({
+    ...column, order, visualSizeFactor: WIDTHS[column.name] ?? column.visualSizeFactor, metadata: { ...column.metadata, ...RULES[column.name] },
+}))
 
 const MAX_DISCOUNT = 20
 

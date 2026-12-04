@@ -1,18 +1,8 @@
 import React from 'react'
-import { Text } from '@fluentui/react'
-import { ClientSideGrid, createEditingModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
-import { createDealsProvider } from './deals'
+import { ClientSideGrid, createEditingModule, DatasetControl } from '@talxis/base-controls'
+import { createInvoicesProvider } from './invoices'
 
-const UnsavedChanges = () => {
-    const provider = useDataProviderEvents(['onRecordColumnValueChanged', 'onAfterSaved', 'onNewDataLoaded'])
-    const count = provider.getDirtyRecordIds().length
-    if (count === 0) {
-        return <Text>Everything is saved</Text>
-    }
-    return <Text>{count === 1 ? '1 deal has unsaved changes' : `${count} deals have unsaved changes`}</Text>
-}
-
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />
@@ -21,9 +11,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors modules={[createEditingModule()]} />
     </DatasetControl.Body>
-    <DatasetControl.Footer>
-        <DatasetControl.Footer.Start>
-            <UnsavedChanges />
-        </DatasetControl.Footer.Start>
-    </DatasetControl.Footer>
 </DatasetControl>

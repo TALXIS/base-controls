@@ -60,6 +60,8 @@ interface IFieldTextFieldProps extends Omit<import('@fluentui/react').ITextField
     readOnly?: boolean;
     prefixItems?: import('@fluentui/react').ICommandBarItemProps[];
     suffixItems?: import('@fluentui/react').ICommandBarItemProps[];
+    /** The copy button `EnableCopyButton` adds; it shows on hover while `showOnlyOnHover` is set. */
+    clickToCopyProps?: import('@fluentui/react').ICommandBarItemProps & { showOnlyOnHover?: boolean; successText?: string };
 }
 
 interface ITextFieldParameters extends IInputFieldParameters {

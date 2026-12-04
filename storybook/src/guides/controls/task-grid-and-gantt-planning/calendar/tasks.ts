@@ -3,21 +3,21 @@ import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis
 
 //the plan started last Monday
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
-const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'webtask', name: '' }]
+const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'kitchentask', name: '' }]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'webtask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'kitchentask' }
 
 export const TASK_ROWS: IRawRecord[] = [
-    { taskid: 'plan', subject: 'Plan the site', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(4), done: 80 },
-    { taskid: 'goals', subject: 'Agree the goals', parentid: parent('plan'), stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(1), done: 100 },
-    { taskid: 'sitemap', subject: 'Write the sitemap', parentid: parent('plan'), stackrank: '0|200000:', statecode: 0, owner: 'Tom Hughes', start: day(2), due: day(4), done: 60 },
-    { taskid: 'design', subject: 'Design the pages', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(18), done: 20 },
-    { taskid: 'home', subject: 'Design the home page', parentid: parent('design'), stackrank: '0|100000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(11), done: 40 },
-    { taskid: 'products', subject: 'Design the product pages', parentid: parent('design'), stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(14), due: day(18), done: 0 },
-    { taskid: 'build', subject: 'Build and launch', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(32), done: 0 },
-    { taskid: 'pages', subject: 'Build the pages', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(29), done: 0 },
-    { taskid: 'content', subject: 'Move the content', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, owner: 'Eva Novak', start: day(24), due: day(30), done: 0 },
-    { taskid: 'launch', subject: 'Go live', parentid: parent('build'), stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: null, due: day(32), done: 0 },
+    { taskid: 'strip', subject: 'Strip out', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Pavel Bartos', start: day(0), due: day(4), done: 90 },
+    { taskid: 'units', subject: 'Remove the old units', parentid: parent('strip'), stackrank: '0|100000:', statecode: 0, owner: 'Pavel Bartos', start: day(0), due: day(2), done: 100 },
+    { taskid: 'rewire', subject: 'Rewire the sockets', parentid: parent('strip'), stackrank: '0|200000:', statecode: 0, owner: 'Kim Larsen', start: day(3), due: day(4), done: 80 },
+    { taskid: 'fit', subject: 'Fit the kitchen', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Pavel Bartos', start: day(7), due: day(18), done: 30 },
+    { taskid: 'cabinets', subject: 'Fit the cabinets', parentid: parent('fit'), stackrank: '0|100000:', statecode: 0, owner: 'Pavel Bartos', start: day(7), due: day(9), done: 70 },
+    { taskid: 'worktops', subject: 'Fit the worktops', parentid: parent('fit'), stackrank: '0|200000:', statecode: 0, owner: 'Pavel Bartos', start: day(14), due: day(16), done: 0 },
+    { taskid: 'tiles', subject: 'Tile the walls', parentid: parent('fit'), stackrank: '0|300000:', statecode: 0, owner: 'Kim Larsen', start: day(17), due: day(18), done: 0 },
+    { taskid: 'finish', subject: 'Finish off', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Kim Larsen', start: day(21), due: day(25), done: 0 },
+    { taskid: 'paint', subject: 'Paint the walls', parentid: parent('finish'), stackrank: '0|100000:', statecode: 0, owner: 'Kim Larsen', start: day(21), due: day(23), done: 0 },
+    { taskid: 'handover', subject: 'Hand over the keys', parentid: parent('finish'), stackrank: '0|200000:', statecode: 0, owner: 'Pavel Bartos', start: null, due: day(25), done: 0 },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

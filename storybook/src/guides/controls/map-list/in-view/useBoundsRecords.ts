@@ -2,7 +2,7 @@ import React from 'react'
 import { ILeaflet, useMap, useMapModule, useMapRecords } from '@talxis/base-controls'
 import type { IRecord } from '@talxis/client-libraries'
 
-//the map's records whose pins are in view, updated after every pan and zoom
+//the map's records whose pins are in view
 export const useBoundsRecords = (): IRecord[] => {
     const map = useMap()
     const leaflet = useMapModule('library') as ILeaflet

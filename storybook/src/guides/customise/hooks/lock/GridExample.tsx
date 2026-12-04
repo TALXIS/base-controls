@@ -1,30 +1,24 @@
 import React from 'react'
 import { ClientSideGrid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
-import { isClosed, loadDeals } from './deals'
+import { isDelivered, loadShipments } from './shipments'
 
 const onSetup = (grid: IGrid) => {
     //the editing module loads after onSetup
     grid.modules.observe('editing', editing => {
         editing.locks.hooks.row.add((result, { record }) => {
-            if (isClosed(record)) {
+            if (isDelivered(record)) {
                 result.isLocked = true
             }
         })
-        //a closed deal can still be reopened
         editing.locks.hooks.cell.add((result, { record, columnName }) => {
-            if (columnName === 'stage' && isClosed(record)) {
+            if (columnName === 'notes' && isDelivered(record)) {
                 result.isLocked = false
             }
         })
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='344px'>
-    <DatasetControl.Header>
-        <DatasetControl.Header.End>
-            <DatasetControl.Ribbon />
-        </DatasetControl.Header.End>
-    </DatasetControl.Header>
+const GridExample = () => <DatasetControl onLoad={loadShipments} height='260px'>
     <DatasetControl.Body>
         <ClientSideGrid onSetup={onSetup} enableOptionSetColors modules={[createEditingModule()]} />
     </DatasetControl.Body>

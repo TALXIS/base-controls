@@ -4,7 +4,7 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Task grid and Gantt',
     title: 'People, checklists and custom columns',
-    lead: 'Task modules give every task more than its own columns: the people and tags on it, how far its checklist is, and columns your users add themselves. Each keeps its data in its own store.',
+    lead: 'Task modules give every task more than its own columns: the people and tags on it, how far its checklist is, and columns your users add themselves.',
     iconName: 'People',
     imports: "import { TaskDatasetControl, TaskGrid, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryCustomColumnsModule } from '@talxis/base-controls'",
     knowledge: ['task-grid', 'checklist', 'data-providers'],

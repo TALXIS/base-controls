@@ -11,7 +11,7 @@ export const quote = createMemoryRecord({
         quoteid: '0c5d7b28-4e9a-4f13-8b62-d3a1e7f0c946',
         name: 'Office chairs for Tailspin Toys',
         amount: 18400,
-        discount: 10,
+        discount: 35,
     },
     metadata: { PrimaryIdAttribute: 'quoteid', PrimaryNameAttribute: 'name' },
 })

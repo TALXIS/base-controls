@@ -3,21 +3,21 @@ import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis
 
 //the plan started last Monday
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
-const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'webtask', name: '' }]
+const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'movetask', name: '' }]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'webtask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'movetask' }
 
 export const TASK_ROWS: IRawRecord[] = [
-    { taskid: 'plan', subject: 'Plan the site', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(4), done: 80 },
-    { taskid: 'goals', subject: 'Agree the goals', parentid: parent('plan'), stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(1), done: 100 },
-    { taskid: 'sitemap', subject: 'Write the sitemap', parentid: parent('plan'), stackrank: '0|200000:', statecode: 0, owner: 'Tom Hughes', start: day(2), due: day(4), done: 60 },
-    { taskid: 'design', subject: 'Design the pages', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(18), done: 20 },
-    { taskid: 'home', subject: 'Design the home page', parentid: parent('design'), stackrank: '0|100000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(11), done: 40 },
-    { taskid: 'products', subject: 'Design the product pages', parentid: parent('design'), stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(14), due: day(18), done: 0 },
-    { taskid: 'build', subject: 'Build and launch', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(32), done: 0 },
-    { taskid: 'pages', subject: 'Build the pages', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(29), done: 0 },
-    { taskid: 'content', subject: 'Move the content', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, owner: 'Eva Novak', start: day(24), due: day(30), done: 0 },
-    { taskid: 'launch', subject: 'Go live', parentid: parent('build'), stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: null, due: day(32), done: 0 },
+    { taskid: 'prepare', subject: 'Prepare the move', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Hana Kral', start: day(0), due: day(4), done: 100 },
+    { taskid: 'lease', subject: 'Sign the new lease', parentid: parent('prepare'), stackrank: '0|100000:', statecode: 0, owner: 'Hana Kral', start: day(0), due: day(2), done: 100 },
+    { taskid: 'movers', subject: 'Book the movers', parentid: parent('prepare'), stackrank: '0|200000:', statecode: 0, owner: 'Ollie Grant', start: day(3), due: day(4), done: 100 },
+    { taskid: 'pack', subject: 'Pack up', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Ollie Grant', start: day(7), due: day(11), done: 50 },
+    { taskid: 'desks', subject: 'Pack the desks', parentid: parent('pack'), stackrank: '0|100000:', statecode: 0, owner: 'Ollie Grant', start: day(7), due: day(10), done: 60 },
+    { taskid: 'archive', subject: 'Archive old files', parentid: parent('pack'), stackrank: '0|200000:', statecode: 0, owner: 'Hana Kral', start: day(8), due: day(11), done: 30 },
+    { taskid: 'movein', subject: 'Move in', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Hana Kral', start: day(14), due: day(21), done: 0 },
+    { taskid: 'furniture', subject: 'Move the furniture', parentid: parent('movein'), stackrank: '0|100000:', statecode: 0, owner: 'Ollie Grant', start: day(14), due: day(15), done: 0 },
+    { taskid: 'network', subject: 'Set up the network', parentid: parent('movein'), stackrank: '0|200000:', statecode: 0, owner: 'Ravi Patel', start: day(16), due: day(18), done: 0 },
+    { taskid: 'firstday', subject: 'First day in the new office', parentid: parent('movein'), stackrank: '0|300000:', statecode: 0, owner: 'Hana Kral', start: null, due: day(21), done: 0 },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

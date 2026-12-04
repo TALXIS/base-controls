@@ -4,28 +4,52 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Ribbon',
     title: 'When something fails',
-    lead: 'A command that throws does not break the ribbon: it tells the user, and the other commands carry on. Show failures where your page wants them, and let the user try again when the commands themselves cannot load.',
+    lead: 'A failing command never breaks the ribbon: the user is told, and everything else carries on.',
     iconName: 'ErrorBadge',
     imports: "import { Ribbon, IRibbonCommand, IRibbonComponents } from '@talxis/base-controls'",
     knowledge: ['ribbon', 'extension-model'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [
         {
-            title: 'A command that fails',
-            text: 'A command that throws shows its error in a dialog, and the ribbon carries on. Click Approve, which works, then Pay now, which fails.',
+            title: 'A command that throws',
+            text: 'A command that throws shows its error in a dialog, and the ribbon carries on.',
             example: 'dialog',
+            demo: {
+                highlights: [{ target: 'text:Pay now', label: 'The bank refuses this one' }],
+                steps: [
+                    { say: 'Approve works as usual.', do: 'click', target: 'text:Approve', pause: 1500 },
+                    { say: 'Pay now throws: its error opens in a dialog.', do: 'click', target: 'text:Pay now', pause: 2500 },
+                ],
+            },
             suggestions: ['Disable Pay now until the invoice is approved', 'Say which invoice could not be paid'],
         },
         {
             title: 'Failures in the page',
-            text: 'The `executeError` slot is handed every failure that has not been closed yet, and `onDismiss` to close one. This one lists them under the commands instead of opening a dialog. Click Charge the card, then Send to the warehouse: both failures stay until you close them, and Reserve stock still works.',
+            text: 'Show failures where your page wants them, such as bars you can close.',
             example: 'in-page',
+            demo: {
+                highlights: [{ target: 'text:Charge the card', label: 'Fails' }, { target: 'text:Send to the warehouse', label: 'Fails too' }],
+                steps: [
+                    { say: 'Charge the card: the bank declines it.', do: 'click', target: 'text:Charge the card', pause: 1500 },
+                    { say: 'Send to the warehouse fails too: both failures stay listed.', do: 'click', target: 'text:Send to the warehouse', pause: 1500 },
+                    { say: 'The rest still works.', do: 'click', target: 'text:Reserve stock', pause: 1500 },
+                    { say: 'Close a failure when it is handled.', do: 'click', target: '.ms-MessageBar-dismissal', pause: 2000 },
+                ],
+            },
             suggestions: ['Close each failure on its own after ten seconds', 'Show how many failures are open next to the order status'],
         },
         {
             title: 'Commands that cannot load',
-            text: 'When `onLoad` throws, the ribbon shows the error with Try again in place of the commands. Click Try again: it fails while the server does not answer. Tick The server answers and click Try again: the commands load.',
+            text: 'When the commands cannot load, the ribbon offers Try again in their place.',
             example: 'load',
+            demo: {
+                highlights: [{ target: 'text:Try again', label: 'Loads the commands again' }],
+                steps: [
+                    { say: 'The server is down, so the commands could not load.', do: 'show', target: 'text:Try again' },
+                    { say: 'The server is back.', do: 'click', target: 'text:The server answers', pause: 800 },
+                    { say: 'Try again: the commands load.', do: 'click', target: 'text:Try again', pause: 2500 },
+                ],
+            },
             suggestions: ['Try again on its own after five seconds', 'Show a shorter message when the server does not answer'],
         },
     ],

@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Controls',
     title: 'Form',
-    lead: 'A form that edits one record: you lay out its fields in tabs, columns and sections, and it picks the right input for each field, checks the values, keeps track of unsaved changes and saves through your API. Use it for any detail page, such as an account or an order.',
+    lead: 'Edits one record: the right input per field, layout, checks, unsaved changes and saving.',
     iconName: 'Questionnaire',
     imports: "import { Form, createMemoryRecord } from '@talxis/base-controls'",
     knowledge: ['form', 'setup'],
@@ -11,8 +11,18 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'A record you can edit',
-            text: 'Give `Form.Root` the record in `onLoad`, then bind a `Form.Field` to each column. `Form.Control` draws the input for the column\'s type, and `Form.Ribbon` adds a Save button. Type letters into Credit limit and press Save to see the value checked.',
+            text: 'Hand it a record and every field gets the input its type needs.',
             example: 'basics',
+            demo: {
+                highlights: [{ target: '[data-id="cell-creditlimit"]', label: 'Currency input' }, { target: 'text:Save', label: 'Saves the record' }],
+                steps: [
+                    { say: 'Each field gets the input for its type: text, phone, email, currency, date.', do: 'show', target: '[data-id="cell-creditlimit"]' },
+                    { say: 'Type letters into the credit limit…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
+                    { say: 'Type letters into the credit limit…', do: 'type', text: 'lots', pause: 300 },
+                    { say: 'Type letters into the credit limit…', do: 'press', text: 'Tab', pause: 800 },
+                    { say: 'Save checks the value: it is not a number.', do: 'click', target: 'text:Save', pause: 2500 },
+                ],
+            },
             suggestions: [
                 'Add a website field to the form',
                 'Show the form\'s current values as JSON under it',
@@ -20,26 +30,54 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Tabs, columns and sections',
-            text: '`Form.Tabs` holds the open tab in your state. Each `Form.Tab` has columns, each column has sections, and `layout` sets how many cells a section puts in a row.',
+            text: 'Lay fields out in tabs, columns and sections, with as many cells per row as you like.',
             example: 'layout',
+            demo: {
+                highlights: [{ target: '[data-id="tab-header-address"]', label: 'A second tab' }],
+                steps: [
+                    { say: 'Two columns, each with a section.', do: 'show', target: 'text:Company' },
+                    { say: 'Open the Address tab.', do: 'click', target: '[data-id="tab-header-address"]', pause: 1200 },
+                    { say: 'Its section puts two cells in a row, with labels on top.', do: 'show', target: 'text:Head office', pause: 2000 },
+                ],
+            },
             suggestions: [
                 'Add a third tab called Notes with a description field',
                 'Put the labels above the fields in the Contact section',
             ],
         },
         {
-            title: 'Required fields and rules of your own',
-            text: 'Press Save. `RequiredLevel` in a column\'s metadata makes it required or recommended, `validation` on a `Form.Field` adds a rule of your own, and `Form.Notifications` lists what stopped the save.',
+            title: 'Required fields and your rules',
+            text: 'Required and recommended fields come from the column, and you can add rules of your own.',
             example: 'validation',
+            demo: {
+                highlights: [{ target: '[data-id="cell-mobilephone"]', label: 'No country code yet' }],
+                steps: [
+                    { say: 'Save: the empty email and the mobile without +420 stop it.', do: 'click', target: 'text:Save', pause: 2200 },
+                    { say: 'Add the country code…', do: 'click', target: '[data-id="cell-mobilephone"] input', pause: 300 },
+                    { say: 'Add the country code…', do: 'type', text: '+420 602 123 456', pause: 300 },
+                    { say: 'Add the country code…', do: 'press', text: 'Tab', pause: 600 },
+                    { say: 'The rule is met: only the email is left.', do: 'click', target: 'text:Save', pause: 2500 },
+                ],
+            },
             suggestions: [
                 'Make the postal code required',
                 'Only accept email addresses at contoso.example',
             ],
         },
         {
-            title: 'Unsaved changes and a save the server refuses',
-            text: 'The record\'s `save` stands in for your API. Set the credit limit above 50,000 and press Save: the server refuses it, and its message shows under the field.',
+            title: 'A save the server refuses',
+            text: 'The form saves through your API, and what your server refuses comes back as a message.',
             example: 'saving',
+            demo: {
+                highlights: [{ target: '[data-id="cell-creditlimit"]', label: 'Over 50,000 is refused' }],
+                steps: [
+                    { say: 'Raise the credit limit to 60,000…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
+                    { say: 'Raise the credit limit to 60,000…', do: 'type', text: '60000', pause: 300 },
+                    { say: 'Raise the credit limit to 60,000…', do: 'press', text: 'Tab', pause: 800 },
+                    { say: 'The form knows there are unsaved changes. Save…', do: 'click', target: 'text:Save', pause: 1500 },
+                    { say: 'The server refuses it and says why.', do: 'show', target: '.ms-MessageBar', pause: 2500 },
+                ],
+            },
             suggestions: [
                 'Save on its own after each change',
                 'Show a success message after every save',
@@ -47,10 +85,17 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Read-only fields',
-            text: '`disabled` on a `Form.Control` makes it read-only and shows a lock by its label. Here the account number is always locked, and the toggle locks the rest.',
+            text: 'Lock any field, or all of them, and a lock shows by its label.',
             example: 'read-only',
+            demo: {
+                highlights: [{ target: '[data-icon-name="Lock"]', label: 'Always read-only' }],
+                steps: [
+                    { say: 'The invoice number is always locked.', do: 'show', target: '[data-icon-name="Lock"]' },
+                    { say: 'Once the invoice is sent, lock the rest.', do: 'click', target: 'button[role=switch]', pause: 2500 },
+                ],
+            },
             suggestions: [
-                'Lock the credit limit once the payment terms are Net 60',
+                'Lock the amount once the payment terms are Net 60',
             ],
         },
     ],

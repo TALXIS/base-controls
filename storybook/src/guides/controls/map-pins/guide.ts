@@ -4,16 +4,23 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Map',
     title: 'Pins and popups',
-    lead: 'What each pin looks like and what it says when clicked. Both are slots that read the pin\'s record, so they can show anything the record holds.',
+    lead: 'Pins and popups are slots that read the pin\'s record, so they can show anything it holds.',
     iconName: 'MapPin',
     imports: "import { DatasetControl, LeafletMap, Map, useMapRecord } from '@talxis/base-controls'",
     knowledge: ['map'],
     usedIn: ['Trip planner', 'Store openings'],
     sections: [
         {
-            title: 'What a pin shows when clicked',
-            text: 'Compose the popup from `Map.Popup` parts in the `marker.popup.onRender` slot. The header shows the store\'s status as a coloured tag, and each field picks its own icon.',
+            title: 'Popups of your own',
+            text: 'Compose a popup from the map\'s parts: a status tag and an icon per field.',
             example: 'popups',
+            demo: {
+                highlights: [{ target: '.leaflet-marker-icon', label: 'Click for its popup' }],
+                steps: [
+                    { say: 'Open a store.', do: 'click', target: '.leaflet-marker-icon', pause: 1200 },
+                    { say: 'Its status is a coloured tag, and each field has its icon.', do: 'show', target: '.leaflet-popup', pause: 2500 },
+                ],
+            },
             suggestions: [
                 'Add the city to the popup with a map pin icon',
                 'Add a link in the popup footer that opens the store\'s website',
@@ -21,8 +28,11 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Pins of your own',
-            text: 'The `marker.pin` slots draw each pin and can read its record with `useMapRecord`. Here the colour shows the store\'s status, and a star marks the flagship stores. Anything you put inside the map, such as the legend, shows under it.',
+            text: 'Pins drawn from the record: the colour is the status, a star marks a flagship.',
             example: 'pins',
+            demo: {
+                highlights: [{ target: 'text:Flagship, 500 m² or more', label: 'Drawn from the record' }],
+            },
             suggestions: [
                 'Make the pins of planned stores grey and smaller',
                 'Show the floor space as a number inside each pin',

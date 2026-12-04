@@ -1,8 +1,8 @@
 import React from 'react'
 import { ClientSideGrid, createEditingModule, DatasetControl } from '@talxis/base-controls'
-import { createDealsProvider } from './deals'
+import { createReviewsProvider } from './reviews'
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createReviewsProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />

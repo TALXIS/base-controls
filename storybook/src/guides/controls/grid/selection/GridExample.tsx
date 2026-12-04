@@ -1,23 +1,28 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
-import { createDealsProvider } from './deals'
+import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { createShipmentsProvider } from './shipments'
 
-const SelectedDeals = () => {
+const SelectedWeight = () => {
     const provider = useDataProviderEvents(['onRecordsSelected'])
-    const { formatting } = usePcfContext()
-    const deals = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id])
-    const total = deals.reduce((sum, deal) => sum + Number(deal.getValue('value')), 0)
-    return <Text>{deals.length === 0 ? 'Tick deals to add them up' : `${deals.length} selected, worth ${formatting.formatCurrency(total, 2)} in total`}</Text>
+    const shipments = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id])
+    const weight = shipments.reduce((sum, shipment) => sum + Number(shipment.getValue('weight')), 0)
+    return <Text>{shipments.length === 0 ? 'Tick shipments to weigh them' : `${shipments.length} selected, ${weight.toFixed(1)} kg in total`}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const loadShipments = async (): Promise<IDatasetControlStore> => {
+    const provider = createShipmentsProvider()
+    provider.setSelectedRecordIds(['s1', 's4'])
+    return { provider }
+}
+
+const GridExample = () => <DatasetControl onLoad={loadShipments}>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>
-            <SelectedDeals />
+            <SelectedWeight />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
 </DatasetControl>

@@ -4,7 +4,7 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Grid',
     title: 'Editing and validation',
-    lead: 'The editing module turns every cell into the right field for its type. Hooks decide which cells the user may change and which values are valid, and you choose whether changes wait for Save or save at once.',
+    lead: 'Every cell edits with the field of its type, and hooks decide what may change and what is valid.',
     iconName: 'Edit',
     imports: "import { ClientSideGrid, createEditingModule, IGrid } from '@talxis/base-controls'",
     knowledge: ['grid', 'extension-model', 'data-providers'],
@@ -12,7 +12,7 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Check values by your own rules',
-            text: 'A hook on the `validation` service marks a value as wrong, with a message. Litware is Won at 90%, so its probability is red until it is 100. Save keeps the deal back until it is valid.',
+            text: 'A hook on the `validation` service marks a value as wrong, and Save keeps the record back until it is fixed.',
             example: 'validation',
             demo: {
                 highlights: [{ target: 'cell:Litware/probability', label: 'Won at 90%: refused by your rule' }],
@@ -31,7 +31,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Lock rows by a rule',
-            text: 'A hook on the editing module\'s `locks` decides which rows the user may change. Won and lost deals are locked and show a lock: double-click one and nothing opens.',
+            text: 'A hook on the editing module\'s `locks` decides which rows, columns or cells the user may change.',
             example: 'locking',
             demo: {
                 highlights: [{ target: 'cell:Litware/name', label: 'Won: locked' }, { target: 'cell:Woodgrove/name', label: 'Lost: locked' }],
@@ -47,15 +47,36 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Save every change at once',
-            text: 'With `enableAutoSave` each change goes to the provider as soon as the user makes it, and Save and Discard leave the ribbon. Change a value and watch the footer: the provider here takes a moment to save.',
+            text: 'With `enableAutoSave` each change goes to the provider at once, and Save and Discard leave the ribbon.',
             example: 'auto-save',
+            demo: {
+                highlights: [{ target: 'text:Every change is saved as soon as it is made', label: 'No Save button needed' }],
+                steps: [
+                    { say: 'Ben has 4 days of holiday left. Give him 6.', do: 'doubleClick', target: 'cell:Ben Carter/holiday', pause: 400 },
+                    { say: 'Give him 6.', do: 'type', text: '6', pause: 300 },
+                    { say: 'Enter saves it straight away.', do: 'press', text: 'Enter', pause: 300 },
+                    { say: 'The footer follows the save while the server answers.', do: 'show', target: 'text:Saving Ben Carter…', pause: 1200 },
+                    { say: 'Saved, with a tick at the start of the row.', do: 'show', target: 'text:Saved Ben Carter', pause: 2000 },
+                ],
+            },
             suggestions: ['Show the time of the last save', 'Turn the saved row green for a moment'],
         },
         {
             title: 'When your server says no',
-            text: 'When the provider\'s `onRecordSave` answers with `success: false` and `errors`, the deal keeps the user\'s values and its row shows a red icon. Set Contoso\'s Value to 60,000, change a Fabrikam deal too, and press Save. Click a red icon to read why, per column.',
+            text: 'When `onRecordSave` answers with `success: false` and `errors`, the row keeps its values and shows why.',
             example: 'server-refusal',
-            suggestions: ['Let a deal over $50,000 through when its stage is Won', 'Show how many deals were refused in the footer'],
+            demo: {
+                highlights: [{ target: 'cell:Team lunch/amount', label: 'Policy: meals up to $150' }],
+                steps: [
+                    { say: 'The expense policy pays meals up to $150. Claim $180 for the team lunch.', do: 'doubleClick', target: 'cell:Team lunch/amount', pause: 400 },
+                    { say: 'Claim $180.', do: 'type', text: '180', pause: 300 },
+                    { say: 'Claim $180.', do: 'press', text: 'Enter', pause: 600 },
+                    { say: 'Save sends it to the server.', do: 'click', target: 'text:Save', pause: 1800 },
+                    { say: 'The server refuses it: the row shows a red icon and keeps $180.', do: 'show', target: 'cell:Team lunch/recordSaveStatus', pause: 1200 },
+                    { say: 'Click the icon to read why, under the column it is about.', do: 'click', target: 'cell:Team lunch/recordSaveStatus', pause: 3000 },
+                ],
+            },
+            suggestions: ['Let a manager\'s claim through above the limit', 'Show how many claims were refused in the footer'],
         },
     ],
 }

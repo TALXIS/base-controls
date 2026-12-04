@@ -1,40 +1,46 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl, IGrid, Panel } from '@talxis/base-controls'
 import { IRecord } from '@talxis/client-libraries'
-import { Stack, Text } from '@fluentui/react'
-import { loadDeals } from './deals'
+import { Icon, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
+import { loadEmployees } from './employees'
 
-const DETAILS = [
-    { columnName: 'owner', label: 'Account manager' },
-    { columnName: 'stage', label: 'Stage' },
-    { columnName: 'value', label: 'Value' },
-    { columnName: 'closedate', label: 'Close date' },
+const CONTACTS = [
+    { columnName: 'email', iconName: 'Mail' },
+    { columnName: 'phone', iconName: 'Phone' },
+    { columnName: 'office', iconName: 'CityNext' },
 ]
 
 const GridExample = () => {
-    const [openedDeal, setOpenedDeal] = React.useState<IRecord>()
+    const [employee, setEmployee] = React.useState<IRecord>()
 
     const onSetup = (grid: IGrid) => {
         grid.hooks.openRecord.add(request => {
             //a handled request is not passed on to the provider
             request.isHandled = true
-            setOpenedDeal(request.record)
+            setEmployee(request.record)
         })
     }
 
     return <>
-        <DatasetControl onLoad={loadDeals} height='300px'>
+        <DatasetControl onLoad={loadEmployees} height='260px'>
             <DatasetControl.Body>
                 <ClientSideGrid onSetup={onSetup} enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl>
-        <Panel isOpen={!!openedDeal} headerText={openedDeal?.getNamedReference().name} isLightDismiss onDismiss={() => setOpenedDeal(undefined)}>
-            <Stack tokens={{ childrenGap: 12 }}>
-                {DETAILS.map(detail => <Stack key={detail.columnName}>
-                    <Text variant='small'>{detail.label}</Text>
-                    <Text>{openedDeal?.getFormattedValue(detail.columnName)}</Text>
-                </Stack>)}
-            </Stack>
+        <Panel isOpen={!!employee} headerText='Employee' isLightDismiss onDismiss={() => setEmployee(undefined)}>
+            {employee && <Stack tokens={{ childrenGap: 24 }}>
+                <Persona
+                    size={PersonaSize.size72}
+                    text={employee.getFormattedValue('fullname')}
+                    secondaryText={employee.getFormattedValue('jobtitle')}
+                    tertiaryText={employee.getFormattedValue('department')} />
+                <Stack tokens={{ childrenGap: 12 }}>
+                    {CONTACTS.map(contact => <Stack key={contact.columnName} horizontal verticalAlign='center' tokens={{ childrenGap: 12 }}>
+                        <Icon iconName={contact.iconName} />
+                        <Text>{employee.getFormattedValue(contact.columnName)}</Text>
+                    </Stack>)}
+                </Stack>
+            </Stack>}
         </Panel>
     </>
 }

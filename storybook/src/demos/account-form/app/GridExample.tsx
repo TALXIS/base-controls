@@ -18,7 +18,7 @@ const loadAccount = async () => {
     return { record: account }
 }
 
-const GridExample = () => {
+export const GridExample = () => {
     //your state holds the open tab and the phone check
     const [tab, setTab] = React.useState('general')
     const [phoneValidation, setPhoneValidation] = React.useState(validatePhone(account.getValue('telephone1')))

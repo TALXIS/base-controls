@@ -10,8 +10,8 @@ const VENUES = [
     { id: 'v7', name: 'CityCube Berlin', city: 'Berlin', seats: 3000, lat: 52.5032, lng: 13.2705 },
 ]
 
-export const loadVenues = async () => ({
-    provider: new MemoryDataProvider({
+export const loadVenues = async () => {
+    const provider = new MemoryDataProvider({
         dataSource: VENUES,
         metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name', LogicalName: 'venue' },
         columns: [
@@ -21,5 +21,7 @@ export const loadVenues = async () => ({
             { name: 'lat', displayName: 'Latitude', dataType: DataTypes.Decimal, isHidden: true },
             { name: 'lng', displayName: 'Longitude', dataType: DataTypes.Decimal, isHidden: true },
         ],
-    }),
-})
+    })
+    provider.setSelectedRecordIds(['v3'])
+    return { provider }
+}

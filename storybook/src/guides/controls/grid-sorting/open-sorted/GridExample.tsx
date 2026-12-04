@@ -1,20 +1,20 @@
 import React from 'react'
 import { ClientSideGrid, createFilteringModule, createSortingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { Operators, Type } from '@talxis/client-libraries'
-import { createDealsProvider } from './deals'
+import { createInvoicesProvider } from './invoices'
 
-const LOST = 5
-const DESCENDING = 1
+const PAID = 3
+const ASCENDING = 0
 
 //set before the provider loads, so the first page comes sorted and filtered
-const loadDeals = async (): Promise<IDatasetControlStore> => {
-    const provider = createDealsProvider()
-    provider.setSorting([{ name: 'value', sortDirection: DESCENDING }])
-    provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'stage', conditionOperator: Operators.NotIn.Value, value: [String(LOST)] }] })
+const loadInvoices = async (): Promise<IDatasetControlStore> => {
+    const provider = createInvoicesProvider()
+    provider.setSorting([{ name: 'due', sortDirection: ASCENDING }])
+    provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.NotIn.Value, value: [String(PAID)] }] })
     return { provider }
 }
 
-const GridExample = () => <DatasetControl onLoad={loadDeals}>
+const GridExample = () => <DatasetControl onLoad={loadInvoices}>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors modules={[createSortingModule(), createFilteringModule()]} />
     </DatasetControl.Body>

@@ -1,10 +1,10 @@
 import React from 'react'
 import { ClientSideGrid, createEditingModule, DatasetControl } from '@talxis/base-controls'
-import { loadDeals } from './deals'
-import { createUnsavedDealsModule } from './unsavedDeals'
+import { createBudgetModule } from './budget'
+import { loadExpenses } from './expenses'
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='370px'>
+const GridExample = () => <DatasetControl onLoad={loadExpenses} height='330px'>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createUnsavedDealsModule()]} />
+        <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createBudgetModule({ limit: 6000, columnName: 'amount' })]} />
     </DatasetControl.Body>
 </DatasetControl>

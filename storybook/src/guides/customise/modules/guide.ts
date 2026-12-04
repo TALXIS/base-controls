@@ -3,7 +3,7 @@ import type { IGuideDefinition } from '../../guide'
 export const guide: IGuideDefinition = {
     group: 'Customise',
     title: 'Modules',
-    lead: 'A module is a feature a control loads as it mounts: sorting, editing or totals in a grid, user views in a dataset control, the map library under a map. The built-in ones are switched on by passing them in `modules`. A module of your own packs hooks, state and what it draws into one piece you can reuse in every grid of your app.',
+    lead: 'A module is a feature a control loads as it mounts: switch on built-in ones, or pack your own.',
     iconName: 'Puzzle',
     imports: "import { ClientSideGrid, createEditingModule, IGridModule } from '@talxis/base-controls'",
     knowledge: ['extension-model', 'grid', 'dataset-control', 'data-providers'],
@@ -11,21 +11,51 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Switch features on and off',
-            text: 'Each built-in feature is a `create…Module` function. Tick and untick them: the list loads again with the modules it is given. Open a column\'s menu after each change: switch on Grouping and group by Account manager, or Totals and pick Sum under Value.',
+            text: 'Selection, editing, sorting, filters, groups and totals are modules: the grid has only those you pass.',
             example: 'built-in',
-            suggestions: ['Switch on cell selection and copy and paste', 'Start with the deals grouped by stage'],
+            demo: {
+                highlights: [{ target: 'text:Grouping', label: 'One module each' }, { target: 'row:Europe', label: 'Grouping module' }],
+                steps: [
+                    { say: 'Grouping and Totals are on: orders by region, with a sum.', do: 'show', target: 'row:Europe' },
+                    { say: 'Switch Grouping off: the grid loads without it.', do: 'click', target: 'text:Grouping', pause: 2000 },
+                    { say: 'Switch Totals off: the sum row goes too.', do: 'click', target: 'text:Totals', pause: 2000 },
+                    { say: 'Switch Grouping back on.', do: 'click', target: 'text:Grouping', pause: 2500 },
+                ],
+            },
+            suggestions: ['Switch on cell selection and copy and paste', 'Group the orders by customer instead'],
         },
         {
             title: 'A module of your own',
-            text: 'A module has a `name` and an `onLoad` that is handed the grid as it mounts, where it adds its hooks. Make it a function to give it parameters. Name it in `IGridModuleMap` so TypeScript knows it. Double-click a won deal\'s Value, then its Stage.',
+            text: 'Pack your hooks into one function with parameters, and pass it to any grid in your app.',
             example: 'own',
-            suggestions: ['Also lock deals with a close date more than a year away', 'Leave the account manager editable on closed deals'],
+            demo: {
+                highlights: [{ target: 'cell:VPN drops/subject', label: 'Closed: greyed and locked' }],
+                steps: [
+                    { say: 'Your module greys out and locks resolved and closed tickets.', do: 'show', target: 'row:VPN drops' },
+                    { say: 'Double-click its agent: nothing opens.', do: 'doubleClick', target: 'cell:VPN drops/agent' },
+                    { say: 'Its status stays open: reopen the ticket…', do: 'doubleClick', target: 'cell:VPN drops/status', pause: 500 },
+                    { say: 'Its status stays open: reopen the ticket…', do: 'type', text: 'Open', pause: 500 },
+                    { say: 'Its status stays open: reopen the ticket…', do: 'press', text: 'Enter', pause: 800 },
+                    { say: 'Reopened, so the whole ticket can be edited again.', do: 'show', target: 'row:VPN drops', pause: 2500 },
+                ],
+            },
+            suggestions: ['Also lock tickets opened more than 30 days ago', 'Leave the agent editable on finished tickets'],
         },
         {
-            title: 'A module with its own state and UI',
-            text: 'What `onLoad` returns is the module\'s instance, which anything inside the grid reads with `useGridModule`. This one counts the deals with unsaved changes and draws a bar under the rows. Change a value, then Save all.',
+            title: 'A module with its own UI',
+            text: 'A module can keep state and draw inside the grid: this one tracks spending against a budget.',
             example: 'state',
-            suggestions: ['Add a Discard all button to the bar', 'Show the total value of the unsaved deals in the bar'],
+            demo: {
+                highlights: [{ target: 'text:Team budget', label: 'Drawn by your module' }],
+                steps: [
+                    { say: 'Your module adds up the amounts and draws the bar.', do: 'show', target: 'text:Team budget' },
+                    { say: 'Book a pricier flight…', do: 'doubleClick', target: 'cell:Flight to the Lisbon summit/amount', pause: 400 },
+                    { say: 'Book a pricier flight…', do: 'type', text: '2900', pause: 300 },
+                    { say: 'Book a pricier flight…', do: 'press', text: 'Enter', pause: 600 },
+                    { say: 'The module hears the change: the team is over budget.', do: 'show', target: 'text:Over budget', pause: 2500 },
+                ],
+            },
+            suggestions: ['Show what is left of the budget in the bar', 'Add up only the Travel expenses'],
         },
     ],
 }

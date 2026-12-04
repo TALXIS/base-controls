@@ -1,3 +1,3 @@
 import { StoreOpenings } from './StoreOpenings'
 
-const GridExample = () => <StoreOpenings />
+export const GridExample = () => <StoreOpenings />

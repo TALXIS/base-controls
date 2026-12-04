@@ -3,21 +3,21 @@ import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis
 
 //the plan started last Monday
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
-const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'webtask', name: '' }]
+const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'apptask', name: '' }]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'webtask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'apptask' }
 
 export const TASK_ROWS: IRawRecord[] = [
-    { taskid: 'plan', subject: 'Plan the site', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(4), done: 80 },
-    { taskid: 'goals', subject: 'Agree the goals', parentid: parent('plan'), stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(1), done: 100 },
-    { taskid: 'sitemap', subject: 'Write the sitemap', parentid: parent('plan'), stackrank: '0|200000:', statecode: 0, owner: 'Tom Hughes', start: day(2), due: day(4), done: 60 },
-    { taskid: 'design', subject: 'Design the pages', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(18), done: 20 },
-    { taskid: 'home', subject: 'Design the home page', parentid: parent('design'), stackrank: '0|100000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(11), done: 40 },
-    { taskid: 'products', subject: 'Design the product pages', parentid: parent('design'), stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(14), due: day(18), done: 0 },
-    { taskid: 'build', subject: 'Build and launch', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(32), done: 0 },
-    { taskid: 'pages', subject: 'Build the pages', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(29), done: 0 },
-    { taskid: 'content', subject: 'Move the content', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, owner: 'Eva Novak', start: day(24), due: day(30), done: 0 },
-    { taskid: 'launch', subject: 'Go live', parentid: parent('build'), stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: null, due: day(32), done: 0 },
+    { taskid: 'design', subject: 'Design the new screens', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Chloe Martin', start: day(0), due: day(9), done: 80 },
+    { taskid: 'flows', subject: 'Sketch the flows', parentid: parent('design'), stackrank: '0|100000:', statecode: 0, owner: 'Chloe Martin', start: day(0), due: day(3), done: 100 },
+    { taskid: 'mockups', subject: 'Polish the mock-ups', parentid: parent('design'), stackrank: '0|200000:', statecode: 0, owner: 'Chloe Martin', start: day(4), due: day(9), done: 60 },
+    { taskid: 'build', subject: 'Build the release', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Daniel Okafor', start: day(7), due: day(24), done: 20 },
+    { taskid: 'ios', subject: 'Build for iOS', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, owner: 'Daniel Okafor', start: day(7), due: day(18), done: 30 },
+    { taskid: 'android', subject: 'Build for Android', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, owner: 'Yuki Sato', start: day(9), due: day(21), done: 20 },
+    { taskid: 'beta', subject: 'Run the beta', parentid: parent('build'), stackrank: '0|300000:', statecode: 0, owner: 'Yuki Sato', start: day(21), due: day(24), done: 0 },
+    { taskid: 'ship', subject: 'Ship it', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Daniel Okafor', start: day(28), due: day(32), done: 0 },
+    { taskid: 'review', subject: 'Pass the store review', parentid: parent('ship'), stackrank: '0|100000:', statecode: 0, owner: 'Daniel Okafor', start: day(28), due: day(31), done: 0 },
+    { taskid: 'launch', subject: 'Release to the stores', parentid: parent('ship'), stackrank: '0|200000:', statecode: 0, owner: 'Daniel Okafor', start: null, due: day(32), done: 0 },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

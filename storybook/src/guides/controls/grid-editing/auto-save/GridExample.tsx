@@ -1,15 +1,15 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
 import { ClientSideGrid, createEditingModule, DatasetControl, useDataProvider } from '@talxis/base-controls'
-import { createDealsProvider } from './deals'
+import { createEmployeesProvider } from './employees'
 
 const SaveStatus = () => {
     const provider = useDataProvider()
-    const [status, setStatus] = React.useState('No changes yet')
+    const [status, setStatus] = React.useState('Every change is saved as soon as it is made')
 
     React.useEffect(() => {
         const removers = [
-            provider.addEventListener('onBeforeRecordSaved', deal => setStatus(`Saving ${deal.getValue('name')}…`)),
+            provider.addEventListener('onBeforeRecordSaved', employee => setStatus(`Saving ${employee.getValue('name')}…`)),
             provider.addEventListener('onAfterRecordSaved', result => setStatus(result.success ? `Saved ${provider.getRecordsMap()[result.recordId].getValue('name')}` : 'The last change could not be saved')),
         ]
         return () => removers.forEach(remove => remove())
@@ -18,7 +18,7 @@ const SaveStatus = () => {
     return <Text>{status}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createEmployeesProvider() })}>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors modules={[createEditingModule({ enableAutoSave: true })]} />
     </DatasetControl.Body>

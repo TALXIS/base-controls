@@ -1,27 +1,35 @@
 import React from 'react'
-import { Stack, Text } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
-import { createDealsProvider } from './deals'
+import { Persona, PersonaSize } from '@fluentui/react'
+import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { createEmployeesProvider } from './employees'
 
-const DealDetails = () => {
+const EmployeeCard = () => {
     const provider = useDataProviderEvents(['onRecordsSelected', 'onNewDataLoaded'])
-    const deal = provider.getRecordsMap()[provider.getSelectedRecordIds()[0]]
-    if (!deal) {
-        return <Text>Pick a deal to see its next step.</Text>
+    const employee = provider.getRecordsMap()[provider.getSelectedRecordIds()[0]]
+    if (!employee) {
+        return <Persona text='Pick someone' secondaryText='Their card shows here' size={PersonaSize.size48} />
     }
-    return <Stack tokens={{ childrenGap: 4 }}>
-        <Text variant='mediumPlus'>{deal.getFormattedValue('name')}, {deal.getFormattedValue('value')}</Text>
-        <Text>{deal.getFormattedValue('nextstep') || 'No next step yet.'}</Text>
-    </Stack>
+    return <Persona
+        text={employee.getFormattedValue('name')}
+        secondaryText={`${employee.getFormattedValue('role')}, ${employee.getFormattedValue('location')}`}
+        tertiaryText={employee.getFormattedValue('email')}
+        size={PersonaSize.size72}
+    />
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const loadEmployees = async (): Promise<IDatasetControlStore> => {
+    const provider = createEmployeesProvider()
+    provider.setSelectedRecordIds(['e3'])
+    return { provider }
+}
+
+const GridExample = () => <DatasetControl onLoad={loadEmployees}>
     <DatasetControl.Body>
         <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'single' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>
-            <DealDetails />
+            <EmployeeCard />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
 </DatasetControl>

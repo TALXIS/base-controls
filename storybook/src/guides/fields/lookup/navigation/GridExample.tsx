@@ -1,33 +1,54 @@
 import React from 'react'
-import { Label, Stack, Text } from '@fluentui/react'
+import { Icon, Label, Stack, Text, useTheme } from '@fluentui/react'
 import { Lookup, usePcfContext } from '@talxis/base-controls'
-import { ACCOUNTS, describeTables, IRecordReference, searchRecords } from './records'
+import { describeTables, ISupplier, searchSuppliers, SUPPLIERS } from './suppliers'
+import { SupplierDialog } from './SupplierDialog'
+
+interface IOpenForm {
+    supplier?: ISupplier
+    resolve: (saved: ISupplier[]) => void
+}
 
 const GridExample = () => {
     const context = usePcfContext()
+    const theme = useTheme()
     describeTables()
-    const [account, setAccount] = React.useState<IRecordReference[]>([{ entityType: 'account', id: 'a-1003', name: 'Northwind Traders' }])
-    const [message, setMessage] = React.useState('Click the account, or search and pick New record.')
+    const [suppliers, setSuppliers] = React.useState<ISupplier[]>(SUPPLIERS.slice(0, 2))
+    const [form, setForm] = React.useState<IOpenForm>()
     const navigation = {
         ...context.navigation,
-        openForm: async (options: { entityName?: string, entityId?: string }) => {
-            if (options.entityId) {
-                setMessage(`Open the form of ${ACCOUNTS.find(record => record.id === options.entityId)?.name}.`)
-                return { savedEntityReference: [] }
-            }
-            const created = { entityType: 'account', id: `a-${Date.now()}`, name: `New account ${ACCOUNTS.length - 4}` }
-            ACCOUNTS.push(created)
-            setMessage(`Created ${created.name}.`)
-            return { savedEntityReference: [created] }
-        },
+        openForm: (options: { entityId?: string }) => new Promise<{ savedEntityReference: ISupplier[] }>(resolve => setForm({
+            supplier: SUPPLIERS.find(supplier => supplier.id === options.entityId),
+            resolve: saved => resolve({ savedEntityReference: saved }),
+        })),
     }
-    return <Stack tokens={{ childrenGap: 8 }} styles={{ root: { maxWidth: 360 } }}>
-        <Label>Account</Label>
-        <Lookup
-            context={{ ...context, navigation }}
-            parameters={{ value: { raw: account, attributes: { Targets: ['account'], DisplayName: 'Account' }, getAllViews: async () => [] } }}
-            onSearch={searchRecords}
-            onNotifyOutputChanged={outputs => setAccount(outputs.value ?? [])} />
-        <Text>{message}</Text>
+    const close = (saved: ISupplier[] = []) => {
+        form?.resolve(saved)
+        setForm(undefined)
+    }
+    const create = (name: string) => {
+        const supplier = { entityType: 'account', id: `s-${Date.now()}`, name, category: 'New supplier' }
+        SUPPLIERS.push(supplier)
+        close([supplier])
+    }
+    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: {
+        maxWidth: 480, margin: 4, padding: 20, borderRadius: 8, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,
+    } }}>
+        <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }}>
+            <Icon iconName='DeliveryTruck' styles={{ root: { fontSize: 20, color: theme.palette.themePrimary } }} />
+            <Text variant='xLarge'>Tender: office fit-out</Text>
+        </Stack>
+        <Stack>
+            <Label>Invited suppliers</Label>
+            <Lookup
+                context={{ ...context, navigation }}
+                parameters={{
+                    value: { raw: suppliers, attributes: { Targets: ['account'], DisplayName: 'suppliers' }, getAllViews: async () => [] },
+                    MultipleEnabled: { raw: true },
+                }}
+                onSearch={searchSuppliers}
+                onNotifyOutputChanged={outputs => setSuppliers(outputs.value ?? [])} />
+        </Stack>
+        {form && <SupplierDialog supplier={form.supplier} onSave={create} onClose={() => close()} />}
     </Stack>
 }

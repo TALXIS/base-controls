@@ -15,11 +15,11 @@ declare module '@talxis/base-controls' {
 const userViews = createLocalStorageUserQueriesModule({ storageKey: 'guide.tickets.searchViews' })
 
 const onSetup = (control: IDatasetControl) => control.modules.observe('userQueries', userQueries => {
-    const getProvider = () => control.services.find('provider')
+    //the values are read when the user saves a view, after the provider has loaded
     const removers = [
-        userQueries.saveWithView('filtering', () => getProvider()?.getFiltering(), (filtering, provider) => provider.setFiltering(filtering)),
-        userQueries.saveWithView('sorting', () => getProvider()?.getSorting(), (sorting, provider) => provider.setSorting(sorting)),
-        userQueries.saveWithView('searchQuery', () => getProvider()?.getSearchQuery(), (query, provider) => provider.setSearchQuery(query)),
+        userQueries.saveWithView('filtering', () => control.provider.getFiltering(), (filtering, provider) => provider.setFiltering(filtering)),
+        userQueries.saveWithView('sorting', () => control.provider.getSorting(), (sorting, provider) => provider.setSorting(sorting)),
+        userQueries.saveWithView('searchQuery', () => control.provider.getSearchQuery(), (query, provider) => provider.setSearchQuery(query)),
     ]
     return () => removers.forEach(remove => remove())
 })

@@ -12,7 +12,7 @@ const GridExample = () => {
     const loadTickets = async (): Promise<IDatasetControlStore> => {
         await new Promise(resolve => setTimeout(resolve, 600))
         if (!isServiceUpRef.current) {
-            throw new Error('The ticket service did not answer.', { cause: 'GET /api/tickets returned 503 Service Unavailable.' })
+            throw Object.assign(new Error('The ticket service did not answer.'), { cause: 'GET /api/tickets returned 503 Service Unavailable.' })
         }
         return { provider: createTicketsProvider() }
     }

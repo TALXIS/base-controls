@@ -1,18 +1,10 @@
 import React from 'react'
 import { ClientSideGrid, createEditingModule, DatasetControl } from '@talxis/base-controls'
-import { loadDeals } from './deals'
-import { createLockClosedDealsModule } from './lockClosedDeals'
+import { createFinishedRowsModule } from './finishedRows'
+import { isDone, loadTickets } from './tickets'
 
-const WON = 4
-const LOST = 5
-
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='390px'>
-    <DatasetControl.Header>
-        <DatasetControl.Header.End>
-            <DatasetControl.Ribbon />
-        </DatasetControl.Header.End>
-    </DatasetControl.Header>
+const GridExample = () => <DatasetControl onLoad={loadTickets} height='260px'>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createLockClosedDealsModule({ closedStages: [WON, LOST], editableColumns: ['stage'] })]} />
+        <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createFinishedRowsModule({ isFinished: isDone, editableColumns: ['status'] })]} />
     </DatasetControl.Body>
 </DatasetControl>

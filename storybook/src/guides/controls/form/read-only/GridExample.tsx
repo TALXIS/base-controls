@@ -1,20 +1,20 @@
 import React from 'react'
 import { Form } from '@talxis/base-controls'
 import { Toggle } from '@fluentui/react'
-import { account } from './account'
+import { invoice } from './invoice'
 
 const GridExample = () => {
-    const [isLocked, setIsLocked] = React.useState(false)
+    const [isSent, setIsSent] = React.useState(false)
 
     return <div>
-        <Toggle label='Lock the whole form' inlineLabel checked={isLocked} onChange={(_, checked) => setIsLocked(!!checked)} />
-        <Form.Root onLoad={async () => ({ record: account })}>
-            <Form.Section label='Account' layout={{ lg: 1 }}>
-                <Form.Field name='accountnumber'><Form.Cell><Form.Control disabled /></Form.Cell></Form.Field>
-                <Form.Field name='name'><Form.Cell><Form.Control disabled={isLocked} /></Form.Cell></Form.Field>
-                <Form.Field name='creditlimit'><Form.Cell><Form.Control disabled={isLocked} /></Form.Cell></Form.Field>
-                <Form.Field name='paymentterms'><Form.Cell><Form.Control disabled={isLocked} /></Form.Cell></Form.Field>
-                <Form.Field name='customersince'><Form.Cell><Form.Control disabled={isLocked} /></Form.Cell></Form.Field>
+        <Toggle label='Sent to the customer' inlineLabel checked={isSent} onChange={(_, checked) => setIsSent(!!checked)} />
+        <Form.Root onLoad={async () => ({ record: invoice })}>
+            <Form.Section label='Invoice' layout={{ lg: 1 }}>
+                <Form.Field name='invoicenumber'><Form.Cell><Form.Control disabled /></Form.Cell></Form.Field>
+                <Form.Field name='customer'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
+                <Form.Field name='amount'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
+                <Form.Field name='paymentterms'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
+                <Form.Field name='duedate'><Form.Cell><Form.Control disabled={isSent} /></Form.Cell></Form.Field>
             </Form.Section>
         </Form.Root>
     </div>

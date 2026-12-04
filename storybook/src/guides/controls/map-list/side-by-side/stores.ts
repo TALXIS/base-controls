@@ -10,15 +10,17 @@ const STORES = [
     { id: 's7', name: 'Cologne Schildergasse', sales: 3.8, lat: 50.9364, lng: 6.9528 },
 ]
 
-export const loadStores = async () => ({
-    provider: new MemoryDataProvider({
+export const loadStores = async () => {
+    const provider = new MemoryDataProvider({
         dataSource: STORES,
         metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name', LogicalName: 'store' },
         columns: [
-            { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 200 },
-            { name: 'sales', displayName: 'Sales (€m)', dataType: DataTypes.Decimal, visualSizeFactor: 90 },
+            { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 180 },
+            { name: 'sales', displayName: 'Sales (€m)', dataType: DataTypes.Decimal, visualSizeFactor: 110 },
             { name: 'lat', displayName: 'Latitude', dataType: DataTypes.Decimal, isHidden: true },
             { name: 'lng', displayName: 'Longitude', dataType: DataTypes.Decimal, isHidden: true },
         ],
-    }),
-})
+    })
+    provider.setSelectedRecordIds(['s1', 's4'])
+    return { provider }
+}

@@ -18,7 +18,7 @@ export const OrderFields = () => {
             <Form.Field name='customer'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             <Form.Field name='paymentmethod'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             <Form.Field name='ponumber' requiredLevel={orderNumberLevel}>
-                <Form.Cell requiredLevel={orderNumberLevel}><Form.Control disabled={!isInvoice} /></Form.Cell>
+                <Form.Cell id='ponumber' requiredLevel={orderNumberLevel}><Form.Control disabled={!isInvoice} /></Form.Cell>
             </Form.Field>
             <Form.Field name='deliverelsewhere'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
         </Form.Section>

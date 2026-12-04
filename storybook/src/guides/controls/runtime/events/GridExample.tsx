@@ -1,7 +1,7 @@
 import React from 'react'
-import { DefaultButton, Stack, Text } from '@fluentui/react'
+import { DefaultButton, Icon, Stack, Text, useTheme } from '@fluentui/react'
 import { ClientSideGrid, createSortingModule, DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/base-controls'
-import { createShipmentsProvider } from './shipments'
+import { createProductsProvider } from './products'
 
 interface ILogEntry {
     id: number
@@ -10,9 +10,12 @@ interface ILogEntry {
     text: string
 }
 
+const ICONS: { [text: string]: string } = { initializing: 'Add', rendering: 'Edit', ready: 'CompletedSolid', destroyed: 'Delete', 'data loaded': 'Download' }
+
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
 const GridExample = () => {
+    const theme = useTheme()
     const [entries, setEntries] = React.useState<ILogEntry[]>([])
     const [control, setControl] = React.useState<IDatasetControl>()
     const startRef = React.useRef(0)
@@ -20,7 +23,7 @@ const GridExample = () => {
 
     const log = (source: string, text: string) => {
         const entry = { id: nextIdRef.current++, time: Math.round(performance.now() - startRef.current), source, text }
-        setEntries(entries => [...entries, entry].slice(-16))
+        setEntries(entries => [...entries, entry].slice(-13))
     }
 
     //the same for every control, as each one is a runtime
@@ -45,7 +48,7 @@ const GridExample = () => {
         <Stack.Item grow styles={{ root: { flex: '1 1 420px', minWidth: 0 } }}>
             <DatasetControl onSetup={onSetup} onLoad={async () => {
                 await wait(400)
-                return { provider: createShipmentsProvider(5) }
+                return { provider: createProductsProvider() }
             }}>
                 <DatasetControl.Header>
                     <DatasetControl.Header.End>
@@ -62,14 +65,19 @@ const GridExample = () => {
                 </DatasetControl.Footer>
             </DatasetControl>
         </Stack.Item>
-        <Stack tokens={{ childrenGap: 4 }} styles={{ root: { flex: '1 1 240px' } }}>
-            <Stack horizontal wrap tokens={{ childrenGap: 8 }}>
+        <Stack aria-label='Event log' tokens={{ childrenGap: 6 }} styles={{ root: {
+            flex: '1 1 260px', padding: 16, borderRadius: theme.effects.roundedCorner4, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,
+        } }}>
+            <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }}>
+                <Text variant='mediumPlus' styles={{ root: { flexGrow: 1, fontWeight: 600 } }}>Event log</Text>
                 <DefaultButton text='Reload' iconProps={{ iconName: 'Sync' }} disabled={!control} onClick={() => control!.reload()} />
                 <DefaultButton text='Clear' onClick={() => setEntries([])} />
             </Stack>
-            {entries.map(entry => <Text key={entry.id} variant='small'>
-                <b>{entry.source}</b> {entry.text} <span style={{ opacity: 0.6 }}>+{entry.time} ms</span>
-            </Text>)}
+            {entries.map(entry => <Stack key={entry.id} horizontal verticalAlign='center' tokens={{ childrenGap: 8 }}>
+                <Icon iconName={ICONS[entry.text] ?? 'Info'} styles={{ root: { color: entry.text === 'ready' ? theme.semanticColors.successIcon : theme.palette.themePrimary } }} />
+                <Text variant='small' styles={{ root: { flexGrow: 1 } }}><b>{entry.source}</b> {entry.text}</Text>
+                <Text variant='small' styles={{ root: { color: theme.palette.neutralSecondary } }}>+{entry.time} ms</Text>
+            </Stack>)}
         </Stack>
     </Stack>
 }

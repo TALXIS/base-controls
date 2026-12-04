@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/client-libraries'
 
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
-const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'webtask', name: '' }]
+const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'issuetask', name: '' }]
 
 const STATUSES = [
     { Value: 1, Label: 'Not started', Color: '#8a8886' },
@@ -11,18 +11,18 @@ const STATUSES = [
     { Value: 4, Label: 'Done', Color: '#107c10' },
 ]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'webtask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'issuetask' }
 
 export const TASK_ROWS: IRawRecord[] = [
-    { taskid: 'plan', subject: 'Plan the site', parentid: null, stackrank: '0|100000:', statecode: 0, status: 2, owner: 'Eva Novak', reviewer: 'Priya Shah', start: day(0), due: day(4), done: 80 },
-    { taskid: 'goals', subject: 'Agree the goals', parentid: parent('plan'), stackrank: '0|100000:', statecode: 0, status: 4, owner: 'Eva Novak', reviewer: 'Tom Hughes', start: day(0), due: day(1), done: 100 },
-    { taskid: 'sitemap', subject: 'Write the sitemap', parentid: parent('plan'), stackrank: '0|200000:', statecode: 0, status: 3, owner: 'Tom Hughes', reviewer: 'Eva Novak', start: day(2), due: day(4), done: 60 },
-    { taskid: 'design', subject: 'Design the pages', parentid: null, stackrank: '0|200000:', statecode: 0, status: 2, owner: 'Priya Shah', reviewer: 'Eva Novak', start: day(7), due: day(18), done: 20 },
-    { taskid: 'home', subject: 'Design the home page', parentid: parent('design'), stackrank: '0|100000:', statecode: 0, status: 2, owner: 'Priya Shah', reviewer: 'Tom Hughes', start: day(7), due: day(11), done: 40 },
-    { taskid: 'products', subject: 'Design the product pages', parentid: parent('design'), stackrank: '0|200000:', statecode: 0, status: 1, owner: 'Priya Shah', reviewer: 'Tom Hughes', start: day(14), due: day(18), done: 0 },
-    { taskid: 'build', subject: 'Build and launch', parentid: null, stackrank: '0|300000:', statecode: 0, status: 1, owner: 'Tom Hughes', reviewer: 'Eva Novak', start: day(21), due: day(32), done: 0 },
-    { taskid: 'pages', subject: 'Build the pages', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, status: 1, owner: 'Tom Hughes', reviewer: 'Priya Shah', start: day(21), due: day(29), done: 0 },
-    { taskid: 'content', subject: 'Move the content', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, status: 1, owner: 'Eva Novak', reviewer: 'Priya Shah', start: day(24), due: day(30), done: 0 },
+    { taskid: 'features', subject: 'Write the features', parentid: null, stackrank: '0|100000:', statecode: 0, status: 2, owner: 'Clara Voss', reviewer: 'Ben Ellis', start: day(0), due: day(11), done: 70 },
+    { taskid: 'cover', subject: 'Cover story', parentid: parent('features'), stackrank: '0|100000:', statecode: 0, status: 4, owner: 'Clara Voss', reviewer: 'Ben Ellis', start: day(0), due: day(6), done: 100 },
+    { taskid: 'interview', subject: 'Chef interview', parentid: parent('features'), stackrank: '0|200000:', statecode: 0, status: 3, owner: 'Ama Boateng', reviewer: 'Clara Voss', start: day(4), due: day(11), done: 40 },
+    { taskid: 'photos', subject: 'Shoot the photos', parentid: null, stackrank: '0|200000:', statecode: 0, status: 2, owner: 'Ama Boateng', reviewer: 'Ben Ellis', start: day(7), due: day(16), done: 20 },
+    { taskid: 'studio', subject: 'Food in the studio', parentid: parent('photos'), stackrank: '0|100000:', statecode: 0, status: 2, owner: 'Ama Boateng', reviewer: 'Clara Voss', start: day(7), due: day(11), done: 40 },
+    { taskid: 'location', subject: 'Portraits on location', parentid: parent('photos'), stackrank: '0|200000:', statecode: 0, status: 1, owner: 'Ama Boateng', reviewer: 'Clara Voss', start: day(14), due: day(16), done: 0 },
+    { taskid: 'press', subject: 'Go to press', parentid: null, stackrank: '0|300000:', statecode: 0, status: 1, owner: 'Ben Ellis', reviewer: 'Clara Voss', start: day(17), due: day(25), done: 0 },
+    { taskid: 'layout', subject: 'Lay out the pages', parentid: parent('press'), stackrank: '0|100000:', statecode: 0, status: 1, owner: 'Ben Ellis', reviewer: 'Ama Boateng', start: day(17), due: day(22), done: 0 },
+    { taskid: 'proofs', subject: 'Check the proofs', parentid: parent('press'), stackrank: '0|200000:', statecode: 0, status: 1, owner: 'Clara Voss', reviewer: 'Ben Ellis', start: day(23), due: day(25), done: 0 },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

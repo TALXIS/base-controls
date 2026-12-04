@@ -1,16 +1,19 @@
+import dayjs from 'dayjs'
 import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/client-libraries'
 
-const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'webtask', name: '' }]
+//the plan started last Monday
+const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
+const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'hoteltask', name: '' }]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'webtask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'hoteltask' }
 
 export const TASK_ROWS: IRawRecord[] = [
-    { taskid: 'plan', subject: 'Plan the site', parentid: null, stackrank: '0|100000:', statecode: 0, due: '2026-03-06' },
-    { taskid: 'goals', subject: 'Agree the goals', parentid: parent('plan'), stackrank: '0|100000:', statecode: 0, due: '2026-02-27' },
-    { taskid: 'sitemap', subject: 'Write the sitemap', parentid: parent('plan'), stackrank: '0|200000:', statecode: 0, due: '2026-03-06' },
-    { taskid: 'build', subject: 'Build and launch', parentid: null, stackrank: '0|200000:', statecode: 0, due: '2026-04-17' },
-    { taskid: 'pages', subject: 'Build the pages', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, due: '2026-04-10' },
-    { taskid: 'launch', subject: 'Go live', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, due: '2026-04-17' },
+    { taskid: 'rooms', subject: 'Get the rooms ready', parentid: null, stackrank: '0|100000:', statecode: 0, due: day(11) },
+    { taskid: 'beds', subject: 'Make up the beds', parentid: parent('rooms'), stackrank: '0|100000:', statecode: 0, due: day(8) },
+    { taskid: 'minibar', subject: 'Stock the minibars', parentid: parent('rooms'), stackrank: '0|200000:', statecode: 0, due: day(11) },
+    { taskid: 'front', subject: 'Open the front desk', parentid: null, stackrank: '0|200000:', statecode: 0, due: day(18) },
+    { taskid: 'booking', subject: 'Set up the booking system', parentid: parent('front'), stackrank: '0|100000:', statecode: 0, due: day(15) },
+    { taskid: 'staff', subject: 'Train the reception staff', parentid: parent('front'), stackrank: '0|200000:', statecode: 0, due: day(18) },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

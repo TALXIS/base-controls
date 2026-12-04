@@ -9,6 +9,6 @@ const GridExample = () => <Form.Root onLoad={async () => ({ record: quote })}>
     <Form.Section label='Quote' layout={{ lg: 1 }}>
         <Form.Field name='name'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
         <Form.Field name='amount'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-        <Form.Field name='discount'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+        <Form.Field name='discount'><Form.Cell id='discount'><Form.Control /></Form.Cell></Form.Field>
     </Form.Section>
 </Form.Root>

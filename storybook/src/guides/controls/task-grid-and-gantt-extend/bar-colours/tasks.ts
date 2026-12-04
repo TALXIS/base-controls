@@ -3,21 +3,21 @@ import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis
 
 //the plan started last Monday
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
-const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'webtask', name: '' }]
+const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'festivaltask', name: '' }]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'webtask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'festivaltask' }
 
 export const TASK_ROWS: IRawRecord[] = [
-    { taskid: 'plan', subject: 'Plan the site', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(4), done: 80 },
-    { taskid: 'goals', subject: 'Agree the goals', parentid: parent('plan'), stackrank: '0|100000:', statecode: 0, owner: 'Eva Novak', start: day(0), due: day(1), done: 100 },
-    { taskid: 'sitemap', subject: 'Write the sitemap', parentid: parent('plan'), stackrank: '0|200000:', statecode: 0, owner: 'Tom Hughes', start: day(2), due: day(4), done: 60 },
-    { taskid: 'design', subject: 'Design the pages', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(18), done: 20 },
-    { taskid: 'home', subject: 'Design the home page', parentid: parent('design'), stackrank: '0|100000:', statecode: 0, owner: 'Priya Shah', start: day(7), due: day(11), done: 40 },
-    { taskid: 'products', subject: 'Design the product pages', parentid: parent('design'), stackrank: '0|200000:', statecode: 0, owner: 'Priya Shah', start: day(14), due: day(18), done: 0 },
-    { taskid: 'build', subject: 'Build and launch', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(32), done: 0 },
-    { taskid: 'pages', subject: 'Build the pages', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, owner: 'Tom Hughes', start: day(21), due: day(29), done: 0 },
-    { taskid: 'content', subject: 'Move the content', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, owner: 'Eva Novak', start: day(24), due: day(30), done: 0 },
-    { taskid: 'launch', subject: 'Go live', parentid: parent('build'), stackrank: '0|300000:', statecode: 0, owner: 'Tom Hughes', start: null, due: day(32), done: 0 },
+    { taskid: 'site', subject: 'Book the site', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Ines Moreau', start: day(0), due: day(6), done: 100 },
+    { taskid: 'permit', subject: 'Get the permit', parentid: parent('site'), stackrank: '0|100000:', statecode: 0, owner: 'Ines Moreau', start: day(0), due: day(3), done: 100 },
+    { taskid: 'stage', subject: 'Hire the stage', parentid: parent('site'), stackrank: '0|200000:', statecode: 0, owner: 'Karl Jensen', start: day(3), due: day(6), done: 100 },
+    { taskid: 'acts', subject: 'Line up the acts', parentid: null, stackrank: '0|200000:', statecode: 0, owner: 'Karl Jensen', start: day(4), due: day(15), done: 50 },
+    { taskid: 'headliner', subject: 'Sign the headliner', parentid: parent('acts'), stackrank: '0|100000:', statecode: 0, owner: 'Karl Jensen', start: day(4), due: day(8), done: 80 },
+    { taskid: 'local', subject: 'Book the local bands', parentid: parent('acts'), stackrank: '0|200000:', statecode: 0, owner: 'Ines Moreau', start: day(7), due: day(10), done: 60 },
+    { taskid: 'food', subject: 'Choose the food trucks', parentid: parent('acts'), stackrank: '0|300000:', statecode: 0, owner: 'Ines Moreau', start: day(12), due: day(15), done: 0 },
+    { taskid: 'tickets', subject: 'Sell the tickets', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Lucy Park', start: day(9), due: day(25), done: 10 },
+    { taskid: 'site2', subject: 'Open the ticket shop', parentid: parent('tickets'), stackrank: '0|100000:', statecode: 0, owner: 'Lucy Park', start: day(9), due: day(10), done: 40 },
+    { taskid: 'posters', subject: 'Put up the posters', parentid: parent('tickets'), stackrank: '0|200000:', statecode: 0, owner: 'Lucy Park', start: day(14), due: day(25), done: 0 },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

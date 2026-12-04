@@ -1,5 +1,5 @@
 import React from 'react'
-import { DefaultButton, Stack, Text } from '@fluentui/react'
+import { CommandBar, ICommandBarItemProps, Stack, Text } from '@fluentui/react'
 import { ClientSideGrid, DatasetControl, IDatasetControl, IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/base-controls'
 import { IDataProvider, Operators, Type } from '@talxis/client-libraries'
 import { createShipmentsProvider, DELAYED } from './shipments'
@@ -31,20 +31,22 @@ const GridExample = () => {
     const isReady = control?.lifecycle.getStatus() === 'ready'
     const pagination = control?.parts.find('pagination')
     const summary = isReady && pagination
-        ? `${control!.getView()?.name}: page ${pagination.getPageNumber()} of ${pagination.getPageCount()}`
+        ? `${control!.getView()?.name}, page ${pagination.getPageNumber()} of ${pagination.getPageCount()}`
         : 'Loading...'
 
-    return <Stack tokens={{ childrenGap: 12 }}>
-        <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 8 }}>
-            <DefaultButton text='Show delayed' disabled={!isReady} onClick={() => control!.loadView('delayed')} />
-            <DefaultButton text='Show all' disabled={!isReady} onClick={() => control!.loadView('all')} />
-            <DefaultButton text='Find Contoso' disabled={!isReady} onClick={() => {
-                control!.quickFind.setQuery('Contoso')
-                control!.quickFind.search()
-            }} />
-            <DefaultButton text='Next page' disabled={!isReady || !pagination?.canMoveNext()} onClick={() => control!.pagination.moveNext()} />
-            <Text>{summary}</Text>
-        </Stack>
+    const commands: ICommandBarItemProps[] = [
+        { key: 'delayed', text: 'Delayed only', iconProps: { iconName: 'Warning' }, disabled: !isReady, onClick: () => { control!.loadView('delayed') } },
+        { key: 'all', text: 'All shipments', iconProps: { iconName: 'BulletedList' }, disabled: !isReady, onClick: () => { control!.loadView('all') } },
+        { key: 'find', text: 'Find Contoso', iconProps: { iconName: 'Search' }, disabled: !isReady, onClick: () => {
+            control!.quickFind.setQuery('Contoso')
+            control!.quickFind.search()
+        } },
+        { key: 'next', text: 'Next page', iconProps: { iconName: 'Forward' }, disabled: !isReady || !pagination?.canMoveNext(), onClick: () => control!.pagination.moveNext() },
+    ]
+    const summaryItem: ICommandBarItemProps = { key: 'summary', onRender: () => <Text styles={{ root: { alignSelf: 'center', padding: '0 8px' } }}>{summary}</Text> }
+
+    return <Stack tokens={{ childrenGap: 8 }}>
+        <CommandBar items={commands} farItems={[summaryItem]} styles={{ root: { padding: 0 } }} />
         <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createShipmentsProvider(5), getViews: async () => VIEWS, getView })}>
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>

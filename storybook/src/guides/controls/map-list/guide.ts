@@ -4,7 +4,7 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Map',
     title: 'Map and list together',
-    lead: 'The map draws the records of the `DatasetControl` around it, so anything else in that control works on the same records: a grid beside it, a search above it, a summary under it.',
+    lead: 'Whatever else sits in the dataset control works on the same records as the map.',
     iconName: 'MapLayers',
     imports: "import { ClientSideGrid, DatasetControl, LeafletMap, useMapModule, useMapRecords } from '@talxis/base-controls'",
     knowledge: ['map', 'dataset-control', 'grid'],
@@ -12,14 +12,30 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'A list beside the map',
-            text: 'A `ClientSideGrid` and a `LeafletMap` in one `DatasetControl` share its records and its selection. Tick two stores in the list: their pins turn red. Click a store\'s name: its `openRecord` hook flies the map there. Search for Antwerp: the list and the pins follow.',
+            text: 'A grid beside the map shares its records, its search and its selection.',
             example: 'side-by-side',
+            demo: {
+                highlights: [{ target: 'row:Amsterdam Kalverstraat', label: 'Ticked: red pin' }],
+                steps: [
+                    { say: 'Two ticked stores, two red pins.', do: 'show', target: 'row:Antwerp Meir' },
+                    { say: 'Tick Cologne: its pin turns red too.', do: 'click', target: 'cell:Cologne Schildergasse/__checkbox__virtual', pause: 1500 },
+                    { say: 'Click a name: the map flies to the store.', do: 'click', target: 'text:Ghent Veldstraat', pause: 2500 },
+                ],
+            },
             suggestions: ['Fit the map to the selected stores when the selection changes', 'Show the total sales of the selected stores under the list'],
         },
         {
-            title: 'A summary of what is in view',
-            text: 'The Leaflet map from `useMapModule(\'library\').getInstance()` tells you when it moves. The line under the map counts the stores in view and adds up their sales after every pan and zoom. Zoom in on the Netherlands, then drag the map south.',
+            title: 'A summary of the view',
+            text: 'A summary under the map adds up the stores in view as you pan and zoom.',
             example: 'in-view',
+            demo: {
+                highlights: [{ target: 'text:In view: 7 stores, €19.5m in sales', label: 'Follows pan and zoom' }],
+                steps: [
+                    { say: 'Zoom in…', do: 'click', target: '.leaflet-control-zoom-in', pause: 1000 },
+                    { say: 'Zoom in…', do: 'click', target: '.leaflet-control-zoom-in', pause: 1500 },
+                    { say: 'Drag the map: the count and the sales follow.', do: 'drag', target: '.leaflet-container', by: { x: 0, y: -160 }, pause: 2500 },
+                ],
+            },
             suggestions: ['List the managers of the stores in view', 'Show the store with the highest sales in view'],
         },
     ],

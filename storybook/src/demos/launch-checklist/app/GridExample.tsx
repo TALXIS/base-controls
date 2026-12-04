@@ -17,7 +17,7 @@ const tintOverdueDates = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(createItemsProvider(), FIELD_MAPPING) })}>
+export const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(createItemsProvider(), FIELD_MAPPING) })}>
     <DatasetControl.Body>
         <Checklist fieldMapping={FIELD_MAPPING} onSetup={tintOverdueDates} />
     </DatasetControl.Body>

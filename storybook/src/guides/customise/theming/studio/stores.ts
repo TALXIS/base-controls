@@ -1,4 +1,4 @@
-import { IDatasetControlStore } from '@talxis/base-controls'
+import { createMemoryRecord, IDatasetControlStore } from '@talxis/base-controls'
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
 
 const STATUSES = [
@@ -8,10 +8,10 @@ const STATUSES = [
 ]
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 180 },
-    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
+    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 170 },
+    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 140 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, metadata: { OptionSet: STATUSES }, visualSizeFactor: 120 },
-    { name: 'openingdate', displayName: 'Opening date', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 120 },
+    { name: 'openingdate', displayName: 'Opens', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 110 },
     { name: 'seats', displayName: 'Seats', dataType: DataTypes.WholeNone, visualSizeFactor: 80 },
 ]
 
@@ -24,10 +24,21 @@ const STORES = [
     { storeid: 'dublin', name: 'Dublin Portobello', manager: 'Aoife Byrne', status: 1, openingdate: '2027-07-31', seats: 40 },
 ]
 
-export const loadStores = async (): Promise<IDatasetControlStore> => ({
-    provider: new MemoryDataProvider({
+export const loadStores = async (): Promise<IDatasetControlStore> => {
+    const provider = new MemoryDataProvider({
         dataSource: STORES,
         columns: COLUMNS,
         metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store', QuickFindColumns: ['name', 'manager'] },
-    }),
+    })
+    provider.setSelectedRecordIds(['krakow'])
+    return { provider }
+}
+
+export const krakow = createMemoryRecord({
+    columns: [
+        ...COLUMNS,
+        { name: 'drivethrough', displayName: 'Drive-through', dataType: DataTypes.TwoOptions },
+    ],
+    data: { ...STORES[2], drivethrough: true },
+    metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name' },
 })

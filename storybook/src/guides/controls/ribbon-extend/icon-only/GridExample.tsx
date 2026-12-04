@@ -12,16 +12,18 @@ const components: IRibbonComponents = {
     },
 }
 
+const MAIL_COMMANDS = ['Reply', 'Forward', 'Flag', 'Archive', 'Delete']
+
 const GridExample = () => {
-    const [applied, setApplied] = React.useState('nothing')
+    const [lastRun, setLastRun] = React.useState('Nothing yet')
 
     const loadCommands = async (): Promise<IRibbonCommand[]> => {
         await new Promise(resolve => setTimeout(resolve, 1500))
-        return ['Bold', 'Italic', 'Underline'].map(name => ({ id: name, label: name, icon: { name }, onExecute: () => setApplied(name) }))
+        return MAIL_COMMANDS.map(name => ({ id: name, label: name, icon: { name }, onExecute: () => setLastRun(name) }))
     }
 
     return <div>
         <Ribbon onLoad={loadCommands} components={components} />
-        <Text>Applied: {applied}</Text>
+        <Text>Message from Contoso, last command: {lastRun}</Text>
     </div>
 }

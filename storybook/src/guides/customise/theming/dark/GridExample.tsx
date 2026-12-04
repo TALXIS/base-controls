@@ -1,29 +1,44 @@
 import React from 'react'
-import { AppThemeProvider, ClientSideGrid, createRowSelectionModule, createSortingModule, DatasetControl, useTheme, useThemeBuilder } from '@talxis/base-controls'
-import { Toggle } from '@fluentui/react'
-import { loadStores } from './stores'
+import { AppThemeProvider, ClientSideGrid, createRowSelectionModule, createSortingModule, DatasetControl, IRibbonCommand, useThemeBuilder } from '@talxis/base-controls'
+import { ChoiceGroup, Stack, Text } from '@fluentui/react'
+import { loadInvoices } from './invoices'
 
 const BRAND = {
-    light: { primary: '#6f4e37', background: '#fbf8f4', text: '#2b211a' },
-    dark: { primary: '#d4a373', background: '#1f1813', text: '#f3ebe3' },
+    light: { primary: '#0e7a6d', background: '#f6fbfa', text: '#14302c' },
+    dark: { primary: '#4fd1b8', background: '#10201d', text: '#e3f4f0' },
 }
 
-const GridExample = () => {
-    const pageTheme = useTheme()
-    const [isDark, setIsDark] = React.useState(!!pageTheme.isInverted)
-    const theme = useThemeBuilder({ colors: isDark ? BRAND.dark : BRAND.light })
+const MODES = [
+    { key: 'light', text: 'Light', iconProps: { iconName: 'Sunny' } },
+    { key: 'dark', text: 'Dark', iconProps: { iconName: 'ClearNight' } },
+]
 
-    return <AppThemeProvider theme={theme} style={{ padding: 16 }}>
-        <Toggle label='Dark' inlineLabel checked={isDark} onChange={(_, checked) => setIsDark(!!checked)} />
-        <DatasetControl key={theme.id} onLoad={loadStores} height='350px'>
+const COMMANDS: IRibbonCommand[] = [
+    { id: 'remind', label: 'Send reminders', icon: { name: 'Mail' }, onExecute: () => { } },
+    { id: 'export', label: 'Export', icon: { name: 'Download' }, onExecute: () => { } },
+]
+
+const GridExample = () => {
+    const [mode, setMode] = React.useState<'light' | 'dark'>('dark')
+    const theme = useThemeBuilder({ colors: BRAND[mode] })
+
+    return <AppThemeProvider theme={theme} style={{ padding: 16, borderRadius: 8 }}>
+        <Stack horizontal wrap horizontalAlign='space-between' verticalAlign='center' tokens={{ childrenGap: 12 }}>
+            <Stack>
+                <Text variant='xLarge'>Invoices</Text>
+                <Text style={{ color: theme.semanticColors.bodySubtext }}>November and December</Text>
+            </Stack>
+            <ChoiceGroup selectedKey={mode} options={MODES} onChange={(_, option) => setMode(option?.key === 'light' ? 'light' : 'dark')} />
+        </Stack>
+        <DatasetControl key={theme.id} onLoad={loadInvoices} height='330px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
-                    <DatasetControl.Ribbon />
+                    <DatasetControl.Ribbon onLoad={() => COMMANDS} />
                     <DatasetControl.QuickFind />
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule()]} />
+                <ClientSideGrid enableOptionSetColors enableZebra modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule()]} />
             </DatasetControl.Body>
         </DatasetControl>
     </AppThemeProvider>

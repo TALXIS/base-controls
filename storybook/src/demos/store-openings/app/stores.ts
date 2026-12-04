@@ -51,7 +51,7 @@ export const createStoresProvider = () => {
         dataSource: STORES,
         //drawn until a view sets its own
         columns: VIEW_COLUMNS,
-        metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store', DisplayCollectionName: 'stores', QuickFindColumns: ['name', 'manager', 'country'] },
+        metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store', QuickFindColumns: ['name', 'manager', 'country'] },
     })
     //offers every store column to Edit columns
     provider.hooks.availableColumns.add(columns => columns.push(...COLUMNS))

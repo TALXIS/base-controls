@@ -1,56 +1,40 @@
 import React from 'react'
-import { Stack, Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControl, IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/base-controls'
-import { IDataProvider, IRecord, Operators, Type } from '@talxis/client-libraries'
-import { createShipmentsProvider, DELAYED, SHIPMENT_COLUMNS } from './shipments'
+import { Persona, PersonaSize, Stack, Text, useTheme } from '@fluentui/react'
+import { ClientSideGrid, DatasetControl, IDatasetControl } from '@talxis/base-controls'
+import { IRecord } from '@talxis/client-libraries'
+import { createEmployeesProvider } from './employees'
 
-const VIEWS: IDatasetControlView[] = [
-    { id: 'all', name: 'All shipments', default: true },
-    { id: 'delayed', name: 'Delayed shipments' },
-]
-
-const getView = async (viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition> => {
-    if (viewId === 'delayed') {
-        provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.Equal.Value, value: String(DELAYED) }] })
-    }
-    return { columns: [{ name: 'reference' }, { name: 'customer' }, { name: 'status' }, { name: 'due' }] }
-}
-
-const DETAILS = SHIPMENT_COLUMNS.filter(column => !column.isPrimary)
-
-const ShipmentDetails = (props: { shipment?: IRecord }) => {
-    const { shipment } = props
-    if (!shipment) {
-        return <Text>Click a shipment to see its details.</Text>
-    }
-    return <Stack tokens={{ childrenGap: 4 }}>
-        <Text variant='large'>{shipment.getFormattedValue('reference')}</Text>
-        {DETAILS.map(column => <Text key={column.name}><b>{column.displayName}</b> {shipment.getFormattedValue(column.name)}</Text>)}
+const EmployeeCard = (props: { employee?: IRecord }) => {
+    const theme = useTheme()
+    const { employee } = props
+    return <Stack aria-label='Employee card' tokens={{ childrenGap: 12 }} styles={{ root: {
+        flex: '1 1 240px', padding: 20, borderRadius: theme.effects.roundedCorner4, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,
+    } }}>
+        {employee
+            ? <>
+                <Persona text={employee.getFormattedValue('name')} secondaryText={employee.getFormattedValue('role')} size={PersonaSize.size56} />
+                <Text>{employee.getFormattedValue('department')} in {employee.getFormattedValue('office')}</Text>
+                <Text styles={{ root: { color: theme.palette.neutralSecondary } }}>With us since {employee.getFormattedValue('started')}</Text>
+            </>
+            : <Text styles={{ root: { color: theme.palette.neutralSecondary } }}>Click a person in the list.</Text>}
     </Stack>
 }
 
 const GridExample = () => {
-    const [shipment, setShipment] = React.useState<IRecord>()
+    const [employee, setEmployee] = React.useState<IRecord>()
 
     //runs for every grid the control draws, and lets go of each one as it goes
     const onSetup = (control: IDatasetControl) => control.parts.observe('grid', grid =>
-        grid.services.get('rows').events.addEventListener('onRowClicked', setShipment))
+        grid.services.get('rows').events.addEventListener('onRowClicked', setEmployee))
 
     return <Stack horizontal wrap tokens={{ childrenGap: 16 }}>
-        <Stack.Item grow styles={{ root: { flex: '1 1 420px', minWidth: 0 } }}>
-            <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createShipmentsProvider(), getViews: async () => VIEWS, getView })}>
-                <DatasetControl.Header>
-                    <DatasetControl.Header.Start>
-                        <DatasetControl.ViewSwitcher />
-                    </DatasetControl.Header.Start>
-                </DatasetControl.Header>
+        <Stack.Item grow styles={{ root: { flex: '1 1 460px', minWidth: 0 } }}>
+            <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createEmployeesProvider() })}>
                 <DatasetControl.Body>
-                    <ClientSideGrid enableOptionSetColors maxVisibleRows={8} />
+                    <ClientSideGrid />
                 </DatasetControl.Body>
             </DatasetControl>
         </Stack.Item>
-        <Stack.Item styles={{ root: { flex: '1 1 200px' } }}>
-            <ShipmentDetails shipment={shipment} />
-        </Stack.Item>
+        <EmployeeCard employee={employee} />
     </Stack>
 }

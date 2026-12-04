@@ -85,7 +85,7 @@ const TripMap = () => <LeafletMap fieldMapping={FIELD_MAPPING} components={TRIP_
 </LeafletMap>
 
 //the map draws the provider loadTrip returns
-const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px' components={{ skeleton: { onRender: props => <Map.Ui.Skeleton {...props} /> } }}>
+export const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px' components={{ skeleton: { onRender: props => <Map.Ui.Skeleton {...props} /> } }}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />

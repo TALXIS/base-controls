@@ -1,18 +1,34 @@
 import { CZECH_LABELS, HUNGARIAN_LABELS, POLISH_LABELS, SWEDISH_LABELS } from '@talxis/base-controls'
 
 export interface ILanguage {
-    key: string
-    text: string
+    key: 'en' | 'cs' | 'pl' | 'hu' | 'sv'
+    name: string
     lcid: number
     culture: string
     labels: { [key: string]: string }
-    columnNames: { name: string; manager: string; openingdate: string; seats: string }
+    //column, view and status names are data, translated here
+    words: { order: string; customer: string; status: string; date: string; total: string; allOrders: string; notDelivered: string; statuses: string[] }
 }
 
 export const LANGUAGES: ILanguage[] = [
-    { key: 'en', text: 'English', lcid: 1033, culture: 'en-GB', labels: {}, columnNames: { name: 'Store', manager: 'Manager', openingdate: 'Opening date', seats: 'Seats' } },
-    { key: 'cs', text: 'Čeština', lcid: 1029, culture: 'cs-CZ', labels: CZECH_LABELS, columnNames: { name: 'Prodejna', manager: 'Vedoucí', openingdate: 'Datum otevření', seats: 'Místa' } },
-    { key: 'pl', text: 'Polski', lcid: 1045, culture: 'pl-PL', labels: POLISH_LABELS, columnNames: { name: 'Sklep', manager: 'Kierownik', openingdate: 'Data otwarcia', seats: 'Miejsca' } },
-    { key: 'hu', text: 'Magyar', lcid: 1038, culture: 'hu-HU', labels: HUNGARIAN_LABELS, columnNames: { name: 'Üzlet', manager: 'Vezető', openingdate: 'Nyitás dátuma', seats: 'Ülőhelyek' } },
-    { key: 'sv', text: 'Svenska', lcid: 1053, culture: 'sv-SE', labels: SWEDISH_LABELS, columnNames: { name: 'Butik', manager: 'Chef', openingdate: 'Öppningsdatum', seats: 'Platser' } },
+    {
+        key: 'en', name: 'English', lcid: 1033, culture: 'en-GB', labels: {},
+        words: { order: 'Order', customer: 'Customer', status: 'Status', date: 'Ordered', total: 'Total', allOrders: 'All orders', notDelivered: 'Not delivered', statuses: ['New', 'On its way', 'Delivered'] },
+    },
+    {
+        key: 'cs', name: 'Čeština', lcid: 1029, culture: 'cs-CZ', labels: CZECH_LABELS,
+        words: { order: 'Objednávka', customer: 'Zákazník', status: 'Stav', date: 'Objednáno', total: 'Celkem', allOrders: 'Všechny objednávky', notDelivered: 'Nedoručené', statuses: ['Nová', 'Na cestě', 'Doručeno'] },
+    },
+    {
+        key: 'pl', name: 'Polski', lcid: 1045, culture: 'pl-PL', labels: POLISH_LABELS,
+        words: { order: 'Zamówienie', customer: 'Klient', status: 'Status', date: 'Zamówiono', total: 'Razem', allOrders: 'Wszystkie zamówienia', notDelivered: 'Niedostarczone', statuses: ['Nowe', 'W drodze', 'Dostarczone'] },
+    },
+    {
+        key: 'hu', name: 'Magyar', lcid: 1038, culture: 'hu-HU', labels: HUNGARIAN_LABELS,
+        words: { order: 'Rendelés', customer: 'Ügyfél', status: 'Állapot', date: 'Rendelve', total: 'Összesen', allOrders: 'Minden rendelés', notDelivered: 'Nincs kézbesítve', statuses: ['Új', 'Úton', 'Kézbesítve'] },
+    },
+    {
+        key: 'sv', name: 'Svenska', lcid: 1053, culture: 'sv-SE', labels: SWEDISH_LABELS,
+        words: { order: 'Order', customer: 'Kund', status: 'Status', date: 'Beställd', total: 'Summa', allOrders: 'Alla ordrar', notDelivered: 'Ej levererade', statuses: ['Ny', 'På väg', 'Levererad'] },
+    },
 ]

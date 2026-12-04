@@ -76,7 +76,7 @@ const ganttModules = [
     createTaskTooltipModule({ statusColumnName: 'status' }),
 ]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskModules} enableCreation enableEditing enableDeletion stateKey='officeMovePlan' height='640px'>
+export const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskModules} enableCreation enableEditing enableDeletion stateKey='officeMovePlan' height='640px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
