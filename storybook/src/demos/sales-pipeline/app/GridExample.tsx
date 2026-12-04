@@ -2,6 +2,7 @@ import React from 'react'
 import { ClientSideGrid, DatasetControl } from '@talxis/base-controls'
 import { dealColumns, deals, DealsProvider, metadata } from './deals'
 import { FeatureFrame, IFeatureSwitches, useFeatures } from './features'
+import './types'
 
 interface IGridExampleProps {
     /** What the Features panel and its presets have switched on. */

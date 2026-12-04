@@ -48,9 +48,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'The return cannot go through without a reason.', do: 'show', target: 'text:Tell us why you are returning it.', pause: 1600 },
                     { say: 'Open the reasons and pick Wrong size: the message goes.', do: 'click', target: '.ms-ComboBox-Input', pause: 900 },
-                    { say: 'Open the reasons and pick Wrong size: the message goes.', do: 'click', target: 'text:Wrong size', pause: 1800 },
-                    { say: 'Clear it with the cross, and your rule asks again.', do: 'hover', target: '.ms-ComboBox', pause: 400 },
-                    { say: 'Clear it with the cross, and your rule asks again.', do: 'click', target: '.ms-ComboBox [data-icon-name="Cancel"]', pause: 2400 },
+                    { say: 'Open the reasons and pick Wrong size: the message goes.', do: 'click', target: 'text:Wrong size', pause: 2600 },
                 ],
             },
         },

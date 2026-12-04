@@ -29,7 +29,7 @@ export class SchedulingTaskStore extends MemoryTaskStore {
                 const predecessor = tasks.getRow(predecessorTaskId)
                 const successor = tasks.getRow(successorTaskId)
                 const successorStart = successor?.start ?? successor?.due
-                if (!predecessor?.due || !successorStart) {
+                if (!predecessor?.due || !successor || !successorStart) {
                     continue
                 }
                 const days = dayjs(predecessor.due).add(1, 'day').startOf('day').diff(dayjs(successorStart).startOf('day'), 'day')

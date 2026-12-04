@@ -48,7 +48,9 @@ export const guide: IGuideDefinition = {
             example: 'area',
             demo: {
                 steps: [
-                    { say: 'Send the papers: the banner turns green, the grid stays as it is.', do: 'click', target: 'text:Send papers', pause: 2800 },
+                    { say: 'SH-2041 is held in customs. The banner has a red theme of its own.', do: 'show', target: 'text:SH-2041 is held in Rotterdam: customs need its papers.', pause: 2000 },
+                    { say: 'Send the papers: the banner turns green.', do: 'click', target: 'text:Send papers', pause: 1800 },
+                    { say: 'The grid below keeps the page\'s theme throughout.', do: 'show', target: 'cell:SH-2041/status', pause: 2200 },
                 ],
             },
             suggestions: ['Use a subtle tint so the banner is a pale red', 'Put the grid in a dark side panel of its own'],

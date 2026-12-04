@@ -41,9 +41,11 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:Reload', label: 'Refresh, renamed' }],
                 steps: [
-                    { say: 'Search for something that is not there…', do: 'click', target: 'input', pause: 300 },
-                    { say: 'Search for something that is not there…', do: 'type', text: 'zzz', pause: 300 },
-                    { say: 'The empty list speaks your words too.', do: 'press', text: 'Enter', pause: 2600 },
+                    { say: 'Every word here is yours. Open the Product column.', do: 'click', target: 'header:name', pause: 1400 },
+                    { say: 'Pick Z first: the Sencha tea leads now.', do: 'click', target: 'text:Z first', pause: 2000 },
+                    { say: 'Your hint sits in the search box. Look for matcha.', do: 'click', target: 'input', pause: 300 },
+                    { say: 'Your hint sits in the search box. Look for matcha.', do: 'type', text: 'matcha', pause: 300 },
+                    { say: 'None on the shelf, and the empty grid says so your way.', do: 'press', text: 'Enter', pause: 2600 },
                 ],
             },
             suggestions: ['Rename Reload to Refresh products', 'Say "Nothing here yet." when the list is empty'],

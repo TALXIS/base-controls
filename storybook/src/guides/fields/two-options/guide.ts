@@ -18,7 +18,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Lena wants texts in place of app alerts. Flip Text messages on.', do: 'click', target: '[data-id="cell-sms"] button', pause: 1500 },
                     { say: 'Flip App alerts off.', do: 'click', target: '[data-id="cell-push"] button', pause: 1200 },
-                    { say: 'Each flip hands back true or false, and the summary reads them.', do: 'show', target: 'field:Reaches you by', pause: 2400 },
+                    { say: 'Each flip hands back true or false, and the summary reads them.', do: 'show', target: '[data-id="cell-reached-by"]', pause: 2400 },
                 ],
             },
         },

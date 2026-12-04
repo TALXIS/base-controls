@@ -21,7 +21,7 @@ const GridExample = () => {
                     parameters={{ value: { raw: channels[channel.key], attributes: { Options: [{ Value: 0, Label: 'Off', Color: '' }, { Value: 1, Label: 'On', Color: '' }] } } }}
                     onNotifyOutputChanged={outputs => setChannels({ ...channels, [channel.key]: !!outputs.value })} />
             </FormUi.Cell>)}
-            <FormUi.Cell label='Reaches you by'>
+            <FormUi.Cell id='reached-by' label='Reaches you by'>
                 <TextField context={readOnlyContext} parameters={{ value: { raw: reachedBy || null, type: 'SingleLine.Text' } }} />
             </FormUi.Cell>
         </FormUi.Section>
