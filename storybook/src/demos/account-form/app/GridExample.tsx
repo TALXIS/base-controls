@@ -40,7 +40,7 @@ export const GridExample = () => {
                         {/* binds to the column of that name */}
                         <Form.Field name='name'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='accountnumber'><Form.Cell><Form.Control disabled /></Form.Cell></Form.Field>
-                        <Form.Field name='telephone1' validation={phoneValidation}><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                        <Form.Field name='telephone1' validation={phoneValidation}><Form.Cell id='telephone1'><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='emailaddress1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='websiteurl'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                     </Form.Section>
@@ -60,7 +60,7 @@ export const GridExample = () => {
                         <Form.Field name='customersince'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                     </Form.Section>
                     <Form.Section label='Credit' layout={STACKED}>
-                        <Form.Field name='creditlimit'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                        <Form.Field name='creditlimit'><Form.Cell id='creditlimit'><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='paymentterms'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                     </Form.Section>
                 </Form.Column>

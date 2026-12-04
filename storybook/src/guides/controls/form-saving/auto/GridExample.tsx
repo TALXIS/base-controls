@@ -14,7 +14,7 @@ const GridExample = () => {
             onAfterSave={({ success }) => setStatus(success ? `Saved at ${new Date().toLocaleTimeString()}` : 'Not saved: see the message above')}>
             <Form.Notifications />
             <Form.Section label='Contact' layout={{ lg: 1 }}>
-                <Form.Field name='fullname'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                <Form.Field name='fullname'><Form.Cell id='fullname'><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='jobtitle'><Form.Cell id='jobtitle'><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='emailaddress1'><Form.Cell id='email'><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='description'><Form.Cell><Form.Control /></Form.Cell></Form.Field>

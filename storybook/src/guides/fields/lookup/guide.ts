@@ -35,8 +35,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Blue Yonder Airlines is the customer. Remove it.', do: 'click', target: '.talxis__lookupControl [data-icon-name="Cancel"]', pause: 1000 },
                     { say: 'Click the field: companies and people together.', do: 'click', target: '.ms-BasePicker-input', pause: 2000 },
                     { say: 'Narrow it to people.', do: 'click', target: '.ms-Callout .ms-Link:last-child', pause: 1500 },
-                    { say: 'Pick Lidia Holloway.', do: 'click', target: 'text:Lidia Holloway', pause: 800 },
-                    { say: 'A person this time: the field reports the table too.', do: 'show', target: '.talxis__lookupControl', pause: 2000 },
+                    { say: 'Pick Lidia Holloway: a person is the customer now.', do: 'click', target: 'text:Lidia Holloway', pause: 2200 },
                 ],
             },
         },
@@ -77,8 +76,7 @@ export const guide: IGuideDefinition = {
             suggestions: ['Show the error only as a red outline'],
             demo: {
                 steps: [
-                    { say: 'The carrier is required and still empty.', do: 'show', target: '.talxis__lookupControl', pause: 1500 },
-                    { say: 'Open the list.', do: 'click', target: '.ms-BasePicker-input', pause: 1200 },
+                    { say: 'The carrier is required. Open the list.', do: 'click', target: '.ms-BasePicker-input', pause: 1200 },
                     { say: 'Pick a carrier.', do: 'click', target: 'text:Wingtip Express', pause: 800 },
                     { say: 'The error is gone.', do: 'show', target: '.talxis__lookupControl', pause: 2000 },
                 ],

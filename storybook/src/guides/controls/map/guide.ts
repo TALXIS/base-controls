@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'Six cities, six pins, all in view.', do: 'show', target: '.leaflet-container' },
                     { say: 'Click a pin: its popup lists the record\'s fields.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
                 ],
             },
@@ -48,7 +47,6 @@ export const guide: IGuideDefinition = {
             example: 'selection',
             demo: {
                 steps: [
-                    { say: 'Prague is on the roadshow, so its pin is red.', do: 'show', target: 'text:Roadshow: O2 universum' },
                     { say: 'Open another venue.', do: 'click', target: '.leaflet-marker-icon', pause: 1000 },
                     { say: 'Add it: its pin turns red and it joins the list.', do: 'click', target: 'text:Add to the roadshow', pause: 2500 },
                 ],
@@ -64,7 +62,6 @@ export const guide: IGuideDefinition = {
             example: 'tiles',
             demo: {
                 steps: [
-                    { say: 'Dark tiles from another provider.', do: 'show', target: '.leaflet-container' },
                     { say: 'Switch to OpenStreetMap\'s own light tiles.', do: 'click', target: 'button[role=switch]', pause: 2500 },
                 ],
             },

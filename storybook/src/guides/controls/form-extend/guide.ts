@@ -18,8 +18,8 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Rename the account…', do: 'click', target: '[data-id="cell-name"] input', pause: 300 },
                     { say: 'Rename the account…', do: 'type', text: 'Fabrikam Robotics', pause: 300 },
-                    { say: 'Rename the account…', do: 'press', text: 'Tab', pause: 600 },
-                    { say: 'The header follows; Save and unsaved changes are the default ribbon.', do: 'show', target: '.ms-Persona', pause: 2500 },
+                    { say: 'Leave the field: the header follows.', do: 'click', target: '[data-id="cell-phone"] input', pause: 1500 },
+                    { say: 'Save keeps the new name.', do: 'click', target: 'text:Save', pause: 2000 },
                 ],
             },
             suggestions: ['Add a button that clears the phone number', 'Show the website as a link under the name'],

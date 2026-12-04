@@ -1,8 +1,10 @@
 import React from 'react'
-import { Icon, Label, Stack, Text, useTheme } from '@fluentui/react'
-import { MultiSelectOptionSet, usePcfContext } from '@talxis/base-controls'
+import { Stack } from '@fluentui/react'
+import { FormUi, MultiSelectOptionSet, usePcfContext } from '@talxis/base-controls'
 import { DAYS } from './days'
 
+//RequiredLevelEnum.ApplicationRequired
+const REQUIRED = 2
 const MAX_DAYS = 3
 
 const getDaysError = (days: number[] | null) => {
@@ -14,25 +16,19 @@ const getDaysError = (days: number[] | null) => {
 
 const GridExample = () => {
     const context = usePcfContext()
-    const theme = useTheme()
     const [days, setDays] = React.useState<number[] | null>([1, 2, 3, 5])
     const error = getDaysError(days)
-    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: {
-        maxWidth: 400, margin: 4, padding: 20, borderRadius: 8, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,
-    } }}>
-        <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }}>
-            <Icon iconName='Shop' styles={{ root: { fontSize: 20, color: theme.palette.themePrimary } }} />
-            <Text variant='xLarge'>Fresh produce plan</Text>
-        </Stack>
-        <Stack>
-            <Label required>Delivery days</Label>
-            <MultiSelectOptionSet
-                context={context}
-                parameters={{
-                    value: { raw: days, attributes: { Options: DAYS }, error: !!error, errorMessage: error },
-                    ShowErrorMessage: { raw: true },
-                }}
-                onNotifyOutputChanged={outputs => setDays(outputs.value ?? null)} />
-        </Stack>
+    return <Stack styles={{ root: { maxWidth: 420 } }}>
+        <FormUi.Section label='Fresh produce plan'>
+            <FormUi.Cell label='Delivery days' requiredLevel={REQUIRED}>
+                <MultiSelectOptionSet
+                    context={context}
+                    parameters={{
+                        value: { raw: days, attributes: { Options: DAYS }, error: !!error, errorMessage: error },
+                        ShowErrorMessage: { raw: true },
+                    }}
+                    onNotifyOutputChanged={outputs => setDays(outputs.value ?? null)} />
+            </FormUi.Cell>
+        </FormUi.Section>
     </Stack>
 }

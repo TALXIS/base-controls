@@ -16,7 +16,6 @@ export const guide: IGuideDefinition = {
             example: 'hooks',
             demo: {
                 steps: [
-                    { say: 'Refresh is the control\'s own; Export to CSV comes from your hook.', do: 'show', target: 'text:Export to CSV' },
                     { say: 'Run it: the file appears under the grid.', do: 'click', target: 'text:Export to CSV', pause: 2500 },
                 ],
             },
@@ -28,7 +27,6 @@ export const guide: IGuideDefinition = {
             example: 'icon-only',
             demo: {
                 steps: [
-                    { say: 'Every command is drawn as its icon.', do: 'show', target: 'button[aria-label="Forward"]' },
                     { say: 'Its label is the tooltip.', do: 'hover', target: 'button[aria-label="Archive"]', pause: 2000 },
                     { say: 'It runs like any command.', do: 'click', target: 'button[aria-label="Archive"]', pause: 1500 },
                 ],

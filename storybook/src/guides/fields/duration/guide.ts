@@ -31,7 +31,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Plan five working days.', do: 'click', target: 'input[value="3 days"]', pause: 300 },
                     { say: 'Plan five working days.', do: 'type', text: '5 days', pause: 400 },
-                    { say: 'That is 40 hours: under two calendar days.', do: 'click', target: 'input[value="1 day"]', pause: 2500 },
+                    { say: 'Leave the field: 2400 minutes, under two 24-hour days.', do: 'click', target: 'input[value="1 day"]', pause: 2500 },
                 ],
             },
             suggestions: ['Make a working day 7.5 hours'],

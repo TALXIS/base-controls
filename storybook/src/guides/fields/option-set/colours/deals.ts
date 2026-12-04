@@ -7,7 +7,7 @@ export const STAGES = [
 ]
 
 export const DEALS = [
-    { id: 'd-1', name: 'Litware: 40 laptops', stage: 3 },
-    { id: 'd-2', name: 'Adatum: support renewal', stage: 4 },
-    { id: 'd-3', name: 'Proseware: pilot', stage: 2 },
+    { id: 'litware', name: 'Litware: 40 laptops', stage: 3 },
+    { id: 'adatum', name: 'Adatum: support renewal', stage: 4 },
+    { id: 'proseware', name: 'Proseware: pilot', stage: 2 },
 ]

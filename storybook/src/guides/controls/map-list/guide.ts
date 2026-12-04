@@ -16,7 +16,6 @@ export const guide: IGuideDefinition = {
             example: 'side-by-side',
             demo: {
                 steps: [
-                    { say: 'Two ticked stores, two red pins.', do: 'show', target: 'row:Antwerp Meir' },
                     { say: 'Tick Cologne: its pin turns red too.', do: 'click', target: 'cell:Cologne Schildergasse/__checkbox__virtual', pause: 1500 },
                     { say: 'Click a name: the map flies to the store.', do: 'click', target: 'text:Ghent Veldstraat', pause: 2500 },
                 ],

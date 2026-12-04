@@ -16,7 +16,6 @@ export const guide: IGuideDefinition = {
             example: 'show-and-require',
             demo: {
                 steps: [
-                    { say: 'Credit is on hold, so the script shows Reason and requires it.', do: 'show', target: '[data-id="cell-description"]' },
                     { say: 'Take credit off hold: Reason goes.', do: 'click', target: 'button[role=switch]', pause: 1500 },
                     { say: 'Back on hold: Reason is back.', do: 'click', target: 'button[role=switch]', pause: 1200 },
                     { say: 'Save with no reason: the form stops it.', do: 'click', target: 'text:Save', pause: 2500 },
@@ -33,7 +32,6 @@ export const guide: IGuideDefinition = {
                     { say: 'Save: the script refuses the http:// website.', do: 'click', target: 'text:Save', pause: 2000 },
                     { say: 'Fix the website…', do: 'click', target: '[data-id="cell-websiteurl"] input', pause: 300 },
                     { say: 'Fix the website…', do: 'type', text: 'https://fabrikam.example', pause: 300 },
-                    { say: 'Fix the website…', do: 'press', text: 'Tab', pause: 600 },
                     { say: 'Save again: it goes through.', do: 'click', target: 'text:Save', pause: 2500 },
                 ],
             },

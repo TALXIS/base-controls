@@ -1,6 +1,9 @@
 import React from 'react'
-import { Label, Pivot, PivotItem, Stack, useTheme } from '@fluentui/react'
-import { LabelsProvider, translateLabels, TWO_OPTIONS_LABELS, TwoOptions, usePcfContext } from '@talxis/base-controls'
+import { Stack } from '@fluentui/react'
+import { FormUi, LabelsProvider, OptionSet, translateLabels, TWO_OPTIONS_LABELS, TwoOptions, usePcfContext } from '@talxis/base-controls'
+
+const ENGLISH = 1
+const CZECH = 2
 
 const CZECH_YES_NO = translateLabels(TWO_OPTIONS_LABELS, {
     'twoOptions.yes': 'Ano',
@@ -9,23 +12,23 @@ const CZECH_YES_NO = translateLabels(TWO_OPTIONS_LABELS, {
 
 const GridExample = () => {
     const context = usePcfContext()
-    const theme = useTheme()
-    const [language, setLanguage] = React.useState('en')
+    const [language, setLanguage] = React.useState<number | null>(ENGLISH)
     const [hasParking, setHasParking] = React.useState(true)
-    const field = <Stack horizontal verticalAlign='center' horizontalAlign='space-between'>
-        <Label>{language === 'cs' ? 'Parkování' : 'Parking'}</Label>
+    const parking = <FormUi.Cell label={language === CZECH ? 'Parkování' : 'Parking'}>
         <TwoOptions
             context={context}
             parameters={{ value: { raw: hasParking, attributes: { Options: [{ Value: 0, Label: '', Color: '' }, { Value: 1, Label: '', Color: '' }] } } }}
             onNotifyOutputChanged={outputs => setHasParking(!!outputs.value)} />
-    </Stack>
-    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: {
-        maxWidth: 380, margin: 4, padding: 20, borderRadius: 8, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,
-    } }}>
-        <Pivot selectedKey={language} onLinkClick={item => setLanguage(item?.props.itemKey ?? 'en')}>
-            <PivotItem itemKey='en' headerText='English' />
-            <PivotItem itemKey='cs' headerText='Čeština' />
-        </Pivot>
-        {language === 'cs' ? <LabelsProvider labels={CZECH_YES_NO}>{field}</LabelsProvider> : field}
+    </FormUi.Cell>
+    return <Stack styles={{ root: { maxWidth: 420 } }}>
+        <FormUi.Section label='Office in Brno' layout={{ lg: 1 }}>
+            <FormUi.Cell label='Language'>
+                <OptionSet
+                    context={context}
+                    parameters={{ value: { raw: language, attributes: { Options: [{ Value: ENGLISH, Label: 'English', Color: '' }, { Value: CZECH, Label: 'Čeština', Color: '' }] } } }}
+                    onNotifyOutputChanged={outputs => setLanguage(outputs.value ?? ENGLISH)} />
+            </FormUi.Cell>
+            {language === CZECH ? <LabelsProvider labels={CZECH_YES_NO}>{parking}</LabelsProvider> : parking}
+        </FormUi.Section>
     </Stack>
 }

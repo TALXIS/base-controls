@@ -16,8 +16,8 @@ export const guide: IGuideDefinition = {
             example: 'dependencies',
             demo: {
                 steps: [
-                    { say: 'The network waits for the furniture: link them.', do: 'hover', target: '.gantt_task_line[data-task-id="furniture"]', pause: 600 },
-                    { say: 'Drag from the end of one bar to the start of the next.', do: 'drag', target: '.gantt_task_line[data-task-id="furniture"] .gantt_link_control.task_end_date .gantt_link_point', by: { x: 30, y: 42 }, pause: 2500 },
+                    { say: 'The network waits for the furniture.', do: 'show', target: '.gantt_task_line[data-task-id="network"]' },
+                    { say: 'Drag from the end of the furniture bar to the network bar.', do: 'drag', target: '.gantt_task_line[data-task-id="furniture"] .gantt_link_control.task_end_date', by: { x: 40, y: 42 }, pause: 2500 },
                 ],
             },
             suggestions: ['Colour the arrows into the first day in red', 'Start every new dependency from the end of the task before it'],
@@ -28,8 +28,10 @@ export const guide: IGuideDefinition = {
             example: 'calendar',
             demo: {
                 steps: [
-                    { say: 'Grey days are weekends and the fitters\' holiday.', do: 'show', target: '.gantt_task_line[data-task-id="cabinets"]' },
-                    { say: 'Drag the cabinets onto the holiday.', do: 'drag', target: '.gantt_task_line[data-task-id="cabinets"]', by: { x: 40, y: 0 }, pause: 2500 },
+                    { say: 'Grey days are weekends and the fitters\' holiday.', do: 'show', target: '.gantt_non_working_day' },
+                    { say: 'Drag the tiling a day later: it hops the weekend.', do: 'drag', target: '.gantt_task_line[data-task-id="tiles"]', by: { x: 75, y: 0 }, pause: 2500 },
+                    { say: 'Or hide the days off.', do: 'click', target: 'text:Settings', pause: 700 },
+                    { say: 'Or hide the days off.', do: 'click', target: 'text:Hide non-working days', pause: 2500 },
                 ],
             },
             suggestions: ['Add a marker for the handover party the day after the handover', 'Make 1 January a day off every year'],

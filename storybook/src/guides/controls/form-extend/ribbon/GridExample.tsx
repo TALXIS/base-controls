@@ -8,7 +8,7 @@ const GridExample = () => <Form.Root onLoad={async () => ({ record: account })}>
     <Form.Section label='Account' layout={{ lg: 2 }}>
         <Form.Field name='name'><Form.Cell id='name'><Form.Control /></Form.Cell></Form.Field>
         <Form.Field name='industrycode'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-        <Form.Field name='telephone1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+        <Form.Field name='telephone1'><Form.Cell id='phone'><Form.Control /></Form.Cell></Form.Field>
         <Form.Field name='websiteurl'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
     </Form.Section>
 </Form.Root>

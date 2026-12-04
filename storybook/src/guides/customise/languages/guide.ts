@@ -15,11 +15,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'cell:ORD-3103/total', label: 'Euros in the user\'s format' }],
                 steps: [
-                    { say: 'The orders are in Czech: commands, search, views and paging.', do: 'show', target: 'cell:ORD-3103/total' },
-                    { say: 'Pick Magyar: every word turns Hungarian.', do: 'click', target: 'text:Magyar', pause: 2200 },
-                    { say: 'Dates and euros are now written the Hungarian way.', do: 'show', target: 'cell:ORD-3103/orderdate', pause: 1800 },
-                    { say: 'Svenska writes dates as year, month and day.', do: 'click', target: 'text:Svenska', pause: 2200 },
-                    { say: 'English puts the euro sign first.', do: 'click', target: 'text:English', pause: 2200 },
+                    { say: 'Pick Magyar: words, dates and euros turn Hungarian.', do: 'click', target: 'text:Magyar', pause: 2600 },
+                    { say: 'Svenska writes dates as year, month and day.', do: 'click', target: 'text:Svenska', pause: 2600 },
+                    { say: 'English puts the euro sign first.', do: 'click', target: 'text:English', pause: 2600 },
                 ],
             },
             suggestions: ['Start in the language the browser asks for', 'Remember the chosen language for the next visit'],
@@ -30,9 +28,8 @@ export const guide: IGuideDefinition = {
             example: 'form',
             demo: {
                 steps: [
-                    { say: 'Switch Aktivní off: Ano becomes Ne.', do: 'click', target: '[role=switch]', pause: 1200 },
-                    { say: 'The form marks the change, in Czech.', do: 'show', target: 'text:Neuložené změny', pause: 1500 },
-                    { say: 'Press Uložit: it saves and says so.', do: 'click', target: 'text:Uložit', pause: 2200 },
+                    { say: 'Switch Aktivní off: Ano becomes Ne, and the form says Neuložené změny.', do: 'click', target: '[role=switch]', pause: 2600 },
+                    { say: 'Press Uložit: it saves and says Uloženo!', do: 'click', target: 'text:Uložit', pause: 2600 },
                 ],
             },
             suggestions: ['Translate the form into German', 'Add a Website field with a Czech label'],
@@ -44,11 +41,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:Reload', label: 'Refresh, renamed' }],
                 steps: [
-                    { say: 'The search box and Reload use your words.', do: 'show', target: 'input' },
                     { say: 'Search for something that is not there…', do: 'click', target: 'input', pause: 300 },
                     { say: 'Search for something that is not there…', do: 'type', text: 'zzz', pause: 300 },
-                    { say: 'Search for something that is not there…', do: 'press', text: 'Enter', pause: 600 },
-                    { say: 'The empty list speaks your words too.', do: 'show', target: 'text:Nothing on the shelf by that name.', pause: 2200 },
+                    { say: 'The empty list speaks your words too.', do: 'press', text: 'Enter', pause: 2600 },
                 ],
             },
             suggestions: ['Rename Reload to Refresh products', 'Say "Nothing here yet." when the list is empty'],

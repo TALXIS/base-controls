@@ -133,6 +133,26 @@ interface IGantt extends IRuntime {
 
 `IGanttSpan = { start: Date, end: Date }`. `GANTT_TASK_ID_ATTRIBUTE` is the DOM attribute DHTMLX puts the task id in.
 
+### Zoom levels
+
+Zoom is continuous: pixels per day, `getPosition()` `0` (widest) to `1` (closest) on a log scale. The chart draws the finest level whose columns are at least 60px wide (column width 60–160px), with about 15% hysteresis at each change. No level is fixed as the default: with no saved zoom (`stateKey` state or the view's `ganttZoom`), the first draw runs `zoomToFit()` (the selected tasks or all of them, else the project's dates, else four weeks either side of today), so the level depends on the tasks and the width.
+
+| Level | Top row | Bottom row (columns) | From px/day | Position (date-only / date-time) |
+|---|---|---|---|---|
+| `year-quarter` | year | quarter `Q1` | 0.66 | 0 / 0 |
+| `year-2month` | year | 2 months `Jan – Feb` | 1 | 0.07 / 0.05 |
+| `year-month` | year | month `Jan` | 2 | 0.2 / 0.13 |
+| `8week-2week` | 8 weeks, date span | 2 weeks, day span `3 – 16` | 4.3 | 0.34 / 0.22 |
+| `4week-week` | 4 weeks, date span | week, day span | 8.6 | 0.47 / 0.3 |
+| `4week-4day` | 4 weeks, date span | 4 days | 15 | 0.57 / 0.36 |
+| `2week-2day` | 14 days, date span | 2 days | 30 | 0.7 / 0.44 |
+| `week-day` | week, date span | day `Mon 3` | 60 | 0.82 / 0.52 |
+| `day-12h` … `day-hour` | day, long date | 12, 6, 3, 2, 1 hours | 120 … 1440 | — / 0.6 … 0.89 |
+
+- Month cells exist only in the three widest levels (`year-*`); a scale label hook that wants months checks `unit === 'month'`. Day cells (`unit: 'day'`, `step: 1`) exist from `week-day` on; `isDayScaleVisible()` tells you.
+- The hour levels exist only when the start or end column is date-time; with date-only columns the closest level is `week-day` (160 px/day).
+- `hooks.scaleLabel` gets the level's `unit` and `step` (`'week'`, `4`), and `row` (`0` top, `1` bottom).
+
 ### Dates on the timeline
 
 - A `DateAndTime.DateOnly` end date runs **through** its day: the bar ends at the next midnight, and a saved span writes back the previous day. Same start and end = one-day bar.

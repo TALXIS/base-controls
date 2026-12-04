@@ -17,7 +17,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Rename the supplier.', do: 'click', target: 'input[value="Fabrikam Roasters"]', pause: 300 },
                     { say: 'Rename the supplier.', do: 'type', text: 'Northwind Traders', pause: 400 },
-                    { say: 'Leave the field: the card above takes the new name.', do: 'click', target: 'input[placeholder="Such as the name on the shop front"]', pause: 1800 },
+                    { say: 'Leave the field: the section title takes the new name.', do: 'click', target: 'input[placeholder="Such as the name on the shop front"]', pause: 1800 },
                     { say: 'Fill in the empty one and its hint goes away.', do: 'type', text: 'Northwind Coffee Bar', pause: 400 },
                     { say: 'Fill in the empty one and its hint goes away.', do: 'click', target: 'input[value="Northwind Traders"]', pause: 2000 },
                 ],
@@ -75,7 +75,7 @@ export const guide: IGuideDefinition = {
                 highlights: [{ target: '[data-icon-name="Copy"]', label: 'Copy, even when locked' }],
                 steps: [
                     { say: 'The account number is read only.', do: 'show', target: 'input[value="ACC-20481-NW"]' },
-                    { say: 'Copy it with one click.', do: 'click', target: '[data-icon-name="Copy"]', pause: 2200 },
+                    { say: 'Its copy button still works.', do: 'show', target: '[data-icon-name="Copy"]', pause: 2200 },
                 ],
             },
             suggestions: ['Make the field editable when a checkbox is ticked'],

@@ -15,7 +15,6 @@ export const guide: IGuideDefinition = {
             example: 'studio',
             demo: {
                 steps: [
-                    { say: 'Each card is a theme made from three colours.', do: 'show', target: 'text:Espresso' },
                     { say: 'Pick Forest: the ribbon, grid, tags and form turn green.', do: 'click', target: 'text:Forest', pause: 2000 },
                     { say: 'Midnight is a dark theme, made the same way.', do: 'click', target: 'text:Midnight', pause: 2200 },
                     { say: 'Open Custom to choose your own accent.', do: 'click', target: 'text:Custom', pause: 900 },
@@ -31,10 +30,8 @@ export const guide: IGuideDefinition = {
             example: 'dark',
             demo: {
                 steps: [
-                    { say: 'The invoices start in the dark theme.', do: 'show', target: 'text:Overdue' },
-                    { say: 'Switch to Light: every control follows.', do: 'click', target: 'text:Light', pause: 2200 },
-                    { say: 'The status tags stay readable on both.', do: 'show', target: 'text:Overdue', pause: 1500 },
-                    { say: 'And back to Dark.', do: 'click', target: 'text:Dark', pause: 2000 },
+                    { say: 'Switch to Light: the ribbon, grid and tags all follow.', do: 'click', target: 'text:Light', pause: 2500 },
+                    { say: 'Back to Dark: the tags stay readable on both.', do: 'click', target: 'text:Dark', pause: 2500 },
                 ],
             },
             suggestions: ['Follow the operating system\'s dark mode setting', 'Make the dark theme\'s accent a brighter green'],
@@ -51,9 +48,7 @@ export const guide: IGuideDefinition = {
             example: 'area',
             demo: {
                 steps: [
-                    { say: 'Only the banner is red; its buttons follow its theme.', do: 'show', target: 'text:Release' },
-                    { say: 'Release the shipment: the banner turns green.', do: 'click', target: 'text:Release', pause: 2000 },
-                    { say: 'The grid keeps the page\'s theme.', do: 'show', target: 'cell:SH-2041/status', pause: 1800 },
+                    { say: 'Release the shipment: the banner turns green, the grid stays as it is.', do: 'click', target: 'text:Release', pause: 2800 },
                 ],
             },
             suggestions: ['Use a subtle tint so the banner is a pale red', 'Put the grid in a dark side panel of its own'],

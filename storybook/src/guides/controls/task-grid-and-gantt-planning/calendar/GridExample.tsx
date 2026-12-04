@@ -23,8 +23,8 @@ const ganttModules = [
     createMemoryNonWorkingDaysModule({ nonWorkingDays: daysOff }),
 ]
 
-const showTheNextFortnight = (gantt: IGantt) => {
-    gantt.services.get('zooming').zoomToRange({ start: dayjs().subtract(4, 'day').toDate(), end: dayjs().add(10, 'day').toDate() })
+const showTwoWeeks = (gantt: IGantt) => {
+    gantt.services.get('zooming').zoomToRange({ start: dayjs().subtract(3, 'day').toDate(), end: dayjs().add(9, 'day').toDate() })
 }
 
 const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing height='520px'>
@@ -39,7 +39,7 @@ const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing h
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={60}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
-            <TaskGantt modules={ganttModules} onReady={showTheNextFortnight} />
+            <TaskGantt modules={ganttModules} onReady={showTwoWeeks} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskDatasetControl>

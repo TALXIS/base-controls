@@ -42,7 +42,6 @@ export const guide: IGuideDefinition = {
             example: 'load',
             demo: {
                 steps: [
-                    { say: 'The server is down, so the commands could not load.', do: 'show', target: 'text:Try again' },
                     { say: 'The server is back.', do: 'click', target: 'text:The server answers', pause: 800 },
                     { say: 'Try again: the commands load.', do: 'click', target: 'text:Try again', pause: 2500 },
                 ],

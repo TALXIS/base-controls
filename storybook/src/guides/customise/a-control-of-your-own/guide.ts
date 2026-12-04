@@ -13,11 +13,10 @@ export const guide: IGuideDefinition = {
             text: 'Your runtime loads the data, and the host shows a placeholder until it is ready.',
             example: 'loads',
             demo: {
-                highlights: [{ target: 'text:Footfall forecast', label: 'Your own control' }],
                 steps: [
                     { say: 'Pick another store: a new runtime starts to load.', do: 'click', target: 'text:Ghent', pause: 400 },
-                    { say: 'The library\'s placeholder shows while it loads.', do: 'show', target: '.ms-Spinner', pause: 1600 },
-                    { say: 'Loaded: your component draws Ghent\'s week.', do: 'show', target: 'text:Sat', pause: 1800 },
+                    { say: 'The library\'s placeholder shows while it loads.', do: 'show', target: '[role=progressbar]', pause: 1600 },
+                    { say: 'Loaded: your component draws Ghent\'s week.', do: 'show', target: 'text:visitors on Sat', pause: 1800 },
                     { say: 'Load again: the runtime is made anew.', do: 'click', target: 'button[title="Load again"]', pause: 2600 },
                 ],
             },
@@ -28,12 +27,10 @@ export const guide: IGuideDefinition = {
             text: 'When loading throws, the host shows the library\'s error with Try again.',
             example: 'fails',
             demo: {
-                highlights: [{ target: 'text:Try again', label: 'The library\'s error UI' }],
                 steps: [
-                    { say: 'The tracking service is down, so loading failed.', do: 'show', target: 'text:Try again' },
-                    { say: 'Bring the service back…', do: 'click', target: '.ms-Toggle-background', pause: 800 },
+                    { say: 'Loading failed. Bring the service back…', do: 'click', target: '.ms-Toggle-background', pause: 800 },
                     { say: '…and press Try again: a new runtime loads.', do: 'click', target: 'text:Try again', pause: 600 },
-                    { say: 'The placeholder shows while it loads.', do: 'show', target: '.ms-Spinner', pause: 1400 },
+                    { say: 'The placeholder shows while it loads.', do: 'show', target: '[role=progressbar]', pause: 1400 },
                     { say: 'Loaded: the parcel\'s route is drawn.', do: 'show', target: 'text:Out for delivery', pause: 2500 },
                 ],
             },
@@ -44,7 +41,6 @@ export const guide: IGuideDefinition = {
             text: 'Run an action under the library\'s spinner, and report back in its message bar.',
             example: 'execute',
             demo: {
-                highlights: [{ target: 'text:Due on Friday: approve it to pay on time.', label: 'The library\'s message bar' }, { target: 'text:Approve', label: 'Runs under the spinner' }],
                 steps: [
                     { say: 'Approve the invoice.', do: 'click', target: 'text:Approve', pause: 500 },
                     { say: 'The library\'s spinner covers your control while it works.', do: 'show', target: 'text:Approving…', pause: 1500 },
@@ -58,11 +54,9 @@ export const guide: IGuideDefinition = {
             text: 'Slots restyle the placeholder, the load error and failed actions.',
             example: 'looks',
             demo: {
-                highlights: [{ target: '.ms-MessageBar', label: 'Your one-line error' }],
                 steps: [
-                    { say: 'A failed load is a one-line bar here.', do: 'show', target: '.ms-MessageBar' },
-                    { say: 'Bring the calendar back and try again.', do: 'click', target: '.ms-Toggle-background', pause: 600 },
-                    { say: 'Bring the calendar back and try again.', do: 'click', target: 'text:Try again', pause: 500 },
+                    { say: 'The load failed as a one-line bar. Bring the calendar back…', do: 'click', target: '.ms-Toggle-background', pause: 600 },
+                    { say: '…and try again.', do: 'click', target: 'text:Try again', pause: 500 },
                     { say: 'Your placeholder says what it waits for.', do: 'show', target: 'text:Asking the room calendar…', pause: 1500 },
                     { say: 'Book 14:00: someone was faster.', do: 'click', target: 'text:14:00', pause: 2000 },
                     { say: 'The failure shows in the card, not in a dialog.', do: 'show', target: 'text:Someone booked', pause: 1500 },

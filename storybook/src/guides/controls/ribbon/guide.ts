@@ -19,7 +19,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Download is a menu of two commands.', do: 'click', target: 'text:Download', pause: 800 },
                     { say: 'Pick As PDF: it runs for a second.', do: 'click', target: 'text:As PDF', pause: 1500 },
                     { say: 'Send quote greys out while it runs.', do: 'click', target: 'text:Send quote', pause: 600 },
-                    { say: 'Done: the line under the bar says what ran last.', do: 'show', target: 'text:Send quote', pause: 2000 },
+                    { say: 'Done: the line under the bar says what ran last.', do: 'show', target: 'text:last command:', pause: 2000 },
                 ],
             },
             suggestions: ['Add a Delete command at the end', 'Add an Email option to the Download menu'],
@@ -44,7 +44,6 @@ export const guide: IGuideDefinition = {
             example: 'selected-records',
             demo: {
                 steps: [
-                    { say: 'A draft and a sent invoice are ticked: one command for each.', do: 'show', target: 'text:Send 1 invoice' },
                     { say: 'Tick another draft: the command counts it.', do: 'click', target: 'cell:INV-2039/__checkbox__virtual', pause: 1200 },
                     { say: 'Send both drafts: they turn Sent, and the commands follow.', do: 'click', target: 'text:Send 2 invoices', pause: 2500 },
                 ],

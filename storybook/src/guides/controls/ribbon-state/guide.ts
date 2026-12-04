@@ -29,7 +29,6 @@ export const guide: IGuideDefinition = {
             example: 'disabled',
             demo: {
                 steps: [
-                    { say: 'Someone else is editing, so every command is greyed out.', do: 'show', target: 'text:Insert' },
                     { say: 'They are done: switch the lock off.', do: 'click', target: 'button[role=switch]', pause: 1200 },
                     { say: 'The same commands work at once.', do: 'click', target: 'text:Publish', pause: 2000 },
                 ],

@@ -15,10 +15,10 @@ export const guide: IGuideDefinition = {
             example: 'date',
             demo: {
                 steps: [
-                    { say: 'One opening date, written two ways.', do: 'show', target: 'input[value="16/03/2026"]' },
+                    { say: 'One opening date, written three ways.', do: 'show', target: 'input[value="16/03/2026"]' },
                     { say: 'The London manager types 1/4/2026: the first of April.', do: 'click', target: 'input[value="16/03/2026"]', pause: 300 },
                     { say: 'The London manager types 1/4/2026: the first of April.', do: 'type', text: '1/4/2026', pause: 400 },
-                    { say: 'New York reads it as 4/1/2026, the same day.', do: 'click', target: 'input[value="3/16/2026"]', pause: 2500 },
+                    { say: 'New York reads 4/1/2026 and Prague 01.04.2026: the same day.', do: 'click', target: 'input[value="3/16/2026"]', pause: 2500 },
                 ],
             },
             suggestions: ['Add a manager in Prague', 'Start with no date'],

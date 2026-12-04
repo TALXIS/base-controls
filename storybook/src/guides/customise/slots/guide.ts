@@ -15,9 +15,8 @@ export const guide: IGuideDefinition = {
             example: 'props',
             demo: {
                 steps: [
-                    { say: 'The same commands, drawn by the default and by your slot.', do: 'show', target: 'text:Your slot: icons only' },
-                    { say: 'An icon still opens its menu.', do: 'click', target: '[aria-label="Download"]', pause: 2000 },
-                    { say: 'An icon still opens its menu.', do: 'press', text: 'Escape', pause: 800 },
+                    { say: 'An icon alone still opens its menu.', do: 'click', target: '[aria-label="Download"]', pause: 2000 },
+                    { say: 'An icon alone still opens its menu.', do: 'press', text: 'Escape', pause: 800 },
                 ],
             },
             suggestions: ['Keep Send invoice with its text and the rest as icons', 'Draw Delete in red'],
@@ -28,11 +27,9 @@ export const guide: IGuideDefinition = {
             example: 'wrap',
             demo: {
                 steps: [
-                    { say: 'Your bar sits beside the number the grid draws.', do: 'show', target: 'cell:Loyalty app/progress' },
                     { say: 'Set the progress to 90…', do: 'doubleClick', target: 'cell:Loyalty app/progress', pause: 400 },
                     { say: 'Set the progress to 90…', do: 'type', text: '90', pause: 300 },
-                    { say: 'Set the progress to 90…', do: 'press', text: 'Enter', pause: 400 },
-                    { say: 'The bar follows the value.', do: 'show', target: 'cell:Loyalty app/progress', pause: 2000 },
+                    { say: 'The bar follows the value.', do: 'press', text: 'Enter', pause: 2600 },
                 ],
             },
             suggestions: ['Turn the bar red for projects under 20%', 'Show the bar only for projects due this year'],
@@ -44,7 +41,6 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:Your slots', label: 'No first, last or count' }],
                 steps: [
-                    { say: 'The default paging on the left, yours on the right.', do: 'show', target: 'text:Your slots' },
                     { say: 'Press Next on yours: both move to page 2.', do: 'click', target: '[data-is-focusable][aria-label*="Next" i]', pause: 2000 },
                 ],
             },
@@ -56,7 +52,6 @@ export const guide: IGuideDefinition = {
             example: 'tabs',
             demo: {
                 steps: [
-                    { say: 'Each tab is one of the control\'s views.', do: 'show', target: '[role=tablist]' },
                     { say: 'Open Delayed.', do: 'click', target: 'text:Delayed', pause: 2000 },
                     { say: 'Open Delivered.', do: 'click', target: 'text:Delivered', pause: 2000 },
                 ],
@@ -69,7 +64,6 @@ export const guide: IGuideDefinition = {
             example: 'pins',
             demo: {
                 steps: [
-                    { say: 'Green is open, orange fitting out, purple planned.', do: 'show', target: '.leaflet-marker-icon' },
                     { say: 'Pick the Open view: only the green pins stay.', do: 'click', target: 'text:All stores', pause: 800 },
                     { say: 'Pick the Open view: only the green pins stay.', do: 'click', target: 'text:Open', pause: 2200 },
                 ],
@@ -83,11 +77,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'header:weighted', label: 'Your new column' }],
                 steps: [
-                    { say: 'Weighted value is Value times Probability.', do: 'show', target: 'cell:Fabrikam/weighted' },
                     { say: 'Set Fabrikam\'s probability to 90…', do: 'doubleClick', target: 'cell:Fabrikam/probability', pause: 400 },
                     { say: 'Set Fabrikam\'s probability to 90…', do: 'type', text: '90', pause: 300 },
-                    { say: 'Set Fabrikam\'s probability to 90…', do: 'press', text: 'Enter', pause: 400 },
-                    { say: 'The weighted value follows.', do: 'show', target: 'cell:Fabrikam/weighted', pause: 2000 },
+                    { say: 'Weighted value, Value times Probability, follows.', do: 'press', text: 'Enter', pause: 2600 },
                 ],
             },
             suggestions: ['Show the weighted value in red below 10,000', 'Add a command that sets the probability to 100'],

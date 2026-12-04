@@ -16,7 +16,6 @@ export const guide: IGuideDefinition = {
             example: 'bubbles',
             demo: {
                 steps: [
-                    { say: 'London sells most, so its bubble is the biggest.', do: 'show', target: '.leaflet-container' },
                     { say: 'The default pin is still there: its popup works.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
                 ],
             },

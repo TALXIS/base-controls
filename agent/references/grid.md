@@ -451,6 +451,24 @@ probability.cellRendererParams = { components: { columnControl: { onRender: (pro
     Number(props.parameters.Record.raw.getValue('probability')) === 100 ? <b>Won</b> : defaultRender(props) } } };
 ```
 
+**Change what the default draws** (`defaultRender` takes changed `IGridValueRenderer` props: `parameters.PrefixIcon`/`SuffixIcon` `{ raw: IIconProps | null }`, `Placeholder`, `IsMultiline`…)
+```tsx
+import type { ICellRendererComponents, IGrid } from '@talxis/base-controls'
+
+const warnBelow1000: ICellRendererComponents = {
+    columnControl: {
+        onRender: (props, defaultRender) => Number(props.parameters.Record.raw.getValue('value')) >= 1000
+            ? defaultRender(props)
+            : defaultRender({ ...props, parameters: { ...props.parameters, PrefixIcon: { raw: { iconName: 'Warning', title: 'Under 1,000' } } } }),
+    },
+}
+const onSetup = (grid: IGrid) => grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+    const value = colDefs.find(colDef => colDef.colId === 'value')
+    if (value) value.cellRendererParams = { ...value.cellRendererParams, components: warnBelow1000 }
+})
+```
+Without a slot, `cells.hooks.control` sets the same parameter per cell: `result.control.parameters.PrefixIcon = { raw: { iconName: 'Warning' } }`.
+
 **Column of your own (unbound)**
 ```tsx
 const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}><Grid.Cell.Theme><Grid.Cell.Container><Grid.Cell.Loading><Grid.Cell.Control>

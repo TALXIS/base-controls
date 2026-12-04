@@ -18,7 +18,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Open the list.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1200 },
                     { say: 'Tick French.', do: 'click', target: 'text:French', pause: 800 },
                     { say: 'And German.', do: 'click', target: 'text:German', pause: 800 },
-                    { say: 'The field reports every pick: Sofia now speaks four languages.', do: 'show', target: '.ms-Persona', pause: 2200 },
+                    { say: 'The field reports every pick: four languages now.', do: 'show', target: '.ms-ComboBox', pause: 2200 },
                 ],
             },
         },

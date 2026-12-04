@@ -18,10 +18,9 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Change the job title…', do: 'click', target: '[data-id="cell-jobtitle"] input', pause: 300 },
                     { say: 'Change the job title…', do: 'type', text: 'Purchasing director', pause: 300 },
-                    { say: '…and leave the field: it saves on its own.', do: 'press', text: 'Tab', pause: 1800 },
-                    { say: 'An address at example.com…', do: 'click', target: '[data-id="cell-email"] input', pause: 300 },
+                    { say: 'Leave the field: it saves on its own.', do: 'click', target: '[data-id="cell-email"] input', pause: 1800 },
                     { say: 'An address at example.com…', do: 'type', text: 'petra@example.com', pause: 300 },
-                    { say: '…is refused by the server, with its reason.', do: 'press', text: 'Tab', pause: 2500 },
+                    { say: '…is refused by the server, with its reason.', do: 'click', target: '[data-id="cell-fullname"] input', pause: 2500 },
                 ],
             },
             suggestions: ['Show the time of the last save in the form\'s ribbon', 'Save only after the user stops typing in Notes'],

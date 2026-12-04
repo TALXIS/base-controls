@@ -16,9 +16,8 @@ export const guide: IGuideDefinition = {
             suggestions: ['Turn every channel off with one button', 'Say Yes and No instead of On and Off'],
             demo: {
                 steps: [
-                    { say: 'Text messages are off.', do: 'show', target: 'text:Text messages', pause: 1200 },
-                    { say: 'Flip the switch: they are on.', do: 'click', target: '.ms-Stack:nth-child(3) .ms-Toggle button', pause: 1500 },
-                    { say: 'Flip push notifications off.', do: 'click', target: '.ms-Stack:nth-child(4) .ms-Toggle button', pause: 2000 },
+                    { say: 'Text messages are off: flip them on.', do: 'click', target: '[data-id="cell-sms"] button', pause: 1500 },
+                    { say: 'Flip push notifications off.', do: 'click', target: '[data-id="cell-push"] button', pause: 2000 },
                 ],
             },
         },
@@ -29,7 +28,7 @@ export const guide: IGuideDefinition = {
             suggestions: ['Make Closed grey'],
             demo: {
                 steps: [
-                    { say: 'Open the status of Harbour Street.', do: 'click', target: '.ms-ComboBox-Input', pause: 1500 },
+                    { say: 'Open the status of Harbour Street.', do: 'click', target: '[data-id="cell-harbour"] .ms-ComboBox-Input', pause: 1500 },
                     { say: 'Pick Closed: the field turns red.', do: 'click', target: 'text:Closed', pause: 2200 },
                 ],
             },
@@ -40,8 +39,7 @@ export const guide: IGuideDefinition = {
             example: 'read-only',
             demo: {
                 steps: [
-                    { say: 'The bank checked this, so the switch is locked.', do: 'show', target: '.ms-Toggle', pause: 1200 },
-                    { say: 'Click it: it does not move.', do: 'click', target: '.ms-Toggle button', pause: 2000 },
+                    { say: 'The bank checked this. Click the switch: it does not move.', do: 'click', target: '.ms-Toggle button', pause: 2000 },
                 ],
             },
         },
@@ -52,10 +50,9 @@ export const guide: IGuideDefinition = {
             suggestions: ['Add a French tab with Oui and Non'],
             demo: {
                 steps: [
-                    { say: 'In English the switch says Yes.', do: 'show', target: '.ms-Toggle', pause: 1200 },
-                    { say: 'Switch to Czech.', do: 'click', target: 'text:Čeština', pause: 800 },
-                    { say: 'Now it says Ano.', do: 'show', target: '.ms-Toggle', pause: 1500 },
-                    { say: 'Flip it: Ne.', do: 'click', target: '.ms-Toggle button', pause: 2000 },
+                    { say: 'Switch to Czech.', do: 'click', target: '.ms-ComboBox-Input', pause: 1000 },
+                    { say: 'Switch to Czech.', do: 'click', target: 'text:Čeština', pause: 1200 },
+                    { say: 'The switch now says Ano. Flip it: Ne.', do: 'click', target: '.ms-Toggle button', pause: 2000 },
                 ],
             },
         },

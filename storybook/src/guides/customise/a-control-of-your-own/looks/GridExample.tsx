@@ -13,11 +13,13 @@ const COMPONENTS: Partial<IRuntimeHostComponents> = {
     },
     //in the card, in place of the error dialog
     executeError: {
-        onRender: props => <NotificationMessageBar messages={props.failures.map(failure => ({
-            level: 'ERROR',
-            text: `${failure.title} ${ErrorHelper.getMessageFromError(failure.error)}`,
-            onDismiss: () => props.onDismiss(failure),
-        }))} />,
+        onRender: props => props.failures.length === 0 ? null : <div style={{ marginTop: 12 }}>
+            <NotificationMessageBar messages={props.failures.map(failure => ({
+                level: 'ERROR',
+                text: `${failure.title} ${ErrorHelper.getMessageFromError(failure.error)}`,
+                onDismiss: () => props.onDismiss(failure),
+            }))} />
+        </div>,
     },
 }
 
@@ -55,7 +57,7 @@ const GridExample = () => {
             </Card.Header.End>
         </Card.Header>
         <Card.Body>
-            <div style={{ minHeight: 110 }}>
+            <div style={{ minHeight: 90 }}>
                 <RuntimeHost createRuntime={() => new RoomRuntime()} components={COMPONENTS}>
                     <Slots />
                 </RuntimeHost>

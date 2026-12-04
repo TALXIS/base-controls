@@ -10,7 +10,7 @@ const Status = (props: { name: string; runtime?: IRuntime }) => {
     const theme = useTheme()
     const status = props.runtime?.lifecycle.getStatus() ?? 'not drawn'
     const color = status === 'ready' ? theme.semanticColors.successIcon : status === 'failed' ? theme.semanticColors.errorIcon : theme.palette.neutralSecondary
-    return <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 6 }}>
+    return <Stack aria-label={`${props.name} status`} horizontal verticalAlign='center' tokens={{ childrenGap: 6 }}>
         <Icon iconName={status === 'ready' ? 'CompletedSolid' : status === 'failed' ? 'StatusErrorFull' : 'CircleRing'} styles={{ root: { color } }} />
         <Text>{props.name}: <b>{status}</b></Text>
     </Stack>

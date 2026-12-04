@@ -48,7 +48,8 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'The coach must be booked first.', do: 'show', target: 'cell:Book the coach/subject' },
-                    { say: 'Drag it above the dinner.', do: 'drag', target: 'cell:Book the coach/subject', by: { x: 0, y: -96 }, pause: 2500 },
+                    { say: 'Drag it above the dinner.', do: 'drag', target: 'cell:Book the coach/subject', by: { x: 0, y: -96 }, pause: 1800 },
+                    { say: 'Then the rooms.', do: 'drag', target: 'cell:Book the rooms/subject', by: { x: 0, y: -54 }, pause: 2500 },
                 ],
             },
             suggestions: ['Show a message when a task is moved under another parent', 'Keep the travel tasks inside Arrange travel'],

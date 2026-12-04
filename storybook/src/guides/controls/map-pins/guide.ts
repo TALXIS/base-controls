@@ -32,8 +32,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:Flagship, 500 m² or more', label: 'Drawn from the record' }],
                 steps: [
-                    { say: 'Green is open, amber is opening soon, and a star marks a flagship.', do: 'show', target: 'text:Flagship, 500 m² or more' },
-                    { say: 'The pin is still a pin: click it for its store.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
+                    { say: 'Click a pin: its store opens.', do: 'click', target: '.leaflet-marker-icon', pause: 2500 },
                 ],
             },
             suggestions: [

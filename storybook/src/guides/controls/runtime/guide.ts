@@ -63,11 +63,12 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:failed', label: 'Status from the runtime' }],
                 steps: [
-                    { say: 'The exchange rates are down, so only the grid failed.', do: 'show', target: 'text:Try again' },
-                    { say: 'Bring the rates back.', do: 'click', target: 'text:Exchange rates', pause: 800 },
-                    { say: 'Try again loads the grid alone.', do: 'click', target: 'text:Try again', pause: 2000 },
+                    { say: 'The rates service is down, so only the grid failed. Bring it back.', do: 'click', target: 'text:Exchange rates', pause: 1000 },
+                    { say: 'Try again loads the grid alone.', do: 'click', target: 'text:Try again', pause: 1500 },
+                    { say: 'The grid is ready; the dataset control never reloaded.', do: 'show', target: '[aria-label="Grid status"]', pause: 2000 },
                     { say: 'Now take the invoice service down.', do: 'click', target: 'text:Invoice service', pause: 800 },
-                    { say: 'Reload: this time the whole control fails.', do: 'click', target: 'text:Reload', pause: 2500 },
+                    { say: 'Reload: this time the whole control fails.', do: 'click', target: 'text:Reload', pause: 1500 },
+                    { say: 'Its status says failed, and the grid is not drawn.', do: 'show', target: '[aria-label="Dataset control status"]', pause: 2500 },
                 ],
             },
             suggestions: ['Try again on its own after five seconds', 'Show a failed load of the invoices as a message bar with Try again'],
@@ -78,9 +79,8 @@ export const guide: IGuideDefinition = {
             example: 'execute',
             demo: {
                 steps: [
-                    { say: 'Two waiting orders are ticked.', do: 'show', target: 'text:Pack 2 orders' },
-                    { say: 'Pack them: your code runs under the control\'s spinner.', do: 'click', target: 'text:Pack 2 orders', pause: 600 },
-                    { say: 'Pack them: your code runs under the control\'s spinner.', do: 'show', target: 'text:Packing 2 orders', pause: 1200 },
+                    { say: 'Pack the two ticked orders.', do: 'click', target: 'text:Pack 2 orders', pause: 600 },
+                    { say: 'Your code runs under the control\'s spinner.', do: 'show', target: 'text:Packing 2 orders', pause: 1200 },
                     { say: 'The notification says how it went.', do: 'show', target: 'text:Packed 2 orders', pause: 2500 },
                 ],
             },
