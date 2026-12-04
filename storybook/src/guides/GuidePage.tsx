@@ -2,7 +2,7 @@ import React from 'react'
 import { Icon, IconButton, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { storyHref, toStoryId } from '../demos/demo'
-import { getParent, getSubpages, GUIDES, IGuide } from './guide'
+import { getSubpages, GUIDES, IGuide } from './guide'
 import { PageHeader } from './page-header'
 import { LicenceNote } from './licence-note'
 
@@ -113,7 +113,6 @@ export const GuidePage = (props: IGuidePageProps) => {
     const index = GUIDES.indexOf(guide)
     const previous = GUIDES[index - 1]
     const next = GUIDES[index + 1]
-    const parent = getParent(guide)
     const subpages = getSubpages(guide)
     const labelOf = (other: IGuide) => other.parent ? `${other.parent}: ${other.title}` : other.title
 
@@ -142,14 +141,7 @@ export const GuidePage = (props: IGuidePageProps) => {
         <PageHeader
             title={guide.title}
             iconName={guide.iconName}
-            lead={renderInline(guide.lead)}
-            trail={<>
-                <span>{guide.group}</span>
-                {parent && <>
-                    <Icon iconName='ChevronRightSmall' />
-                    <Link href={storyHref(parent.id)} target='_top'>{parent.title}</Link>
-                </>}
-            </>}>
+            lead={renderInline(guide.lead)}>
             <div className={styles.imports}>
                 <code className={styles.importsCode}>{renderImports(guide.imports, styles)}</code>
                 <IconButton iconProps={{ iconName: isImportCopied ? 'CheckMark' : 'Copy' }} title='Copy the import' ariaLabel='Copy the import' onClick={copyImports} />

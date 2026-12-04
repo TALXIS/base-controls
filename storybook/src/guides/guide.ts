@@ -106,9 +106,6 @@ export const GUIDES: IGuide[] = Object.entries(DEFINITIONS)
 /** The subpages of a guide, in their order. */
 export const getSubpages = (guide: IGuide): IGuide[] => GUIDES.filter(candidate => candidate.group === guide.group && candidate.parent === guide.title)
 
-/** The guide a subpage belongs to. */
-export const getParent = (guide: IGuide): IGuide | undefined => GUIDES.find(candidate => candidate.group === guide.group && !candidate.parent && candidate.title === guide.parent)
-
 /** The guide in a folder under `src/guides`, such as `controls/grid`. */
 export const getGuide = (folder: string): IGuide => {
     const guide = GUIDES.find(candidate => candidate.folder === folder)

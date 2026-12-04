@@ -15,20 +15,6 @@ export const getPageHeaderStyles = (theme: ITheme) => mergeStyleSets({
             padding: 16,
         },
     },
-    trail: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 8,
-        ...theme.fonts.small,
-        fontWeight: 600,
-        letterSpacing: '0.08em',
-        textTransform: 'uppercase',
-        color: theme.semanticColors.bodyText,
-        'a': {
-            fontWeight: 600,
-        },
-    },
     heading: {
         display: 'flex',
         alignItems: 'center',

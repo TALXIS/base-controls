@@ -58,7 +58,7 @@ export const DemoPage = (props: IDemoPageProps) => {
     const projectFiles = React.useMemo(() => createProjectFiles({ name: toPackageName(demo.title), files: demo.files, appProps: demo.appProps }), [demo])
 
     return <Stack className={styles.root} tokens={{ childrenGap: 24 }}>
-        <PageHeader title={demo.title} iconName={demo.iconName} lead={demo.pitch} trail='Example apps'>
+        <PageHeader title={demo.title} iconName={demo.iconName} lead={demo.pitch}>
             <Text className={styles.subtext}>{demo.features.join(' · ')}</Text>
         </PageHeader>
         <LicenceNote files={demo.files} />
