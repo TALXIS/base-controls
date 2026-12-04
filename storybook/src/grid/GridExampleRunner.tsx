@@ -242,7 +242,7 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         switch (tab) {
             case 'preview':
                 return <>
-                    {demoFrame && <DemoCaption caption={demoFrame.caption ?? ''} step={demoFrame.step ?? 0} total={demoSteps.length} error={demoError} onStop={stopDemo} />}
+                    {demoFrame && <DemoCaption caption={demoFrame.caption ?? ''} step={demoFrame.step ?? 0} total={demoSteps.length} error={demoError} onDismiss={stopDemo} />}
                     {props.renderAbovePreview?.()}
                     {renderPreview()}
                 </>

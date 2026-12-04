@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { DefaultButton, ITheme, keyframes, mergeStyleSets, MessageBar, MessageBarType, ProgressIndicator, useTheme } from '@fluentui/react'
+import { ITheme, keyframes, mergeStyleSets, ProgressIndicator, useTheme } from '@fluentui/react'
+import { NotificationMessageBar } from '@talxis/base-controls'
 import { DEMO_OVERLAY_ATTRIBUTE, findDemoTarget, IDemoFrame, IDemoHighlight } from './demoPlayer'
 
 const ripple = keyframes({
@@ -142,24 +143,24 @@ export const DemoHighlights = (props: IDemoHighlightsProps) => {
     </>, document.body)
 }
 
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, char => `&#${char.charCodeAt(0)};`)
+
 export interface IDemoCaptionProps {
     caption: string
     step: number
     total: number
     error?: string
-    onStop: () => void
+    /** Closes the error. */
+    onDismiss: () => void
 }
 
 /** What a playing demo is doing, above the preview. */
 export const DemoCaption = (props: IDemoCaptionProps) => {
     const styles = useStyles()
     return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.caption} role='status' aria-live='polite'>
-        <MessageBar
-            messageBarType={props.error ? MessageBarType.error : MessageBarType.info}
-            isMultiline={false}
-            actions={<DefaultButton text={props.error ? 'Close' : 'Stop'} onClick={props.onStop} />}>
-            {props.error ?? props.caption}
-        </MessageBar>
+        <NotificationMessageBar messages={[props.error
+            ? { id: 'demo', level: 'ERROR', text: escapeHtml(props.error), onDismiss: props.onDismiss }
+            : { id: 'demo', level: 'INFO', text: escapeHtml(props.caption) }]} />
         {!props.error && <ProgressIndicator percentComplete={(props.step + 1) / Math.max(props.total, 1)} />}
     </div>
 }
