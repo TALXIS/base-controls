@@ -30,7 +30,7 @@ export const guide: IGuideDefinition = {
             example: 'control',
             demo: {
                 steps: [
-                    { say: 'Give five stars.', do: 'click', target: '.ms-Rating button:last-of-type', pause: 1200 },
+                    { say: 'Give five stars.', do: 'click', target: 'text:5 of 5 stars', pause: 1200 },
                     { say: 'The form tracks it like any change.', do: 'show', target: 'text:Unsaved changes', pause: 1200 },
                     { say: 'Save keeps it.', do: 'click', target: 'text:Save', pause: 2000 },
                 ],

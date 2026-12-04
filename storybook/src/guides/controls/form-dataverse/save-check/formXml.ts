@@ -5,7 +5,7 @@ const cell = (field: string, label: string) => `<cell showlabel="true">
 
 export const FORM_XML = `<form>
   <tabs>
-    <tab name="summary" showlabel="false" expanded="true">
+    <tab name="summary" showlabel="true" expanded="true">
       <labels><label description="Summary" languagecode="1033" /></labels>
       <columns>
         <column width="100%">

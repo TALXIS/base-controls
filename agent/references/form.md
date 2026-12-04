@@ -289,7 +289,7 @@ export const WorkshopFields = () => {
 }
 ```
 
-`FormUi.Section` takes `label?`, `layout?: { lg, md, sm, xs }` (cells per row; one row of all cells by default, fewer on narrow widths), `cellLabelPosition?: 'Top' | 'Left'` (left above 371 px by default), `labelWidth?`. `FormUi.Cell` takes `label?`, `colspan?`, `rowspan?`, `requiredLevel?`. Constrain the section's width with a parent; it fills what it is given.
+`FormUi.Section` takes `label?`, `layout?: { lg, md, sm, xs }` (cells per row; one row of all cells by default, fewer on narrow widths), `cellLabelPosition?: 'Top' | 'Left'` (left above 371 px by default), `labelWidth?`. `FormUi.Cell` takes `label?`, `id?` (drawn as `data-id="cell-<id>"`), `colspan?`, `rowspan?`, `requiredLevel?`. Constrain the section's width with a parent; it fills what it is given.
 
 ## Extension points
 

@@ -1,6 +1,6 @@
 import React from 'react'
-import { MessageBar } from '@fluentui/react'
-import { createRowSelectionModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { MessageBar, Stack } from '@fluentui/react'
+import { createRowSelectionModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, usePcfContext } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/client-libraries'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
@@ -14,13 +14,14 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 const gridModules = [createTaskEditingModule(), createRowSelectionModule({ mode: 'multiple' })]
 
 const GridExample = () => {
+    const { formatting } = usePcfContext()
     const [lastChange, setLastChange] = React.useState('Nothing yet')
 
     const onSetup = (control: IDatasetControl<ITaskViewData>) => {
         control.modules.observe('taskRuntime', taskRuntime => taskRuntime.services.observe('provider', provider => {
             const removers = [
-                provider.taskEvents.addEventListener('onTasksCreated', records => setLastChange(`Added ${records.length} task(s)`)),
-                provider.taskEvents.addEventListener('onTasksDeleted', taskIds => setLastChange(`Deleted ${taskIds.length} task(s)`)),
+                provider.taskEvents.addEventListener('onTasksCreated', records => setLastChange(`Tasks added: ${formatting.formatInteger(records.length)}`)),
+                provider.taskEvents.addEventListener('onTasksDeleted', taskIds => setLastChange(`Tasks deleted: ${formatting.formatInteger(taskIds.length)}`)),
                 provider.addEventListener('onAfterRecordSaved', result => {
                     const subject = provider.getRecordsMap()[result.recordId]?.getValue('subject')
                     const columns = result.fields.map(name => provider.getColumnsMap()[name]?.displayName ?? name)
@@ -31,7 +32,7 @@ const GridExample = () => {
         }))
     }
 
-    return <div>
+    return <Stack tokens={{ childrenGap: 8 }}>
         <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} enableCreation enableEditing enableDeletion height='520px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
@@ -43,5 +44,5 @@ const GridExample = () => {
             </DatasetControl.Body>
         </TaskDatasetControl>
         <MessageBar>Last change: {lastChange}</MessageBar>
-    </div>
+    </Stack>
 }

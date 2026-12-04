@@ -5,7 +5,7 @@ import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
 const parent = (taskid: string) => [{ id: { guid: taskid }, etn: 'booktask', name: '' }]
 
-export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', LogicalName: 'booktask' }
+export const TASK_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'taskid', PrimaryNameAttribute: 'subject', LogicalName: 'booktask', QuickFindColumns: ['subject'] }
 
 export const TASK_ROWS: IRawRecord[] = [
     { taskid: 'write', subject: 'Finish the manuscript', parentid: null, stackrank: '0|100000:', statecode: 0, owner: 'Ruth Adler', start: day(0), due: day(11), done: 80 },

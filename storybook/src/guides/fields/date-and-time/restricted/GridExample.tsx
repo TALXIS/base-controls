@@ -10,7 +10,7 @@ const GridExample = () => {
     const [delivery, setDelivery] = React.useState<Date | null>(new Date(2026, 3, 1))
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Delivery, never at weekends or on bank holidays">
-            <FormUi.Cell label="Delivery day">
+            <FormUi.Cell id="delivery" label="Delivery day">
                 <DateTime
                     context={context}
                     parameters={{

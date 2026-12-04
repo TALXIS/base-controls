@@ -1,5 +1,5 @@
 import React from 'react'
-import { Text } from '@fluentui/react'
+import { Stack, Text } from '@fluentui/react'
 import { IRibbonCommand, Ribbon } from '@talxis/base-controls'
 
 const GridExample = () => {
@@ -17,8 +17,8 @@ const GridExample = () => {
         { id: 'delete', label: 'Delete', icon: { name: 'Delete' }, onExecute: () => setLastRun('Delete') },
     ]
 
-    return <div style={{ maxWidth: 420 }}>
+    return <Stack styles={{ root: { maxWidth: 420 } }}>
         <Ribbon onLoad={loadCommands} />
         <Text>Last command: {lastRun}</Text>
-    </div>
+    </Stack>
 }

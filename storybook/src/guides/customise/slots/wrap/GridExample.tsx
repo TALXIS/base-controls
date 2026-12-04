@@ -1,19 +1,12 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, DatasetControl, ICellRendererComponents, IGrid, useTheme } from '@talxis/base-controls'
-import { Stack } from '@fluentui/react'
+import { ClientSideGrid, createEditingModule, DatasetControl, ICellRendererComponents, IGrid } from '@talxis/base-controls'
+import { ProgressIndicator, Stack } from '@fluentui/react'
 import { loadProjects } from './projects'
-
-const ProgressBar = (props: { percent: number }) => {
-    const { palette } = useTheme()
-    return <div style={{ flex: 1, height: 8, borderRadius: 4, background: palette.neutralLighter }}>
-        <div style={{ width: `${props.percent}%`, height: '100%', borderRadius: 4, background: props.percent === 100 ? palette.green : palette.themePrimary }} />
-    </div>
-}
 
 const PROGRESS_CELL: ICellRendererComponents = {
     columnControl: {
         onRender: (props, defaultRender) => <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 10 }} styles={{ root: { width: '100%' } }}>
-            <ProgressBar percent={Number(props.parameters.value.raw ?? 0)} />
+            <ProgressIndicator percentComplete={Number(props.parameters.value.raw ?? 0) / 100} styles={{ root: { flex: 1 } }} />
             {defaultRender(props)}
         </Stack>,
     },

@@ -3,16 +3,14 @@ import { Stack, useTheme } from '@fluentui/react'
 import { FormUi, Lookup, usePcfContext } from '@talxis/base-controls'
 import { describeTables, IRecordReference, PRODUCTS, searchProducts } from './products'
 
-const withProduct = <T extends { key: string | number }>(item: T) => {
-    const product = PRODUCTS.find(candidate => candidate.id === item.key)
-    return { ...item, secondaryText: product && `${product.sku} · ${product.price}`, iconProps: { iconName: product?.icon } }
-}
-
-const withProducts = async <T extends { key: string | number }>(items: T[] | PromiseLike<T[]>) => (await items).map(withProduct)
-
 const GridExample = () => {
     const context = usePcfContext()
     const theme = useTheme()
+    const withProduct = <T extends { key: string | number }>(item: T) => {
+        const product = PRODUCTS.find(candidate => candidate.id === item.key)
+        return { ...item, secondaryText: product && `${product.sku} · ${context.formatting.formatCurrency(product.price)}`, iconProps: { iconName: product?.icon } }
+    }
+    const withProducts = async <T extends { key: string | number }>(items: T[] | PromiseLike<T[]>) => (await items).map(withProduct)
     describeTables()
     const [product, setProduct] = React.useState<IRecordReference[]>([{ entityType: 'product', id: 'pr-02', name: 'Wireless headset' }])
     return <Stack styles={{ root: { maxWidth: 420 } }}>

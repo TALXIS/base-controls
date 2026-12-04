@@ -24,13 +24,13 @@ const GridExample = () => {
     const total = typeof discount === 'number' && !error ? (quantity ?? 0) * UNIT_PRICE * (1 - discount / 100) : null
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label={`Espresso machine, ${context.formatting.formatCurrency(UNIT_PRICE, 0)} each`}>
-            <FormUi.Cell label="Quantity">
+            <FormUi.Cell id="quantity" label="Quantity">
                 <Decimal
                     context={context}
                     parameters={{ value: { raw: quantity, type: 'Whole.None' } }}
                     onNotifyOutputChanged={outputs => setQuantity(typeof outputs.value === 'number' ? outputs.value : null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Discount (%)">
+            <FormUi.Cell id="discount" label="Discount (%)">
                 <Decimal
                     context={context}
                     parameters={{
@@ -39,7 +39,7 @@ const GridExample = () => {
                     }}
                     onNotifyOutputChanged={outputs => setDiscount(outputs.value ?? null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Line total">
+            <FormUi.Cell id="total" label="Line total">
                 <Decimal
                     context={readOnlyContext}
                     parameters={{ value: { raw: total, type: 'Currency', formatted: total === null ? undefined : context.formatting.formatCurrency(total, 2), attributes: { Precision: 2 } } }} />

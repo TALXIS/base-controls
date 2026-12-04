@@ -29,7 +29,8 @@ export const guide: IGuideDefinition = {
             example: 'custom-check',
             demo: {
                 steps: [
-                    { say: 'Star a book you have read.', do: 'click', target: 'cell:The Remains of the Day/completed', pause: 2200 },
+                    { say: 'Star a book you have read: its name fades.', do: 'click', target: 'cell:The Remains of the Day/completed', pause: 2200 },
+                    { say: 'Unstar it and the name comes back.', do: 'click', target: 'cell:The Remains of the Day/completed', pause: 2200 },
                 ],
             },
             suggestions: ['Draw a green tick in a circle instead of a star', 'Show finished names in italics'],

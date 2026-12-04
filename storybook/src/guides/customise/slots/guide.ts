@@ -52,8 +52,8 @@ export const guide: IGuideDefinition = {
             example: 'tabs',
             demo: {
                 steps: [
-                    { say: 'Open Delayed.', do: 'click', target: 'text:Delayed', pause: 2000 },
-                    { say: 'Open Delivered.', do: 'click', target: 'text:Delivered', pause: 2000 },
+                    { say: 'Open Running late: the grid shows only late shipments.', do: 'click', target: 'text:Running late', pause: 2400 },
+                    { say: 'Open Arrived: each tab is one of the control\'s views.', do: 'click', target: 'text:Arrived', pause: 2400 },
                 ],
             },
             suggestions: ['Show how many shipments each tab holds', 'Draw the tabs as a row of buttons'],
@@ -64,8 +64,7 @@ export const guide: IGuideDefinition = {
             example: 'pins',
             demo: {
                 steps: [
-                    { say: 'Pick the Open view: only the green pins stay.', do: 'click', target: 'text:All stores', pause: 800 },
-                    { say: 'Pick the Open view: only the green pins stay.', do: 'click', target: 'text:Open', pause: 2200 },
+                    { say: 'Click a pin: your pin still opens the store\'s popup.', do: 'click', target: '.leaflet-marker-icon', pause: 2800 },
                 ],
             },
             suggestions: ['Make the pins of open stores bigger', 'Put the number of seats in the middle of each pin'],

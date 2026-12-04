@@ -19,7 +19,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Search for Prague.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
                     { say: 'Search for Prague.', do: 'type', text: 'Prague', pause: 300 },
                     { say: 'Search for Prague.', do: 'press', text: 'Enter', pause: 1200 },
-                    { say: 'The cards follow the search.', do: 'show', target: 'text:David Kim', pause: 1800 },
+                    { say: 'Two cards are left, still with paging around them.', do: 'show', target: 'text:Engineering, Prague', pause: 1800 },
                 ],
             },
             suggestions: ['Show the department as a coloured tag on each card', 'Put the people with the most holiday left first'],

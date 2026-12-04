@@ -1,5 +1,5 @@
 import React from 'react'
-import { Icon, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
+import { Icon, ITheme, Link, mergeStyleSets, MessageBar, MessageBarType, Stack, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { IDemo, storyHref } from './demo'
 import { createProjectFiles } from './project'
@@ -7,133 +7,43 @@ import { ProjectFiles } from './ProjectFiles'
 
 const NO_EXTRAS = () => ({})
 
+const AG_GRID_ENTERPRISE_PATTERN = /\b(ServerSideGrid|createServerSideRowModelModule|createCellSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/
+
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
         maxWidth: 1600,
         margin: '0 auto',
         padding: '24px 24px 48px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 28,
         color: theme.semanticColors.bodyText,
         '@media (max-width: 640px)': {
             padding: '16px 12px 32px',
-            gap: 20,
         },
     },
-    header: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 16,
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-    identity: {
-        display: 'flex',
-        gap: 16,
-        alignItems: 'center',
-        minWidth: 0,
-    },
-    badge: {
-        flex: '0 0 auto',
-        width: 56,
-        height: 56,
-        borderRadius: 14,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: 28,
-        color: theme.palette.white,
-        background: `linear-gradient(135deg, ${theme.palette.themeDark}, ${theme.palette.themePrimary} 60%, ${theme.palette.themeTertiary})`,
-        boxShadow: theme.effects.elevation8,
-    },
-    heading: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-        minWidth: 0,
+    icon: {
+        fontSize: 32,
+        color: theme.palette.themePrimary,
     },
     title: {
+        ...theme.fonts.xxLarge,
         margin: 0,
-        fontSize: 28,
-        fontWeight: 700,
-        lineHeight: 34,
-    },
-    pitch: {
-        fontSize: 15,
-        color: theme.semanticColors.bodySubtext,
-    },
-    chips: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 6,
-        marginTop: -12,
-    },
-    chip: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        padding: '3px 10px',
-        borderRadius: 14,
-        fontSize: 12,
         fontWeight: 600,
-        color: theme.palette.themeDarkAlt,
-        background: theme.palette.themeLighterAlt,
-        border: `1px solid ${theme.palette.themeLighter}`,
+    },
+    subtext: {
+        color: theme.semanticColors.bodySubtext,
     },
     runner: {
         minHeight: 600,
     },
     sectionTitle: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        margin: '0 0 12px',
-        fontSize: 20,
+        ...theme.fonts.xLarge,
+        margin: 0,
         fontWeight: 600,
     },
-    sectionIcon: {
-        color: theme.palette.themePrimary,
-    },
-    card: {
-        padding: 20,
-        borderRadius: 10,
-        border: `1px solid ${theme.semanticColors.bodyDivider}`,
-        background: theme.semanticColors.bodyBackground,
-        boxShadow: theme.effects.elevation4,
-    },
-    parts: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 6,
-    },
-    part: {
+    code: {
         fontFamily: 'Consolas, Menlo, monospace',
         fontSize: 12,
-        padding: '3px 8px',
-        borderRadius: 6,
-        color: theme.semanticColors.bodyText,
-        background: theme.palette.neutralLighter,
-    },
-    projectHeader: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        gap: 8,
-    },
-    command: {
-        fontFamily: 'Consolas, Menlo, monospace',
-        fontSize: 13,
-        padding: '4px 10px',
-        borderRadius: 6,
-        color: theme.palette.white,
-        background: theme.palette.neutralPrimary,
     },
     nav: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        gap: 12,
         borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
         paddingTop: 16,
     },
@@ -155,19 +65,18 @@ export const DemoPage = (props: IDemoPageProps) => {
     const extras = (demo.useRunnerExtras ?? NO_EXTRAS)()
     const projectFiles = React.useMemo(() => createProjectFiles({ name: toPackageName(demo.title), files: demo.files, appProps: demo.appProps }), [demo])
 
-    return <div className={styles.root}>
-        <header className={styles.header}>
-            <div className={styles.identity}>
-                <div className={styles.badge}><Icon iconName={demo.iconName} /></div>
-                <div className={styles.heading}>
-                    <h1 className={styles.title}>{demo.title}</h1>
-                    <Text className={styles.pitch}>{demo.pitch}</Text>
-                </div>
-            </div>
-        </header>
-        <div className={styles.chips}>
-            {demo.features.map(feature => <span key={feature} className={styles.chip}><Icon iconName='CheckMark' />{feature}</span>)}
-        </div>
+    return <Stack className={styles.root} tokens={{ childrenGap: 24 }}>
+        <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 16 }}>
+            <Icon iconName={demo.iconName} className={styles.icon} />
+            <Stack tokens={{ childrenGap: 4 }}>
+                <h1 className={styles.title}>{demo.title}</h1>
+                <Text variant='mediumPlus' className={styles.subtext}>{demo.pitch}</Text>
+                <Text className={styles.subtext}>{demo.features.join(' · ')}</Text>
+            </Stack>
+        </Stack>
+        {demo.files.some(file => AG_GRID_ENTERPRISE_PATTERN.test(file.code)) && <MessageBar isMultiline={false} messageBarType={MessageBarType.info}>
+            Uses AG Grid Enterprise, which needs an <Link href='https://www.ag-grid.com/license-pricing/' target='_blank'>AG Grid licence</Link>.
+        </MessageBar>}
         <section className={styles.runner} aria-label={demo.title}>
             <GridExampleRunner
                 {...extras}
@@ -177,22 +86,17 @@ export const DemoPage = (props: IDemoPageProps) => {
                 demo={demo.demo}
                 assistant={{ suggestions: demo.suggestions, knowledge: demo.knowledge }} />
         </section>
-        <div className={styles.card}>
-            <h2 className={styles.sectionTitle}><Icon iconName='Puzzle' className={styles.sectionIcon} />Built with</h2>
-            <div className={styles.parts}>
-                {demo.builtWith.map(part => <span key={part} className={styles.part}>{part}</span>)}
-            </div>
-        </div>
-        <section aria-label='Your app'>
-            <div className={styles.projectHeader}>
-                <h2 className={styles.sectionTitle}><Icon iconName='OpenFolderHorizontal' className={styles.sectionIcon} />Your app</h2>
-                <span className={styles.command}>npm install &amp;&amp; npm run dev</span>
-            </div>
+        <Stack as='section' aria-label='Your app' tokens={{ childrenGap: 8 }}>
+            <Stack horizontal wrap verticalAlign='baseline' horizontalAlign='space-between' tokens={{ childrenGap: 8 }}>
+                <h2 className={styles.sectionTitle}>Your app</h2>
+                <Text className={`${styles.code} ${styles.subtext}`}>npm install &amp;&amp; npm run dev</Text>
+            </Stack>
+            <Text className={styles.subtext}>Built with <span className={styles.code}>{demo.builtWith.join(', ')}</span></Text>
             <ProjectFiles files={projectFiles} />
-        </section>
-        <nav className={styles.nav}>
+        </Stack>
+        <Stack horizontal horizontalAlign='space-between' className={styles.nav}>
             {props.previous ? <Link href={storyHref(props.previous.id)} target='_top'>← {props.previous.title}</Link> : <span />}
             {props.next ? <Link href={storyHref(props.next.id)} target='_top'>{props.next.title} →</Link> : <span />}
-        </nav>
-    </div>
+        </Stack>
+    </Stack>
 }

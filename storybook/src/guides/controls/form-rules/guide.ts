@@ -47,10 +47,10 @@ export const guide: IGuideDefinition = {
             example: 'messages',
             demo: {
                 steps: [
+                    { say: 'Put credit on hold: a note joins the warning.', do: 'click', target: 'button[role=switch]', pause: 1500 },
                     { say: 'Raise the limit to 40,000…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
                     { say: 'Raise the limit to 40,000…', do: 'type', text: '40000', pause: 300 },
-                    { say: 'Put credit on hold: the warning goes, a note comes.', do: 'click', target: 'button[role=switch]', pause: 1500 },
-                    { say: 'Only the note is left.', do: 'show', target: '.ms-MessageBar', pause: 2000 },
+                    { say: 'Leave the field: the warning goes, the note stays.', do: 'click', target: '[data-id="cell-name"] input', pause: 2500 },
                 ],
             },
             suggestions: ['Turn the warning into an error once the balance is twice the limit', 'Add a success message after every save'],

@@ -16,9 +16,11 @@ export const guide: IGuideDefinition = {
             example: 'views',
             demo: {
                 steps: [
-                    { say: 'Every task in one list, earliest first.', do: 'show', target: 'cell:Write the last chapter/due' },
-                    { say: 'Switch views.', do: 'click', target: 'text:By due date', pause: 800 },
-                    { say: 'Pick Whole plan.', do: 'click', target: 'text:Whole plan', pause: 2500 },
+                    { say: 'Switch the same tasks to a tree.', do: 'click', target: 'text:By due date', pause: 800 },
+                    { say: 'Switch the same tasks to a tree.', do: 'click', target: 'text:Whole plan', pause: 2000 },
+                    { say: 'Search keeps each match under its parent.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
+                    { say: 'Search keeps each match under its parent.', do: 'type', text: 'Read the', pause: 300 },
+                    { say: 'Search keeps each match under its parent.', do: 'press', text: 'Enter', pause: 2500 },
                 ],
             },
             suggestions: ['Add a view with only the tasks of Ruth Adler', 'Sort the By due date view by owner, then by due date'],

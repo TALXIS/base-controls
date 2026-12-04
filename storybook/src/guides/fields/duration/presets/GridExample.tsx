@@ -9,7 +9,7 @@ const GridExample = () => {
     const [minutes, setMinutes] = React.useState<number | null>(30)
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Physiotherapy with Dr. Eva Horáková">
-            <FormUi.Cell label="Appointment">
+            <FormUi.Cell id="appointment" label="Appointment">
                 <Duration
                     context={context}
                     parameters={{

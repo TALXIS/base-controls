@@ -22,13 +22,13 @@ const GridExample = () => {
     const days = error ? null : dayjs(end).diff(start, 'day') + 1
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Fit-out phase">
-            <FormUi.Cell label="Start">
+            <FormUi.Cell id="start" label="Start">
                 <DateTime
                     context={context}
                     parameters={{ value: { raw: start, attributes: { Format: 'DateOnly', Behavior: 2 } } }}
                     onNotifyOutputChanged={outputs => setStart(outputs.value instanceof Date ? outputs.value : null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="End">
+            <FormUi.Cell id="end" label="End">
                 <DateTime
                     context={context}
                     parameters={{
@@ -37,7 +37,7 @@ const GridExample = () => {
                     }}
                     onNotifyOutputChanged={outputs => setEnd(outputs.value instanceof Date ? outputs.value : null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Length">
+            <FormUi.Cell id="length" label="Length">
                 <Duration context={readOnlyContext} parameters={{ value: { raw: days === null ? null : days * 24 * 60 } }} />
             </FormUi.Cell>
         </FormUi.Section>

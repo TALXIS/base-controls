@@ -23,7 +23,7 @@ const OpeningField = (props: IOpeningFieldProps) => {
 const GridExample = () => {
     const [opening, setOpening] = React.useState<Date | null>(new Date(2026, 2, 16))
     return <FormUi.Section label="Store opening" cellLabelPosition="Top">
-        {CULTURES.map(culture => <FormUi.Cell key={culture.culture} label={culture.name}>
+        {CULTURES.map(culture => <FormUi.Cell key={culture.culture} id={culture.culture} label={culture.name}>
             <PcfContextProvider userSettings={{ lcid: culture.lcid, formatInfoCultureName: culture.culture }}>
                 <OpeningField opening={opening} onChange={setOpening} />
             </PcfContextProvider>

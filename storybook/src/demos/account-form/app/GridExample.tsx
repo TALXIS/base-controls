@@ -46,7 +46,7 @@ export const GridExample = () => {
                     </Form.Section>
                     <Form.Section label='Address' layout={STACKED}>
                         <Form.Field name='address1_line1'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
-                        <Form.Field name='address1_city'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
+                        <Form.Field name='address1_city'><Form.Cell id='address1_city'><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='address1_postalcode'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                         <Form.Field name='address1_country'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                     </Form.Section>

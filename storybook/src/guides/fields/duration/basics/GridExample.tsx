@@ -8,16 +8,16 @@ const GridExample = () => {
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     const [agenda, setAgenda] = React.useState<IAgendaItem[]>(AGENDA)
     const total = agenda.reduce((sum, item) => sum + (item.minutes ?? 0), 0)
-    const setMinutes = (topic: string, minutes: number | null) => setAgenda(current => current.map(item => item.topic === topic ? { ...item, minutes } : item))
+    const setMinutes = (id: string, minutes: number | null) => setAgenda(current => current.map(item => item.id === id ? { ...item, minutes } : item))
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Launch workshop agenda" labelWidth={160}>
-            {agenda.map(item => <FormUi.Cell key={item.topic} label={item.topic}>
+            {agenda.map(item => <FormUi.Cell key={item.id} id={item.id} label={item.topic}>
                 <Duration
                     context={context}
                     parameters={{ value: { raw: item.minutes } }}
-                    onNotifyOutputChanged={outputs => setMinutes(item.topic, typeof outputs.value === 'number' ? outputs.value : null)} />
+                    onNotifyOutputChanged={outputs => setMinutes(item.id, typeof outputs.value === 'number' ? outputs.value : null)} />
             </FormUi.Cell>)}
-            <FormUi.Cell label="Total">
+            <FormUi.Cell id="total" label="Total">
                 <Duration context={readOnlyContext} parameters={{ value: { raw: total } }} />
             </FormUi.Cell>
         </FormUi.Section>

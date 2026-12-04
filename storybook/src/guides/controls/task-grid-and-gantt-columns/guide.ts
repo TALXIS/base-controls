@@ -18,8 +18,8 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Tag the flyers as urgent.', do: 'doubleClick', target: 'cell:Print the flyers/tags', pause: 700 },
                     { say: 'Type to search the tags.', do: 'type', text: 'Urg', pause: 900 },
-                    { say: 'Pick Urgent.', do: 'click', target: 'text:Urgent', pause: 600 },
-                    { say: 'Done.', do: 'press', text: 'Escape', pause: 2000 },
+                    { say: 'Pick Urgent.', do: 'press', text: 'Enter', pause: 900 },
+                    { say: 'The flyers carry both tags.', do: 'press', text: 'Escape', pause: 2200 },
                 ],
             },
             suggestions: ['Add a Reviewers column that picks from the same people', 'Give the Social tag a darker blue'],

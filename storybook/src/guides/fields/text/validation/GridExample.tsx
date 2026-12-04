@@ -18,13 +18,13 @@ const GridExample = () => {
     const error = getEmailError(email)
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Billing details">
-            <FormUi.Cell label="Company">
+            <FormUi.Cell id="company" label="Company">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: company, type: 'SingleLine.Text' } }}
                     onNotifyOutputChanged={outputs => setCompany(outputs.value || null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Invoice email">
+            <FormUi.Cell id="email" label="Invoice email">
                 <TextField
                     context={context}
                     parameters={{

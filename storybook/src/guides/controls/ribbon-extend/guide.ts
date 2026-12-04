@@ -40,7 +40,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Colour opens a swatch picker.', do: 'click', target: 'text:Colour', pause: 900 },
-                    { say: 'Pick red: the card follows.', do: 'click', target: '.ms-ContextualMenu button[title="Red"]', pause: 1200 },
+                    { say: 'Pick red: the task follows.', do: 'click', target: '.ms-ContextualMenu button[title="Red"]', pause: 1200 },
                     { say: 'Due date opens a calendar.', do: 'click', target: 'text:Due date', pause: 900 },
                     { say: 'Pick the 24th.', do: 'click', target: 'button[aria-label="24, December, 2026"]', pause: 2000 },
                 ],

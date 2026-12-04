@@ -1,29 +1,31 @@
 import React from 'react'
-import { getTintColors, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'
-import { Persona, PersonaSize, Stack, Text } from '@fluentui/react'
+import { Card, Field, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { Icon, Persona, PersonaSize, Stack } from '@fluentui/react'
 
 const TEAM = [
-    { name: 'Marta Nowak', role: 'Store manager', status: 'On site', hue: '#107c10' },
-    { name: 'Pieter Claes', role: 'Fit-out lead', status: 'Travelling', hue: '#0f6cbd' },
-    { name: 'Giulia Romano', role: 'Buyer', status: 'On leave', hue: '#ca5010' },
+    { name: 'Marta Nowak', role: 'Store manager', status: 'On site', color: '#107c10' },
+    { name: 'Pieter Claes', role: 'Fit-out lead', status: 'Travelling', color: '#0f6cbd' },
+    { name: 'Giulia Romano', role: 'Buyer', status: 'On leave', color: '#ca5010' },
 ]
 
-const StatusTag = (props: { text: string; hue: string }) => {
-    const colors = getTintColors(props.hue, useTheme())
-    return <span style={{ padding: '2px 10px', borderRadius: 12, background: colors.background, color: colors.text, border: `1px solid ${colors.border}` }}>
-        {props.text}
-    </span>
-}
-
 const TeamCard = () => {
-    const { semanticColors, palette, effects } = useTheme()
-    return <div style={{ padding: 16, borderRadius: effects.roundedCorner6, background: semanticColors.bodyStandoutBackground, boxShadow: effects.elevation8 }}>
-        <Text variant='large' block style={{ color: palette.themePrimary, fontWeight: 600, marginBottom: 8 }}>Kraków opening team</Text>
-        {TEAM.map(person => <Stack key={person.name} horizontal horizontalAlign='space-between' verticalAlign='center' tokens={{ childrenGap: 12 }} style={{ padding: '10px 0', borderTop: `1px solid ${semanticColors.bodyDivider}` }}>
-            <Persona text={person.name} secondaryText={person.role} size={PersonaSize.size40} />
-            <StatusTag text={person.status} hue={person.hue} />
-        </Stack>)}
-    </div>
+    const { palette } = useTheme()
+    return <Card>
+        <Card.Header>
+            <Card.Header.Start>
+                <Icon iconName='People' style={{ color: palette.themePrimary, fontSize: 18 }} />
+                <Card.Title>Kraków opening team</Card.Title>
+            </Card.Header.Start>
+        </Card.Header>
+        <Card.Body>
+            <Stack tokens={{ childrenGap: 12 }}>
+                {TEAM.map(person => <Stack key={person.name} horizontal horizontalAlign='space-between' verticalAlign='center'>
+                    <Persona text={person.name} secondaryText={person.role} size={PersonaSize.size40} />
+                    <Field.OptionSet label={person.status} color={person.color} />
+                </Stack>)}
+            </Stack>
+        </Card.Body>
+    </Card>
 }
 
 const GridExample = () => {
@@ -31,10 +33,10 @@ const GridExample = () => {
     const dark = useThemeBuilder({ colors: { primary: '#e0a878', background: '#1e1815', text: '#f6ebe3' } })
 
     return <Stack horizontal wrap tokens={{ childrenGap: 16 }}>
-        <ThemeProvider theme={light} style={{ flex: '1 1 300px', padding: 20, borderRadius: 8 }}>
+        <ThemeProvider theme={light} style={{ flex: '1 1 300px', padding: 16 }}>
             <TeamCard />
         </ThemeProvider>
-        <ThemeProvider theme={dark} style={{ flex: '1 1 300px', padding: 20, borderRadius: 8 }}>
+        <ThemeProvider theme={dark} style={{ flex: '1 1 300px', padding: 16 }}>
             <TeamCard />
         </ThemeProvider>
     </Stack>

@@ -9,19 +9,19 @@ const GridExample = () => {
     const [website, setWebsite] = React.useState<string | null>('https://www.example.com')
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Lena Novák, head buyer">
-            <FormUi.Cell label="Email">
+            <FormUi.Cell id="email" label="Email">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: email, type: 'SingleLine.Email' } }}
                     onNotifyOutputChanged={outputs => setEmail(outputs.value || null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Mobile">
+            <FormUi.Cell id="mobile" label="Mobile">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: phone, type: 'SingleLine.Phone' } }}
                     onNotifyOutputChanged={outputs => setPhone(outputs.value || null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Website">
+            <FormUi.Cell id="website" label="Website">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: website, type: 'SingleLine.URL' } }}

@@ -15,7 +15,7 @@ const SearchResult = () => {
 
 const loadProducts = async (): Promise<IDatasetControlStore> => {
     const provider = createProductsProvider()
-    provider.setSearchQuery('paper')
+    provider.setSearchQuery('Paper')
     return { provider }
 }
 

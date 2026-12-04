@@ -1,5 +1,5 @@
 import React from 'react'
-import { ActionButton, ITheme, mergeStyleSets, Text, useTheme } from '@fluentui/react'
+import { ActionButton, ITheme, mergeStyleSets, Stack, Text, useTheme } from '@fluentui/react'
 import { createProjectFiles, IProjectFile } from '../../demos/project'
 
 interface IStep {
@@ -20,109 +20,43 @@ const STEPS: IStep[] = [
     { label: 'Run it', why: 'Opens on localhost', files: [], line: 'npm run dev' },
 ]
 
+const FIRST_CONTROL = 'src/GridExample.tsx'
+
 const getStyles = (theme: ITheme) => mergeStyleSets({
-    root: {
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-        counterReset: 'step',
-    },
-    step: {
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        padding: '0 0 24px 52px',
-        counterIncrement: 'step',
-        selectors: {
-            '::before': {
-                content: 'counter(step)',
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                width: 36,
-                height: 36,
-                lineHeight: '36px',
-                borderRadius: '50%',
-                textAlign: 'center',
-                fontSize: 16,
-                fontWeight: 700,
-                color: theme.palette.white,
-                background: `linear-gradient(135deg, ${theme.palette.themeDark}, ${theme.palette.themePrimary})`,
-                boxShadow: theme.effects.elevation4,
-            },
-            '::after': {
-                content: '""',
-                position: 'absolute',
-                left: 17,
-                top: 40,
-                bottom: 4,
-                width: 2,
-                background: theme.palette.neutralLight,
-            },
-            ':last-child::after': { display: 'none' },
-        },
-    },
-    head: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 8,
-        minHeight: 36,
-    },
     label: {
-        fontSize: 18,
+        ...theme.fonts.large,
         fontWeight: 600,
     },
-    why: {
-        padding: '2px 10px',
-        borderRadius: 12,
-        fontSize: 12,
-        color: theme.palette.themeDarkAlt,
-        background: theme.palette.themeLighterAlt,
+    subtext: {
+        color: theme.semanticColors.bodySubtext,
     },
     file: {
-        padding: '2px 8px',
-        borderRadius: 6,
         fontFamily: 'Consolas, Menlo, monospace',
         fontSize: 12,
-        background: theme.palette.neutralLighter,
+        color: theme.semanticColors.bodySubtext,
     },
     line: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 8,
-        padding: '2px 4px 2px 14px',
-        borderRadius: 8,
+        paddingLeft: 12,
+        borderRadius: theme.effects.roundedCorner2,
         fontFamily: 'Consolas, Menlo, monospace',
         fontSize: 13,
-        color: '#f3f2f1',
-        background: '#1f1f1f',
+        background: theme.palette.neutralLighter,
         overflowX: 'auto',
         whiteSpace: 'pre',
-    },
-    lineButton: {
-        flex: '0 0 auto',
-        color: '#f3f2f1',
-        selectors: {
-            ':hover': { color: '#ffffff', background: 'rgba(255, 255, 255, 0.1)' },
-            '.ms-Button-icon': { color: 'inherit' },
-            ':hover .ms-Button-icon': { color: 'inherit' },
-        },
     },
     code: {
         margin: 0,
         padding: '12px 16px',
-        borderRadius: 8,
+        borderRadius: theme.effects.roundedCorner2,
         maxHeight: 360,
         overflow: 'auto',
         fontFamily: 'Consolas, Menlo, monospace',
         fontSize: 12,
         lineHeight: 18,
-        color: theme.semanticColors.bodyText,
         background: theme.palette.neutralLighterAlt,
         border: `1px solid ${theme.semanticColors.bodyDivider}`,
     },
@@ -140,7 +74,7 @@ export const StartSteps = (props: IStartStepsProps) => {
     const theme = useTheme()
     const styles = React.useMemo(() => getStyles(theme), [theme])
     const files = React.useMemo(() => createProjectFiles({ name: 'my-app', files: [{ name: 'GridExample.tsx', code: props.firstList }] }), [props.firstList])
-    const [openFile, setOpenFile] = React.useState<string>()
+    const [openStep, setOpenStep] = React.useState<string>()
     const [copied, setCopied] = React.useState<string>()
 
     const copy = async (key: string, text: string) => {
@@ -149,35 +83,36 @@ export const StartSteps = (props: IStartStepsProps) => {
         window.setTimeout(() => setCopied(current => current === key ? undefined : current), 1500)
     }
 
-    const renderFile = (file: IProjectFile) => <div key={file.name}>
-        <div className={styles.head}>
-            <span className={styles.file}>{file.name}</span>
+    const renderFile = (file: IProjectFile) => <Stack key={file.name}>
+        <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 8 }}>
+            <Text className={styles.file}>{file.name}</Text>
             <ActionButton iconProps={{ iconName: copied === file.name ? 'CheckMark' : 'Copy' }} text={copied === file.name ? 'Copied' : 'Copy'} onClick={() => copy(file.name, file.code)} />
-        </div>
+        </Stack>
         <pre className={styles.code}>{file.code}</pre>
-    </div>
+    </Stack>
 
-    return <ol className={styles.root}>
+    return <Stack tokens={{ childrenGap: 28 }}>
         {STEPS.map((step, index) => {
             const stepFiles = files.filter(file => step.files.includes(file.name))
-            const isOpen = openFile === step.label
+            const isOpen = openStep === step.label
             const lineKey = `line-${index}`
-            return <li key={step.label} className={styles.step}>
-                <div className={styles.head}>
-                    <Text className={styles.label}>{step.label}</Text>
-                    <span className={styles.why}>{step.why}</span>
-                    {step.files.map(name => <span key={name} className={styles.file}>{name}</span>)}
-                </div>
+            const isFirstControl = step.files[0] === FIRST_CONTROL
+            return <Stack key={step.label} tokens={{ childrenGap: 8 }}>
+                <Stack horizontal wrap verticalAlign='baseline' tokens={{ childrenGap: 12 }}>
+                    <Text className={styles.label}>{index + 1}. {step.label}</Text>
+                    <Text className={styles.subtext}>{step.why}</Text>
+                    {step.files.map(name => <Text key={name} className={styles.file}>{name}</Text>)}
+                </Stack>
                 <div className={styles.line}>
                     <span>{step.line}</span>
-                    <ActionButton className={styles.lineButton} iconProps={{ iconName: copied === lineKey ? 'CheckMark' : 'Copy' }} ariaLabel='Copy the line' onClick={() => copy(lineKey, step.line)} />
+                    <ActionButton iconProps={{ iconName: copied === lineKey ? 'CheckMark' : 'Copy' }} ariaLabel='Copy the line' onClick={() => copy(lineKey, step.line)} />
                 </div>
-                {stepFiles.length > 0 && step.files[0] !== 'src/GridExample.tsx' && <div>
-                    <ActionButton iconProps={{ iconName: isOpen ? 'ChevronUp' : 'ChevronDown' }} text={isOpen ? 'Hide the file' : stepFiles.length > 1 ? 'Show the files' : 'Show the file'} onClick={() => setOpenFile(isOpen ? undefined : step.label)} />
-                    {isOpen && stepFiles.map(renderFile)}
-                </div>}
-                {step.files[0] === 'src/GridExample.tsx' && props.renderFirstList()}
-            </li>
+                {stepFiles.length > 0 && !isFirstControl && <Stack horizontalAlign='start'>
+                    <ActionButton iconProps={{ iconName: isOpen ? 'ChevronUp' : 'ChevronDown' }} text={isOpen ? 'Hide the file' : stepFiles.length > 1 ? 'Show the files' : 'Show the file'} onClick={() => setOpenStep(isOpen ? undefined : step.label)} />
+                </Stack>}
+                {isOpen && stepFiles.map(renderFile)}
+                {isFirstControl && props.renderFirstList()}
+            </Stack>
         })}
-    </ol>
+    </Stack>
 }

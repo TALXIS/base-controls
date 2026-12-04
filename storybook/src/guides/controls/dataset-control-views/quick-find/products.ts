@@ -27,6 +27,6 @@ export const PRODUCTS = [
 
 export const createProductsProvider = () => new MemoryDataProvider({
     dataSource: PRODUCTS,
-    metadata: { PrimaryIdAttribute: 'productid', PrimaryNameAttribute: 'name', LogicalName: 'product', QuickFindColumns: ['name'] },
+    metadata: { PrimaryIdAttribute: 'productid', PrimaryNameAttribute: 'name', LogicalName: 'product', QuickFindColumns: ['name', 'category'] },
     columns: PRODUCT_COLUMNS,
 })

@@ -7,7 +7,7 @@ const GridExample = () => {
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Paper cups, 250 ml">
-            <FormUi.Cell label="Units in stock">
+            <FormUi.Cell id="stock" label="Units in stock">
                 <Decimal
                     context={readOnlyContext}
                     parameters={{

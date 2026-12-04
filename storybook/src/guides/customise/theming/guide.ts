@@ -17,7 +17,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Pick Forest: the ribbon, grid, tags and form turn green.', do: 'click', target: 'text:Forest', pause: 2000 },
                     { say: 'Midnight is a dark theme, made the same way.', do: 'click', target: 'text:Midnight', pause: 2200 },
-                    { say: 'Open Custom to choose your own accent.', do: 'click', target: 'text:Custom', pause: 900 },
+                    { say: 'Open Custom accent to choose your own colour.', do: 'click', target: 'text:Custom accent', pause: 900 },
                     { say: 'Pick Amber: it lands on Midnight\'s dark background.', do: 'click', target: '[aria-label="Amber"]', pause: 900 },
                     { say: 'Pick Amber: it lands on Midnight\'s dark background.', do: 'press', text: 'Escape', pause: 2200 },
                 ],

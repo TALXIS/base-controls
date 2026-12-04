@@ -56,7 +56,7 @@ Use a control for every piece of UI it covers, also inside screens, panels and d
 | Tasks, phases, a schedule or a timeline | `TaskGrid`, with `TaskGantt` for the timeline |
 | Places | `LeafletMap` / `GoogleMap`, which can sit beside the list as another view |
 | Buttons that act on records | the ribbon: `DatasetControl.Ribbon`, `Form.Ribbon`, `Ribbon` |
-| One value outside a form (a date filter, an amount) | the field controls: `TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `TwoOptions` (`form.md`, the fields layer) |
+| One value outside a form (a date filter, an amount) | the field controls: `TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `TwoOptions` (`form.md`, the fields layer), laid out in `FormUi.Section` + `FormUi.Cell` |
 | A value shown read-only: a progress bar, a coloured status, a date range, a labelled value, a card | the shared pieces `Field.Progress` (`percent` 0–100, `text`, `color?`), `Field.OptionSet` (`label`, `color`), `Field.DateRange`, `Field.Value` (`label`, the value as children), `Field.List`, `Card`; not Fluent's `ProgressIndicator` |
 | A message, an error, a validation result | `DatasetControl.Notifications`, `Form.Notifications`, a field's `error`/`errorMessage` |
 | A cell, header, pin or command that looks different | that control's slot or part (below), never raw markup |

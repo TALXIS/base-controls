@@ -8,7 +8,7 @@ const GridExample = () => {
     const [minutes, setMinutes] = React.useState<number | null>(null)
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Sourdough loaf">
-            <FormUi.Cell label="Baking time">
+            <FormUi.Cell id="baking" label="Baking time">
                 <Duration
                     context={context}
                     parameters={{

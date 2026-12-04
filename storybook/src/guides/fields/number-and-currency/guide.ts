@@ -15,9 +15,9 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'Type a weight the German way.', do: 'click', target: 'input[value="1.250,50"]', pause: 300 },
-                    { say: 'Type a weight the German way.', do: 'type', text: '2.499,9', pause: 400 },
-                    { say: 'Leave the field: every user sees 2499.9 in their own format.', do: 'click', target: 'input[value="1,250.50"]', pause: 2500 },
+                    { say: 'Type a weight the German way: 2.499,9.', do: 'click', target: '[data-id="cell-de-DE"] input', pause: 300 },
+                    { say: 'Type a weight the German way: 2.499,9.', do: 'type', text: '2.499,9', pause: 500 },
+                    { say: 'Leave the field: each user reads it their way, and you get 2499.9.', do: 'click', target: '[data-id="cell-en-US"] input', pause: 3000 },
                 ],
             },
             suggestions: ['Add a French field', 'Show three decimal places'],
@@ -27,12 +27,12 @@ export const guide: IGuideDefinition = {
             text: 'Whole numbers can get up and down buttons, and the arrow keys step them too.',
             example: 'whole-number',
             demo: {
-                highlights: [{ target: '[data-icon-name="ChevronUpSmall"]', label: 'Step up or down' }],
+                highlights: [{ target: '[data-id="cell-tickets"] [data-icon-name="ChevronUpSmall"]', label: 'Step up or down' }],
                 steps: [
-                    { say: 'Add a ticket.', do: 'click', target: '[data-icon-name="ChevronUpSmall"]', pause: 700 },
-                    { say: 'And another: the total follows.', do: 'click', target: '[data-icon-name="ChevronUpSmall"]', pause: 1200 },
-                    { say: 'The arrow keys step it too.', do: 'click', target: 'input[value="6"]', pause: 300 },
-                    { say: 'The arrow keys step it too.', do: 'press', text: 'ArrowDown', pause: 1800 },
+                    { say: 'Add a ticket.', do: 'click', target: '[data-id="cell-tickets"] [data-icon-name="ChevronUpSmall"]', pause: 800 },
+                    { say: 'And another: the total follows.', do: 'click', target: '[data-id="cell-tickets"] [data-icon-name="ChevronUpSmall"]', pause: 1200 },
+                    { say: 'The arrow keys step it too.', do: 'click', target: '[data-id="cell-tickets"] input', pause: 300 },
+                    { say: 'The arrow keys step it too.', do: 'press', text: 'ArrowDown', pause: 2000 },
                 ],
             },
             suggestions: ['Never let the tickets go below 1', 'Show the tickets in words under the field'],
@@ -43,9 +43,9 @@ export const guide: IGuideDefinition = {
             example: 'currency',
             demo: {
                 steps: [
-                    { say: 'Change the pound invoice.', do: 'click', target: 'input[value="£8,950.50"]', pause: 300 },
-                    { say: 'Type just the number.', do: 'type', text: '9200', pause: 400 },
-                    { say: 'Leave the field: it is written in pounds again.', do: 'click', target: 'input[value="€12,400.00"]', pause: 2500 },
+                    { say: 'Change the pound invoice: type just the number.', do: 'click', target: '[data-id="cell-INV-3102"] input', pause: 300 },
+                    { say: 'Change the pound invoice: type just the number.', do: 'type', text: '9200', pause: 400 },
+                    { say: 'Leave the field: it is written in pounds again.', do: 'click', target: '[data-id="cell-INV-3101"] input', pause: 2500 },
                 ],
             },
             suggestions: ['Add an invoice in Swiss francs', 'Show whole amounts without cents'],
@@ -56,9 +56,9 @@ export const guide: IGuideDefinition = {
             example: 'validation',
             demo: {
                 steps: [
-                    { say: '65 % breaks your limit, so there is no total. Lower it.', do: 'click', target: 'input[aria-invalid="true"]', pause: 300 },
+                    { say: '65 % breaks your limit, so there is no total. Lower it.', do: 'click', target: '[data-id="cell-discount"] input', pause: 300 },
                     { say: '65 % breaks your limit, so there is no total. Lower it.', do: 'type', text: '15', pause: 400 },
-                    { say: 'Leave the field: the message goes and the total appears.', do: 'click', target: 'input[value="3"]', pause: 2500 },
+                    { say: 'Leave the field: the message goes and the total appears.', do: 'click', target: '[data-id="cell-quantity"] input', pause: 2500 },
                 ],
             },
             suggestions: ['Allow discounts up to 75 %', 'Show the error only as a red outline'],
@@ -73,11 +73,11 @@ export const guide: IGuideDefinition = {
             text: 'Change the input the field draws to put a unit or a code beside the number.',
             example: 'customise',
             demo: {
-                highlights: [{ target: 'text:m²', label: 'Your unit' }],
+                highlights: [{ target: '[data-id="cell-area"] .ms-TextField-suffix', label: 'Your unit' }],
                 steps: [
-                    { say: 'Change the floor area.', do: 'click', target: 'input[value="86.5"]', pause: 300 },
+                    { say: 'Change the floor area.', do: 'click', target: '[data-id="cell-area"] input', pause: 300 },
                     { say: 'Change the floor area.', do: 'type', text: '120', pause: 400 },
-                    { say: 'Leave the field: the unit stays and the rent follows.', do: 'click', target: 'input[value="24.00"]', pause: 2500 },
+                    { say: 'Leave the field: the unit stays and the monthly rent follows.', do: 'click', target: '[data-id="cell-rent"] input', pause: 2500 },
                 ],
             },
             suggestions: ['Put the currency code after the number', 'Make the input wider'],

@@ -71,20 +71,20 @@ export const APP_DEMOS = [
         dataset: 'deals',
         appProps: { features: FEATURES.values },
         demo: {
-            highlights: [
-                { target: 'cell:Fabrikam: Support renewal/closedate', label: 'Overdue in red' },
-            ],
             steps: [
                 { say: 'Hover an overdue deal: its close date offers commands.', do: 'hover', target: 'cell:Fabrikam: Support renewal/closedate', pause: 900 },
-                { say: 'Push it a week: it saves, and the red goes.', do: 'click', target: 'text:Push a week', pause: 2200 },
+                { say: 'Push it a week: the date moves and the red goes.', do: 'click', target: 'text:Push a week', pause: 2200 },
                 { say: 'Give a deal a 25% discount.', do: 'doubleClick', target: 'cell:Contoso: CRM rollout/discount', pause: 400 },
                 { say: 'Give a deal a 25% discount.', do: 'type', text: '25', pause: 300 },
                 { say: 'Give a deal a 25% discount.', do: 'press', text: 'Enter', pause: 1800 },
-                { say: 'The CRM refuses it: the red icon says why.', do: 'click', target: 'cell:Contoso: CRM rollout/recordSaveStatus', pause: 2800 },
-                { say: 'One preset groups the deals by stage, with totals.', do: 'click', target: 'text:Pipeline review', pause: 3000 },
-                { say: 'Another closes deals from their row.', do: 'click', target: 'text:Closing deals', pause: 1500 },
-                { say: 'Mark a deal won: it turns green and locks.', do: 'hover', target: 'cell:Northwind: Data migration/name', pause: 600 },
-                { say: 'Mark a deal won: it turns green and locks.', do: 'click', target: '[data-id="won"]', pause: 2500 },
+                { say: 'The CRM refuses it: the red icon says why.', do: 'click', target: 'cell:Contoso: CRM rollout/__checkbox__virtual', pause: 2800 },
+                { say: 'The CRM refuses it: the red icon says why.', do: 'click', target: 'text:Dismiss', pause: 600 },
+                { say: 'Total the deal values from the Value menu.', do: 'click', target: 'header:value', pause: 500 },
+                { say: 'Total the deal values from the Value menu.', do: 'click', target: 'text:Sum', pause: 1800 },
+                { say: 'Group by stage: each stage gets its own total.', do: 'click', target: 'header:stage', pause: 500 },
+                { say: 'Group by stage: each stage gets its own total.', do: 'click', target: 'text:Group', pause: 2500 },
+                { say: 'A quick view in the Close date menu keeps only overdue deals.', do: 'click', target: 'header:closedate', pause: 500 },
+                { say: 'A quick view in the Close date menu keeps only overdue deals.', do: 'click', target: 'text:Overdue', pause: 3000 },
             ],
         },
         useRunnerExtras: useFeatureSwitcher,
@@ -107,7 +107,6 @@ export const APP_DEMOS = [
         demo: {
             highlights: [
                 { target: '.gantt_task_line[data-task-id="network"]', label: 'Drag to reschedule' },
-                { target: 'cell:Install the network/assignedto', label: 'People and tags' },
             ],
             steps: [
                 { say: 'Drag a bar: the task moves to new dates.', do: 'drag', target: '.gantt_task_line[data-task-id="paint"] .gantt_task_content', by: { x: 70, y: 0 }, pause: 1800 },
@@ -164,22 +163,18 @@ export const APP_DEMOS = [
         builtWith: ['Form.Root', 'Form.Tabs', 'Form.Section', 'Form.Field', 'Form.Ribbon', 'FormRibbonComponents', 'Form.Notifications', 'createMemoryRecord'],
         files: loadFiles('account-form'),
         demo: {
-            highlights: [
-                { target: 'text:Contoso Ltd', label: 'Your own ribbon slot' },
-                { target: 'text:Key account: the contract renews on 31 March.', label: 'Your messages' },
-            ],
             steps: [
-                { say: 'Type a phone number without the country code.', do: 'click', target: '[data-id="cell-telephone1"] input', pause: 300 },
+                { say: 'Change the city.', do: 'click', target: '[data-id="cell-address1_city"] input', pause: 300 },
+                { say: 'Change the city.', do: 'type', text: 'Brno', pause: 300 },
+                { say: 'Leave the field: Unsaved changes shows at the top right.', do: 'click', target: '[data-id="cell-telephone1"] input', pause: 1800 },
                 { say: 'Type a phone number without the country code.', do: 'type', text: '777 123 456', pause: 300 },
-                { say: 'Type a phone number without the country code.', do: 'press', text: 'Tab', pause: 2000 },
-                { say: 'Fix it: the error goes, and Unsaved changes shows.', do: 'click', target: '[data-id="cell-telephone1"] input', pause: 300 },
-                { say: 'Fix it: the error goes, and Unsaved changes shows.', do: 'type', text: '+420 777 123 456', pause: 300 },
-                { say: 'Fix it: the error goes, and Unsaved changes shows.', do: 'press', text: 'Tab', pause: 1800 },
-                { say: 'Raise the credit limit to 60,000.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
-                { say: 'Raise the credit limit to 60,000.', do: 'type', text: '60000', pause: 300 },
-                { say: 'Raise the credit limit to 60,000.', do: 'press', text: 'Tab', pause: 800 },
-                { say: 'Save: the server refuses it and says why.', do: 'click', target: 'text:Save', pause: 3000 },
-                { say: 'More fields wait on the next tab.', do: 'click', target: 'text:Preferences', pause: 2200 },
+                { say: 'Save: the form stops and says what is wrong.', do: 'click', target: 'text:Save', pause: 2500 },
+                { say: 'Fix the phone and raise the credit limit to 60,000.', do: 'click', target: '[data-id="cell-telephone1"] input', pause: 300 },
+                { say: 'Fix the phone and raise the credit limit to 60,000.', do: 'type', text: '+420 777 123 456', pause: 300 },
+                { say: 'Fix the phone and raise the credit limit to 60,000.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 300 },
+                { say: 'Fix the phone and raise the credit limit to 60,000.', do: 'type', text: '60000', pause: 300 },
+                { say: 'Save again: this time the server refuses it.', do: 'click', target: 'text:Save', pause: 2500 },
+                { say: 'Open the messages to read why.', do: 'click', target: 'text:Select to view them', pause: 3000 },
             ],
         },
         suggestions: [
@@ -200,9 +195,6 @@ export const APP_DEMOS = [
         files: loadFiles('launch-checklist'),
         dataset: 'launchPlan',
         demo: {
-            highlights: [
-                { target: 'cell:Ship the first version/duedate', label: 'Overdue in red' },
-            ],
             steps: [
                 { say: 'Tick off the overdue item: its date stops being red.', do: 'click', target: 'cell:Ship the first version/completed', pause: 1800 },
                 { say: 'Double-click a name to rename it.', do: 'doubleClick', target: 'cell:Write the release notes/name', pause: 400 },

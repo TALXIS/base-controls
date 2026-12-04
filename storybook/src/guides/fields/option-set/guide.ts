@@ -41,7 +41,7 @@ export const guide: IGuideDefinition = {
             suggestions: ['Show the error only as a red outline'],
             demo: {
                 steps: [
-                    { say: 'The reason is required. Open the list.', do: 'click', target: '.ms-ComboBox-Input', pause: 1200 },
+                    { say: 'The reason is required. Open the list.', do: 'click', target: '.ms-ComboBox', pause: 1200 },
                     { say: 'Pick a reason.', do: 'click', target: 'text:Wrong size', pause: 800 },
                     { say: 'The error is gone.', do: 'show', target: '.ms-ComboBox', pause: 2000 },
                 ],

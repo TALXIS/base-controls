@@ -16,7 +16,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Tick off the coffee machine.', do: 'click', target: 'cell:Order the coffee machine/completed', pause: 1500 },
-                    { say: 'Add an item in the last row.', do: 'click', target: '.ag-row-pinned input', pause: 400 },
+                    { say: 'Add an item in the last row.', do: 'click', target: 'cell:Add an item.../name', pause: 400 },
                     { say: 'Add an item in the last row.', do: 'type', text: 'Train the staff', pause: 300 },
                     { say: 'Add an item in the last row.', do: 'press', text: 'Enter', pause: 2200 },
                 ],

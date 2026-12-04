@@ -29,10 +29,10 @@ export const guide: IGuideDefinition = {
             example: 'quick-find',
             demo: {
                 steps: [
-                    { say: 'Search for pens instead.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
-                    { say: 'Search for pens instead.', do: 'type', text: 'pen', pause: 300 },
-                    { say: 'Search for pens instead.', do: 'press', text: 'Enter', pause: 1200 },
-                    { say: 'The rows and the count follow.', do: 'show', target: 'text:matches "pen"', pause: 1800 },
+                    { say: 'A star searches inside the text: try *pen.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
+                    { say: 'A star searches inside the text: try *pen.', do: 'type', text: '*pen', pause: 300 },
+                    { say: 'A star searches inside the text: try *pen.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'The gel pen is found, and the count follows.', do: 'show', target: 'text:matches "*pen"', pause: 2000 },
                 ],
             },
             suggestions: ['Search the category too', 'Show the search box on the left'],
@@ -43,9 +43,10 @@ export const guide: IGuideDefinition = {
             example: 'paging',
             demo: {
                 steps: [
-                    { say: 'Go to the next page.', do: 'click', target: '[data-icon-name="ChevronRight"]', pause: 1500 },
-                    { say: 'Open the page size.', do: 'click', target: '.ms-Dropdown', pause: 800 },
-                    { say: 'Show 20 orders a page.', do: 'click', target: 'text:20', pause: 1800 },
+                    { say: 'Go to the next page.', do: 'click', target: 'button[aria-label="Next"]', pause: 1500 },
+                    { say: 'Jump to the last page.', do: 'click', target: 'button[aria-label="Last page"]', pause: 1500 },
+                    { say: 'Open the page size to show more orders a page.', do: 'click', target: 'text:61 - 64 of 64', pause: 2000 },
+                    { say: 'Open the page size to show more orders a page.', do: 'press', text: 'Escape', pause: 500 },
                 ],
             },
             suggestions: ['Start with 10 orders a page', 'Offer 50 orders a page as well'],

@@ -15,13 +15,13 @@ const GridExample = () => {
     return <LabelsProvider labels={SHORT_UNITS}>
         <Stack styles={{ root: { maxWidth: 480 } }}>
             <FormUi.Section label="Trip to Lisbon">
-                <FormUi.Cell label="Flight">
+                <FormUi.Cell id="flight" label="Flight">
                     <Duration
                         context={context}
                         parameters={{ value: { raw: flight } }}
                         onNotifyOutputChanged={outputs => setFlight(typeof outputs.value === 'number' ? outputs.value : null)} />
                 </FormUi.Cell>
-                <FormUi.Cell label="Train to the hotel">
+                <FormUi.Cell id="train" label="Train to the hotel">
                     <Duration
                         context={context}
                         parameters={{ value: { raw: train } }}

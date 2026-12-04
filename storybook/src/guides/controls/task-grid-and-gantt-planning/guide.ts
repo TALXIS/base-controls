@@ -16,9 +16,8 @@ export const guide: IGuideDefinition = {
             example: 'dependencies',
             demo: {
                 steps: [
-                    { say: 'Hover an arrow to see the tasks it joins.', do: 'hover', target: '.gantt_task_link[data-link-id="desks-furniture"] .gantt_line_wrapper', pause: 2500 },
-                    { say: 'Let the packing run late: the arrow doubles back.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"]', by: { x: 140, y: 0 }, pause: 2500 },
-                    { say: 'The move now starts before the packing ends.', do: 'hover', target: '.gantt_task_link[data-link-id="desks-furniture"] .gantt_line_wrapper', pause: 2500 },
+                    { say: 'Let the packing run late: the arrow into the move doubles back.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"]', by: { x: 140, y: 0 }, pause: 2500 },
+                    { say: 'Move the furniture after it: the arrow runs forward again.', do: 'drag', target: '.gantt_task_line[data-task-id="furniture"]', by: { x: 105, y: 0 }, pause: 2500 },
                 ],
             },
             suggestions: ['Colour the arrows into the first day in red', 'Start every new dependency from the end of the task before it'],
@@ -30,7 +29,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Grey days are weekends and the fitters\' holiday.', do: 'show', target: '.gantt_non_working_day' },
-                    { say: 'Drag the tiling a day later: it hops the weekend.', do: 'drag', target: '.gantt_task_line[data-task-id="tiles"]', by: { x: 75, y: 0 }, pause: 2500 },
+                    { say: 'Drag the worktops earlier: they step over the days off.', do: 'drag', target: '.gantt_task_line[data-task-id="worktops"]', by: { x: -100, y: 0 }, pause: 2500 },
                     { say: 'Or hide the days off.', do: 'click', target: 'text:Settings', pause: 700 },
                     { say: 'Or hide the days off.', do: 'click', target: 'text:Hide non-working days', pause: 2500 },
                 ],
@@ -56,7 +55,8 @@ export const guide: IGuideDefinition = {
             example: 'project',
             demo: {
                 steps: [
-                    { say: 'Drag it back before the line.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"]', by: { x: -70, y: 0 }, pause: 2500 },
+                    { say: 'The release lands after Project end: drag it back.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
+                    { say: 'Pull the store review in too.', do: 'drag', target: '.gantt_task_line[data-task-id="review"]', by: { x: -130, y: 0 }, pause: 2500 },
                 ],
             },
             suggestions: ['Hide the today marker', 'Draw the project end as a dotted red line'],

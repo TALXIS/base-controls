@@ -18,13 +18,13 @@ const GridExample = () => {
     const error = getLengthError(minutes)
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="New workshop">
-            <FormUi.Cell label="Title">
+            <FormUi.Cell id="title" label="Title">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: title, type: 'SingleLine.Text' } }}
                     onNotifyOutputChanged={outputs => setTitle(outputs.value || null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Length">
+            <FormUi.Cell id="length" label="Length">
                 <Duration
                     context={context}
                     parameters={{

@@ -7,6 +7,7 @@ const GridExample = () => {
     const context = usePcfContext()
     const [method, setMethod] = React.useState<number | null>(1)
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
+    const delivery = method ? DELIVERY[method] : undefined
     return <Stack styles={{ root: { maxWidth: 420 } }}>
         <FormUi.Section label='Checkout' layout={{ lg: 1 }}>
             <FormUi.Cell label='Shipping'>
@@ -16,7 +17,7 @@ const GridExample = () => {
                     onNotifyOutputChanged={outputs => setMethod(outputs.value ?? null)} />
             </FormUi.Cell>
             <FormUi.Cell label='Delivery' id='delivery'>
-                <TextField context={readOnlyContext} parameters={{ value: { raw: method ? DELIVERY[method] : null, type: 'SingleLine.Text' } }} />
+                <TextField context={readOnlyContext} parameters={{ value: { raw: delivery ? `${delivery.arrives}, ${context.formatting.formatCurrency(delivery.price)}` : null, type: 'SingleLine.Text' } }} />
             </FormUi.Cell>
         </FormUi.Section>
     </Stack>

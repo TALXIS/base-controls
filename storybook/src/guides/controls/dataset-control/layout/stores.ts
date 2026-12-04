@@ -26,6 +26,6 @@ export const STORES = [
 
 export const createStoresProvider = () => new MemoryDataProvider({
     dataSource: STORES,
-    metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store' },
+    metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store', QuickFindColumns: ['name', 'city'] },
     columns: STORE_COLUMNS,
 })

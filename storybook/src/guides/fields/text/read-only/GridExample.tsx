@@ -7,7 +7,7 @@ const GridExample = () => {
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Northwind Traders">
-            <FormUi.Cell label="Account number">
+            <FormUi.Cell id="account-number" label="Account number">
                 <TextField
                     context={readOnlyContext}
                     parameters={{

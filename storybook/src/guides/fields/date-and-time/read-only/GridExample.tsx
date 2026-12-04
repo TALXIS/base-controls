@@ -7,12 +7,12 @@ const GridExample = () => {
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Order 1042">
-            <FormUi.Cell label="Created on">
+            <FormUi.Cell id="created" label="Created on">
                 <DateTime
                     context={readOnlyContext}
                     parameters={{ value: { raw: new Date(2026, 0, 12, 14, 5), attributes: { Format: 'DateAndTime', Behavior: 1 } } }} />
             </FormUi.Cell>
-            <FormUi.Cell label="Modified on">
+            <FormUi.Cell id="modified" label="Modified on">
                 <DateTime
                     context={readOnlyContext}
                     parameters={{ value: { raw: new Date(2026, 1, 3, 8, 47), attributes: { Format: 'DateAndTime', Behavior: 1 } } }} />

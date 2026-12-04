@@ -11,7 +11,7 @@ const GridExample = () => {
     const [booking, setBooking] = React.useState<Date | null>(today.add(3, 'day').toDate())
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label={`Table for four, up to ${BOOKING_DAYS} days ahead`}>
-            <FormUi.Cell label="Date">
+            <FormUi.Cell id="date" label="Date">
                 <DateTime
                     context={context}
                     parameters={{ value: { raw: booking, attributes: { Format: 'DateOnly', Behavior: 2 } } }}

@@ -31,9 +31,9 @@ export const loadShipments = async (): Promise<IDatasetControlViewsStore> => ({
     }),
     getViews: async () => [
         { id: 'all', name: 'All shipments' },
-        { id: '1', name: 'In transit' },
-        { id: '2', name: 'Delayed' },
-        { id: '3', name: 'Delivered' },
+        { id: '1', name: 'On the way' },
+        { id: '2', name: 'Running late' },
+        { id: '3', name: 'Arrived' },
     ],
     getView: async (viewId, provider) => {
         if (viewId !== 'all') {

@@ -29,7 +29,7 @@ const TripDot = (props: React.HTMLAttributes<HTMLDivElement>) => useCapital().is
     : MapUiMarkerComponents.onRenderDot(props)
 
 //the capital's name shows on hover
-const TripMarker = (props: React.HTMLAttributes<HTMLDivElement>) => MapUiMarkerComponents.onRender({ ...props, title: useMapRecord().getFormattedValue('name') })
+const TripMarker = (props: React.HTMLAttributes<HTMLDivElement>) => MapUiMarkerComponents.onRender({ ...props, title: useMapRecord().getFormattedValue('name') ?? undefined })
 
 //the pin's slots, for components.marker.pin
 export const TRIP_PINS: Partial<IMapUiMarkerComponents> = {

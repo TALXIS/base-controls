@@ -9,7 +9,7 @@ const GridExample = () => {
     const [message, setMessage] = React.useState<string | null>('Hi Lena, your 12 kg of Ethiopian beans are ready to collect.')
     return <Stack styles={{ root: { maxWidth: 520 } }}>
         <FormUi.Section label="Text message to Lena">
-            <FormUi.Cell label="Message">
+            <FormUi.Cell id="message" label="Message">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: message, type: 'SingleLine.TextArea' } }}

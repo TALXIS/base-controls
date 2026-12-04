@@ -11,7 +11,7 @@ const GridExample = () => {
     const total = (tickets ?? 0) * TICKET_PRICE
     return <Stack styles={{ root: { maxWidth: 480 } }}>
         <FormUi.Section label="Jazz in the park, Saturday 7 pm">
-            <FormUi.Cell label="Tickets">
+            <FormUi.Cell id="tickets" label="Tickets">
                 <Decimal
                     context={context}
                     parameters={{
@@ -20,7 +20,7 @@ const GridExample = () => {
                     }}
                     onNotifyOutputChanged={outputs => setTickets(typeof outputs.value === 'number' ? outputs.value : null)} />
             </FormUi.Cell>
-            <FormUi.Cell label="Total">
+            <FormUi.Cell id="total" label="Total">
                 <Decimal
                     context={readOnlyContext}
                     parameters={{ value: { raw: total, type: 'Currency', formatted: context.formatting.formatCurrency(total, 2), attributes: { Precision: 2 } } }} />

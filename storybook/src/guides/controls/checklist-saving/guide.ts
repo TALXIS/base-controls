@@ -15,12 +15,12 @@ export const guide: IGuideDefinition = {
             text: 'A sum under the list adds up every item\'s hours as they change.',
             example: 'totals',
             demo: {
-                highlights: [{ target: '.ag-row-pinned [col-id="estimate"]', label: 'The total' }],
+                highlights: [{ target: 'text:Sum', label: 'The total' }],
                 steps: [
                     { say: 'The machine takes longer.', do: 'doubleClick', target: 'cell:Install the coffee machine/estimate', pause: 500 },
                     { say: 'The machine takes longer.', do: 'type', text: '10', pause: 300 },
                     { say: 'The machine takes longer.', do: 'press', text: 'Enter', pause: 600 },
-                    { say: 'The total follows.', do: 'show', target: '.ag-row-pinned [col-id="estimate"]', pause: 2200 },
+                    { say: 'The total follows.', do: 'show', target: 'text:Sum', pause: 2200 },
                 ],
             },
             suggestions: ['Show the average estimate instead of the total', 'Add a Cost column with its own total'],
@@ -45,7 +45,7 @@ export const guide: IGuideDefinition = {
             example: 'wording',
             demo: {
                 steps: [
-                    { say: 'The empty row asks for a step.', do: 'click', target: '.ag-row-pinned input', pause: 500 },
+                    { say: 'The empty row asks for a step.', do: 'click', target: 'cell:Add a step.../name', pause: 500 },
                     { say: 'The empty row asks for a step.', do: 'type', text: 'Wipe the steam wand', pause: 300 },
                     { say: 'The empty row asks for a step.', do: 'press', text: 'Enter', pause: 2200 },
                 ],

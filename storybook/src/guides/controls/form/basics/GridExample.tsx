@@ -9,7 +9,7 @@ const GridExample = () => {
     return <div>
         <Form.Root
             onLoad={async () => ({ record: account })}
-            onFieldValueChanged={(name, value) => setLastChange(`${name} = ${JSON.stringify(value)}`)}>
+            onFieldValueChanged={name => setLastChange(name)}>
             <Form.Ribbon />
             <Form.Section label='Account' layout={{ lg: 2 }}>
                 <Form.Field name='name'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
@@ -20,6 +20,6 @@ const GridExample = () => {
                 <Form.Field name='description'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             </Form.Section>
         </Form.Root>
-        <Text block styles={{ root: { marginTop: 12 } }}>Last change: {lastChange}</Text>
+        <Text block styles={{ root: { marginTop: 12 } }}>Last changed field: {lastChange}</Text>
     </div>
 }

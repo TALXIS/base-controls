@@ -1,7 +1,7 @@
 import React from 'react'
-import { ITheme, mergeStyleSets, Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, OptionSetRenderer, useDatasetControl, useDataProviderEvents, useTheme } from '@talxis/base-controls'
-import { IDataProvider, IRecord } from '@talxis/client-libraries'
+import { DocumentCard, DocumentCardDetails, DocumentCardTitle, ITheme, mergeStyleSets, Stack, Text } from '@fluentui/react'
+import { ClientSideGrid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, OptionSetRenderer, useDataProvider, useDatasetControl, useDataProviderEvents, useEventEmitter, usePcfContext, useTheme } from '@talxis/base-controls'
+import { IDataProvider, IDataProviderEventListeners, IRecord } from '@talxis/client-libraries'
 import { createTicketsProvider, TICKET_COLUMNS } from './tickets'
 
 interface ITicketViewData {
@@ -16,7 +16,8 @@ const VIEWS: IDatasetControlView[] = [
 const getView = async (viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition<ITicketViewData>> => {
     if (viewId === 'board') {
         provider.setSorting([{ name: 'priority', sortDirection: 0 }])
-        return { columns: TICKET_COLUMNS.map(column => ({ name: column.name })), data: { layout: 'board' } }
+        const columns = TICKET_COLUMNS.map(column => column.name === 'status' ? { name: 'status', grouping: { isGrouped: true } } : { name: column.name })
+        return { columns, data: { layout: 'board' } }
     }
     return { columns: TICKET_COLUMNS.map(column => ({ name: column.name })), data: { layout: 'grid' } }
 }
@@ -43,28 +44,45 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         background: theme.palette.neutralLighter,
     },
     card: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-        padding: 10,
-        borderRadius: 4,
-        background: theme.semanticColors.bodyBackground,
-        boxShadow: theme.effects.elevation4,
+        minWidth: 0,
+        maxWidth: 'none',
     },
     meta: {
         color: theme.semanticColors.bodySubtext,
     },
 })
 
-const STATUSES = TICKET_COLUMNS.find(column => column.name === 'status')!.metadata!.OptionSet!
 const PRIORITIES = TICKET_COLUMNS.find(column => column.name === 'priority')!.metadata!.OptionSet!
 
 const TicketCard = (props: { ticket: IRecord, className: string, metaClassName: string }) => {
     const priority = PRIORITIES.find(option => option.Value === Number(props.ticket.getValue('priority')))
-    return <div className={props.className}>
-        <Text>{props.ticket.getValue('title')}</Text>
-        <Text variant='small' className={props.metaClassName}>{props.ticket.getValue('customer')} · {props.ticket.getValue('assignee')}</Text>
-        {priority && <OptionSetRenderer options={[{ label: priority.Label, value: priority.Value, color: priority.Color }]} />}
+    return <DocumentCard className={props.className}>
+        <DocumentCardDetails>
+            <DocumentCardTitle title={props.ticket.getFormattedValue('title') ?? ''} shouldTruncate />
+            <Stack tokens={{ childrenGap: 8, padding: '0 16px 12px' }} horizontalAlign='start'>
+                <Text variant='small' className={props.metaClassName}>{props.ticket.getFormattedValue('customer')}, {props.ticket.getFormattedValue('assignee')}</Text>
+                {priority && <OptionSetRenderer options={[{ label: priority.Label, value: priority.Value, color: priority.Color }]} />}
+            </Stack>
+        </DocumentCardDetails>
+    </DocumentCard>
+}
+
+//a lane's tickets come from its group's own provider, loaded once the lane shows
+const Lane = (props: { group: IRecord, styles: ReturnType<typeof getStyles> }) => {
+    const provider = useDataProvider()
+    const { formatting } = usePcfContext()
+    const lane = React.useMemo(() => provider.createGroupedRecordDataProvider(props.group), [provider, props.group])
+    const [tickets, setTickets] = React.useState(() => lane.getRecords())
+    useEventEmitter<IDataProviderEventListeners>(lane, 'onNewDataLoaded', () => setTickets(lane.getRecords()))
+    React.useEffect(() => {
+        if (!lane.isFirstLoadRequested()) {
+            lane.refresh()
+        }
+    }, [lane])
+    const count = formatting.formatInteger(Number(props.group.getValue('status_count')))
+    return <div className={props.styles.lane}>
+        <Text variant='mediumPlus'>{props.group.getFormattedValue('status_group')} ({count})</Text>
+        {tickets.map(ticket => <TicketCard key={ticket.getRecordId()} ticket={ticket} className={props.styles.card} metaClassName={props.styles.meta} />)}
     </div>
 }
 
@@ -73,13 +91,7 @@ const Board = () => {
     const theme = useTheme()
     const styles = React.useMemo(() => getStyles(theme), [theme])
     return <div className={styles.board}>
-        {STATUSES.map(status => {
-            const tickets = provider.getRecords().filter(ticket => Number(ticket.getValue('status')) === status.Value)
-            return <div key={status.Value} className={styles.lane}>
-                <Text variant='mediumPlus'>{status.Label} ({tickets.length})</Text>
-                {tickets.map(ticket => <TicketCard key={ticket.getRecordId()} ticket={ticket} className={styles.card} metaClassName={styles.meta} />)}
-            </div>
-        })}
+        {provider.getRecords().map(group => <Lane key={group.getRecordId()} group={group} styles={styles} />)}
     </div>
 }
 
