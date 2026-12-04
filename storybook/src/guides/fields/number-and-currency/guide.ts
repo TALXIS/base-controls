@@ -43,9 +43,11 @@ export const guide: IGuideDefinition = {
             example: 'currency',
             demo: {
                 steps: [
-                    { say: 'Change the pound invoice: type just the number.', do: 'click', target: '[data-id="cell-INV-3102"] input', pause: 300 },
-                    { say: 'Change the pound invoice: type just the number.', do: 'type', text: '9200', pause: 400 },
-                    { say: 'Leave the field: it is written in pounds again.', do: 'click', target: '[data-id="cell-INV-3101"] input', pause: 2500 },
+                    { say: 'Thames Tea Rooms orders more. Type the new total, no symbol needed.', do: 'click', target: '[data-id="cell-INV-3102"] input', pause: 300 },
+                    { say: 'Thames Tea Rooms orders more. Type the new total, no symbol needed.', do: 'type', text: '9200', pause: 400 },
+                    { say: 'Leave the field: £9,200.00, in pounds with pence.', do: 'click', target: '[data-id="cell-INV-3103"] input', pause: 1800 },
+                    { say: 'Yen has no smaller unit. Type 980000.75 for Kyoto…', do: 'type', text: '980000.75', pause: 400 },
+                    { say: '…and leave: the precision of the record rounds it to ¥980,001.', do: 'click', target: '[data-id="cell-INV-3101"] input', pause: 2600 },
                 ],
             },
             suggestions: ['Add an invoice in Swiss francs', 'Show whole amounts without cents'],

@@ -30,8 +30,10 @@ export const guide: IGuideDefinition = {
             example: 'long-text',
             demo: {
                 steps: [
-                    { say: 'Write new notes.', do: 'click', target: '[data-id="cell-notes"] textarea', pause: 300 },
-                    { say: 'Every line break is kept.', do: 'type', text: 'Ring twice.\nLeave it with the porter.\nFragile: glass inside.', pause: 2200 },
+                    { say: 'The driver reads the notes as a list, one line each.', do: 'show', target: '[data-id="cell-slip"]', pause: 1600 },
+                    { say: 'Rewrite them: each Enter starts a new instruction.', do: 'click', target: '[data-id="cell-notes"] textarea', pause: 300 },
+                    { say: 'Rewrite them: each Enter starts a new instruction.', do: 'type', text: 'Ring at the back.\nAsk for Marek.\nFragile: glass inside.', pause: 600 },
+                    { say: 'Leave the field: the slip lists three lines, just as typed.', do: 'click', target: '[data-id="cell-contact"] input', pause: 2600 },
                 ],
             },
             suggestions: ['Make the text area taller'],
@@ -43,9 +45,12 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: '[data-id="cell-email"] [data-icon-name="Mail"]', label: 'Mail button built in' }],
                 steps: [
-                    { say: 'Clear the email address.', do: 'click', target: '[data-id="cell-email"] input', pause: 300 },
-                    { say: 'Clear the email address.', do: 'type', text: '', pause: 300 },
-                    { say: 'With no address to write to, its mail button turns off.', do: 'click', target: '[data-id="cell-mobile"] input', pause: 2500 },
+                    { say: 'Lena leaves Contoso Coffee. Clear her email.', do: 'click', target: '[data-id="cell-email"] input', pause: 300 },
+                    { say: 'Lena leaves Contoso Coffee. Clear her email.', do: 'type', text: '', pause: 300 },
+                    { say: 'With nothing to write to, the mail button turns off.', do: 'click', target: '[data-id="cell-mobile"] input', pause: 2000 },
+                    { say: 'She joins Fourth Coffee. Type her new address.', do: 'click', target: '[data-id="cell-email"] input', pause: 300 },
+                    { say: 'She joins Fourth Coffee. Type her new address.', do: 'type', text: 'lena@fourthcoffee.com', pause: 300 },
+                    { say: 'Leave the field: the mail button is back, ready to write to her.', do: 'click', target: '[data-id="cell-mobile"] input', pause: 2400 },
                 ],
             },
             suggestions: ['Hide the button on the phone field', 'Add a second email address'],

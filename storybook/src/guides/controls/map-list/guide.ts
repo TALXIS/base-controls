@@ -17,7 +17,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Two stores are picked, and their pins are red. Tick Cologne too.', do: 'click', target: 'cell:Cologne Schildergasse/__checkbox__virtual', pause: 1800 },
-                    { say: 'Click a name: the map flies to the store.', do: 'click', target: 'text:Ghent Veldstraat', pause: 2500 },
+                    { say: 'Click a name: the map flies there, and that store alone is picked.', do: 'click', target: 'text:Ghent Veldstraat', pause: 2500 },
                     { say: 'Search filters the list and the pins together.', do: 'click', target: 'input[placeholder*="Search"]', pause: 300 },
                     { say: 'Search filters the list and the pins together.', do: 'type', text: 'Antwerp', pause: 300 },
                     { say: 'Search filters the list and the pins together.', do: 'press', text: 'Enter', pause: 2500 },
