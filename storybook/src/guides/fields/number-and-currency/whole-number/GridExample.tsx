@@ -1,31 +1,30 @@
 import React from 'react'
-import { Icon, Label, Stack, Text, useTheme } from '@fluentui/react'
-import { Decimal, usePcfContext } from '@talxis/base-controls'
+import { Stack } from '@fluentui/react'
+import { Decimal, FormUi, usePcfContext } from '@talxis/base-controls'
 
 const TICKET_PRICE = 45
 
 const GridExample = () => {
     const context = usePcfContext()
-    const theme = useTheme()
+    const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     const [tickets, setTickets] = React.useState<number | null>(4)
-    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: { maxWidth: 360, padding: 20, borderRadius: 8, background: theme.semanticColors.bodyBackground, boxShadow: theme.effects.elevation8 } }}>
-        <Stack horizontal verticalAlign="center" tokens={{ childrenGap: 12 }}>
-            <Icon iconName="Ticket" styles={{ root: { fontSize: 22, padding: 10, borderRadius: 8, color: theme.palette.white, background: theme.palette.magentaDark } }} />
-            <Stack>
-                <Text variant="large" styles={{ root: { fontWeight: 600 } }}>Jazz in the park</Text>
-                <Text styles={{ root: { color: theme.semanticColors.bodySubtext } }}>Saturday, 7 pm</Text>
-            </Stack>
-        </Stack>
-        <Stack tokens={{ childrenGap: 4 }}>
-            <Label>Tickets</Label>
-            <Decimal
-                context={context}
-                parameters={{
-                    value: { raw: tickets, type: 'Whole.None' },
-                    EnableSpinButton: { raw: true },
-                }}
-                onNotifyOutputChanged={outputs => setTickets(typeof outputs.value === 'number' ? outputs.value : null)} />
-        </Stack>
-        <Text variant="large">Total: {context.formatting.formatCurrency((tickets ?? 0) * TICKET_PRICE, 0)}</Text>
+    const total = (tickets ?? 0) * TICKET_PRICE
+    return <Stack styles={{ root: { maxWidth: 480 } }}>
+        <FormUi.Section label="Jazz in the park, Saturday 7 pm">
+            <FormUi.Cell label="Tickets">
+                <Decimal
+                    context={context}
+                    parameters={{
+                        value: { raw: tickets, type: 'Whole.None' },
+                        EnableSpinButton: { raw: true },
+                    }}
+                    onNotifyOutputChanged={outputs => setTickets(typeof outputs.value === 'number' ? outputs.value : null)} />
+            </FormUi.Cell>
+            <FormUi.Cell label="Total">
+                <Decimal
+                    context={readOnlyContext}
+                    parameters={{ value: { raw: total, type: 'Currency', formatted: context.formatting.formatCurrency(total, 2), attributes: { Precision: 2 } } }} />
+            </FormUi.Cell>
+        </FormUi.Section>
     </Stack>
 }

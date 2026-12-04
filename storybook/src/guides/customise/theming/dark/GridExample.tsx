@@ -30,7 +30,7 @@ const GridExample = () => {
             </Stack>
             <ChoiceGroup selectedKey={mode} options={MODES} onChange={(_, option) => setMode(option?.key === 'light' ? 'light' : 'dark')} />
         </Stack>
-        <DatasetControl key={theme.id} onLoad={loadInvoices} height='360px'>
+        <DatasetControl key={theme.id} onLoad={loadInvoices} height='390px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon onLoad={() => COMMANDS} />

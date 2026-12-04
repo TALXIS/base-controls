@@ -1,6 +1,5 @@
 import React from 'react'
-import { Label, Stack, Text, useTheme } from '@fluentui/react'
-import { Decimal, PcfContextProvider, usePcfContext } from '@talxis/base-controls'
+import { Decimal, FormUi, PcfContextProvider, TextField, usePcfContext } from '@talxis/base-controls'
 
 const CULTURES = [
     { name: 'English (US)', culture: 'en-US', lcid: 1033 },
@@ -22,18 +21,17 @@ const WeightField = (props: IWeightFieldProps) => {
 }
 
 const GridExample = () => {
-    const theme = useTheme()
+    const context = usePcfContext()
+    const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     const [weight, setWeight] = React.useState<number | null>(1250.5)
-    return <Stack tokens={{ childrenGap: 16 }}>
-        <Stack horizontal wrap tokens={{ childrenGap: 16 }}>
-            {CULTURES.map(culture => <Stack key={culture.culture} tokens={{ childrenGap: 4 }} styles={{ root: { width: 200, padding: 16, borderRadius: 8, background: theme.semanticColors.bodyBackground, boxShadow: theme.effects.elevation8 } }}>
-                <Label>{culture.name}</Label>
-                <PcfContextProvider userSettings={{ lcid: culture.lcid, formatInfoCultureName: culture.culture }}>
-                    <WeightField weight={weight} onChange={setWeight} />
-                </PcfContextProvider>
-                <Text variant="small" styles={{ root: { color: theme.semanticColors.bodySubtext } }}>{culture.culture}</Text>
-            </Stack>)}
-        </Stack>
-        <Text>Shipment weight you get back: <code>{weight ?? 'null'}</code> kg</Text>
-    </Stack>
+    return <FormUi.Section label="Shipment weight (kg)" cellLabelPosition="Top">
+        {CULTURES.map(culture => <FormUi.Cell key={culture.culture} label={culture.name}>
+            <PcfContextProvider userSettings={{ lcid: culture.lcid, formatInfoCultureName: culture.culture }}>
+                <WeightField weight={weight} onChange={setWeight} />
+            </PcfContextProvider>
+        </FormUi.Cell>)}
+        <FormUi.Cell label="You get">
+            <TextField context={readOnlyContext} parameters={{ value: { raw: `${weight}`, type: 'SingleLine.Text' } }} />
+        </FormUi.Cell>
+    </FormUi.Section>
 }

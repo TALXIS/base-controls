@@ -80,7 +80,7 @@ export const App = () => <PcfContextProvider>
 | Option | Type | Default | Notes |
 |---|---|---|---|
 | `dataSource` | `IRawRecord[] \| string` | — | Rows; saved changes are written back into these objects |
-| `metadata` | `IMemoryProviderEntityMetadata` | — | `PrimaryIdAttribute` required; also `PrimaryNameAttribute`, `LogicalName`, `QuickFindColumns: string[]`, `DisplayCollectionName`, `EntitySetName` |
+| `metadata` | `IMemoryProviderEntityMetadata` | — | `PrimaryIdAttribute` required; also `PrimaryNameAttribute`, `LogicalName`, `QuickFindColumns: string[]`, `DisplayCollectionName`, `EntitySetName`. `DisplayCollectionName` (the plural name in the quick find placeholder `Search {{ collection }}...`, Edit columns and ribbon texts) is typed `DeepPartial<Xrm.Metadata.Label>` but read as a plain string: give a string with a cast, `DisplayCollectionName: 'Deals' as never`. A `{ UserLocalizedLabel }` object draws as `[object Object]` |
 | `columns` | `IColumn[]` | `[]` | Columns shown until a view sets its own |
 | `pageSize` | `number` | all rows on one page | |
 | `sorting` | `SortStatus[]` | — | `{ name, sortDirection }`, `0` ascending, `1` descending |
@@ -323,6 +323,7 @@ const record = provider.newRecord({ rawData: { name: 'New deal' }, position: 'st
 await provider.save([record])
 await provider.deleteRecords(provider.getSelectedRecordIds())
 ```
+A `Grid` (and so `DatasetControl`'s body, `Checklist`, `TaskGrid`) drops the deleted rows and unselects them on `onAfterRecordsDeleted`; a control of your own listens to `provider.addEventListener('onAfterRecordsDeleted', results => …)` and redraws.
 
 **To give a `Form` one record without a list:**
 ```ts

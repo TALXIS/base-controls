@@ -12,7 +12,7 @@ const FIELDS = ['manager', 'status', 'openingdate', 'drivethrough']
 
 export const StoreScreen = () => <Stack horizontal wrap tokens={{ childrenGap: 16 }}>
     <Stack.Item styles={{ root: { flex: '2 1 440px', minWidth: 0 } }}>
-        <DatasetControl onLoad={loadStores} height='340px'>
+        <DatasetControl onLoad={loadStores} height='390px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon onLoad={() => COMMANDS} />

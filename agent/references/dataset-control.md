@@ -271,7 +271,7 @@ Pass a `Partial`; omitted slots keep their defaults (exported as `DatasetControl
 
 Parts are created per load, so add hooks through `control.parts.observe(key, part => part.hooks.x.add(...))` from `onSetup`; the remover returned by `add` becomes the observe cleanup.
 
-`IUiCommand`: `{ key, text, secondaryText?, iconName?, iconUrl?, iconOnly?, title?, disabled?, checked?, destructive?, commands?, onRenderMenu?, onExecute?(p?: { shiftKey }) }`.
+`IUiCommand`: `{ key, text, secondaryText?, iconName?, iconUrl?, iconOnly?, title?, disabled?, checked?, destructive?, commands?, onRenderMenu?, onExecute?(p?: { shiftKey }) }`. `destructive: true` draws the command in the error colour: text and icon in the ribbon and its overflow menu, the icon in grid row commands.
 
 ### Modules
 

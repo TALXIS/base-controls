@@ -22,7 +22,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Done.', do: 'press', text: 'Escape', pause: 2000 },
                 ],
             },
-            suggestions: ['Add a Reviewers column that picks from the same people', 'Give the Development tag a darker blue'],
+            suggestions: ['Add a Reviewers column that picks from the same people', 'Give the Social tag a darker blue'],
         },
         {
             title: 'A checklist per task',

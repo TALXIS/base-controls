@@ -1,7 +1,7 @@
 import React from 'react'
 import dayjs from 'dayjs'
-import { Icon, Label, Stack, Text, useTheme } from '@fluentui/react'
-import { DateTime, usePcfContext } from '@talxis/base-controls'
+import { Stack } from '@fluentui/react'
+import { DateTime, Duration, FormUi, usePcfContext } from '@talxis/base-controls'
 
 const getEndError = (start: Date | null, end: Date | null) => {
     if (!end) {
@@ -15,22 +15,20 @@ const getEndError = (start: Date | null, end: Date | null) => {
 
 const GridExample = () => {
     const context = usePcfContext()
-    const theme = useTheme()
+    const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     const [start, setStart] = React.useState<Date | null>(new Date(2026, 2, 2))
     const [end, setEnd] = React.useState<Date | null>(new Date(2026, 1, 20))
     const error = getEndError(start, end)
-    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: { maxWidth: 440, padding: 20, borderRadius: 8, background: theme.semanticColors.bodyBackground, boxShadow: theme.effects.elevation8 } }}>
-        <Text variant="large" styles={{ root: { fontWeight: 600 } }}>Fit-out phase</Text>
-        <Stack horizontal wrap tokens={{ childrenGap: 12 }}>
-            <Stack tokens={{ childrenGap: 4 }} styles={{ root: { width: 190 } }}>
-                <Label>Start</Label>
+    const days = error ? null : dayjs(end).diff(start, 'day') + 1
+    return <Stack styles={{ root: { maxWidth: 480 } }}>
+        <FormUi.Section label="Fit-out phase">
+            <FormUi.Cell label="Start">
                 <DateTime
                     context={context}
                     parameters={{ value: { raw: start, attributes: { Format: 'DateOnly', Behavior: 2 } } }}
                     onNotifyOutputChanged={outputs => setStart(outputs.value instanceof Date ? outputs.value : null)} />
-            </Stack>
-            <Stack tokens={{ childrenGap: 4 }} styles={{ root: { width: 190 } }}>
-                <Label required>End</Label>
+            </FormUi.Cell>
+            <FormUi.Cell label="End">
                 <DateTime
                     context={context}
                     parameters={{
@@ -38,11 +36,10 @@ const GridExample = () => {
                         ShowErrorMessage: { raw: true },
                     }}
                     onNotifyOutputChanged={outputs => setEnd(outputs.value instanceof Date ? outputs.value : null)} />
-            </Stack>
-        </Stack>
-        <Stack horizontal verticalAlign="center" tokens={{ childrenGap: 8 }}>
-            <Icon iconName={error ? 'StatusErrorFull' : 'CompletedSolid'} styles={{ root: { color: error ? theme.semanticColors.errorIcon : theme.semanticColors.successIcon } }} />
-            <Text>{error ? 'Not ready to save' : `${dayjs(end).diff(start, 'day') + 1} days, ready to save`}</Text>
-        </Stack>
+            </FormUi.Cell>
+            <FormUi.Cell label="Length">
+                <Duration context={readOnlyContext} parameters={{ value: { raw: days === null ? null : days * 24 * 60 } }} />
+            </FormUi.Cell>
+        </FormUi.Section>
     </Stack>
 }

@@ -34,7 +34,6 @@ export const APP_DEMOS = [
         files: loadFiles('store-openings'),
         demo: {
             highlights: [
-                { target: 'text:Lyon Part-Dieu', label: 'Opens a form and a plan' },
                 { target: 'text:1,265', label: 'Live total' },
             ],
             steps: [
@@ -42,9 +41,8 @@ export const APP_DEMOS = [
                 { say: 'Edit a floor area right in the grid.', do: 'type', text: '260', pause: 300 },
                 { say: 'Edit a floor area right in the grid.', do: 'press', text: 'Enter', pause: 700 },
                 { say: 'Save it: the total under the grid follows.', do: 'click', target: 'text:Save', pause: 1800 },
-                { say: 'Tick two stores that are not open yet.', do: 'click', target: 'cell:Ghent Korenmarkt/__checkbox__virtual', pause: 300 },
-                { say: 'Tick two stores that are not open yet.', do: 'click', target: 'cell:Ljubljana Stari trg/__checkbox__virtual', pause: 700 },
-                { say: 'A ribbon command opens both at once.', do: 'click', target: 'text:Mark 2 as open', pause: 1800 },
+                { say: 'Tick a second store: the ribbon offers a command for both.', do: 'click', target: 'cell:Ghent Korenmarkt/__checkbox__virtual', pause: 900 },
+                { say: 'Mark both as open: their status turns green.', do: 'click', target: 'text:Mark 2 as open', pause: 1800 },
                 { say: 'Click a store: its form opens with an opening plan.', do: 'click', target: 'text:Bologna Santo Stefano', pause: 3000 },
                 { say: 'Drag a bar on the Gantt chart to move a task.', do: 'drag', target: '.gantt_task_line[data-task-id="bologna-machines"]', by: { x: 90, y: 0 }, pause: 1800 },
                 { say: 'Back to the list, then switch to the map view.', do: 'press', text: 'Escape', pause: 600 },

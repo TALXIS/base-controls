@@ -12,7 +12,7 @@ const ViewTabs = (props: IDatasetControlUiViewSwitcherRenderProps) => {
     </Pivot>
 }
 
-const GridExample = () => <DatasetControl onLoad={loadShipments} height='330px'>
+const GridExample = () => <DatasetControl onLoad={loadShipments} height='380px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher components={{ onRender: props => <ViewTabs {...props} /> }} />

@@ -392,6 +392,7 @@ const ganttModules = [createProLibraryModule({ Gantt }), /* … */]
 ## Pitfalls
 
 - **Modules own some `chart.templates`**: `createLinksModule` sets `link_class` and `drag_link_class` in its `chartConfig` hook. To add to one, run after it (`gantt.hooks.chartConfig.add(hook, 10)`) and keep its result: `const previous = chart.templates.link_class; chart.templates.link_class = link => [previous(link), link.type === '1' ? 'link-late' : ''].join(' ')`.
+- **A coloured link keeps grey corners and arrowhead**: dhtmlx Gantt (9 and later; 10 is installed) draws a link's line, corners and arrow from the CSS variable `--dhx-gantt-link-background`. Set the variable on your `link_class` class instead of the line's `background-color`: `.link-late { --dhx-gantt-link-background: #d13438; --dhx-gantt-link-background-hover: #a4262c }` (hover swaps in the second).
 - **Throws "needs a library module"**: put `createLibraryModule()` (or the PRO one) in `TaskGantt.modules`.
 - **Throws "needs startDate and endDate"**: map both in the task `fieldMapping`.
 - **Links throw**: `createLinksModule` needs a dependencies module in `TaskDatasetControl.modules`.

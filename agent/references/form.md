@@ -261,6 +261,9 @@ Each field control (`TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `O
 
 On its own a field control takes `parameters.value: { raw, error?, errorMessage? }` plus its own flags (`ShowErrorMessage`, `EnableCopyButton`, `EnableDeleteButton`, ...) and reports `{ value }` to `onNotifyOutputChanged`: `TextField`, `Decimal`, `DateTime` and `Duration` when the user leaves them or picks from their calendar or list, the others on each change. It does not keep the value; store it and hand it back as `raw`.
 
+- `ShowErrorMessage` unset or `{ raw: false }` hides the whole error: the message and the red outline. Pass `ShowErrorMessage: { raw: true }` to show `value.error`/`errorMessage` on a field of your own.
+- For a minimum or maximum, keep what the user typed and report it: hand back `{ raw, error: true, errorMessage: 'At most 100.' }`. Do not clamp in `onNotifyOutputChanged`: the field resets its text only when `raw` changes, so typing 150 over a stored 100 and clamping back to 100 leaves 150 on screen.
+
 ## Extension points
 
 ### Slots (all live)
@@ -472,6 +475,8 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 - **`Decimal` and `Duration` report text that does not parse as the text itself**, though `outputs.value` is typed `number`. Check `typeof outputs.value === 'number'`. `DateTime` can do the same with a string; check `instanceof Date`.
 - **`TwoOptions` ignores `onOverrideComponentProps`** and never shows `errorMessage`.
 - **`Duration` writes typed text only when focus leaves the whole field**: Tab first lands on its own chevron button, and Enter commits only text that matches a choice.
+- **A field of your own shows no error**: `ShowErrorMessage` is off unless given, and off hides the red outline too. Fix: `ShowErrorMessage: { raw: true }`.
+- **A clamped value leaves the typed text on screen** when the clamp returns the value already stored. Fix: report `error`/`errorMessage` on the value instead of clamping.
 - **`DateTime` with `minDate`/`maxDate` still takes typed dates outside them.** Fix: `allowTextInput: false` in `onOverrideComponentProps`.
 - **`DateTime` with `error` set puts back the last valid date** when the user types text that is not a date, even a date they cleared before.
 - **XrmForm: no visible tab throws** *No visible tabs found in form XML*; don't hide the last visible tab.

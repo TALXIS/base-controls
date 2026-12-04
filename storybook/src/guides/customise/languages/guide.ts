@@ -13,7 +13,7 @@ export const guide: IGuideDefinition = {
             text: 'Czech, Polish, Hungarian and Swedish ship with the library, with dates and money in each culture.',
             example: 'switch',
             demo: {
-                highlights: [{ target: 'cell:ORD-3103/total', label: 'Euros, written the Czech way' }],
+                highlights: [{ target: 'cell:ORD-3103/total', label: 'Euros in the user\'s format' }],
                 steps: [
                     { say: 'The orders are in Czech: commands, search, views and paging.', do: 'show', target: 'cell:ORD-3103/total' },
                     { say: 'Pick Magyar: every word turns Hungarian.', do: 'click', target: 'text:Magyar', pause: 2200 },
@@ -26,13 +26,13 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Forms speak it too',
-            text: 'Fields translate too: the calendar, yes and no, and what a save says when something is missing.',
+            text: 'Field controls and the form translate too: yes and no, dates, and what a save says.',
             example: 'form',
             demo: {
                 steps: [
-                    { say: 'The form is in Czech, and Telefon is required.', do: 'show', target: 'text:Telefon' },
-                    { say: 'Press Uložit to save without a phone number.', do: 'click', target: 'text:Uložit', pause: 2400 },
-                    { say: 'The form says what is missing, in Czech.', do: 'show', target: 'text:Telefon', pause: 2000 },
+                    { say: 'Switch Aktivní off: Ano becomes Ne.', do: 'click', target: '[role=switch]', pause: 1200 },
+                    { say: 'The form marks the change, in Czech.', do: 'show', target: 'text:Neuložené změny', pause: 1500 },
+                    { say: 'Press Uložit: it saves and says so.', do: 'click', target: 'text:Uložit', pause: 2200 },
                 ],
             },
             suggestions: ['Translate the form into German', 'Add a Website field with a Czech label'],

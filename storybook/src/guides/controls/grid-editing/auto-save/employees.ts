@@ -29,7 +29,7 @@ export const EMPLOYEES = [
 //stands in for your API, which takes a moment to save
 class EmployeesProvider extends MemoryDataProvider {
     public async onRecordSave(record: IRecord): Promise<IRecordSaveOperationResult> {
-        await new Promise(resolve => setTimeout(resolve, 800))
+        await new Promise(resolve => setTimeout(resolve, 1500))
         return super.onRecordSave(record)
     }
 }

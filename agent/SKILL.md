@@ -84,6 +84,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 - `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
 - `useGridModule(name)` and the other module accessors throw when that module is not loaded; check the control's `modules` list rather than writing `?.`.
 - Modules, `onSetup` and most structural props are read at mount. To change them, remount the control (a `key`), as the references say for each prop.
+- The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/client-libraries`, never from `@talxis/base-controls`, which does not export them: `import type { IRecord } from '@talxis/client-libraries'`.
 - Columns are `IColumn` from `@talxis/client-libraries`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
 - Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
 - `LeafletMap` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.

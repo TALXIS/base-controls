@@ -1,19 +1,15 @@
 import React from 'react'
-import { Persona, PersonaSize, Stack, useTheme } from '@fluentui/react'
-import { Decimal, usePcfContext } from '@talxis/base-controls'
+import { Stack } from '@fluentui/react'
+import { Decimal, FormUi, usePcfContext } from '@talxis/base-controls'
 import { IInvoice, INVOICES } from './invoices'
 
 const GridExample = () => {
     const context = usePcfContext()
-    const theme = useTheme()
     const [invoices, setInvoices] = React.useState<IInvoice[]>(INVOICES)
     const setAmount = (id: string, amount: number | null) => setInvoices(current => current.map(invoice => invoice.id === id ? { ...invoice, amount } : invoice))
-    return <Stack tokens={{ childrenGap: 8 }} styles={{ root: { maxWidth: 520 } }}>
-        {invoices.map(invoice => <Stack key={invoice.id} horizontal verticalAlign="center" tokens={{ childrenGap: 16 }} styles={{ root: { padding: '10px 16px', borderRadius: 8, background: theme.semanticColors.bodyBackground, boxShadow: theme.effects.elevation4 } }}>
-            <Stack.Item grow>
-                <Persona text={invoice.customer} secondaryText={`${invoice.id} · ${invoice.currency}`} size={PersonaSize.size40} />
-            </Stack.Item>
-            <Stack.Item styles={{ root: { width: 170 } }}>
+    return <Stack styles={{ root: { maxWidth: 520 } }}>
+        <FormUi.Section label="Open invoices" labelWidth={200}>
+            {invoices.map(invoice => <FormUi.Cell key={invoice.id} label={`${invoice.customer} (${invoice.currency})`}>
                 <Decimal
                     context={context}
                     parameters={{
@@ -25,7 +21,7 @@ const GridExample = () => {
                         },
                     }}
                     onNotifyOutputChanged={outputs => setAmount(invoice.id, typeof outputs.value === 'number' ? outputs.value : null)} />
-            </Stack.Item>
-        </Stack>)}
+            </FormUi.Cell>)}
+        </FormUi.Section>
     </Stack>
 }

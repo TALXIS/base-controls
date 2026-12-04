@@ -45,7 +45,7 @@ export const guide: IGuideDefinition = {
                 highlights: [{ target: 'cell:Anna Novak/mon', label: 'Fill the week from here' }],
                 steps: [
                     { say: 'Anna works 8 hours on Monday.', do: 'click', target: 'cell:Anna Novak/mon', pause: 600 },
-                    { say: 'Drag the small square at the corner of the cell to Friday.', do: 'drag', target: '.ag-fill-handle', by: { x: 360, y: 0 }, pause: 1800 },
+                    { say: 'Drag the small square at the corner of the cell to Friday.', do: 'drag', target: '.ag-fill-handle', by: { x: 640, y: 0 }, pause: 1800 },
                     { say: 'Her whole week is filled, ready to save.', do: 'show', target: 'cell:Anna Novak/fri', pause: 1500 },
                     { say: 'David no longer works on Saturday.', do: 'click', target: 'cell:David Kim/sat', pause: 500 },
                     { say: 'Delete clears the cell.', do: 'press', text: 'Delete', pause: 2000 },

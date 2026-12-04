@@ -34,6 +34,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         },
     },
     file: {
+        width: '100%',
+        boxSizing: 'border-box',
         display: 'grid',
         gridTemplateColumns: '20px 1fr',
         columnGap: 8,

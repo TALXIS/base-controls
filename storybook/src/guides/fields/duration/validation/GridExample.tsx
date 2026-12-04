@@ -1,6 +1,6 @@
 import React from 'react'
-import { Icon, Label, Stack, Text, useTheme } from '@fluentui/react'
-import { Duration, TextField, usePcfContext } from '@talxis/base-controls'
+import { Stack } from '@fluentui/react'
+import { Duration, FormUi, TextField, usePcfContext } from '@talxis/base-controls'
 
 const MAX_MINUTES = 4 * 60
 
@@ -13,31 +13,26 @@ const getLengthError = (minutes: number | string | null) => {
 
 const GridExample = () => {
     const context = usePcfContext()
-    const theme = useTheme()
     const [title, setTitle] = React.useState<string | null>('Latte art for beginners')
     const [minutes, setMinutes] = React.useState<number | string | null>(300)
     const error = getLengthError(minutes)
-    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: { maxWidth: 400, padding: 20, borderRadius: 8, background: theme.semanticColors.bodyBackground, boxShadow: theme.effects.elevation8 } }}>
-        <Stack tokens={{ childrenGap: 4 }}>
-            <Label>Workshop</Label>
-            <TextField
-                context={context}
-                parameters={{ value: { raw: title, type: 'SingleLine.Text' } }}
-                onNotifyOutputChanged={outputs => setTitle(outputs.value || null)} />
-        </Stack>
-        <Stack tokens={{ childrenGap: 4 }}>
-            <Label>Length</Label>
-            <Duration
-                context={context}
-                parameters={{
-                    value: { raw: typeof minutes === 'number' ? minutes : null, error: !!error, errorMessage: error },
-                    ShowErrorMessage: { raw: true },
-                }}
-                onNotifyOutputChanged={outputs => setMinutes(outputs.value ?? null)} />
-        </Stack>
-        <Stack horizontal verticalAlign="center" tokens={{ childrenGap: 8 }}>
-            <Icon iconName={error ? 'StatusErrorFull' : 'CompletedSolid'} styles={{ root: { color: error ? theme.semanticColors.errorIcon : theme.semanticColors.successIcon } }} />
-            <Text>{error ? 'Not ready to publish' : 'Ready to publish'}</Text>
-        </Stack>
+    return <Stack styles={{ root: { maxWidth: 480 } }}>
+        <FormUi.Section label="New workshop">
+            <FormUi.Cell label="Title">
+                <TextField
+                    context={context}
+                    parameters={{ value: { raw: title, type: 'SingleLine.Text' } }}
+                    onNotifyOutputChanged={outputs => setTitle(outputs.value || null)} />
+            </FormUi.Cell>
+            <FormUi.Cell label="Length">
+                <Duration
+                    context={context}
+                    parameters={{
+                        value: { raw: typeof minutes === 'number' ? minutes : null, error: !!error, errorMessage: error },
+                        ShowErrorMessage: { raw: true },
+                    }}
+                    onNotifyOutputChanged={outputs => setMinutes(outputs.value ?? null)} />
+            </FormUi.Cell>
+        </FormUi.Section>
     </Stack>
 }

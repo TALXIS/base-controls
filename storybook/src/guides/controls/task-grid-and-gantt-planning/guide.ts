@@ -20,7 +20,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Drag from the end of one bar to the start of the next.', do: 'drag', target: '.gantt_task_line[data-task-id="furniture"] .gantt_link_control.task_end_date .gantt_link_point', by: { x: 30, y: 42 }, pause: 2500 },
                 ],
             },
-            suggestions: ['Colour the arrows into Go live red', 'Start every new dependency from the end of the task before it'],
+            suggestions: ['Colour the arrows into the first day in red', 'Start every new dependency from the end of the task before it'],
         },
         {
             title: 'Markers and days off',
@@ -32,7 +32,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Drag the cabinets onto the holiday.', do: 'drag', target: '.gantt_task_line[data-task-id="cabinets"]', by: { x: 40, y: 0 }, pause: 2500 },
                 ],
             },
-            suggestions: ['Add a marker for the launch party on the day after launch', 'Make 1 January a day off every year'],
+            suggestions: ['Add a marker for the handover party the day after the handover', 'Make 1 January a day off every year'],
         },
         {
             title: 'Draw tasks on the chart',

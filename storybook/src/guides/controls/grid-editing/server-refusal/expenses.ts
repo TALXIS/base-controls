@@ -16,7 +16,7 @@ export const EXPENSE_COLUMNS: IColumn[] = [
 export const EXPENSES = [
     { expenseid: 'x1', description: 'Train to Vienna', employee: 'Anna Novak', category: 1, amount: 89, date: '2026-11-18' },
     { expenseid: 'x2', description: 'Hotel in Vienna, 2 nights', employee: 'Anna Novak', category: 2, amount: 640, date: '2026-11-19' },
-    { expenseid: 'x3', description: 'Client dinner', employee: 'Ben Carter', category: 3, amount: 212, date: '2026-11-21' },
+    { expenseid: 'x3', description: 'Client dinner', employee: 'Ben Carter', category: 3, amount: 142, date: '2026-11-21' },
     { expenseid: 'x4', description: 'Design tool licence', employee: 'Chloé Martin', category: 4, amount: 54, date: '2026-11-24' },
     { expenseid: 'x5', description: 'Taxi to the airport', employee: 'David Kim', category: 1, amount: 46, date: '2026-11-26' },
     { expenseid: 'x6', description: 'Team lunch', employee: 'Ben Carter', category: 3, amount: 138, date: '2026-11-27' },

@@ -21,7 +21,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Pick Whole plan.', do: 'click', target: 'text:Whole plan', pause: 2500 },
                 ],
             },
-            suggestions: ['Add a view with only the tasks of Tom Hughes', 'Sort the By due date view by owner, then by due date'],
+            suggestions: ['Add a view with only the tasks of Ruth Adler', 'Sort the By due date view by owner, then by due date'],
         },
         {
             title: 'Start from a template',
@@ -34,7 +34,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Pick Run a usability test.', do: 'click', target: 'text:Run a usability test', pause: 2500 },
                 ],
             },
-            suggestions: ['Add a template for a press release with three steps', 'Give the subtasks of a template dates a week apart'],
+            suggestions: ['Add a template for a card sort with three steps', 'Give the subtasks of a template dates a week apart'],
         },
         {
             title: 'Finished tasks out of the way',
@@ -47,7 +47,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Hide the closed tasks.', do: 'click', target: 'text:Hide inactive tasks', pause: 2500 },
                 ],
             },
-            suggestions: ['Show closed tasks in grey', 'Hide closed tasks when the grid loads'],
+            suggestions: ['Show a tick beside every closed task', 'Hide closed tasks when the grid loads'],
         },
     ],
 }

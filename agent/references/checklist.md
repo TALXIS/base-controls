@@ -169,6 +169,9 @@ Defaults: `ChecklistUiCompletionCheckboxComponents`, `ChecklistUiNameCellCompone
 To save to your API (override the provider; see `data-providers.md`):
 
 ```ts
+import { MemoryDataProvider } from '@talxis/client-libraries'
+import type { IRecord, IRecordSaveOperationResult } from '@talxis/client-libraries'
+
 class ItemsProvider extends MemoryDataProvider {
     public async onRecordSave(record: IRecord): Promise<IRecordSaveOperationResult> {
         try {
@@ -198,6 +201,9 @@ const modules = [createEditingModule()]
 To let people tick items but not rename, add or delete them (the delete column's id is `'checkListDelete'`; the checklist adds it at priority 81 and the new-item row at 71):
 
 ```tsx
+import type { IGrid } from '@talxis/base-controls'
+import type { IRecord } from '@talxis/client-libraries'
+
 const onSetup = (grid: IGrid) => {
     grid.modules.observe('editing', editing => editing.locks.hooks.cell.add((result, { columnName }) => {
         if (columnName === FIELD_MAPPING.name) result.isLocked = true
@@ -241,6 +247,9 @@ const components: INameCellComponents = {
 To add a cell command, a colour and a lock using the checklist module:
 
 ```ts
+import type { IGrid } from '@talxis/base-controls'
+import type { IRecord } from '@talxis/client-libraries'
+
 const onSetup = (grid: IGrid) => {
     const isDone = (record: IRecord) => !!grid.modules.find('checklist')?.isCompleted(record)
     const cells = grid.services.get('cells')
@@ -262,6 +271,9 @@ const onSetup = (grid: IGrid) => {
 To open an item in a panel instead of navigating:
 
 ```tsx
+import type { IGrid } from '@talxis/base-controls'
+import type { IRecord } from '@talxis/client-libraries'
+
 const [opened, setOpened] = React.useState<IRecord>()
 const onSetup = (grid: IGrid) => {
     grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {

@@ -5,9 +5,9 @@ export const SHIPPING_METHODS = [
     { Value: 4, Label: 'Pick up in store', Color: '' },
 ]
 
-export const DELIVERY: Record<number, { arrives: string, price: string }> = {
-    1: { arrives: 'Arrives in 3 to 5 days', price: 'Free' },
-    2: { arrives: 'Arrives in 2 days', price: '$9.00' },
-    3: { arrives: 'Arrives tomorrow', price: '$19.00' },
-    4: { arrives: 'Ready in 2 hours', price: 'Free' },
+export const DELIVERY: Record<number, string> = {
+    1: 'In 3 to 5 days, free',
+    2: 'In 2 days, $9.00',
+    3: 'Tomorrow, $19.00',
+    4: 'Ready in 2 hours, free',
 }

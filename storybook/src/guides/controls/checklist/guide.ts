@@ -21,7 +21,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Add an item in the last row.', do: 'press', text: 'Enter', pause: 2200 },
                 ],
             },
-            suggestions: ['Show the progress as a bar above the list', 'Start the list with every item unticked'],
+            suggestions: ['Hide the progress bar once every item is done', 'Start the list with every item unticked'],
         },
         {
             title: 'Owners and due dates',

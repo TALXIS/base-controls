@@ -7,16 +7,15 @@ export interface IRecordReference {
 export interface ICustomer {
     id: string
     name: string
-    industry: string
     city: string
 }
 
 export const CUSTOMERS: ICustomer[] = [
-    { id: 'a-1001', name: 'Contoso Coffee', industry: 'Café chain', city: 'Seattle' },
-    { id: 'a-1002', name: 'Fabrikam Bakery', industry: 'Wholesale bakery', city: 'Portland' },
-    { id: 'a-1003', name: 'Northwind Traders', industry: 'Food importer', city: 'Vancouver' },
-    { id: 'a-1004', name: 'Fourth Coffee', industry: 'Roastery', city: 'Denver' },
-    { id: 'a-1005', name: 'Tailspin Toys', industry: 'Toy shop', city: 'Austin' },
+    { id: 'a-1001', name: 'Contoso Coffee', city: 'Seattle' },
+    { id: 'a-1002', name: 'Fabrikam Bakery', city: 'Portland' },
+    { id: 'a-1003', name: 'Northwind Traders', city: 'Vancouver' },
+    { id: 'a-1004', name: 'Fourth Coffee', city: 'Denver' },
+    { id: 'a-1005', name: 'Tailspin Toys', city: 'Austin' },
 ]
 
 //outside Dataverse the lookup reads its tables' names from Xrm

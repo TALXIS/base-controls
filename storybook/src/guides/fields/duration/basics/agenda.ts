@@ -1,11 +1,10 @@
 export interface IAgendaItem {
     topic: string
-    iconName: string
     minutes: number | null
 }
 
 export const AGENDA: IAgendaItem[] = [
-    { topic: 'Welcome and coffee', iconName: 'CoffeeScript', minutes: 15 },
-    { topic: 'Product demo', iconName: 'Presentation', minutes: 90 },
-    { topic: 'Questions', iconName: 'Chat', minutes: 30 },
+    { topic: 'Welcome and coffee', minutes: 15 },
+    { topic: 'Product demo', minutes: 90 },
+    { topic: 'Questions', minutes: 30 },
 ]

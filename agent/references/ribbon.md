@@ -123,7 +123,7 @@ It reloads on every selection change and when the dirty state flips, is disabled
 | `RibbonUiShimmer` / `Ribbon.Ui.Shimmer` | `align?`, `className?`, `components?: Partial<IRibbonUiShimmerComponents>` |
 | `CommandBar` | Fluent v8 `ICommandBarProps` + `align?: 'start' \| 'end'`. Menus/tooltips in the app theme, refits when its own box resizes, icon-only inside a compact provider (`WrapCompactProvider`, `BreakpointCompactProvider`). |
 
-`IUiCommand`: `key`, `text`, `secondaryText?`, `iconName?`, `iconUrl?`, `iconOnly?`, `title?`, `disabled?`, `checked?`, `destructive?`, `commands?`, `onRenderMenu?({ onDismiss })`, `onExecute?({ shiftKey })`. `toCommandBarItem(command, imageIconClassName?)` converts one to a Fluent `ICommandBarItemProps`.
+`IUiCommand`: `key`, `text`, `secondaryText?`, `iconName?`, `iconUrl?`, `iconOnly?`, `title?`, `disabled?`, `checked?`, `destructive?`, `commands?`, `onRenderMenu?({ onDismiss })`, `onExecute?({ shiftKey })`. `toCommandBarItem(command, imageIconClassName?)` converts one to a Fluent `ICommandBarItemProps`. `destructive: true` draws the command in the error colour: text and icon in the ribbon and its overflow menu, the icon in grid row commands. It puts the class `DESTRUCTIVE_COMMAND_CLASS` on the Fluent item.
 
 ## Extension points
 

@@ -1,6 +1,6 @@
 import React from 'react'
-import { Label, Stack, Text, useTheme } from '@fluentui/react'
-import { Lookup, usePcfContext } from '@talxis/base-controls'
+import { Stack, useTheme } from '@fluentui/react'
+import { FormUi, Lookup, usePcfContext } from '@talxis/base-controls'
 import { describeTables, IRecordReference, PRODUCTS, searchProducts } from './products'
 
 const withProduct = <T extends { key: string | number }>(item: T) => {
@@ -15,27 +15,25 @@ const GridExample = () => {
     const theme = useTheme()
     describeTables()
     const [product, setProduct] = React.useState<IRecordReference[]>([{ entityType: 'product', id: 'pr-02', name: 'Wireless headset' }])
-    return <Stack tokens={{ childrenGap: 12 }} styles={{ root: {
-        maxWidth: 400, margin: 4, padding: 20, borderRadius: 8, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,
-    } }}>
-        <Text variant='xLarge'>Quote line</Text>
-        <Stack>
-            <Label>Product</Label>
-            <Lookup
-                context={context}
-                parameters={{
-                    value: { raw: product, attributes: { Targets: ['product'], DisplayName: 'the catalogue' }, getAllViews: async () => [] },
-                    IsInlineNewEnabled: { raw: false },
-                    EnableNavigation: { raw: false },
-                }}
-                onSearch={searchProducts}
-                onNotifyOutputChanged={outputs => setProduct(outputs.value ?? [])}
-                onOverrideComponentProps={props => ({
-                    ...props,
-                    onResolveSuggestions: (filter, selected) => withProducts(props.onResolveSuggestions(filter, selected)),
-                    onEmptyResolveSuggestions: selected => withProducts(props.onEmptyResolveSuggestions?.(selected) ?? []),
-                    selectedItems: props.selectedItems?.map(item => ({ ...withProduct(item), itemBackgroundColor: theme.palette.themeLighter })),
-                })} />
-        </Stack>
+    return <Stack styles={{ root: { maxWidth: 420 } }}>
+        <FormUi.Section label='Quote line'>
+            <FormUi.Cell label='Product'>
+                <Lookup
+                    context={context}
+                    parameters={{
+                        value: { raw: product, attributes: { Targets: ['product'], DisplayName: 'the catalogue' }, getAllViews: async () => [] },
+                        IsInlineNewEnabled: { raw: false },
+                        EnableNavigation: { raw: false },
+                    }}
+                    onSearch={searchProducts}
+                    onNotifyOutputChanged={outputs => setProduct(outputs.value ?? [])}
+                    onOverrideComponentProps={props => ({
+                        ...props,
+                        onResolveSuggestions: (filter, selected) => withProducts(props.onResolveSuggestions(filter, selected)),
+                        onEmptyResolveSuggestions: selected => withProducts(props.onEmptyResolveSuggestions?.(selected) ?? []),
+                        selectedItems: props.selectedItems?.map(item => ({ ...withProduct(item), itemBackgroundColor: theme.palette.themeLighter })),
+                    })} />
+            </FormUi.Cell>
+        </FormUi.Section>
     </Stack>
 }

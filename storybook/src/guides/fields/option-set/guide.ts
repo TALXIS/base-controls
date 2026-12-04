@@ -18,7 +18,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Open the list.', do: 'click', target: '.ms-ComboBox-Input', pause: 1200 },
                     { say: 'Pick Next day.', do: 'click', target: 'text:Next day', pause: 800 },
-                    { say: 'The field reports it, and the delivery and price follow.', do: 'show', target: 'text:Arrives tomorrow', pause: 2000 },
+                    { say: 'The field reports it, and the delivery follows.', do: 'show', target: '[data-id="cell-delivery"]', pause: 2000 },
                 ],
             },
         },
@@ -43,7 +43,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'The reason is required and still empty.', do: 'click', target: '.ms-ComboBox-Input', pause: 1200 },
                     { say: 'Pick a reason.', do: 'click', target: 'text:Wrong size', pause: 800 },
-                    { say: 'The error is gone, and the return can be sent.', do: 'show', target: 'text:Send return', pause: 2000 },
+                    { say: 'The error is gone.', do: 'show', target: '.ms-ComboBox', pause: 2000 },
                 ],
             },
         },
