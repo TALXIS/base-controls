@@ -1,9 +1,8 @@
 import React from 'react'
-import { DefaultButton, Icon, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { DefaultButton, Icon, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { IDemo, storyHref } from '../demos/demo'
 import { GUIDES, IGuideGroup } from './guide'
-import { LayersDiagram } from './introduction/LayersDiagram'
 import { StartSteps } from './introduction/StartSteps'
 import { GridTile } from './introduction/gallery/GridTile'
 import { PlanTile } from './introduction/gallery/PlanTile'
@@ -221,6 +220,14 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         fontWeight: 400,
         opacity: 0.85,
     },
+    dataLine: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 8,
+        fontSize: 15,
+        color: theme.semanticColors.bodySubtext,
+    },
     portals: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
@@ -368,10 +375,9 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
         <header className={styles.hero}>
             <div className={styles.hosts}>
                 <span className={styles.host}><Icon iconName='Code' />React 16.8 and 17</span>
-                <span className={styles.host}><Icon iconName='PowerApps' />Power Apps PCF</span>
             </div>
             <h1 className={styles.title}>Base Controls</h1>
-            <Text className={styles.tagline}>Business UI for React and Power Apps, ready to ship.</Text>
+            <Text className={styles.tagline}>Business UI for React, ready to ship.</Text>
             <div className={styles.heroActions}>
                 <DefaultButton className={styles.heroPrimary} iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
                 <DefaultButton className={styles.heroSecondary} iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
@@ -418,11 +424,11 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                     </a>
                 </div>
             </div>
-        </section>
-
-        <section className={styles.section} aria-label='Two layers'>
-            <h2 className={styles.sectionTitle}>Two layers</h2>
-            <LayersDiagram />
+            <Text className={styles.dataLine}>
+                <Icon iconName='Database' className={styles.tileArrow} />
+                Data comes from <code>@talxis/client-libraries</code>: in memory, Dataverse or your own API.
+                <Link href={storyHref(guideId('Controls', 'Dataset control'))} target='_top'>Data providers</Link>
+            </Text>
         </section>
 
         <div className={styles.portals}>

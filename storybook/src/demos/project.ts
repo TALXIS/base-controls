@@ -115,7 +115,7 @@ ReactDOM.render(<PcfContextProvider>
 /** The files of a Vite project that runs the example as it runs here. */
 export const createProjectFiles = (parameters: IProjectParameters): IProjectFile[] => [
     { name: 'package.json', language: 'json', purpose: 'React 17 and Fluent UI 8.121.5, the versions the library supports.', code: createPackageJson(parameters) },
-    { name: 'tsconfig.json', language: 'json', purpose: 'Lists the Power Apps and Xrm types the column types use.', code: TSCONFIG },
+    { name: 'tsconfig.json', language: 'json', purpose: 'Adds the type packages the column types use.', code: TSCONFIG },
     { name: 'vite.config.ts', language: 'typescript', purpose: 'The React plugin, nothing else.', code: VITE_CONFIG },
     { name: 'index.html', language: 'html', purpose: 'The page the app mounts into.', code: createIndexHtml(parameters.name) },
     {
