@@ -37,7 +37,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         position: 'fixed',
         zIndex: 999999,
         pointerEvents: 'none',
-        borderRadius: 4,
+        borderRadius: theme.effects.roundedCorner2,
         border: `2px solid ${theme.palette.themePrimary}`,
     },
     label: {
@@ -46,30 +46,28 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         bottom: '100%',
         marginBottom: 4,
         padding: '2px 8px',
-        borderRadius: 10,
+        borderRadius: theme.effects.roundedCorner2,
         whiteSpace: 'nowrap',
         ...theme.fonts.small,
         fontWeight: 600,
         color: theme.palette.white,
         background: theme.palette.themePrimary,
-        boxShadow: theme.effects.elevation8,
     },
     caption: {
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        padding: '8px 12px',
+        padding: '6px 12px',
         marginBottom: 8,
-        borderRadius: 6,
-        color: theme.palette.white,
-        background: `linear-gradient(90deg, ${theme.palette.themeDark}, ${theme.palette.themePrimary})`,
-        boxShadow: theme.effects.elevation8,
+        borderRadius: theme.effects.roundedCorner2,
+        color: theme.semanticColors.bodyText,
+        background: theme.palette.themeLighterAlt,
+        borderLeft: `3px solid ${theme.palette.themePrimary}`,
         animation: `${slideIn} 250ms ease-out`,
     },
     captionText: {
         flex: 1,
         color: 'inherit',
-        fontWeight: 600,
     },
     progress: {
         display: 'flex',
@@ -79,15 +77,21 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         width: 8,
         height: 8,
         borderRadius: '50%',
-        background: 'rgba(255, 255, 255, 0.35)',
+        background: theme.palette.neutralQuaternaryAlt,
         transition: 'background 200ms',
     },
     dotDone: {
-        background: theme.palette.white,
+        background: theme.palette.themePrimary,
+    },
+    icon: {
+        color: theme.palette.themePrimary,
     },
     error: {
         background: theme.semanticColors.errorBackground,
-        color: theme.semanticColors.errorText,
+        borderLeftColor: theme.semanticColors.errorIcon,
+    },
+    errorIcon: {
+        color: theme.semanticColors.errorIcon,
     },
 })
 
@@ -186,7 +190,7 @@ export interface IDemoCaptionProps {
 export const DemoCaption = (props: IDemoCaptionProps) => {
     const styles = useStyles()
     return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={props.error ? `${styles.caption} ${styles.error}` : styles.caption} role='status' aria-live='polite'>
-        <Icon iconName={props.error ? 'Warning' : 'Play'} />
+        <Icon iconName={props.error ? 'Warning' : 'Play'} className={props.error ? styles.errorIcon : styles.icon} />
         <Text key={props.step} className={styles.captionText}>{props.error ?? props.caption}</Text>
         <div className={styles.progress}>
             {Array.from({ length: props.total }, (_, index) => <span key={index} className={index <= props.step ? `${styles.dot} ${styles.dotDone}` : styles.dot} />)}
