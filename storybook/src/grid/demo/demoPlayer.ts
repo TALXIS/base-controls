@@ -1,5 +1,6 @@
 /**
  * Where a demo acts: `cell:<text in the row>/<column name>`, `header:<column name>`, `row:<text in the row>`,
+ * `field:<label>` (the input of the field with that label),
  * `text:<visible text>` (also found in callouts and menus outside the preview), or a CSS selector.
  */
 export type IDemoTarget = string
@@ -112,16 +113,35 @@ const findInScope = (scope: HTMLElement, kind: string, value: string, target: ID
             return smallest([...scope.querySelectorAll(`.ag-header-cell[col-id="${CSS.escape(value)}"]`)])
         case 'text':
             return findText(scope, value)
+        case 'field':
+            return findField(scope, value)
         default:
             return smallest([...scope.querySelectorAll(target)])
     }
+}
+
+const INPUT_SELECTOR = 'input:not([type=hidden]), textarea, [role=combobox], [role=checkbox], [role=switch], button'
+
+const findField = (scope: HTMLElement, label: string) => {
+    const labels = [...scope.querySelectorAll('label, span, div')].filter(element => element.children.length === 0 && textOf(element) === label && isVisible(element))
+    for (const element of labels) {
+        let ancestor = element.parentElement
+        while (ancestor && ancestor !== scope.parentElement) {
+            const inputs = [...ancestor.querySelectorAll<HTMLElement>(INPUT_SELECTOR)].filter(isVisible)
+            if (inputs.length) {
+                return inputs[0]
+            }
+            ancestor = ancestor.parentElement
+        }
+    }
+    return undefined
 }
 
 /** The element a target names in the preview or an open callout, panel or menu; `undefined` while it is not drawn. */
 export const findDemoTarget = (root: HTMLElement, target: IDemoTarget): HTMLElement | undefined => {
     const separator = target.indexOf(':')
     const kind = separator > 0 ? target.slice(0, separator) : ''
-    const isKnownKind = ['cell', 'row', 'header', 'text'].includes(kind)
+    const isKnownKind = ['cell', 'row', 'header', 'text', 'field'].includes(kind)
     const value = isKnownKind ? target.slice(separator + 1) : target
     for (const scope of [root, ...layersOf()]) {
         const element = findInScope(scope, isKnownKind ? kind : '', value, target)
