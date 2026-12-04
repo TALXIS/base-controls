@@ -33,11 +33,9 @@ import 'leaflet/dist/leaflet.css'; // once per app, for LeafletMap
 
 ```tsx
 import 'leaflet/dist/leaflet.css';
-import { initializeIcons } from '@fluentui/react';
-import { AppThemeProvider, DatasetControl, LeafletMap, PcfContextProvider } from '@talxis/base-controls';
+import ReactDOM from 'react-dom';
+import { App, DatasetControl, LeafletMap } from '@talxis/base-controls';
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries';
-
-initializeIcons();
 
 const CAPITALS = [
   { name: 'Prague', lat: 50.0755, lng: 14.4378 },
@@ -61,13 +59,11 @@ const loadCities = async () => ({
 
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' };
 
-export const App = () => <PcfContextProvider>
-  <AppThemeProvider>
-    <DatasetControl onLoad={loadCities}>
-      <LeafletMap fieldMapping={FIELD_MAPPING} height='440px' />
-    </DatasetControl>
-  </AppThemeProvider>
-</PcfContextProvider>;
+const Capitals = () => <DatasetControl onLoad={loadCities}>
+  <LeafletMap fieldMapping={FIELD_MAPPING} height='440px' />
+</DatasetControl>;
+
+ReactDOM.render(<App><Capitals /></App>, document.getElementById('root'));
 ```
 
 ## API

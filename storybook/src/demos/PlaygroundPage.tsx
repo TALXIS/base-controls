@@ -4,37 +4,18 @@ import { GridExampleRunner } from '../grid/GridExampleRunner'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 import type { IDemo } from './demo'
 import { AI_KNOWLEDGE_TOPICS } from '../ai/aiPrompt'
+import { PageHeader } from '../guides/page-header'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
-        padding: '16px 20px 32px',
+        padding: '24px 24px 48px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 12,
+        gap: 24,
         color: theme.semanticColors.bodyText,
     },
-    bar: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-        gap: 12,
-    },
-    heading: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-    },
-    title: {
-        margin: 0,
-        fontSize: 24,
-        fontWeight: 600,
-    },
-    subtitle: {
-        color: theme.semanticColors.bodySubtext,
-    },
     starter: {
-        minWidth: 240,
+        minWidth: 280,
     },
 })
 
@@ -85,18 +66,14 @@ export const PlaygroundPage = (props: IPlaygroundPageProps) => {
     const starter = props.demos.find(demo => demo.id === starterId)
 
     return <div className={styles.root}>
-        <div className={styles.bar}>
-            <div className={styles.heading}>
-                <h1 className={styles.title}>Playground</h1>
-                <Text className={styles.subtitle}>Describe an app, or write it. It runs right here.</Text>
-            </div>
+        <PageHeader title='Playground' iconName='TestBeaker' lead='Describe an app, or write it. It runs right here.'>
             <Dropdown
                 className={styles.starter}
                 label='Start from'
                 selectedKey={starterId}
                 options={[{ key: 'blank', text: 'A blank list' }, ...props.demos.map(demo => ({ key: demo.id, text: demo.title }))]}
                 onChange={(_event, option) => setStarterId(String(option!.key))} />
-        </div>
+        </PageHeader>
         {/* keyed: each starter brings its own runner hooks */}
         <StarterRunner key={starterId} starter={starter} />
     </div>

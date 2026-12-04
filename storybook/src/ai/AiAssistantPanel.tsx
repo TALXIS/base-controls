@@ -45,13 +45,21 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     knowledge: {
         borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
-        padding: '4px 12px 8px',
+        padding: '4px 4px 4px 16px',
     },
     knowledgeSummary: {
         display: 'flex',
         alignItems: 'center',
-        gap: 4,
+        justifyContent: 'space-between',
+        gap: 8,
+        minHeight: 40,
         color: theme.semanticColors.bodySubtext,
+    },
+    knowledgePresets: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        marginLeft: -8,
     },
     knowledgeList: {
         display: 'grid',
@@ -112,13 +120,17 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     composer: {
         borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
-        padding: 8,
+        padding: '12px 16px 16px',
         display: 'flex',
-        gap: 6,
-        alignItems: 'flex-end',
+        flexDirection: 'column',
+        gap: 8,
     },
-    input: {
-        flex: 1,
+    composerActions: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        color: theme.semanticColors.bodySubtext,
     },
     handoff: {
         display: 'flex',
@@ -469,9 +481,9 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         const size = knowledge.reduce((total, topic) => total + getAiKnowledgeSize(topic), 0)
         return <div className={styles.knowledge}>
             <div className={styles.knowledgeSummary}>
-                <Text variant='small'>The prompt teaches {knowledge.length} of {AI_KNOWLEDGE_TOPICS.length} parts, {describeSize(size)}</Text>
+                <Text>Teaches {knowledge.length} of {AI_KNOWLEDGE_TOPICS.length} parts, {describeSize(size)}</Text>
                 <ActionButton
-                    iconProps={{ iconName: isKnowledgeOpen ? 'ChevronUp' : 'ChevronDown' }}
+                    iconProps={{ iconName: isKnowledgeOpen ? 'ChevronUp' : 'Settings' }}
                     text={isKnowledgeOpen ? 'Done' : 'Choose'}
                     onClick={() => setIsKnowledgeOpen(current => !current)} />
             </div>
@@ -483,7 +495,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                         checked={knowledge.includes(topic)}
                         onChange={(_event, checked) => toggleTopic(topic, checked)} />)}
                 </div>
-                <div className={styles.knowledgeSummary}>
+                <div className={styles.knowledgePresets}>
                     <ActionButton text='All' onClick={() => setKnowledge(AI_KNOWLEDGE_TOPICS)} />
                     <ActionButton text='For this page' onClick={() => setKnowledge(getDefaultAiKnowledge(props.knowledge))} />
                 </div>
@@ -535,17 +547,19 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
         {renderKnowledge()}
         <div className={styles.composer}>
             <TextField
-                className={styles.input}
                 multiline
                 autoAdjustHeight
-                rows={1}
+                rows={3}
                 resizable={false}
                 value={draft}
                 placeholder='Describe a change, or paste an AI reply'
                 onChange={(_event, value) => setDraft(value ?? '')}
                 onPaste={onComposerPaste}
                 onKeyDown={onKeyDown} />
-            <PrimaryButton iconProps={{ iconName: 'Copy' }} text='Get prompt' disabled={!draft.trim()} onClick={() => send(draft)} />
+            <div className={styles.composerActions}>
+                <Text variant='small'>Enter sends, Shift+Enter adds a line</Text>
+                <PrimaryButton iconProps={{ iconName: 'Copy' }} text='Get prompt' disabled={!draft.trim()} onClick={() => send(draft)} />
+            </div>
         </div>
     </div>
 }

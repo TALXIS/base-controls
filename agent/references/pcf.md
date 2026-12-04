@@ -1,6 +1,6 @@
 # PCF
 
-Every control runs inside Power Apps as a PCF (Power Apps Component Framework) control. A PCF class (`index.ts`) gets a `context` and a `container` from the host; this library turns them into the providers its controls need (`PcfRoot`), draws them in an isolated iframe away from the host page's CSS (`createPcfFrame` + `PcfEntry`), and ships finished entries for the common cases: a grid over the host's view, a list of views from JSON, and a FormXml form. Read `setup.md` first for packages and the root providers.
+Every control runs inside Power Apps as a PCF (Power Apps Component Framework) control. A PCF class (`index.ts`) gets a `context` and a `container` from the host; this library turns them into the `App` its controls need (`PcfRoot`), draws them in an isolated iframe away from the host page's CSS (`createPcfFrame` + `PcfEntry`), and ships finished entries for the common cases: a grid over the host's view, a list of views from JSON, and a FormXml form. Read `setup.md` first for packages and `App`.
 
 ## Imports
 
@@ -13,7 +13,7 @@ import {
     IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScriptParameters,
     PcfDatasetControlGrid, createPcfDatasetControlGridModules, IPcfDatasetControlGridParameters,
     PcfXrmFormEntry, IPcfXrmFormEntryInputs, IPcfXrmFormEntryRenderProps, IFormConfig, ISaveResponse,
-    PcfContextProvider, PcfContextFactory, usePcfContext, IPcfContext, IControl,
+    App, IAppProps, PcfContextProvider, PcfContextFactory, usePcfContext, IPcfContext, IControl,
 } from '@talxis/base-controls'
 ```
 
@@ -21,7 +21,7 @@ import {
 
 | The PCF shows | Use | The class |
 |---|---|---|
-| Your own UI (any controls), in an iframe away from the host's CSS | `createPcfFrame(key, App)` + `PcfEntry` | `class X extends PcfEntry<IInputs>` |
+| Your own UI (any controls), in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfEntry` | `class X extends PcfEntry<IInputs>` |
 | Your own UI, drawn straight into the host's container | `PcfRoot` in your own `StandardControl` | `ReactDOM.render(<PcfRoot …>)` in `updateView` |
 | The host's view (subgrid, home page) as the library's grid | `createPcfDatasetBindingFrame(key, PcfDatasetBindingGrid)` + `PcfDatasetBindingEntry` + `POWER_APPS_GRID_BODY` | `class X extends PcfDatasetBindingEntry<IInputs>` |
 | Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `createPcfFieldBindingFrame(key, PcfFieldBindingGrid)` + `PcfFieldBindingEntry` | `class X extends PcfFieldBindingEntry<IInputs>` |
@@ -109,17 +109,18 @@ export class Note extends PcfEntry<IInputs, INoteFrameProps> implements Componen
 
 ### `PcfRoot`
 
-`<PcfRoot context={context} state? className?>{children}</PcfRoot>` puts everything a control needs above `children`, in this order:
+`<PcfRoot context={context} state? className?>{children}</PcfRoot>` renders `App` (`setup.md`) with what the PCF was handed, and draws `children` in the host's theme:
 
-| Layer | From |
+| `App` prop or layer | From |
 |---|---|
-| `PcfContextProvider context` | the PCF context; `usePcfContext()` returns it with `formatting` added |
-| `StateProvider` | `new StateStore({ state })` over the dictionary `init` got; none without `state` |
-| `AppThemeProvider theme` | `context.fluentDesignLanguage.applicationTheme` when the host hands one, else the default theme (menus, dialogs, panels) |
-| `ThemeContext theme` | `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()`: the host's Fluent v9 tokens as a v8 theme for the controls |
-| `LabelsProvider labels` | `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`; a key the resx lacks comes back as the key and is skipped (English stays) |
+| `context` | the PCF context; `usePcfContext()` returns it with `formatting` added |
+| `stateStore` | `new StateStore({ state })` over the dictionary `init` got; without `state`, a new in-memory store |
+| `appTheme` | `context.fluentDesignLanguage.applicationTheme` when the host hands one, else the default theme (menus, dialogs, panels) |
+| `labels` | `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`; a key the resx lacks comes back as the key and is skipped (English stays) |
+| `className` | `PcfRoot`'s `className` |
+| `ThemeContext theme`, inside `App` | `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()`: the host's Fluent v9 tokens as a v8 theme for the controls |
 
-It also calls Fluent's `initializeIcons()` once per window.
+`App` also calls Fluent's `initializeIcons()` once per window. Outside Power Apps (a plain React app, a test page) render `App` yourself; `PcfRoot` needs a PCF context.
 
 ### `PcfEntry` and `createPcfFrame`
 
@@ -138,7 +139,7 @@ Fields the subclass can read: `this.context`, `this.container`, `this.state`.
 
 | Name | Notes |
 |---|---|
-| `PcfContextProvider context?` | Reuses every surface the PCF context has (`mode`, `webAPI`, `navigation`, `utils`, `resources`, `factory`, `parameters`, `userSettings`) and adds `formatting` and `client`. Without `context` it builds stand-ins (see `state-and-layout.md`) |
+| `context` on `App` or `PcfContextProvider` | Reuses every surface the PCF context has (`mode`, `webAPI`, `navigation`, `utils`, `resources`, `factory`, `parameters`, `userSettings`) and adds `formatting` and `client`. Without `context` it builds stand-ins (see `state-and-layout.md`) |
 | `usePcfContext()` | `IPcfContext` = `ComponentFramework.Context & { formatting: IFormatting }`; throws outside a provider |
 | `IControl<TParameters, TOutputs, TComponentProps>` | What a field control takes: `{ context: IPcfContext; parameters; state?; onNotifyOutputChanged?(outputs); onOverrideComponentProps? }`. A PCF's `context.parameters` fits `parameters` when the manifest names the bound property `value` |
 | `PcfContextFactory.createContext({ baseContext?, userSettings?, mode?, factory? })` | The same context outside React |
@@ -206,7 +207,7 @@ import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import { PcfRoot } from '@talxis/base-controls'
 import { IInputs, IOutputs } from './generated/ManifestTypes'
-import { App } from './App'
+import { DealsPage } from './DealsPage'
 
 export class Deals implements ComponentFramework.StandardControl<IInputs, IOutputs> {
     private _container!: HTMLDivElement
@@ -222,7 +223,7 @@ export class Deals implements ComponentFramework.StandardControl<IInputs, IOutpu
 
     public updateView(context: ComponentFramework.Context<IInputs>): void {
         this._context = context
-        ReactDOM.render(<PcfRoot context={context} state={this._state}><App /></PcfRoot>, this._container)
+        ReactDOM.render(<PcfRoot context={context} state={this._state}><DealsPage /></PcfRoot>, this._container)
     }
 
     public getOutputs(): IOutputs {
@@ -236,7 +237,7 @@ export class Deals implements ComponentFramework.StandardControl<IInputs, IOutpu
     }
 }
 ```
-Inside `App`, a list remembers its view, sort and columns with a `stateKey` (`state-and-layout.md`). The host page's global CSS reaches this tree; use `createPcfFrame` when it breaks the look.
+Inside `DealsPage`, a list remembers its view, sort and columns with a `stateKey` (`state-and-layout.md`). The host page's global CSS reaches this tree; use `createPcfFrame` when it breaks the look.
 
 **To show any app of yours in an iframe:**
 ```tsx
@@ -302,7 +303,7 @@ export const configureDeals = (parameters: IPcfBindingScriptParameters<IPcfBindi
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import { Spinner } from '@fluentui/react'
-import { AppThemeProvider, IPcfXrmFormEntryInputs, LabelsProvider, PcfContextProvider, PcfXrmFormEntry, XrmForm } from '@talxis/base-controls'
+import { App, IPcfXrmFormEntryInputs, PcfXrmFormEntry, XrmForm } from '@talxis/base-controls'
 
 export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFormEntryInputs, {}> {
     private _entry = new PcfXrmFormEntry<IPcfXrmFormEntryInputs>()
@@ -312,13 +313,9 @@ export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFor
     }
 
     public updateView(context: ComponentFramework.Context<IPcfXrmFormEntryInputs>): void {
-        this._entry.updateView(context, props => ReactDOM.render(<PcfContextProvider context={props.context}>
-            <AppThemeProvider theme={props.theme}>
-                <LabelsProvider labels={props.labels}>
-                    <XrmForm key={props.loadVersion} onLoad={props.onLoad} onFormReady={({ formContext }) => props.onFormReady(formContext)} />
-                </LabelsProvider>
-            </AppThemeProvider>
-        </PcfContextProvider>, props.container), container => ReactDOM.render(<Spinner />, container))
+        this._entry.updateView(context, props => ReactDOM.render(<App context={props.context} appTheme={props.theme} labels={props.labels}>
+            <XrmForm key={props.loadVersion} onLoad={props.onLoad} onFormReady={({ formContext }) => props.onFormReady(formContext)} />
+        </App>, props.container), container => ReactDOM.render(<Spinner />, container))
     }
 
     public getOutputs() {
@@ -353,5 +350,5 @@ The config function, in the web resource: `export const config = ({ setConfig })
 - **Field binding with `DataProvider` `Memory`**: `EntityMetadata` must hold at least `PrimaryIdAttribute`, and each view's `dataSource` is the records array.
 - **`PcfXrmFormEntry` labels** come from plain resx keys `save`, `saving`, `saved`, `unsavedChanges`, `groupedNotificationsSummary`, not the label keys, and its `theme` is the default theme, not the host's.
 - **The dataset grid shows "Save the record to see this data."** on a new record's form until the record is saved; a home page always draws.
-- **Stand-in `Xrm`.** In a frame without a page `Xrm` (a test harness), the first `PcfContextProvider` installs one whose Web API and navigation throw.
+- **Stand-in `Xrm`.** In a frame without a page `Xrm` (a test harness), the first `App` or `PcfContextProvider` installs one whose Web API and navigation throw.
 - **React 18 `createRoot`** is outside the peer range; use `ReactDOM.render`.

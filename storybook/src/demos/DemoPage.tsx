@@ -3,6 +3,7 @@ import { Icon, ITheme, Link, mergeStyleSets, MessageBar, MessageBarType, Stack, 
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { IDemo, storyHref } from './demo'
 import { createProjectFiles } from './project'
+import { PageHeader } from '../guides/page-header'
 import { ProjectFiles } from './ProjectFiles'
 
 const NO_EXTRAS = () => ({})
@@ -18,15 +19,6 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         '@media (max-width: 640px)': {
             padding: '16px 12px 32px',
         },
-    },
-    icon: {
-        fontSize: 32,
-        color: theme.palette.themePrimary,
-    },
-    title: {
-        ...theme.fonts.xxLarge,
-        margin: 0,
-        fontWeight: 600,
     },
     subtext: {
         color: theme.semanticColors.bodySubtext,
@@ -66,14 +58,9 @@ export const DemoPage = (props: IDemoPageProps) => {
     const projectFiles = React.useMemo(() => createProjectFiles({ name: toPackageName(demo.title), files: demo.files, appProps: demo.appProps }), [demo])
 
     return <Stack className={styles.root} tokens={{ childrenGap: 24 }}>
-        <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 16 }}>
-            <Icon iconName={demo.iconName} className={styles.icon} />
-            <Stack tokens={{ childrenGap: 4 }}>
-                <h1 className={styles.title}>{demo.title}</h1>
-                <Text variant='mediumPlus' className={styles.subtext}>{demo.pitch}</Text>
-                <Text className={styles.subtext}>{demo.features.join(' · ')}</Text>
-            </Stack>
-        </Stack>
+        <PageHeader title={demo.title} iconName={demo.iconName} lead={demo.pitch} trail='Example apps'>
+            <Text className={styles.subtext}>{demo.features.join(' · ')}</Text>
+        </PageHeader>
         {demo.files.some(file => AG_GRID_ENTERPRISE_PATTERN.test(file.code)) && <MessageBar isMultiline={false} messageBarType={MessageBarType.info}>
             Uses AG Grid Enterprise, which needs an <Link href='https://www.ag-grid.com/license-pricing/' target='_blank'>AG Grid licence</Link>.
         </MessageBar>}

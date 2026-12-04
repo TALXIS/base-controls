@@ -12,14 +12,15 @@ import {
     IRibbonUiCommandBarRenderProps, IRibbonUiShimmerRenderProps,
     CommandBar, ICommandBarProps, IUiCommand, toCommandBarItem, WrapCompactProvider,
     DatasetControl, IDatasetControlRibbonProps, DATASET_CONTROL_RIBBON_COMMAND_IDS,
-    PcfContextProvider, AppThemeProvider,
+    App,
 } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
 
 ```tsx
-import { AppThemeProvider, IRibbonCommand, PcfContextProvider, Ribbon } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, IRibbonCommand, Ribbon } from '@talxis/base-controls'
 
 const callServer = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
@@ -36,11 +37,9 @@ const loadCommands = async (): Promise<IRibbonCommand[]> => {
     ]
 }
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <Ribbon onLoad={loadCommands} />
-    </AppThemeProvider>
-</PcfContextProvider>
+const Toolbar = () => <Ribbon onLoad={loadCommands} />
+
+ReactDOM.render(<App><Toolbar /></App>, document.getElementById('root'))
 ```
 
 ## API
@@ -263,7 +262,7 @@ const commands: IUiCommand[] = [
 - **Hooks mutate the objects `onLoad` returned.** Only the array is copied. If `onLoad` returns module-level constant commands, a hook that appends to `label` accumulates across reloads; return fresh objects or assign (not append) in hooks.
 - **`onLoad` is not re-run when it changes.** The ribbon reads the latest function only when it loads; call `reload()` after state it depends on changes.
 - **Ids drive the running state.** Two actions with the same `id` disable together; keep ids unique and stable.
-- **Missing root providers.** Like every runtime control, `Ribbon` throws without `PcfContextProvider` and `AppThemeProvider` above it.
+- **No `App` above it.** Like every runtime control, `Ribbon` throws without the PCF context and theme `App` provides.
 - **`DatasetControl.Ribbon` has no `onSetup`/`align` prop.** Use `control.parts.observe('ribbon', …)` from the DatasetControl's `onSetup`; alignment follows the header region.
 - **Try again creates a new `IRibbon`.** Refs and listeners set in `onSetup` are set again; ones set elsewhere point at the destroyed ribbon.
 - **`placeholder` is not a ribbon piece.** Replace the loading state with `components.shimmer`.

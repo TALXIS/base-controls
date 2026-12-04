@@ -1,9 +1,10 @@
 import React from 'react'
-import { DefaultButton, DocumentCard, DocumentCardDetails, DocumentCardTitle, DocumentCardType, Icon, ITheme, Link, mergeStyleSets, PrimaryButton, Stack, Text, useTheme } from '@fluentui/react'
+import { DefaultButton, Icon, IconButton, Link, PrimaryButton, Stack, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { IDemo, storyHref } from '../demos/demo'
 import { GUIDES, IGuideGroup } from './guide'
 import { StartSteps } from './introduction/StartSteps'
+import { getIntroductionPageStyles } from './introduction/styles'
 import { GridTile } from './introduction/gallery/GridTile'
 import { PlanTile } from './introduction/gallery/PlanTile'
 import { MapTile } from './introduction/gallery/MapTile'
@@ -11,80 +12,21 @@ import { FormTile } from './introduction/gallery/FormTile'
 import { ChecklistTile } from './introduction/gallery/ChecklistTile'
 import FIRST_LIST from './introduction/GridExample.tsx?raw'
 
-const getStyles = (theme: ITheme) => mergeStyleSets({
-    root: {
-        maxWidth: 1280,
-        margin: '0 auto',
-        padding: '40px 24px 64px',
-        color: theme.semanticColors.bodyText,
-        '@media (max-width: 640px)': {
-            padding: '20px 12px 48px',
-        },
-    },
-    title: {
-        ...theme.fonts.superLarge,
-        margin: 0,
-        fontWeight: 600,
-        '@media (max-width: 640px)': {
-            ...theme.fonts.xxLarge,
-            fontWeight: 600,
-        },
-    },
-    tagline: {
-        ...theme.fonts.xLarge,
-        fontWeight: 400,
-        color: theme.semanticColors.bodySubtext,
-    },
-    code: {
-        ...theme.fonts.small,
-        display: 'inline-block',
-        maxWidth: '100%',
-        boxSizing: 'border-box',
-        padding: '4px 8px',
-        borderRadius: theme.effects.roundedCorner2,
-        overflowX: 'auto',
-        whiteSpace: 'nowrap',
-        fontFamily: 'Consolas, Menlo, monospace',
-        background: theme.palette.neutralLighter,
-    },
-    sectionTitle: {
-        ...theme.fonts.xxLarge,
-        margin: 0,
-        fontWeight: 600,
-    },
-    controlTitle: {
-        ...theme.fonts.xLarge,
-        margin: 0,
-        fontWeight: 600,
-    },
-    icon: {
-        fontSize: 20,
-        color: theme.palette.themePrimary,
-    },
-    subtext: {
-        color: theme.semanticColors.bodySubtext,
-    },
-    preview: {
-        height: 320,
-        padding: 8,
-        overflow: 'hidden',
-        boxSizing: 'border-box',
-        borderRadius: theme.effects.roundedCorner4,
-        border: `1px solid ${theme.semanticColors.bodyDivider}`,
-    },
-    scrolling: {
-        overflowY: 'auto',
-    },
-    cards: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
-        gap: 16,
-    },
-    card: {
-        maxWidth: 'none',
-        minWidth: 0,
-    },
-})
+const INSTALL = 'npm install @talxis/base-controls @talxis/client-libraries'
+
+type ICodeToken = ['keyword' | 'tag' | 'string' | 'text', string]
+
+const MAIN_TSX: ICodeToken[][] = [
+    [['keyword', 'import'], ['text', ' { App, DatasetControl, ClientSideGrid } '], ['keyword', 'from'], ['string', " '@talxis/base-controls'"]],
+    [],
+    [['text', 'ReactDOM.render('], ['tag', '<App>'], ['text', '']],
+    [['text', '    '], ['tag', '<DatasetControl'], ['text', ' onLoad={loadDeals}'], ['tag', '>']],
+    [['text', '        '], ['tag', '<DatasetControl.Body>']],
+    [['text', '            '], ['tag', '<ClientSideGrid />']],
+    [['text', '        '], ['tag', '</DatasetControl.Body>']],
+    [['text', '    '], ['tag', '</DatasetControl>']],
+    [['tag', '</App>'], ['text', ', root)']],
+]
 
 interface ITile {
     title: string
@@ -96,11 +38,11 @@ interface ITile {
 }
 
 const TILES: ITile[] = [
-    { title: 'Grid', label: 'Edit, colour and total', iconName: 'Table', guide: 'Grid', Preview: GridTile },
-    { title: 'Task plan and Gantt', label: 'Drag bars, link tasks', iconName: 'Timeline', guide: 'Task grid and Gantt', Preview: PlanTile },
-    { title: 'Map', label: 'Records as pins', iconName: 'MapPin', guide: 'Map', Preview: MapTile },
-    { title: 'Form and fields', label: 'A field for every data type', iconName: 'ContactCard', guide: 'Form', Preview: FormTile, isScrolling: true },
-    { title: 'Checklist', label: 'Tick, rename, reorder', iconName: 'CheckList', guide: 'Checklist', Preview: ChecklistTile },
+    { title: 'Grid', label: 'Edit in place, colour by value, total any column', iconName: 'Table', guide: 'Grid', Preview: GridTile },
+    { title: 'Task plan and Gantt', label: 'Drag bars, link tasks, plan in a tree', iconName: 'Timeline', guide: 'Task grid and Gantt', Preview: PlanTile },
+    { title: 'Map', label: 'Records as pins, in sync with a list', iconName: 'MapPin', guide: 'Map', Preview: MapTile },
+    { title: 'Form and fields', label: 'A field for every data type, with validation', iconName: 'ContactCard', guide: 'Form', Preview: FormTile, isScrolling: true },
+    { title: 'Checklist', label: 'Tick, rename and reorder over any data', iconName: 'CheckList', guide: 'Checklist', Preview: ChecklistTile },
 ]
 
 const RUNGS: { title: string, cost: string, guide?: string }[] = [
@@ -116,6 +58,8 @@ const go = (storyId: string) => {
     window.open(storyHref(storyId), '_top')
 }
 
+const countGuides = (group: IGuideGroup) => GUIDES.filter(guide => guide.group === group && !guide.parent).length
+
 export interface IIntroductionPageProps {
     apps: IDemo[]
     playgroundId: string
@@ -125,70 +69,145 @@ export interface IIntroductionPageProps {
 /** The landing page: the controls working, and how to start. */
 export const IntroductionPage = (props: IIntroductionPageProps) => {
     const theme = useTheme()
-    const styles = React.useMemo(() => getStyles(theme), [theme])
+    const styles = React.useMemo(() => getIntroductionPageStyles(theme), [theme])
+    const [isCopied, setIsCopied] = React.useState(false)
     const guideId = (group: IGuideGroup, title: string) => GUIDES.find(guide => guide.group === group && guide.title === title && !guide.parent)!.id
+    const tokenClass = { keyword: styles.codeKeyword, tag: styles.codeTag, string: styles.codeString, text: undefined }
 
-    const renderCard = (key: string, href: string, iconName: string, title: string, label: string) => <DocumentCard key={key} className={styles.card} type={DocumentCardType.compact} onClickHref={href} onClickTarget='_top'>
-        <Stack horizontal verticalAlign='center' tokens={{ padding: '0 0 0 16px' }}><Icon iconName={iconName} className={styles.icon} /></Stack>
-        <DocumentCardDetails>
-            <DocumentCardTitle title={title} shouldTruncate />
-            <DocumentCardTitle title={label} shouldTruncate showAsSecondaryTitle />
-        </DocumentCardDetails>
-    </DocumentCard>
+    const copyInstall = async () => {
+        await navigator.clipboard.writeText(INSTALL)
+        setIsCopied(true)
+        window.setTimeout(() => setIsCopied(false), 1500)
+    }
 
-    return <Stack className={styles.root} tokens={{ childrenGap: 48 }}>
-        <Stack horizontalAlign='start' tokens={{ childrenGap: 12 }}>
-            <h1 className={styles.title}>Base Controls</h1>
-            <Text className={styles.tagline}>Business UI for React, ready to ship.</Text>
-            <Stack horizontal wrap tokens={{ childrenGap: 8 }}>
-                <PrimaryButton iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
-                <DefaultButton iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
-                <DefaultButton iconProps={{ iconName: 'Robot' }} text='Build with AI' onClick={() => go(props.buildWithAiId)} />
-                <DefaultButton iconProps={{ iconName: 'TestBeaker' }} text='Playground' onClick={() => go(props.playgroundId)} />
-            </Stack>
-            <code className={styles.code}>npm install @talxis/base-controls @talxis/client-libraries</code>
-        </Stack>
+    const facts = [
+        { value: countGuides('Controls'), label: 'controls' },
+        { value: countGuides('Fields'), label: 'field types' },
+        { value: countGuides('Customise'), label: 'ways to customise' },
+        { value: props.apps.length, label: 'example apps' },
+    ]
 
-        <Stack as='section' aria-label='Controls' tokens={{ childrenGap: 32 }}>
-            <h2 className={styles.sectionTitle}>Controls</h2>
-            {TILES.map(tile => <Stack key={tile.title} tokens={{ childrenGap: 8 }}>
-                <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 12 }}>
-                    <Icon iconName={tile.iconName} className={styles.icon} />
-                    <h3 className={styles.controlTitle}>{tile.title}</h3>
-                    <Text className={styles.subtext}>{tile.label}</Text>
-                    <Link href={storyHref(guideId('Controls', tile.guide))} target='_top'>Open the guide</Link>
+    return <div className={styles.root}>
+        <header className={styles.hero}>
+            <div className={styles.heroText}>
+                <Text className={styles.eyebrow}>React component library</Text>
+                <h1 className={styles.title}>Base Controls</h1>
+                <Text className={styles.tagline}>Grids, Gantt charts, forms and maps over one data layer. Change any piece.</Text>
+                <Stack horizontal wrap tokens={{ childrenGap: 8 }}>
+                    <PrimaryButton className={styles.heroButton} iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
+                    <DefaultButton className={styles.heroButton} iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
                 </Stack>
-                <div className={tile.isScrolling ? `${styles.preview} ${styles.scrolling}` : styles.preview}><tile.Preview /></div>
-            </Stack>)}
-            <Text>
-                Data comes from <code className={styles.code}>@talxis/client-libraries</code>: in memory, Dataverse or your own API. <Link href={storyHref(guideId('Controls', 'Dataset control'))} target='_top'>Data providers</Link>
-            </Text>
-        </Stack>
+                <div className={styles.install}>
+                    <code className={styles.installText}><span className={styles.prompt}>$</span>{INSTALL}</code>
+                    <IconButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} title='Copy' ariaLabel='Copy the install command' onClick={copyInstall} />
+                </div>
+            </div>
+            <div className={styles.codeCard}>
+                <div className={styles.codeHeader}><Icon iconName='FileCode' />src/main.tsx</div>
+                <pre className={styles.code}>{MAIN_TSX.map((line, index) => <div key={index}>
+                    {line.length === 0 ? ' ' : line.map(([kind, text], tokenIndex) => <span key={tokenIndex} className={tokenClass[kind]}>{text}</span>)}
+                </div>)}</pre>
+            </div>
+        </header>
 
-        <Stack as='section' aria-label='Customise' tokens={{ childrenGap: 12 }}>
-            <h2 className={styles.sectionTitle}>Customise, cheapest first</h2>
-            {RUNGS.map((rung, index) => <Stack key={rung.title} horizontal wrap verticalAlign='baseline' tokens={{ childrenGap: 12 }}>
-                <Text className={styles.subtext}>{index + 1}</Text>
-                {rung.guide ? <Link href={storyHref(guideId('Customise', rung.guide))} target='_top'>{rung.title}</Link> : <Text>{rung.title}</Text>}
-                <Text className={styles.subtext}>{rung.cost}</Text>
-            </Stack>)}
-        </Stack>
-
-        <div className={styles.cards}>
-            {renderCard('ai', storyHref(props.buildWithAiId), 'Robot', 'Build with AI', 'npx base-controls-agent')}
-            {renderCard('playground', storyHref(props.playgroundId), 'TestBeaker', 'Playground', 'Write an app in the browser')}
+        <div className={styles.facts}>
+            {facts.map(fact => <div key={fact.label} className={styles.fact}>
+                <Text className={styles.factValue}>{fact.value}</Text>
+                <Text className={styles.factLabel}>{fact.label}</Text>
+            </div>)}
         </div>
 
-        <Stack as='section' aria-label='Start a new app' tokens={{ childrenGap: 16 }}>
-            <h2 className={styles.sectionTitle}>Start a new app</h2>
-            <StartSteps firstList={FIRST_LIST} renderFirstList={() => <GridExampleRunner seedCode={[{ name: 'GridExample.tsx', code: FIRST_LIST }]} tabs={['preview', 'code']} editorHeight='480px' />} />
-        </Stack>
-
-        <Stack as='section' aria-label='Example apps' tokens={{ childrenGap: 16 }}>
-            <h2 className={styles.sectionTitle}>Example apps</h2>
-            <div className={styles.cards}>
-                {props.apps.map(app => renderCard(app.id, storyHref(app.id), app.iconName, app.title, app.tagline))}
+        <section className={styles.section} aria-label='The controls'>
+            <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>The controls</h2>
+                <Text className={styles.sectionLead}>Every one below is live: click, edit and drag.</Text>
             </div>
-        </Stack>
-    </Stack>
+            {TILES.map(tile => <div key={tile.title} className={styles.tile}>
+                <div className={tile.isScrolling ? `${styles.tilePreview} ${styles.tileScroll}` : styles.tilePreview}><tile.Preview /></div>
+                <a className={styles.tileFooter} href={storyHref(guideId('Controls', tile.guide))} target='_top'>
+                    <span className={styles.iconSquare}><Icon iconName={tile.iconName} /></span>
+                    <span className={styles.tileText}>
+                        <Text className={styles.tileTitle}>{tile.title}</Text>
+                        <Text className={styles.tileLabel}>{tile.label}</Text>
+                    </span>
+                    <span className={styles.tileAction}>Open the guide<Icon iconName='ChevronRight' /></span>
+                </a>
+            </div>)}
+            <div className={styles.dataLayer}>
+                <span className={styles.iconSquare}><Icon iconName='Database' /></span>
+                <span className={styles.tileText}>
+                    <Text className={styles.tileTitle}>One data layer under every control</Text>
+                    <Text className={styles.tileLabel}>In memory, Dataverse or your own API, through @talxis/client-libraries.</Text>
+                </span>
+                <Link href={storyHref(guideId('Controls', 'Dataset control'))} target='_top'>Data providers</Link>
+            </div>
+        </section>
+
+        <section className={styles.section} aria-label='Customise'>
+            <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>Make it yours</h2>
+                <Text className={styles.sectionLead}>Change any piece, from a prop to a control of your own. Start with the cheapest.</Text>
+            </div>
+            <div className={styles.tile}>
+                <div className={styles.tilePreview}>
+                    <div className={styles.ladder}>
+                        {RUNGS.map((rung, index) => <a
+                            key={rung.title}
+                            className={styles.rung}
+                            href={rung.guide ? storyHref(guideId('Customise', rung.guide)) : undefined}
+                            target='_top'
+                            style={{ width: `${50 + index * 10}%`, background: `color-mix(in srgb, ${theme.palette.themePrimary} ${45 + index * 11}%, ${theme.palette.themeDarker})` }}>
+                            {rung.title}<span className={styles.rungCost}>{rung.cost}</span>
+                        </a>)}
+                    </div>
+                </div>
+                <a className={styles.tileFooter} href={storyHref(guideId('Customise', 'Slots'))} target='_top'>
+                    <span className={styles.iconSquare}><Icon iconName='Edit' /></span>
+                    <span className={styles.tileText}>
+                        <Text className={styles.tileTitle}>Customise</Text>
+                        <Text className={styles.tileLabel}>Each step does more and costs more code</Text>
+                    </span>
+                    <span className={styles.tileAction}>Open the guide<Icon iconName='ChevronRight' /></span>
+                </a>
+            </div>
+            <div className={styles.portals}>
+                <a className={styles.card} href={storyHref(props.buildWithAiId)} target='_top'>
+                    <span className={styles.iconSquare}><Icon iconName='Robot' /></span>
+                    <Text className={styles.cardTitle}>Build with AI</Text>
+                    <Text className={styles.tileLabel}>Your coding agent learns every control, prop and pattern.</Text>
+                    <code className={styles.cardCode}>npx base-controls-agent</code>
+                </a>
+                <a className={styles.card} href={storyHref(props.playgroundId)} target='_top'>
+                    <span className={styles.iconSquare}><Icon iconName='TestBeaker' /></span>
+                    <Text className={styles.cardTitle}>Playground</Text>
+                    <Text className={styles.tileLabel}>Write an app in the browser and run it, nothing to install.</Text>
+                    <code className={styles.cardCode}>Opens in this tab</code>
+                </a>
+            </div>
+        </section>
+
+        <section className={styles.section} aria-label='Start a new app'>
+            <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>Start a new app</h2>
+                <Text className={styles.sectionLead}>Six steps from an empty folder to a running grid.</Text>
+            </div>
+            <StartSteps firstList={FIRST_LIST} renderFirstList={() => <GridExampleRunner seedCode={[{ name: 'GridExample.tsx', code: FIRST_LIST }]} tabs={['preview', 'code']} editorHeight='480px' />} />
+        </section>
+
+        <section className={styles.section} aria-label='Example apps'>
+            <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>Example apps</h2>
+                <Text className={styles.sectionLead}>Whole apps built from the controls, each with a guided tour.</Text>
+            </div>
+            <div className={styles.apps}>
+                {props.apps.map(app => <a key={app.id} className={styles.card} href={storyHref(app.id)} target='_top'>
+                    <span className={styles.appIcon}><Icon iconName={app.iconName} /></span>
+                    <Text className={styles.cardTitle}>{app.title}</Text>
+                    <Text className={styles.tileLabel}>{app.tagline}</Text>
+                    <Text className={styles.appFeatures}>{app.features.slice(0, 4).join(' · ')}</Text>
+                    <span className={styles.appAction}>{app.demo?.steps ? 'Play the tour' : 'Open the app'}<Icon iconName='ChevronRight' /></span>
+                </a>)}
+            </div>
+        </section>
+    </div>
 }

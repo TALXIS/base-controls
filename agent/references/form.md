@@ -11,7 +11,7 @@ import {
   ControlComponents, FormRibbonComponents, FormUi, FormUiTabComponents, FormUiPivotComponents,
   FORM_LABELS, LabelsProvider, NotificationMessageBar,
   NestedControlRenderer, BaseControls, defineBaseControl,
-  PcfContextProvider, AppThemeProvider, usePcfContext,
+  App, usePcfContext,
 } from '@talxis/base-controls';
 import type {
   IFormProps, IFormApi, IApiField, IFormEventProps, IFormAfterSaveParameters, IValidation, IFormLoadResult,
@@ -34,11 +34,9 @@ import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talx
 
 ```tsx
 import React from 'react';
-import { initializeIcons } from '@fluentui/react';
-import { AppThemeProvider, createMemoryRecord, Form, PcfContextProvider } from '@talxis/base-controls';
+import ReactDOM from 'react-dom';
+import { App, createMemoryRecord, Form } from '@talxis/base-controls';
 import { DataTypes } from '@talxis/client-libraries';
-
-initializeIcons();
 
 // outside the component: onLoad hands the same record on every load
 const account = createMemoryRecord({
@@ -82,7 +80,7 @@ const AccountForm = () => {
   </Form.Root>;
 };
 
-export const App = () => <PcfContextProvider><AppThemeProvider><AccountForm /></AppThemeProvider></PcfContextProvider>;
+ReactDOM.render(<App><AccountForm /></App>, document.getElementById('root'));
 ```
 
 ## API
@@ -236,7 +234,7 @@ What it reads from FormXml: `tab` (`name`, `visible`, `showlabel`, `expanded`, l
 
 Differences from Dataverse: handlers other than OnSave get `{}` as execution context; `getFormType()` always returns `2` (Update); `save()`/`refresh()` ignore their arguments; `tab.setDisplayState()` throws (use `setFocus()`); `control.focus/addNotification/clearNotification`, `attribute.addOption/removeOption/setSubmitMode`, `ui.refreshRibbon/setFormEntityName/close` throw *is not implemented*; `process`, `navigation`, `formSelector`, `quickForms`, `footerSection` are empty. `setValue()` does not run `addOnChange` handlers (as in Dataverse): call `fireOnChange()`. `addOnSave` handlers run before every save (ribbon, auto-save, `data.save()`), only once every value is valid; `context.getEventArgs().preventDefault()` cancels; a returned promise is awaited. `data.refresh()` calls `onFormReady` again with a new `formContext`; handlers on the old one are gone.
 
-PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<XrmForm key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `PcfContextProvider context`, `AppThemeProvider theme` and `LabelsProvider labels`. Full recipe and pitfalls: `pcf.md`.
+PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<XrmForm key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `<App context={context} appTheme={theme} labels={labels}>`. Full recipe and pitfalls: `pcf.md`.
 
 ### `FormV2` (separate, experimental)
 
@@ -309,7 +307,7 @@ The control's error and the lock stay drawn by `Form.Control`/`Form.Cell` when y
 
 - Save blockers: `useForm().addSaveBlocker(blocker)` (XrmForm: `data.entity.addOnSave`).
 - Events: `Form.Root` props, or `useForm().events.addEventListener(...)`.
-- Labels: `FORM_LABELS` keys `form.save`, `form.saving`, `form.saved`, `form.unsavedChanges`; translations `FORM_LABELS_CS`, `_PL`, `_HU`, `_SV`. Override with `<LabelsProvider labels={{ 'form.save': 'Store' }}>`.
+- Labels: `FORM_LABELS` keys `form.save`, `form.saving`, `form.saved`, `form.unsavedChanges`; translations `FORM_LABELS_CS`, `_PL`, `_HU`, `_SV`. Override with `App`'s `labels`, or `<LabelsProvider labels={{ 'form.save': 'Store' }}>` around one form.
 - A field control of your own: `onRenderControl` + `useField()`; or `defineBaseControl`.
 
 ## Recipes
@@ -479,8 +477,8 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 
 ## Pitfalls
 
-- **Controls throw or never draw** without the root providers. Fix: `PcfContextProvider` (pass the PCF `context` in a PCF) and `AppThemeProvider` above the form (see `setup.md`).
-- **`Form.Root` calls Fluent's `initializeIcons()` when its module loads**; calling it again yourself logs Fluent's re-registration warnings. Harmless; skip your own call if the warnings matter.
+- **Controls throw or never draw** without `App` above the form. Fix: wrap the app in `App`, passing the PCF `context` in a PCF (see `setup.md`).
+- **Fluent warns *Some icons were re-registered***. `Form.Root` calls `initializeIcons()` when its module loads, and `App` calls it again. Harmless; do not add a call of your own.
 - **`reload()` keeps unsaved changes** when `onLoad` returns the same record (the form never resets it); it drops them only when `onLoad` builds a new record. Never build the record in the component body: it is rebuilt every render.
 - **Changing `onLoad` or `enableAutoSave` does nothing** after mount. Fix: give `Form.Root` a new `key`.
 - **`createMemoryRecord({ onSave })` has no effect** → the parameter is `save`.
@@ -496,7 +494,7 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 - **Breakpoints follow the container width**, not the window: a form in a 600px panel uses `sm`.
 - **`form.save()` rejects** when a save blocker or the record's save throws; **Save** and auto-save swallow it after `onError`. Fix: `try { await form.save() } catch {}` in your handlers.
 - **`useForm()` does not re-render**. Fix: `useField`, `useValidationSummary`, or subscribe to `form.events` in an effect (returning the remover).
-- **`Lookup` throws *Utility.getEntityMetadata is not implemented*** outside a model-driven app: it reads each target's metadata from `window.Xrm`. Fix: pass `onSearch`, and after `PcfContextProvider` has made the fallback `Xrm`, `Object.assign(window.Xrm.Utility, { getEntityMetadata: async name => ({ LogicalName, DisplayName }) })`. Its record click and New record call `context.navigation.openForm`, which throws there too: set `EnableNavigation`/`IsInlineNewEnabled` to `false`, or hand it a context whose `openForm` returns `{ savedEntityReference }`.
+- **`Lookup` throws *Utility.getEntityMetadata is not implemented*** outside a model-driven app: it reads each target's metadata from `window.Xrm`. Fix: pass `onSearch`, and after `App` has made the fallback `Xrm`, `Object.assign(window.Xrm.Utility, { getEntityMetadata: async name => ({ LogicalName, DisplayName }) })`. Its record click and New record call `context.navigation.openForm`, which throws there too: set `EnableNavigation`/`IsInlineNewEnabled` to `false`, or hand it a context whose `openForm` returns `{ savedEntityReference }`.
 - **A field control is read only only through `context.mode.isControlDisabled`**; `ForceDisable` is read by nothing. Fix: `context={{ ...context, mode: { ...context.mode, isControlDisabled: true } }}`.
 - **A `Decimal` of `type: 'Currency'` starts empty** without `value.formatted`. Fix: `formatted: context.formatting.formatCurrency(raw, precision)`; text written with a symbol other than the user's does not parse back.
 - **`Decimal` and `Duration` report text that does not parse as the text itself**, though `outputs.value` is typed `number`. Check `typeof outputs.value === 'number'`. `DateTime` can do the same with a string; check `instanceof Date`.

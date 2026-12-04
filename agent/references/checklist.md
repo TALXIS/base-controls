@@ -18,11 +18,9 @@ import { css, Icon, mergeStyles } from '@fluentui/react'
 
 ```tsx
 import React from 'react'
-import { initializeIcons } from '@fluentui/react'
-import { AppThemeProvider, Checklist, DatasetControl, IChecklistFieldMapping, PcfContextProvider, sortChecklistProvider } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, Checklist, DatasetControl, IChecklistFieldMapping, sortChecklistProvider } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
-
-initializeIcons()
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }
 
@@ -40,15 +38,13 @@ const provider = new MemoryDataProvider({
     ],
 })
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='360px'>
-            <DatasetControl.Body>
-                <Checklist fieldMapping={FIELD_MAPPING} />
-            </DatasetControl.Body>
-        </DatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>
+const LaunchChecklist = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='360px'>
+    <DatasetControl.Body>
+        <Checklist fieldMapping={FIELD_MAPPING} />
+    </DatasetControl.Body>
+</DatasetControl>
+
+ReactDOM.render(<App><LaunchChecklist /></App>, document.getElementById('root'))
 ```
 
 ## API

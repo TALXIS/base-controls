@@ -41,7 +41,7 @@ import { EventEmitter } from '@talxis/client-libraries'
 | React to something that happened (data loaded, command ran, status changed) | `x.events.addEventListener('on…', cb)` → returns remover | 7 |
 | Run your own code under the control's spinner + error dialog | `runtime.execute(operation, parameters)` | 7/8 |
 | A control that must load before it draws, with retry and spinner | Your own `Runtime` in a `RuntimeHost` (`runtime.md`) | 8 |
-| Translate or reword built-in strings | `<LabelsProvider labels={{ 'key': 'text' }}>` | – |
+| Translate or reword built-in strings | `<App labels={{ 'key': 'text' }}>`, or `<LabelsProvider labels={…}>` around one part | – |
 | Register something globally for good | `define<Thing>(…)` (only `defineLabels`) | – |
 
 Where to put code that extends a mounted control: its `onSetup(runtime)` prop (called for every new runtime, before it loads), or a module's `onLoad(host)`. Both run again on every remount, so whatever they add is added to the new runtime.

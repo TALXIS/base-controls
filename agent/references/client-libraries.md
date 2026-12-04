@@ -17,22 +17,22 @@ the formatting, not into a control.
 Every value the user reads or types goes through the data layer's formatting: the controls use it, and so must code of
 yours. Never write your own formatting: no `Intl.NumberFormat`, `toLocaleString`, `toFixed` for display, date-fns/dayjs
 `format`, hard-coded `$`, `,` or `M/D/YYYY`. The context's formatting follows the app's culture
-(`PcfContextProvider userSettings`) and the PCF host's user settings; yours would not.
+(`App`'s `userSettings`) and the PCF host's user settings; yours would not.
 
 ## Where it comes from
 
 | Where you are | Get it with |
 |---|---|
-| A React component under `PcfContextProvider` (anything inside the app) | `const { formatting } = usePcfContext()` from `@talxis/base-controls` |
+| A React component inside `App` (anything inside the app) | `const { formatting } = usePcfContext()` from `@talxis/base-controls` |
 | A record's own value, the way the grid and form show it | `record.getFormattedValue('amount')` |
 | A data provider (in `onLoad`, a hook, a module) | `provider.getFormatting()` |
 | Outside React and providers (a script, a test) | `getFormatting({ formatInfoCultureName: 'cs-CZ', locale: 'cs-CZ' })` from `@talxis/client-libraries`; `PcfContextFactory.createContext({ userSettings })` for a whole context |
 
-`usePcfContext()` throws outside `PcfContextProvider`. Pass `usePcfContext().formatting` as `formatting` to a
+`usePcfContext()` throws outside `App` (or a `PcfContextProvider`). Pass `usePcfContext().formatting` as `formatting` to a
 `MemoryDataProvider` or `FetchXmlDataProvider` so its records format in the same culture as the rest of the app
 (without it a provider uses `window.Xrm`'s user settings, or en-US).
 
-To change the culture of the whole app: `<PcfContextProvider userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>`.
+To change the culture of the whole app: `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>`.
 `lcid` sets the language of words (month names, durations), `formatInfoCultureName` the patterns, separators and
 currency symbol. Every control and every `usePcfContext().formatting` follows at once.
 
@@ -136,6 +136,6 @@ Everything else the package exports is typed in `node_modules/@talxis/client-lib
 
 - **`formatPercent(42.5)` writes `4,250%`.** It takes a fraction: `formatPercent(value / 100)`.
 - **`format` on a date string returns the string.** Hand it a `Date`; a record's own value formats with `record.getFormattedValue`.
-- **Numbers in the wrong culture after switching language.** The culture is `PcfContextProvider userSettings`; a provider built without `formatting: usePcfContext().formatting` keeps its own.
+- **Numbers in the wrong culture after switching language.** The culture is `App`'s `userSettings`; a provider built without `formatting: usePcfContext().formatting` keeps its own.
 - **A hand-written `$` or `Kč`.** The symbol is `formatting.numberFormattingInfo.currencySymbol`, or pass `symbol` to `formatCurrency`.
 - **`formatTime` writes the date too.** For a time alone: `dayjs(date).format(formatting.dateFormattingInfo.shortTimePattern)` (`2:30 PM`, cs-CZ `14:30`); the patterns are dayjs tokens.

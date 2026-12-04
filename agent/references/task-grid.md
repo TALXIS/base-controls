@@ -18,11 +18,9 @@ Every `create*Module` named under Modules, every `I…` type, `useTaskGridServic
 
 ```tsx
 import React from 'react'
-import { initializeIcons } from '@fluentui/react'
-import { AppThemeProvider, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, PcfContextProvider, TaskDatasetControl, TaskGrid, createTaskEditingModule, createTaskDraggingModule } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, createTaskEditingModule, createTaskDraggingModule } from '@talxis/base-controls'
 import type { IColumn, IRawRecord } from '@talxis/client-libraries'
-
-initializeIcons()
 
 //a lookup value is an array with one reference
 const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
@@ -53,18 +51,16 @@ const loadTasks = async (taskRuntime: ITaskRuntime): Promise<ITaskGridLoadResult
 const controlModules = [createTaskDraggingModule()]
 const gridModules = [createTaskEditingModule()]
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <TaskDatasetControl onLoad={loadTasks} modules={controlModules} enableCreation enableEditing enableDeletion height='480px'>
-            <DatasetControl.Header>
-                <DatasetControl.Header.End><TaskDatasetControl.Ribbon /><TaskDatasetControl.Settings /></DatasetControl.Header.End>
-            </DatasetControl.Header>
-            <DatasetControl.Body>
-                <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
-            </DatasetControl.Body>
-        </TaskDatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>
+const Plan = () => <TaskDatasetControl onLoad={loadTasks} modules={controlModules} enableCreation enableEditing enableDeletion height='480px'>
+    <DatasetControl.Header>
+        <DatasetControl.Header.End><TaskDatasetControl.Ribbon /><TaskDatasetControl.Settings /></DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Body>
+        <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
+    </DatasetControl.Body>
+</TaskDatasetControl>
+
+ReactDOM.render(<App><Plan /></App>, document.getElementById('root'))
 ```
 
 ## API

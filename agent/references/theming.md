@@ -1,11 +1,11 @@
 # Theming
 
-A theme is a Fluent UI v8 `ITheme` (colours, fonts, effects) that every control draws in, down to the menus and panels it opens. Generate one from three colours (primary, background, text) with the theme builder, set it once at the root with `AppThemeProvider`, and give an area its own look with `ThemeProvider`. Read the theme in your own components with `useTheme()` and derive status colours with `getTintColors`.
+A theme is a Fluent UI v8 `ITheme` (colours, fonts, effects) that every control draws in, down to the menus and panels it opens. Generate one from three colours (primary, background, text) with the theme builder, set it once for the whole app with `App`'s `appTheme`, and give an area its own look with `ThemeProvider`. Read the theme in your own components with `useTheme()` and derive status colours with `getTintColors`.
 
 ## Imports
 
 ```ts
-import { AppThemeContext, AppThemeProvider, createThemeBuilder, getTextColorForBackground, getTintColors, ITheme, IThemeBuilderSource, IThemeColors, IThemeEdit, ITintColors, ITintStrength, IUseThemeBuilderParameters, mixColors, ThemeContext, ThemeProvider, useAppTheme, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { App, AppThemeContext, AppThemeProvider, createThemeBuilder, getTextColorForBackground, getTintColors, ITheme, IThemeBuilderSource, IThemeColors, IThemeEdit, ITintColors, ITintStrength, IUseThemeBuilderParameters, mixColors, ThemeContext, ThemeProvider, useAppTheme, useTheme, useThemeBuilder } from '@talxis/base-controls'
 ```
 
 Import `ITheme` from `@talxis/base-controls` (it extends Fluent's with `effects.underlined?`).
@@ -14,7 +14,8 @@ Import `ITheme` from `@talxis/base-controls` (it extends Fluent's with `effects.
 
 ```tsx
 import React from 'react'
-import { AppThemeProvider, ClientSideGrid, DatasetControl, PcfContextProvider, useThemeBuilder } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, ClientSideGrid, DatasetControl, useThemeBuilder } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
 
 const createDeals = () => new MemoryDataProvider({
@@ -26,22 +27,22 @@ const createDeals = () => new MemoryDataProvider({
     ],
 })
 
-export const App = () => {
+const BrandedDeals = () => {
     const [colors, setColors] = React.useState({ primary: '#0f7b8a', background: '#f4fafb', text: '#12313a' })
     //same object across renders while the colours stay the same
     const theme = useThemeBuilder({ colors })
-    return <PcfContextProvider>
-        <AppThemeProvider theme={theme}>
-            <input type='color' value={colors.primary} onChange={event => setColors({ ...colors, primary: event.target.value })} />
-            {/* a control reads the theme as it mounts: remount on change */}
-            <DatasetControl key={theme.id} onLoad={async () => ({ provider: createDeals() })} height='400px'>
-                <DatasetControl.Body>
-                    <ClientSideGrid />
-                </DatasetControl.Body>
-            </DatasetControl>
-        </AppThemeProvider>
-    </PcfContextProvider>
+    return <App appTheme={theme}>
+        <input type='color' value={colors.primary} onChange={event => setColors({ ...colors, primary: event.target.value })} />
+        {/* a control reads the theme as it mounts: remount on change */}
+        <DatasetControl key={theme.id} onLoad={async () => ({ provider: createDeals() })} height='400px'>
+            <DatasetControl.Body>
+                <ClientSideGrid />
+            </DatasetControl.Body>
+        </DatasetControl>
+    </App>
 }
+
+ReactDOM.render(<BrandedDeals />, document.getElementById('root'))
 ```
 
 ## API
@@ -50,7 +51,8 @@ export const App = () => {
 
 | Name | Props | Notes |
 |---|---|---|
-| `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), `className`, `style`, any `div` attribute, `ref` | The application's theme. Sets `AppThemeContext` (surfaces: callouts, menus, tooltips, panels, dialogs, pickers) and themes and paints its `div`. Required above every control |
+| `App` | `appTheme?: ITheme`, `className?` and the rest (`setup.md`) | The root of every app. Its `appTheme` is the application's theme; it renders an `AppThemeProvider` with it |
+| `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), `className`, `style`, any `div` attribute, `ref` | The application's theme. Sets `AppThemeContext` (surfaces: callouts, menus, tooltips, panels, dialogs, pickers) and themes and paints its `div`. Required above every control; `App` renders one, so use it yourself only for an area whose surfaces need another application theme |
 | `ThemeProvider` | same as above | An area in another theme (a dark banner, a card). Renders a `div` painted with `bodyBackground`, `bodyText` and the theme's font unless `applyTo='none'`. Does not change the app theme |
 | `ThemeContext` | `theme?: ITheme`, `children` | Same theming as `ThemeProvider` without an element; cheap enough per list item or grid cell |
 | `AppThemeContext` | `React.Context<ITheme \| undefined>` | Raw context; prefer `useAppTheme()` |
@@ -61,8 +63,8 @@ Without `theme`, each provider takes the Fluent theme above it, else the builder
 
 | Name | Signature | Notes |
 |---|---|---|
-| `useTheme()` | `() => ITheme` | Nearest `ThemeProvider`/`ThemeContext` theme; throws outside an `AppThemeProvider` |
-| `useAppTheme()` | `() => ITheme` | The app theme; throws `Base Controls need an AppThemeProvider above them` outside one |
+| `useTheme()` | `() => ITheme` | Nearest `ThemeProvider`/`ThemeContext` theme; throws outside an `AppThemeProvider` (and so outside `App`) |
+| `useAppTheme()` | `() => ITheme` | The app theme; throws `Base Controls need an AppThemeProvider above them` outside `App` or an `AppThemeProvider` |
 | `useThemeBuilder(source, parameters?)` | `(IThemeBuilderSource, IUseThemeBuilderParameters) => ITheme` | Memoised on `source.theme`, the three colours, `tint.hue`, `tint.strength`, `edit.key` |
 
 `IThemeBuilderSource = { colors: IThemeColors } | { theme: ITheme } | { fluentDesignLanguage: ComponentFramework.FluentDesignState }`
@@ -109,7 +111,7 @@ The grid draws the colour through `getTintColors`, so a light hue still reads on
 
 ## Recipes
 
-**To build from brand colours:** `const theme = useThemeBuilder({ colors: { primary: '#5B5FC7', background: '#ffffff', text: '#242424' } })`
+**To build from brand colours:** `const theme = useThemeBuilder({ colors: { primary: '#5B5FC7', background: '#ffffff', text: '#242424' } })`, then `<App appTheme={theme}>`.
 
 **To build a dark theme:** `useThemeBuilder({ colors: { primary: '#7f85f5', background: '#292929', text: '#ffffff' } })`
 
@@ -175,7 +177,9 @@ const Help = () => {
 }
 ```
 
-**To show two themes side by side:** wrap each half in its own `ThemeProvider theme={...}`; one `AppThemeProvider` stays at the root.
+**To show two themes side by side:** wrap each half in its own `ThemeProvider theme={...}`; the app theme stays on `App`.
+
+**To draw an area's menus and dialogs in another theme too:** wrap the area in `<AppThemeProvider theme={darkTheme}>` inside `App`.
 
 ## Pitfalls
 

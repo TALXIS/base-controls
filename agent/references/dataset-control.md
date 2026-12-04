@@ -9,7 +9,7 @@ import {
     DatasetControl, ClientSideGrid, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule,
     useDatasetControlRegion, useDatasetControlHeader, useProvidePart, useCompact, useControlStateStore,
     createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule,
-    PcfContextProvider, AppThemeProvider, StateProvider, StateStore, LabelsProvider, WrapCompactProvider, Panel, LeafletMap,
+    App, StateStore, LabelsProvider, WrapCompactProvider, Panel, LeafletMap,
 } from '@talxis/base-controls'
 import type {
     IDatasetControl, IDatasetControlStore, IDatasetControlViewsStore, IDatasetControlView, IDatasetControlViewDefinition,
@@ -25,11 +25,9 @@ import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/client-l
 
 ```tsx
 import * as React from 'react'
-import { initializeIcons } from '@fluentui/react'
-import { AppThemeProvider, ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore, PcfContextProvider } from '@talxis/base-controls'
+import * as ReactDOM from 'react-dom'
+import { App, ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/client-libraries'
-
-initializeIcons()
 
 const COLUMNS: IColumn[] = [
     { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true },
@@ -62,31 +60,29 @@ const loadDeals = async (): Promise<IDatasetControlViewsStore> => {
     }
 }
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <DatasetControl onLoad={loadDeals} height='480px'>
-            <DatasetControl.Header>
-                <DatasetControl.Header.Start><DatasetControl.ViewSwitcher /></DatasetControl.Header.Start>
-                <DatasetControl.Header.End>
-                    <DatasetControl.Ribbon />
-                    <DatasetControl.EditColumns />
-                    <DatasetControl.QuickFind />
-                </DatasetControl.Header.End>
-            </DatasetControl.Header>
-            <DatasetControl.Notifications />
-            <DatasetControl.Body>
-                <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' })]} />
-            </DatasetControl.Body>
-            <DatasetControl.Footer>
-                <DatasetControl.Footer.Start><DatasetControl.PageSizeSwitcher /></DatasetControl.Footer.Start>
-                <DatasetControl.Footer.End><DatasetControl.Pagination /></DatasetControl.Footer.End>
-            </DatasetControl.Footer>
-        </DatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>
+const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
+    <DatasetControl.Header>
+        <DatasetControl.Header.Start><DatasetControl.ViewSwitcher /></DatasetControl.Header.Start>
+        <DatasetControl.Header.End>
+            <DatasetControl.Ribbon />
+            <DatasetControl.EditColumns />
+            <DatasetControl.QuickFind />
+        </DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Notifications />
+    <DatasetControl.Body>
+        <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+    </DatasetControl.Body>
+    <DatasetControl.Footer>
+        <DatasetControl.Footer.Start><DatasetControl.PageSizeSwitcher /></DatasetControl.Footer.Start>
+        <DatasetControl.Footer.End><DatasetControl.Pagination /></DatasetControl.Footer.End>
+    </DatasetControl.Footer>
+</DatasetControl>
+
+ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 ```
 
-`PcfContextProvider` and `AppThemeProvider` are required once at the app root (controls throw without them); `StateProvider` and `LabelsProvider` are optional.
+`App` is required once at the app root: it provides the PCF context and the theme every control throws without (`setup.md`).
 
 ## API
 
@@ -293,7 +289,7 @@ Module instance (`control.modules.get('userQueries')` / `useDatasetControlModule
 
 ### Labels
 
-Override strings with `<LabelsProvider labels={{ 'emptyState.noRecordsFound': 'Nothing here' }}>`. Sets: `DATASET_CONTROL_LABELS` (`dataset.unsavedChangesConfirmation`), `VIEW_SWITCHER_LABELS`, `QUICK_FIND_LABELS` (`quickFind.searchPlaceholder` uses `{{ collection }}` = metadata `DisplayCollectionName`), `PAGINATION_LABELS`, `PAGE_SIZE_SWITCHER_LABELS`, `EMPTY_STATE_LABELS`, `EDIT_COLUMNS_LABELS`, `RIBBON_LABELS`, `USER_QUERIES_LABELS`; Czech: `…_CS` or `CZECH_LABELS`.
+Override strings with `App`'s `labels`, or with `<LabelsProvider labels={{ 'emptyState.noRecordsFound': 'Nothing here' }}>` around one control. Sets: `DATASET_CONTROL_LABELS` (`dataset.unsavedChangesConfirmation`), `VIEW_SWITCHER_LABELS`, `QUICK_FIND_LABELS` (`quickFind.searchPlaceholder` uses `{{ collection }}` = metadata `DisplayCollectionName`), `PAGINATION_LABELS`, `PAGE_SIZE_SWITCHER_LABELS`, `EMPTY_STATE_LABELS`, `EDIT_COLUMNS_LABELS`, `RIBBON_LABELS`, `USER_QUERIES_LABELS`; Czech: `…_CS` or `CZECH_LABELS`.
 
 ## Recipes
 
@@ -382,7 +378,7 @@ const userViews = createUserQueriesModule({ createStore: () => new ApiViewsStore
 const saved: IStateDictionary = JSON.parse(localStorage.getItem('app.state') ?? '{}')
 const store = new StateStore({ state: saved }) //writes into `saved` in place
 const persist = () => localStorage.setItem('app.state', JSON.stringify(saved))
-//<StateProvider store={store}><DatasetControl stateKey='deals' …><ClientSideGrid stateKey='grid' /></DatasetControl></StateProvider>
+//<App stateStore={store}><DatasetControl stateKey='deals' …><ClientSideGrid stateKey='grid' /></DatasetControl></App>
 ```
 Kept per view: provider columns, linking, sorting, filtering, page, page size, search, selection, plus part state (grid scroll with its own `stateKey`). Call `persist()` after the control unmounts or on a timer (see Pitfalls). Reset: new view `id`, new `stateKey`, or `store.delete('deals')` before mount.
 
@@ -445,7 +441,7 @@ const quickFind: Partial<IDatasetControlUiQuickFindComponents> = {
 
 ## Pitfalls
 
-- **Missing root providers** → controls throw. Wrap the app once in `PcfContextProvider` and `AppThemeProvider` (error dialog, Try-again details and Manage-views delete confirm use the PCF context); call `initializeIcons()` once.
+- **No `App` around the app** → controls throw (error dialog, Try-again details and Manage-views delete confirm use the PCF context). Wrap the app once in `App`.
 - **One provider reused across loads** → the control destroys it on view switch, reload, failed load and unmount. Create it inside `onLoad`, keep raw rows outside. To share it, `destroyProviderOnUnmount={false}` and destroy it yourself.
 - **`provider.setColumns`/`setLinking` in `getView`** → overwritten. Return `columns`/`linking`; set only filter, sorting, etc. on the provider.
 - **View column missing** → a column the provider does not offer is dropped (console warning). Offer it via `provider.hooks.availableColumns` or give it a `dataType`.

@@ -18,7 +18,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 
 ## Before you write code
 
-1. Read `references/setup.md` once per project: packages, types, root providers, CSS.
+1. Read `references/setup.md` once per project: packages, types, `App` (the root every control needs), CSS.
 2. Find the task in the table below and read the reference files it names. Read `references/extension-model.md` before any customisation beyond props.
 3. Use only APIs the references or the package's own types (`node_modules/@talxis/base-controls/dist/index.d.ts`, `.../dist/controls/task-grid/gantt/index.d.ts`) show. Never guess a prop, slot, hook, module or export.
 4. Typecheck what you wrote. The library's types are strict and catch a wrong slot or hook shape.
@@ -37,9 +37,9 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | A bar of commands | `Ribbon`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
 | Records from memory, Dataverse or your own API | `MemoryDataProvider`, `FetchXmlDataProvider`, or a `DataProvider` subclass | `data-providers.md` |
 | An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parsing`), `record.getFormattedValue` | `client-libraries.md` |
-| Your brand's colours, dark mode | `AppThemeProvider`, `useThemeBuilder`, `ThemeProvider` | `theming.md` |
-| Another language, or your own wording | `LabelsProvider`, `CZECH_LABELS` and the other label maps | `localization.md` |
-| Users coming back to the state they left | `StateProvider`, `stateKey` | `state-and-layout.md` |
+| Your brand's colours, dark mode | `useThemeBuilder` into `App`'s `appTheme`; `ThemeProvider` for one area | `theming.md` |
+| Another language, or your own wording | `App`'s `labels` (`CZECH_LABELS` and the other label maps) and `userSettings`; `LabelsProvider` for one part | `localization.md` |
+| Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` |
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a runtime on `RuntimeLifecycle` | `runtime.md` |
 | A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfRoot`, `createPcfFrame` + `PcfEntry`, `PcfDatasetBindingEntry`, `PcfFieldBindingEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
@@ -78,7 +78,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 
 ## Rules that prevent most bugs
 
-- Wrap the app once in `PcfContextProvider` and `AppThemeProvider` (and `StateProvider` when state is kept). Call `initializeIcons()` from `@fluentui/react` once.
+- Wrap the app once in `App`: `ReactDOM.render(<App><MyPage /></App>, root)`. It provides the PCF context, state store, theme and strings and loads Fluent's icons. Do not hand-assemble `PcfContextProvider`, `StateProvider`, `AppThemeProvider` and `LabelsProvider` for the root, and do not call `initializeIcons()` yourself. Set the culture, language, theme and store through `App`'s props; a single provider is only for one part of a page. In a PCF, `PcfRoot` renders `App` for you.
 - `DatasetControl` gets its provider from `onLoad`, which runs on every load. Build the provider inside `onLoad` over data kept outside the component; never in render.
 - Format and parse every value with the context's formatting, never your own: `usePcfContext().formatting.formatCurrency(n, 2)`, `formatDateShort(date)`, `formatPercent(fraction)`, `parsing.number.parse(...)`, or `record.getFormattedValue(column)`. No `Intl`, `toLocaleString`, `toFixed` or hard-coded `$` (`client-libraries.md`).
 - `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
@@ -95,7 +95,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 
 | File | Covers |
 |---|---|
-| `references/setup.md` | Install, peer dependencies, CSS, root providers, the `/gantt` entry |
+| `references/setup.md` | Install, peer dependencies, CSS, `App` and the providers it is made of, the `/gantt` entry |
 | `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each |
 | `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports |
 | `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |

@@ -1,0 +1,80 @@
+import { ITheme, mergeStyleSets } from '@fluentui/react'
+
+export const getPageHeaderStyles = (theme: ITheme) => mergeStyleSets({
+    root: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 16,
+        padding: '32px 36px',
+        borderRadius: 14,
+        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        background: theme.palette.neutralLighterAlt,
+        color: theme.semanticColors.bodyText,
+        '@media (max-width: 640px)': {
+            padding: 20,
+        },
+    },
+    trail: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 8,
+        ...theme.fonts.small,
+        fontWeight: 600,
+        letterSpacing: '0.08em',
+        textTransform: 'uppercase',
+        color: theme.semanticColors.bodySubtext,
+        'a': {
+            fontWeight: 600,
+        },
+    },
+    heading: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        minWidth: 0,
+    },
+    badge: {
+        flex: '0 0 auto',
+        width: 48,
+        height: 48,
+        borderRadius: 12,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 24,
+        color: theme.palette.white,
+        background: theme.palette.themePrimary,
+    },
+    title: {
+        margin: 0,
+        fontSize: 40,
+        lineHeight: 1.15,
+        fontWeight: 700,
+        letterSpacing: '-0.02em',
+        '@media (max-width: 640px)': {
+            fontSize: 30,
+        },
+    },
+    lead: {
+        ...theme.fonts.xLarge,
+        lineHeight: 28,
+        maxWidth: 820,
+        color: theme.semanticColors.bodySubtext,
+        'code': {
+            fontFamily: 'Consolas, Menlo, monospace',
+            fontSize: 17,
+            padding: '0 4px',
+            borderRadius: 3,
+            background: theme.palette.neutralLighter,
+        },
+    },
+    extra: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'flex-end',
+        gap: 12,
+        maxWidth: '100%',
+    },
+})

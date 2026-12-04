@@ -19,14 +19,12 @@ All from `@talxis/base-controls` unless noted.
 
 ```tsx
 import * as React from 'react';
-import { initializeIcons } from '@fluentui/react';
+import * as ReactDOM from 'react-dom';
 import {
-    AppThemeProvider, ClientSideGrid, createEditingModule, createFilteringModule, createSortingModule,
-    DatasetControl, IDatasetControlStore, PcfContextProvider,
+    App, ClientSideGrid, createEditingModule, createFilteringModule, createSortingModule,
+    DatasetControl, IDatasetControlStore,
 } from '@talxis/base-controls';
 import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/client-libraries';
-
-initializeIcons();
 
 //kept outside onLoad so saved values survive a reload
 const deals = [
@@ -54,20 +52,18 @@ const loadDeals = async (): Promise<IDatasetControlStore> => ({
     provider: new DealsProvider({ dataSource: deals, metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name', LogicalName: 'deal' }, columns }),
 });
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <DatasetControl onLoad={loadDeals} height='480px'>
-            <DatasetControl.Header>
-                <DatasetControl.Header.End>
-                    <DatasetControl.Ribbon enableSave enableDiscard />
-                </DatasetControl.Header.End>
-            </DatasetControl.Header>
-            <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createSortingModule(), createFilteringModule()]} />
-            </DatasetControl.Body>
-        </DatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>;
+const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
+    <DatasetControl.Header>
+        <DatasetControl.Header.End>
+            <DatasetControl.Ribbon enableSave enableDiscard />
+        </DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Body>
+        <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createSortingModule(), createFilteringModule()]} />
+    </DatasetControl.Body>
+</DatasetControl>;
+
+ReactDOM.render(<App><Deals /></App>, document.getElementById('root'));
 ```
 
 ## API
@@ -95,7 +91,7 @@ Ungrouped, both show the provider's current page. A group fetches at most 5,000 
 | `height` | `string` (CSS length) | none | live | Ignored when the `DatasetControl` has a `height`: the grid then fills its body (`'100%'`). Minimum 220 px. |
 | `className` | `string` | none | live | On the grid root element. |
 | `components` | `IGridComponents` | defaults | live | Overlays and full-width rows; see Slots. |
-| `stateKey` | `string` | none | mount | Keeps scroll row, focused cell and open groups (and modules' state). Scoped per view inside a `DatasetControl`; otherwise in the nearest `StateProvider`. No key: nothing kept. |
+| `stateKey` | `string` | none | mount | Keeps scroll row, focused cell and open groups (and modules' state). Scoped per view inside a `DatasetControl`; otherwise in the nearest store (`App`'s `stateStore` or a `StateProvider`). No key: nothing kept. |
 | `onSetup` | `(grid: IGrid) => void` | none | each mount | New `IGrid` before modules load. Add hooks, subscribe, keep a ref. |
 | `onLoad` | `(grid: IGrid) => void \| Promise<void>` | none | each mount | Awaited after modules load, before AG Grid is created. |
 | `onReady` | `(grid: IGrid) => void` | none | each mount | Once per mount, AG Grid ready; `grid.services.get('gridApi')` works here. |
@@ -338,7 +334,7 @@ Slots are `Partial` objects merged over defaults. Pass a column's slots through 
 | `SELECTION_COLUMN_KEY` | cell: `container`, `checkbox.{onRender, onRenderCheckbox(IUiCheckboxRenderProps)}` (container takes the click); header (`headerComponentParams`): `headerCheckbox.{onRender, onRenderCheckbox}` |
 | `GROUP_EXPANSION_COLUMN_KEY` headerComponentParams | `expandCollapse.{onRender, onRenderButton({ className, action: 'expand' \| 'collapse', title, disabled, onClick })}` |
 
-Restyle module columns from a `columnDefinitions` hook at `GRID_MODULE_PRIORITY.clipboard + 1` (after they exist). Strings: override the label sets with `LabelsProvider`.
+Restyle module columns from a `columnDefinitions` hook at `GRID_MODULE_PRIORITY.clipboard + 1` (after they exist). Strings: override the label sets with `App`'s `labels`, or `LabelsProvider` around one grid.
 
 ### Writing a module
 
@@ -514,7 +510,7 @@ const loadPipeline = async (): Promise<IDatasetControlStore> => {
 
 ## Pitfalls
 
-- **No `DatasetControl` around the grid** → throws *"This component must be rendered inside a DatasetControl."* No root `PcfContextProvider`/`AppThemeProvider` → controls throw.
+- **No `DatasetControl` around the grid** → throws *"This component must be rendered inside a DatasetControl."* No `App` around the app → controls throw.
 - **`useGridModule(name)` throws** (*Nothing is provided as "name"*) when the module is not in `modules`. Use `useGridService('grid').modules.find(name)` for optional modules. `grid.modules.get` in `onSetup` or a priority-0 module's `onLoad` throws too: use `grid.modules.observe(name, …)`.
 - **Grid React hooks outside the grid tree** (in the component that renders the grid) fail: the services context is undefined. Use `onSetup`/`onReady` and keep the `IGrid`.
 - **`gridApi` in `onSetup`/`onLoad`/module `onLoad`** is not there yet: `services.observe('gridApi', …)`; `get('gridApi')` only from `onReady`.

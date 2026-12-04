@@ -25,12 +25,10 @@ import { TaskDatasetControl, TaskGrid, DatasetControl, createTaskEditingModule, 
 
 ```tsx
 import React from 'react'
-import { initializeIcons } from '@fluentui/react'
-import { AppThemeProvider, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, PcfContextProvider, TaskDatasetControl, TaskGrid, createTaskEditingModule } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, createTaskEditingModule } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IColumn, IRawRecord } from '@talxis/client-libraries'
-
-initializeIcons()
 
 const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: [
@@ -60,22 +58,20 @@ const gridModules = [createTaskEditingModule()]
 //the library module is required
 const ganttModules = [createLibraryModule(), createBarDraggingModule(), createTaskTooltipModule()]
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <TaskDatasetControl onLoad={loadTasks} enableCreation enableEditing height='520px'>
-            <DatasetControl.Header>
-                <DatasetControl.Header.Start><TaskGantt.ZoomSlider /></DatasetControl.Header.Start>
-                <DatasetControl.Header.End><TaskDatasetControl.Ribbon /></DatasetControl.Header.End>
-            </DatasetControl.Header>
-            <DatasetControl.Body>
-                <TaskGantt.Split defaultGanttSize={55}>
-                    <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
-                    <TaskGantt modules={ganttModules} />
-                </TaskGantt.Split>
-            </DatasetControl.Body>
-        </TaskDatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>
+const Plan = () => <TaskDatasetControl onLoad={loadTasks} enableCreation enableEditing height='520px'>
+    <DatasetControl.Header>
+        <DatasetControl.Header.Start><TaskGantt.ZoomSlider /></DatasetControl.Header.Start>
+        <DatasetControl.Header.End><TaskDatasetControl.Ribbon /></DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Body>
+        <TaskGantt.Split defaultGanttSize={55}>
+            <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
+            <TaskGantt modules={ganttModules} />
+        </TaskGantt.Split>
+    </DatasetControl.Body>
+</TaskDatasetControl>
+
+ReactDOM.render(<App><Plan /></App>, document.getElementById('root'))
 ```
 
 ## API

@@ -12,7 +12,8 @@ import { createMemoryRecord, DatasetControl, useDataProvider, useDataProviderEve
 ## Minimal usage
 
 ```tsx
-import { AppThemeProvider, ClientSideGrid, createEditingModule, createRowSelectionModule, DatasetControl, PcfContextProvider, useDataProviderEvents } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, ClientSideGrid, createEditingModule, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
 import { PrimaryButton, Text } from '@fluentui/react'
 
@@ -49,18 +50,16 @@ const Summary = () => {
     </>
 }
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <DatasetControl onLoad={async () => ({ provider: createOrder() })} height='400px'>
-            <DatasetControl.Body>
-                <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />
-            </DatasetControl.Body>
-            <DatasetControl.Footer>
-                <DatasetControl.Footer.Start><Summary /></DatasetControl.Footer.Start>
-            </DatasetControl.Footer>
-        </DatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>
+const Order = () => <DatasetControl onLoad={async () => ({ provider: createOrder() })} height='400px'>
+    <DatasetControl.Body>
+        <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />
+    </DatasetControl.Body>
+    <DatasetControl.Footer>
+        <DatasetControl.Footer.Start><Summary /></DatasetControl.Footer.Start>
+    </DatasetControl.Footer>
+</DatasetControl>
+
+ReactDOM.render(<App><Order /></App>, document.getElementById('root'))
 ```
 
 ## API
@@ -217,7 +216,7 @@ provider.addEventListener('onRecordLoaded', record => {
 //a single record, such as one from createMemoryRecord
 customer.expressions.setCurrencySymbolExpression('creditlimit', () => '€')
 ```
-The user's own symbol and number format come from `PcfContextProvider`'s `userSettings` (`state-and-layout.md`).
+The user's own symbol and number format come from `App`'s `userSettings` (`setup.md`).
 
 **To save through your API but keep sorting/paging in the browser:**
 ```ts

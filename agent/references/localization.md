@@ -1,11 +1,11 @@
 # Localization
 
-Every string a control draws is a *label*: a prefixed key such as `'quickFind.searchPlaceholder'` with an English default, declared in a label set with `defineLabels`. A `LabelsProvider` lays strings over everything below it (keys it leaves out fall back to the provider above, then to English), so one provider at the root translates the app and another around one control rewords just it. Dates, numbers and money are not labels: they follow the culture of the PCF context (`PcfContextProvider userSettings`).
+Every string a control draws is a *label*: a prefixed key such as `'quickFind.searchPlaceholder'` with an English default, declared in a label set with `defineLabels`. `App`'s `labels` translate the whole app; a `LabelsProvider` lays strings over one part below it (keys it leaves out fall back to the provider above, then to English), so one around a control rewords just it. Dates, numbers and money are not labels: they follow the culture of the PCF context (`App`'s `userSettings`).
 
 ## Imports
 
 ```ts
-import { BASE_CONTROLS_LABEL_SETS, CZECH_LABELS, defineLabels, getDefinedLabelKeys, GRID_LABELS, HUNGARIAN_LABELS, ILabels, ILabelSet, Labels, LabelsOf, LabelsProvider, LabelsService, POLISH_LABELS, QUICK_FIND_LABELS, SWEDISH_LABELS, translateLabels, useLabels, useLabelsService } from '@talxis/base-controls'
+import { App, BASE_CONTROLS_LABEL_SETS, CZECH_LABELS, defineLabels, getDefinedLabelKeys, GRID_LABELS, HUNGARIAN_LABELS, ILabels, ILabelSet, Labels, LabelsOf, LabelsProvider, LabelsService, POLISH_LABELS, QUICK_FIND_LABELS, SWEDISH_LABELS, translateLabels, useLabels, useLabelsService } from '@talxis/base-controls'
 import { GANTT_LABELS } from '@talxis/base-controls/gantt'
 ```
 
@@ -13,7 +13,8 @@ import { GANTT_LABELS } from '@talxis/base-controls/gantt'
 
 ```tsx
 import React from 'react'
-import { AppThemeProvider, ClientSideGrid, createSortingModule, CZECH_LABELS, DatasetControl, LabelsProvider, PcfContextProvider, usePcfContext } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, ClientSideGrid, createSortingModule, CZECH_LABELS, DatasetControl, usePcfContext } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
 
 //module level: a new object every render rebuilds the labels service
@@ -46,20 +47,17 @@ const Deals = () => {
     </DatasetControl>
 }
 
-export const App = () => <PcfContextProvider userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>
-    <AppThemeProvider>
-        <LabelsProvider labels={OWN_WORDING}>
-            <Deals />
-        </LabelsProvider>
-    </AppThemeProvider>
-</PcfContextProvider>
+ReactDOM.render(<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={OWN_WORDING}>
+    <Deals />
+</App>, document.getElementById('root'))
 ```
 
 ## API
 
 | Name | Signature | Notes |
 |---|---|---|
-| `LabelsProvider` | props `{ labels: Labels } \| { service: LabelsService }`, `children` | `labels` merges over the outer provider; `service` replaces it. Applies to components and to control runtimes mounted below |
+| `App` | `labels?: Labels`, `userSettings?: { lcid?, formatInfoCultureName? }` and the rest (`setup.md`) | The root of every app: its `labels` lie over the English defaults, its `userSettings` set the culture |
+| `LabelsProvider` | props `{ labels: Labels } \| { service: LabelsService }`, `children` | For one part inside the app. `labels` merges over the outer provider (`App`'s included); `service` replaces it. Applies to components and to control runtimes mounted below |
 | `useLabels(set)` | `<T>(set: ILabelSet<T>) => ILabels<T>` | The nearest provider's strings for one set |
 | `ILabels<T>.get(key, variables?)` | `(key: keyof T, variables?: Record<name, string \| number>) => string` | Variables are required (typed) when the default string contains `{{ name }}` |
 | `defineLabels(defaults)` | `<const T extends Labels>(T) => ILabelSet<T>` | Declares a set; throws `The label '<key>' is defined twice.` if another set already defined that key with a different string |
@@ -117,7 +115,7 @@ For each LCID it rewrites `<folder>/<prefix>.<lcid>.resx` (default prefix `trans
 
 ## Recipes
 
-**To switch the whole app to Czech:** `<LabelsProvider labels={CZECH_LABELS}>…</LabelsProvider>` plus `<PcfContextProvider userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>` for formatting.
+**To switch the whole app to Czech:** `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={CZECH_LABELS}>…</App>`. `labels` translate the strings, `userSettings` format dates, numbers and money.
 
 **To reword a few strings and keep the rest:**
 ```tsx
@@ -126,10 +124,17 @@ const WORDING = {
     'gridSorting.sortNumberAscending': 'Smallest first',
     'pageSizeSwitcher.recordTotal': 'out of {{ total }}',
 }
-<LabelsProvider labels={WORDING}><Deals /></LabelsProvider>
+<App labels={WORDING}><Deals /></App>
 ```
 
-**To reword one control only:** nest a second `LabelsProvider` around it; it merges over the outer one.
+**To reword one control only:** put a `LabelsProvider` around it inside `App`; it merges over `App`'s `labels`.
+
+**To show one part of a page in another language:** wrap that part in a `LabelsProvider` with the other language's labels, and in a `PcfContextProvider` with its `userSettings` for the values. A nested `PcfContextProvider` builds a sample context of its own; it does not inherit `App`'s.
+```tsx
+<PcfContextProvider userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>
+    <LabelsProvider labels={CZECH_LABELS}><Deals /></LabelsProvider>
+</PcfContextProvider>
+```
 
 **To add a language for the parts you use (type-checked):**
 ```ts
@@ -170,12 +175,10 @@ const Invoice = (props: { lines: string[] }) => {
 
 **To switch language at runtime:**
 ```tsx
-<PcfContextProvider userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }}>
-    <LabelsProvider labels={language.labels}>
-        {/* remount: built cells and headers keep the old text */}
-        <Deals key={language.key} />
-    </LabelsProvider>
-</PcfContextProvider>
+<App userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }} labels={language.labels}>
+    {/* remount: built cells and headers keep the old text */}
+    <Deals key={language.key} />
+</App>
 ```
 
 **To list every key the app may need translated:** `BASE_CONTROLS_LABEL_SETS.flatMap(set => Object.keys(set.defaults))`.
@@ -183,10 +186,11 @@ const Invoice = (props: { lines: string[] }) => {
 ## Pitfalls
 
 - **Text does not change after switching labels.** Components re-render, but what a control already built (grid cells, headers) keeps its text. Remount with a new `key`.
-- **Inline `labels={{ ... }}`** creates a new service each render and re-renders every consumer; define the map at module level or `useMemo` it.
+- **Inline `labels={{ ... }}`** creates a new service each render and re-renders every consumer; define the map at module level or `useMemo` it. The same holds for `App`'s `labels`.
 - **`defineLabels` throws "defined twice".** Two sets used the same key with different strings. Prefix every key with the component name.
 - **Column, view and option names stay English.** They are data (`displayName`, view `name`, `OptionSet[].Label`); translate them where you define them.
-- **Dates/numbers in the wrong format.** Labels do not format values. Set `PcfContextProvider userSettings` and pass `usePcfContext().formatting` to providers.
+- **Dates/numbers in the wrong format.** Labels do not format values. Set `App`'s `userSettings` and pass `usePcfContext().formatting` to providers.
+- **`userSettings` ignored.** They build the sample context, so `App` and `PcfContextProvider` ignore them when handed a `context`; a PCF formats in the host user's culture.
 - **`{{ name }}` shows literally.** `get` renders Liquid only when variables are passed; for a label with placeholders always pass them.
 - **Broken placeholders in a translation** render empty. Copy `{{ … }}` and filters verbatim.
 - **Not every per-language set constant is a public export** (e.g. `QUICK_FIND_LABELS_PL`, `PCF_FRAME_LABELS`, `RUNTIME_EXECUTE_ERROR_LABELS` are not); use the aggregate `POLISH_LABELS` / `HUNGARIAN_LABELS` / `SWEDISH_LABELS` / `CZECH_LABELS` maps or plain keys.

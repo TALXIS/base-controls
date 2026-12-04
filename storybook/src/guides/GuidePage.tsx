@@ -3,6 +3,7 @@ import { Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarT
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { storyHref, toStoryId } from '../demos/demo'
 import { getParent, getSubpages, GUIDES, IGuide, IGuideSection } from './guide'
+import { PageHeader } from './page-header'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -17,58 +18,30 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
             padding: '16px 12px 32px',
         },
     },
-    header: {
-        display: 'flex',
-        gap: 16,
-        alignItems: 'flex-start',
-    },
-    badge: {
-        flex: '0 0 auto',
-        width: 48,
-        height: 48,
-        borderRadius: 8,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: 24,
-        color: theme.palette.themePrimary,
-        background: theme.palette.themeLighterAlt,
-    },
-    heading: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        minWidth: 0,
-    },
-    title: {
-        margin: 0,
-        fontSize: 28,
-        fontWeight: 600,
-        lineHeight: 34,
-    },
-    lead: {
-        fontSize: 16,
-        color: theme.semanticColors.bodySubtext,
-        maxWidth: 900,
-    },
     imports: {
-        alignSelf: 'flex-start',
         display: 'flex',
         alignItems: 'center',
+        gap: 4,
         maxWidth: '100%',
-        overflow: 'hidden',
-        borderRadius: theme.effects.roundedCorner2,
-        border: `1px solid ${theme.palette.neutralQuaternaryAlt}`,
-        paddingLeft: 12,
-        background: theme.palette.neutralLighterAlt,
+        boxSizing: 'border-box',
+        padding: '4px 4px 4px 14px',
+        borderRadius: theme.effects.roundedCorner4,
+        border: `1px solid ${theme.semanticColors.bodyDivider}`,
+        background: theme.semanticColors.bodyBackground,
     },
     importsCode: {
         overflowX: 'auto',
         whiteSpace: 'nowrap',
         fontFamily: 'Consolas, Menlo, monospace',
-        fontSize: 12,
-        color: theme.semanticColors.bodySubtext,
+        fontSize: 13,
+        lineHeight: 22,
         scrollbarWidth: 'none',
+    },
+    codeKeyword: {
+        color: theme.palette.themePrimary,
+    },
+    codeString: {
+        color: theme.semanticColors.bodySubtext,
     },
     section: {
         display: 'flex',
@@ -78,8 +51,10 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     sectionTitle: {
         margin: 0,
-        fontSize: 20,
-        fontWeight: 600,
+        fontSize: 24,
+        lineHeight: 1.25,
+        fontWeight: 700,
+        letterSpacing: '-0.01em',
     },
     license: {
         maxWidth: 900,
@@ -94,10 +69,6 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
             borderRadius: 3,
             background: theme.palette.neutralLighter,
         },
-    },
-    parentLink: {
-        fontSize: 14,
-        fontWeight: 600,
     },
     subpageLink: {
         display: 'inline-flex',
@@ -128,6 +99,11 @@ const renderInline = (text: string) => text.split(/(`[^`]+`)/).map((part, index)
 const AG_GRID_ENTERPRISE_PATTERN = /\b(ServerSideGrid|createServerSideRowModelModule|createCellSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/
 
 const usesAgGridEnterprise = (section: IGuideSection) => section.files.some(file => AG_GRID_ENTERPRISE_PATTERN.test(file.code))
+
+const renderImports = (imports: string, styles: ReturnType<typeof getStyles>) => imports.split(/(\bimport\b|\bfrom\b|'[^']*')/).map((part, index) => {
+    const className = part === 'import' || part === 'from' ? styles.codeKeyword : part.startsWith("'") ? styles.codeString : undefined
+    return <span key={index} className={className}>{part}</span>
+})
 
 const anchorOf = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
@@ -169,18 +145,22 @@ export const GuidePage = (props: IGuidePageProps) => {
     }
 
     return <div className={styles.root}>
-        <div className={styles.header}>
-            <div className={styles.badge}><Icon iconName={guide.iconName} /></div>
-            <div className={styles.heading}>
-                {parent && <Link className={styles.parentLink} href={storyHref(parent.id)} target='_top'>{parent.title}</Link>}
-                <h1 className={styles.title}>{guide.title}</h1>
-                <Text className={styles.lead}>{renderInline(guide.lead)}</Text>
-                <div className={styles.imports}>
-                    <code className={styles.importsCode}>{guide.imports}</code>
-                    <IconButton iconProps={{ iconName: isImportCopied ? 'CheckMark' : 'Copy' }} title='Copy the import' ariaLabel='Copy the import' onClick={copyImports} />
-                </div>
+        <PageHeader
+            title={guide.title}
+            iconName={guide.iconName}
+            lead={renderInline(guide.lead)}
+            trail={<>
+                <span>{guide.group}</span>
+                {parent && <>
+                    <Icon iconName='ChevronRightSmall' />
+                    <Link href={storyHref(parent.id)} target='_top'>{parent.title}</Link>
+                </>}
+            </>}>
+            <div className={styles.imports}>
+                <code className={styles.importsCode}>{renderImports(guide.imports, styles)}</code>
+                <IconButton iconProps={{ iconName: isImportCopied ? 'CheckMark' : 'Copy' }} title='Copy the import' ariaLabel='Copy the import' onClick={copyImports} />
             </div>
-        </div>
+        </PageHeader>
         {guide.sections.map(section => <section key={section.title} id={anchorOf(section.title)} className={styles.section}>
             <h2 className={styles.sectionTitle}>{section.title}</h2>
             <Text className={styles.text}>{renderInline(section.text)}</Text>

@@ -1,6 +1,6 @@
 # Setup
 
-`@talxis/base-controls` is a React 16.8/17 library of business controls (DatasetControl, Grid, TaskGrid + Gantt, Checklist, Form, Map, field controls) built on Fluent UI v8 and the PCF (Power Apps Component Framework) contract. It runs in any React app and inside Power Apps as a PCF control. Read this first: install, the root providers every control needs, and the two ways to host it (your own React app, or a PCF: `pcf.md`).
+`@talxis/base-controls` is a React 16.8/17 library of business controls (DatasetControl, Grid, TaskGrid + Gantt, Checklist, Form, Map, field controls) built on Fluent UI v8 and the PCF (Power Apps Component Framework) contract. It runs in any React app and inside Power Apps as a PCF control. Read this first: install, `App`, which every control needs above it, and the two ways to host it (your own React app, or a PCF: `pcf.md`).
 
 ## Imports
 
@@ -9,7 +9,7 @@
 | `@talxis/base-controls` | Everything except the Gantt chart: controls, providers, theming, labels, state, PCF entries |
 | `@talxis/base-controls/gantt` | `TaskGantt` and its modules (`createLibraryModule`, `createLinksModule`, ...), `GANTT_LABELS`, gantt types. Kept apart because it pulls in `dhtmlx-gantt` and its CSS |
 | `@talxis/client-libraries` | Data providers and data types: `MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider`, `DataTypes`, `IColumn`, `IRecord`, `Operators`, `Type`, `TotalRow` |
-| `@fluentui/react` (v8) | Fluent components you put beside the controls, `initializeIcons` |
+| `@fluentui/react` (v8) | Fluent components you put beside the controls |
 
 ## Install
 
@@ -35,12 +35,8 @@ CSS: none for most controls (styles are `mergeStyleSets` and AG Grid's JS theme)
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { initializeIcons } from '@fluentui/react'
-import { AppThemeProvider, ClientSideGrid, DatasetControl, PcfContextProvider } from '@talxis/base-controls'
+import { App, ClientSideGrid, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
-
-//once per window: the controls draw Fluent's icon font
-initializeIcons()
 
 const ROWS = [
     { dealid: 'd1', name: 'Contoso: CRM rollout', value: 4000, stage: 2 },
@@ -63,31 +59,43 @@ const loadDeals = async () => ({
     }),
 })
 
-const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <DatasetControl onLoad={loadDeals} height='400px'>
-            <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors />
-            </DatasetControl.Body>
-        </DatasetControl>
-    </AppThemeProvider>
-</PcfContextProvider>
+const Deals = () => <DatasetControl onLoad={loadDeals} height='400px'>
+    <DatasetControl.Body>
+        <ClientSideGrid enableOptionSetColors />
+    </DatasetControl.Body>
+</DatasetControl>
 
-ReactDOM.render(<App />, document.getElementById('root'))
+ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 ```
 
 ## API
 
-### Root providers
+### `App`
 
-Put them once around the whole application. Order used by the library's own `PcfRoot`: `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`.
+Wrap the whole application in `App` once. It gives every control below it the PCF context, a state store, the application theme and the strings, and calls Fluent's `initializeIcons()` the first time it renders in a window. Do not assemble the providers below by hand for the root, and do not call `initializeIcons()` yourself.
 
-| Provider | Props | Required | Without it |
+| Prop | Type | Without it |
+|---|---|---|
+| `context` | `ComponentFramework.Context<any>` | A sample context with stand-ins for the host (`state-and-layout.md`). A context you pass keeps its own surfaces; any it lacks gets a stand-in |
+| `userSettings` | `{ lcid?: number; formatInfoCultureName?: string }` | `1033` and `'en-US'`. The culture dates, numbers and money are formatted in; ignored when `context` is given |
+| `stateStore` | `IStateStore` | A new in-memory `StateStore` for this `App` (`state-and-layout.md`) |
+| `labels` | `Labels` | English. Laid over the defaults; keys it leaves out stay English (`localization.md`) |
+| `appTheme` | `ITheme` | The Fluent theme above it, else the default theme. Every control, menu, panel and dialog draws in it (`theming.md`) |
+| `className` | `string` | Put on the `div` `App` paints in the application theme |
+| `children` | `ReactNode` | |
+
+`App` is `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`. `PcfRoot` renders it for a PCF (`pcf.md`).
+
+### The providers inside `App`
+
+Each is exported on its own. Use one inside the app when only part of a page needs something else: an area in another theme, a part in another culture or wording, a part with its own state.
+
+| Provider | Props | Inside an app, for | Without one above a control |
 |---|---|---|---|
-| `PcfContextProvider` | `context?: ComponentFramework.Context<any>`, `userSettings?: { lcid?: number; formatInfoCultureName?: string }`, `children` | yes | controls throw `This component must be rendered within PcfContext.Provider.` |
-| `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), any `div` attribute, `ref` | yes | controls throw `Base Controls need an AppThemeProvider above them` |
-| `StateProvider` | `store?: IStateStore`, `children` | no | every control shares one page-wide in-memory `StateStore` |
-| `LabelsProvider` | `labels: Labels` **or** `service: LabelsService`, `children` | no | English defaults |
+| `PcfContextProvider` | `context?: ComponentFramework.Context<any>`, `userSettings?: { lcid?: number; formatInfoCultureName?: string }`, `children` | Part of a page formatting values in another culture | The control throws `This component must be rendered within PcfContext.Provider.` |
+| `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), any `div` attribute, `ref` | An area whose menus and dialogs draw in another application theme; `ThemeProvider` is enough for an area's own look | The control throws `Base Controls need an AppThemeProvider above them` |
+| `StateProvider` | `store?: IStateStore`, `children` | A part that keeps its state in a store of its own, such as a parent's scope | Every control shares one page-wide in-memory `StateStore` |
+| `LabelsProvider` | `labels: Labels` **or** `service: LabelsService`, `children` | One control or area with other wording or in another language | English defaults |
 
 Details: [state-and-layout.md](state-and-layout.md) (PCF context, state), [theming.md](theming.md), [localization.md](localization.md).
 
@@ -115,7 +123,7 @@ const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskDat
 </TaskDatasetControl>
 ```
 
-**To format for a culture outside Power Apps:** `<PcfContextProvider userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>`.
+**To format for a culture outside Power Apps:** `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>`.
 
 **To unlock AG Grid Enterprise features:** add `createLicenseModule({ key })` to the grid's `modules`.
 
@@ -123,10 +131,10 @@ const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskDat
 
 - **React 18 root API.** Peer range is React 16.8/17 and the library mounts with `ReactDOM.render` (frames, PCF entries). Use `ReactDOM.render`, not `createRoot`.
 - **Fluent above 8.121.5** is outside the peer range; pin `@fluentui/react@8.121.5`.
-- **Squares instead of icons.** Call `initializeIcons()` from `@fluentui/react` once per window. `PcfRoot` does it for you; an isolated frame is its own window and needs its own call.
+- **Squares instead of icons.** Fluent's icon font is not loaded: render the app inside `App`, which loads it once per window. An isolated frame is its own window: render `App` in the frame's content too.
 - **"Hooks can only be called inside of the body of a function component"** when the library is linked locally: two copies of React. Link the host's `react`/`react-dom` into the library (`npm link <path-to-react> <path-to-react-dom>`).
 - **Two copies of `@talxis/client-libraries`** (yours and the library's) break `instanceof` and shared caches. Keep one version: `npm ls @talxis/client-libraries`.
 - **Gantt from the root import** does not exist: import `TaskGantt` and its modules from `@talxis/base-controls/gantt`, and add `createLibraryModule()` (or `createProLibraryModule`) to `TaskGantt`'s `modules`.
-- **`window.Xrm` appears out of nowhere.** Without `window.Xrm`, the first `PcfContextProvider` (no `context`) assigns a stand-in `window.Xrm` whose `WebApi`, `openForm`, `navigateTo` throw. Do not detect "running in Power Apps" with `!!window.Xrm` after a provider has rendered; decide before rendering, or pass the real `context`.
+- **`window.Xrm` appears out of nowhere.** Without `window.Xrm`, the first `App` or `PcfContextProvider` to render assigns a stand-in `window.Xrm`, even when handed a `context`. Its `WebApi`, `openForm` and `navigateTo` throw. Do not detect "running in Power Apps" with `!!window.Xrm` after `App` has rendered; decide before rendering.
 - **Controls keep what they mounted with.** Theme, culture and labels are read at mount; change them and remount the control with a new `key`.
 - **`onLoad` creates the provider on every load.** Keep the rows outside `onLoad`; a `DatasetControl` destroys the provider it returned on unmount and reload unless `destroyProviderOnUnmount={false}`.

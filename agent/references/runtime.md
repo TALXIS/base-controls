@@ -13,7 +13,7 @@ import {
     RuntimeExecuteErrorComponents, NotificationMessageBarComponents,
     LoadingBoundary, LoadingOverlay, ErrorMessageBar, ErrorState, NotificationMessageBar, ErrorBoundary, useErrorBoundary,
     useEventEmitter, useRerender, useControlStateStore, IStateStore, ErrorHelper,
-    PcfContextProvider, AppThemeProvider,
+    App,
 } from '@talxis/base-controls'
 import { EventEmitter } from '@talxis/client-libraries'
 ```
@@ -21,7 +21,8 @@ import { EventEmitter } from '@talxis/client-libraries'
 ## Minimal usage
 
 ```tsx
-import { AppThemeProvider, PcfContextProvider, Runtime, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
+import ReactDOM from 'react-dom'
+import { App, Runtime, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
 import { DefaultButton, PrimaryButton, Text } from '@fluentui/react'
 
 const fetchTotal = async (): Promise<number> => 34500
@@ -57,13 +58,11 @@ const DealSummary = () => {
     </>
 }
 
-export const App = () => <PcfContextProvider>
-    <AppThemeProvider>
-        <RuntimeHost createRuntime={() => new DealSummaryRuntime()}>
-            <DealSummary />
-        </RuntimeHost>
-    </AppThemeProvider>
-</PcfContextProvider>
+const DealSummaryCard = () => <RuntimeHost createRuntime={() => new DealSummaryRuntime()}>
+    <DealSummary />
+</RuntimeHost>
+
+ReactDOM.render(<App><DealSummaryCard /></App>, document.getElementById('root'))
 ```
 
 ## API
@@ -227,7 +226,7 @@ Defaults: `NotificationMessageBarComponents`.
 | `runtime.executor.events` | `onExecuteFailed(error, title?)` |
 | `runtime.notifications.events` | `onNotificationsChanged()` |
 
-### Labels (override by key with `<LabelsProvider labels={{ … }}>`)
+### Labels (override by key with `App`'s `labels`, or `<LabelsProvider labels={{ … }}>` around one control)
 
 `loadingBoundary.loading`, `errorState.heading`, `errorState.details`, `errorState.tryAgain`, `errorMessageBar.details`, `errorMessageBar.tryAgain`, `runtimeExecuteError.title`, `notificationMessageBar.groupedNotificationsSummary`.
 
@@ -372,7 +371,7 @@ const [control, setControl] = React.useState<IDatasetControl>()
 
 - **No event for the first status.** A runtime starts `initializing` without `onStatusChanged`; in `onSetup` read `runtime.lifecycle.getStatus()` once, then listen.
 
-- **Missing root providers.** `RuntimeHost` reads the PCF context (error dialog) and the theme; without `PcfContextProvider` and `AppThemeProvider` above it, it throws. Wrap the app once in both (`<PcfContextProvider>` with no `context` makes a sample context outside Power Apps).
+- **No `App` above it.** `RuntimeHost` reads the PCF context (error dialog) and the theme, and throws without them. Wrap the app once in `App` (without a `context` it makes a sample context outside Power Apps).
 - **`runtime.notifications` throws** until a `RuntimeNotificationBar` is drawn in that host. Read it from `onReady` on, from code that runs after render, or use `runtime.parts.observe('notifications', …)`.
 - **Stale runtime refs.** `remount()` and **Try again** create a new runtime and call `onSetup` again. Keep refs and subscriptions in `onSetup`, not in a one-time effect.
 - **State on the runtime is lost on remount.** Keep it in an `IStateStore` from `useControlStateStore(key)` held outside the host and passed to `createRuntime`.

@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react'
 import { Dropdown, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { storyHref, toStoryId } from './demo'
+import { PageHeader } from '../guides/page-header'
 
 const SKILL = import.meta.glob('../../../agent/SKILL.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const REFERENCES = import.meta.glob('../../../agent/references/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -24,17 +25,6 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         '@media (max-width: 640px)': {
             padding: '24px 16px 48px',
         },
-    },
-    title: {
-        margin: 0,
-        fontSize: 36,
-        fontWeight: 700,
-    },
-    lead: {
-        fontSize: 17,
-        lineHeight: 26,
-        color: theme.semanticColors.bodySubtext,
-        maxWidth: 760,
     },
     section: {
         display: 'flex',
@@ -107,12 +97,7 @@ export const BuildWithAiPage = () => {
     const file = KNOWLEDGE.find(candidate => candidate.name === fileName)
 
     return <div className={styles.root}>
-        <div className={styles.section}>
-            <h1 className={styles.title}>Build with AI</h1>
-            <Text className={styles.lead}>
-                Your coding agent builds with the library, not around it.
-            </Text>
-        </div>
+        <PageHeader title='Build with AI' iconName='Robot' lead='Your coding agent builds with the library, not around it.' />
 
         <div className={styles.section}>
             <Text className={styles.sectionTitle}>In your project</Text>
