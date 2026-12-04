@@ -16,9 +16,12 @@ export const guide: IGuideDefinition = {
             example: 'views',
             demo: {
                 steps: [
-                    { say: 'Open the view menu.', do: 'click', target: 'text:Open tickets', pause: 800 },
-                    { say: 'Pick High priority.', do: 'click', target: 'text:High priority', pause: 1500 },
-                    { say: 'Other rows, other columns.', do: 'show', target: 'header:opened', pause: 1800 },
+                    { say: 'A support lead starts the day: what is urgent?', do: 'click', target: 'text:Open tickets', pause: 700 },
+                    { say: 'A support lead starts the day: what is urgent?', do: 'click', target: 'text:High priority', pause: 1300 },
+                    { say: 'Only the urgent tickets, and an Opened column to see how long they wait.', do: 'show', target: 'header:opened', pause: 1800 },
+                    { say: 'Then a look at what the team closed.', do: 'click', target: 'text:High priority', pause: 700 },
+                    { say: 'Then a look at what the team closed.', do: 'click', target: 'text:Resolved', pause: 1300 },
+                    { say: 'Resolved tickets, with the customer back and no status to read.', do: 'show', target: 'header:customer', pause: 1800 },
                 ],
             },
             suggestions: ['Add a view of the tickets assigned to Anna Novak', 'Open the High priority view first'],
@@ -29,10 +32,13 @@ export const guide: IGuideDefinition = {
             example: 'quick-find',
             demo: {
                 steps: [
-                    { say: 'A star searches inside the text: try *pen.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
-                    { say: 'A star searches inside the text: try *pen.', do: 'type', text: '*pen', pause: 300 },
-                    { say: 'A star searches inside the text: try *pen.', do: 'press', text: 'Enter', pause: 1200 },
-                    { say: 'The gel pen is found, and the count follows.', do: 'show', target: 'text:matches "*pen"', pause: 2000 },
+                    { say: 'Out of pens? Search the stock for pen.', do: 'click', target: 'input[placeholder^="Search"]', pause: 200 },
+                    { say: 'Out of pens? Search the stock for pen.', do: 'type', text: 'pen', pause: 200 },
+                    { say: 'Out of pens? Search the stock for pen.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'Nothing: search matches the start of a name.', do: 'show', target: 'text:0 products match "pen"', pause: 1500 },
+                    { say: 'A star in front searches inside the name: *pen.', do: 'type', text: '*pen', pause: 200 },
+                    { say: 'A star in front searches inside the name: *pen.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'There it is: the black gel pen.', do: 'show', target: 'row:Gel pen, black', pause: 2000 },
                 ],
             },
             suggestions: ['Search the category too', 'Show the search box on the left'],
@@ -43,10 +49,10 @@ export const guide: IGuideDefinition = {
             example: 'paging',
             demo: {
                 steps: [
-                    { say: 'Go to the next page.', do: 'click', target: 'button[aria-label="Next"]', pause: 1500 },
-                    { say: 'Jump to the last page.', do: 'click', target: 'button[aria-label="Last page"]', pause: 1500 },
-                    { say: 'Open the page size to show more orders a page.', do: 'click', target: 'text:61 - 64 of 64', pause: 2000 },
-                    { say: 'Open the page size to show more orders a page.', do: 'press', text: 'Escape', pause: 500 },
+                    { say: '64 orders, five a page. How far back do they go? Jump to the end.', do: 'click', target: 'button[aria-label="Last page"]', pause: 1500 },
+                    { say: 'Thirteen pages is a lot of clicking. Open the page size.', do: 'click', target: 'text:61 - 64 of 64', pause: 900 },
+                    { say: 'Show twenty a page.', do: 'click', target: '[role=menuitem][aria-posinset="3"]', pause: 1500 },
+                    { say: 'Twenty a page: four pages instead of thirteen.', do: 'show', target: 'text:of 64', pause: 2000 },
                 ],
             },
             suggestions: ['Start with 10 orders a page', 'Offer 50 orders a page as well'],

@@ -3,12 +3,15 @@ import { Text } from '@fluentui/react'
 import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
 import { createShipmentsProvider } from './shipments'
 
-const SelectedWeight = () => {
+const VAN_LIMIT_KG = 50
+
+const VanLoad = () => {
     const { formatting } = usePcfContext()
     const provider = useDataProviderEvents(['onRecordsSelected'])
     const shipments = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id])
     const weight = shipments.reduce((sum, shipment) => sum + Number(shipment.getValue('weight')), 0)
-    return <Text>{shipments.length === 0 ? 'Tick shipments to weigh them' : `${shipments.length} selected, ${formatting.formatDecimal(weight, 1)} kg in total`}</Text>
+    const load = `${shipments.length} parcels, ${formatting.formatDecimal(weight, 1)} of the van's ${VAN_LIMIT_KG} kg`
+    return <Text>{weight > VAN_LIMIT_KG ? `${load}: too heavy` : load}</Text>
 }
 
 const loadShipments = async (): Promise<IDatasetControlStore> => {
@@ -23,7 +26,7 @@ const GridExample = () => <DatasetControl onLoad={loadShipments}>
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>
-            <SelectedWeight />
+            <VanLoad />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
 </DatasetControl>

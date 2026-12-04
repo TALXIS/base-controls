@@ -24,7 +24,7 @@ export const DEALS = [
     { dealid: 'd1', name: 'Contoso: CRM rollout', owner: 'Anna Novak', stage: 3, value: 48000, probability: 70, closedate: '2026-12-18', recurring: true, contact: 'buyer@contoso.example' },
     { dealid: 'd2', name: 'Fabrikam: Support renewal', owner: 'Ben Carter', stage: 2, value: 12500, probability: 45, closedate: '2027-01-15', recurring: true, contact: 'it@fabrikam.example' },
     { dealid: 'd3', name: 'Northwind: Data migration', owner: 'Chloé Martin', stage: 1, value: 31000, probability: 20, closedate: '2027-02-27', recurring: false, contact: 'ops@northwind.example' },
-    { dealid: 'd4', name: 'Litware: Licence upgrade', owner: 'David Kim', stage: 4, value: 22000, probability: 90, closedate: '2026-11-20', recurring: true, contact: 'finance@litware.example' },
+    { dealid: 'd4', name: 'Litware: Licence upgrade', owner: 'David Kim', stage: 4, value: 22000, probability: 100, closedate: '2026-11-20', recurring: true, contact: 'finance@litware.example' },
     { dealid: 'd5', name: 'Tailspin Toys: Onboarding', owner: 'Anna Novak', stage: 2, value: 9500, probability: 45, closedate: '2027-01-08', recurring: false, contact: 'hr@tailspin.example' },
     { dealid: 'd6', name: 'Woodgrove: Analytics pilot', owner: 'Ben Carter', stage: 5, value: 56000, probability: 0, closedate: '2026-11-04', recurring: false, contact: 'cio@woodgrove.example' },
     { dealid: 'd7', name: 'Proseware: CRM rollout', owner: 'Chloé Martin', stage: 3, value: 41000, probability: 70, closedate: '2026-12-30', recurring: true, contact: 'sales@proseware.example' },

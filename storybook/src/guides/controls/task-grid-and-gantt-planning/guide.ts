@@ -12,12 +12,14 @@ export const guide: IGuideDefinition = {
     sections: [
         {
             title: 'Tasks that wait',
-            text: 'Arrows link tasks that cannot start before another one ends.',
+            text: 'Arrows link tasks that wait for another, and the store pushes them along when one slips.',
             example: 'dependencies',
             demo: {
                 steps: [
-                    { say: 'Let the packing run late: the arrow into the move doubles back.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"]', by: { x: 140, y: 0 }, pause: 2500 },
-                    { say: 'Move the furniture after it: the arrow runs forward again.', do: 'drag', target: '.gantt_task_line[data-task-id="furniture"]', by: { x: 105, y: 0 }, pause: 2500 },
+                    { say: 'Packing the desks runs six days over: stretch its bar and see what moves.', do: 'drag', target: '.gantt_task_line[data-task-id="desks"] .gantt_task_drag.task_end_date', by: { x: 204, y: 0 }, pause: 2800 },
+                    { say: 'The furniture, the network and the first day wait for it, so they move too.', do: 'show', target: '.gantt_task_line[data-task-id="network"]', pause: 2200 },
+                    { say: 'Pull the network ahead of the furniture: it goes back to wait its turn.', do: 'drag', target: '.gantt_task_line[data-task-id="network"] .gantt_task_content', by: { x: -170, y: 0 }, pause: 2800 },
+                    { say: 'The grid holds the same dates.', do: 'show', target: 'cell:Set up the network/start', pause: 2000 },
                 ],
             },
             suggestions: ['Colour the arrows into the first day in red', 'Start every new dependency from the end of the task before it'],

@@ -15,10 +15,11 @@ export const guide: IGuideDefinition = {
             suggestions: ['Start with English only', 'List the chosen languages under the field'],
             demo: {
                 steps: [
-                    { say: 'Open the list.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1200 },
-                    { say: 'Tick French.', do: 'click', target: 'text:French', pause: 800 },
-                    { say: 'And German.', do: 'click', target: 'text:German', pause: 800 },
-                    { say: 'The field reports every pick: four languages now.', do: 'show', target: '.ms-ComboBox', pause: 2200 },
+                    { say: 'Sofia passes her French exam. Open her languages.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 900 },
+                    { say: 'Tick French: the list stays open for the next one.', do: 'click', target: 'text:French', pause: 1200 },
+                    { say: 'Japanese too: type J, and Enter ticks what it finds.', do: 'type', text: 'J', pause: 700 },
+                    { say: 'Japanese too: type J, and Enter ticks what it finds.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'Close the list: four languages, in the order of the list.', do: 'press', text: 'Escape', pause: 2400 },
                 ],
             },
         },
@@ -29,9 +30,10 @@ export const guide: IGuideDefinition = {
             suggestions: ['Use softer colours', 'Add a Nut-free tag'],
             demo: {
                 steps: [
-                    { say: 'Open the list: each tag in its colour.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1500 },
-                    { say: 'Tick Gluten-free.', do: 'click', target: 'text:Gluten-free', pause: 800 },
-                    { say: 'A new pill appears in its colour.', do: 'show', target: '.talxis__multiSelectOptionSet__colorfulOptions', pause: 2200 },
+                    { say: 'The chef swaps in chickpea flour, so the curry is gluten-free now.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1200 },
+                    { say: 'Tick Gluten-free: the option keeps its colour in the list.', do: 'click', target: 'text:Gluten-free', pause: 1000 },
+                    { say: 'Close the list: a new orange pill joins the others.', do: 'press', text: 'Escape', pause: 600 },
+                    { say: 'Close the list: a new orange pill joins the others.', do: 'show', target: '.talxis__multiSelectOptionSet__colorfulOptions', pause: 2200 },
                 ],
             },
         },
@@ -42,9 +44,9 @@ export const guide: IGuideDefinition = {
             suggestions: ['Require exactly two days', 'Show the error only as a red outline'],
             demo: {
                 steps: [
-                    { say: 'Four days is one too many.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1500 },
-                    { say: 'Untick Friday.', do: 'click', target: 'text:Friday', pause: 800 },
-                    { say: 'Three days: the error is gone.', do: 'show', target: '.ms-ComboBox', pause: 2200 },
+                    { say: 'The farm delivers three days a week at most, and four are ticked.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1400 },
+                    { say: 'Untick Friday: your rule passes and the message goes.', do: 'click', target: 'text:Friday', pause: 1600 },
+                    { say: 'Close the list: Monday to Wednesday it is.', do: 'press', text: 'Escape', pause: 2200 },
                 ],
             },
         },
@@ -54,9 +56,12 @@ export const guide: IGuideDefinition = {
             example: 'read-only',
             demo: {
                 steps: [
-                    { say: 'Click the certificates: the list stays shut.', do: 'click', target: '.ms-ComboBox', pause: 1500 },
-                    { say: 'Unlock the supplier.', do: 'click', target: '.ms-Toggle button', pause: 800 },
-                    { say: 'Now the list opens.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 2200 },
+                    { say: 'An audited supplier is locked: click, and no list opens.', do: 'click', target: '.ms-ComboBox', pause: 1400 },
+                    { say: 'The organic audit passed. Unlock the supplier.', do: 'click', target: '.ms-Toggle button', pause: 800 },
+                    { say: 'Now the list opens. Tick Organic.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 800 },
+                    { say: 'Now the list opens. Tick Organic.', do: 'click', target: 'text:Organic', pause: 1000 },
+                    { say: 'Close the list and lock it again: three certificates, read only.', do: 'press', text: 'Escape', pause: 300 },
+                    { say: 'Close the list and lock it again: three certificates, read only.', do: 'click', target: '.ms-Toggle button', pause: 2200 },
                 ],
             },
         },
@@ -67,8 +72,9 @@ export const guide: IGuideDefinition = {
             suggestions: ['Add a None button that clears the days', 'Close the list after a shortcut is used'],
             demo: {
                 steps: [
-                    { say: 'Open the list: shortcuts sit under the options.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1500 },
-                    { say: 'Click Weekdays: five days at once.', do: 'click', target: 'text:Weekdays', pause: 2200 },
+                    { say: 'The pop-up store opens on weekdays for the winter. Open the days.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1400 },
+                    { say: 'Your Weekdays button sits under the options. One click swaps all seven.', do: 'click', target: 'text:Weekdays', pause: 1800 },
+                    { say: 'Close the list: Monday to Friday.', do: 'press', text: 'Escape', pause: 2200 },
                 ],
             },
         },
