@@ -1,6 +1,7 @@
 import React from 'react'
+import dayjs from 'dayjs'
 import { ProgressIndicator, Stack, Text } from '@fluentui/react'
-import { IRibbon, IRibbonCommand, Ribbon } from '@talxis/base-controls'
+import { IRibbon, IRibbonCommand, Ribbon, usePcfContext } from '@talxis/base-controls'
 
 //stands in for a call to your server
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
@@ -12,6 +13,7 @@ const COMMANDS: IRibbonCommand[] = [
 ]
 
 const GridExample = () => {
+    const { formatting } = usePcfContext()
     const [running, setRunning] = React.useState<string[]>([])
     const [log, setLog] = React.useState<string[]>([])
 
@@ -19,7 +21,7 @@ const GridExample = () => {
         ribbon.events.addEventListener('onBeforeExecute', command => setRunning(labels => [...labels, command.label]))
         ribbon.events.addEventListener('onAfterExecute', command => {
             setRunning(labels => labels.filter(label => label !== command.label))
-            setLog(entries => [`${command.label}: done at ${new Date().toLocaleTimeString()}`, ...entries].slice(0, 3))
+            setLog(entries => [`${command.label}: done at ${dayjs().format(formatting.dateFormattingInfo.shortTimePattern)}`, ...entries].slice(0, 3))
         })
     }
 

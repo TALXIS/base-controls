@@ -1,6 +1,6 @@
 import React from 'react'
 import { Calendar, Stack, SwatchColorPicker, Text, useTheme } from '@fluentui/react'
-import { IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, RibbonUiCommandBarComponents } from '@talxis/base-controls'
+import { IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, RibbonUiCommandBarComponents, usePcfContext } from '@talxis/base-controls'
 
 const COLOURS = [
     { id: 'red', label: 'Red', color: '#d13438' },
@@ -16,6 +16,7 @@ const COMMANDS: IRibbonCommand[] = [
 
 const GridExample = () => {
     const theme = useTheme()
+    const { formatting } = usePcfContext()
     const [colour, setColour] = React.useState(COLOURS[3])
     const [due, setDue] = React.useState(new Date(2026, 11, 18))
 
@@ -55,7 +56,7 @@ const GridExample = () => {
         <Ribbon onLoad={() => COMMANDS} components={components} />
         <Stack tokens={{ padding: '8px 12px' }} styles={{ root: { borderLeft: `4px solid ${colour.color}`, background: theme.palette.neutralLighter } }}>
             <Text variant='mediumPlus'>Open the store in Leeds</Text>
-            <Text variant='small'>{colour.label} · due {due.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</Text>
+            <Text variant='small'>{colour.label} · due {formatting.formatDateLong(due)}</Text>
         </Stack>
     </Stack>
 }

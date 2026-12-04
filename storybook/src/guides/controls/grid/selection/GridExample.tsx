@@ -1,13 +1,14 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
 import { createShipmentsProvider } from './shipments'
 
 const SelectedWeight = () => {
+    const { formatting } = usePcfContext()
     const provider = useDataProviderEvents(['onRecordsSelected'])
     const shipments = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id])
     const weight = shipments.reduce((sum, shipment) => sum + Number(shipment.getValue('weight')), 0)
-    return <Text>{shipments.length === 0 ? 'Tick shipments to weigh them' : `${shipments.length} selected, ${weight.toFixed(1)} kg in total`}</Text>
+    return <Text>{shipments.length === 0 ? 'Tick shipments to weigh them' : `${shipments.length} selected, ${formatting.formatDecimal(weight, 1)} kg in total`}</Text>
 }
 
 const loadShipments = async (): Promise<IDatasetControlStore> => {

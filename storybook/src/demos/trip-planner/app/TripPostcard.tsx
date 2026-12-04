@@ -1,10 +1,11 @@
-import { ILeafletComponents, Map, Field, useMapRecords } from '@talxis/base-controls'
+import { ILeafletComponents, Map, Field, useMapRecords, usePcfContext } from '@talxis/base-controls'
 import { Link } from '@fluentui/react'
 import { TRIP_PINS, useCapital } from './TripPin'
 
 //the postcard: the trip status as its tag, the population next to the largest capital's
 const TripPostcard = () => {
     const { capital, isSelected, toggle } = useCapital()
+    const { formatting } = usePcfContext()
     const largest = useMapRecords().reduce((a, b) => Number(a.getValue('population')) >= Number(b.getValue('population')) ? a : b, capital)
     const share = Number(capital.getValue('population')) / Number(largest.getValue('population')) * 100
 
@@ -16,7 +17,7 @@ const TripPostcard = () => {
                 {/* Field.Value: Map.Popup.Field would format 1958 as 1,958 */}
                 <Field.Value label='In the EU since' iconName='Calendar'>{capital.getValue('euSince')}</Field.Value>
                 <Map.Popup.Field columnName='population' iconName='People' />
-                <Field.Progress percent={share} text={`${Math.round(share)}% of ${largest.getFormattedValue('name')}`} />
+                <Field.Progress percent={share} text={`${formatting.formatPercent(share / 100, 0)} of ${largest.getFormattedValue('name')}`} />
             </Map.Popup.FieldList>
         </Map.Popup.Body>
         <Map.Popup.Footer>

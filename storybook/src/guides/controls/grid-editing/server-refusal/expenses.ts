@@ -32,7 +32,7 @@ class ExpensesProvider extends MemoryDataProvider {
         const amount = Number(record.getValue('amount'))
         const category = Number(record.getValue('category'))
         if (category === 3 && amount > MEAL_LIMIT) {
-            return { recordId: record.getRecordId(), success: false, fields: [], errors: [{ fieldName: 'amount', message: `Meals are paid up to $${MEAL_LIMIT}. Ask your manager to approve the rest.` }] }
+            return { recordId: record.getRecordId(), success: false, fields: [], errors: [{ fieldName: 'amount', message: `Meals are paid up to ${record.getDataProvider().getFormatting().formatCurrency(MEAL_LIMIT, 2)}. Ask your manager to approve the rest.` }] }
         }
         if (category === 2 && amount > HOTEL_NIGHT_LIMIT * 2) {
             return { recordId: record.getRecordId(), success: false, fields: [], errors: [{ message: 'Hotels over $250 a night need a booking made through the travel desk.' }] }
