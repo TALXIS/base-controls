@@ -1,33 +1,18 @@
 import React from 'react'
-import { DefaultButton, Icon, IconButton, Link, PrimaryButton, Stack, Text, useTheme } from '@fluentui/react'
-import { GridExampleRunner } from '../grid/GridExampleRunner'
+import { DefaultButton, Icon, IconButton, Link, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { IDemo, storyHref } from '../demos/demo'
 import { GUIDES, IGuideGroup } from './guide'
-import { StartSteps } from './introduction/StartSteps'
 import { getIntroductionPageStyles } from './introduction/styles'
+import { PageHeader } from './page-header'
 import { GridTile } from './introduction/gallery/GridTile'
 import { PlanTile } from './introduction/gallery/PlanTile'
 import { MapTile } from './introduction/gallery/MapTile'
 import { FormTile } from './introduction/gallery/FormTile'
 import { ChecklistTile } from './introduction/gallery/ChecklistTile'
-import FIRST_LIST from './introduction/GridExample.tsx?raw'
+import { DealsApp } from './introduction/DealsApp'
+import DEALS_APP from './introduction/DealsApp.tsx?raw'
 
 const INSTALL = 'npm install @talxis/base-controls @talxis/client-libraries'
-
-type ICodeToken = ['keyword' | 'tag' | 'string' | 'text', string]
-
-const MAIN_TSX: ICodeToken[][] = [
-    [['keyword', 'import'], ['text', ' { App, DatasetControl, ClientSideGrid }']],
-    [['text', '    '], ['keyword', 'from'], ['string', " '@talxis/base-controls'"]],
-    [],
-    [['text', 'ReactDOM.render('], ['tag', '<App>']],
-    [['text', '    '], ['tag', '<DatasetControl'], ['text', ' onLoad={loadDeals}'], ['tag', '>']],
-    [['text', '        '], ['tag', '<DatasetControl.Body>']],
-    [['text', '            '], ['tag', '<ClientSideGrid />']],
-    [['text', '        '], ['tag', '</DatasetControl.Body>']],
-    [['text', '    '], ['tag', '</DatasetControl>']],
-    [['tag', '</App>'], ['text', ', root)']],
-]
 
 interface ITile {
     title: string
@@ -36,11 +21,12 @@ interface ITile {
     guide: string
     Preview: React.ComponentType
     isScrolling?: boolean
+    isTall?: boolean
 }
 
 const TILES: ITile[] = [
-    { title: 'Grid', label: 'Edit in place, colour by value, total any column', iconName: 'Table', guide: 'Grid', Preview: GridTile },
-    { title: 'Task plan and Gantt', label: 'Drag bars, link tasks, plan in a tree', iconName: 'Timeline', guide: 'Task grid and Gantt', Preview: PlanTile },
+    { title: 'Grid', label: 'Edit in place, colour by value, total any column', iconName: 'Table', guide: 'Grid', Preview: GridTile, isTall: true },
+    { title: 'Task plan and Gantt', label: 'Drag bars, link tasks, plan in a tree', iconName: 'Timeline', guide: 'Task grid and Gantt', Preview: PlanTile, isTall: true },
     { title: 'Map', label: 'Records as pins, in sync with a list', iconName: 'MapPin', guide: 'Map', Preview: MapTile },
     { title: 'Form and fields', label: 'A field for every data type, with validation', iconName: 'ContactCard', guide: 'Form', Preview: FormTile, isScrolling: true },
     { title: 'Checklist', label: 'Tick, rename and reorder over any data', iconName: 'CheckList', guide: 'Checklist', Preview: ChecklistTile },
@@ -55,11 +41,11 @@ const RUNGS: { title: string, cost: string, guide?: string }[] = [
     { title: 'A control of your own', cost: 'build it', guide: 'A control of your own' },
 ]
 
+const TOKEN_PATTERN = /('[^']*'|\b(?:import|from|export|const|async|new)\b|<\/?[A-Z][\w.]*|\/?>)/
+
 const go = (storyId: string) => {
     window.open(storyHref(storyId), '_top')
 }
-
-const countGuides = (group: IGuideGroup) => GUIDES.filter(guide => guide.group === group && !guide.parent).length
 
 export interface IIntroductionPageProps {
     apps: IDemo[]
@@ -73,7 +59,12 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
     const styles = React.useMemo(() => getIntroductionPageStyles(theme), [theme])
     const [isCopied, setIsCopied] = React.useState(false)
     const guideId = (group: IGuideGroup, title: string) => GUIDES.find(guide => guide.group === group && guide.title === title && !guide.parent)!.id
-    const tokenClass = { keyword: styles.codeKeyword, tag: styles.codeTag, string: styles.codeString, text: undefined }
+
+    const [isCodeCopied, setIsCodeCopied] = React.useState(false)
+    const tokenClass = (token: string) => token.startsWith("'") ? styles.codeString : token.startsWith('<') || token.endsWith('>') ? styles.codeTag : styles.codeKeyword
+    const highlight = (code: string) => code.trimEnd().split(TOKEN_PATTERN).map((part, index) => index % 2 === 1
+        ? <span key={index} className={tokenClass(part)}>{part}</span>
+        : part)
 
     const copyInstall = async () => {
         await navigator.clipboard.writeText(INSTALL)
@@ -81,41 +72,21 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
         window.setTimeout(() => setIsCopied(false), 1500)
     }
 
-    const facts = [
-        { value: countGuides('Controls'), label: 'controls' },
-        { value: countGuides('Fields'), label: 'field types' },
-        { value: countGuides('Customise'), label: 'ways to customise' },
-        { value: props.apps.length, label: 'example apps' },
-    ]
+    const copyCode = async () => {
+        await navigator.clipboard.writeText(DEALS_APP)
+        setIsCodeCopied(true)
+        window.setTimeout(() => setIsCodeCopied(false), 1500)
+    }
 
     return <div className={styles.root}>
-        <header className={styles.hero}>
-            <div className={styles.heroText}>
-                <Text className={styles.eyebrow}>React component library</Text>
-                <h1 className={styles.title}>Base Controls</h1>
-                <Text className={styles.tagline}>Grids, Gantt charts, forms and maps over one data layer. Change any piece.</Text>
-                <Stack horizontal wrap tokens={{ childrenGap: 8 }}>
-                    <PrimaryButton className={styles.heroButton} iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
-                    <DefaultButton className={styles.heroButton} iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
-                </Stack>
-                <div className={styles.install}>
-                    <code className={styles.installText}><span className={styles.prompt}>$</span>{INSTALL}</code>
-                    <IconButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} title='Copy' ariaLabel='Copy the install command' onClick={copyInstall} />
-                </div>
+        <PageHeader title='Base Controls' lead='Grids, Gantt charts, forms and maps over one data layer. Change any piece.'>
+            <PrimaryButton iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
+            <DefaultButton iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
+            <div className={styles.install}>
+                <code className={styles.installText}><span className={styles.prompt}>$</span>{INSTALL}</code>
+                <IconButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} title='Copy' ariaLabel='Copy the install command' onClick={copyInstall} />
             </div>
-            <div className={styles.codeCard}>
-                <div className={styles.codeHeader}><Icon iconName='FileCode' />src/main.tsx</div>
-                <pre className={styles.code}>{MAIN_TSX.map((line, index) => <div key={index}>
-                    {line.length === 0 ? ' ' : line.map(([kind, text], tokenIndex) => <span key={tokenIndex} className={tokenClass[kind]}>{text}</span>)}
-                </div>)}</pre>
-            </div>
-            <div className={styles.facts}>
-                {facts.map(fact => <div key={fact.label} className={styles.fact}>
-                    <Text className={styles.factValue}>{fact.value}</Text>
-                    <Text className={styles.factLabel}>{fact.label}</Text>
-                </div>)}
-            </div>
-        </header>
+        </PageHeader>
 
         <section className={styles.section} aria-label='The controls'>
             <div className={styles.sectionHead}>
@@ -123,7 +94,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                 <Text className={styles.sectionLead}>Every one below is live: click, edit and drag.</Text>
             </div>
             {TILES.map(tile => <div key={tile.title} className={styles.tile}>
-                <div className={tile.isScrolling ? `${styles.tilePreview} ${styles.tileScroll}` : styles.tilePreview}><tile.Preview /></div>
+                <div className={[styles.tilePreview, tile.isScrolling && styles.tileScroll, tile.isTall && styles.tileTall].filter(Boolean).join(' ')}><tile.Preview /></div>
                 <a className={styles.tileFooter} href={storyHref(guideId('Controls', tile.guide))} target='_top'>
                     <span className={styles.iconSquare}><Icon iconName={tile.iconName} /></span>
                     <span className={styles.tileText}>
@@ -187,9 +158,19 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
         <section className={styles.section} aria-label='Start a new app'>
             <div className={styles.sectionHead}>
                 <h2 className={styles.sectionTitle}>Start a new app</h2>
-                <Text className={styles.sectionLead}>Six steps from an empty folder to a running grid.</Text>
+                <Text className={styles.sectionLead}>Wrap your app in App once, then render any control.</Text>
             </div>
-            <StartSteps firstList={FIRST_LIST} renderFirstList={() => <GridExampleRunner seedCode={[{ name: 'GridExample.tsx', code: FIRST_LIST }]} tabs={['preview', 'code']} editorHeight='480px' />} />
+            <div className={styles.start}>
+                <div className={styles.startCode}>
+                    <div className={styles.codeHeader}>
+                        <Icon iconName='FileCode' />
+                        <span className={styles.codeFile}>src/DealsApp.tsx</span>
+                        <IconButton iconProps={{ iconName: isCodeCopied ? 'CheckMark' : 'Copy' }} title='Copy' ariaLabel='Copy the file' onClick={copyCode} />
+                    </div>
+                    <pre className={styles.code}>{highlight(DEALS_APP)}</pre>
+                </div>
+                <div className={styles.startPreview}><DealsApp /></div>
+            </div>
         </section>
 
         <section className={styles.section} aria-label='Example apps'>

@@ -1,9 +1,10 @@
 import React from 'react'
-import { Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarType, Text, useTheme } from '@fluentui/react'
+import { Icon, IconButton, ITheme, Link, mergeStyleSets, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { storyHref, toStoryId } from '../demos/demo'
-import { getParent, getSubpages, GUIDES, IGuide, IGuideSection } from './guide'
+import { getParent, getSubpages, GUIDES, IGuide } from './guide'
 import { PageHeader } from './page-header'
+import { LicenceNote } from './licence-note'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -12,7 +13,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         padding: '24px 24px 48px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 56,
+        gap: 40,
         color: theme.semanticColors.bodyText,
         '@media (max-width: 640px)': {
             padding: '16px 12px 32px',
@@ -41,7 +42,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         color: theme.palette.themePrimary,
     },
     codeString: {
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
     },
     section: {
         display: 'flex',
@@ -51,19 +52,15 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     sectionTitle: {
         margin: 0,
-        fontSize: 24,
-        lineHeight: '1.25',
-        fontWeight: 700,
-        letterSpacing: '-0.01em',
-    },
-    license: {
-        maxWidth: 900,
+        ...theme.fonts.large,
+        lineHeight: '1.3',
+        fontWeight: 600,
     },
     text: {
-        ...theme.fonts.mediumPlus,
-        lineHeight: 24,
+        ...theme.fonts.medium,
+        lineHeight: 20,
         maxWidth: 900,
-        color: theme.semanticColors.bodySubtext,
+        color: theme.semanticColors.bodyText,
         'code': {
             fontFamily: 'Consolas, Menlo, monospace',
             fontSize: 13,
@@ -96,11 +93,6 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
 const renderInline = (text: string) => text.split(/(`[^`]+`)/).map((part, index) => part.startsWith('`') && part.endsWith('`')
     ? <code key={index}>{part.slice(1, -1)}</code>
     : <React.Fragment key={index}>{part}</React.Fragment>)
-
-//what pulls in ag-grid-enterprise modules
-const AG_GRID_ENTERPRISE_PATTERN = /\b(ServerSideGrid|createServerSideRowModelModule|createCellSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/
-
-const usesAgGridEnterprise = (section: IGuideSection) => section.files.some(file => AG_GRID_ENTERPRISE_PATTERN.test(file.code))
 
 const renderImports = (imports: string, styles: ReturnType<typeof getStyles>) => imports.split(/(\bimport\b|\bfrom\b|'[^']*')/).map((part, index) => {
     const className = part === 'import' || part === 'from' ? styles.codeKeyword : part.startsWith("'") ? styles.codeString : undefined
@@ -166,9 +158,7 @@ export const GuidePage = (props: IGuidePageProps) => {
         {guide.sections.map(section => <section key={section.title} id={anchorOf(section.title)} className={styles.section}>
             <h2 className={styles.sectionTitle}>{section.title}</h2>
             <Text className={styles.text}>{renderInline(section.text)}</Text>
-            {usesAgGridEnterprise(section) && <MessageBar className={styles.license} isMultiline={false} messageBarType={MessageBarType.info}>
-                Uses AG Grid Enterprise, which needs an <Link href='https://www.ag-grid.com/license-pricing/' target='_blank'>AG Grid licence</Link>.
-            </MessageBar>}
+            <LicenceNote files={section.files} />
             <GridExampleRunner
                 seedCode={section.files}
                 tabs={['preview', 'code']}

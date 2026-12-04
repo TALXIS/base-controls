@@ -51,7 +51,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         background: theme.semanticColors.bodyBackground,
     },
     edited: {
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
         marginRight: 4,
     },
     frame: {

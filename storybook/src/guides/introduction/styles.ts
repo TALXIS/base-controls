@@ -15,10 +15,10 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 40,
-        height: 40,
-        borderRadius: 10,
-        fontSize: 20,
+        width: 32,
+        height: 32,
+        borderRadius: 6,
+        fontSize: 16,
         color: theme.palette.themePrimary,
         background: theme.palette.themeLighterAlt,
     }
@@ -29,70 +29,15 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         root: {
             display: 'flex',
             flexDirection: 'column',
-            gap: 72,
+            gap: 40,
             maxWidth: 1200,
             margin: '0 auto',
-            padding: '40px 24px 80px',
+            padding: '24px 24px 64px',
             color: theme.semanticColors.bodyText,
             '@media (max-width: 640px)': {
                 gap: 48,
                 padding: '16px 12px 48px',
             },
-        },
-        hero: {
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-            alignItems: 'center',
-            columnGap: 48,
-            rowGap: 40,
-            padding: 48,
-            borderRadius: TILE_RADIUS,
-            border: `1px solid ${theme.semanticColors.bodyDivider}`,
-            background: theme.palette.neutralLighterAlt,
-            '@media (max-width: 960px)': {
-                gridTemplateColumns: 'minmax(0, 1fr)',
-                gap: 32,
-                padding: 28,
-            },
-            '@media (max-width: 640px)': {
-                padding: 20,
-            },
-        },
-        heroText: {
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-start',
-            gap: 20,
-            minWidth: 0,
-        },
-        eyebrow: {
-            ...theme.fonts.small,
-            fontWeight: 600,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            color: theme.palette.themePrimary,
-        },
-        title: {
-            margin: 0,
-            fontSize: 56,
-            lineHeight: '1.05',
-            fontWeight: 700,
-            letterSpacing: '-0.02em',
-            '@media (max-width: 640px)': {
-                fontSize: 40,
-            },
-        },
-        tagline: {
-            ...theme.fonts.xLarge,
-            lineHeight: 30,
-            fontWeight: 400,
-            maxWidth: 480,
-            color: theme.semanticColors.bodySubtext,
-        },
-        heroButton: {
-            height: 40,
-            padding: '0 20px',
-            borderRadius: theme.effects.roundedCorner4,
         },
         install: {
             display: 'flex',
@@ -100,7 +45,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             gap: 4,
             maxWidth: '100%',
             boxSizing: 'border-box',
-            padding: '4px 4px 4px 14px',
+            padding: '0 0 0 12px',
             borderRadius: theme.effects.roundedCorner4,
             border: `1px solid ${theme.semanticColors.bodyDivider}`,
             background: theme.semanticColors.bodyBackground,
@@ -114,31 +59,46 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         prompt: {
             marginRight: 8,
             userSelect: 'none',
-            color: theme.semanticColors.bodySubtext,
+            color: theme.palette.neutralSecondary,
         },
-        codeCard: {
+        start: {
             ...tile,
-            minWidth: 0,
+            display: 'flex',
             overflow: 'hidden',
-            boxShadow: theme.effects.elevation16,
+            '@media (max-width: 960px)': {
+                flexDirection: 'column',
+            },
+        },
+        startCode: {
+            flex: '1 1 0',
+            minWidth: 0,
+            borderRight: `1px solid ${theme.semanticColors.bodyDivider}`,
+            background: theme.palette.neutralLighterAlt,
+            '@media (max-width: 960px)': {
+                borderRight: 'none',
+                borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
+            },
         },
         codeHeader: {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            padding: '10px 16px',
+            padding: '0 4px 0 16px',
             borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
             fontFamily: MONOSPACE,
             fontSize: 12,
-            color: theme.semanticColors.bodySubtext,
+            color: theme.palette.neutralSecondary,
+        },
+        codeFile: {
+            flex: 1,
         },
         code: {
             margin: 0,
-            padding: '20px 24px',
+            padding: 16,
             overflowX: 'auto',
             fontFamily: MONOSPACE,
-            fontSize: 13,
-            lineHeight: 22,
+            fontSize: 12,
+            lineHeight: 18,
             color: theme.semanticColors.bodyText,
         },
         codeKeyword: {
@@ -149,48 +109,17 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             color: theme.palette.themeDarkAlt,
         },
         codeString: {
-            color: theme.semanticColors.bodySubtext,
+            color: theme.palette.neutralSecondary,
         },
-        facts: {
-            gridColumn: '1 / -1',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-            paddingTop: 28,
-            borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
-            '@media (max-width: 640px)': {
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                rowGap: 20,
-            },
-        },
-        fact: {
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 2,
-            padding: '0 24px',
-            borderLeft: `1px solid ${theme.semanticColors.bodyDivider}`,
-            selectors: {
-                ':first-child': { paddingLeft: 0, borderLeft: 'none' },
-            },
-            '@media (max-width: 640px)': {
-                padding: 0,
-                borderLeft: 'none',
-            },
-        },
-        factValue: {
-            fontSize: 36,
-            lineHeight: '1.1',
-            fontWeight: 700,
-            letterSpacing: '-0.02em',
-            color: theme.palette.themePrimary,
-        },
-        factLabel: {
-            ...theme.fonts.medium,
-            color: theme.semanticColors.bodySubtext,
+        startPreview: {
+            flex: '1 1 0',
+            minWidth: 0,
+            padding: 8,
         },
         section: {
             display: 'flex',
             flexDirection: 'column',
-            gap: 24,
+            gap: 20,
         },
         sectionHead: {
             display: 'flex',
@@ -199,14 +128,13 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         },
         sectionTitle: {
             margin: 0,
-            fontSize: 32,
-            lineHeight: '1.2',
-            fontWeight: 700,
-            letterSpacing: '-0.01em',
+            ...theme.fonts.large,
+            lineHeight: '1.3',
+            fontWeight: 600,
         },
         sectionLead: {
-            ...theme.fonts.large,
-            color: theme.semanticColors.bodySubtext,
+            ...theme.fonts.medium,
+            color: theme.semanticColors.bodyText,
         },
         tile: {
             ...tile,
@@ -220,6 +148,10 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             overflow: 'hidden',
             boxSizing: 'border-box',
             borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
+        },
+        tileTall: {
+            height: 'auto',
+            minHeight: 320,
         },
         tileScroll: {
             overflowY: 'auto',
@@ -244,11 +176,11 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             minWidth: 0,
         },
         tileTitle: {
-            ...theme.fonts.large,
+            ...theme.fonts.mediumPlus,
             fontWeight: 600,
         },
         tileLabel: {
-            color: theme.semanticColors.bodySubtext,
+            color: theme.palette.neutralSecondary,
         },
         tileAction: {
             display: 'flex',
@@ -318,7 +250,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             },
         },
         cardTitle: {
-            ...theme.fonts.xLarge,
+            ...theme.fonts.mediumPlus,
             fontWeight: 600,
         },
         cardCode: {
@@ -335,15 +267,15 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         },
         appIcon: {
             ...iconSquare,
-            width: 44,
-            height: 44,
-            fontSize: 22,
+            width: 32,
+            height: 32,
+            fontSize: 16,
             color: theme.palette.white,
             background: theme.palette.themePrimary,
         },
         appFeatures: {
             ...theme.fonts.small,
-            color: theme.semanticColors.bodySubtext,
+            color: theme.palette.neutralSecondary,
         },
         appAction: {
             display: 'flex',

@@ -20,7 +20,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         padding: '40px 24px 80px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 56,
+        gap: 40,
         color: theme.semanticColors.bodyText,
         '@media (max-width: 640px)': {
             padding: '16px 12px 48px',
@@ -35,14 +35,13 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     sectionTitle: {
         margin: 0,
-        fontSize: 28,
-        lineHeight: '1.2',
-        fontWeight: 700,
-        letterSpacing: '-0.01em',
+        ...theme.fonts.large,
+        lineHeight: '1.3',
+        fontWeight: 600,
     },
     sectionLead: {
-        ...theme.fonts.large,
-        color: theme.semanticColors.bodySubtext,
+        ...theme.fonts.medium,
+        color: theme.semanticColors.bodyText,
     },
     steps: {
         alignSelf: 'stretch',
@@ -74,15 +73,16 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         width: 32,
         height: 32,
         borderRadius: '50%',
-        fontWeight: 700,
+        fontWeight: 600,
         color: theme.palette.white,
         background: theme.palette.themePrimary,
     },
     stepTitle: {
-        ...theme.fonts.xLarge,
+        ...theme.fonts.mediumPlus,
+        fontWeight: 600,
     },
     subtext: {
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
     },
     command: {
         fontFamily: 'Consolas, Menlo, monospace',

@@ -1,14 +1,14 @@
 import React from 'react'
-import { Icon, ITheme, Link, mergeStyleSets, MessageBar, MessageBarType, Stack, Text, useTheme } from '@fluentui/react'
+import { Icon, ITheme, Link, mergeStyleSets, Stack, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import { IDemo, storyHref } from './demo'
 import { createProjectFiles } from './project'
 import { PageHeader } from '../guides/page-header'
+import { LicenceNote } from '../guides/licence-note'
 import { ProjectFiles } from './ProjectFiles'
 
 const NO_EXTRAS = () => ({})
 
-const AG_GRID_ENTERPRISE_PATTERN = /\b(ServerSideGrid|createServerSideRowModelModule|createCellSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -21,13 +21,13 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         },
     },
     subtext: {
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
     },
     runner: {
         minHeight: 600,
     },
     sectionTitle: {
-        ...theme.fonts.xLarge,
+        ...theme.fonts.large,
         margin: 0,
         fontWeight: 600,
     },
@@ -61,9 +61,7 @@ export const DemoPage = (props: IDemoPageProps) => {
         <PageHeader title={demo.title} iconName={demo.iconName} lead={demo.pitch} trail='Example apps'>
             <Text className={styles.subtext}>{demo.features.join(' · ')}</Text>
         </PageHeader>
-        {demo.files.some(file => AG_GRID_ENTERPRISE_PATTERN.test(file.code)) && <MessageBar isMultiline={false} messageBarType={MessageBarType.info}>
-            Uses AG Grid Enterprise, which needs an <Link href='https://www.ag-grid.com/license-pricing/' target='_blank'>AG Grid licence</Link>.
-        </MessageBar>}
+        <LicenceNote files={demo.files} />
         <section className={styles.runner} aria-label={demo.title}>
             <GridExampleRunner
                 {...extras}

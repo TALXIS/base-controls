@@ -21,6 +21,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         top: 0,
         zIndex: 1000001,
         pointerEvents: 'none',
+        transformOrigin: '4px 2px',
         transition: 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
         filter: 'drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35))',
     },
@@ -32,6 +33,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         height: 36,
         borderRadius: '50%',
         border: `3px solid ${theme.palette.themePrimary}`,
+        transform: 'translate(-50%, -50%)',
+        opacity: 0,
         animation: `${ripple} 450ms ease-out`,
     },
     highlight: {

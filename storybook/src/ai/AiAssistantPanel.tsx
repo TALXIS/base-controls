@@ -41,7 +41,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         gap: 12,
     },
     intro: {
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
     },
     knowledge: {
         borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
@@ -53,7 +53,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         justifyContent: 'space-between',
         gap: 8,
         minHeight: 40,
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
     },
     knowledgePresets: {
         display: 'flex',
@@ -130,7 +130,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 8,
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
     },
     handoff: {
         display: 'flex',
@@ -184,7 +184,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         },
     },
     hint: {
-        color: theme.semanticColors.bodySubtext,
+        color: theme.palette.neutralSecondary,
     },
     pending: {
         display: 'flex',
