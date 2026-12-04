@@ -4,7 +4,7 @@ export interface IRecordReference {
     name?: string
 }
 
-export interface ICustomer {
+interface ICustomer {
     id: string
     name: string
     city: string

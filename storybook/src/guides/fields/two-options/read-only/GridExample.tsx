@@ -7,7 +7,7 @@ const GridExample = () => {
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     return <Stack styles={{ root: { maxWidth: 420 } }}>
         <FormUi.Section label='Omar Haddad, customer since 2019'>
-            <FormUi.Cell label='Identity checked by the bank'>
+            <FormUi.Cell label='Identity checked'>
                 <TwoOptions
                     context={readOnlyContext}
                     parameters={{

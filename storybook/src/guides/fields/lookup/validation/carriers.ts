@@ -4,7 +4,7 @@ export interface IRecordReference {
     name?: string
 }
 
-export const CARRIERS: IRecordReference[] = [
+const CARRIERS: IRecordReference[] = [
     { entityType: 'account', id: 'k-01', name: 'Contoso Freight' },
     { entityType: 'account', id: 'k-02', name: 'Margie\'s Travel Cargo' },
     { entityType: 'account', id: 'k-03', name: 'Wingtip Express' },

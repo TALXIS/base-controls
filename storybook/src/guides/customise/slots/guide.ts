@@ -15,8 +15,8 @@ export const guide: IGuideDefinition = {
             example: 'props',
             demo: {
                 steps: [
-                    { say: 'An icon alone still names itself on hover.', do: 'hover', target: '[aria-label="Print"]', pause: 2200 },
-                    { say: 'An icon alone still names itself on hover.', do: 'hover', target: '[aria-label="Delete"]', pause: 2200 },
+                    { say: 'Click the Download icon: its menu opens as before.', do: 'click', target: '[aria-label="Download"]', pause: 2600 },
+                    { say: 'Click the Download icon: its menu opens as before.', do: 'press', text: 'Escape', pause: 600 },
                 ],
             },
             suggestions: ['Keep Send invoice with its text and the rest as icons', 'Draw Delete in red'],

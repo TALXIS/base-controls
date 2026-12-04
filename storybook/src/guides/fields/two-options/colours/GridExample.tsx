@@ -3,9 +3,9 @@ import { Stack } from '@fluentui/react'
 import { FormUi, TwoOptions, usePcfContext } from '@talxis/base-controls'
 
 const STORES = [
-    { id: 'harbour', name: 'Harbour Street, Brighton' },
-    { id: 'market', name: 'Old Market, Bristol' },
-    { id: 'castle', name: 'Castle Arcade, Cardiff' },
+    { id: 'harbour', name: 'Brighton' },
+    { id: 'market', name: 'Bristol' },
+    { id: 'castle', name: 'Cardiff' },
 ]
 
 const GridExample = () => {

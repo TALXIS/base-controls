@@ -19,7 +19,7 @@ const GridExample = () => {
                     onOverrideComponentProps={props => ({
                         ...props,
                         placeholder: 'Type or pick, such as 40 minutes',
-                        onRenderOption: (option, defaultRender) => <Stack horizontal horizontalAlign="space-between" verticalAlign="center" styles={{ root: { width: '100%' } }}>
+                        onRenderOption: (option, defaultRender) => <Stack horizontal verticalAlign="center" tokens={{ childrenGap: 8 }}>
                             {defaultRender?.(option)}
                             <Text variant="small" styles={{ root: { color: theme.semanticColors.bodySubtext } }}>{option?.key} min</Text>
                         </Stack>,

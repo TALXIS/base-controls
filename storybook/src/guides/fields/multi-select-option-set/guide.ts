@@ -64,7 +64,7 @@ export const guide: IGuideDefinition = {
             title: 'Shortcuts in the list',
             text: 'Add buttons under the options that pick several at once.',
             example: 'customise',
-            suggestions: ['Add an Every day button', 'Close the list after a shortcut is used'],
+            suggestions: ['Add a None button that clears the days', 'Close the list after a shortcut is used'],
             demo: {
                 steps: [
                     { say: 'Open the list: shortcuts sit under the options.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1500 },

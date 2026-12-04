@@ -4,7 +4,7 @@ export interface IRecordReference {
     name?: string
 }
 
-export interface IProduct {
+interface IProduct {
     id: string
     name: string
     sku: string

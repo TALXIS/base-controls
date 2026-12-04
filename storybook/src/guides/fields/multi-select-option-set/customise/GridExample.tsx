@@ -19,7 +19,6 @@ const GridExample = () => {
                         onRenderLowerContent: () => <Stack horizontal styles={{ root: { borderTop: `1px solid ${theme.semanticColors.bodyDivider}` } }}>
                             <ActionButton iconProps={{ iconName: 'CalendarWorkWeek' }} text='Weekdays' onClick={() => setDays(WEEKDAYS)} />
                             <ActionButton iconProps={{ iconName: 'CalendarWeek' }} text='Weekend' onClick={() => setDays(WEEKEND)} />
-                            <ActionButton iconProps={{ iconName: 'Clear' }} text='None' onClick={() => setDays(null)} />
                         </Stack>,
                     })} />
             </FormUi.Cell>

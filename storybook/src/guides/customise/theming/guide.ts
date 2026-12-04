@@ -48,7 +48,7 @@ export const guide: IGuideDefinition = {
             example: 'area',
             demo: {
                 steps: [
-                    { say: 'Release the shipment: the banner turns green, the grid stays as it is.', do: 'click', target: 'text:Release', pause: 2800 },
+                    { say: 'Send the papers: the banner turns green, the grid stays as it is.', do: 'click', target: 'text:Send papers', pause: 2800 },
                 ],
             },
             suggestions: ['Use a subtle tint so the banner is a pale red', 'Put the grid in a dark side panel of its own'],

@@ -16,8 +16,8 @@ export const guide: IGuideDefinition = {
             suggestions: ['Turn every channel off with one button', 'Say Yes and No instead of On and Off'],
             demo: {
                 steps: [
-                    { say: 'Text messages are off: flip them on.', do: 'click', target: '[data-id="cell-sms"] button', pause: 1500 },
-                    { say: 'Flip push notifications off.', do: 'click', target: '[data-id="cell-push"] button', pause: 2000 },
+                    { say: 'Text messages are off: flip them on, and the summary follows.', do: 'click', target: '[data-id="cell-sms"] button', pause: 1500 },
+                    { say: 'Flip app alerts off.', do: 'click', target: '[data-id="cell-push"] button', pause: 2000 },
                 ],
             },
         },
@@ -28,7 +28,7 @@ export const guide: IGuideDefinition = {
             suggestions: ['Make Closed grey'],
             demo: {
                 steps: [
-                    { say: 'Open the status of Harbour Street.', do: 'click', target: '[data-id="cell-harbour"] .ms-ComboBox-Input', pause: 1500 },
+                    { say: 'Open the status of the Brighton store.', do: 'click', target: '[data-id="cell-harbour"] .ms-ComboBox-Input', pause: 1500 },
                     { say: 'Pick Closed: the field turns red.', do: 'click', target: 'text:Closed', pause: 2200 },
                 ],
             },
