@@ -32,6 +32,9 @@ export const UserQueriesUiManageViewsPanelComponents: IUserQueriesUiManageViewsP
         className={props.className}
         headerText={props.title}
         onDismiss={() => props.onDismiss()}
+        //its grid's menus and the delete confirmation open in layers outside the panel
+        onOuterClick={() => undefined}
+        isLightDismiss
         onRenderFooterContent={() => <>{props.footer}</>}>
         {props.children}
     </Panel>,
