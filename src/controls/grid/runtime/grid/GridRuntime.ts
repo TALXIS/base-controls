@@ -215,6 +215,8 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
                 enterNavigatesVerticallyAfterEdit: true,
                 //a grid with no height grows with its rows up to the theme's cap
                 domLayout: this._services.get('settings').getHeight() ? 'normal' : 'autoHeight',
+                //AG Grid shows its scrollbar late, which resets a restored scroll to the top
+                alwaysShowVerticalScroll: true,
                 columnDefs: this._columnDefs,
             },
         };
