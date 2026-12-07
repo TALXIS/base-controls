@@ -92,7 +92,7 @@ const toSelectableRows = (value: PcfDatasetBindingValue): IPcfDatasetBindingGrid
         case 'multiple':
             return value;
     }
-    return undefined;
+    return 'single';
 };
 
 const toColDefs = (value: PcfDatasetBindingValue): IGridColDef[] | undefined => {
