@@ -4,7 +4,7 @@ import { customer } from './customer'
 
 const FIELDS = ['name', 'telephone', 'branches', 'customersince', 'ordertime', 'isactive']
 
-const GridExample = () => <App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={CZECH_LABELS}>
+const GridExample = () => <App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={{ labels: CZECH_LABELS }}>
     <Form.Root onLoad={async () => ({ record: customer })}>
         <Form.Ribbon />
         <Form.Section label='Zákazník' layout={{ lg: 2 }}>

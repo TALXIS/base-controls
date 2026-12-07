@@ -22,7 +22,7 @@ export const PcfRoot = (props: IPcfRootProps) => {
     const theme = useMemo(() => createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme(), [context.fluentDesignLanguage]);
     const applicationTheme = useMemo(() => getApplicationTheme(context.fluentDesignLanguage), [context.fluentDesignLanguage]);
 
-    return <App context={context} stateStore={stateStore} labels={labels} appTheme={applicationTheme} className={props.className}>
+    return <App context={context} stateStore={stateStore} labels={{ labels }} appTheme={applicationTheme} className={props.className}>
         <ThemeContext theme={theme}>{props.children}</ThemeContext>
     </App>;
 };

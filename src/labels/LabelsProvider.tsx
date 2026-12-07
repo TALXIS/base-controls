@@ -4,7 +4,8 @@ import type { Labels } from "./types";
 
 export const LabelsContext = React.createContext(new LabelsService());
 
-export type ILabelsProviderProps = ({
+/** Where a labels provider takes its strings from. */
+export type ILabelsProviderSource = {
     /** Anything left out keeps the outer provider's string or its default. */
     labels: Labels;
     service?: never;
@@ -12,7 +13,9 @@ export type ILabelsProviderProps = ({
     /** Used as given, in place of the outer provider's. */
     service: LabelsService;
     labels?: never;
-}) & {
+};
+
+export type ILabelsProviderProps = ILabelsProviderSource & {
     children: React.ReactNode;
 };
 

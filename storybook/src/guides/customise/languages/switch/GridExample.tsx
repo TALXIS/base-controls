@@ -37,7 +37,7 @@ const GridExample = () => {
 
     return <>
         <LanguagePicker language={language} onChange={setLanguage} />
-        <App userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }} labels={language.labels}>
+        <App userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }} labels={{ labels: language.labels }}>
             {/* a control keeps the words it has drawn until it mounts again */}
             <Orders key={language.key} language={language} />
         </App>
