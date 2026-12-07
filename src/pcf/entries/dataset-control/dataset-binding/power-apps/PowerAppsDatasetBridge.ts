@@ -209,9 +209,6 @@ export class PowerAppsDatasetBridge {
             return;
         }
         dataset.clearSelectedRecordIds();
-        if (recordIds.length > MAX_COMMAND_RECORDS) {
-            console.warn(`The host's commands act on the first ${MAX_COMMAND_RECORDS} of the ${recordIds.length} selected records.`);
-        }
         this._selectedCommandRecordIds = recordIds.slice(0, MAX_COMMAND_RECORDS);
         await this._loadCommandRecords();
         if (request === this._selectionRequest) {

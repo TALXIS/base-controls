@@ -14,8 +14,8 @@ export interface IGroupingModuleParameters {
     defaultExpandedLevel?: number;
     /** Whether a grouped column is pinned to the left. */
     pinGroupedColumns?: boolean;
-    /** How many records a selection may hold before it is refused. */
-    maxSelectedRecords?: number;
+    /** How many groups a selection may load before it is refused; no limit when unset. */
+    maxSelectionGroupLoads?: number;
 }
 
 export interface IGroupingModule extends IGridModule<'grouping'> { }

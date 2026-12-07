@@ -11,7 +11,8 @@ export const GRID_GROUPING_LABELS_CS = translateLabels(GRID_GROUPING_LABELS, {
     'gridGrouping.collapseLevel': 'Sbalit o jednu úroveň',
     'gridGrouping.expand': 'Rozbalit',
     'gridGrouping.collapse': 'Sbalit',
-    'gridGrouping.selectionLimitMessage': 'Tento výběr obsahuje {{count}} záznamů. Najednou lze vybrat nejvýše {{max}}. Vyberte méně skupin, nebo skupinu rozbalte a vyberte její záznamy.',
+    'gridGrouping.selectionPartlyLoadedMessage': 'Vybraná skupina obsahuje více než {{max}} záznamů, a nelze je proto načíst všechny. Skupinu rozbalte a vyberte její záznamy.',
+    'gridGrouping.selectionGroupLimitMessage': 'Tento výběr by musel načíst více než {{max}} skupin. Vyberte méně skupin, nebo skupinu rozbalte a vyberte její záznamy.',
     'gridGrouping.selectionLoadingMessage': 'Vybírám záznamy…',
     'gridGrouping.selectionLoadingCountMessage': 'Vybírám {{count}} záznamů…',
 });

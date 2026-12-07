@@ -18,6 +18,7 @@ import { GRID_AGGREGATION_LABELS } from '@controls/grid/modules/aggregation/labe
 import { FILTER_OPERATORS_LABELS } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/en';
 import { GRID_FILTERING_LABELS } from '@controls/grid/modules/filtering/labels/en';
 import { GRID_GROUPING_LABELS } from '@controls/grid/modules/grouping/labels/en';
+import { PCF_DATASET_BINDING_LABELS } from '@pcf/entries/dataset-control/dataset-binding/labels/en';
 import { GRID_SORTING_LABELS } from '@controls/grid/modules/sorting/labels/en';
 import { NESTED_CONTROL_RENDERER_LABELS } from '@fields/nested-control-renderer/labels/en';
 import { TASK_GRID_LABELS } from '@controls/task-grid/labels/en';
@@ -61,6 +62,7 @@ export const BASE_CONTROLS_LABEL_SETS: ILabelSet[] = [
     FILTER_OPERATORS_LABELS,
     GRID_FILTERING_LABELS,
     GRID_GROUPING_LABELS,
+    PCF_DATASET_BINDING_LABELS,
     GRID_SORTING_LABELS,
     NESTED_CONTROL_RENDERER_LABELS,
     TASK_GRID_LABELS,

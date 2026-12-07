@@ -18,6 +18,7 @@ import { GRID_AGGREGATION_LABELS_HU } from '@controls/grid/modules/aggregation/l
 import { FILTER_OPERATORS_LABELS_HU } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/hu';
 import { GRID_FILTERING_LABELS_HU } from '@controls/grid/modules/filtering/labels/hu';
 import { GRID_GROUPING_LABELS_HU } from '@controls/grid/modules/grouping/labels/hu';
+import { PCF_DATASET_BINDING_LABELS_HU } from '@pcf/entries/dataset-control/dataset-binding/labels/hu';
 import { GRID_SORTING_LABELS_HU } from '@controls/grid/modules/sorting/labels/hu';
 import { NESTED_CONTROL_RENDERER_LABELS_HU } from '@fields/nested-control-renderer/labels/hu';
 import { TASK_GRID_LABELS_HU } from '@controls/task-grid/labels/hu';
@@ -61,6 +62,7 @@ export const HUNGARIAN_LABELS: Labels = {
     ...FILTER_OPERATORS_LABELS_HU,
     ...GRID_FILTERING_LABELS_HU,
     ...GRID_GROUPING_LABELS_HU,
+    ...PCF_DATASET_BINDING_LABELS_HU,
     ...GRID_SORTING_LABELS_HU,
     ...NESTED_CONTROL_RENDERER_LABELS_HU,
     ...TASK_GRID_LABELS_HU,

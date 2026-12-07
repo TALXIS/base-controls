@@ -18,6 +18,7 @@ import { GRID_AGGREGATION_LABELS_CS } from '@controls/grid/modules/aggregation/l
 import { FILTER_OPERATORS_LABELS_CS } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/cs';
 import { GRID_FILTERING_LABELS_CS } from '@controls/grid/modules/filtering/labels/cs';
 import { GRID_GROUPING_LABELS_CS } from '@controls/grid/modules/grouping/labels/cs';
+import { PCF_DATASET_BINDING_LABELS_CS } from '@pcf/entries/dataset-control/dataset-binding/labels/cs';
 import { GRID_SORTING_LABELS_CS } from '@controls/grid/modules/sorting/labels/cs';
 import { NESTED_CONTROL_RENDERER_LABELS_CS } from '@fields/nested-control-renderer/labels/cs';
 import { TASK_GRID_LABELS_CS } from '@controls/task-grid/labels/cs';
@@ -61,6 +62,7 @@ export const CZECH_LABELS: Labels = {
     ...FILTER_OPERATORS_LABELS_CS,
     ...GRID_FILTERING_LABELS_CS,
     ...GRID_GROUPING_LABELS_CS,
+    ...PCF_DATASET_BINDING_LABELS_CS,
     ...GRID_SORTING_LABELS_CS,
     ...NESTED_CONTROL_RENDERER_LABELS_CS,
     ...TASK_GRID_LABELS_CS,

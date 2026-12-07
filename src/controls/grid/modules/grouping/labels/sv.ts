@@ -11,7 +11,8 @@ export const GRID_GROUPING_LABELS_SV = translateLabels(GRID_GROUPING_LABELS, {
     'gridGrouping.collapseLevel': 'Komprimera en nivå',
     'gridGrouping.expand': 'Expandera',
     'gridGrouping.collapse': 'Komprimera',
-    'gridGrouping.selectionLimitMessage': 'Det här urvalet innehåller {{count}} poster. Du kan välja upp till {{max}} åt gången. Välj färre grupper, eller expandera en grupp och välj dess poster.',
+    'gridGrouping.selectionPartlyLoadedMessage': 'En vald grupp innehåller fler än {{max}} poster, så alla kan inte läsas in. Expandera gruppen och välj dess poster.',
+    'gridGrouping.selectionGroupLimitMessage': 'Det här urvalet skulle behöva läsa in fler än {{max}} grupper. Välj färre grupper, eller expandera en grupp och välj dess poster.',
     'gridGrouping.selectionLoadingMessage': 'Väljer poster…',
     'gridGrouping.selectionLoadingCountMessage': 'Väljer {{count}} poster…',
 });

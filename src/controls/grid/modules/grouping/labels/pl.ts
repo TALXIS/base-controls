@@ -11,7 +11,8 @@ export const GRID_GROUPING_LABELS_PL = translateLabels(GRID_GROUPING_LABELS, {
     'gridGrouping.collapseLevel': 'Zwiń jeden poziom',
     'gridGrouping.expand': 'Rozwiń',
     'gridGrouping.collapse': 'Zwiń',
-    'gridGrouping.selectionLimitMessage': 'Liczba rekordów w tym wyborze: {{count}}. Jednocześnie możesz wybrać maksymalnie {{max}}. Wybierz mniej grup albo rozwiń grupę i wybierz jej rekordy.',
+    'gridGrouping.selectionPartlyLoadedMessage': 'Wybrana grupa zawiera ponad {{max}} rekordów, więc nie można wczytać ich wszystkich. Rozwiń grupę i wybierz jej rekordy.',
+    'gridGrouping.selectionGroupLimitMessage': 'Ten wybór wymagałby wczytania ponad {{max}} grup. Wybierz mniej grup albo rozwiń grupę i wybierz jej rekordy.',
     'gridGrouping.selectionLoadingMessage': 'Wybieranie rekordów…',
     'gridGrouping.selectionLoadingCountMessage': 'Wybieranie rekordów ({{count}})…',
 });

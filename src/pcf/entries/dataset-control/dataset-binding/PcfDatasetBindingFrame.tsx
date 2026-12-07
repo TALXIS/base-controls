@@ -1,12 +1,14 @@
 import React from 'react';
-import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider } from '@talxis/client-libraries';
+import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider, IFormatting } from '@talxis/client-libraries';
 import { DatasetControl, IDatasetControl, IDatasetControlStore } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
-import { IStateStore, useStateStore } from '@core';
+import { IRuntimeNotifications, IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
 import { createPcfFrame, IPcfFrameProps, PcfFrameHost } from '../../root';
 import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfDatasetControlEntry';
 import type { IPowerAppsInlineRibbonParameters } from './power-apps/PowerAppsInlineRibbon';
+import { MAX_COMMAND_RECORDS } from './power-apps/PowerAppsDatasetBridge';
+import { PCF_DATASET_BINDING_LABELS } from './labels';
 import { resolvePcfDatasetBindingView } from './PcfDatasetBinding';
 
 /** The host's view as the frame resolves it. */
@@ -35,6 +37,8 @@ export interface IPcfDatasetBindingBodyProps {
 
 const HOST_QUERY_KEY_STATE_KEY = 'hostQueryKey';
 
+const COMMAND_RECORDS_LIMIT_NOTIFICATION_ID = 'command-records-limit';
+
 export type PcfDatasetBindingFrameHost<TData = unknown> = PcfFrameHost<IPcfDatasetBindingFrameProps<TData>>;
 
 /**
@@ -55,6 +59,7 @@ const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameP
         const { view, metadata } = await props.onLoadConfig(control);
         const provider = new FetchXmlDataProvider({ fetchXml: '', formatting });
         props.onProviderCreated(provider);
+        control.parts.observe('notifications', notifications => attachCommandRecordsLimit(control, provider, notifications, formatting));
         const keptView = keepState(view, stateStore, props.hostQueryKey);
         return {
             provider,
@@ -97,3 +102,25 @@ const keepState = <TData,>(view: IPcfBindingView<TData>, stateStore: IStateStore
 };
 
 const getColumnLayout = ({ visualSizeFactor, grouping, aggregation }: IColumn): Partial<IColumn> => ({ visualSizeFactor, grouping, aggregation });
+
+//the bridge hands the host only the first selected records
+const attachCommandRecordsLimit = (control: IDatasetControl, provider: IDataProvider, notifications: IRuntimeNotifications, formatting: IFormatting): () => void => {
+    const showLimit = () => {
+        const count = provider.getSelectedRecordIds().length;
+        if (count <= MAX_COMMAND_RECORDS) {
+            notifications.remove(COMMAND_RECORDS_LIMIT_NOTIFICATION_ID);
+            return;
+        }
+        notifications.add({
+            id: COMMAND_RECORDS_LIMIT_NOTIFICATION_ID,
+            level: 'WARNING',
+            text: control.getLabels(PCF_DATASET_BINDING_LABELS).get('pcfDatasetBinding.commandRecordsLimit', { max: formatting.formatInteger(MAX_COMMAND_RECORDS), count: formatting.formatInteger(count) }),
+        });
+    };
+    const removeListener = provider.addEventListener('onRecordsSelected', showLimit);
+    showLimit();
+    return () => {
+        removeListener();
+        notifications.remove(COMMAND_RECORDS_LIMIT_NOTIFICATION_ID);
+    };
+};

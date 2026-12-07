@@ -18,6 +18,7 @@ import { GRID_AGGREGATION_LABELS_SV } from '@controls/grid/modules/aggregation/l
 import { FILTER_OPERATORS_LABELS_SV } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/sv';
 import { GRID_FILTERING_LABELS_SV } from '@controls/grid/modules/filtering/labels/sv';
 import { GRID_GROUPING_LABELS_SV } from '@controls/grid/modules/grouping/labels/sv';
+import { PCF_DATASET_BINDING_LABELS_SV } from '@pcf/entries/dataset-control/dataset-binding/labels/sv';
 import { GRID_SORTING_LABELS_SV } from '@controls/grid/modules/sorting/labels/sv';
 import { NESTED_CONTROL_RENDERER_LABELS_SV } from '@fields/nested-control-renderer/labels/sv';
 import { TASK_GRID_LABELS_SV } from '@controls/task-grid/labels/sv';
@@ -61,6 +62,7 @@ export const SWEDISH_LABELS: Labels = {
     ...FILTER_OPERATORS_LABELS_SV,
     ...GRID_FILTERING_LABELS_SV,
     ...GRID_GROUPING_LABELS_SV,
+    ...PCF_DATASET_BINDING_LABELS_SV,
     ...GRID_SORTING_LABELS_SV,
     ...NESTED_CONTROL_RENDERER_LABELS_SV,
     ...TASK_GRID_LABELS_SV,

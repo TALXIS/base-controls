@@ -11,7 +11,8 @@ export const GRID_GROUPING_LABELS_HU = translateLabels(GRID_GROUPING_LABELS, {
     'gridGrouping.collapseLevel': 'Egy szint összecsukása',
     'gridGrouping.expand': 'Kibontás',
     'gridGrouping.collapse': 'Összecsukás',
-    'gridGrouping.selectionLimitMessage': 'A kijelölésben lévő rekordok száma: {{count}}. Egyszerre legfeljebb {{max}} jelölhető ki. Jelöljön ki kevesebb csoportot, vagy bontson ki egy csoportot, és jelölje ki a rekordjait.',
+    'gridGrouping.selectionPartlyLoadedMessage': 'Egy kijelölt csoport több mint {{max}} rekordot tartalmaz, ezért nem tölthető be teljesen. Bontsa ki a csoportot, és jelölje ki a rekordjait.',
+    'gridGrouping.selectionGroupLimitMessage': 'Ehhez a kijelöléshez több mint {{max}} csoportot kellene betölteni. Jelöljön ki kevesebb csoportot, vagy bontson ki egy csoportot, és jelölje ki a rekordjait.',
     'gridGrouping.selectionLoadingMessage': 'Rekordok kijelölése…',
     'gridGrouping.selectionLoadingCountMessage': 'Rekordok kijelölése ({{count}})…',
 });
