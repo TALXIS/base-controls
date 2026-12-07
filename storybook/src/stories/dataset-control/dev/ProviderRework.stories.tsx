@@ -28,7 +28,7 @@ A provider is often handed columns that carry little more than a name: a view's 
 - **Before anything is derived from a column:** sorting, grouping, aggregation and filter support are worked out from the completed column, never from the bare one.
 - **The given column wins** over what the provider knows, metadata merged key by key, so a saved layout keeps its order, width and visibility.
 - **A column the provider cannot resolve is left out,** rather than shown as a bare, unlabelled column.
-- **A way to wait for it,** since a lookup like FetchXML's is async: the next load waits for the columns to be resolved.
+- **A way to wait for it:** completing reads the metadata loaded once, as in requirement 15, so only that load is awaited.
 
 ### Per provider
 
@@ -412,6 +412,31 @@ What works around it:
 - **The task grid** drops \`setQuickFindColumns\`, the user-view save and the \`setMetadata\` workaround in \`RecordTree\`.
 - **The PCF dataset control** lets each view name the columns it searches.
 - **The docs and the memory stores** drop \`QuickFindColumns\` from metadata.
+
+## 15. Load the metadata once, then describe columns synchronously
+
+Completing a column needs what the provider knows about its data, and for Dataverse that is a request. Today every way in is async and repeated, so every consumer that completes a column has to await, and whatever keeps columns keeps their metadata too.
+
+### Today
+
+- **\`getAvailableColumns\` is async on every call,** and so is everything built on it: the dataset control's \`_completeColumns\`, Edit columns, user queries.
+- **\`FetchXmlDataProvider\` loads again after every \`setColumns\`:** \`setColumns\` clears \`_metadataLoaded\`, so the next \`onPreload\` parses the FetchXML and fetches the entity metadata, the quick find filter and the title again.
+- **The metadata ends up on every column:** \`_fetchEntityMetadata\` copies each attribute's whole metadata, option sets included, onto \`column.metadata\`. A list's saved state ran to megabytes, so \`DatasetControlState.save\` keeps columns without \`metadata\`.
+- **Putting it back is async:** \`DatasetControlState.restore\` cannot do it itself. \`DatasetControlRuntime._restoreColumns\` lays each kept column over the view's metadata and awaits \`_completeColumns\`, and \`FetchXmlDataProvider\` merges Dataverse's on its next preload.
+
+### What every provider should do
+
+- **Load the metadata once:** one async method, for example \`loadMetadata(): Promise<void>\`, fetches what the provider needs to describe its columns: the entity's attributes, and a related entity's when a link brings it in. Calling it again resolves at once.
+- **Describe columns synchronously after that:** \`getAvailableColumns\` and the completion of requirement 1 read the loaded metadata and return without awaiting.
+- **Load only what is new:** setting columns, linking or sorting never reloads what is loaded; a new link loads the entity it joins, once.
+- **Keep metadata off what is saved:** a column's metadata comes from the provider, so a column is kept and handed back without it.
+
+### What would use it
+
+- **The native state:** \`DatasetControlState.restore\` completes the kept columns itself, synchronously, and \`_restoreColumns\` goes.
+- **The dataset control:** \`_completeColumns\` stops awaiting; a view's columns are completed in one pass after \`loadMetadata\`.
+- **Edit columns and user queries** list and complete columns without awaiting.
+- **Hosts that save the state,** like the Portal in \`sessionStorage\`, keep columns small with nothing to strip.
 `
 
 const meta = {

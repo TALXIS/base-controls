@@ -3,8 +3,8 @@ import { IStateStore } from "@core";
 
 /** What the control keeps of a view's provider, for the next time the view is loaded. */
 export interface IDatasetControlProviderState {
-    /** The columns, as Edit columns left them. */
-    columns: IColumn[];
+    /** The columns, as Edit columns left them, without their metadata. */
+    columns: Omit<IColumn, 'metadata'>[];
     /** The related entities the columns come from. */
     linking: ILinkEntityExposedExpression[];
     /** The sort the user applied. */
@@ -65,14 +65,11 @@ export class DatasetControlState {
         this._getView(viewId).set(PROVIDER_KEY, state);
     }
 
-    /** Puts the setup kept for the view onto its provider, before it loads. */
+    /** Puts the setup kept for the view, but its columns, onto its provider, before it loads. */
     public restore(provider: IDataProvider, viewId: string | undefined): void {
         const state = this.getProviderState(viewId);
         if (!state) {
             return;
-        }
-        if (state.columns) {
-            provider.setColumns(state.columns);
         }
         if (state.linking) {
             provider.setLinking(state.linking);
@@ -100,7 +97,7 @@ export class DatasetControlState {
     /** Keeps the provider's setup for the view it shows. */
     public save(provider: IDataProvider, viewId: string | undefined): void {
         this._getView(viewId).set<IDatasetControlProviderState>(PROVIDER_KEY, {
-            columns: provider.getColumns(),
+            columns: provider.getColumns().map(({ metadata, ...column }) => column),
             linking: provider.getLinking(),
             sorting: provider.getSorting(),
             filtering: provider.getFiltering(),

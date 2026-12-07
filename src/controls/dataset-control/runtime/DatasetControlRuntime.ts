@@ -177,6 +177,10 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
                 provider.setLinking(linking);
                 provider.setColumns(await this._completeColumns(provider, this._view.columns, linking));
             }
+            const kept = this._state.getProviderState(viewId);
+            if (kept?.columns) {
+                await this._restoreColumns(provider, kept.columns, kept.linking ?? provider.getLinking());
+            }
             this._state.restore(provider, viewId);
             //the provider may have prepared and started the first load itself
             if (!provider.isFirstLoadRequested()) {
@@ -199,6 +203,12 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
             this._releaseProvider(provider);
             throw error;
         }
+    }
+
+    //kept columns have no metadata, so the view's and the provider's are put back
+    private async _restoreColumns(provider: IDataProvider, columns: IDatasetControlViewColumn[], linking: ILinkEntityExposedExpression[]): Promise<void> {
+        const viewMetadata = new Map(provider.getColumns().map(column => [column.name, column.metadata]));
+        provider.setColumns(await this._completeColumns(provider, columns.map(column => ({ ...column, metadata: viewMetadata.get(column.name) })), linking));
     }
 
     //a column neither the provider nor the view describes, such as a deleted attribute, is left out
