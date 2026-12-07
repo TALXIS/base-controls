@@ -2,6 +2,7 @@ export * from './core';
 export * from './labels';
 export * from './pcf';
 export * from './theme';
+export * from './app';
 export * from './ui';
 export * from './fields';
 export * from './data';

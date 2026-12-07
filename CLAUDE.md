@@ -106,6 +106,7 @@ If not, delete it.
 | `labels` | The labels framework: `defineLabels`, `LabelsProvider`, `useLabels`, `LabelsService` |
 | `pcf` | The PCF contract: `context/`, `interfaces/`, `control/` (`useControl`…), `xrm/` shims |
 | `theme` | Themes, colours, theme builder |
+| `app` | `App`: the providers every host wraps its tree in |
 | `ui` | UI that takes only props, shared by more than one widget |
 | `fields` | Field controls and the nested control renderer |
 | `data` | Data provider context |

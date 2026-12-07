@@ -3,7 +3,7 @@ import { ITheme } from '@fluentui/react';
 import { StateStore } from '@core';
 import { getDefinedLabelKeys, Labels } from '@labels';
 import { createThemeBuilder, ThemeContext } from '@theme';
-import { App } from '../app';
+import { App } from '@app';
 
 export interface IPcfRootProps {
     context: ComponentFramework.Context<any>;

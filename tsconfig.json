@@ -17,6 +17,12 @@
       "@theme/*": [
         "src/theme/*"
       ],
+      "@app": [
+        "src/app/index.ts"
+      ],
+      "@app/*": [
+        "src/app/*"
+      ],
       "@ui": [
         "src/ui/index.ts"
       ],
