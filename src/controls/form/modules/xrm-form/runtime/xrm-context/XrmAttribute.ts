@@ -1,5 +1,4 @@
-import { IField, IFieldValidationResult } from "@talxis/client-libraries";
-import { DataTypes } from "@talxis/client-libraries/dist/utils";
+import { DataTypes, IField, IFieldValidationResult } from "@talxis/client-libraries";
 import { FormRuntime } from "../../../../runtime/FormRuntime";
 import type { IFormXmlAttribute } from "../form-xml-form";
 import { makeItemCollection } from "./collection";

@@ -1,5 +1,5 @@
 import { BaseSlots, createTheme, getColorFromString, IChoiceGroupOptionStyles, isDark, IThemeRules, ThemeGenerator as FluentThemeGenerator, themeRulesStandardCreator } from "@fluentui/react";
-import { MemoryCache } from '@talxis/client-libraries/dist/helpers/cache/MemoryCache';
+import { MemoryCache } from '@talxis/client-libraries';
 import { getTintColors, isLightColor, ITintStrength, mixColors } from "../colors";
 import { ITheme, IThemeColors } from "../interfaces";
 
