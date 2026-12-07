@@ -27,11 +27,19 @@ export interface IDatasetControlViewControl {
     parameters?: { [name: string]: unknown };
 }
 
+/** How a view's grouped columns form groups. */
+export interface IDatasetControlViewGrouping {
+    /** `nested` makes a level per grouped column, `flat` one level per combination of their values. */
+    type: 'nested' | 'flat';
+}
+
 export interface IDatasetControlViewDefinition<TData = unknown> {
     /** The columns the view shows, completed from the provider's available columns and set on it. */
     columns: IDatasetControlViewColumn[];
     /** The related entities the view's columns come from, set on the provider with them. */
     linking?: ILinkEntityExposedExpression[];
+    /** Set on the provider before it loads; left out means `nested`. */
+    grouping?: IDatasetControlViewGrouping;
     /** What else the view carries, read through `getView().data`. */
     data?: TData;
     /** Read through `getView().control`; a user view saves it with its columns. */

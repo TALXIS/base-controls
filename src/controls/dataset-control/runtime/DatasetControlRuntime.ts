@@ -172,6 +172,8 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
             if (listed) {
                 const definition = userQueries?.hasView(listed.id) ? await userQueries.getView(listed.id, provider) : await store.getView!(listed.id, provider);
                 this._view = { ...listed, ...definition };
+                //set every time, or the previous view's type stays on the provider
+                provider.setProperty('groupingType', this._view.grouping?.type ?? 'nested');
                 //before the columns, which a related column is resolved through
                 const linking = this._view.linking ?? provider.getLinking();
                 provider.setLinking(linking);

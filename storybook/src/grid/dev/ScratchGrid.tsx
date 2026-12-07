@@ -484,7 +484,7 @@ export const ScratchGrid = (props: IScratchGridProps) => {
         ...(props.sorting ? [createSortingModule()] : []),
         ...(props.filtering ? [createFilteringModule()] : []),
         ...(props.aggregation ? [createAggregationModule()] : []),
-        ...(props.grouping ? [createGroupingModule({ type: 'nested' })] : []),
+        ...(props.grouping ? [createGroupingModule()] : []),
         ...(props.heatmap ? [heatmapModule] : []),
     ], [key])
 

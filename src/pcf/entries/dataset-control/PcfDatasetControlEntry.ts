@@ -1,6 +1,6 @@
 import type { DeepPartial, IColumn, IDataProvider, IRawRecord } from '@talxis/client-libraries';
 import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewGroup } from '@controls/dataset-control';
-import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
+import type { IDatasetControlViewColumn, IDatasetControlViewGrouping } from '@controls/dataset-control/runtime/interfaces';
 import type { IPcfEntryInputs } from '../root';
 import { PcfDatasetControlTranslations, renderOverride } from './PcfDatasetControlTranslations';
 
@@ -28,6 +28,7 @@ export interface IPcfBindingView<TData = unknown> {
     dataSource: string | IRawRecord[];
     /** Laid by name over the layout's or the fetchXml's columns; the rest are appended. */
     columns?: IDatasetControlViewColumn[];
+    grouping?: IDatasetControlViewGrouping;
     /** What the PCF's body reads through `getView().data`. */
     data?: TData;
     /** What the PCF's body reads through `getView().control`. */

@@ -1,6 +1,6 @@
 import type { IDataProvider } from '@talxis/client-libraries';
 import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewDefinition } from '@controls/dataset-control';
-import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
+import type { IDatasetControlViewColumn, IDatasetControlViewGrouping } from '@controls/dataset-control/runtime/interfaces';
 import {
     addColumnDefinitions, applyMetadata, createTranslations, IPcfBindingConfig, IPcfBindingScript, IPcfBindingView, parseMetadata, runConfigScript, showColumn,
 } from '../PcfDatasetControlEntry';
@@ -36,7 +36,7 @@ export interface IPcfDatasetBindingHostView {
 }
 
 /** The host's view, with the bindings' columns and the body's setup. */
-export interface IPcfDatasetBindingView<TData = unknown> extends Pick<IPcfBindingView<TData>, 'columns' | 'control' | 'data'> {
+export interface IPcfDatasetBindingView<TData = unknown> extends Pick<IPcfBindingView<TData>, 'columns' | 'grouping' | 'control' | 'data'> {
     /** The host's; a script cannot change it. */
     id: string;
     /** The host's; a script cannot change it. */
@@ -62,7 +62,7 @@ export class PcfDatasetBinding<TData = unknown> {
     public getConfig(hostView: IPcfDatasetBindingHostView): IPcfDatasetBindingConfig<TData> {
         const { getBinding, body } = this._parameters;
         const control = body.getControl(getBinding);
-        return { view: { id: hostView.id, name: hostView.name, columns: this._getColumns(hostView), control }, metadata: parseMetadata(getBinding('EntityMetadata') as string) };
+        return { view: { id: hostView.id, name: hostView.name, columns: this._getColumns(hostView), grouping: toGrouping(getBinding('GroupingType')), control }, metadata: parseMetadata(getBinding('EntityMetadata') as string) };
     }
 
     /** The view the control opens: the script's last config for it, or the bindings', translated. */
@@ -111,5 +111,7 @@ export const resolvePcfDatasetBindingView = async <TData,>(provider: IDataProvid
     const shownNames = new Set(shownColumns.map(column => column.name));
     //the provider loads the fetchXml's own attributes hidden
     const hiddenColumns = [...loadedColumns.values()].filter(column => !shownNames.has(column.name));
-    return { columns: [...shownColumns, ...hiddenColumns], data: config.view.data, control: config.view.control };
+    return { columns: [...shownColumns, ...hiddenColumns], grouping: config.view.grouping, data: config.view.data, control: config.view.control };
 };
+
+const toGrouping = (value: PcfDatasetBindingValue): IDatasetControlViewGrouping | undefined => value === 'nested' || value === 'flat' ? { type: value } : undefined;

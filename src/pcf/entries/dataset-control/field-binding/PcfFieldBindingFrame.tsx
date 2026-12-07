@@ -91,7 +91,7 @@ const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBind
     for (const column of view.columns ?? []) {
         columns.set(column.name, showColumn(column, columns.get(column.name)));
     }
-    return { columns: [...columns.values()], data: view.data, control: view.control };
+    return { columns: [...columns.values()], grouping: view.grouping, data: view.data, control: view.control };
 };
 
 const createProvider = (kind: PcfFieldBindingProviderKind, metadata: IPcfBindingConfig['metadata'], formatting: IFormatting): IDataProvider => {

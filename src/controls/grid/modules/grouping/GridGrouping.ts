@@ -1,5 +1,5 @@
 import { LabelsOf } from "@labels";
-import { ColDef, IRowNode, RowGroupOpenedEvent } from "ag-grid-community";
+import { ColDef, GridApi, IRowNode, RowGroupOpenedEvent } from "ag-grid-community";
 import { FontWeights } from "@fluentui/react";
 import { DataProvider, DataTypes, Grouping, IColumn, IGroupByMetadata, IDataProvider, IInternalDataProvider, IRecord } from "@talxis/client-libraries";
 import { ThemeBuilder } from "@theme";
@@ -14,6 +14,7 @@ import { IGridRowModelGrouping } from "../../runtime/row-model";
 import type { GridSelectionStateHook, GridSelectRecordsHook, IGridRecordsSelection } from "../row-selection";
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
 import { GridCellLockHook } from "../editing/GridLocks";
+import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
 import type { GridControlHook, IGridCellRowResult } from "../../runtime/cells";
 
 declare module "../../interfaces" {
@@ -47,8 +48,6 @@ interface IGroupingState {
 export interface IGroupingSettings {
     /** Whether a column's menu offers grouping. */
     enableUserGrouping: boolean;
-    /** How the groups nest. */
-    type: 'nested' | 'flat';
     /** How many levels open themselves. */
     defaultExpandedLevel: number;
     /** Whether a grouped column is pinned to the left. */
@@ -106,30 +105,32 @@ export class GridGrouping implements IGridGrouping {
     //what the user opened or closed against the level, by row id
     private _toggledGroups = new Map<string, boolean>();
     private _hasReportedChildLimit = false;
+    private _pinnedColumnNames = new Set<string>();
     private _providerUnsubscribes: (() => void)[];
 
     constructor(parameters: IGridGroupingParameters) {
         this._services = parameters.services;
         const {
             enableUserGrouping = true,
-            type = 'nested',
             defaultExpandedLevel = -1,
             pinGroupedColumns = true,
             maxSelectedRecords = CHILD_LIMIT,
         } = parameters.settings ?? {};
         
-        this._settings = { enableUserGrouping, type, defaultExpandedLevel, pinGroupedColumns, maxSelectedRecords };
+        this._settings = { enableUserGrouping, defaultExpandedLevel, pinGroupedColumns, maxSelectedRecords };
         const state = this._gridServices.get('state').get<IGroupingState>(GROUPING_STATE_KEY);
         this._expandedLevel = state?.expandedLevel ?? defaultExpandedLevel;
         this._toggledGroups = new Map(Object.entries(state?.toggledGroups ?? {}));
         this._grouping = new Grouping(this._provider);
-        //overrides the provider's nested default
-        this._provider.setProperty('groupingType', this._settings.type);
         this._gridServices.get('grid').modules.observe('rowModel', rowModel => {
             this._rowModelGrouping = rowModel.createGrouping({ isGroupOpenByDefault: this._isGroupOpenByDefault });
         });
         this._gridServices.observe('gridApi', gridApi => {
-            gridApi.addEventListener('rowGroupOpened', this._onRowGroupOpened);
+            this._pinGroupedColumns(gridApi);
+            return listenToGridApi(gridApi, {
+                rowGroupOpened: this._onRowGroupOpened,
+                newColumnsLoaded: this._onNewColumnsLoaded,
+            });
         });
         this._providerUnsubscribes = [
             //only a grouped provider has children to run out of
@@ -317,7 +318,11 @@ export class GridGrouping implements IGridGrouping {
         const columnsMap = provider.getColumnsMap();
         const groupBys = provider.grouping.getGroupBys()
             .sort((left, right) => (columnsMap[left.columnName]?.order ?? 0) - (columnsMap[right.columnName]?.order ?? 0));
-        return this._settings.type === 'flat' ? groupBys : groupBys.slice(0, 1);
+        return this._isFlat() ? groupBys : groupBys.slice(0, 1);
+    }
+
+    private _isFlat(): boolean {
+        return this._provider.getProperty('groupingType') === 'flat';
     }
 
     public getExpandedLevel(): number {
@@ -327,7 +332,7 @@ export class GridGrouping implements IGridGrouping {
 
     public getDeepestLevel(): number {
         const groupByCount = this._provider.grouping.getGroupBys().length;
-        return this._settings.type === 'flat' ? Math.min(groupByCount, 1) - 1 : groupByCount - 1;
+        return this._isFlat() ? Math.min(groupByCount, 1) - 1 : groupByCount - 1;
     }
 
     public setExpandedLevel(level: number): void {
@@ -376,7 +381,7 @@ export class GridGrouping implements IGridGrouping {
         });
     }
 
-    /** Moves grouped columns to the front and pins them if asked. */
+    /** Moves grouped columns to the front. */
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {
         const columnsMap = this._provider.getColumnsMap();
         const isGrouped = (colDef: ColDef<IRecord>): boolean => !!columnsMap[colDef.colId ?? colDef.field ?? '']?.grouping?.isGrouped;
@@ -386,17 +391,10 @@ export class GridGrouping implements IGridGrouping {
             colDef.valueFormatter = params => this._getGroupedFormattedValue(params.data, columnName);
             //a group's value is not edited in place
             colDef.context = { ...colDef.context, oneClickEdit: false, widthOffset: GROUPED_COLUMN_WIDTH_OFFSET };
-            if (this._settings.pinGroupedColumns) {
-                colDef.pinned = 'left';
-            }
         }
         for (const colDef of columnDefs.filter(colDef => !!columnsMap[colDef.colId ?? colDef.field ?? ''])) {
             this._applyGroupRowRenderer(colDef, columnsMap[colDef.colId ?? colDef.field!]);
             this._rowModelGrouping?.applyColumnDefinition(colDef, isGrouped(colDef));
-            //AG Grid keeps a pin that a new definition leaves out
-            if (!isGrouped(colDef)) {
-                colDef.pinned ??= null;
-            }
         }
         //grouped columns first so the hierarchy reads left to right
         columnDefs.sort((left, right) => Number(isGrouped(right)) - Number(isGrouped(left)));
@@ -500,6 +498,27 @@ export class GridGrouping implements IGridGrouping {
     //the provider outlives the grid
     public destroy(): void {
         this._providerUnsubscribes.forEach(unsubscribe => unsubscribe());
+    }
+
+    private _onNewColumnsLoaded = (event: { api: GridApi<IRecord> }): void => this._pinGroupedColumns(event.api);
+
+    //the api fires a pin event, which has AG Grid unpin what does not fit
+    private _pinGroupedColumns(gridApi: GridApi<IRecord>): void {
+        if (!this._settings.pinGroupedColumns) {
+            return;
+        }
+        const groupedNames = new Set(this._provider.getColumns()
+            .filter(column => column.grouping?.isGrouped && gridApi.getColumn(column.name))
+            .map(column => column.name));
+        const newlyGrouped = [...groupedNames].filter(name => !this._pinnedColumnNames.has(name));
+        const noLongerGrouped = [...this._pinnedColumnNames].filter(name => !groupedNames.has(name) && gridApi.getColumn(name));
+        this._pinnedColumnNames = groupedNames;
+        if (noLongerGrouped.length > 0) {
+            gridApi.setColumnsPinned(noLongerGrouped, null);
+        }
+        if (newlyGrouped.length > 0) {
+            gridApi.setColumnsPinned(newlyGrouped, 'left');
+        }
     }
 
     //each new load reports the child limit again

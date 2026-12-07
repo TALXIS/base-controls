@@ -1,4 +1,4 @@
-import { CellDoubleClickedEvent, ColDef, EditableCallbackParams, SuppressHeaderKeyboardEventParams, SuppressKeyboardEventParams, ValueFormatterParams, ValueGetterParams } from "ag-grid-community";
+import { CellDoubleClickedEvent, ColDef, Column, EditableCallbackParams, ProcessUnpinnedColumnsParams, SuppressHeaderKeyboardEventParams, SuppressKeyboardEventParams, ValueFormatterParams, ValueGetterParams } from "ag-grid-community";
 import { DataProvider, DataTypes, EventEmitter, IColumn, IDataProvider, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import deepEqual from 'fast-deep-equal/es6';
 import { HookRegistry, IAlignment, IEventSubscriber, IHookPoint } from "@core";
@@ -15,6 +15,9 @@ export const DEFAULT_COLUMN_WIDTH = 200;
 
 /** How narrow the user may drag a column. */
 const MIN_COLUMN_WIDTH = 40;
+
+//what AG Grid keeps of the scrolling part when it unpins columns
+const MIN_SCROLLING_WIDTH = 50;
 
 /** The key the save column takes. */
 
@@ -62,6 +65,7 @@ export class GridColumns implements IGridColumns {
     constructor(parameters: IGridColumnsParameters) {
         this._services = parameters.services;
         this._headers = new GridColumnHeaders({ services: parameters.services });
+        this._services.get('grid').hooks.agGridInitialOptions.add(result => result.options.processUnpinnedColumns = this._onProcessUnpinnedColumns);
     }
 
     public get headers(): IGridColumnHeaders {
@@ -78,6 +82,24 @@ export class GridColumns implements IGridColumns {
         this._provider.setColumns(this._provider.getColumns().map(update));
         this.events.dispatchEvent('onColumnsChanged', this._provider.getColumns());
     }
+
+    //nearest the scrolling part first, skipping what a definition pins
+    private _onProcessUnpinnedColumns = (params: ProcessUnpinnedColumnsParams<IRecord>): Column[] => {
+        const leftColumns = params.api.getDisplayedLeftColumns();
+        const pinnedWidth = [...leftColumns, ...params.api.getDisplayedRightColumns()].reduce((width, column) => width + column.getActualWidth(), 0);
+        let overflow = pinnedWidth - (params.viewportWidth - MIN_SCROLLING_WIDTH);
+        const unpinned: Column[] = [];
+        for (const column of [...leftColumns].reverse()) {
+            if (overflow <= 0) {
+                break;
+            }
+            if (column.getColDef().pinned == null) {
+                unpinned.push(column);
+                overflow -= column.getActualWidth();
+            }
+        }
+        return unpinned;
+    };
 
     public createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef {
         const editing = this._services.get('grid').modules.find('editing');

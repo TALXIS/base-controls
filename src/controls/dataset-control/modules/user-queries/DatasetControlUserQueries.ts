@@ -105,9 +105,9 @@ export class DatasetControlUserQueries {
 
     /** Sets the provider up for the user's view and returns what it keeps. */
     public async getView(viewId: string, provider: IDataProvider): Promise<IDatasetControlViewDefinition> {
-        const { columns, linking = [], data, control } = await this._store.getView(viewId, provider);
+        const { columns, linking = [], grouping, data, control } = await this._store.getView(viewId, provider);
         this._applySavedValues(data as SavedValues | undefined, provider);
-        return { columns, linking, data, control };
+        return { columns, linking, grouping, data, control };
     }
 
     /** The user's views as records, for Manage views. */
@@ -183,7 +183,8 @@ export class DatasetControlUserQueries {
     private _getView(): IUserQueryView {
         const provider = this._datasetControl.services.find('provider');
         const columns = (provider?.getColumns() ?? []).map(({ name, isHidden, isPersistent, order, visualSizeFactor, grouping, aggregation }): IUserQueryColumn => ({ name, isHidden, isPersistent, order, visualSizeFactor, grouping, aggregation }));
-        return { columns, linking: this._getUsedLinking(provider?.getLinking() ?? [], columns), data: this._getSavedValues(), control: this._datasetControl.getView()?.control };
+        const view = this._datasetControl.getView();
+        return { columns, linking: this._getUsedLinking(provider?.getLinking() ?? [], columns), grouping: view?.grouping, data: this._getSavedValues(), control: view?.control };
     }
 
     private _getSavedValues(): SavedValues | undefined {

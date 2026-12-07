@@ -69,6 +69,8 @@ export class DataverseUserQueriesStore<TData = unknown> implements IUserQueriesS
 
 //an older layout keeps its data beside the columns, or holds only the data
 const readLayout = <TData,>(json: string | null): IUserQueryView<TData> => {
-    const { columns, linking, data, control, ...rest } = json ? JSON.parse(json) : {};
-    return { columns: Array.isArray(columns) ? columns : [], linking, data: data ?? rest, control };
+    const { columns, linking, grouping, data, control, ...rest } = json ? JSON.parse(json) : {};
+    //an older layout keeps the type in the grid's parameters
+    const type = grouping?.type ?? control?.parameters?.grouping?.type;
+    return { columns: Array.isArray(columns) ? columns : [], linking, grouping: type ? { type } : undefined, data: data ?? rest, control };
 };

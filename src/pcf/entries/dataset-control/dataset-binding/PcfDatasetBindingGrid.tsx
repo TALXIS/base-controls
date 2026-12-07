@@ -61,7 +61,6 @@ export const getPcfDatasetBindingGridParameters = (getBinding: (name: PcfDataset
         selectableRows: toSelectableRows(getBinding('SelectableRows')),
         rowHeight: number('RowHeight'),
         grouping: flag('EnableGrouping') ? withoutUnset({
-            type: toGroupingType(getBinding('GroupingType')),
             pinGroupedColumns: flag('EnableGroupedColumnsPinning'),
             defaultExpandedLevel: number('DefaultExpandedGroupLevel'),
         }) : undefined,
@@ -106,8 +105,6 @@ const toColDefs = (value: PcfDatasetBindingValue): IGridColDef[] | undefined => 
     }
     return colDefs;
 };
-
-const toGroupingType = (value: PcfDatasetBindingValue): 'nested' | 'flat' | undefined => value === 'nested' || value === 'flat' ? value : undefined;
 
 //a module spreads these over its defaults
 const withoutUnset = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined)) as T;

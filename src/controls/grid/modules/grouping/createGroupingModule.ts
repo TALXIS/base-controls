@@ -10,8 +10,6 @@ export interface IGroupingModuleParameters {
     components?: IGridGroupingComponents;
     /** Whether a column's menu offers grouping. */
     enableUserGrouping?: boolean;
-    /** How the groups nest. */
-    type?: 'nested' | 'flat';
     /** How many levels open themselves. */
     defaultExpandedLevel?: number;
     /** Whether a grouped column is pinned to the left. */
