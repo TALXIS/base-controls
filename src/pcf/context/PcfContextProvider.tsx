@@ -1,29 +1,21 @@
+import { useMemo } from "react";
+import { installXrm } from "../xrm";
 import { PcfContext } from "./context";
-import { PcfContextFactory } from "./factory/PcfContextFactory";
+import { createPcfContext, IPcfContextUserSettingsParameters } from "./factory/createPcfContext";
 
 export interface IPcfContextProviderProps {
-    context?: ComponentFramework.Context<any, any>;
-    userSettings?: {
-        lcid?: number;
-        formatInfoCultureName?: string;
-    };
+    /** English when left out. */
+    userSettings?: IPcfContextUserSettingsParameters;
     children?: React.ReactNode;
 }
 
-/**
- * Provides a PCF context to descendants, reusing the supplied base context or
- * creating a sample context through the local factory adapter. When no Xrm
- * context exists, optional fallback user settings can be supplied for the
- * sample context.
- */
+/** Provides a new PCF context built from the user settings. */
 export const PcfContextProvider = (props: IPcfContextProviderProps) => {
-    const { context: baseContext, userSettings } = props;
-
-    const context = PcfContextFactory.createContext({
-        baseContext: baseContext,
-        userSettings,
-    });
-    return <PcfContext.Provider value={context}>
-        {props.children}
-    </PcfContext.Provider>
-}
+    const lcid = props.userSettings?.lcid;
+    const formatInfoCultureName = props.userSettings?.formatInfoCultureName;
+    const context = useMemo(() => {
+        const userSettings = { lcid, formatInfoCultureName };
+        return createPcfContext({ userSettings, xrm: installXrm(userSettings) });
+    }, [lcid, formatInfoCultureName]);
+    return <PcfContext.Provider value={context}>{props.children}</PcfContext.Provider>;
+};

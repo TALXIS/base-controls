@@ -1,4 +1,4 @@
-import { getFormatting, getLocaleFromLanguageId } from "@talxis/client-libraries";
+import { DateFormattingInfo, getLocaleFromLanguageId, NumberFormattingInfo } from "@talxis/client-libraries";
 
 export interface IUserSettingsParameters {
     lcid?: number;
@@ -9,18 +9,12 @@ export interface IXrmUserSettings extends Xrm.UserSettings {
     formatInfoCultureName?: string;
 }
 
-export interface IXrmUserSettingsInternal extends IXrmUserSettings {
-    initializeFormatting(): void;
-}
-
-export class UserSettings implements IXrmUserSettingsInternal {
-    public dateFormattingInfo: any;
+export class UserSettings implements IXrmUserSettings {
     public defaultDashboardId: string;
     public isGuidedHelpEnabled: boolean;
     public isHighContrastEnabled: boolean;
     public isRTL: boolean;
     public languageId: number;
-    public numberFormattingInfo: any;
     public roles: Xrm.Collection.ItemCollection<Xrm.LookupValue>;
     public securityRolePrivileges: string[];
     public securityRoles: string[];
@@ -29,6 +23,8 @@ export class UserSettings implements IXrmUserSettingsInternal {
     public userId: string;
     public userName: string;
     public formatInfoCultureName?: string;
+    private _dateFormattingInfo: any;
+    private _numberFormattingInfo: any;
 
     constructor(parameters: IUserSettingsParameters = {}) {
         this.defaultDashboardId = "";
@@ -52,18 +48,26 @@ export class UserSettings implements IXrmUserSettingsInternal {
             getLength: () => 0,
             forEach: () => undefined,
         } as any;
-        if (window.Xrm) {
-            this.initializeFormatting();
-        }
+    }
+
+    //built on first read: the infos make dozens of Intl calls
+    public get dateFormattingInfo(): any {
+        this._dateFormattingInfo ??= new DateFormattingInfo({ formatInfoCultureName: this.formatInfoCultureName ?? 'en-US', locale: getLocaleFromLanguageId(this.languageId) });
+        return this._dateFormattingInfo;
+    }
+    public set dateFormattingInfo(value: any) {
+        this._dateFormattingInfo = value;
+    }
+
+    public get numberFormattingInfo(): any {
+        this._numberFormattingInfo ??= new NumberFormattingInfo({ locale: this.formatInfoCultureName ?? 'en-US' });
+        return this._numberFormattingInfo;
+    }
+    public set numberFormattingInfo(value: any) {
+        this._numberFormattingInfo = value;
     }
 
     public getTimeZoneOffsetMinutes(): number {
         return 0;
-    }
-
-    public initializeFormatting(): void {
-        const formatting = getFormatting({ formatInfoCultureName: this.formatInfoCultureName ?? 'en-US', locale: getLocaleFromLanguageId(this.languageId) });
-        this.dateFormattingInfo = formatting.dateFormattingInfo as any;
-        this.numberFormattingInfo = formatting.numberFormattingInfo as any;
     }
 }

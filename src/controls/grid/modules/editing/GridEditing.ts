@@ -1,7 +1,7 @@
 import { IEventSubscriber } from "@core";
 import { createElement } from "react";
 import { CellEditingStartedEvent, CellEditingStoppedEvent, CellEditRequestEvent, CellFocusedEvent, ColDef, EditableCallbackParams, GridApi } from "ag-grid-community";
-import { DataProvider, DataTypes, EventEmitter, IColumn, IEventEmitter, IRecord } from "@talxis/client-libraries";
+import { DataProvider, DataTypes, EventEmitter, getValueType, IColumn, IEventEmitter, IRecord, IValueType } from "@talxis/client-libraries";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
 import { IGridServiceRegistry } from "../../runtime";
 import type { IGridCell } from "../../runtime/cells";
@@ -383,9 +383,10 @@ export class GridEditing implements IGridEditing {
         if (!column) {
             return;
         }
-        const parser = this._services.get('pcfContext').formatting.parsing;
-        const lookupReferences = column.dataType?.startsWith('Lookup.') ? this._getLookupReferences(columnName) : undefined;
-        const result = parser.parse({ value: event.newValue, column, lookupReferences });
+        const formatting = this._services.get('pcfContext').formatting;
+        const type = column.dataType?.startsWith('Lookup.') ? { ...getValueType(column), references: this._getLookupReferences(columnName) } as IValueType : getValueType(column);
+        //text comes from a paste, a fill copies the value of another cell
+        const result = typeof event.newValue === 'string' ? formatting.parser.parse(event.newValue, type) : { success: true, value: event.newValue };
         if (!result.success) {
             return;
         }

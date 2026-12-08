@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { DataTypes, IRecord } from "@talxis/client-libraries";
+import { DataTypes, getValueType, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IHookPoint } from "@core";
 import type { IGantt } from "../interfaces";
 import { addClockDuration, getClockDuration } from "./clockTime";
@@ -253,7 +253,7 @@ export class GanttSchedule implements IGanttSchedule {
     public formatDate(date: Date, edge: GanttSpanEdge): string {
         const provider = this._gantt.getTaskRuntime().getProvider();
         const value = edge === 'end' ? this._toRecordEnd(date) : date;
-        return provider.getFormatting().format({ value, column: provider.getColumnsMap()[this._columnNames[edge]] }) ?? '';
+        return provider.getFormatting().format(value, getValueType(provider.getColumnsMap()[this._columnNames[edge]])) ?? '';
     }
 
     public formatDuration(duration: number): string {

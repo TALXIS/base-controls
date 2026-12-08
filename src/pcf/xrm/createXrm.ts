@@ -1,43 +1,22 @@
-import { GlobalContext, IGlobalContextParameters, IGlobalContextUserSettingsParameters } from "./GlobalContext";
+import { GlobalContext } from "./GlobalContext";
 import { Navigation } from "./Navigation";
+import { IUserSettingsParameters } from "./UserSettings";
 import { Utility } from "./Utility";
 import { WebApi } from "./WebApi";
 
-interface IXrmFactoryParameters {
-    userSettings?: IGlobalContextUserSettingsParameters;
+export interface ICreateXrmParameters {
+    userSettings?: IUserSettingsParameters;
 }
 
-/**
- * Creates the Xrm surface used by local adapter code.
- *
- * When a host page already provides `window.Xrm`, that instance is reused.
- * Otherwise a minimal fallback Xrm object is composed from the local sample
- * adapter classes.
- */
-export class XrmFactory {
-    /**
-     * Returns the active Xrm instance, creating a minimal fallback when the
-     * runtime does not provide one.
-     */
-    public static createXrm(parameters: IXrmFactoryParameters = {}): Xrm.XrmStatic {
-        if (window.Xrm) {
-            return window.Xrm;
-        }
+/** A new stand-in Xrm whose calls throw as not implemented. */
+export const createXrm = (parameters: ICreateXrmParameters = {}): Xrm.XrmStatic => ({
+    Utility: new Utility(new GlobalContext({ userSettings: parameters.userSettings }) as any),
+    Navigation: new Navigation(),
+    WebApi: new WebApi(),
+} as any);
 
-        const globalContextParams: IGlobalContextParameters = {
-            userSettings: parameters.userSettings,
-        };
-        const globalContext = new GlobalContext(globalContextParams) as any;
-        const utility = new Utility(globalContext);
-        const xrm = {
-            Utility: utility as any,
-            Navigation: new Navigation() as any,
-            WebApi: new WebApi() as any,
-        } as Xrm.XrmStatic;
-
-        window.Xrm = xrm;
-        globalContext.initializeFormatting();
-
-        return xrm;
-    }
-}
+/** The page's Xrm, or a new stand-in set as `window.Xrm` when the page has none. */
+export const installXrm = (userSettings?: IUserSettingsParameters): Xrm.XrmStatic => {
+    window.Xrm ??= createXrm({ userSettings });
+    return window.Xrm;
+};

@@ -6,9 +6,7 @@ import { IPcfContextProviderProps, PcfContextProvider } from '@pcf';
 import { AppThemeProvider } from '@theme';
 
 export interface IAppProps {
-    /** Filled in with stand-ins for whatever it lacks; a sample context when left out. */
-    context?: ComponentFramework.Context<any>;
-    /** Used for the sample context when there is no Xrm. */
+    /** The culture of the context, English when left out. */
     userSettings?: IPcfContextProviderProps['userSettings'];
     /** A fresh in-memory store when left out. */
     stateStore?: IStateStore;
@@ -24,13 +22,18 @@ export interface IAppProps {
 const NO_LABELS: ILabelsProviderSource = { labels: {} };
 let areIconsInitialized = false;
 
-/** Gives a tree the PCF context, state store, theme and strings every control needs. */
-export const App = (props: IAppProps) => {
+/** Registers Fluent's icons once per page. */
+export const initializeAppIcons = (): void => {
     if (!areIconsInitialized) {
         initializeIcons();
         areIconsInitialized = true;
     }
-    return <PcfContextProvider context={props.context} userSettings={props.userSettings}>
+};
+
+/** Gives a tree the PCF context, state store, theme and strings every control needs. */
+export const App = (props: IAppProps) => {
+    initializeAppIcons();
+    return <PcfContextProvider userSettings={props.userSettings}>
         <StateProvider store={props.stateStore}>
             <AppThemeProvider theme={props.appTheme} className={props.className}>
                 <LabelsProvider {...props.labels ?? NO_LABELS}>{props.children}</LabelsProvider>

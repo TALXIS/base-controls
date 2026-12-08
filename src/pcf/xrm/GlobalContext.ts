@@ -1,4 +1,4 @@
-import { IXrmUserSettingsInternal, IUserSettingsParameters, IXrmUserSettings, UserSettings } from "./UserSettings";
+import { IUserSettingsParameters, IXrmUserSettings, UserSettings } from "./UserSettings";
 
 export interface IGlobalContextUserSettingsParameters extends IUserSettingsParameters {}
 
@@ -11,9 +11,5 @@ export class GlobalContext {
 
     constructor(parameters: IGlobalContextParameters = {}) {
         this.userSettings = new UserSettings(parameters.userSettings);
-    }
-
-    public initializeFormatting(): void {
-        (this.userSettings as IXrmUserSettingsInternal).initializeFormatting();
     }
 }

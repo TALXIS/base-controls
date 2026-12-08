@@ -36,8 +36,7 @@ export const Duration = (props: IDuration) => {
             return undefined;
         }
         //the labels add abbreviations and forms the formatter does not write
-        const result = context.formatting.parsing.duration.parse({
-            value: str,
+        const result = context.formatting.parser.parseDuration(str, {
             hoursPerDay,
             labels: {
                 minute: splitWords(labels.get('duration.minuteWords')),
@@ -45,7 +44,7 @@ export const Duration = (props: IDuration) => {
                 day: splitWords(labels.get('duration.dayWords')),
             },
         });
-        return result.value;
+        return result.success ? result.value : str;
     };
 
     const comboBoxOptions: IComboBoxOption[] = useMemo(() => {

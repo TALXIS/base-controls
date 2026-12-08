@@ -75,7 +75,9 @@ export const useDateTime = (props: IDateTime, ref: React.RefObject<HTMLDivElemen
         if (value instanceof Date) {
             return value;
         }
-        return context.formatting.parsing.date.parse({ value: value ?? '', includeTime: isDateTime }).value;
+        const text = value ?? '';
+        const result = context.formatting.parser.parseDate(text, { includeTime: isDateTime });
+        return result.success ? result.value : text;
     };
 
     const clearDate = () => {

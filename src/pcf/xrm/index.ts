@@ -1,1 +1,2 @@
-export * from './XrmFactory';
+export * from './createXrm';
+export type { IUserSettingsParameters } from './UserSettings';

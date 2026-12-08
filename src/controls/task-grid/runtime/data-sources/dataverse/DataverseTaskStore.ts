@@ -1,4 +1,4 @@
-import { FetchXmlBuilder, FetchXmlDataProvider, IAvailableColumnOptions, IAvailableRelatedColumn, IColumn, IMemoryProviderEntityMetadata, IRawRecord, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
+import { FetchXmlBuilder, FetchXmlDataProvider, getDateTimeBehavior, toServerDate, IAvailableColumnOptions, IAvailableRelatedColumn, IColumn, IMemoryProviderEntityMetadata, IRawRecord, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
 import { IDeleteTasksResult, IOpenTasksResult, ITaskChanges, ITaskCreateResult, ITaskCreateParameters, ITaskDataProvider, ITaskDeleteParameters, ITaskLoadResult, ITaskStore } from "../../provider/interfaces";
 import type { IPcfContext } from "@pcf/interfaces";
 import type { ITaskRuntime } from "../..";
@@ -263,8 +263,7 @@ export class DataverseTaskStore implements ITaskStore {
     protected _toServerDate(columnName: string, date: Date): string {
         const provider = this._taskRuntime.getProvider();
         const column = provider.getColumnsMap()[columnName];
-        const parser = provider.getFormatting().parsing.date;
-        return parser.toServerValue({ date, behavior: parser.getBehavior(column?.metadata), dateOnly: column?.dataType === 'DateAndTime.DateOnly' });
+        return toServerDate(date, { behavior: getDateTimeBehavior(column?.metadata), dateOnly: column?.dataType === 'DateAndTime.DateOnly' });
     }
 
     //a lookup arrives bare or as the array a lookup column holds

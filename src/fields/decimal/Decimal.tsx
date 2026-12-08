@@ -4,7 +4,7 @@ import { IDecimal, IDecimalOutputs, IDecimalParameters } from "./interfaces";
 import React, { useEffect, useMemo, useRef } from "react";
 import { ICommandBarItemProps } from "@fluentui/react";
 import { ArrowButtons, IArrowButtons } from "./ui/ArrowButtons";
-import type { IParseNumberOptions } from "@talxis/client-libraries";
+import type { INumberDataType } from "@talxis/client-libraries";
 
 export const Decimal = (props: IDecimal) => {
     const arrowButtonsRef = useRef<IArrowButtons>(null);
@@ -35,10 +35,11 @@ export const Decimal = (props: IDecimal) => {
         if(value === initialFormattedValue) {
             return initialValue as number;
         }
-        const dataType = props.parameters.value.type as IParseNumberOptions['dataType'];
-        const result = context.formatting.parsing.number.parse({ value: value ?? '', dataType });
+        const dataType = props.parameters.value.type as INumberDataType;
+        const text = value ?? '';
+        const result = context.formatting.parser.parseNumber(text, { dataType });
         //text that is not a number is sent up as it is, for the layer above to report
-        return result.value as number;
+        return (result.success ? result.value : text) as number;
     };
 
     const { value, sizing, setValue, onNotifyOutputChanged } = useInputBasedControl<string | undefined, IDecimalParameters, IDecimalOutputs>('Decimal', props, {

@@ -1,3 +1,3 @@
 export function notImplemented(name: string): never {
-    throw new Error(`[PcfContextFactory] ${name} is not implemented.`);
+    throw new Error(`[createPcfContext] ${name} is not implemented.`);
 }
