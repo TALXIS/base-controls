@@ -1,4 +1,5 @@
 import { HookRegistry, IHookPoint } from "@core";
+import { unstable_batchedUpdates } from "react-dom";
 import { ColDef, GridApi, IRowNode, SelectionChangedEvent, SuppressMouseEventHandlingParams } from "ag-grid-community";
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import { SelectionCell } from "./adapters/selection-cell/SelectionCell";
@@ -225,11 +226,12 @@ export class GridRowSelection implements IGridRowSelection {
         this._onProviderSelectionChanged();
     };
 
-    private _onProviderSelectionChanged = (): void => {
+    //batched so React 17 cannot unmount the grid halfway through a pending page change
+    private _onProviderSelectionChanged = (): void => unstable_batchedUpdates(() => {
         const selectedRecordIds = this._provider.getSelectedRecordIds({ includeGroupRecordIds: true });
         this._rowModel.setSelectedRecordIds(this._gridApi, selectedRecordIds);
         this._refreshSelectionColumn();
-    };
+    });
 
     /** Draws the checkboxes again. */
     private _refreshSelectionColumn(): void {
