@@ -6,7 +6,7 @@ import { IRuntimeNotifications, IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
 import { createPcfFrame, IPcfFrameProps, PcfFrameHost } from '../../root';
 import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfDatasetControlEntry';
-import type { IPowerAppsInlineRibbonParameters } from './power-apps/PowerAppsInlineRibbon';
+import type { IInlineRibbonParameters } from './InlineRibbon';
 import { MAX_COMMAND_RECORDS } from './power-apps/PowerAppsDatasetBridge';
 import { PCF_DATASET_BINDING_LABELS } from './labels';
 import { resolvePcfDatasetBindingView } from './PcfDatasetBinding';
@@ -32,7 +32,7 @@ export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfFrame
 
 /** What the dataset binding frame hands the body it draws. */
 export interface IPcfDatasetBindingBodyProps {
-    getRecordCommands: IPowerAppsInlineRibbonParameters['getRecordCommands'];
+    getRecordCommands: IInlineRibbonParameters['getRecordCommands'];
 }
 
 const HOST_QUERY_KEY_STATE_KEY = 'hostQueryKey';

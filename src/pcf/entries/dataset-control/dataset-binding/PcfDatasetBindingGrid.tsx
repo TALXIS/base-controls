@@ -4,12 +4,12 @@ import type { IGridColDef } from '@controls/grid';
 import { createPcfDatasetControlGridModules, IPcfDatasetControlGridParameters, PcfDatasetControlGrid } from '../PcfDatasetControlGrid';
 import type { IPcfDatasetBindingBodyProps } from './PcfDatasetBindingFrame';
 import type { PcfDatasetBindingGetter, PcfDatasetBindingValue } from './PcfDatasetBinding';
-import { createPowerAppsInlineRibbonModule, IPowerAppsInlineRibbonParameters } from './power-apps/PowerAppsInlineRibbon';
+import { createInlineRibbonModule, IInlineRibbonParameters } from './InlineRibbon';
 
 /** The grid's setup a view of the dataset binding carries in `control.parameters`. */
 export interface IPcfDatasetBindingGridParameters extends IPcfDatasetControlGridParameters {
     /** Shows these host commands in the rows. */
-    inlineRibbon?: Omit<IPowerAppsInlineRibbonParameters, 'getRecordCommands'>;
+    inlineRibbon?: Omit<IInlineRibbonParameters, 'getRecordCommands'>;
 }
 
 type Flag = ComponentFramework.PropertyTypes.EnumProperty<'true' | 'false'>;
@@ -114,7 +114,7 @@ export const PcfDatasetBindingGrid = (props: IPcfDatasetBindingBodyProps) => {
     const parameters = (useDatasetControl().getView()?.control?.parameters ?? {}) as IPcfDatasetBindingGridParameters;
     const modules = createPcfDatasetControlGridModules(parameters);
     if (parameters.inlineRibbon) {
-        modules.push(createPowerAppsInlineRibbonModule({ ...parameters.inlineRibbon, getRecordCommands: props.getRecordCommands }));
+        modules.push(createInlineRibbonModule({ ...parameters.inlineRibbon, getRecordCommands: props.getRecordCommands }));
     }
     return <PcfDatasetControlGrid modules={modules} />;
 };

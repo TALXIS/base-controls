@@ -30,7 +30,7 @@ const HOVER_DELAY_MS = 200;
 //the host fills it in with the table's plural name before drawing its own bar
 const COLLECTION_NAME_MARKER = '{EntityLogicalNameCollectionMarker}';
 
-export interface IPowerAppsInlineRibbonParameters {
+export interface IInlineRibbonParameters {
     /** The buttons a highlighted row shows, by `commandButtonId`. */
     commandButtonIds: string[];
     /** The column whose cells show the buttons; a column of their own when left out. */
@@ -42,14 +42,14 @@ export interface IPowerAppsInlineRibbonParameters {
 declare module '@controls/grid/interfaces' {
     interface IGridModuleMap {
         /** The host's commands in the rows. */
-        powerAppsInlineRibbon: PowerAppsInlineRibbon;
+        inlineRibbon: InlineRibbon;
     }
 }
 
 /** Builds the module that shows the host's commands in the rows. */
-export const createPowerAppsInlineRibbonModule = (parameters: IPowerAppsInlineRibbonParameters): IGridModule<'powerAppsInlineRibbon'> => ({
-    name: 'powerAppsInlineRibbon',
-    onLoad: grid => new PowerAppsInlineRibbon(grid, parameters),
+export const createInlineRibbonModule = (parameters: IInlineRibbonParameters): IGridModule<'inlineRibbon'> => ({
+    name: 'inlineRibbon',
+    onLoad: grid => new InlineRibbon(grid, parameters),
     onDestroy: ribbon => ribbon.destroy(),
 });
 
@@ -62,18 +62,18 @@ interface IRecordCommands {
 }
 
 /** The host's commands as buttons in a row, for its record or a group's selected records. */
-export class PowerAppsInlineRibbon {
+export class InlineRibbon {
     private _grid: IGrid;
     private _commandButtonIds: string[];
     private _columnName: string;
-    private _getRecordCommands: IPowerAppsInlineRibbonParameters['getRecordCommands'];
+    private _getRecordCommands: IInlineRibbonParameters['getRecordCommands'];
     private _recordCommands = new Map<string, IRecordCommands>();
     //the rows to redraw at the end of the current task; every row's when `all`
     private _pendingRender?: Set<string> | 'all';
     private _hoverTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
     private _removers: (() => void)[];
 
-    constructor(grid: IGrid, parameters: IPowerAppsInlineRibbonParameters) {
+    constructor(grid: IGrid, parameters: IInlineRibbonParameters) {
         this._grid = grid;
         this._commandButtonIds = parameters.commandButtonIds;
         this._columnName = parameters.columnName ?? INLINE_RIBBON_COLUMN_KEY;

@@ -8,6 +8,6 @@ export * from './dataset-binding/PcfDatasetBinding';
 export * from './dataset-binding/PcfDatasetBindingFrame';
 export * from './dataset-binding/PcfDatasetBindingGrid';
 export type { IPowerAppsDatasetInputs } from './dataset-binding/power-apps/PowerAppsDatasetBridge';
-export { createPowerAppsInlineRibbonModule } from './dataset-binding/power-apps/PowerAppsInlineRibbon';
+export { createInlineRibbonModule } from './dataset-binding/InlineRibbon';
 export { POWER_APPS_GRID_BODY } from './dataset-binding/power-apps/PowerAppsGridBody';
-export type { IPowerAppsInlineRibbonParameters, PowerAppsInlineRibbon } from './dataset-binding/power-apps/PowerAppsInlineRibbon';
+export type { IInlineRibbonParameters, InlineRibbon } from './dataset-binding/InlineRibbon';
