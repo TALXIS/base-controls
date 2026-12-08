@@ -17,7 +17,6 @@ import { baseEditorOptions, useMonacoTheme } from '../../form/shared/monacoEdito
 import { useModelColumns } from '../../form/shared/useModelColumns'
 import { ModelBuilderPanel, TEditorMode } from '../../form/shared/ModelBuilderPanel'
 import { builderMetadata, getBuilderRecord } from '../../form/xrm-form/builderData'
-import { PcfContextFactory } from '@talxis/base-controls'
 
 const builderModelStore = createModelStore()
 

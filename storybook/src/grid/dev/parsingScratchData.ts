@@ -1,4 +1,4 @@
-import { DataType, DataTypes, IColumn, IFormatting, IRawRecord, Operators } from '@talxis/client-libraries'
+import { DataType, DataTypes, DateTimeBehavior, fromServerDate, IColumn, IFormatting, IRawRecord, Operators } from '@talxis/client-libraries'
 
 export const PRIMARY_ID = 'mem_parseid'
 
@@ -105,7 +105,7 @@ const describe = (parsingCase: IParsingCase, formatting: IFormatting): string =>
     if (!parsingCase.dateTime) {
         return parsingCase.name
     }
-    const wallClock = formatting.parsing.date.toLocalDate({ value: parsingCase.dateTime, behavior: 3 }).value as Date
+    const wallClock = fromServerDate(parsingCase.dateTime, DateTimeBehavior.TimeZoneIndependent) as Date
     return `${formatting.formatDateLong(wallClock)} ${parsingCase.dateTime.slice(11, 16)} UTC · ${parsingCase.name}`
 }
 

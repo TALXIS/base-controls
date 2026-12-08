@@ -124,6 +124,11 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
+        //autoAdjustHeight grows the field with its text and hides the overflow
+        '.ms-TextField-field': {
+            maxHeight: 200,
+            overflowY: 'auto',
+        },
     },
     composerActions: {
         display: 'flex',

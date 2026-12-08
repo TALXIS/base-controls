@@ -2,7 +2,7 @@ import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
 import { createCellSelectionModule, ClientSideGrid, createClipboardModule, createEditingModule, Grid, GRID_MODULE_PRIORITY, IGrid, IGridCellParams, IGridColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/base-controls'
-import { getFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/client-libraries'
+import { createFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/client-libraries'
 import { COLUMNS, DATE_COLUMN_NAMES, getDataSource, PRIMARY_ID } from './parsingScratchData'
 import { mockTimeZone } from './mockTimeZone'
 
@@ -134,7 +134,7 @@ const useTimeZone = (timeZone: string) => {
 
 const ParsingGrid = (props: IParsingScratchGridProps & { culture: string, languageId: number }) => {
     const provider = React.useMemo(() => {
-        const formatting = getFormatting({ formatInfoCultureName: props.culture, locale: getLocaleFromLanguageId(props.languageId) })
+        const formatting = createFormatting({ formatInfoCultureName: props.culture, locale: getLocaleFromLanguageId(props.languageId) })
         return new MemoryDataProvider({
             dataSource: getDataSource(formatting),
             metadata: { PrimaryIdAttribute: PRIMARY_ID, PrimaryNameAttribute: 'name', LogicalName: 'mem_parse', EntitySetName: 'mem_parses' },
