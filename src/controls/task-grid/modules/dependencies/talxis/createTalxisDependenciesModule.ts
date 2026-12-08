@@ -9,9 +9,9 @@ const SCHEMA: IDataverseDependenciesSchema = {
     typeAttribute: 'talxis_dependencytypecode',
     dependencyTypeCodes: {
         742070000: 'finishToStart',
-        742070001: 'startToStart',
-        742070002: 'finishToFinish',
-        742070003: 'startToFinish',
+        742070001: 'finishToFinish',
+        742070002: 'startToFinish',
+        742070003: 'startToStart',
     },
 };
 
