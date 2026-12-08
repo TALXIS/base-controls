@@ -3,7 +3,7 @@ import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
 import { IGridAggregationComponents } from "./components";
 import { GridAggregation } from "./GridAggregation";
-import { IGridAggregationServiceMap } from "./runtime";
+import { IGridAggregationServiceMap } from "./interfaces";
 
 export interface IAggregationModuleParameters {
     /** Whether a column's menu offers the totals. */

@@ -1,4 +1,4 @@
-import { IFormXmlColumn } from "../../runtime/form-xml-form";
+import { IFormXmlColumn } from "../../form-xml-form";
 
 export const getXrmTabGridTemplateColumns = (columns: IFormXmlColumn[], columnsPerRow: number): string | undefined => {
     if (columns.length === 0 || columnsPerRow <= 0) {

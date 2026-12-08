@@ -1,8 +1,8 @@
 import { GridApi } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistry } from "..";
-import type { IGridAgGridOptions } from "../grid";
-import { listenToGridApi } from "../grid/listenToGridApi";
+import { IGridServiceRegistry } from "../../../runtime";
+import type { IGridAgGridOptions } from "../../../runtime/grid";
+import { listenToGridApi } from "../../../runtime/grid/listenToGridApi";
 
 export interface IGridEmptyStateParameters {
     services: IGridServiceRegistry;

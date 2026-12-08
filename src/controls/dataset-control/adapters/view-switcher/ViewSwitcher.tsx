@@ -7,7 +7,7 @@ import { DatasetControlUi } from "../../ui";
 import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useProvidePart } from "@controls/runtime-host";
 import { VIEW_SWITCHER_LABELS } from "./labels";
-import { DatasetControlViewSwitcher } from "../../runtime/parts/view-switcher/DatasetControlViewSwitcher";
+import { DatasetControlViewSwitcher } from "./DatasetControlViewSwitcher";
 import { IViewSwitcherComponents } from "./components";
 
 /** Props for `DatasetControl.ViewSwitcher`. */

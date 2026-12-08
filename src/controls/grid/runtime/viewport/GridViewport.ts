@@ -1,7 +1,7 @@
 import { GridApi, IRowNode } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { IGridServiceRegistry } from "../interfaces";
-import { getRowNode } from "../rows/getRowNode";
+import { getRowNode } from "../../adapters/rows/getRowNode";
 import { listenToGridApi } from "../grid/listenToGridApi";
 import { COLUMNS_HIDDEN_LEFT_ATTRIBUTE, COLUMNS_HIDDEN_RIGHT_ATTRIBUTE } from "../../styles";
 

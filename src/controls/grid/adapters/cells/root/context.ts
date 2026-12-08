@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { IGridCell } from "../../../runtime/cells";
+import { IGridCell } from "./GridCell";
 
 export const GridCellContext = createContext<IGridCell | undefined>(undefined);
 GridCellContext.displayName = 'GridCell';

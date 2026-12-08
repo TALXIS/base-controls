@@ -1,6 +1,6 @@
 import type { IServiceRegistry } from "@core";
-import type { IGridServiceRegistry } from "../../../runtime";
-import type { IGridFilteringComponents } from "../components";
+import type { IGridServiceRegistry } from "../../runtime";
+import type { IGridFilteringComponents } from "./components";
 
 /** Everything this module hands around, keyed by name and typed by its contract. */
 export interface IGridFilteringServiceMap {

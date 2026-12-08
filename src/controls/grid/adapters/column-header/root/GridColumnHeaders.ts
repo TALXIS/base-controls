@@ -3,7 +3,7 @@ import { Column } from "ag-grid-community";
 import type { IUiCommand } from "@ui/slots";
 import { ThemeBuilder } from "@theme";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IGridServiceRegistry } from "..";
+import { IGridServiceRegistry } from "../../../runtime";
 import { GridColumnHeader, IGridColumnHeader } from "./GridColumnHeader";
 
 /** Something a module draws in a column header beside its name. */

@@ -1,6 +1,6 @@
 import React from "react";
 import { Form } from "../../../../Form";
-import { IFormXmlTab } from "../../runtime/form-xml-form";
+import { IFormXmlTab } from "../../form-xml-form";
 import { getXrmTabGridTemplateColumns } from "./getXrmTabGridTemplateColumns";
 import { XrmSection } from "../xrm-section";
 import { useXrmTab } from "./useXrmTab";

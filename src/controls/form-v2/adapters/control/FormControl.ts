@@ -1,7 +1,7 @@
 import { EventEmitter, IField } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
 import type { IFormTab } from "../tab/FormTab";
-import type { IFormSection } from "../section/FormSection";
+import type { IFormSection } from "../section/section/FormSection";
 
 /** What a control raises. */
 export interface IFormControlEvents {

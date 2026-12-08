@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ErrorBoundary } from "@core";
 import { ErrorState } from "@ui";
-import { IIsolatedFrameParameters, IsolatedFrame } from "../runtime/IsolatedFrame";
+import { IIsolatedFrameParameters, IsolatedFrame } from "./IsolatedFrame";
 import { IsolatedFrameUiFrame } from "../ui/IsolatedFrameUiFrame";
 
 export interface IIsolatedFrameHostProps {

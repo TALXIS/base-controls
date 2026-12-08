@@ -1,6 +1,6 @@
 import { createThemeBuilder, ITheme } from "@theme";
-import { IGridServiceRegistry } from "..";
-import { IGridColumnHeader } from "./GridColumnHeader";
+import { IGridServiceRegistry } from "../../../runtime";
+import { IGridColumnHeader } from "../root/GridColumnHeader";
 
 export interface IGridColumnHeaderThemeParameters {
     services: IGridServiceRegistry;

@@ -1,8 +1,8 @@
 import { IDataProvider, IInternalDataProvider } from "@talxis/client-libraries";
 import type { IRibbonCommand, IRibbon } from "@controls/ribbon";
-import { DATASET_CONTROL_RIBBON_COMMAND_IDS, IDatasetControlRibbonProps } from "../../../adapters/ribbon/Ribbon";
-import type { IDatasetControl } from "../../interfaces";
-import { RIBBON_LABELS } from "../../../adapters/ribbon/labels";
+import { DATASET_CONTROL_RIBBON_COMMAND_IDS, IDatasetControlRibbonProps } from "./Ribbon";
+import type { IDatasetControl } from "../../runtime/interfaces";
+import { RIBBON_LABELS } from "./labels";
 
 export interface IDatasetControlRibbonCommandsParameters {
     provider: IDataProvider;

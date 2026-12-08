@@ -1,9 +1,9 @@
 import { CellFocusedEvent, CellMouseOutEvent, CellMouseOverEvent, GridApi, IRowNode, RowClassParams, RowClassRules, RowClickedEvent, RowHeightParams } from "ag-grid-community";
 import { EventEmitter, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IGridServiceRegistry } from "..";
+import { IGridServiceRegistry } from "../../runtime";
 import { getRowNode } from "./getRowNode";
-import { listenToGridApi } from "../grid/listenToGridApi";
+import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
 
 export interface IGridRowsEvents {
     /** Fires when the rows the user is at change. */

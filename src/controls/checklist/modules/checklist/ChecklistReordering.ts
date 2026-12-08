@@ -2,8 +2,8 @@ import { GridApi, IRowDragItem, RowDragEndEvent, RowDragEnterEvent } from "ag-gr
 import { IRecord } from "@talxis/client-libraries";
 import { StackRank } from "@core/stack-rank";
 import { IGridAgGridInitialOptions, IGridAgGridOptions, IGrid, IGridEditedCell, IGridStyles } from "@controls/grid";
-import { IGridChecklist } from "../GridChecklist";
-import { getChecklistReorderingStyles } from "../ui/reordering/styles";
+import { IGridChecklist } from "./GridChecklist";
+import { getChecklistReorderingStyles } from "./ui/reordering/styles";
 
 export interface IChecklistReorderingParameters {
     grid: IGrid;

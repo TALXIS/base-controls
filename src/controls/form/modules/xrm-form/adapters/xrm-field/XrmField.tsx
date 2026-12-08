@@ -1,5 +1,5 @@
 import { Form } from "../../../../Form";
-import { IFormXmlControl } from "../../runtime/form-xml-form";
+import { IFormXmlControl } from "../../form-xml-form";
 import { useXrmAttribute } from "./useXrmAttribute";
 
 interface IXrmFieldProps {

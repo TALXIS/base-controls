@@ -2,13 +2,13 @@ import type { ITheme } from "@fluentui/react";
 import type { IColumn, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
 import type { IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator, IServiceRegistry, IStateStore } from "@core";
 import type { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
-import type { IDatasetControlViewSwitcher } from "./parts/view-switcher/DatasetControlViewSwitcher";
-import type { IDatasetControlQuickFind } from "./parts/quick-find/DatasetControlQuickFind";
-import type { IDatasetControlPagination } from "./parts/pagination/DatasetControlPagination";
-import type { IDatasetControlPageSizeSwitcher } from "./parts/page-size-switcher/DatasetControlPageSizeSwitcher";
-import type { IDatasetControlEditColumns } from "./parts/edit-columns/DatasetControlEditColumns";
+import type { IDatasetControlViewSwitcher } from "../adapters/view-switcher/DatasetControlViewSwitcher";
+import type { IDatasetControlQuickFind } from "../adapters/quick-find/DatasetControlQuickFind";
+import type { IDatasetControlPagination } from "../adapters/pagination/DatasetControlPagination";
+import type { IDatasetControlPageSizeSwitcher } from "../adapters/page-size-switcher/DatasetControlPageSizeSwitcher";
+import type { IDatasetControlEditColumns } from "../adapters/edit-columns/DatasetControlEditColumns";
 import type { IRibbon } from "@controls/ribbon";
-import type { DatasetControlSurfaces, IDatasetControlSurfaces } from "./DatasetControlSurfaces";
+import type { DatasetControlSurfaces, IDatasetControlSurfaces } from "../adapters/surfaces/DatasetControlSurfaces";
 import type { IDatasetControlStore } from "./DatasetControlStore";
 
 /** A header views are listed under in the view switcher. */

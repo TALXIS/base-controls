@@ -1,3 +1,3 @@
 export * from './Pagination';
-export * from '../../runtime/parts/pagination/DatasetControlPagination';
+export * from './DatasetControlPagination';
 export * from './labels';

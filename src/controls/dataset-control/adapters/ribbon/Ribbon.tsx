@@ -3,7 +3,7 @@ import { useLatest, getClassNames } from "@core";
 import { IRibbonProps, IRibbon, Ribbon as SharedRibbon } from "@controls/ribbon";
 import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useDatasetControlRegion } from "../region";
-import { DatasetControlRibbonCommands } from "../../runtime/parts/ribbon/DatasetControlRibbonCommands";
+import { DatasetControlRibbonCommands } from "./DatasetControlRibbonCommands";
 import { getDatasetControlRibbonStyles } from "./styles";
 
 /** The ids of the commands `DatasetControl.Ribbon` adds of its own. */

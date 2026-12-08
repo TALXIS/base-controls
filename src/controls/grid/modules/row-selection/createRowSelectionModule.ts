@@ -2,7 +2,7 @@ import { RowSelectionModule } from "ag-grid-community";
 import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
 import { GridRowSelection } from "./GridRowSelection";
-import { IGridRowSelectionServiceMap } from "./runtime";
+import { IGridRowSelectionServiceMap } from "./interfaces";
 
 export interface IRowSelectionModuleParameters {
     /** How many rows may be selected at once. */

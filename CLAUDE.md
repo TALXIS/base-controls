@@ -131,10 +131,12 @@ If not, delete it.
 | Folder | Holds |
 |---|---|
 | `<Widget>.tsx` | The drop-in component |
-| `runtime/` | State and logic, no rendering; per-part classes in `runtime/parts/<part>` |
-| `adapters/<part>/` | Reads the runtime, renders the UI part |
+| `runtime/` | The widget runtime and the classes no single adapter owns; no rendering |
+| `adapters/<part>/` | The part's adapter, which renders its UI, beside the runtime class of that part |
 | `ui/<part>/` | `<Part>.tsx`, `styles.ts`, `components.tsx` |
-| `modules/<module>/` | The same split; the module class and factory sit at its root |
+| `modules/<module>/` | The same split, without `runtime/`: the module's classes and factory sit at its root |
+
+- An adapter's `index.ts` exports only what was public; runtime code imports a part's class by its file.
 | `labels/` | `en.ts` defines the labels, one file per translation (`cs.ts`), `index.ts` exports them |
 
 Every folder with labels keeps them in a `labels/` folder, never as loose files.

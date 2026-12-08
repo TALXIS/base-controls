@@ -1,12 +1,12 @@
 export * from './namespace';
 export type { IFormV2Props } from './FormV2';
 export type { IForm, IFormEvents, IFormLoadResult as IFormV2LoadResult, IFormValidation, IFormSaveRequest, FormSaveBlocker, IFormPartMap, IFormModuleMap, IFormModule } from './runtime/interfaces';
-export type { IFormTab, IFormTabEvents } from './runtime/parts/tab/FormTab';
-export type { IFormTabs, IFormTabsEvents } from './runtime/parts/tabs/FormTabs';
-export type { IFormSection, IFormSectionEvents } from './runtime/parts/section/FormSection';
-export type { IFormSections } from './runtime/parts/sections/FormSections';
-export type { IFormControl, IFormControlEvents } from './runtime/parts/control/FormControl';
-export type { IFormControls } from './runtime/parts/controls/FormControls';
+export type { IFormTab, IFormTabEvents } from './adapters/tab/FormTab';
+export type { IFormTabs, IFormTabsEvents } from './adapters/tabs/FormTabs';
+export type { IFormSection, IFormSectionEvents } from './adapters/section/section/FormSection';
+export type { IFormSections } from './adapters/section/section/FormSections';
+export type { IFormControl, IFormControlEvents } from './adapters/control/FormControl';
+export type { IFormControls } from './adapters/control/FormControls';
 export type { ITabsProps as IFormV2TabsProps } from './adapters/tabs';
 export type { ITabProps as IFormV2TabProps } from './adapters/tab';
 export type { ISectionProps as IFormV2SectionProps, ISectionHeaderProps as IFormV2SectionHeaderProps, ISectionHeaderStartProps as IFormV2SectionHeaderStartProps, ISectionHeaderEndProps as IFormV2SectionHeaderEndProps, ISectionTitleProps as IFormV2SectionTitleProps, ISectionBodyProps as IFormV2SectionBodyProps, ISectionFooterProps as IFormV2SectionFooterProps, ISectionFooterStartProps as IFormV2SectionFooterStartProps, ISectionFooterEndProps as IFormV2SectionFooterEndProps, IFormV2SectionParts } from './adapters/section';

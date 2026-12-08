@@ -2,12 +2,12 @@ import { ColDef, IRowNode } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import { IAlignment, IEventSubscriber } from "@core";
 import { IControlHostCell } from "@pcf";
-import { IGridServiceRegistry } from "..";
-import { getColumnContext, IGridColumnContext } from "../columns/colDef";
+import { IGridServiceRegistry } from "../../../runtime";
+import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
 import { IGridCellCommands, IGridCellLoading } from "./GridCells";
-import { GridCellTheme, IGridCellTheme } from "./GridCellTheme";
-import { IGridField } from "../fields";
-import { GridControl, IGridControl } from "./GridControl";
+import { GridCellTheme, IGridCellTheme } from "../theme/GridCellTheme";
+import { IGridField } from "../../../runtime/fields";
+import { GridControl, IGridControl } from "../control/GridControl";
 
 export interface IGridCellParameters {
     services: IGridServiceRegistry;

@@ -1,5 +1,5 @@
 import { Form } from "../../../../Form";
-import { IFormXmlSection } from "../../runtime/form-xml-form";
+import { IFormXmlSection } from "../../form-xml-form";
 import { XrmCell } from "../xrm-cell/XrmCell";
 import { XrmField } from "../xrm-field";
 import { useXrmSection } from "./useXrmSection";

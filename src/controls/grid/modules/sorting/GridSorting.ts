@@ -4,8 +4,9 @@ import { DataTypes, IColumn, IInternalDataProvider, IRecord, Sorting } from "@ta
 import { LabelsOf } from "@labels";
 import { GRID_SORTING_LABELS } from "./labels";
 import { GridSortingIconComponents, IGridSortingComponents } from "./components";
-import { IGridColumnHeader, IColumnHeaderAdornment, IColumnMenuSection } from "../../runtime/column-header";
-import { IGridSortingServiceRegistry } from "./runtime";
+import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IGridSortingServiceRegistry } from "./interfaces";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 
 declare module "../../interfaces" {

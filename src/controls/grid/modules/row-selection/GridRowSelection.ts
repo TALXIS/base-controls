@@ -5,7 +5,7 @@ import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import { SelectionCell } from "./adapters/selection-cell/SelectionCell";
 import { SelectionHeader } from "./adapters/selection-header/SelectionHeader";
 import { SELECTION_COLUMN_KEY } from "./constants";
-import { IGridRowSelectionServiceRegistry } from "./runtime";
+import { IGridRowSelectionServiceRegistry } from "./interfaces";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridAgGridOptions } from "../../runtime/grid";
 import { CELL_COMMANDS_CLASS } from "../../ui/cells/commands/styles";

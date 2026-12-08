@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { IUiCommandGroup } from "@ui/slots";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
-import { IGridColumnHeaderEvents } from "../../../runtime/column-header";
+import { IGridColumnHeaderEvents } from "../root/GridColumnHeader";
 import { useGridColumnHeader } from "../root/context";
 import { ColumnHeaderUi, IColumnHeaderUiMenuComponents } from "../../../ui/column-header";
 

@@ -8,8 +8,8 @@ import { DatasetControlUi, IDatasetControlUiHeaderButtonComponents, IDatasetCont
 import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useProvidePart } from "@controls/runtime-host";
 import { EDIT_COLUMNS_LABELS } from "./labels";
-import { DatasetControlEditColumns, IDatasetControlEditColumnsEvents } from "../../runtime/parts/edit-columns/DatasetControlEditColumns";
-import { IDatasetControlEditColumnsSessionEvents } from "../../runtime/parts/edit-columns/DatasetControlEditColumnsSession";
+import { DatasetControlEditColumns, IDatasetControlEditColumnsEvents } from "./DatasetControlEditColumns";
+import { IDatasetControlEditColumnsSessionEvents } from "./DatasetControlEditColumnsSession";
 
 /** Replacements for the pieces of the column editor. */
 export interface IEditColumnsComponents {

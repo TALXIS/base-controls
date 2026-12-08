@@ -1,6 +1,6 @@
 import { EventEmitter } from "@talxis/client-libraries";
-import type { IMapBounds, IMapPoint } from "../../interfaces";
-import type { IMap } from "../MapRuntime";
+import type { IMapBounds, IMapPoint } from "../interfaces";
+import type { IMap } from "./MapRuntime";
 
 export type IMapViewRequest =
     | { center: IMapPoint; zoom: number }

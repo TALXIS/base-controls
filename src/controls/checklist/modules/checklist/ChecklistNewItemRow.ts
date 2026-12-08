@@ -2,8 +2,8 @@ import { CellFocusedEvent, GridApi } from "ag-grid-community";
 import { IRecord, MemoryDataProvider } from "@talxis/client-libraries";
 import { StackRank } from "@core/stack-rank";
 import { IGridAgGridOptions, IGrid, GridControlHook, IGridEditedCell, GRID_MODULE_PRIORITY } from "@controls/grid";
-import { IGridChecklist } from "../GridChecklist";
-import { CHECKLIST_LABELS } from "../../../labels";
+import { IGridChecklist } from "./GridChecklist";
+import { CHECKLIST_LABELS } from "../../labels";
 
 export interface IChecklistNewItemRowParameters {
     grid: IGrid;

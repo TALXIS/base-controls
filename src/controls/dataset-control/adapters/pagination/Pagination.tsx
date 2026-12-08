@@ -7,7 +7,7 @@ import { useProvidePart, useRuntime } from "@controls/runtime-host";
 import type { IDatasetControl } from "../../runtime";
 import { useDatasetControlRegion } from "../region";
 import { PAGINATION_LABELS } from "./labels";
-import { DatasetControlPagination, IDatasetControlPaginationEvents } from "../../runtime/parts/pagination/DatasetControlPagination";
+import { DatasetControlPagination, IDatasetControlPaginationEvents } from "./DatasetControlPagination";
 
 /** Props for `DatasetControl.Pagination`. */
 export interface IPaginationProps {

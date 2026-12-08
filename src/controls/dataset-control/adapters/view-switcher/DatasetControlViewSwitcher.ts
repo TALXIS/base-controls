@@ -1,6 +1,6 @@
 import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IHookPoint } from "@core";
-import { IDatasetControlServiceRegistry, IDatasetControlView } from "../../interfaces";
+import { IDatasetControlServiceRegistry, IDatasetControlView } from "../../runtime/interfaces";
 
 /** A hook over the actions under the views, which it adds to or changes in place. */
 export type ViewSwitcherCommandsHook = (commands: IUiCommand[]) => void;

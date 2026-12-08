@@ -2,7 +2,7 @@ import { EventEmitter } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
 import type { IMapLibrary } from "../../interfaces";
 import type { IMap } from "../../runtime/MapRuntime";
-import type { IMapViewRequest, MapViewport } from "../../runtime/viewport/MapViewport";
+import type { IMapViewRequest, MapViewport } from "../../runtime/MapViewport";
 import type { IGoogleMapsComponents } from "./adapters/google-maps";
 
 export interface IGoogleMapsParameters {

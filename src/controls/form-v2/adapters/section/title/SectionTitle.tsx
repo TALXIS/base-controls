@@ -1,6 +1,6 @@
 import { useEventEmitter, useRerender } from "@core";
 import { Card, ICardTitleProps } from "@ui";
-import type { IFormSectionEvents } from "../../../runtime/parts/section/FormSection";
+import type { IFormSectionEvents } from "../section/FormSection";
 import { useFormSection } from "../context";
 
 /** Props for `FormV2.Section.Title`. */

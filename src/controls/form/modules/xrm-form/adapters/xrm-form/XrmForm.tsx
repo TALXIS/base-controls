@@ -1,11 +1,11 @@
-import { FormXmlForm } from '../../runtime/form-xml-form';
+import { FormXmlForm } from '../../form-xml-form';
 import { Form } from "../../../../Form";
 import { useEventEmitter, useRerender } from "@core";
 import { usePcfContext } from "@pcf";
 import React from "react";
 import type { IXrmFormComponents, IXrmFormContext, IXrmFormProps } from '../../interfaces';
-import type { IXrmFormContextInternal } from '../../runtime/xrm-context/XrmFormContext';
-import { createXrmFormContext } from '../../runtime/xrm-context/XrmFormContext';
+import type { IXrmFormContextInternal } from '../../xrm-context/XrmFormContext';
+import { createXrmFormContext } from '../../xrm-context/XrmFormContext';
 import { XrmNotifications } from '../xrm-notifications';
 import { FormXmlContext, XrmFormContext } from '../context';
 import { XrmTabs } from '../xrm-tabs';

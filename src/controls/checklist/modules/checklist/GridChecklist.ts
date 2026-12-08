@@ -1,8 +1,8 @@
 import { IRecord } from "@talxis/client-libraries";
 import { IGrid } from "@controls/grid";
-import { ChecklistColumns } from "./runtime/ChecklistColumns";
-import { ChecklistReordering } from "./runtime/ChecklistReordering";
-import { ChecklistNewItemRow } from "./runtime/ChecklistNewItemRow";
+import { ChecklistColumns } from "./ChecklistColumns";
+import { ChecklistReordering } from "./ChecklistReordering";
+import { ChecklistNewItemRow } from "./ChecklistNewItemRow";
 
 /** Which of the provider's columns carry the label, the order and the completion state. */
 export interface IChecklistFieldMapping {

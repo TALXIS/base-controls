@@ -1,8 +1,8 @@
 import { EventEmitter } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
-import type { IForm } from "../../interfaces";
-import type { IFormTab } from "../tab/FormTab";
-import type { IFormControl } from "../control/FormControl";
+import type { IForm } from "../../../runtime/interfaces";
+import type { IFormTab } from "../../tab/FormTab";
+import type { IFormControl } from "../../control/FormControl";
 
 /** What a section raises. */
 export interface IFormSectionEvents {

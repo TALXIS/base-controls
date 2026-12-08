@@ -1,5 +1,5 @@
 import { Form } from "../../../../Form";
-import { INotification } from "../../runtime/form-xml-form";
+import { INotification } from "../../form-xml-form";
 import { useXrmNotifications } from "./useXrmNotifications";
 import { useXrmFormComponents } from "../xrm-form/context";
 

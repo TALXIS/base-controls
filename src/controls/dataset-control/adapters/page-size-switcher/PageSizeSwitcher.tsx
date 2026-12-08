@@ -4,7 +4,7 @@ import { useDataProviderEvents } from "../root";
 import { useProvidePart, useRuntime } from "@controls/runtime-host";
 import type { IDatasetControl } from "../../runtime";
 import { PAGE_SIZE_SWITCHER_LABELS } from "./labels";
-import { DatasetControlPageSizeSwitcher } from "../../runtime/parts/page-size-switcher/DatasetControlPageSizeSwitcher";
+import { DatasetControlPageSizeSwitcher } from "./DatasetControlPageSizeSwitcher";
 
 /** Props for `DatasetControl.PageSizeSwitcher`. */
 export interface IPageSizeSwitcherProps {

@@ -1,5 +1,5 @@
 import { ServiceRegistry } from "@core";
-import type { IFormControl } from "../control/FormControl";
+import type { IFormControl } from "./FormControl";
 
 /** The form's controls, by name. */
 export interface IFormControls {

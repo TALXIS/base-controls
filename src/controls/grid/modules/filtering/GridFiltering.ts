@@ -7,9 +7,10 @@ import { IParameters } from "@pcf/interfaces";
 import { GRID_FILTERING_LABELS } from "./labels";
 import { GridFilteringIconComponents, IGridFilteringComponents } from "./components";
 import { FilterCalloutHost } from "./adapters/filter-callout-host/FilterCalloutHost";
-import { IGridColumnHeader, IColumnHeaderAdornment, IColumnMenuSection } from "../../runtime/column-header";
-import { IGridFilteringServiceRegistry } from "./runtime";
-import { IGridSurface } from "../../runtime/surfaces";
+import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IGridFilteringServiceRegistry } from "./interfaces";
+import { IGridSurface } from "../../adapters/surfaces/GridSurfaces";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 
 declare module "../../interfaces" {

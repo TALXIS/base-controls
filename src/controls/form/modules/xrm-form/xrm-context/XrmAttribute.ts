@@ -1,8 +1,8 @@
 import { DataTypes, IField, IFieldValidationResult } from "@talxis/client-libraries";
-import { FormRuntime } from "../../../../runtime/FormRuntime";
+import { FormRuntime } from "../../../runtime/FormRuntime";
 import type { IFormXmlAttribute } from "../form-xml-form";
 import { makeItemCollection } from "./collection";
-import type { IXrmAttributeContext, IXrmControlContext } from "../../interfaces";
+import type { IXrmAttributeContext, IXrmControlContext } from "../interfaces";
 import type { IXrmFormContextInternal } from "./XrmFormContext";
 import { notImplemented } from "./utils";
 

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useRerender } from "@core";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
-import { IGridRowsEvents } from "../../../runtime/rows";
+import { IGridRowsEvents } from "../../rows/GridRows";
 import { useGridService } from "../../../useGridService";
 import { useGridCell } from "../root/context";
 import { CellUi, ICellUiCommandsComponents } from "../../../ui/cells";

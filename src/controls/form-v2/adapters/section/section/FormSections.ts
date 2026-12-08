@@ -1,5 +1,5 @@
 import { ServiceRegistry } from "@core";
-import type { IFormSection } from "../section/FormSection";
+import type { IFormSection } from "./FormSection";
 
 /** The form's sections, by name. */
 export interface IFormSections {

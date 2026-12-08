@@ -2,7 +2,7 @@ import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
 import { IGridSortingComponents } from "./components";
 import { GridSorting } from "./GridSorting";
-import { IGridSortingServiceMap } from "./runtime";
+import { IGridSortingServiceMap } from "./interfaces";
 
 export interface ISortingModuleParameters {
     /** Overrides for the parts of what this module draws, by piece. */

@@ -5,8 +5,9 @@ import { DataProvider, DataTypes, Grouping, IColumn, IGroupByMetadata, IDataProv
 import { ThemeBuilder } from "@theme";
 import { GRID_GROUPING_LABELS } from "./labels";
 import { GridGroupingIconComponents, IGridGroupingComponents } from "./components";
-import { IGridColumnHeader, IColumnHeaderAdornment, IColumnMenuSection } from "../../runtime/column-header";
-import { IGridGroupingServiceRegistry } from "./runtime";
+import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IGridGroupingServiceRegistry } from "./interfaces";
 import { GroupExpansionHeader } from "./adapters/group-expansion-header/GroupExpansionHeader";
 import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
 import { GroupCell } from "./adapters/group-cell/GroupCell";
@@ -15,7 +16,7 @@ import type { GridSelectionStateHook, GridSelectRecordsHook } from "../row-selec
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
 import { GridCellLockHook } from "../editing/GridLocks";
 import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
-import type { GridControlHook, IGridCellRowResult } from "../../runtime/cells";
+import type { GridControlHook, IGridCellRowResult } from "../../adapters/cells/root/GridCells";
 
 declare module "../../interfaces" {
     interface IGridModuleMap {

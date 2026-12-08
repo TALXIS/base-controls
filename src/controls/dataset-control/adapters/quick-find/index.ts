@@ -1,3 +1,3 @@
 export * from './QuickFind';
-export * from '../../runtime/parts/quick-find/DatasetControlQuickFind';
+export * from './DatasetControlQuickFind';
 export * from './labels';

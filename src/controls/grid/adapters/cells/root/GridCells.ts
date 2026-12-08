@@ -4,10 +4,10 @@ import { CellFocusedEvent } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IParameters } from "@pcf/interfaces";
-import { IGridServiceRegistry } from "..";
+import { IGridServiceRegistry } from "../../../runtime";
 import { GridCell, IGridCell, IGridCellParameters } from "./GridCell";
-import { getRowNode } from "../rows/getRowNode";
-import { listenToGridApi } from "../grid/listenToGridApi";
+import { getRowNode } from "../../rows/getRowNode";
+import { listenToGridApi } from "../../../runtime/grid/listenToGridApi";
 
 /** What a cell's row is in the grid: a record, a group heading, or the total under the rows. */
 export type GridCellRow = 'record' | 'group' | 'total';

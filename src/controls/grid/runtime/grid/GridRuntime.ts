@@ -12,16 +12,16 @@ import { IGridProps, IGridModule, IGridModuleMap, IGridOpenRecordParameters } fr
 import { IGridServiceRegistry, IGridServiceMap } from "../interfaces";
 import { IGrid, IGridEvents } from "./interfaces";
 import { GridSettings } from "../settings";
-import { GridRows } from "../rows";
+import { GridRows } from "../../adapters/rows/GridRows";
 import { GridValidation } from "../validation";
 import { GridColumns } from "../columns";
-import { GridCells } from "../cells";
+import { GridCells } from "../../adapters/cells/root/GridCells";
 import { GridFields } from "../fields";
 import { GridKeyboard } from "../keyboard";
 import { GridColumnLayout } from "../column-layout";
-import { GridEmptyState } from "../empty-state";
+import { GridEmptyState } from "../../adapters/overlays/empty-state/GridEmptyState";
 import { GridProviderLoading } from "../provider-loading";
-import { GridSurfaces } from "../surfaces";
+import { GridSurfaces } from "../../adapters/surfaces/GridSurfaces";
 import { GridTheme } from "../theme";
 import { GridViewport } from "../viewport";
 

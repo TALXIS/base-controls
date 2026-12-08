@@ -1,5 +1,5 @@
 import React from "react";
-import type { IFormTab } from "../../runtime/parts/tab/FormTab";
+import type { IFormTab } from "./FormTab";
 
 export const FormTabContext = React.createContext<IFormTab | undefined>(undefined);
 

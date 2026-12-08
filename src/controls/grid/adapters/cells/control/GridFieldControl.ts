@@ -1,10 +1,10 @@
 import { DataType, DataTypes, IColumn } from "@talxis/client-libraries";
 import { BaseControls } from "@pcf";
 import { getDefaultLookupViews } from "@fields/nested-control-renderer/properties/LookupProperty";
-import { IGridValueRendererParameters } from "../../adapters/value-renderer";
-import { IGridServiceRegistry } from "..";
-import { IGridField } from "../fields";
-import type { IGridCell } from "./GridCell";
+import { IGridValueRendererParameters } from "../../value-renderer";
+import { IGridServiceRegistry } from "../../../runtime";
+import { IGridField } from "../../../runtime/fields";
+import type { IGridCell } from "../root/GridCell";
 
 export interface IGridFieldControlParameters {
     services: IGridServiceRegistry;

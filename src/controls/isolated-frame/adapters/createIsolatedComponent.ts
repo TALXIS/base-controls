@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import ReactDOM from "react-dom";
-import { IIsolatedComponentParameters } from "../runtime/IsolatedFrame";
-import { IsolatedFrameChannel } from "../runtime/IsolatedFrameChannel";
+import { IIsolatedComponentParameters } from "./IsolatedFrame";
+import { IsolatedFrameChannel } from "./IsolatedFrameChannel";
 import { IsolatedFrameHost } from "./IsolatedFrameHost";
 
 /** How one frame is drawn, given as its `frame` prop. */

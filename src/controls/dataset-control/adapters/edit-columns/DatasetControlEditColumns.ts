@@ -2,7 +2,7 @@ import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } fro
 import type { IColumn } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IDatasetControlServiceRegistry } from "../../interfaces";
+import { IDatasetControlServiceRegistry } from "../../runtime/interfaces";
 import { DatasetControlEditColumnsSession } from "./DatasetControlEditColumnsSession";
 
 /** What the column editor raises. */

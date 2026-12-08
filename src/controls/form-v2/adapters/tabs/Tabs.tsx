@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 import { useEventEmitter, useRerender } from "@core";
-import type { IFormTabsEvents } from "../../runtime/parts/tabs/FormTabs";
+import type { IFormTabsEvents } from "./FormTabs";
 import { FormV2Ui, IFormV2UiTabsComponents } from "../../ui";
 import { useFormV2 } from "../root";
 

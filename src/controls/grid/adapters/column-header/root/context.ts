@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { IGridColumnHeader } from "../../../runtime/column-header";
+import { IGridColumnHeader } from "./GridColumnHeader";
 
 export const GridColumnHeaderContext = createContext<IGridColumnHeader | undefined>(undefined);
 GridColumnHeaderContext.displayName = 'GridColumnHeader';

@@ -1,5 +1,5 @@
 import { useRerender, useEventEmitter } from "@core";
-import { IFormXmlCell } from "../../runtime/form-xml-form";
+import { IFormXmlCell } from "../../form-xml-form";
 
 export const useXrmCell = (cell: IFormXmlCell) => {
     const { rerender } = useRerender();

@@ -25,7 +25,7 @@ import type {
     FormXmlControlParameters,
     RequiredLevelEnum,
 } from "@talxis/client-metadata";
-import type { IForm } from "../../../../runtime/FormRuntime";
+import type { IForm } from "../../../runtime/FormRuntime";
 import type { IEventSubscriber } from "@core";
 
 export interface IFormXmlFormProps {

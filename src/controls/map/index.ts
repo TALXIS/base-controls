@@ -7,4 +7,4 @@ export * from './ui';
 export * from './adapters/popup';
 export * from './modules/google-maps';
 export * from './modules/leaflet';
-export type { MapViewport, IMapViewRequest, IMapViewportEvents } from './runtime/viewport/MapViewport';
+export type { MapViewport, IMapViewRequest, IMapViewportEvents } from './runtime/MapViewport';

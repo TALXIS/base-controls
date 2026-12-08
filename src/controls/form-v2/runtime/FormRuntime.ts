@@ -2,9 +2,9 @@ import { EventEmitter, IField, IFieldValidationResult, IRecord, IRecordSaveOpera
 import { RequiredLevelEnum } from "@talxis/client-metadata";
 import { ErrorHelper, HookRegistry, Runtime } from "@core";
 import type { IFormV2Props } from "../FormV2";
-import { FormTabs, IFormTabs } from "./parts/tabs/FormTabs";
-import { FormSections, IFormSections } from "./parts/sections/FormSections";
-import { FormControls, IFormControls } from "./parts/controls/FormControls";
+import { FormTabs, IFormTabs } from "../adapters/tabs/FormTabs";
+import { FormSections, IFormSections } from "../adapters/section/section/FormSections";
+import { FormControls, IFormControls } from "../adapters/control/FormControls";
 import { FormSaveBlocker, IFormEvents, IForm, IFormModule, IFormModuleMap, IFormPartMap, IFormSaveRequest, IFormValidation } from "./interfaces";
 
 export interface IFormRuntimeParameters {

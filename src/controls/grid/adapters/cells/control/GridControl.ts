@@ -1,13 +1,13 @@
 import { IPcfContext, IParameters } from "@pcf/interfaces";
 import { DataTypes, IDataProvider, IRecord } from "@talxis/client-libraries";
 import { BaseControls } from "@pcf";
-import { IGridValueRenderer, IGridValueRendererParameters } from "../../adapters/value-renderer";
-import { IGridServiceRegistry } from "..";
-import { IGridField } from "../fields";
-import type { IGridCell } from "./GridCell";
+import { IGridValueRenderer, IGridValueRendererParameters } from "../../value-renderer";
+import { IGridServiceRegistry } from "../../../runtime";
+import { IGridField } from "../../../runtime/fields";
+import type { IGridCell } from "../root/GridCell";
 import { GridFieldControl, IGridFieldControl } from "./GridFieldControl";
-import { hasResizeGrip } from "../../adapters/cells/resize-grip/hasResizeGrip";
-import type { IGridCellControl } from "./GridCells";
+import { hasResizeGrip } from "../resize-grip/hasResizeGrip";
+import type { IGridCellControl } from "../root/GridCells";
 
 export interface IGridControlParameters {
     services: IGridServiceRegistry;

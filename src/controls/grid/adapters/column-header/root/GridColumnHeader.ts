@@ -1,9 +1,9 @@
 import { ColDef, Column } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IColumn, IRecord } from "@talxis/client-libraries";
 import { IAlignment, IEventSubscriber } from "@core";
-import { IGridServiceRegistry } from "..";
-import { getColumnContext, IGridColumnContext } from "../columns/colDef";
-import { GridColumnHeaderTheme, IGridColumnHeaderTheme } from "./GridColumnHeaderTheme";
+import { IGridServiceRegistry } from "../../../runtime";
+import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
+import { GridColumnHeaderTheme, IGridColumnHeaderTheme } from "../theme/GridColumnHeaderTheme";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "./GridColumnHeaders";
 
 export interface IGridColumnHeaderEvents {

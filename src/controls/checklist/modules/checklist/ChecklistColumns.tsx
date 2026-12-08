@@ -1,11 +1,11 @@
 import { ColDef } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { GRID_MODULE_PRIORITY, RECORD_SAVE_COLUMN_KEY, GridCellCommandsHook, IGridColumnContext, IGridServiceRegistry } from "@controls/grid";
-import { IGridChecklist } from "../GridChecklist";
-import { CHECKLIST_LABELS } from "../../../labels";
-import { CompletionCell } from "../adapters/completion-cell";
-import { NameCell } from "../adapters/name-cell";
-import { CONTROL_COLUMN_WIDTH, DELETE_COLUMN_NAME } from "../constants";
+import { IGridChecklist } from "./GridChecklist";
+import { CHECKLIST_LABELS } from "../../labels";
+import { CompletionCell } from "./adapters/completion-cell";
+import { NameCell } from "./adapters/name-cell";
+import { CONTROL_COLUMN_WIDTH, DELETE_COLUMN_NAME } from "./constants";
 
 //AG Grid's colDef defaults are `{ resizable: true, sortable: true }`
 const CONTROL_COLUMN_DEFINITION: ColDef<IRecord> = {

@@ -4,8 +4,9 @@ import { CellEditingStartedEvent, CellEditingStoppedEvent, CellEditRequestEvent,
 import { DataProvider, DataTypes, EventEmitter, getValueType, IColumn, IEventEmitter, IRecord, IValueType } from "@talxis/client-libraries";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
 import { IGridServiceRegistry } from "../../runtime";
-import type { IGridCell } from "../../runtime/cells";
-import { IColumnHeaderAdornment, IGridColumnHeader } from "../../runtime/column-header";
+import type { IGridCell } from "../../adapters/cells/root/GridCell";
+import { IColumnHeaderAdornment } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
 import { CellUi } from "../../ui/cells";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 import { ITheme } from "@theme";
@@ -19,7 +20,7 @@ import { RecordSaveSelectionCell } from "./adapters/record-save-selection-cell/R
 import { RecordSaveIndicatorCell } from "./adapters/record-save-indicator/RecordSaveIndicatorCell";
 import { CellFieldEditor } from "./adapters/field-cell-editor/CellFieldEditor";
 import { getColumnContext } from "../../runtime/columns/colDef";
-import { getRowNode } from "../../runtime/rows/getRowNode";
+import { getRowNode } from "../../adapters/rows/getRowNode";
 import { GRID_LABELS } from "../../labels";
 import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/Ribbon";
 import type { IRibbonCommand } from "@controls/ribbon";

@@ -1,6 +1,6 @@
 import type { IFormXmlSection } from "../form-xml-form";
 import { makeItemCollection } from "./collection";
-import type { IXrmControlContext, IXrmSectionContext } from "../../interfaces";
+import type { IXrmControlContext, IXrmSectionContext } from "../interfaces";
 import type { IXrmFormContextInternal } from "./XrmFormContext";
 
 export class XrmSection implements IXrmSectionContext {

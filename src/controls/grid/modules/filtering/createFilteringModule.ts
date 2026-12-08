@@ -1,7 +1,7 @@
 import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
 import { GridFiltering } from "./GridFiltering";
-import { IGridFilteringServiceMap } from "./runtime";
+import { IGridFilteringServiceMap } from "./interfaces";
 import { IGridFilteringComponents } from "./components";
 
 export interface IFilteringModuleParameters {

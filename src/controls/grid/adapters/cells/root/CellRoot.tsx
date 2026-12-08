@@ -4,7 +4,7 @@ import { IRecordEvents } from "@talxis/client-libraries";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { useRerender } from "@core";
 import { useGridService } from "../../../useGridService";
-import { IGridCellEvents } from "../../../runtime/cells";
+import { IGridCellEvents } from "./GridCell";
 import type { IGridEditedCell, IGridEditingEvents } from "../../../modules/editing/GridEditing";
 import { GridCellContext, GridCellRevisionContext } from "./context";
 import { useGridField } from "../field/context";

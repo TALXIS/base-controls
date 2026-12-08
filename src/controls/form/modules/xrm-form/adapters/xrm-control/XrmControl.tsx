@@ -1,4 +1,4 @@
-import { IFormXmlControl } from "../../runtime/form-xml-form";
+import { IFormXmlControl } from "../../form-xml-form";
 import { Form } from "../../../../Form";
 import { useXrmControl } from "./useXrmControl";
 import { useXrmFormComponents } from "../xrm-form/context";

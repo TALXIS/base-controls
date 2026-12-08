@@ -3,7 +3,7 @@ import { Column } from "ag-grid-community";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { useRerender } from "@core";
 import { useGridService } from "../../../useGridService";
-import { IGridColumnHeadersEvents } from "../../../runtime/column-header";
+import { IGridColumnHeadersEvents } from "./GridColumnHeaders";
 import { GridColumnHeaderContext, GridColumnHeaderRevisionContext } from "./context";
 
 /** What a column header is drawn from, of everything AG Grid hands a header component. */

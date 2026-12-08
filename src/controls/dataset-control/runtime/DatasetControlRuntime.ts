@@ -4,16 +4,16 @@ import { IStateStore, Runtime, ServiceRegistry, IRuntimeNotifications } from "@c
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import type { IDatasetControlProps } from "../adapters/root/Root";
 import { IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn } from "./interfaces";
-import { toScopedColumn } from "./parts/edit-columns/toScopedColumn";
+import { toScopedColumn } from "../adapters/edit-columns/toScopedColumn";
 import { DatasetControlUnsavedChangesGuard } from "./DatasetControlUnsavedChangesGuard";
 import { DatasetControlState } from "./DatasetControlState";
-import { DatasetControlSurfaces, IDatasetControlSurfaces } from "./DatasetControlSurfaces";
+import { DatasetControlSurfaces, IDatasetControlSurfaces } from "../adapters/surfaces/DatasetControlSurfaces";
 import type { IRibbon } from "@controls/ribbon";
-import type { IDatasetControlViewSwitcher } from "./parts/view-switcher/DatasetControlViewSwitcher";
-import type { IDatasetControlQuickFind } from "./parts/quick-find/DatasetControlQuickFind";
-import type { IDatasetControlPagination } from "./parts/pagination/DatasetControlPagination";
-import type { IDatasetControlPageSizeSwitcher } from "./parts/page-size-switcher/DatasetControlPageSizeSwitcher";
-import type { IDatasetControlEditColumns } from "./parts/edit-columns/DatasetControlEditColumns";
+import type { IDatasetControlViewSwitcher } from "../adapters/view-switcher/DatasetControlViewSwitcher";
+import type { IDatasetControlQuickFind } from "../adapters/quick-find/DatasetControlQuickFind";
+import type { IDatasetControlPagination } from "../adapters/pagination/DatasetControlPagination";
+import type { IDatasetControlPageSizeSwitcher } from "../adapters/page-size-switcher/DatasetControlPageSizeSwitcher";
+import type { IDatasetControlEditColumns } from "../adapters/edit-columns/DatasetControlEditColumns";
 import type { IDatasetControlStore } from "./DatasetControlStore";
 
 const PROVIDER_ERROR_NOTIFICATION_ID = 'provider-error';

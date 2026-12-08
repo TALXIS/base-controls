@@ -2,9 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useContextWithNullCheck } from "@core";
 import { useProvidePart } from "@controls/runtime-host";
 import type { IForm } from "../../runtime/interfaces";
-import type { FormTab } from "../../runtime/parts/tab/FormTab";
-import type { FormSection } from "../../runtime/parts/section/FormSection";
-import type { FormControl } from "../../runtime/parts/control/FormControl";
+import type { FormTab } from "../tab/FormTab";
+import type { FormSection } from "../section/section/FormSection";
+import type { FormControl } from "../control/FormControl";
 
 export const FormV2Context = React.createContext<IForm | null>(null);
 

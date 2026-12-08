@@ -1,7 +1,7 @@
 import { IIconProps } from "@fluentui/react";
 import { IAlignment } from "@core";
 import { IControl, ILookupProperty, IOutputs, IParameters, IStringProperty, ITwoOptionsProperty } from "@pcf";
-import type { IGridCell } from "../../runtime/cells";
+import type { IGridCell } from "../cells/root/GridCell";
 import type { IGrid } from "../../runtime/grid";
 import { IColumn, IDataProvider, IRecord } from "@talxis/client-libraries";
 import { ICellUiValueRendererComponents } from "../../ui/value-renderer/components";

@@ -1,9 +1,9 @@
 import type { IField, IFieldValidationResult, IRecord } from "@talxis/client-libraries";
 import type { RequiredLevelEnum } from "@talxis/client-metadata";
 import type { IEventSubscriber, IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator } from "@core";
-import type { IFormTabs } from "./parts/tabs/FormTabs";
-import type { IFormSections } from "./parts/sections/FormSections";
-import type { IFormControls } from "./parts/controls/FormControls";
+import type { IFormTabs } from "../adapters/tabs/FormTabs";
+import type { IFormSections } from "../adapters/section/section/FormSections";
+import type { IFormControls } from "../adapters/control/FormControls";
 
 /** What `onLoad` resolves. */
 export interface IFormLoadResult {

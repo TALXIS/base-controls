@@ -1,5 +1,5 @@
 import { useRerender, useEventEmitter } from "@core";
-import { IFormXmlAttribute } from "../../runtime/form-xml-form";
+import { IFormXmlAttribute } from "../../form-xml-form";
 import { useFormXmlModel } from "../context";
 
 export const useXrmAttribute = (name?: string): IFormXmlAttribute | null => {

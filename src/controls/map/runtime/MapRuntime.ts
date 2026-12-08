@@ -1,7 +1,7 @@
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import { IRuntime, IRuntimePartMap, IServiceRegistry, Runtime, ServiceRegistry } from "@core";
 import type { IMapModule, IMapModuleLocator, IMapModuleMap, IMapPoint, IMapProps } from "../interfaces";
-import { MapViewport } from "./viewport/MapViewport";
+import { MapViewport } from "./MapViewport";
 
 export interface IMapServiceMap {
     provider: IDataProvider;

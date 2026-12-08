@@ -1,5 +1,5 @@
 import React from "react";
-import { IFormXmlModel } from "../runtime/form-xml-form";
+import { IFormXmlModel } from "../form-xml-form";
 import type { IXrmFormContext } from "../interfaces";
 
 export const FormXmlContext = React.createContext<IFormXmlModel | null>(null);

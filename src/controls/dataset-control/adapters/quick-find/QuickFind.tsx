@@ -5,7 +5,7 @@ import { useDataProviderEvents } from "../root";
 import { useProvidePart, useRuntime } from "@controls/runtime-host";
 import type { IDatasetControl } from "../../runtime";
 import { QUICK_FIND_LABELS } from "./labels";
-import { DatasetControlQuickFind, IDatasetControlQuickFindEvents } from "../../runtime/parts/quick-find/DatasetControlQuickFind";
+import { DatasetControlQuickFind, IDatasetControlQuickFindEvents } from "./DatasetControlQuickFind";
 
 /** Props for `DatasetControl.QuickFind`. */
 export interface IQuickFindProps {

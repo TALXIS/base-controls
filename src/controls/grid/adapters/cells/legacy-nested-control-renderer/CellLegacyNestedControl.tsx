@@ -4,7 +4,7 @@ import { INestedControlRendererComponentProps } from "@fields/nested-control-ren
 import { IGridValueRenderer } from "../../value-renderer";
 import { IControl } from "@pcf/interfaces";
 import { ITheme, useAppTheme } from "@theme";
-import { IGridControl } from "../../../runtime/cells";
+import { IGridControl } from "../control/GridControl";
 import { useGridCell } from "../root";
 import { useGridService } from "../../../useGridService";
 import { CellNestedRoot } from "../nested-react-root/CellNestedRoot";

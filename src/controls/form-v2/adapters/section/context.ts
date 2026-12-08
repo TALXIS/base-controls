@@ -1,5 +1,5 @@
 import React from "react";
-import type { IFormSection } from "../../runtime/parts/section/FormSection";
+import type { IFormSection } from "./section/FormSection";
 
 export const FormSectionContext = React.createContext<IFormSection | undefined>(undefined);
 

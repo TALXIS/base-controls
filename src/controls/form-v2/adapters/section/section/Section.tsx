@@ -1,6 +1,6 @@
 import { useEventEmitter, useRerender } from "@core";
 import type { ICardComponents } from "@ui";
-import { FormSection, IFormSectionEvents } from "../../../runtime/parts/section/FormSection";
+import { FormSection, IFormSectionEvents } from "./FormSection";
 import { FormV2Ui } from "../../../ui";
 import { useFormV2, useProvideFormSection } from "../../root";
 import { useOptionalFormTab } from "../../tab";

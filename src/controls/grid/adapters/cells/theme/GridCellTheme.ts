@@ -2,8 +2,8 @@ import { IComboBoxStyles, IDatePickerStyles, ITextFieldStyles, IToggleStyleProps
 import { DeepPartial } from "@talxis/client-libraries";
 import { createThemeBuilder, ITheme } from "@theme";
 import { getJustifyContent, IAlignment } from "@core";
-import { IGridServiceRegistry } from "..";
-import type { IGridCell } from "./GridCell";
+import { IGridServiceRegistry } from "../../../runtime";
+import type { IGridCell } from "../root/GridCell";
 
 //the component styles depend only on the column alignment
 const componentStylesByAlignment = new Map<IAlignment, DeepPartial<ITheme>['components']>();

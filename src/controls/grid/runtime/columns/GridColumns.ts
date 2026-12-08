@@ -7,7 +7,7 @@ import { IGridField } from "../fields";
 import { ColumnHeaderRenderer } from "../../adapters/column-header/ColumnHeaderRenderer";
 import { IGridColDef, IGridColumnContext } from "./colDef";
 import { IGridServiceRegistry } from "..";
-import { GridColumnHeaders, IGridColumnHeaders } from "../column-header";
+import { GridColumnHeaders, IGridColumnHeaders } from "../../adapters/column-header/root/GridColumnHeaders";
 import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
 
 /** What a column is worth when it does not say. */

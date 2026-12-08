@@ -1,6 +1,6 @@
 import { useEventEmitter, useRerender } from "@core";
-import type { IFormTabsEvents } from "../../runtime/parts/tabs/FormTabs";
-import { FormTab, IFormTabEvents } from "../../runtime/parts/tab/FormTab";
+import type { IFormTabsEvents } from "../tabs/FormTabs";
+import { FormTab, IFormTabEvents } from "./FormTab";
 import { FormV2Ui, IFormV2UiLayoutBreakpoints, IFormV2UiTabComponents } from "../../ui";
 import { useFormV2, useProvideFormTab } from "../root";
 import { FormTabContext } from "./context";

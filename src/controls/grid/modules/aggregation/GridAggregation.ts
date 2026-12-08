@@ -5,15 +5,16 @@ import { AggregationFunction, IColumn, IDataProvider, IInternalDataProvider, IRe
 import { LabelsOf } from "@labels";
 import { GRID_AGGREGATION_LABELS } from "./labels";
 import { IGridAggregationComponents } from "./components";
-import { IGridCellLoading, IGridCellRowResult } from "../../runtime/cells";
-import { IGridRowHeight } from "../../runtime/rows";
+import { IGridCellLoading, IGridCellRowResult } from "../../adapters/cells/root/GridCells";
+import { IGridRowHeight } from "../../adapters/rows/GridRows";
 import { RowError } from "../../adapters/rows/error";
 import { IGridAgGridOptions } from "../../runtime/grid";
 import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
 import { TotalCell } from "./adapters/total-cell/TotalCell";
 import { AggregateCell } from "./adapters/aggregate-cell/AggregateCell";
-import { IGridColumnHeader, IColumnHeaderAdornment, IColumnMenuSection } from "../../runtime/column-header";
-import { IGridAggregationServiceRegistry } from "./runtime";
+import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IGridAggregationServiceRegistry } from "./interfaces";
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridAgTheme } from "../../runtime/theme";
 
