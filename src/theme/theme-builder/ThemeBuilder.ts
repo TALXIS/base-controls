@@ -1,4 +1,4 @@
-import { BaseSlots, createTheme, getColorFromString, IChoiceGroupOptionStyles, isDark, IThemeRules, ThemeGenerator as FluentThemeGenerator, themeRulesStandardCreator } from "@fluentui/react";
+import { BaseSlots, createTheme, getColorFromString, IChoiceGroupOptionStyles, isDark, IThemeRules, mergeThemes, PartialTheme, ThemeGenerator as FluentThemeGenerator, themeRulesStandardCreator } from "@fluentui/react";
 import { MemoryCache } from '@talxis/client-libraries';
 import { getTintColors, isLightColor, ITintStrength, mixColors } from "../colors";
 import { ITheme, IThemeColors } from "../interfaces";
@@ -20,8 +20,17 @@ export interface IThemeEdit {
     edit: (theme: ITheme) => void;
 }
 
+/** A Fluent v9 theme as a PCF host hands it over. */
+export interface IThemeBuilderFluentDesignState extends ComponentFramework.FluentDesignState {
+    /** Merged over the theme generated from the v9 colours. */
+    v8FluentOverrides?: PartialTheme;
+}
+
 /** A built theme whose colours are the seed, the three colours, or a Fluent v9 theme. */
-export type IThemeBuilderSource = { theme: ITheme } | { colors: IThemeColors } | { fluentDesignLanguage: ComponentFramework.FluentDesignState };
+export type IThemeBuilderSource = { theme: ITheme } | { colors: IThemeColors } | { fluentDesignLanguage: IThemeBuilderFluentDesignState };
+
+//an edit's key is the overrides' content, worked out once per overrides object
+const OverridesKeys = new WeakMap<PartialTheme, string>();
 
 //Fluent v9 webDarkTheme's colorBackgroundOverlay
 const DARK_OVERLAY = 'rgba(0, 0, 0, 0.5)';
@@ -70,8 +79,11 @@ export class ThemeBuilder {
             this._base = source.theme;
         }
         else if ('fluentDesignLanguage' in source) {
-            const { tokenTheme } = source.fluentDesignLanguage;
+            const { tokenTheme, v8FluentOverrides } = source.fluentDesignLanguage;
             this._colors = { primary: tokenTheme.colorBrandBackground, background: tokenTheme.colorNeutralBackground1, text: tokenTheme.colorNeutralForeground1 };
+            if (v8FluentOverrides) {
+                this.edit(this._getOverridesKey(v8FluentOverrides), theme => Object.assign(theme, mergeThemes(theme, v8FluentOverrides)));
+            }
         }
         else {
             this._colors = { ...source.colors };
@@ -139,6 +151,15 @@ export class ThemeBuilder {
         copy.id = undefined;
         edit(copy);
         return copy;
+    }
+
+    private _getOverridesKey(overrides: PartialTheme): string {
+        let key = OverridesKeys.get(overrides);
+        if (!key) {
+            key = `v8FluentOverrides_${JSON.stringify(overrides)}`;
+            OverridesKeys.set(overrides, key);
+        }
+        return key;
     }
 
     private _colorsOf(theme: ITheme): IThemeColors {

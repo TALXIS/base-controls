@@ -22,6 +22,6 @@ export const CellUiCommandsComponents: ICellUiCommandsComponents = {
     onRender: props => <div {...props} />,
     onRenderCommandBar: props => <CommandBar
         className={props.className}
-        items={props.commands.map(command => ({ ...toCommandBarItem(command, props.imageIconClassName), 'data-id': command.key }))}
-        overflowItems={props.overflowCommands.map(command => ({ ...toCommandBarItem(command, props.imageIconClassName), 'data-id': command.key }))} />,
+        items={props.commands.map(command => toCommandBarItem(command, props.imageIconClassName))}
+        overflowItems={props.overflowCommands.map(command => toCommandBarItem(command, props.imageIconClassName))} />,
 };

@@ -12,6 +12,7 @@ export const DESTRUCTIVE_COMMAND_CLASS = 'is-destructive-command';
  */
 export const toContextualMenuItem = (command: IUiCommand, imageIconClassName?: string): IContextualMenuItem => ({
     key: command.key,
+    'data-id': command.key,
     text: command.text,
     secondaryText: command.secondaryText,
     title: command.title,

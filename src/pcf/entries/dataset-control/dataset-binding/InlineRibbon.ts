@@ -4,7 +4,7 @@ import { DataProvider, ICommand, IRecord } from '@talxis/client-libraries';
 import type { GridCellCommandsHook, GridCellLoadingHook, GridCellRow, IGrid, IGridColDef, IGridModule } from '@controls/grid';
 
 //overridable through the view's `colDefs`
-const INLINE_RIBBON_COLUMN_KEY = 'inlineRibbon';
+const INLINE_RIBBON_COLUMN_KEY = DataProvider.CONST.RIBBON_BUTTONS_COLUMN_NAME;
 
 //Dataverse's ribbon icon names that Fluent knows under another name
 const FLUENT_ICON_NAMES: Record<string, string> = {
