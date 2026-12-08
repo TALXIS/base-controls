@@ -78,15 +78,27 @@ export class DatasetControlPageSizeSwitcher implements IDatasetControlPageSizeSw
     public getRecordRange(): IDatasetControlRecordRange {
         const paging = this._paging;
         const recordCount = this._provider.getRecords().length;
+        const total = this._getTotal();
+        if (recordCount === 0) {
+            return { first: 0, last: '0', total };
+        }
         const pageEnd = paging.pageNumber * paging.pageSize;
-        const first = recordCount === 0 ? 0 : (paging.pageNumber - 1) * paging.pageSize + 1;
+        const first = (paging.pageNumber - 1) * paging.pageSize + 1;
         if (paging.totalResultCount === undefined) {
             return { first, last: paging.hasNextPage ? `${pageEnd}+` : `${pageEnd - paging.pageSize + recordCount}` };
         }
         if (paging.totalResultCount === TOTAL_OVER_LIMIT) {
-            return { first, last: `${pageEnd}`, total: '5000+' };
+            return { first, last: `${pageEnd}`, total };
         }
-        return { first, last: `${Math.min(pageEnd, paging.totalResultCount)}`, total: `${paging.totalResultCount}` };
+        return { first, last: `${Math.min(pageEnd, paging.totalResultCount)}`, total };
+    }
+
+    private _getTotal(): string | undefined {
+        const { totalResultCount } = this._paging;
+        if (totalResultCount === undefined) {
+            return undefined;
+        }
+        return totalResultCount === TOTAL_OVER_LIMIT ? '5000+' : `${totalResultCount}`;
     }
 
     private get _paging() {

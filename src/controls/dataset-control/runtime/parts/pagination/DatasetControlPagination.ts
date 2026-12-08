@@ -100,7 +100,7 @@ export class DatasetControlPagination implements IDatasetControlPagination {
     }
 
     public moveNext(): void {
-        this.moveTo(this.getPageNumber() + 1);
+        this._load(this.getPageNumber() + 1);
     }
 
     public moveLast(): void {
@@ -110,16 +110,26 @@ export class DatasetControlPagination implements IDatasetControlPagination {
     }
 
     public moveTo(pageNumber: number): void {
-        const target = Math.max(1, Math.min(Math.trunc(pageNumber), this._lastPageNumber ?? Infinity));
+        this._load(Math.min(Math.trunc(pageNumber), this._getHighestKnownPageNumber()));
+    }
+
+    //the provider outlives the pagination
+    public destroy(): void {
+        this._providerUnsubscribes.forEach(unsubscribe => unsubscribe());
+    }
+
+    private _load(pageNumber: number): void {
+        const target = Math.max(1, pageNumber);
         if (target === this.getPageNumber() || this._provider.isLoading()) {
             return;
         }
         this._provider.executeWithUnsavedChangesBlocker(() => this._paging.loadExactPage(target));
     }
 
-    //the provider outlives the pagination
-    public destroy(): void {
-        this._providerUnsubscribes.forEach(unsubscribe => unsubscribe());
+    //past the count limit only the counted pages are known to exist
+    private _getHighestKnownPageNumber(): number {
+        const pageCount = this.getPageCount();
+        return pageCount === undefined ? Infinity : Math.max(pageCount, this.getPageNumber());
     }
 
     private get _paging() {
