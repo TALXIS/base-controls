@@ -13,7 +13,7 @@ import {
     getTheme,
     mergeStyleSets,
 } from "@fluentui/react"
-import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/client-libraries"
+import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/base-controls/data"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { ClientSideGrid, createRowSelectionModule, DatasetControl, FormRibbonComponents, IRibbonCommand, IUiCommand, Panel, RibbonUiCommandBarComponents } from "@talxis/base-controls"
 import { usePcfContext } from "@talxis/base-controls"

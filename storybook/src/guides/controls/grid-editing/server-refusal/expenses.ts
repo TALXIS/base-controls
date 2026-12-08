@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data'
 
 export const EXPENSE_COLUMNS: IColumn[] = [
     { name: 'description', displayName: 'Expense', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 210 },

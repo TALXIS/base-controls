@@ -2,7 +2,7 @@ import React from 'react'
 import { MessageBar, Stack } from '@fluentui/react'
 import { createRowSelectionModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
-import type { IRawRecord } from '@talxis/client-libraries'
+import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: TASK_ROWS })

@@ -1,11 +1,11 @@
 # Data providers
 
-A data provider (`IDataProvider` from `@talxis/client-libraries`) holds a set of records and everything about them: columns, metadata, sorting, filtering, search, paging, selection, grouping, totals and unsaved changes. It has no UI; every list control (DatasetControl, Grid, TaskGrid, Checklist, Map) reads it and writes back to it, so parts sharing one provider stay in step. Use `MemoryDataProvider` for arrays, `FetchXmlDataProvider` for Dataverse, or extend one for your own API.
+A data provider (`IDataProvider` from `@talxis/base-controls/data`) holds a set of records and everything about them: columns, metadata, sorting, filtering, search, paging, selection, grouping, totals and unsaved changes. It has no UI; every list control (DatasetControl, Grid, TaskGrid, Checklist, Map) reads it and writes back to it, so parts sharing one provider stay in step. Use `MemoryDataProvider` for arrays, `FetchXmlDataProvider` for Dataverse, or extend one for your own API.
 
 ## Imports
 
 ```ts
-import { DataProvider, DataTypes, FetchXmlDataProvider, IColumn, IDataProvider, IRawRecord, IRecord, IRecordSaveOperationResult, IRetrievedData, MemoryDataProvider, Operators, TotalRow, Type } from '@talxis/client-libraries'
+import { DataProvider, DataTypes, FetchXmlDataProvider, IColumn, IDataProvider, IRawRecord, IRecord, IRecordSaveOperationResult, IRetrievedData, MemoryDataProvider, Operators, TotalRow, Type } from '@talxis/base-controls/data'
 import { createMemoryRecord, DatasetControl, useDataProvider, useDataProviderEvents, useDatasetControl, useEventEmitter, getSelectedOptions } from '@talxis/base-controls'
 ```
 
@@ -14,7 +14,7 @@ import { createMemoryRecord, DatasetControl, useDataProvider, useDataProviderEve
 ```tsx
 import ReactDOM from 'react-dom'
 import { App, ClientSideGrid, createEditingModule, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 import { PrimaryButton, Text } from '@fluentui/react'
 
 const LINES = [

@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const COLUMNS: IColumn[] = [
     { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 190 },

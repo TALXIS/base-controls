@@ -13,7 +13,7 @@ All from `@talxis/base-controls` unless noted.
 - Helpers: `getColumnContext(colDef)`, `listenToGridApi(gridApi, listeners) => remove` (safe after AG Grid is destroyed).
 - Types: `IGridProps`, `IGrid`, `IGridModule`, `IGridModuleMap`, `IGridServiceMap`, `IGridColDef`, `IGridColumnContext`, `IGridCellParams`, every `I…Components` and hook type named below.
 - Labels: `GRID_LABELS`, `GRID_SORTING_LABELS`, `GRID_FILTERING_LABELS`, `FILTER_OPERATORS_LABELS`, `GRID_GROUPING_LABELS`, `GRID_AGGREGATION_LABELS` (+ `…_CS` etc.).
-- `@talxis/client-libraries`: `MemoryDataProvider`, `IColumn`, `IRecord`, `DataTypes`, `Operators`, `Type`. `ag-grid-community`/`ag-grid-enterprise` (36.2.0, as shipped): only AG Grid modules for `agGridModules` and types such as `ColDef`, `GridApi`.
+- `@talxis/base-controls/data`: `MemoryDataProvider`, `IColumn`, `IRecord`, `DataTypes`, `Operators`, `Type`. `ag-grid-community`/`ag-grid-enterprise` (36.2.0, as shipped): only AG Grid modules for `agGridModules` and types such as `ColDef`, `GridApi`.
 
 ## Minimal usage
 
@@ -24,7 +24,7 @@ import {
     App, ClientSideGrid, createEditingModule, createFilteringModule, createSortingModule,
     DatasetControl, IDatasetControlStore,
 } from '@talxis/base-controls';
-import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/client-libraries';
+import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data';
 
 //kept outside onLoad so saved values survive a reload
 const deals = [

@@ -1,6 +1,6 @@
 import React from 'react'
 import { createAggregationModule, createGroupingModule, createRowSelectionModule } from '@talxis/base-controls'
-import { IAggregationMetadata, IDataProvider, IGroupByMetadata } from '@talxis/client-libraries'
+import { IAggregationMetadata, IDataProvider, IGroupByMetadata } from '@talxis/base-controls/data'
 import type { IFeature, IFeatureSwitches } from './features'
 
 export const PIPELINE_REVIEW: { [feature: string]: IFeature } = {

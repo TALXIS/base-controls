@@ -1,5 +1,5 @@
 import { IGridModule } from '@talxis/base-controls'
-import { IRecord } from '@talxis/client-libraries'
+import { IRecord } from '@talxis/base-controls/data'
 
 //names the module for TypeScript, with what its onLoad returns
 declare module '@talxis/base-controls' {

@@ -1,6 +1,6 @@
 import React from 'react'
 import { ILeaflet, useMap, useMapModule, useMapRecords } from '@talxis/base-controls'
-import type { IRecord } from '@talxis/client-libraries'
+import type { IRecord } from '@talxis/base-controls/data'
 
 //the map's records whose pins are in view
 export const useBoundsRecords = (): IRecord[] => {

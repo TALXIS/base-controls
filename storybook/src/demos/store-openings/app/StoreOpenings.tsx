@@ -1,5 +1,5 @@
 import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IDatasetControlViewsStore, IGrid, Panel, useDatasetControl } from '@talxis/base-controls'
-import { IRecord, Operators, Type } from '@talxis/client-libraries'
+import { IRecord, Operators, Type } from '@talxis/base-controls/data'
 import { PanelType } from '@fluentui/react'
 import React from 'react'
 import { createStoresProvider, OPEN, VIEW_COLUMNS } from './stores'

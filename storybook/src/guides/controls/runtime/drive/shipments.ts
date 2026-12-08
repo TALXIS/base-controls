@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 
 export const BOOKED = 1
 export const IN_TRANSIT = 2

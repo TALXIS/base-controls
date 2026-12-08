@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 
 export const DRAFT = 1
 export const SENT = 2

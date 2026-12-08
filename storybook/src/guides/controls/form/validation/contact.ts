@@ -1,5 +1,5 @@
 import { createMemoryRecord } from '@talxis/base-controls'
-import { DataTypes } from '@talxis/client-libraries'
+import { DataTypes } from '@talxis/base-controls/data'
 
 //RequiredLevel 2 is required, 3 is recommended
 export const contact = createMemoryRecord({

@@ -1,4 +1,4 @@
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const VENUES = [
     { id: 'v1', name: 'Kongresshaus Zürich', city: 'Zürich', seats: 1200, lat: 47.3653, lng: 8.5360 },

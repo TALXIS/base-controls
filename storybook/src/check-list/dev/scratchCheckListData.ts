@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, IRawRecord, IRecordDeleteOperationResult, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, IRawRecord, IRecordDeleteOperationResult, MemoryDataProvider } from '@talxis/base-controls/data'
 
 export const PRIMARY_ID = 'mem_checklistitemid'
 export const NAME_COL = 'name'

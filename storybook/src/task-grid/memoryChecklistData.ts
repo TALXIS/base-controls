@@ -1,4 +1,4 @@
-import type { IColumn, IRawRecord } from "@talxis/client-libraries";
+import type { IColumn, IRawRecord } from "@talxis/base-controls/data";
 import type { IMemoryTaskChecklistItem } from "@talxis/base-controls";
 import { PRIMARY_ID, TASKS } from "./memoryTaskData";
 

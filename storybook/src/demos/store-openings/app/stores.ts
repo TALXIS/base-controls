@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 import dayjs from 'dayjs'
 
 export const OPEN = 3

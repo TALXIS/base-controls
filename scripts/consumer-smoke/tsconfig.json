@@ -13,7 +13,8 @@
         "baseUrl": ".",
         "paths": {
             "@talxis/base-controls": ["../../dist/index.d.ts"],
-            "@talxis/base-controls/gantt": ["../../dist/controls/task-grid/gantt/index.d.ts"]
+            "@talxis/base-controls/gantt": ["../../dist/controls/task-grid/gantt/index.d.ts"],
+            "@talxis/base-controls/data": ["../../dist/data/client-libraries/index.d.ts"]
         }
     },
     "files": ["smoke.tsx"]

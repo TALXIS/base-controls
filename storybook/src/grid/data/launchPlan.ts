@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 import { createMemoryProvider, metadataFor, numberMetadataFor } from './metadata'
 
 const PRIORITY_OPTIONS = [

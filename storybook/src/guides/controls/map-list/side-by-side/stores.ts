@@ -1,4 +1,4 @@
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const STORES = [
     { id: 's1', name: 'Amsterdam Kalverstraat', sales: 3.4, lat: 52.3702, lng: 4.8913 },

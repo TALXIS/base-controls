@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const inDays = (days: number) => dayjs().add(days, 'day').format('YYYY-MM-DD')
 

@@ -16,7 +16,7 @@ import type {
     IDatasetControlModule, IDatasetControlComponents, IUserQueriesStore, IUserQueryView, IStateDictionary, IRibbon, IRibbonCommand,
     IDatasetControlUiQuickFindComponents,
 } from '@talxis/base-controls'
-import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/client-libraries'
+import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/base-controls/data'
 ```
 
 `TaskDatasetControl` (a DatasetControl of tasks) is covered in `task-grid.md`.
@@ -27,7 +27,7 @@ import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/client-l
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import { App, ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/base-controls/data'
 
 const COLUMNS: IColumn[] = [
     { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true },

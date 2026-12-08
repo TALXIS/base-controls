@@ -9,8 +9,8 @@ import { Checklist, DatasetControl, sortChecklistProvider, StackRank, createEdit
     ChecklistUiCompletionCheckboxComponents, ChecklistUiNameCellComponents, LabelsProvider } from '@talxis/base-controls'
 import type { IChecklistProps, IChecklistFieldMapping, IChecklistGridModule, IGridChecklist, ICompletionCellComponents,
     INameCellComponents, IGrid } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
-import type { IRecord, IRecordSaveOperationResult } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+import type { IRecord, IRecordSaveOperationResult } from '@talxis/base-controls/data'
 import { css, Icon, mergeStyles } from '@fluentui/react'
 ```
 
@@ -20,7 +20,7 @@ import { css, Icon, mergeStyles } from '@fluentui/react'
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { App, Checklist, DatasetControl, IChecklistFieldMapping, sortChecklistProvider } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }
 
@@ -165,8 +165,8 @@ Defaults: `ChecklistUiCompletionCheckboxComponents`, `ChecklistUiNameCellCompone
 To save to your API (override the provider; see `data-providers.md`):
 
 ```ts
-import { MemoryDataProvider } from '@talxis/client-libraries'
-import type { IRecord, IRecordSaveOperationResult } from '@talxis/client-libraries'
+import { MemoryDataProvider } from '@talxis/base-controls/data'
+import type { IRecord, IRecordSaveOperationResult } from '@talxis/base-controls/data'
 
 class ItemsProvider extends MemoryDataProvider {
     public async onRecordSave(record: IRecord): Promise<IRecordSaveOperationResult> {
@@ -198,7 +198,7 @@ To let people tick items but not rename, add or delete them (the delete column's
 
 ```tsx
 import type { IGrid } from '@talxis/base-controls'
-import type { IRecord } from '@talxis/client-libraries'
+import type { IRecord } from '@talxis/base-controls/data'
 
 const onSetup = (grid: IGrid) => {
     grid.modules.observe('editing', editing => editing.locks.hooks.cell.add((result, { columnName }) => {
@@ -244,7 +244,7 @@ To add a cell command, a colour and a lock using the checklist module:
 
 ```ts
 import type { IGrid } from '@talxis/base-controls'
-import type { IRecord } from '@talxis/client-libraries'
+import type { IRecord } from '@talxis/base-controls/data'
 
 const onSetup = (grid: IGrid) => {
     const isDone = (record: IRecord) => !!grid.modules.find('checklist')?.isCompleted(record)
@@ -268,7 +268,7 @@ To open an item in a panel instead of navigating:
 
 ```tsx
 import type { IGrid } from '@talxis/base-controls'
-import type { IRecord } from '@talxis/client-libraries'
+import type { IRecord } from '@talxis/base-controls/data'
 
 const [opened, setOpened] = React.useState<IRecord>()
 const onSetup = (grid: IGrid) => {

@@ -17,7 +17,7 @@ import {
     IMapModule, useMap, useMapModule, IFormModule, useFormV2,
 } from '@talxis/base-controls'
 import { useGantt, useGanttModule, useGanttService, useProvideGanttService, IGanttModule } from '@talxis/base-controls/gantt'
-import { EventEmitter } from '@talxis/client-libraries'
+import { EventEmitter } from '@talxis/base-controls/data'
 ```
 
 ## Decision table
@@ -285,7 +285,7 @@ declare module '@talxis/base-controls' {
 ```tsx
 // unsavedChanges.tsx
 import { IGridModule, useEventEmitter, useGridModule, useRerender } from '@talxis/base-controls'
-import { EventEmitter } from '@talxis/client-libraries'
+import { EventEmitter } from '@talxis/base-controls/data'
 import { MessageBar } from '@fluentui/react'
 import { IUnsavedChanges, IUnsavedChangesEvents } from './types'
 
@@ -421,7 +421,7 @@ const onSetup = (control: IDatasetControl) => {
 
 ## 7. Events
 
-Every runtime object exposes `readonly events: IEventSubscriber<I<Owner>Events>`; the emitter (`EventEmitter` from `@talxis/client-libraries`) stays private.
+Every runtime object exposes `readonly events: IEventSubscriber<I<Owner>Events>`; the emitter (`EventEmitter` from `@talxis/base-controls/data`) stays private.
 
 | Kind | Name | Example |
 |---|---|---|
@@ -435,7 +435,7 @@ Every runtime object exposes `readonly events: IEventSubscriber<I<Owner>Events>`
 - One event name has one signature everywhere. Listeners' return values are ignored.
 - Mount events of any control are on `runtime.lifecycle.events`; failures of `execute` on `runtime.executor.events`.
 - In React use `useEventEmitter(emitter, event | event[], callback)` + `useRerender()`; it subscribes in the commit so early events are not missed.
-- `IDataProvider` events (`onNewDataLoaded`, `onRecordsSelected`, `onRecordColumnValueChanged`, …) are the external `@talxis/client-libraries` API; `useDataProviderEvents([...])` re-renders on them inside a DatasetControl.
+- `IDataProvider` events (`onNewDataLoaded`, `onRecordsSelected`, `onRecordColumnValueChanged`, …) are the external `@talxis/client-libraries` API, imported from `@talxis/base-controls/data`; `useDataProviderEvents([...])` re-renders on them inside a DatasetControl.
 
 Worked example — events on a runtime of your own:
 ```tsx

@@ -1,5 +1,5 @@
 import { App, ClientSideGrid, DatasetControl } from '@talxis/base-controls'
-import { MemoryDataProvider } from '@talxis/client-libraries'
+import { MemoryDataProvider } from '@talxis/base-controls/data'
 import { DEAL_COLUMNS, DEALS } from './deals'
 
 const loadDeals = async () => ({

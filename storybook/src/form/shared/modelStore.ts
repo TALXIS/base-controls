@@ -1,4 +1,4 @@
-import type { IColumn } from "@talxis/client-libraries"
+import type { IColumn } from "@talxis/base-controls/data"
 import { initialModelColumns, ribbonColumn } from "./modelDefinition"
 
 export interface IModelStore {

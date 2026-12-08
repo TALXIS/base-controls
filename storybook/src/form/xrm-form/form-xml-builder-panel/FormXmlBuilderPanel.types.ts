@@ -1,6 +1,6 @@
 import type { IXrmFormLoadResult } from "@talxis/base-controls"
 import type { FormXml, FormXmlCell, FormXmlSection, FormXmlTab } from "@talxis/client-metadata"
-import type { IColumn } from "@talxis/client-libraries"
+import type { IColumn } from "@talxis/base-controls/data"
 
 export interface IFormXmlBuilderPanelProps {
     formXmlText: string

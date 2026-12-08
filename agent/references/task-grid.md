@@ -9,7 +9,7 @@
 import { TaskDatasetControl, TaskGrid, DatasetControl, useTaskRuntime, MemoryTable, MemoryTaskStore, DataverseTaskStore, StackRank,
     createTaskDraggingModule, createTaskEditingModule, createMemoryDependenciesModule, TASK_GRID_PRIORITY, TASK_COMMANDS_COLUMN_KEY } from '@talxis/base-controls'
 import type { ITaskRuntime, ITaskStore, ITaskDataProvider, ITaskGridLoadResult, IFieldMapping, IDatasetControlModule, IGrid } from '@talxis/base-controls'
-import type { IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from '@talxis/client-libraries'
+import type { IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from '@talxis/base-controls/data'
 ```
 
 Every `create*Module` named under Modules, every `I…` type, `useTaskGridService`, `useDatasetControlModule`, `PATH_COLUMN_NAME`, `TASK_CHECKLIST_COLUMN_NAME`, `PREDECESSORS_COLUMN_NAME`, `SUCCESSORS_COLUMN_NAME`, `TASK_GRID_LABELS` and `LookupManyUiPill` come from `@talxis/base-controls`.
@@ -20,7 +20,7 @@ Every `create*Module` named under Modules, every `I…` type, `useTaskGridServic
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, createTaskEditingModule, createTaskDraggingModule } from '@talxis/base-controls'
-import type { IColumn, IRawRecord } from '@talxis/client-libraries'
+import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
 
 //a lookup value is an array with one reference
 const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
@@ -469,5 +469,5 @@ class ApiTaskStore implements ITaskStore {
 - **Slots overwritten**: add `columnDefinitions` hooks at `TASK_GRID_PRIORITY.tree + 1` so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
 - **Ribbon hooks**: add them from `TaskDatasetControl`'s `onSetup` through `control.parts.observe('ribbon', …)` and `control.modules.observe('taskRuntime', …)`; the runtime does not exist yet in `onSetup`.
 - **Module column never shows**: a module column (`assignedto`, `TASK_CHECKLIST_COLUMN_NAME`…) shows only when a view lists it by name or the user adds it in Edit columns.
-- **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/client-libraries`).
+- **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/base-controls/data`).
 - **AG Grid Enterprise**: the tree uses Enterprise modules; pass your license key with `createLicenseModule({ key })` in `TaskGrid.modules` in production.

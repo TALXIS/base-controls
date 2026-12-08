@@ -1,4 +1,4 @@
-import { DataTypes, GetDataEvent, IColumn, IRetrievedData, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, GetDataEvent, IColumn, IRetrievedData, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const COUNTRIES = ['Austria', 'Belgium', 'Czechia', 'Denmark', 'France', 'Germany', 'Hungary', 'Italy', 'Netherlands', 'Poland', 'Spain', 'Sweden']
 const CUSTOMERS = ['Contoso', 'Fabrikam', 'Northwind', 'Litware', 'Tailspin Toys', 'Woodgrove', 'Proseware', 'Alpine Ski House', 'Wide World Importers', 'Adventure Works']

@@ -1,5 +1,5 @@
 import { createMemoryRecord } from '@talxis/base-controls'
-import { DataTypes } from '@talxis/client-libraries'
+import { DataTypes } from '@talxis/base-controls/data'
 
 export const CARD = 1
 export const INVOICE = 2

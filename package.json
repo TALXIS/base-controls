@@ -14,6 +14,9 @@
     "*": {
       "gantt": [
         "./dist/controls/task-grid/gantt/index.d.ts"
+      ],
+      "data": [
+        "./dist/data/client-libraries/index.d.ts"
       ]
     }
   },
@@ -27,6 +30,11 @@
       "types": "./dist/controls/task-grid/gantt/index.d.ts",
       "import": "./dist/controls/task-grid/gantt/index.js",
       "default": "./dist/controls/task-grid/gantt/index.js"
+    },
+    "./data": {
+      "types": "./dist/data/client-libraries/index.d.ts",
+      "import": "./dist/data/client-libraries/index.js",
+      "default": "./dist/data/client-libraries/index.js"
     },
     "./package.json": "./package.json"
   },

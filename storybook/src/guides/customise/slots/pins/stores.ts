@@ -1,5 +1,5 @@
 import { IDatasetControlViewsStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/base-controls/data'
 
 export const STATUSES = [
     { Value: 1, Label: 'Planned', Color: '#8764b8' },

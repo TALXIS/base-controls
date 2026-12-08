@@ -1,4 +1,4 @@
-import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/client-libraries'
+import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/base-controls/data'
 
 export const PERSON_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'personid', PrimaryNameAttribute: 'name', LogicalName: 'person', QuickFindColumns: ['name'] }
 

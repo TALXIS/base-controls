@@ -1,10 +1,10 @@
 import * as Babel from '@babel/standalone'
 import React from 'react'
-import type { IDataProvider } from '@talxis/client-libraries'
+import type { IDataProvider } from '@talxis/base-controls/data'
 import { Checklist as ChecklistBase, ClientSideGrid, DatasetControl, Grid, IChecklistProps, IClientSideGridProps, IServerSideGridProps, ServerSideGrid, IsolatedFrameScript, IDatasetControlProps, IGridProps, ITaskGridProps, TaskGrid as TaskGridBase, useDataProvider } from '@talxis/base-controls'
 import * as BaseControlsPackage from '@talxis/base-controls'
 import * as GanttPackage from '@talxis/base-controls/controls/task-grid/gantt'
-import * as ClientLibrariesPackage from '@talxis/client-libraries'
+import * as ClientLibrariesPackage from '@talxis/base-controls/data'
 import { GRID_SANDBOX_IMPORT_ONLY, GRID_SANDBOX_PACKAGES, GRID_SANDBOX_SCOPE } from './gridSandboxScope'
 import { createDealsProvider } from './data'
 import { createSandboxFrameScripts, SandboxFrameGate } from '../isolated-frame/sandboxFrame'
@@ -115,7 +115,7 @@ const compileGridExample = (files: IGridExampleFile[], scope: ISandboxScope, pro
         if (path === '@talxis/base-controls') {
             return { exports: { ...BaseControlsPackage, ...scope, ...GRID_SANDBOX_IMPORT_ONLY } }
         }
-        if (path === '@talxis/client-libraries') {
+        if (path === '@talxis/base-controls/data' || path === '@talxis/client-libraries') {
             return { exports: { ...ClientLibrariesPackage, ...scope } }
         }
         if (path === '@talxis/base-controls/gantt') {

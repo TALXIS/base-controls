@@ -1,4 +1,4 @@
-import { AggregationFunction, DataType, DataTypes, IColumn, IRawRecord, Operators } from '@talxis/client-libraries'
+import { AggregationFunction, DataType, DataTypes, IColumn, IRawRecord, Operators } from '@talxis/base-controls/data'
 
 export const PRIMARY_ID = 'mem_taskid'
 

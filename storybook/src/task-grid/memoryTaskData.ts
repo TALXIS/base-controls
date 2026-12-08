@@ -1,4 +1,4 @@
-import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/client-libraries";
+import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/base-controls/data";
 import dayjs from "dayjs";
 import { LexoRank } from "lexorank";
 import type { IMemoryLookupManyValues } from "@talxis/base-controls";

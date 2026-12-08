@@ -24,8 +24,8 @@ import type {
   IXrmFormProps, IXrmFormComponents, IXrmFormContext, IXrmFormLoadResult, IOnXrmFormReadyParameters,
   IXrmAttributeContext, IXrmControlContext, IXrmTabContext, IXrmSectionContext,
 } from '@talxis/base-controls';
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries';
-import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talxis/client-libraries';
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data';
+import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talxis/base-controls/data';
 ```
 
 `IForm`, `IFormEvents`, `IFormSaveRequest` and `FormSaveBlocker` exported from the root are FormV2's, not `Form`'s. Type what `useForm()` returns as `ReturnType<typeof useForm>`. The root's `Field` is the read-only display piece (`Field.Value`…), not `Form.Field`.
@@ -36,7 +36,7 @@ import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talx
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { App, createMemoryRecord, Form } from '@talxis/base-controls';
-import { DataTypes } from '@talxis/client-libraries';
+import { DataTypes } from '@talxis/base-controls/data';
 
 // outside the component: onLoad hands the same record on every load
 const account = createMemoryRecord({

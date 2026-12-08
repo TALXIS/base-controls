@@ -1,4 +1,4 @@
-import { DataTypes, IColumn } from '@talxis/client-libraries'
+import { DataTypes, IColumn } from '@talxis/base-controls/data'
 
 export const TICKET_COLUMNS: IColumn[] = [
     { name: 'title', displayName: 'Ticket', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 280 },

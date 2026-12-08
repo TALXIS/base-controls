@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/client-libraries'
+import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/base-controls/data'
 
 //the plan started last Monday
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')

@@ -1,6 +1,6 @@
 # Client libraries: the data layer
 
-`@talxis/client-libraries` is the data layer under every control, installed with the package. It holds:
+`@talxis/client-libraries` is the data layer under every control, installed with the package and imported through `@talxis/base-controls/data`. It holds:
 
 | Part | What it is | Reference |
 |---|---|---|

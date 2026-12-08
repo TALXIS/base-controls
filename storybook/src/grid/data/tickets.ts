@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, IColumn, IRawRecord, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, IRawRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { createMemoryProvider, metadataFor, numberMetadataFor } from './metadata'
 
 export const TICKET_PRIORITY = { high: 1, normal: 2, low: 3 } as const

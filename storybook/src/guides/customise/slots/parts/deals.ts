@@ -1,5 +1,5 @@
 import { IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const STAGES = [
     { Value: 1, Label: 'Qualify', Color: '#605e5c' },

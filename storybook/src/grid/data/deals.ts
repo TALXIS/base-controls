@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, IColumn, IRawRecord, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, IRawRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { createMemoryProvider, metadataFor, numberMetadataFor } from './metadata'
 
 export const DEAL_PRIMARY_ID = 'docs_dealid'

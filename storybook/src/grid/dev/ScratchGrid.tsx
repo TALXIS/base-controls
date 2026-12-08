@@ -2,7 +2,7 @@ import React from 'react'
 import { CommandBarButton, Icon, keyframes, mergeStyleSets, PrimaryButton, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
 import { getTextColorForBackground, GRID_MODULE_PRIORITY, IGridModule, createCellSelectionModule, ClientSideGrid, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, ServerSideGrid, Callout, Grid, GridValidationHook, IColumnHeaderRendererProps, IGridColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
-import { DataTypes, IAddControlNotificationOptions, IRecord, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IAddControlNotificationOptions, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { COLUMNS, DEFAULT_ROW_COUNT, getDataSource, PRIMARY_ID } from './scratchGridData'
 
 const PAYLOAD_COLUMN = 'payload'

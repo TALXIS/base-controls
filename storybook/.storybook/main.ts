@@ -94,6 +94,10 @@ const config: StorybookConfig = {
         replacement: path.resolve(storybookDir, '../../src/index.ts'),
       },
       {
+        find: /^@talxis\/base-controls\/data$/,
+        replacement: path.resolve(storybookDir, '../../src/data/client-libraries/index.ts'),
+      },
+      {
         find: /^@talxis\/base-controls\/(.*)$/,
         replacement: path.resolve(storybookDir, '../../src/$1'),
       },

@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { IMemoryTaskStoreParameters, ITaskChanges, ITaskDependency, MemoryTable, MemoryTaskStore } from '@talxis/base-controls'
-import type { IRawRecord } from '@talxis/client-libraries'
+import type { IRawRecord } from '@talxis/base-controls/data'
 
 const parentOf = (task: IRawRecord): string | undefined => task.parentid?.[0]?.id.guid
 const toDay = (date: unknown) => date ? dayjs(date as string).format('YYYY-MM-DD') : undefined

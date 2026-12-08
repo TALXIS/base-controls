@@ -1,6 +1,6 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
-import { MemoryDataProvider } from '@talxis/client-libraries'
+import { MemoryDataProvider } from '@talxis/base-controls/data'
 import { TICKET_COLUMNS, TICKETS } from './tickets'
 
 //a new provider for every load, over the same rows

@@ -1,6 +1,6 @@
 import React from 'react'
 import { DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ITaskDataProvider, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, PATH_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
-import type { IRawRecord } from '@talxis/client-libraries'
+import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: TASK_ROWS })

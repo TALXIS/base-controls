@@ -1,6 +1,6 @@
 import React from 'react'
 import { ClientSideGrid, createFilteringModule, createSortingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/client-libraries'
+import { Operators, Type } from '@talxis/base-controls/data'
 import { createInvoicesProvider } from './invoices'
 
 const PAID = 3

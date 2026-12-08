@@ -15,7 +15,7 @@ import { GANTT_LABELS } from '@talxis/base-controls/gantt'
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { App, ClientSideGrid, createSortingModule, CZECH_LABELS, DatasetControl, usePcfContext } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 //module level: a new object every render rebuilds the labels service
 const OWN_WORDING = {

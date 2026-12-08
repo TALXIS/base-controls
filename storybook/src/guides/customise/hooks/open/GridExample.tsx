@@ -1,6 +1,6 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl, IGrid, Panel } from '@talxis/base-controls'
-import { IRecord } from '@talxis/client-libraries'
+import { IRecord } from '@talxis/base-controls/data'
 import { Icon, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
 import { loadEmployees } from './employees'
 

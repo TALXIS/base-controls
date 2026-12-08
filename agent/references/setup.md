@@ -8,20 +8,20 @@
 |---|---|
 | `@talxis/base-controls` | Everything except the Gantt chart: controls, providers, theming, labels, state, PCF entries |
 | `@talxis/base-controls/gantt` | `TaskGantt` and its modules (`createLibraryModule`, `createLinksModule`, ...), `GANTT_LABELS`, gantt types. Kept apart because it pulls in `dhtmlx-gantt` and its CSS |
-| `@talxis/client-libraries` | Data providers and data types: `MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider`, `DataTypes`, `IColumn`, `IRecord`, `Operators`, `Type`, `TotalRow` |
+| `@talxis/base-controls/data` | Data providers and data types, re-exported from `@talxis/client-libraries`: `MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider`, `DataTypes`, `IColumn`, `IRecord`, `Operators`, `Type`, `TotalRow` |
 | `@fluentui/react` (v8) | Fluent components you put beside the controls |
 
 ## Install
 
 ```bash
-npm install @talxis/base-controls @talxis/client-libraries @fluentui/react@8.121.5
+npm install @talxis/base-controls @fluentui/react@8.121.5
 ```
 
 | Package | Range | Kind |
 |---|---|---|
 | `react`, `react-dom` | `^16.8.6 \|\| ^17.0.2` | peer |
 | `@fluentui/react` | `<=8.121.5` | peer |
-| `@talxis/client-libraries` | bundled as a dependency; install it yourself because your code imports from it | dependency |
+| `@talxis/client-libraries` | installed with the library; import it through `@talxis/base-controls/data` | dependency |
 | `ag-grid-community`, `ag-grid-enterprise`, `ag-grid-react` | `36.2.0` exact | dependency (Grid) |
 | `dhtmlx-gantt` | `^10.0.3` | dependency (`/gantt` only) |
 | `leaflet`, `react-leaflet@3`, `@vis.gl/react-google-maps` | — | dependency (Map) |
@@ -36,7 +36,7 @@ CSS: none for most controls (styles are `mergeStyleSets` and AG Grid's JS theme)
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { App, ClientSideGrid, DatasetControl } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const ROWS = [
     { dealid: 'd1', name: 'Contoso: CRM rollout', value: 4000, stage: 2 },
@@ -133,7 +133,7 @@ const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskDat
 - **Fluent above 8.121.5** is outside the peer range; pin `@fluentui/react@8.121.5`.
 - **Squares instead of icons.** Fluent's icon font is not loaded: render the app inside `App`, which loads it once per window. An isolated frame is its own window: render `App` in the frame's content too.
 - **"Hooks can only be called inside of the body of a function component"** when the library is linked locally: two copies of React. Link the host's `react`/`react-dom` into the library (`npm link <path-to-react> <path-to-react-dom>`).
-- **Two copies of `@talxis/client-libraries`** (yours and the library's) break `instanceof` and shared caches. Keep one version: `npm ls @talxis/client-libraries`.
+- **Two copies of `@talxis/client-libraries`** (an own install beside the library's) break `instanceof` and shared caches. Import from `@talxis/base-controls/data` and do not install it yourself: `npm ls @talxis/client-libraries`.
 - **Gantt from the root import** does not exist: import `TaskGantt` and its modules from `@talxis/base-controls/gantt`, and add `createLibraryModule()` (or `createProLibraryModule`) to `TaskGantt`'s `modules`.
 - **`window.Xrm` appears out of nowhere.** Without `window.Xrm`, the first `App` or `PcfContextProvider` to render assigns a stand-in `window.Xrm`, even when handed a `context`. Its `WebApi`, `openForm` and `navigateTo` throw. Do not detect "running in Power Apps" with `!!window.Xrm` after `App` has rendered; decide before rendering.
 - **Controls keep what they mounted with.** Theme, culture and labels are read at mount; change them and remount the control with a new `key`.

@@ -28,7 +28,7 @@ import React from 'react'
 import ReactDOM from 'react-dom'
 import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, createTaskEditingModule } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
-import type { IColumn, IRawRecord } from '@talxis/client-libraries'
+import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
 
 const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: [

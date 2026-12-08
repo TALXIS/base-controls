@@ -1,5 +1,5 @@
 import { IGrid, IGridModule, GRID_MODULE_PRIORITY } from '@talxis/base-controls'
-import { IRecord } from '@talxis/client-libraries'
+import { IRecord } from '@talxis/base-controls/data'
 import { findDeal, isClosed, isSummaryRow, LOST, WON } from './pipeline'
 import type { IFeature } from './features'
 

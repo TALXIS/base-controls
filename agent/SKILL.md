@@ -11,7 +11,7 @@ Two packages, two layers:
 
 | Package | Layer | Holds |
 |---|---|---|
-| `@talxis/client-libraries` | Data | Data providers (`MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider` for your API), records, columns and their `DataTypes`, metadata, sorting, filtering, paging, saving, events, and the user's formatting and parsing |
+| `@talxis/base-controls/data` | Data | `@talxis/client-libraries` re-exported: data providers (`MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider` for your API), records, columns and their `DataTypes`, metadata, sorting, filtering, paging, saving, events, and the user's formatting and parsing |
 | `@talxis/base-controls` | UI | The controls that draw a provider and its records, with their runtimes, slots, hooks and modules |
 
 Data questions (where records come from, how they save, how a value is typed, formatted or parsed) are answered in the data layer: a provider, a record, a column, the formatting. A control only draws them.
@@ -84,8 +84,8 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 - `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
 - `useGridModule(name)` and the other module accessors throw when that module is not loaded; check the control's `modules` list rather than writing `?.`.
 - Modules, `onSetup` and most structural props are read at mount. To change them, remount the control (a `key`), as the references say for each prop.
-- The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/client-libraries`, never from `@talxis/base-controls`, which does not export them: `import type { IRecord } from '@talxis/client-libraries'`.
-- Columns are `IColumn` from `@talxis/client-libraries`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
+- The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/base-controls/data`, never from the root `@talxis/base-controls`, which does not export them: `import type { IRecord } from '@talxis/base-controls/data'`.
+- Columns are `IColumn` from `@talxis/base-controls/data`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
 - Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
 - `LeafletMap` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
 - Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls; v9 works too but the controls draw v8.

@@ -1,4 +1,4 @@
-import { DataProvider, DataTypes, IColumn } from "@talxis/client-libraries"
+import { DataProvider, DataTypes, IColumn } from "@talxis/base-controls/data"
 
 export type TSupportedModelDataType =
     | typeof DataTypes.SingleLineText

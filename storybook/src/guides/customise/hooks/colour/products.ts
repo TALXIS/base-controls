@@ -1,5 +1,5 @@
 import { IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, IRecord, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const CATEGORIES = [
     { Value: 1, Label: 'Seating', Color: '#0078d4' },

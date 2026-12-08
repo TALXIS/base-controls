@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const COLUMNS: IColumn[] = [
     { name: 'invoice', displayName: 'Invoice', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 110 },

@@ -34,7 +34,6 @@ const createPackageJson = (parameters: IProjectParameters) => {
         dependencies: {
             '@fluentui/react': '8.121.5',
             '@talxis/base-controls': 'latest',
-            '@talxis/client-libraries': 'latest',
             ...usesPackage(parameters.files, 'dayjs') ? { dayjs: '^1.11.10' } : {},
             ...isMap ? { leaflet: '^1.9.4' } : {},
             react: '^17.0.2',

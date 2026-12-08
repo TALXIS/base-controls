@@ -12,7 +12,7 @@ import { ChecklistTile } from './introduction/gallery/ChecklistTile'
 import { DealsApp } from './introduction/DealsApp'
 import DEALS_APP from './introduction/DealsApp.tsx?raw'
 
-const INSTALL = 'npm install @talxis/base-controls @talxis/client-libraries'
+const INSTALL = 'npm install @talxis/base-controls'
 
 interface ITile {
     title: string
@@ -115,7 +115,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                 <span className={styles.iconSquare}><Icon iconName='Database' /></span>
                 <span className={styles.tileText}>
                     <Text className={styles.tileTitle}>One data layer under every control</Text>
-                    <Text className={styles.tileLabel}>In memory, Dataverse or your own API, through @talxis/client-libraries.</Text>
+                    <Text className={styles.tileLabel}>In memory, Dataverse or your own API, through @talxis/base-controls/data.</Text>
                 </span>
                 <Link href={storyHref(guideId('Controls', 'Dataset control'))} target='_top'>Data providers</Link>
             </div>

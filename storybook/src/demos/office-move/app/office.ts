@@ -1,4 +1,4 @@
-import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/client-libraries'
+import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/base-controls/data'
 import { friday, monday, thursday, tuesday, wednesday } from './calendar'
 
 //a lookup holds an array with one reference

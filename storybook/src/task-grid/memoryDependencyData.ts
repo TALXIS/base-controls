@@ -1,4 +1,4 @@
-import type { IColumn, IRawRecord } from "@talxis/client-libraries";
+import type { IColumn, IRawRecord } from "@talxis/base-controls/data";
 import type { ITaskDependency } from "@talxis/base-controls";
 import { PARENT_ID_COL, PRIMARY_ID, STACK_RANK_COL, TASKS } from "./memoryTaskData";
 

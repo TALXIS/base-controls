@@ -71,14 +71,14 @@ const useWidth = (ref: React.RefObject<HTMLElement>) => {
 let editorCount = 0
 
 //the packages an example imports from hold the same names as the globals
-const SANDBOX_PACKAGES = ['@talxis/base-controls', '@talxis/client-libraries']
+const SANDBOX_PACKAGES = ['@talxis/base-controls', '@talxis/base-controls/data', '@talxis/client-libraries']
 //typings a guide adds for what only its examples import, such as the field controls
 const GUIDE_TYPINGS = Object.values(import.meta.glob('../guides/*/*/sandbox-typings.txt', { query: '?raw', import: 'default', eager: true }) as Record<string, string>).join('\n')
 //the package's TextField is the field control a guide declares, not Fluent's global
 const FLUENT_TEXT_FIELD = /^declare const TextField: .*$/m
 const getPackageDeclarations = (name: string) => name === '@talxis/base-controls' ? gridSandboxDeclarations.replace(FLUENT_TEXT_FIELD, '') : gridSandboxDeclarations
 const asPackage = (name: string) => `declare module '${name}' {\n${getPackageDeclarations(name).replace(/^declare module .*$/gm, '').replace(/^declare /gm, '')}\n${name === '@talxis/base-controls' ? gridSandboxImportOnlyDeclarations + GUIDE_TYPINGS.replace(/^declare /gm, '') : ''}\n}`
-const ENTRY_MODULES: Record<string, string> = { '.': '@talxis/base-controls', './gantt': '@talxis/base-controls/gantt' }
+const ENTRY_MODULES: Record<string, string> = { '.': '@talxis/base-controls', './gantt': '@talxis/base-controls/gantt', './data': '@talxis/base-controls/data' }
 const VALUE_DECLARATION = 'const|let|var|class|function|enum|namespace'
 const TYPE_DECLARATION = 'class|interface|type|enum'
 const isDeclared = (typings: string, name: string, keywords: string) =>

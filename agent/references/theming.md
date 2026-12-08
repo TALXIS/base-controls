@@ -16,7 +16,7 @@ Import `ITheme` from `@talxis/base-controls` (it extends Fluent's with `effects.
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { App, ClientSideGrid, DatasetControl, useThemeBuilder } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const createDeals = () => new MemoryDataProvider({
     dataSource: [{ dealid: 'd1', name: 'Contoso: CRM rollout', value: 4000 }],

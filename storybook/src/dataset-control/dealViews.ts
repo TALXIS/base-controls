@@ -1,5 +1,5 @@
 import type { IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { DataTypes, IAvailableRelatedColumn, IColumn, IDataProvider, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IAvailableRelatedColumn, IColumn, IDataProvider, MemoryDataProvider } from '@talxis/base-controls/data'
 import { DEAL_COLUMNS, DEAL_PRIMARY_ID, DEAL_ROWS } from '../grid/data'
 
 //the deal name is what quick find searches

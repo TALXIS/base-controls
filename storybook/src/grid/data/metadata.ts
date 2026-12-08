@@ -1,4 +1,4 @@
-import { AggregationFunction, DataType, DataTypes, IColumn, MemoryDataProvider, Operators } from '@talxis/client-libraries'
+import { AggregationFunction, DataType, DataTypes, IColumn, MemoryDataProvider, Operators } from '@talxis/base-controls/data'
 
 export const SUPPORTED_AGGREGATIONS: AggregationFunction[] = ['sum', 'avg', 'max', 'min']
 

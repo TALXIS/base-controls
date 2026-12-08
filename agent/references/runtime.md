@@ -15,7 +15,7 @@ import {
     useEventEmitter, useRerender, useControlStateStore, IStateStore, ErrorHelper,
     App,
 } from '@talxis/base-controls'
-import { EventEmitter } from '@talxis/client-libraries'
+import { EventEmitter } from '@talxis/base-controls/data'
 ```
 
 ## Minimal usage

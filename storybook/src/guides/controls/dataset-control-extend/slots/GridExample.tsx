@@ -3,7 +3,7 @@ import {
     ClientSideGrid, DatasetControl, DatasetControlUiEmptyStateComponents, DatasetControlUiQuickFindComponents,
     DatasetControlUiViewSwitcherComponents, IDatasetControlViewsStore,
 } from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/client-libraries'
+import { Operators, Type } from '@talxis/base-controls/data'
 import { createTicketsProvider, HIGH, RESOLVED } from './tickets'
 
 const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({

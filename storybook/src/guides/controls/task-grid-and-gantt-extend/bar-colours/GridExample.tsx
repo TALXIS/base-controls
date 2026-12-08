@@ -2,7 +2,7 @@ import React from 'react'
 import dayjs from 'dayjs'
 import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
 import { createLibraryModule, createTaskTooltipModule, IGantt, TaskGantt } from '@talxis/base-controls/gantt'
-import type { IRawRecord } from '@talxis/client-libraries'
+import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: TASK_ROWS })

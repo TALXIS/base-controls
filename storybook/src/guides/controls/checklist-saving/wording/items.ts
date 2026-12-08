@@ -1,4 +1,4 @@
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 export const createStepsProvider = () => new MemoryDataProvider({
     dataSource: [

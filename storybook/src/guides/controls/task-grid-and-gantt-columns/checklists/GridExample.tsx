@@ -1,6 +1,6 @@
 import React from 'react'
 import { createMemoryTaskChecklistModule, DatasetControl, IMemoryTaskChecklistItem, ITaskGridLoadResult, ITaskRuntime, MemoryTable, Panel, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
-import type { IRawRecord } from '@talxis/client-libraries'
+import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { ITEMS } from './items'
 import { ChecklistTaskStore } from './TaskStore'

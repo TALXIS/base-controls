@@ -1,6 +1,6 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/client-libraries'
+import { Operators, Type } from '@talxis/base-controls/data'
 import { createStoresProvider } from './stores'
 
 const loadStores = async (): Promise<IDatasetControlViewsStore> => ({

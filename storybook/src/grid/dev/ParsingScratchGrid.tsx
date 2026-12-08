@@ -2,7 +2,7 @@ import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
 import { createCellSelectionModule, ClientSideGrid, createClipboardModule, createEditingModule, Grid, GRID_MODULE_PRIORITY, IGrid, IGridCellParams, IGridColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/base-controls'
-import { createFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/client-libraries'
+import { createFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { COLUMNS, DATE_COLUMN_NAMES, getDataSource, PRIMARY_ID } from './parsingScratchData'
 import { mockTimeZone } from './mockTimeZone'
 

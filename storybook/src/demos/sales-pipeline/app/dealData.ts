@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { AggregationFunction, DataType, DataTypes, IColumn, IRawRecord, Operators } from '@talxis/client-libraries'
+import { AggregationFunction, DataType, DataTypes, IColumn, IRawRecord, Operators } from '@talxis/base-controls/data'
 
 export const DEAL_PRIMARY_ID = 'docs_dealid'
 

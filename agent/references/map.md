@@ -35,7 +35,7 @@ import 'leaflet/dist/leaflet.css'; // once per app, for LeafletMap
 import 'leaflet/dist/leaflet.css';
 import ReactDOM from 'react-dom';
 import { App, DatasetControl, LeafletMap } from '@talxis/base-controls';
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries';
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data';
 
 const CAPITALS = [
   { name: 'Prague', lat: 50.0755, lng: 14.4378 },
@@ -360,7 +360,7 @@ const YearSlider = () => {
   };
   return <Slider min={1958} max={2013} defaultValue={2013} onChange={onChange} />;
 };
-// Type, Operators from '@talxis/client-libraries'; YearSlider sits inside the DatasetControl
+// Type, Operators from '@talxis/base-controls/data'; YearSlider sits inside the DatasetControl
 ```
 
 **To draw something in the map's box** (re-renders on every load):

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const weeksFromNow = (weeks: number) => dayjs().add(weeks, 'week').format('YYYY-MM-DD')
 

@@ -1,5 +1,5 @@
 import { DatasetControl, DatasetControlUiEmptyStateComponents, ILeaflet, IRibbonCommand, LeafletMap, Map, useDataProvider, useDatasetControl, useEventEmitter, useMap, useMapModule, useMapRecords, useTheme } from '@talxis/base-controls'
-import type { IDataProviderEventListeners } from '@talxis/client-libraries'
+import type { IDataProviderEventListeners } from '@talxis/base-controls/data'
 import React from 'react'
 import { DefaultButton, PrimaryButton, Stack, Text } from '@fluentui/react'
 import { FIELD_MAPPING, VISITED } from './data'

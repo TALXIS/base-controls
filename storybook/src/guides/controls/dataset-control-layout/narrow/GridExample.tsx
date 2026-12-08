@@ -1,7 +1,7 @@
 import React from 'react'
 import { mergeStyleSets, Slider } from '@fluentui/react'
 import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore, useDataProvider } from '@talxis/base-controls'
-import { IDataProvider } from '@talxis/client-libraries'
+import { IDataProvider } from '@talxis/base-controls/data'
 import { createTicketsProvider } from './tickets'
 import { getView, VIEWS } from './views'
 

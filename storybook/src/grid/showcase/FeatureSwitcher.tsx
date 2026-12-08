@@ -1,7 +1,7 @@
 import React from 'react'
 import { DefaultButton, ITheme, mergeStyleSets, PanelType, Text, useTheme } from '@fluentui/react'
 import { CommandBar, createMemoryRecord, Form, Panel } from '@talxis/base-controls'
-import { DataTypes, IColumn } from '@talxis/client-libraries'
+import { DataTypes, IColumn } from '@talxis/base-controls/data'
 import { RequiredLevelEnum } from '@talxis/client-metadata'
 import { metadataFor } from '../data/metadata'
 

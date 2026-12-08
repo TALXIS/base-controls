@@ -152,7 +152,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
 })
 
-const INSTALL = 'npm install @talxis/base-controls @talxis/client-libraries'
+const INSTALL = 'npm install @talxis/base-controls'
 
 const Command = (props: { text: string }) => {
     const theme = useTheme()

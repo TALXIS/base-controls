@@ -1,5 +1,5 @@
 import { DatasetControl, LeafletMap, useTheme } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const STORES = [
     { storeid: 'prague', name: 'Prague', lat: 50.0755, lng: 14.4378 },

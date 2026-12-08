@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { IDataProvider, IRecord } from '@talxis/client-libraries'
+import { IDataProvider, IRecord } from '@talxis/base-controls/data'
 import { deals } from './deals'
 
 export const WON = 4

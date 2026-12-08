@@ -1,7 +1,7 @@
 import React from 'react'
 import { PrimaryButton } from '@fluentui/react'
 import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControl, useDataProviderEvents, useDatasetControl } from '@talxis/base-controls'
-import { IRecord } from '@talxis/client-libraries'
+import { IRecord } from '@talxis/base-controls/data'
 import { createOrdersProvider, PACKED, WAITING } from './orders'
 
 //stands in for a call to your server

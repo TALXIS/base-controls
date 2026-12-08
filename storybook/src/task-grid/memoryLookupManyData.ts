@@ -1,4 +1,4 @@
-import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/client-libraries";
+import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/base-controls/data";
 import { ILookupManyColumn, MemoryTable } from "@talxis/base-controls";
 
 // ─── People entity ────────────────────────────────────────────────────────────

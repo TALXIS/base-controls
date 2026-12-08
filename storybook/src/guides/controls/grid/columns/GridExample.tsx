@@ -1,6 +1,6 @@
 import React from 'react'
 import { ClientSideGrid, DatasetControl } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 import { DEALS } from './deals'
 
 export const DEAL_COLUMNS: IColumn[] = [

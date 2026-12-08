@@ -1,6 +1,6 @@
 import React from 'react'
 import { IEventSubscriber, IGridModule, useEventEmitter, useGridModule, usePcfContext, useRerender } from '@talxis/base-controls'
-import { EventEmitter } from '@talxis/client-libraries'
+import { EventEmitter } from '@talxis/base-controls/data'
 import { MessageBar, MessageBarType, ProgressIndicator, Stack } from '@fluentui/react'
 
 export interface IBudgetEvents {

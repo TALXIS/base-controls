@@ -1,5 +1,5 @@
 import { IDatasetControlViewsStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, IFormatting, MemoryDataProvider, Operators, Type } from '@talxis/client-libraries'
+import { DataTypes, IColumn, IFormatting, MemoryDataProvider, Operators, Type } from '@talxis/base-controls/data'
 import { ILanguage } from './languages'
 
 const ORDERS = [

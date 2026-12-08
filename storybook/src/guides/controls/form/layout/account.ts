@@ -1,5 +1,5 @@
 import { createMemoryRecord } from '@talxis/base-controls'
-import { DataTypes } from '@talxis/client-libraries'
+import { DataTypes } from '@talxis/base-controls/data'
 
 const INDUSTRIES = [
     { Value: 1, Label: 'Consulting', Color: '#0078d4' },

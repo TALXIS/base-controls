@@ -1,4 +1,4 @@
-import { DataTypes, MemoryDataProvider } from '@talxis/client-libraries'
+import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const CITIES = [
     { id: 'oslo', name: 'Oslo', country: 'Norway', lat: 59.9139, lng: 10.7522 },
