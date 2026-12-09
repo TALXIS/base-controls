@@ -63,7 +63,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
     constructor(parameters: IGanttRuntimeParameters) {
         super();
         this._taskRuntime = parameters.taskRuntime;
-        this._datasetControl = parameters.taskRuntime.services.get('datasetControl');
+        this._datasetControl = parameters.taskRuntime.datasetControl;
         this._getProps = parameters.getProps;
         this._getLabelsService = parameters.getLabelsService;
         this._state = parameters.state;

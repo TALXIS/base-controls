@@ -6,6 +6,7 @@ import type { IEventSubscriber, IRuntime, IServiceRegistry, IHookPoint } from "@
 import type { ILabels, ILabelSet, Labels } from "@labels";
 import type { IFieldMapping, ITaskDataProvider, ITaskView, ITaskViewData } from "./provider";
 import type { ITaskActions } from "./tasks";
+import type { ITaskSettings } from "../adapters/dataset-control/settings/TaskSettings";
 
 /** A hook that changes an item `TaskGrid.DatasetControl.Ribbon` draws in place. */
 export type TaskRibbonCommandUiHook = (command: IUiCommand) => void;
@@ -23,16 +24,12 @@ export interface ITaskGridTree {
 /** The services a provider's platform provides, by augmenting this. */
 export interface ITaskRuntimeModuleServiceMap { }
 
+/** What reaches the runtime after it is built, and what a provider's platform provides. */
 export interface ITaskRuntimeServiceMap extends ITaskRuntimeModuleServiceMap {
-    /** The DatasetControl of this mount. */
-    datasetControl: IDatasetControl<ITaskViewData>;
-    pcfContext: IPcfContext;
     /** The tasks of this mount, there once `onLoad` returned. */
     provider: ITaskDataProvider;
     /** The tree of the grid in the body, while it is drawn. */
     taskTree: ITaskGridTree;
-    /** The tasks a save can reach, held as saving until it settles. */
-    savingChains: ITaskSavingChains;
 }
 
 export interface ITaskRuntimeHooks {
@@ -45,6 +42,13 @@ export interface ITaskRuntime extends IRuntime {
     readonly services: IServiceRegistry<ITaskRuntimeServiceMap>;
     /** Every task action, run through the store under the loading overlay and its error shown. */
     readonly tasks: ITaskActions;
+    /** The tasks a save can reach, held as saving until it settles. */
+    readonly savingChains: ITaskSavingChains;
+    /** The toggles `TaskGrid.DatasetControl.Settings` shows. */
+    readonly settings: ITaskSettings;
+    /** The DatasetControl of this mount. */
+    readonly datasetControl: IDatasetControl<ITaskViewData>;
+    readonly pcfContext: IPcfContext;
     /** Calls `onLoad`, then builds and provides the provider over the store it returns. */
     load(): Promise<IDatasetControlStore<ITaskViewData>>;
     /** The view this mount loaded. */

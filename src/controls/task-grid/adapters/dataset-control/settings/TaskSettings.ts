@@ -18,39 +18,36 @@ export type TaskGridSettingsHook = (settings: ITaskGridSetting[]) => void;
 
 export interface ITaskSettingsHooks {
     /** The toggles the menu shows. */
-    readonly settings: IHookPoint<TaskGridSettingsHook>;
+    readonly toggles: IHookPoint<TaskGridSettingsHook>;
 }
 
-/** The toggles of `TaskGrid.DatasetControl.Settings`, the `taskSettings` part. */
+/** The toggles of `TaskGrid.DatasetControl.Settings`. */
 export interface ITaskSettings {
     readonly hooks: ITaskSettingsHooks;
-    getSettings(): ITaskGridSetting[];
+    /** The toggles the menu shows for its props, after the hooks. */
+    getSettings(props: IControlSettingsProps): ITaskGridSetting[];
 }
 
 export interface ITaskSettingsParameters {
     taskRuntime: ITaskRuntime;
-    getProps: () => IControlSettingsProps;
 }
 
 export class TaskSettings implements ITaskSettings {
     private _taskRuntime: ITaskRuntime;
-    private _getProps: () => IControlSettingsProps;
     public readonly hooks = {
-        settings: new HookRegistry<TaskGridSettingsHook>(),
+        toggles: new HookRegistry<TaskGridSettingsHook>(),
     };
 
     constructor(parameters: ITaskSettingsParameters) {
         this._taskRuntime = parameters.taskRuntime;
-        this._getProps = parameters.getProps;
     }
 
     private get _labels(): LabelsOf<typeof TASK_GRID_LABELS> {
         return this._taskRuntime.getLabels(TASK_GRID_LABELS);
     }
 
-    public getSettings(): ITaskGridSetting[] {
+    public getSettings(props: IControlSettingsProps): ITaskGridSetting[] {
         const settings: ITaskGridSetting[] = [];
-        const props = this._getProps();
         if (props.enableShowHierarchy !== false) {
             settings.push({
                 key: 'showHierarchy',
@@ -68,14 +65,7 @@ export class TaskSettings implements ITaskSettings {
                 onChange: isChecked => { runQuietly(() => provider.setInactiveTasksHidden(isChecked)); },
             });
         }
-        this.hooks.settings.apply(settings);
+        this.hooks.toggles.apply(settings);
         return settings;
-    }
-}
-
-declare module "@controls/dataset-control/runtime/interfaces" {
-    interface IDatasetControlPartMap {
-        /** `TaskGrid.DatasetControl.Settings`. */
-        taskSettings: ITaskSettings;
     }
 }

@@ -133,7 +133,7 @@ export class GanttZooming implements IGanttZooming {
     private _onChart = (chart: GanttStatic): (() => void) => {
         chart.attachEvent('onGanttReady', this._onGanttReady);
         chart.attachEvent('onGanttScroll', this._onGanttScroll);
-        const unwatchUserQueries = this._taskRuntime.services.get('datasetControl').modules.observe('userQueries', userQueries => userQueries.saveWithView('ganttZoom', this._getSavedZoom));
+        const unwatchUserQueries = this._taskRuntime.datasetControl.modules.observe('userQueries', userQueries => userQueries.saveWithView('ganttZoom', this._getSavedZoom));
         return () => {
             unwatchUserQueries();
             if (this._frame !== undefined) {
@@ -349,7 +349,7 @@ export class GanttZooming implements IGanttZooming {
         if (range) {
             return range;
         }
-        const project = this._taskRuntime.services.get('datasetControl').modules.find('project');
+        const project = this._taskRuntime.datasetControl.modules.find('project');
         const projectStart = project?.getStartDate();
         const projectEnd = project?.getEndDate();
         if (projectStart && projectEnd?.isAfter(projectStart)) {

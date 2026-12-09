@@ -123,11 +123,11 @@ export class Markers implements IMarkers {
     public getMarkers(): IMarker[] {
         const markers: IMarker[] = [];
         if (this._parameters.today?.enableMarker ?? true) {
-            markers.push({ id: 'today', text: this._labels.get('markers.today'), date: dayjs(), color: this._parameters.today?.color ?? this._gantt.getTaskRuntime().services.get('datasetControl').getTheme().palette.red, lineStyle: this._parameters.today?.lineStyle ?? 'dotted' });
+            markers.push({ id: 'today', text: this._labels.get('markers.today'), date: dayjs(), color: this._parameters.today?.color ?? this._gantt.getTaskRuntime().datasetControl.getTheme().palette.red, lineStyle: this._parameters.today?.lineStyle ?? 'dotted' });
         }
         if (this._parameters.project?.enableMarkers ?? true) {
             const { color, lineStyle } = this._parameters.project ?? {};
-            const project = this._gantt.getTaskRuntime().services.get('datasetControl').modules.find('project');
+            const project = this._gantt.getTaskRuntime().datasetControl.modules.find('project');
             const startDate = project?.getStartDate();
             const endDate = project?.getEndDate();
             if (startDate) {

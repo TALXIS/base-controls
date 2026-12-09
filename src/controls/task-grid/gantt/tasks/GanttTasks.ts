@@ -100,7 +100,7 @@ export class GanttTasks implements IGanttTasks {
             () => !gridApi.isDestroyed() && gridApi.removeEventListener('modelUpdated', this._scheduleParse),
             provider.addEventListener('onRecordColumnValueChanged', this._onRecordColumnValueChanged),
             provider.taskEvents.addEventListener('onTasksUpdated', this._onTasksUpdated),
-            this._taskRuntime.services.get('savingChains').events.addEventListener('onChainsChanged', this._onSavingChainsChanged),
+            this._taskRuntime.savingChains.events.addEventListener('onChainsChanged', this._onSavingChainsChanged),
         ];
         return () => {
             this._cancelScheduledParse();
@@ -120,11 +120,11 @@ export class GanttTasks implements IGanttTasks {
     }
 
     public isInSavingChain(taskId: string): boolean {
-        return this._taskRuntime.services.get('savingChains').isTaskLocked(taskId);
+        return this._taskRuntime.savingChains.isTaskLocked(taskId);
     }
 
     public isSaving(taskId: string): boolean {
-        return this._taskRuntime.services.get('savingChains').isTaskSaving(taskId);
+        return this._taskRuntime.savingChains.isTaskSaving(taskId);
     }
 
     public getTaskIds(): string[] {

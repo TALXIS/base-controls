@@ -74,7 +74,7 @@ export class CustomColumns implements ICustomColumns {
     public async load(): Promise<void> {
         this._columns = await this._store.loadColumns();
         this._taskRuntime.services.observe('provider', this._onProviderAvailable);
-        this._taskRuntime.services.get('datasetControl').parts.observe('editColumns', this._onEditColumnsAvailable);
+        this._taskRuntime.datasetControl.parts.observe('editColumns', this._onEditColumnsAvailable);
     }
 
     public getColumns(): IColumn[] {
@@ -179,7 +179,7 @@ export class CustomColumns implements ICustomColumns {
     }
 
     private async _deleteColumn(columnName: string, session: EditColumnsSession): Promise<void> {
-        const navigation = this._taskRuntime.services.get('pcfContext').navigation;
+        const navigation = this._taskRuntime.pcfContext.navigation;
         const confirmation = await navigation.openConfirmDialog({ text: this._labels.get('customColumns.confirmColumnDelete') });
         if (!confirmation.confirmed) {
             return;

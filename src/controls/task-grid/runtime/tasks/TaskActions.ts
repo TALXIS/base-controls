@@ -82,7 +82,7 @@ export class TaskActions implements ITaskActions {
         if (!this._runtime.isDeletionEnabled()) {
             return;
         }
-        const navigation = this._runtime.services.get('pcfContext').navigation;
+        const navigation = this._runtime.pcfContext.navigation;
         const labels = this._runtime.getLabels(TASK_GRID_LABELS);
         const provider = this._provider;
         const { deletableTaskIds, refusedTaskIds } = provider.getDeletion(taskIds);
@@ -178,7 +178,7 @@ export class TaskActions implements ITaskActions {
         if (this._runtime.isTaskLocked(taskId)) {
             return 'locked';
         }
-        return this._runtime.services.get('savingChains').isTaskLocked(taskId) ? 'saving' : undefined;
+        return this._runtime.savingChains.isTaskLocked(taskId) ? 'saving' : undefined;
     }
 
     //the first few by name, the rest as a count

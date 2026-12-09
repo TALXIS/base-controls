@@ -134,7 +134,7 @@ export class LookupMany<TColumn extends ILookupManyColumn = ILookupManyColumn> i
             errorMessage: () => this._labels.get('lookupMany.loadLookupManyFailed'),
         });
         taskRuntime.services.observe('provider', this._onProviderAvailable);
-        taskRuntime.services.get('datasetControl').parts.observe('grid', this._onGridAvailable);
+        taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
     }
 
     private get _labels(): LabelsOf<typeof LOOKUP_MANY_LABELS> {

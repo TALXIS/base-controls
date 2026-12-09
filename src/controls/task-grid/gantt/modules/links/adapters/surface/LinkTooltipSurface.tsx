@@ -31,7 +31,7 @@ export const LinkTooltipSurface = () => {
         }
         const onMouseMove = (event: MouseEvent) => {
             const linkId = (event.target as HTMLElement | null)?.closest(`.${GANTT_TASK_LINK_CLASS}[${chart.config.link_attribute}]`)?.getAttribute(chart.config.link_attribute);
-            const dependencies = gantt.getTaskRuntime().services.get('datasetControl').modules.find('dependencies');
+            const dependencies = gantt.getTaskRuntime().datasetControl.modules.find('dependencies');
             const dependency = linkId && !dragging.isDraggingDisabled() && !chart.getState().drag_mode && !isChartPointerBusy(chart, event) ? dependencies?.getDependencies().find(item => item.id === linkId) : undefined;
             setHovered(dependency ? { dependency, target: { left: event.clientX + 10, top: event.clientY + 12 } } : undefined);
         };

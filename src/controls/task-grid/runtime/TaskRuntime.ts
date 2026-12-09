@@ -14,7 +14,8 @@ import { TASK_GRID_LABELS } from "../labels";
 import type { ITaskDatasetControlProps } from "../adapters/dataset-control/TaskDatasetControl";
 import { ITaskActions, TaskActions } from "./tasks";
 import { runQuietly } from "./runQuietly";
-import { TaskSavingChains } from "./saving";
+import { ITaskSavingChains, TaskSavingChains } from "./saving";
+import { ITaskSettings, TaskSettings } from "../adapters/dataset-control/settings/TaskSettings";
 import type { ITaskRuntime, ITaskRuntimeServiceMap, TaskRibbonCommandUiHook } from "./interfaces";
 
 export interface ITaskRuntimeParameters {
@@ -32,13 +33,16 @@ export class TaskRuntime implements ITaskRuntime {
     };
     public readonly tasks: ITaskActions = new TaskActions(this);
     private _savingChains = new TaskSavingChains();
+    private _settings: TaskSettings;
+    private _datasetControl: IDatasetControl<ITaskViewData>;
+    private _pcfContext: IPcfContext;
 
     constructor(parameters: ITaskRuntimeParameters) {
         const datasetControl = parameters.datasetControl;
         this._getProps = parameters.getProps;
-        this.services.provide('datasetControl', datasetControl as IDatasetControl<ITaskViewData>);
-        this.services.provide('pcfContext', parameters.pcfContext);
-        this.services.provide('savingChains', this._savingChains, { onDestroy: () => this._savingChains.destroy() });
+        this._datasetControl = datasetControl as IDatasetControl<ITaskViewData>;
+        this._pcfContext = parameters.pcfContext;
+        this._settings = new TaskSettings({ taskRuntime: this });
         this.services.observe('provider', provider => this._savingChains.attach(provider));
         datasetControl.parts.observe('ribbon', ribbon => { ribbon.hooks.commands.add(this._addCommands); });
         datasetControl.modules.observe('userQueries', userQueries => {
@@ -49,9 +53,25 @@ export class TaskRuntime implements ITaskRuntime {
         });
     }
 
+    public get savingChains(): ITaskSavingChains {
+        return this._savingChains;
+    }
+
+    public get settings(): ITaskSettings {
+        return this._settings;
+    }
+
+    public get datasetControl(): IDatasetControl<ITaskViewData> {
+        return this._datasetControl;
+    }
+
+    public get pcfContext(): IPcfContext {
+        return this._pcfContext;
+    }
+
     public async load(): Promise<IDatasetControlStore<ITaskViewData>> {
         const { store, fieldMapping, rootTaskId, hoursPerDay, ...views } = await this._getProps().onLoad(this);
-        const provider = new TaskDataProvider({ store, formatting: this.services.get('pcfContext').formatting, fieldMapping, rootTaskId, hoursPerDay, defaultCreatePosition: this._getProps().defaultCreatePosition });
+        const provider = new TaskDataProvider({ store, formatting: this._pcfContext.formatting, fieldMapping, rootTaskId, hoursPerDay, defaultCreatePosition: this._getProps().defaultCreatePosition });
         provider.hooks.availableColumns.add(this._addPathColumn);
         //modules waiting for it add columns a user view may keep
         this.services.provide('provider', provider);
@@ -60,31 +80,31 @@ export class TaskRuntime implements ITaskRuntime {
     }
 
     public get lifecycle(): IRuntimeLifecycle {
-        return this.services.get('datasetControl').lifecycle;
+        return this._datasetControl.lifecycle;
     }
 
     public get loading(): IRuntimeLoading {
-        return this.services.get('datasetControl').loading;
+        return this._datasetControl.loading;
     }
 
     public get executor(): IRuntimeExecutor {
-        return this.services.get('datasetControl').executor;
+        return this._datasetControl.executor;
     }
 
     public get execute(): IRuntimeExecutor['execute'] {
-        return this.services.get('datasetControl').execute;
+        return this._datasetControl.execute;
     }
 
     public get parts(): IRuntimeParts<IRuntimePartMap> {
-        return this.services.get('datasetControl').parts;
+        return this._datasetControl.parts;
     }
 
     public get notifications(): IRuntimeNotifications {
-        return this.services.get('datasetControl').notifications;
+        return this._datasetControl.notifications;
     }
 
     public getView(): ITaskView | undefined {
-        return this.services.get('datasetControl').getView();
+        return this._datasetControl.getView();
     }
 
     public getFieldMapping(): IFieldMapping {
@@ -96,7 +116,7 @@ export class TaskRuntime implements ITaskRuntime {
     }
 
     public getLabels<T extends Labels>(set: ILabelSet<T>): ILabels<T> {
-        return this.services.get('datasetControl').getLabels(set);
+        return this._datasetControl.getLabels(set);
     }
 
     public isFlatList(): boolean {
@@ -124,7 +144,7 @@ export class TaskRuntime implements ITaskRuntime {
         if (!record) {
             return true;
         }
-        const locks = this.services.get('datasetControl').parts.find('grid')?.modules.find('editing')?.locks;
+        const locks = this._datasetControl.parts.find('grid')?.modules.find('editing')?.locks;
         return locks ? locks.isRowLocked(record) : !this.isEditingEnabled() || !record.isActive();
     }
 
@@ -139,6 +159,7 @@ export class TaskRuntime implements ITaskRuntime {
     /** Called as the mount goes. */
     public destroy(): void {
         this.services.destroy();
+        this._savingChains.destroy();
     }
 
     private _applyRibbonCommandUi = (command: IUiCommand): IUiCommand => {
@@ -175,7 +196,7 @@ export class TaskRuntime implements ITaskRuntime {
         const refresh = commands.find(command => command.id === DATASET_CONTROL_RIBBON_COMMAND_IDS.refresh);
         if (refresh?.onExecute) {
             //every module and hook loads afresh
-            refresh.onExecute = () => this.services.get('datasetControl').reload();
+            refresh.onExecute = () => this._datasetControl.reload();
         }
     };
 }

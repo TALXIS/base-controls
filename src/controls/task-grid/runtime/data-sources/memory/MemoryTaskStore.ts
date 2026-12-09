@@ -63,11 +63,11 @@ export class MemoryTaskStore implements ITaskStore {
     public async openTasks(taskIds: string[]): Promise<IOpenTasksResult | null> {
         const subject = this._parameters.taskRuntime.getProvider().getFieldMapping().subject;
         const names = taskIds.map(taskId => this._parameters.tasks.getRow(taskId)?.[subject] ?? taskId).join(', ');
-        await this._parameters.taskRuntime.services.get('pcfContext').navigation.openAlertDialog({ text: `Opening ${names}` });
+        await this._parameters.taskRuntime.pcfContext.navigation.openAlertDialog({ text: `Opening ${names}` });
         return null;
     }
 
     public async openRelatedRecord(reference: ComponentFramework.EntityReference): Promise<void> {
-        await this._parameters.taskRuntime.services.get('pcfContext').navigation.openAlertDialog({ text: `Opening ${reference.name ?? reference.id.guid}` });
+        await this._parameters.taskRuntime.pcfContext.navigation.openAlertDialog({ text: `Opening ${reference.name ?? reference.id.guid}` });
     }
 }

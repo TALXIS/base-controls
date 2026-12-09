@@ -247,7 +247,7 @@ export class DataverseLookupManyStore implements ILookupManyStore<IDataverseLook
     }
 
     private get _pcfContext(): IPcfContext {
-        return this._taskRuntime.services.get('pcfContext');
+        return this._taskRuntime.pcfContext;
     }
 
     private _getKey(taskId: string, columnName: string): string {

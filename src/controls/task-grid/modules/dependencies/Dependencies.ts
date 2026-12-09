@@ -129,8 +129,8 @@ export class Dependencies implements IDependencies {
             errorMessage: () => this._labels.get('dependencies.loadDependenciesFailed'),
         });
         taskRuntime.services.observe('provider', this._onProviderAvailable);
-        taskRuntime.services.get('datasetControl').parts.observe('grid', this._onGridAvailable);
-        taskRuntime.services.get('savingChains').hooks.links.add(this._addDependencyLinks);
+        taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
+        taskRuntime.savingChains.hooks.links.add(this._addDependencyLinks);
     }
 
     private get _labels(): LabelsOf<typeof DEPENDENCIES_LABELS> {
@@ -162,12 +162,12 @@ export class Dependencies implements IDependencies {
     }
 
     public isDependencySaving(dependency: Pick<ITaskDependency, 'predecessorTaskId' | 'successorTaskId'>): boolean {
-        const savingChains = this._taskRuntime.services.get('savingChains');
+        const savingChains = this._taskRuntime.savingChains;
         return savingChains.isTaskSaving(dependency.predecessorTaskId) || savingChains.isTaskSaving(dependency.successorTaskId);
     }
 
     public isDependencyLocked(dependency: Pick<ITaskDependency, 'predecessorTaskId' | 'successorTaskId'>): boolean {
-        const savingChains = this._taskRuntime.services.get('savingChains');
+        const savingChains = this._taskRuntime.savingChains;
         const isLocked = (taskId: string) => this._taskRuntime.isTaskLocked(taskId) || savingChains.isTaskLocked(taskId);
         return isLocked(dependency.predecessorTaskId) || isLocked(dependency.successorTaskId);
     }
@@ -231,7 +231,7 @@ export class Dependencies implements IDependencies {
 
     //both tasks and whatever comes after them stay put until the write and its sync settle
     private _executeInChain<T>(dependency: Pick<ITaskDependency, 'predecessorTaskId' | 'successorTaskId'>, operation: () => Promise<T>): Promise<T> {
-        return this._taskRuntime.services.get('savingChains').track([dependency.predecessorTaskId, dependency.successorTaskId], () => this._execute(operation));
+        return this._taskRuntime.savingChains.track([dependency.predecessorTaskId, dependency.successorTaskId], () => this._execute(operation));
     }
 
     private _addDependencyLinks: TaskSavingChainLinksHook = (result, { taskId }) => {

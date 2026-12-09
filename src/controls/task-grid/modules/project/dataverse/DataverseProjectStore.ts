@@ -14,7 +14,7 @@ export class DataverseProjectStore implements IProjectStore {
 
     public async loadProject(): Promise<IProjectData> {
         const { entityName, id, startDateColumn, endDateColumn, columns = [] } = this._parameters;
-        const pcfContext = this._taskRuntime.services.get('pcfContext');
+        const pcfContext = this._taskRuntime.pcfContext;
         const nameColumn = (await pcfContext.utils.getEntityMetadata(entityName, [])).PrimaryNameAttribute;
         const select = [nameColumn, startDateColumn, endDateColumn, ...columns].filter((column): column is string => !!column);
         const record = await pcfContext.webAPI.retrieveRecord(entityName, id, `?$select=${select.join(',')}`);

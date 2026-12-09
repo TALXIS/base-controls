@@ -102,7 +102,7 @@ export class DataverseDependenciesStore implements IDependenciesStore {
     }
 
     private _getPcfContext(): IPcfContext {
-        return this._parameters.taskRuntime.services.get('pcfContext');
+        return this._parameters.taskRuntime.pcfContext;
     }
 
     private async _retrieve(ids: string, primaryIdAttribute: string): Promise<ComponentFramework.WebApi.Entity[]> {

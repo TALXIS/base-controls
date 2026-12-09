@@ -95,7 +95,7 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
     private _calendar: NonWorkingDayCalendar<TData>;
     private _isDestroyed = false;
     private _unwatchUserQueries: () => void;
-    private _unwatchTaskSettings: () => void;
+    private _removeToggles: () => void;
 
     constructor(gantt: IGantt, parameters: INonWorkingDaysParameters<TData>) {
         this._gantt = gantt;
@@ -112,9 +112,9 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
         }
         gantt.services.observe('chart', this._onChart);
         this._addNonWorkingDayClasses(gantt.timeline);
-        const datasetControl = gantt.getTaskRuntime().services.get('datasetControl');
+        const datasetControl = gantt.getTaskRuntime().datasetControl;
         this._unwatchUserQueries = datasetControl.modules.observe('userQueries', userQueries => userQueries.saveWithView('showNonWorkingDays', () => this.isVisible()));
-        this._unwatchTaskSettings = datasetControl.parts.observe('taskSettings', settings => settings.hooks.settings.add(this._addSettings));
+        this._removeToggles = gantt.getTaskRuntime().settings.hooks.toggles.add(this._addSettings);
         //not awaited so the chart draws before the store's days load
         this.reload();
     }
@@ -165,7 +165,7 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
     public destroy(): void {
         this._isDestroyed = true;
         this._unwatchUserQueries();
-        this._unwatchTaskSettings();
+        this._removeToggles();
     }
 
     private _getWeekends(): INonWorkingDay<TData>[] {

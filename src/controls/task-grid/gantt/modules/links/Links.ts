@@ -79,7 +79,7 @@ export class Links implements ILinks {
     constructor(gantt: IGantt, parameters: ILinksParameters) {
         this._gantt = gantt;
         this._parameters = parameters;
-        const dependencies = gantt.getTaskRuntime().services.get('datasetControl').modules.find('dependencies');
+        const dependencies = gantt.getTaskRuntime().datasetControl.modules.find('dependencies');
         if (!dependencies) {
             throw new Error("The links module needs a dependencies module, such as createMemoryDependenciesModule(), in TaskGrid.DatasetControl's modules.");
         }
@@ -294,7 +294,7 @@ export class Links implements ILinks {
         const dependency = this._dependencies.getDependencies().find(candidate => candidate.id === dependencyId);
         const getName = (taskId?: string) => (taskId && this._gantt.tasks.getRecord(taskId)?.getFormattedValue(taskRuntime.getFieldMapping().subject)) ?? '';
         const text = this._labels.get('links.confirmDeleteLink', { predecessor: getName(dependency?.predecessorTaskId), successor: getName(dependency?.successorTaskId) });
-        const confirmation = await taskRuntime.services.get('pcfContext').navigation.openConfirmDialog({ text });
+        const confirmation = await taskRuntime.pcfContext.navigation.openConfirmDialog({ text });
         if (confirmation.confirmed) {
             await this._dependencies.deleteDependency(dependencyId);
         }

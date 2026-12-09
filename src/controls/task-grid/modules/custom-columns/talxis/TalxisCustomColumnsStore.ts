@@ -233,6 +233,6 @@ export class TalxisCustomColumnsStore implements ICustomColumnsStore {
     }
 
     private _getPcfContext(): IPcfContext {
-        return this._parameters.taskRuntime.services.get('pcfContext');
+        return this._parameters.taskRuntime.pcfContext;
     }
 }

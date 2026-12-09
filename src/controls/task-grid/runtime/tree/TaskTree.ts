@@ -79,7 +79,7 @@ export class TaskTree implements ITaskGridTree {
         this._grid.modules.observe('rowSelection', selection => { selection.hooks.selectionState.add(this._onSelectionState, TASK_GRID_PRIORITY.tree); });
         services.observe('gridApi', this._onGridApi);
         this._unsubscribes = [
-            parameters.runtime.services.get('datasetControl').modules.observe('userQueries', userQueries => userQueries.saveWithView('isFlatList', () => this._isFlatList)),
+            parameters.runtime.datasetControl.modules.observe('userQueries', userQueries => userQueries.saveWithView('isFlatList', () => this._isFlatList)),
             //before row selection redraws the checkboxes
             this._provider.addEventListener('onRecordsSelected', this._onRecordsSelected),
             this._provider.taskEvents.addEventListener('onTreeChanged', this._onTreeChanged),

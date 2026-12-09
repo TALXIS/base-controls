@@ -157,7 +157,7 @@ export class DataverseTaskStore implements ITaskStore {
     }
 
     protected _getPcfContext(): IPcfContext {
-        return this._taskRuntime.services.get('pcfContext');
+        return this._taskRuntime.pcfContext;
     }
 
     protected _isEditingEnabled(): boolean {
@@ -170,7 +170,7 @@ export class DataverseTaskStore implements ITaskStore {
 
     //the task lookup to the project's table
     protected async _resolveProjectLookup(fetchXml: string): Promise<{ columnName: string; reference: ComponentFramework.EntityReference } | undefined> {
-        const project = this._taskRuntime.services.get('datasetControl').modules.find('project');
+        const project = this._taskRuntime.datasetControl.modules.find('project');
         const projectEntityName = project?.getEntityName();
         if (!project || !projectEntityName) {
             return undefined;
