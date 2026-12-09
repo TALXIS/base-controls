@@ -9,7 +9,7 @@ next major version, and on the TALXIS host as deployed.
 
 - DO remove a row in the pull request that closes it. This document gets shorter
 - DO add a row when the design gains something the code lacks
-- DO say what the code does, with the name that does it
+- DO say what the code does, with the name that does it. `None` means there is no code
 - DO NOT write here who works on a gap or when. That is in the issue tracker; an issue names the row
 - DO refer to a row by its identifier. An identifier is not reused
 
@@ -36,31 +36,31 @@ next major version, and on the TALXIS host as deployed.
 | C206 | Navigation from a sitemap; the app | None in this repository |
 | C207 | Dashboards and charts | None |
 | C208 | An unsupported declaration shows as a placeholder that names it | Dropped or replaced by a generic bar |
-| C209 | Every composite is bindable in Microsoft's host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The controls built on them are packaged outside this repository |
-| C210 | An application reports which of its parts are still Microsoft's | No report |
+| C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The controls built on them are packaged outside this repository |
+| C210 | An application reports which of its parts are still first-party ones | No report |
 
 ## 3. Host services and shell
 
 | Id | Design | Code |
 |---|---|---|
-| C301 | The Xrm client API and the context are implemented here, over a transport | The shapes exist (`createXrm`, `createPcfContext`). Web API, table metadata and navigation calls throw "not implemented" |
+| C301 | The client API and the context are implemented here, over a transport | The shapes exist (`createXrm`, `createPcfContext`). Web API, table metadata and navigation calls throw "not implemented" |
 | C302 | Shell and pages are in this repository | They are in the TALXIS host, tied to its addresses, its sign-in and its globals |
 | C303 | Control loader and script loader are in this repository | In the TALXIS host. Here a nested control can be loaded by manifest for the data type of a field only |
 | C304 | No component reads a global or tests for a host | `window.Xrm` is read directly in about fifteen places. The data layer tests for one particular host |
 | C305 | The in-memory provider evaluates queries and answers metadata requests | It applies one level of filter conditions. There is no FetchXML evaluator and no in-memory Xrm; consumers wrote their own |
 | C306 | A call the host does not implement fails by name | Several return nothing |
 | C307 | A prototype tool contains no renderer | One carries its own shell, pages, in-memory Xrm and solution reader |
-| C308 | A code app mounts the host services of this repository | The code app starter writes its own slice of the context, and reads data through generated services outside the host services |
+| C308 | A hosted custom application mounts the host services of this repository | The starter for one writes its own slice of the context, and reads data through generated services outside the host services |
 
 ## 4. Any back end
 
 | Id | Design | Code |
 |---|---|---|
-| C401 | Metadata comes through one provider over Dataverse's metadata API | Two providers: one over the Xrm client API of Microsoft's host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
+| C401 | Metadata comes through one provider over the metadata API of the reference platform | Two providers: one over the client API of the first-party host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
 | C402 | The transport can be replaced | One seam exists in the newer strategy layer (`IDataverseTransport`); the rest calls `Xrm.WebApi` or `context.webAPI` directly |
 | C403 | A running screen follows changes of metadata | No mechanism |
-| C404 | Dataverse's wire and Xrm shapes stay inside the Dataverse providers and adapters | Records travel in the Web API's shape with its annotations (`IRawRecord`), table metadata in the Xrm shape, views as FetchXML text. Composites read the component framework context directly |
-| C405 | The component framework context is built from host services this repository owns | The context is the service interface; there is none beneath it |
+| C404 | The wire shapes of the reference platform and the shapes of the client API stay inside its providers and adapters | Records travel in the Web API's shape with its annotations (`IRawRecord`), table metadata in the Xrm shape, views as FetchXML text. Composites read the context of the component contract directly |
+| C405 | The context of the component contract is built from host services this repository owns | The context is the service interface; there is none beneath it |
 
 ## 5. One look
 
@@ -85,7 +85,7 @@ next major version, and on the TALXIS host as deployed.
 
 | Id | Design | Code |
 |---|---|---|
-| C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system. A code app on React 18 installs it with an override |
+| C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system. A hosted custom application on React 18 installs it with an override |
 
 ## 8. Other surfaces
 
@@ -99,7 +99,7 @@ next major version, and on the TALXIS host as deployed.
 | Id | Design | Code |
 |---|---|---|
 | C901 | Every composite publishes the schema of its definition | The types exist in TypeScript. No schema is published |
-| C902 | A definition Dataverse has no component for is a record of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, table metadata, translations), or it is code |
+| C902 | A definition the reference platform has no component for is a record of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, table metadata, translations), or it is code |
 | C903 | A composition that uses only data can be written out as a definition | No export |
 | C904 | An agent that changes a screen produces a declaration | The agent skill and the assistant in Storybook produce React code |
 | C905 | A change for one person is a layer | State is kept under a key in a state store |

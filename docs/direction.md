@@ -17,21 +17,34 @@ The client is one of three parts. The other two come first where they overlap.
 | Part | Repository | Subject |
 |---|---|---|
 | Kernel | [TALXIS/platform-metadata](https://github.com/TALXIS/platform-metadata) | What solutions mean: components, layers, effective metadata, validation |
-| Back end | [TALXIS/platform-runtime](https://github.com/TALXIS/platform-runtime) | The data API and the metadata API over the wire, compatible with Dataverse |
+| Back end | [TALXIS/platform-runtime](https://github.com/TALXIS/platform-runtime) | The data API and the metadata API over the wire, compatible with the reference platform |
 | Client | this repository | Rendering an application from its metadata, and the components for everything beyond |
 
 In this repository "runtime" means the runtime of a control. The services of the back end are called the back end.
 
+## Terms
+
+The design follows Microsoft Dataverse and its model-driven applications. Those names are used here, and wherever a
+format, a protocol or an identifier has to be exact. Elsewhere the documents use the terms below.
+
+| Term | Stands for |
+|---|---|
+| Reference platform | Microsoft Dataverse with its solution framework: the declarations, the data API and the metadata API the client is compatible with |
+| First-party host | The host of model-driven applications that Microsoft ships, the Unified Interface |
+| Component contract | The Power Apps component framework (PCF): the lifecycle, the manifest and the context of a control |
+| Client API | The Xrm client API that scripts and controls call |
+| Hosted custom application | A custom application that the reference platform hosts and supplies with data access, such as a Power Apps code app |
+
 ## Purpose
 
-The client renders a model-driven application from its metadata, and is the set of components from which anything
+The client renders an application from its metadata, and is the set of components from which anything
 the metadata cannot express is built.
 
 | Subject | Decision |
 |---|---|
-| Input | The metadata of an application: apps, sitemaps, forms, views, commands, control bindings, themes. Dataverse's declarations, extended by addition only |
+| Input | The metadata of an application: apps, sitemaps, forms, views, commands, control bindings, themes. the declarations of the reference platform, extended by addition only |
 | Output | One look and one behavior on every screen of every application |
-| Contract with what exists | The Power Apps component framework, the Xrm client API and Dataverse's Web API, supported in full at the edge. Inside, the code depends on interfaces this repository owns |
+| Contract with what exists | The component contract, the client API and the data API of the reference platform, supported in full at the edge. Inside, the code depends on interfaces this repository owns |
 | Excluded | Interpreting solutions, access to data other than through the host, and rules that must hold for every caller |
 
 ## Rationale
@@ -65,7 +78,7 @@ described without running anything. The table lists what follows from that diffe
 | Which screens show this column? | A query over metadata | A search through source, then reading |
 | Can a customer change the vendor's form and still take the next version? | A layer over the form, merged by the platform | A fork, merged by hand each time |
 | What happens to it when the component library changes its API? | Nothing. The renderer changes | Every call site is rewritten |
-| Does it run in Microsoft's host and in the TALXIS host? | Both render the declaration | In the host the code was built for |
+| Does it run in the first-party host and in the TALXIS host? | Both render the declaration | In the host the code was built for |
 | Is a rule on it enforced for a call to the API? | The rule is in the metadata and the back end enforces it | The rule is in the component and does not hold for other callers |
 | Can an agent be told what a user can do here? | The declaration is the answer | The agent runs the screen in a browser and interprets what is drawn |
 | Can it be used in a conversation? | Rendered as questions and results from the same source | Written again |
@@ -97,19 +110,20 @@ A concept starts as a composition. Once it has proved itself it gets a definitio
 with a schema. From then on applications declare it, and composition stays for the part that is not data
 ([definitions](architecture.md#definitions)).
 
-### Dataverse's declarations
+### Declarations of the reference platform
 
 The reasons for keeping FormXml, saved queries and sitemaps do not depend on how the formats are designed:
 
 - the applications that exist are written in them and run today
-- Microsoft's host renders them, so an application adopts the client one control at a time and can leave the same way
+- the first-party host renders them, so an application adopts the client one control at a time and can leave the same
+  way
 - validation, layering, deployment, tools and people for them exist
 - a second format for a form means two forms
 
 Their formats stay at the edge. A reader turns FormXml into the typed definition the form composite takes, and no
-component handles XML. The same holds for the Xrm client API and the Web API: they are supported in full at the edge
-and kept out of everything else, so that a protocol the project controls can be added later
-([principle 4](#4-microsofts-contracts-at-the-edge)). Where Dataverse declares nothing, for a task plan, a map or the
+component handles XML. The same holds for the client API and the Web API: they are supported in full at the edge and
+kept out of everything else, so that a protocol the project controls can be added later ([principle
+4](#4-external-contracts-at-the-edge)). Where the reference platform declares nothing, for a task plan, a map or the
 setup of a list, the client defines the declaration, as a component type of the kernel's open meta model.
 
 ### Work done by agents
@@ -126,14 +140,14 @@ agent to the first and require a decision for the second.
 | Field controls, forms, grids and other dataset controls, the command bar | client |
 | Pages: form, view, dialog, dashboard, a control as a page | client |
 | Shell: layout, navigation from the sitemap, app switching, notifications, panels | client |
-| Host services: the component framework context and the Xrm client API over a back end, loading of controls and scripts, routing | client |
+| Host services: the context of the component contract and the client API over a back end, loading of controls and scripts, routing | client |
 | The look: tokens, themes, density, layouts | client |
 | Data access in the browser: records, datasets, providers, building FetchXML, formatting | client |
 | Reading metadata in the browser, through one provider interface | client |
 | Guardrails for code that extends the client: public API, lint rules, guidance for agents | client |
 | Forms, views, sitemaps, apps, commands and themes as components; their validation, layering and merge | kernel |
 | Declared rules that hold for every caller, and the application contract | kernel declares, back end enforces |
-| The data API, the metadata API over the wire, security, sign-in, files | back end: Dataverse or platform-runtime |
+| The data API, the metadata API over the wire, security, sign-in, files | back end: the reference platform or platform-runtime |
 | One deployment of a host: its addresses, identity provider and tenant settings | the application that deploys it |
 | Scaffolding, command line, design and prototype tools | their own repositories |
 | Acceptance test bindings | [TALXIS/tools-testkit-ui](https://github.com/TALXIS/tools-testkit-ui) |
@@ -155,15 +169,15 @@ A screen that can be declared is declared.
 - DO render every part of an application from its metadata with no code written for that application: navigation
   from the sitemap, forms from FormXml, views from saved queries, commands from their definitions, the look from a
   theme
-- DO use Dataverse's declarations as they are. An extension is an addition that Microsoft's client ignores, such as a
-  control parameter, never a second format for something Dataverse already describes
+- DO use the declarations of the reference platform as they are. An extension is an addition that the first-party host
+  ignores, such as a control parameter, never a second format for something the reference platform already describes
 - DO NOT introduce a file or a table that describes an application beside its solution components
 - DO treat every callback that hands a component what a declaration already says as a gap in the renderer
-- DO give every composite a declarative entry: it takes a declaration and its bindings and needs nothing else
-- DO keep Dataverse's formats at the edge. A reader turns a format into the typed definition a composite takes; no
-  component handles XML
-- DO introduce a concept that Dataverse does not declare as a composition first. Once it has proved itself, give it a
-  definition and declare it as a component type of the kernel's open meta model
+- DO give every composite a declarative entry: it takes a definition and its bindings and needs nothing else
+- DO keep the formats of the reference platform at the edge. A reader turns a format into the typed definition a
+  composite takes; no component handles XML
+- DO introduce a concept that the reference platform does not declare as a composition first. Once it has proved
+  itself, give it a definition and declare it as a component type of the kernel's open meta model
 
 Test: an application made only of solution components renders completely, in every host, with no code of its own.
 
@@ -190,35 +204,38 @@ theme. It reimplements none of it.
 - DO let the host provide these as services, through interfaces this repository owns
 - DO NOT read a global, test for a particular host or branch on one inside a component
 - DO implement the services once, in this repository, over providers and a transport that can be replaced
-- DO name what Microsoft names with Microsoft's names: PCF, Xrm, Dataverse. A new name needs a reason
+- DO use the existing name for an existing thing in code and in the public API: the names of the component contract,
+  of the client API and of the reference platform's tables and messages. A new name needs a reason
 
-Test: a control moved between Microsoft's Unified Interface, the TALXIS host and a test harness needs no change.
+Test: a control moved between the first-party host, the TALXIS host and a test harness needs no change.
 
-### 4. Microsoft's contracts at the edge
+### 4. External contracts at the edge
 
-The component framework, the Xrm client API and Dataverse's Web API are the contract between the parts today:
-Microsoft's host, controls already written, the back ends that exist. They are stable and documented, and they are
-supported in full. Inside, the code does not depend on them.
+The component contract, the client API and the data API of the reference platform are the contract between the parts
+today: the first-party host, controls already written, the back ends that exist. They are stable and documented, and
+they are supported in full. Inside, the code does not depend on them.
 
 | Knowledge | Lives in |
 |---|---|
 | The lifecycle, manifest and parameters of a control | Control entry points and the control loader |
-| The Xrm client API | The adapter that offers it to scripts and to controls written for it |
-| The Web API, its annotations, FetchXML as text | The Dataverse data provider and its transport |
-| Dataverse's metadata shapes and requests | The Dataverse metadata provider |
+| The client API | The adapter that offers it to scripts and to controls written for it |
+| The Web API, its annotations, FetchXML as text | The data provider for the reference platform and its transport |
+| The metadata shapes and requests of the reference platform | The metadata provider for the reference platform |
 | FormXml, view layouts, sitemap and command XML | Readers that produce typed definitions |
 
 - DO depend everywhere else on what this repository owns: the records, columns and types of the data layer, a query
   in the data layer's own model, typed definitions, host services as interfaces
-- DO build the component framework context and the Xrm client API from the host services, not the services from
+- DO build the context of the component contract and the client API from the host services, not the services from
   them
-- DO support the contracts completely at the edge: a control in Microsoft's host, a control somebody else wrote
-  running here, a request to a Dataverse back end
+- DO support the contracts completely at the edge: a control in the first-party host, a control somebody else wrote
+  running here, a request to a back end of the reference platform
 - DO let a second protocol, one the project controls, be added as a provider and an adapter, with no change to a
   composite, a page or the shell
-- DO NOT let a type of Microsoft's appear in the signature of a composite, a page or the shell
+- DO NOT let a type of the component contract or of the client API appear in the signature of a composite, a page or
+  the shell
 
-Test: a provider for a back end that does not speak Dataverse is added, and nothing above the data layer changes.
+Test: a provider for a back end that does not speak the protocol of the reference platform is added, and nothing above
+the data layer changes.
 
 ### 5. Levels of extension
 
@@ -245,32 +262,34 @@ Test: for any screen, the level of each of its parts can be listed by a tool.
 
 ### 6. Same component in every host
 
-- DO ship a component so that it runs as a control in Microsoft's Unified Interface, in the TALXIS host, in a
+- DO ship a component so that it runs as a control in the first-party host, in the TALXIS host, in a
   custom application and in a test harness, from one source
 - DO keep the hosts identical in look and behavior where both render the same declaration. A difference is a defect
   or a documented limit of one host
 - DO build prototypes from the real components on sample data. A prototype that looks different from the product
   misleads
-- DO make every field control and every composite bindable in Microsoft's host in place of Microsoft's own: for a
-  column, for a subgrid or a view, for a form, for a page
-- DO let an application that runs in Microsoft's host adopt the client one binding at a time. A replacement is a
+- DO make every field control and every composite bindable in the first-party host in place of the first-party ones:
+  for a column, for a subgrid or a view, for a form, for a page
+- DO let an application that runs in the first-party host adopt the client one binding at a time. A replacement is a
   control binding in the metadata, level 2, and is undone the same way
 - DO NOT require a move to another host for the use of a component
-- DO keep a Power Apps code app among the hosts. A custom application is the last level of extension, and it is also
-  the first thing many people coming from Power Platform will build; it uses the same components and host services
+- DO keep a hosted custom application among the hosts. A custom application is the last level of extension, and it is
+  also the first thing many people coming from the reference platform will build; it uses the same components and host
+  services
 
-Test: one acceptance test passes against every host that renders the declaration. An application in Microsoft's host
+Test: one acceptance test passes against every host that renders the declaration. An application in the first-party host
 with every replaceable part replaced looks and behaves as it does in the TALXIS host.
 
 ### 7. Any back end
 
-- DO reach a back end through a data provider and a metadata provider. The first ones speak Dataverse's Web API and
-  metadata API, which Dataverse and platform-runtime both answer
-- DO run unchanged against Dataverse, against platform-runtime and against an in-memory provider with sample data
+- DO reach a back end through a data provider and a metadata provider. The first ones speak the data API and the
+  metadata API of the reference platform, which the reference platform and platform-runtime both answer
+- DO run unchanged against the reference platform, against platform-runtime and against an in-memory provider with
+  sample data
 - DO read metadata through one provider interface. A service that composes metadata for one host is an optimization
   behind that interface, not the contract
 - CONSIDER providers for other sources: a protocol of the project's own, an API of a customer, a connector where the
-  host supplies connectors as a Power Apps code app does. A rule on such data is still the back end's to enforce
+  host supplies connectors as a hosted custom application does. A rule on such data is still the back end's to enforce
 - DO NOT parse solution files, merge layers or validate declarations in the browser. A form arrives from the API as
   the kernel resolved it
 - DO follow changes: when the metadata changes, a running application refetches the changed components and keeps the
@@ -298,7 +317,7 @@ Most code that uses the client will be written by coding agents.
 
 - DO keep a public API that is small, typed, documented with a runnable example for each entry and stable across
   minor versions
-- DO offer each composite at more than one tier: a strict one that takes declarations and switches, and a free one
+- DO offer each composite at more than one tier: a strict one that takes a definition and switches, and a free one
   that exposes its parts. Guidance and tooling for agents point at the strict tier
 - DO check code that extends the client with lint rules that ship with it: public entry points only, no styling past
   the tokens, no global access, no data access past the host
@@ -341,12 +360,12 @@ The description of a pull request states the following, where it applies.
 | # | Subject | Statement | Principle |
 |---|---|---|---|
 | 1 | Declaration | Whether the change lets something be declared that needed code before, or the reverse | 1 |
-| 2 | Format | Whether it reads Dataverse's declaration as it is; an addition is named | 1 |
+| 2 | Format | Whether it reads the declaration of the reference platform as it is; an addition is named | 1 |
 | 3 | Look | Whether every value it draws with comes from tokens, and whether any screen can now differ from another | 2 |
-| 4 | Host | Whether a component gained knowledge of a host, a global or an address, or a composite a type of Microsoft's | 3, 4 |
+| 4 | Host | Whether a component gained knowledge of a host, a global or an address, or a composite a type of the component contract or of the client API | 3, 4 |
 | 5 | Level | The level of extension it adds to or serves | 5 |
 | 6 | Hosts | The hosts it was run in | 6 |
-| 7 | Back end | Whether it works against an in-memory provider and against a back end other than Dataverse | 7 |
+| 7 | Back end | Whether it works against an in-memory provider and against a back end other than the reference platform | 7 |
 | 8 | Rule | Whether it adds a rule that an API client would not see | 8 |
 | 9 | Public API | What it adds to, changes in or removes from the public API, with the rewrite for consumers | 9, 11 |
 | 10 | Agent | Whether the guidance for agents and the lint rules were changed with it | 9 |

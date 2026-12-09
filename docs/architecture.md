@@ -8,9 +8,9 @@ guidance for agents that ships with the package and is not repeated here.
 ## Structure
 
 ```text
- hosts          Microsoft's Unified Interface | TALXIS host | custom application | test harness | local host
+ hosts          first-party host | TALXIS host | custom application, hosted or not | test harness | local host
  ---------------------------------------------------------------------------------------------------------
- host services  component framework context, Xrm client API, control and script loading, routing
+ host services  data, metadata, navigation, control and script loading, routing; the client API built from them
  shell          layout, navigation, app switching, notifications, panels
  pages          form page, view page, dialog, dashboard, control page
  composites     form, dataset control, grids, command bar, map, gantt
@@ -25,52 +25,53 @@ A layer imports from the layers beneath it and never from one above. A check in 
 
 | Layer | May know | May not know |
 |---|---|---|
-| core, theme, labels | Nothing of Dataverse | Anything above |
-| data | Its own records, columns, types and queries. Dataverse's protocol only inside the Dataverse providers | Any component, any host |
+| core, theme, labels | Nothing of the reference platform | Anything above |
+| data | Its own records, columns, types and queries. The protocol of the reference platform only inside its providers | Any component, any host |
 | ui | Tokens and its own props | Data, metadata, the context |
-| fields | The data layer; the component framework contract at the entry point of a control | Forms, grids, pages |
+| fields | The data layer; the component contract at the entry point of a control | Forms, grids, pages |
 | composites | Fields, data, the declaration they render | Pages, the shell, a host |
 | pages | Composites, the page inputs of `Xrm.Navigation` | The shell, a back end |
 | shell | Pages, the sitemap, the app | A back end |
 | host services | Everything beneath, and one transport | A particular deployment |
 
-- DO keep a host out of every layer beneath host services. Microsoft's Unified Interface supplies its own shell, pages
+- DO keep a host out of every layer beneath host services. the first-party host supplies its own shell, pages
   and host services; the layers from composites down run inside it as controls
 - DO NOT let a composite fetch what a page should hand it, or a page what the host should hand it
 
 ## Hosts
 
-A host is the page a component runs in. It provides the component framework context and the Xrm client API.
+A host is the page a component runs in. It provides the context of the component contract and the client API.
 
 | Host | Shell and pages | Host services | Back end |
 |---|---|---|---|
-| Microsoft's Unified Interface | Microsoft's | Microsoft's | Dataverse |
-| TALXIS host | From this repository | From this repository | Dataverse or platform-runtime, behind the deployment's own gateway |
+| First-party host | Its own | Its own | The reference platform |
+| TALXIS host | From this repository | From this repository | The reference platform or platform-runtime, behind the deployment's own gateway |
 | Custom application | Its own layout, pages from this repository where wanted | From this repository | The same |
-| Power Apps code app | Its own layout, as a custom application | From this repository, mounted by the application | Dataverse, through the data client Power Apps supplies |
+| Hosted custom application | Its own layout, as a custom application | From this repository, mounted by the application | The reference platform, through the data client its host supplies |
 | Local host | From this repository | From this repository | platform-runtime on the same machine, or an in-memory provider |
 | Test harness | None | From this repository, over an in-memory provider | None |
 
-- DO build every host except Microsoft's from the same shell, pages and host services. A host adds its addresses, its
-  sign-in and its deployment, and nothing a user sees
+- DO build every host except the first-party one from the same shell, pages and host services. A host adds its
+  addresses, its sign-in and its deployment, and nothing a user sees
 - DO NOT write a second shell for prototypes, demos or tests. The local host is the product on another back end
-- DO keep a Power Apps code app working as a host. It is not the first choice for building an application, and it is
-  where someone who comes from Power Platform starts: the same components, the same host services with a transport
-  over Power Apps' data client, types generated from the same metadata
-- DO NOT make a code app write its own context or Xrm stand-in. It mounts the host services of this repository
-- DO offer host services through interfaces of this repository, and build the component framework context and the
-  Xrm client API from them, for controls and scripts written for Microsoft's host: `context.webAPI`,
+- DO keep a hosted custom application working as a host. It is not the first choice for building an application, and
+  it is where someone who comes from the reference platform starts: the same components, the same host services with a
+  transport over the data client its host supplies, types generated from the same metadata
+- DO NOT make a hosted custom application write its own context or stand-in for the client API. It mounts the host
+  services of this repository
+- DO offer host services through interfaces of this repository, and build the context of the component contract and the
+  client API from them, for controls and scripts written for the first-party host: `context.webAPI`,
   `context.navigation`, `context.utils`, `context.formatting`, `context.userSettings`, `context.resources`,
   `context.mode`, `context.fluentDesignLanguage`, and `Xrm.WebApi`, `Xrm.Navigation`, `Xrm.Utility`, `Xrm.App`,
   the form context
 - DO say what a host does not implement. A call that is not implemented fails with an error that names it; it never
   returns nothing
-- DO keep additions to Microsoft's surface in one namespace of their own, documented, and absent from components
-  meant to run in Microsoft's host
+- DO keep additions to the surface of the client API in one namespace of their own, documented, and absent from
+  components meant to run in the first-party host
 
-### Replacement in Microsoft's host
+### Replacement in the first-party host
 
-Microsoft's host lets a control be bound where its own would be drawn. The client uses that to replace Microsoft's
+the first-party host lets a control be bound where its own would be drawn. The client uses that to replace first-party
 parts one at a time, in an application that stays where it is.
 
 | Replaced | Bound as | Declared in |
@@ -86,15 +87,15 @@ parts one at a time, in an application that stays where it is.
 - DO make a replacement equal in behavior to what it replaces before it is offered, and better where the client's
   design differs. A difference is documented with the control
 - DO keep a replacement free of code in the application: the binding and its parameters are all there is
-- DO report, for an application, which parts are still Microsoft's. When none are left, the application runs in the
+- DO report, for an application, which parts are still first-party ones. When none are left, the application runs in the
   TALXIS host unchanged
 
 ### Host services
 
 | Service | Responsibility |
 |---|---|
-| Transport | The only code that sends a request. The first one speaks Dataverse's Web API and metadata API; others can be added, an in-memory one among them |
-| Data | Data providers over a transport: records, queries in the data layer's own model, actions, files. `Xrm.WebApi` and `context.webAPI` are offered from the Dataverse provider |
+| Transport | The only code that sends a request. The first one speaks the data API and the metadata API of the reference platform; others can be added, an in-memory one among them |
+| Data | Data providers over a transport: records, queries in the data layer's own model, actions, files. `Xrm.WebApi` and `context.webAPI` are offered from the provider for the reference platform |
 | Metadata | Tables, columns, forms, views, apps, sitemaps, commands, control manifests, through one provider interface with a cache that follows changes |
 | Navigation | `Xrm.Navigation` and `context.navigation`: pages, dialogs, panels, lookups, errors. A page input is the route |
 | Control loader | Resolves the control of a cell or a view to an implementation, reads its manifest, builds its context and parameters, loads its bundle and resources |
@@ -134,9 +135,9 @@ definition and nothing else.
 
 | Carrier | Used when | Example |
 |---|---|---|
-| A Dataverse component | Dataverse declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
+| A component of the reference platform | The reference platform declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
 | Parameters of a control binding | The definition is small and belongs to one place of use | The switches of a grid on a subgrid |
-| A record of a declared component type | Dataverse declares nothing for it, or the definition is shared, layered or large | A task plan, a map over a view, the views and modules of a list |
+| A record of a declared component type | The reference platform declares nothing for it, or the definition is shared, layered or large | A task plan, the views and modules of a list |
 
 - DO publish the schema of the definition of every composite, generated from its types and shipped with the package
 - DO register each schema with the kernel as a declared component type. The kernel then reads the records, checks
@@ -156,12 +157,12 @@ allows; a test, as the names it addresses; and a conversation.
 
 | Composite | Data in its API | Carrier to aim for |
 |---|---|---|
-| Form | Tabs, columns, sections, fields, events | The form component of Dataverse |
+| Form | Tabs, columns, sections, fields, events | The form component of the reference platform |
 | List | Views with their columns, grouping and source; switches; modules with their parameters | The saved query for query and layout; a declared type for the rest |
 | Grid | Switches, sizes, modules | Parameters of the binding |
 | Task plan with its chart | Its columns and settings | A declared type |
 | Map | The columns that hold a position, the map provider | Parameters of the binding |
-| Command bar | Commands and their rules | The command definitions of Dataverse |
+| Command bar | Commands and their rules | The command definitions of the reference platform |
 | Theme | Brand colors, surfaces | The theme component |
 | Labels | Texts by language | Localized labels |
 | What a user left behind | Selected view, column widths, filters | A layer of that person |
@@ -194,15 +195,15 @@ reached.
 | 5 Custom page | A control opened as a page | A page input |
 | 6 Custom application | An application that mounts the host services and composes components | Its own entry point |
 
-- DO ship code at levels 3 to 5 as a control with a manifest, so that the host, Microsoft's included, loads it the
-  same way and the metadata says where it is used
+- DO ship code at levels 3 to 5 as a control with a manifest, so that every host, the first-party one included, loads
+  it the same way and the metadata says where it is used
 - DO expose the parts of a composite as slots, with each default exported, so that replacing one part does not mean
   copying the rest
 - DO give each composite two tiers of entry
 
 | Tier | Takes | Gives up |
 |---|---|---|
-| Strict | A declaration, bindings, switches for features | Access to the drawn parts |
+| Strict | A definition, bindings, switches for features | Access to the drawn parts |
 | Free | The same parts, composed by the caller | Nothing |
 
 - DO point guidance, examples and tooling for agents at the strict tier
@@ -245,16 +246,17 @@ Rules that ship with the package and run in the consumer's build and in pull req
 
 ## Data and metadata
 
-- DO read and write records through data providers. A provider owns its protocol: the Dataverse provider turns a
-  query into FetchXML or OData and an answer into records, and nothing above it sees either
+- DO read and write records through data providers. A provider owns its protocol: the provider for the reference
+  platform turns a query into FetchXML or OData and an answer into records, and nothing above it sees either
 - DO keep the provider interface free of any one protocol, so that a provider is written for an API of a customer, for
   a protocol of the project's own, or for a connector
-- CONSIDER a provider over connectors, where the host supplies them as a Power Apps code app does. Data that should
-  obey the application's rules is better reached through the back end, which can present a remote source as a table
+- CONSIDER a provider over connectors, where the host supplies them as a hosted custom application does. Data that
+  should obey the application's rules is better reached through the back end, which can present a remote source as a
+  table
 - DO provide an in-memory provider that evaluates FetchXML and OData filters over sample records and answers metadata
-  requests in the shapes of the Xrm client API. Stories, tests and prototypes use it
-- DO read metadata through the metadata provider. An implementation exists for Dataverse's metadata API; one that
-  uses a composed service of a deployment is an optimization with the same results
+  requests in the shapes of the client API. Stories, tests and prototypes use it
+- DO read metadata through the metadata provider. An implementation exists for the metadata API of the reference
+  platform; one that uses a composed service of a deployment is an optimization with the same results
 - DO cache metadata by version and refetch what changed when the back end reports a change. A running screen keeps
   its route, its record and its unsaved input
 - DO NOT keep a second description of tables, forms or views in the client. Sample data is data; it comes in the

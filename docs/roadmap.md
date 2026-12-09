@@ -41,15 +41,15 @@ Exit criteria:
 
 - an application made of a table, forms, views, commands, a sitemap and an app renders with no code of its own
 - a declaration the client does not support shows as a placeholder that names it
-- one acceptance scenario passes in Microsoft's host and here, for every declaration both render
-- in Microsoft's host, the control of a column, a subgrid, the grid of a view and a form are each replaced by a
+- one acceptance scenario passes in the first-party host and here, for every declaration both render
+- in the first-party host, the control of a column, a subgrid, the grid of a view and a form are each replaced by a
   binding, with no code in the application
 
 ## 3. Host services and shell
 
 Scope:
 
-- the component framework context and the Xrm client API implemented over a replaceable transport
+- the context of the component contract and the client API implemented over a replaceable transport
 - the control loader and the script loader
 - shell and pages, taken from the TALXIS host and freed of its addresses, sign-in and globals
 - an in-memory provider that evaluates queries over sample records and answers metadata requests
@@ -60,17 +60,17 @@ Exit criteria:
   its own
 - a local host is the same code with other addresses
 - a prototype tool contains no shell, no page, no Xrm implementation and no query evaluator
-- a control runs unchanged in Microsoft's host, in the TALXIS host and in the test harness
-- a Power Apps code app mounts the host services of this repository and writes no context of its own
+- a control runs unchanged in the first-party host, in the TALXIS host and in the test harness
+- a hosted custom application mounts the host services of this repository and writes no context of its own
 - no component reads a global or tests for a host
 
 ## 4. Any back end
 
 Scope:
 
-- the metadata provider over Dataverse's metadata API
+- the metadata provider over the metadata API of the reference platform
 - the transport against [platform-runtime](https://github.com/TALXIS/platform-runtime)
-- provider interfaces free of Dataverse's wire shapes
+- provider interfaces free of the wire shapes of the reference platform
 - following changes of metadata
 
 Exit criteria:
@@ -78,8 +78,9 @@ Exit criteria:
 - with no network, a local host renders an application from solution source on disk, served by a local back end
 - a changed label, a moved field and an added view appear on the running screen within the budget, with the route,
   the record and unsaved input kept
-- the same application runs against Dataverse with no change in the client
-- a provider for a source that does not speak Dataverse is added, and no composite, page or part of the shell changes
+- the same application runs against the reference platform with no change in the client
+- a provider for a source that does not speak the protocol of the reference platform is added, and no composite, page
+  or part of the shell changes
 
 ## 5. One look
 
@@ -121,7 +122,7 @@ Scope:
 
 Exit criteria:
 
-- the package installs beside a current React without an override, in a Power Apps code app as well
+- the package installs beside a current React without an override, in a hosted custom application as well
 - a control built today loads in every host
 
 ## 8. Other surfaces
