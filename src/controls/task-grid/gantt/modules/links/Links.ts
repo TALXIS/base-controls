@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { createElement } from "react";
 import type { GanttStatic, Link } from "dhtmlx-gantt";
 import type { LabelsOf } from "@labels";
@@ -84,9 +85,9 @@ export class Links implements ILinks {
             throw new Error("The links module needs a dependencies module, such as createMemoryDependenciesModule(), in TaskGrid.DatasetControl's modules.");
         }
         this._dependencies = dependencies;
-        gantt.hooks.chartConfig.add(this._configureChart);
-        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getLinksStyles(theme)));
-        gantt.hooks.surfaces.add(this._onSurfaces);
+        gantt.hooks.chartConfig.add(this._configureChart, HOOK_PRIORITY.module);
+        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getLinksStyles(theme)), HOOK_PRIORITY.module);
+        gantt.hooks.surfaces.add(this._onSurfaces, HOOK_PRIORITY.module);
         gantt.events.addEventListener('onTasksParsed', this._syncLinks);
         this._offDependenciesChanged = this._dependencies.events.addEventListener('onDependenciesChanged', this._syncLinks);
         gantt.services.observe('chart', this._onChart);

@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { createElement } from "react";
 import type { ITheme } from "@fluentui/react";
 import type { GanttStatic } from "dhtmlx-gantt";
@@ -38,9 +39,9 @@ export class TaskSelection implements ITaskSelection {
         this._offSelectionChanged = this._provider.addEventListener('onRecordsSelected', this._onSelectionChanged);
         gantt.services.observe('chart', this._onChart);
         this._addSelectedClasses(gantt.tasks);
-        gantt.theme.hooks.styles.add(this._onStyles);
+        gantt.theme.hooks.styles.add(this._onStyles, HOOK_PRIORITY.module);
         if (parameters.enableSelectionBox ?? true) {
-            gantt.hooks.surfaces.add(this._onSurfaces);
+            gantt.hooks.surfaces.add(this._onSurfaces, HOOK_PRIORITY.module);
         }
     }
 
@@ -64,8 +65,8 @@ export class TaskSelection implements ITaskSelection {
     };
 
     private _addSelectedClasses(tasks: IGanttTasks): void {
-        tasks.hooks.rowClass.add((classNames, { record }) => this._addClassIfSelected(classNames, record.getRecordId(), ROW_SELECTED_CLASS));
-        tasks.hooks.taskClass.add((classNames, { record }) => this._addClassIfSelected(classNames, record.getRecordId(), BAR_SELECTED_CLASS));
+        tasks.hooks.rowClass.add((classNames, { record }) => this._addClassIfSelected(classNames, record.getRecordId(), ROW_SELECTED_CLASS), HOOK_PRIORITY.module);
+        tasks.hooks.taskClass.add((classNames, { record }) => this._addClassIfSelected(classNames, record.getRecordId(), BAR_SELECTED_CLASS), HOOK_PRIORITY.module);
     }
 
     private _onSurfaces = (surfaces: IGanttSurface[]): void => {

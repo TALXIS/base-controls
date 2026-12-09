@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { GridApi } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import type { IGrid } from "../../../runtime/grid";
@@ -17,8 +18,8 @@ export class EmptyState {
         this._grid = parameters.grid;
         const grid = this._grid;
         //AG Grid's own overlays would answer to its state, not the provider's
-        grid.hooks.agGridInitialOptions.add(result => result.options.suppressOverlays = ['loading', 'noRows', 'noMatchingRows']);
-        grid.hooks.agGridOptions.add(this._onAgGridOptions);
+        grid.hooks.agGridInitialOptions.add(result => result.options.suppressOverlays = ['loading', 'noRows', 'noMatchingRows'], HOOK_PRIORITY.core);
+        grid.hooks.agGridOptions.add(this._onAgGridOptions, HOOK_PRIORITY.core);
         this._grid.services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
     }
 

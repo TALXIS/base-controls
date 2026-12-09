@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { createElement } from "react";
 import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../interfaces";
@@ -27,7 +28,7 @@ export class TaskTooltip implements ITaskTooltip {
 
     constructor(gantt: IGantt, parameters: ITaskTooltipParameters) {
         this._parameters = parameters;
-        gantt.hooks.surfaces.add(this._onSurfaces);
+        gantt.hooks.surfaces.add(this._onSurfaces, HOOK_PRIORITY.module);
     }
 
     public getStatusColumnName(): string | undefined {

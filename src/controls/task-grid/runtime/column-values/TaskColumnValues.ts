@@ -122,14 +122,14 @@ export class TaskColumnValues {
 
     private _onGridAvailable = (grid: IGrid): (() => void) => {
         this._grid = grid as IGrid<ITaskGridServiceMap>;
-        grid.cells.hooks.loading.add(this._onCellLoading, TASK_GRID_PRIORITY.tree + 20);
+        grid.cells.hooks.loading.add(this._onCellLoading, TASK_GRID_PRIORITY.columns);
         grid.modules.observe('editing', this._onEditingAvailable);
         return () => this._grid = undefined;
     };
 
     //an editor opened before the values arrive would start from none
     private _onEditingAvailable = (editing: IEditing): void => {
-        editing.locks.hooks.cell.add(this._onCellLock, TASK_GRID_PRIORITY.tree + 20);
+        editing.locks.hooks.cell.add(this._onCellLock, TASK_GRID_PRIORITY.columns);
     };
 
     private _onCellLock: GridCellLockHook = (result, params) => {

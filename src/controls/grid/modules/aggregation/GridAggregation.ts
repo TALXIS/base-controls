@@ -15,7 +15,7 @@ import { AggregateCell } from "./adapters/aggregate-cell/AggregateCell";
 import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
 import type { IGrid } from "../../runtime/grid";
-import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
+import { GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridAgTheme } from "../../runtime/theme";
 
 declare module "../../interfaces" {
@@ -102,7 +102,7 @@ export class GridAggregation implements IGridAggregation {
         //runs after grouping to have the last word on a group row's cell
         this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.aggregation);
         this._grid.cells.hooks.row.add(this._onCellRow, GRID_MODULE_PRIORITY.aggregation);
-        this._grid.cells.hooks.theme.add(this._onCellTheme, GRID_MODULE_CELL_THEME_PRIORITY.aggregation);
+        this._grid.cells.hooks.theme.add(this._onCellTheme, GRID_MODULE_PRIORITY.aggregation);
         this._grid.cells.hooks.loading.add(this._onCellLoading, GRID_MODULE_PRIORITY.aggregation);
         this._grid.rows.hooks.height.add(this._onRowHeight, GRID_MODULE_PRIORITY.aggregation);
         //listed in the column menu after grouping

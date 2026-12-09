@@ -53,8 +53,8 @@ export class SplitSync {
 
     private _onGridAvailable = (grid: IGrid): (() => void) => {
         this._grid = grid;
-        grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions);
-        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 1);
+        grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions, TASK_GRID_PRIORITY.splitSync);
+        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.splitSync);
         return () => {
             this._destroySync();
             this._grid = undefined;

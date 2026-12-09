@@ -22,6 +22,8 @@ export interface IHookRegistryParameters {
  * and hooks sharing a priority run in the order they were added — which is what a stable `sort`
  * gives. The sorting happens when one is added, so applying them only walks the list.
  *
+ * Built-in hooks run below `0` (`HOOK_PRIORITY`), so a consumer's hook has the last word by default.
+ *
  * A hook returns nothing: it mutates what it is handed rather than replacing it, so the owner keeps
  * whatever it was going to hand on. See `SavedQueryHook` or `GridColumnDefinitionsHook`.
  */

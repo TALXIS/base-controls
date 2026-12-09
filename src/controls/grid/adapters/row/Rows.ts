@@ -1,6 +1,6 @@
 import { CellFocusedEvent, CellMouseOutEvent, CellMouseOverEvent, GridApi, IRowNode, RowClassParams, RowClassRules, RowClickedEvent, RowHeightParams } from "ag-grid-community";
 import { EventEmitter, IRecord } from "@talxis/client-libraries";
-import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
+import { HookRegistry, IEventSubscriber, IHookPoint, HOOK_PRIORITY } from "@core";
 import type { IGrid } from "../../runtime/grid";
 import { getRowNode } from "./getRowNode";
 import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
@@ -67,7 +67,7 @@ export class Rows implements IRows {
         this._grid.hooks.agGridOptions.add(result => {
             result.options.getRowHeight = this._getRowHeight;
             result.options.rowClassRules = this._rowClassRules;
-        });
+        }, HOOK_PRIORITY.core);
     }
 
     public isHighlighted(record: IRecord): boolean {

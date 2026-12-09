@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { createElement } from "react";
 import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../interfaces";
@@ -36,8 +37,8 @@ export class TaskDrawing implements ITaskDrawing {
     constructor(gantt: IGantt, parameters: ITaskDrawingParameters) {
         this._gantt = gantt;
         this._parameters = parameters;
-        gantt.hooks.surfaces.add(this._onSurfaces);
-        gantt.theme.hooks.styles.add(result => result.styles.push(getTaskDrawingStyles()));
+        gantt.hooks.surfaces.add(this._onSurfaces, HOOK_PRIORITY.module);
+        gantt.theme.hooks.styles.add(result => result.styles.push(getTaskDrawingStyles()), HOOK_PRIORITY.module);
     }
 
     public isEnabled(): boolean {

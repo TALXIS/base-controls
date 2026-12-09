@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { DatasetConstants, IAvailableColumnOptions, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
 import type { EditColumnsSession, IEditColumns } from "@controls/dataset-control/adapters/edit-columns";
@@ -103,7 +104,7 @@ export class CustomColumns implements ICustomColumns {
                 isHandledColumn: columnName => this.isCustomColumn(columnName),
                 saveValue: (record, column, value) => this._store.saveValue(record, column, value),
             }),
-            provider.hooks.availableColumns.add(this._addAvailableColumns),
+            provider.hooks.availableColumns.add(this._addAvailableColumns, HOOK_PRIORITY.module),
         ];
         return () => removers.forEach(remove => remove());
     };
@@ -132,8 +133,8 @@ export class CustomColumns implements ICustomColumns {
     };
 
     private _onEditColumnsAvailable = (editColumns: IEditColumns): void => {
-        editColumns.hooks.commands.add(this._addCommands);
-        editColumns.hooks.columnCommands.add(this._addColumnCommands);
+        editColumns.hooks.commands.add(this._addCommands, HOOK_PRIORITY.extension);
+        editColumns.hooks.columnCommands.add(this._addColumnCommands, HOOK_PRIORITY.extension);
     };
 
     private _addCommands = (commands: IUiCommand[], session: EditColumnsSession): void => {

@@ -1,7 +1,7 @@
 import type { ColDef, SuppressKeyboardEventParams } from "ag-grid-community";
 import { DataTypes, EventEmitter, IAvailableColumnOptions, IColumn, IDataProvider, IInternalDataProvider, IRawRecord, IRecord, IRecordSaveOperationResult, isQuickFindMatch, LookupCondition, Operators, unwrapConditionValue } from "@talxis/client-libraries";
 import type { GridColumnMenuSectionsHook, IGrid } from "@controls/grid";
-import { ErrorHelper, IEventSubscriber } from "@core";
+import { ErrorHelper, IEventSubscriber, HOOK_PRIORITY } from "@core";
 import { type LabelsOf } from "@labels";
 import type { ITaskColumnMatcher, ITaskDataProvider } from "../../runtime/provider";
 import type { ITaskRuntime } from "../../runtime";
@@ -199,7 +199,7 @@ export class LookupMany<TColumn extends ILookupManyColumn = ILookupManyColumn> i
 
     private _onProviderAvailable = (provider: ITaskDataProvider): (() => void) => {
         const removers = [
-            provider.hooks.availableColumns.add(this._addColumns),
+            provider.hooks.availableColumns.add(this._addColumns, HOOK_PRIORITY.module),
             provider.addColumnHandler({ isHandledColumn: columnName => !!this.getColumn(columnName), saveValue: this._saveValue }),
             provider.addColumnMatcher(this._matcher),
         ];
@@ -255,8 +255,8 @@ export class LookupMany<TColumn extends ILookupManyColumn = ILookupManyColumn> i
     //after the editing module whose editor this replaces
     private _onGridAvailable = (grid: IGrid): void => {
         const columns = grid.columns;
-        columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 20);
-        columns.headers.hooks.menuSections.add(this._onMenuSections, Number.MAX_SAFE_INTEGER);
+        columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.columns);
+        columns.headers.hooks.menuSections.add(this._onMenuSections, TASK_GRID_PRIORITY.lookupManyMenu);
     };
 
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {

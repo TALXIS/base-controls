@@ -93,6 +93,7 @@
     "build-storybook": "npm --prefix ./storybook run build-storybook",
     "check:layers": "node ./scripts/check-layers.mjs",
     "check:exports": "node ./scripts/check-exports.mjs",
+    "check:hooks": "node ./scripts/check-hooks.mjs",
     "check:docs": "node ./scripts/check-docs.mjs",
     "play:demos": "node ./scripts/play-demos.cjs",
     "check:consumer": "tsc -p ./scripts/consumer-smoke/tsconfig.json"

@@ -1,3 +1,4 @@
+import { GRID_MODULE_PRIORITY } from "../../priorities";
 import { GridApi, IRowNode } from "ag-grid-community";
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import type { IGrid } from "../../../runtime/grid";
@@ -25,7 +26,7 @@ export class ClientSideRowModelGrouping implements IGridRowModelGrouping {
         this.isGroupOpenByDefault = parameters.isGroupOpenByDefault;
         this._isTree = this._getIsTree();
         //`getDataPath` is `@initial`
-        this._grid.hooks.agGridInitialOptions.add(result => result.options.getDataPath = getRecordPath);
+        this._grid.hooks.agGridInitialOptions.add(result => result.options.getDataPath = getRecordPath, GRID_MODULE_PRIORITY.rowModel);
         //ahead of the grid's refresh on the same event
         const unsubscribe = this._provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded);
         //the provider outlives the grid

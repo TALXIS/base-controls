@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import type { ColDef } from "ag-grid-community";
 import type { IAvailableColumnOptions, IColumn, IEntityReference, IRawRecord, IRecord } from "@talxis/client-libraries";
 import type { IGrid } from "@controls/grid";
@@ -95,7 +96,7 @@ export class TaskChecklist implements ITaskChecklist {
     }
 
     private _onProviderAvailable = (provider: ITaskDataProvider): (() => void) => {
-        return provider.hooks.availableColumns.add(this._addColumn);
+        return provider.hooks.availableColumns.add(this._addColumn, HOOK_PRIORITY.module);
     };
 
     //a task the store leaves out has no items left
@@ -121,7 +122,7 @@ export class TaskChecklist implements ITaskChecklist {
     };
 
     private _onGridAvailable = (grid: IGrid): void => {
-        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 20);
+        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.columns);
     };
 
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {

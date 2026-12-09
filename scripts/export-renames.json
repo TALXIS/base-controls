@@ -980,5 +980,6 @@
     ". IGridAggregationServiceMap": null,
     ". IGridAggregationServiceRegistry": null,
     ". IGridRowSelectionServiceMap": null,
-    ". IGridRowSelectionServiceRegistry": null
+    ". IGridRowSelectionServiceRegistry": null,
+    ". GRID_MODULE_CELL_THEME_PRIORITY": null
 }

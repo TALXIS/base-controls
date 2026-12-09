@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { createElement } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import type { GanttStatic } from "dhtmlx-gantt";
@@ -104,17 +105,17 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
         this._components = parameters.components ?? {};
         this._store = parameters.createStore?.(gantt.getTaskRuntime());
         this._calendar = new NonWorkingDayCalendar(this._getWeekends());
-        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getNonWorkingDaysStyles(theme)));
-        gantt.hooks.surfaces.add(this._onSurfaces);
-        gantt.schedule.hooks.duration.add(this._countWorkingTime);
+        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getNonWorkingDaysStyles(theme)), HOOK_PRIORITY.module);
+        gantt.hooks.surfaces.add(this._onSurfaces, HOOK_PRIORITY.module);
+        gantt.schedule.hooks.duration.add(this._countWorkingTime, HOOK_PRIORITY.module);
         if (!parameters.enableDropOnNonWorkingDays) {
-            gantt.schedule.hooks.snap.add(this._keepOffNonWorkingDays);
+            gantt.schedule.hooks.snap.add(this._keepOffNonWorkingDays, HOOK_PRIORITY.module);
         }
         gantt.services.observe('chart', this._onChart);
         this._addNonWorkingDayClasses(gantt.timeline);
         const datasetControl = gantt.getTaskRuntime().datasetControl;
         this._unwatchUserQueries = datasetControl.modules.observe('userQueries', userQueries => userQueries.saveWithView('showNonWorkingDays', () => this.isVisible()));
-        this._removeToggles = gantt.getTaskRuntime().settings.hooks.toggles.add(this._addSettings);
+        this._removeToggles = gantt.getTaskRuntime().settings.hooks.toggles.add(this._addSettings, HOOK_PRIORITY.module);
         //not awaited so the chart draws before the store's days load
         this.reload();
     }
@@ -263,8 +264,8 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
                 classNames.push(NON_WORKING_DAY_CLASS);
             }
         };
-        timeline.hooks.cellClass.add(addNonWorkingDayClass);
-        timeline.hooks.scaleCellClass.add(addNonWorkingDayClass);
+        timeline.hooks.cellClass.add(addNonWorkingDayClass, HOOK_PRIORITY.module);
+        timeline.hooks.scaleCellClass.add(addNonWorkingDayClass, HOOK_PRIORITY.module);
     }
 
     private _isDayScaleVisible(): boolean {

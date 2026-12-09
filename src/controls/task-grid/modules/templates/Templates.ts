@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { createElement } from "react";
 import type { IDataProvider, IRecord } from "@talxis/client-libraries";
 import type { IRibbonCommand } from "@controls/ribbon";
@@ -63,8 +64,6 @@ export interface ITemplates {
     destroy(): void;
 }
 
-//after the task runtime's own commands
-const RIBBON_PRIORITY = 10;
 const FROM_TEMPLATE_COMMAND_ID = 'newFromTemplate';
 
 /** TemplatesNamespace offered from the ribbon's New and from each row's add command. */
@@ -77,8 +76,8 @@ export class Templates implements ITemplates {
         this._taskRuntime = taskRuntime;
         this.components = parameters.components ?? {};
         this._store = parameters.createStore(taskRuntime);
-        taskRuntime.datasetControl.parts.observe('ribbon', ribbon => { ribbon.hooks.commands.add(this._addCommands, RIBBON_PRIORITY); });
-        taskRuntime.hooks.ribbonCommandUi.add(this._onRibbonCommandUi);
+        taskRuntime.datasetControl.parts.observe('ribbon', ribbon => { ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.templates); });
+        taskRuntime.hooks.ribbonCommandUi.add(this._onRibbonCommandUi, HOOK_PRIORITY.module);
         taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
     }
 
@@ -116,7 +115,7 @@ export class Templates implements ITemplates {
 
     //after the tree's own add command
     private _onGridAvailable = (grid: IGrid): void => {
-        grid.cells.hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree + 30);
+        grid.cells.hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.templates);
     };
 
     private _addCommands = (commands: IRibbonCommand[]): void => {

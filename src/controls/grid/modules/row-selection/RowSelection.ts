@@ -144,8 +144,8 @@ export class RowSelection implements IRowSelection {
 
     private _addHooks(): void {
         this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.rowSelection);
-        //last, so it reaches the columns the caller's `colDefs` add or replace
-        this._grid.columns.hooks.definitions.add(this._onGateClickSelection, Number.MAX_SAFE_INTEGER);
+        //after every module, so it reaches the columns they add
+        this._grid.columns.hooks.definitions.add(this._onGateClickSelection, GRID_MODULE_PRIORITY.rowSelectionGate);
         this._grid.hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.rowSelection);
     }
 

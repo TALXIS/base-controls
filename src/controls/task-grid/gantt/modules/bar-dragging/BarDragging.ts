@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import type { GanttStatic, Task } from "dhtmlx-gantt";
 import type { IGantt } from "../../interfaces";
 import { GANTT_TASK_DRAG_HANDLE_CLASS, GANTT_TASK_LINE_CLASS, getBarDragState, IBarDragState, shiftBarDrag } from "../../chart";
@@ -26,8 +27,8 @@ export class BarDragging implements IBarDragging {
         this._gantt = gantt;
         this._isMoveEnabled = parameters.enableMove ?? true;
         this._isResizeEnabled = parameters.enableResize ?? true;
-        gantt.hooks.chartConfig.add(this._configureChart);
-        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getBarDraggingStyles(theme)));
+        gantt.hooks.chartConfig.add(this._configureChart, HOOK_PRIORITY.module);
+        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getBarDraggingStyles(theme)), HOOK_PRIORITY.module);
         gantt.services.observe('chart', this._onChart);
     }
 

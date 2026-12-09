@@ -52,7 +52,7 @@ export const PcfDatasetControlGrid = (props: IPcfDatasetControlGridProps) => {
         onSetup={grid => applyColDefs(grid, parameters.colDefs ?? [])} />;
 };
 
-//last, so the view has the final word over every module
+//at the consumer's default, so the view has the final word over every module
 const applyColDefs = (grid: IGrid, colDefs: IGridColDef[]): void => {
     grid.columns.hooks.definitions.add(columnDefs => {
         for (const colDef of colDefs) {
@@ -61,7 +61,7 @@ const applyColDefs = (grid: IGrid, colDefs: IGridColDef[]): void => {
                 Object.assign(existing, colDef, { context: mergeContext(existing.context, colDef.context) });
             }
         }
-    }, Number.MAX_SAFE_INTEGER);
+    });
 };
 
 //a view changes one control parameter and keeps the column's others

@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { IDataProvider, IInternalDataProvider } from "@talxis/client-libraries";
 import type { IRibbonCommand, IRibbon } from "@controls/ribbon";
 import { DATASET_CONTROL_RIBBON_COMMAND_IDS, IRibbonProps } from "./Ribbon";
@@ -31,7 +32,7 @@ export class RibbonCommands {
     public attach(ribbon: IRibbon): () => void {
         this._ribbon = ribbon;
         const unsubscribes = [
-            ribbon.hooks.commands.add(this._addCommands),
+            ribbon.hooks.commands.add(this._addCommands, HOOK_PRIORITY.core),
             this._provider.addEventListener('onRecordsSelected', this._onRecordsSelected),
             this._provider.addEventListener('onRecordColumnValueChanged', this._onDirtyStateChanged),
             this._provider.addEventListener('onAfterSaved', this._onDirtyStateChanged),

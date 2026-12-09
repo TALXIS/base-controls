@@ -1,6 +1,7 @@
+import { HOOK_PRIORITY } from "@core";
 import { ColDef } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { GRID_MODULE_PRIORITY, RECORD_SAVE_COLUMN_KEY, GridCellCommandsHook, IGridColumnContext, IGrid } from "@controls/grid";
+import { RECORD_SAVE_COLUMN_KEY, GridCellCommandsHook, IGridColumnContext, IGrid } from "@controls/grid";
 import { IChecklist } from "./Checklist";
 import { CHECKLIST_LABELS } from "../../labels";
 import { CompletionCell } from "../../adapters/completion-cell";
@@ -35,8 +36,8 @@ export class Columns {
         this._grid = parameters.grid;
         this._checklist = parameters.checklist;
         this._deleteColumnDefinition = this._getDeleteColumnDefinition();
-        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.clipboard + 1);
-        this._grid.cells.hooks.commands.add(this._onCellCommands, Number.MAX_SAFE_INTEGER);
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, HOOK_PRIORITY.extension);
+        this._grid.cells.hooks.commands.add(this._onCellCommands, HOOK_PRIORITY.extension);
     }
 
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {

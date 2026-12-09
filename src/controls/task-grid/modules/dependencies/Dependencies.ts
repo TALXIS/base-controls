@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import type { ColDef } from "ag-grid-community";
 import { EventEmitter, IAvailableColumnOptions, IColumn, IEntityReference, IRecord } from "@talxis/client-libraries";
 import type { IGrid } from "@controls/grid";
@@ -130,7 +131,7 @@ export class Dependencies implements IDependencies {
         });
         taskRuntime.services.observe('provider', this._onProviderAvailable);
         taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
-        taskRuntime.savingChains.hooks.links.add(this._addDependencyLinks);
+        taskRuntime.savingChains.hooks.links.add(this._addDependencyLinks, HOOK_PRIORITY.module);
     }
 
     private get _labels(): LabelsOf<typeof DEPENDENCIES_LABELS> {
@@ -240,7 +241,7 @@ export class Dependencies implements IDependencies {
 
     private _onProviderAvailable = (provider: ITaskDataProvider): (() => void) => {
         const offTasksDeleted = provider.taskEvents.addEventListener('onTasksDeleted', this._onTasksDeleted);
-        const removeColumnsHook = provider.hooks.availableColumns.add(this._addColumns);
+        const removeColumnsHook = provider.hooks.availableColumns.add(this._addColumns, HOOK_PRIORITY.module);
         return () => { offTasksDeleted(); removeColumnsHook(); };
     };
 
@@ -325,7 +326,7 @@ export class Dependencies implements IDependencies {
     };
 
     private _onGridAvailable = (grid: IGrid): void => {
-        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 20);
+        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.columns);
     };
 
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {

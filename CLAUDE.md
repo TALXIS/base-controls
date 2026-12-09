@@ -214,6 +214,7 @@ A private field that holds or implements a callback is `_on<What>`.
 
 `register` is never used. A `priority` is documented as
 `@param priority Ascending: a higher number runs later.`
+Built-in code adds a hook at a `*_PRIORITY` below `0`; `0` and up belong to consumers.
 
 ### Lifecycle verbs
 

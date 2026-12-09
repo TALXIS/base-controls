@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { createElement } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { EventEmitter } from "@talxis/client-libraries";
@@ -97,8 +98,8 @@ export class Markers implements IMarkers {
         this._gantt = gantt;
         this._parameters = parameters;
         this._store = parameters.createStore?.(gantt.getTaskRuntime());
-        gantt.hooks.surfaces.add(this._onSurfaces);
-        gantt.theme.hooks.styles.add(result => result.styles.push(getMarkersStyles()));
+        gantt.hooks.surfaces.add(this._onSurfaces, HOOK_PRIORITY.module);
+        gantt.theme.hooks.styles.add(result => result.styles.push(getMarkersStyles()), HOOK_PRIORITY.module);
         //not awaited so the chart draws before the store's markers load
         this.reload();
     }

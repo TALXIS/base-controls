@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import type { IUiCommand } from "@ui/slots";
 import { EventEmitter, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
 import type { IDatasetControl } from "../../runtime/interfaces";
@@ -52,7 +53,7 @@ export class UserQueries {
         this._datasetControl = datasetControl;
         this._store = store;
         this._commands = commands;
-        datasetControl.parts.observe('viewSwitcher', viewSwitcher => viewSwitcher.hooks.commands.add(this._addCommands));
+        datasetControl.parts.observe('viewSwitcher', viewSwitcher => viewSwitcher.hooks.commands.add(this._addCommands, HOOK_PRIORITY.module));
     }
 
     public get events(): IEventSubscriber<IUserQueriesEvents> {

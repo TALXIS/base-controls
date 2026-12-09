@@ -5,7 +5,7 @@ import type { IDatasetControlStore } from "@controls/dataset-control/runtime/Dat
 import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
 import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/Ribbon";
 import type { IPcfContext } from "@pcf/interfaces";
-import { HookRegistry, IRuntimeExecutor, IRuntimeLifecycle, IRuntimeLoading, IRuntimeNotifications, IRuntimePartMap, IRuntimeParts, ServiceRegistry } from "@core";
+import { HookRegistry, IRuntimeExecutor, IRuntimeLifecycle, IRuntimeLoading, IRuntimeNotifications, IRuntimePartMap, IRuntimeParts, ServiceRegistry, HOOK_PRIORITY } from "@core";
 import { ILabels, ILabelSet, Labels } from "@labels";
 import type { IFieldMapping, ITaskDataProvider, ITaskView, ITaskViewData } from "./provider";
 import { PATH_COLUMN_NAME } from "./provider/record-tree";
@@ -14,6 +14,7 @@ import { TASK_GRID_LABELS } from "../labels";
 import type { ITaskDatasetControlProps } from "../adapters/dataset-control/TaskDatasetControl";
 import { ITaskActions, TaskActions } from "./tasks";
 import { runQuietly } from "./runQuietly";
+import { TASK_GRID_PRIORITY } from "../priorities";
 import { ITaskSavingChains, TaskSavingChains } from "./saving";
 import { ITaskSettings, TaskSettings } from "../adapters/dataset-control/settings/TaskSettings";
 import type { ITaskRuntime, ITaskRuntimeServiceMap, TaskRibbonCommandUiHook } from "./interfaces";
@@ -44,7 +45,7 @@ export class TaskRuntime implements ITaskRuntime {
         this._pcfContext = parameters.pcfContext;
         this._settings = new TaskSettings({ taskRuntime: this });
         this.services.observe('provider', provider => this._savingChains.attach(provider));
-        datasetControl.parts.observe('ribbon', ribbon => { ribbon.hooks.commands.add(this._addCommands); });
+        datasetControl.parts.observe('ribbon', ribbon => { ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.runtime); });
         datasetControl.modules.observe('userQueries', userQueries => {
             userQueries.saveWithView('sorting', () => this.getProvider().getSorting(), sorting => this.getProvider().setSorting(sorting));
             userQueries.saveWithView('filtering', () => this.getProvider().getFiltering(), filtering => this.getProvider().setFiltering(filtering));
@@ -72,7 +73,7 @@ export class TaskRuntime implements ITaskRuntime {
     public async load(): Promise<IDatasetControlStore<ITaskViewData>> {
         const { store, fieldMapping, rootTaskId, hoursPerDay, ...views } = await this._getProps().onLoad(this);
         const provider = new TaskDataProvider({ store, formatting: this._pcfContext.formatting, fieldMapping, rootTaskId, hoursPerDay, defaultCreatePosition: this._getProps().defaultCreatePosition });
-        provider.hooks.availableColumns.add(this._addPathColumn);
+        provider.hooks.availableColumns.add(this._addPathColumn, HOOK_PRIORITY.core);
         //modules waiting for it add columns a user view may keep
         this.services.provide('provider', provider);
         //a task view is only ever opened on this task provider

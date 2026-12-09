@@ -13,7 +13,7 @@ import { EmptyRenderer } from "../../adapters/cell/empty-renderer/EmptyRenderer"
 import { Cell } from "./adapters/cell/Cell";
 import { IGridRowModelGrouping } from "../../runtime/row-model";
 import type { GridSelectionStateHook, GridSelectRecordsHook } from "../row-selection";
-import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
+import { GRID_MODULE_PRIORITY } from "../priorities";
 import { GridCellLockHook } from "../editing/Locks";
 import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
 import type { GridControlHook, IGridCellRowResult } from "../../adapters/cell/root/Cells";
@@ -150,7 +150,7 @@ export class GridGrouping implements IGridGrouping {
         this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.grouping);
         cells.hooks.row.add(this._onCellRow, GRID_MODULE_PRIORITY.grouping);
         cells.hooks.control.add(this._onCellControl, GRID_MODULE_PRIORITY.grouping);
-        cells.hooks.theme.add(this._onCellTheme, GRID_MODULE_CELL_THEME_PRIORITY.grouping);
+        cells.hooks.theme.add(this._onCellTheme, GRID_MODULE_PRIORITY.grouping);
         //locks come with the editing module, which may load after this one
         this._grid.modules.observe('editing', editing => {
             editing.locks.hooks.cell.add(this._onLock, GRID_MODULE_PRIORITY.grouping);

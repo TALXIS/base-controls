@@ -44,8 +44,6 @@ export class TaskDataProvider extends MemoryDataProvider implements ITaskDataPro
         this._defaultCreatePosition = parameters.defaultCreatePosition ?? 'first';
         this._tree = new RecordTree(this, columnName => this._columnMatchers.find(matcher => matcher.isHandledColumn(columnName)));
         this.addEventListener('onRecordColumnValueChanged', this._onRecordColumnValueChanged);
-        //last, so it reaches the columns the other hooks add
-        this.hooks.availableColumns.add(this._addHoursPerDay, Number.MAX_SAFE_INTEGER);
     }
 
     //the definition, so a view without the duration column still has it
@@ -130,6 +128,12 @@ export class TaskDataProvider extends MemoryDataProvider implements ITaskDataPro
 
     public async onGetAvailableColumns(options?: IAvailableColumnOptions): Promise<IColumn[]> {
         return await this._store.getAvailableColumns(options);
+    }
+
+    //after the hooks, so it reaches the columns they add
+    public async getAvailableColumns(options?: IAvailableColumnOptions): Promise<IColumn[]> {
+        const columns = await super.getAvailableColumns(options);
+        return this._isRelatedEntity(options) ? columns : columns.map(this._withHoursPerDay);
     }
 
     public addColumnHandler(handler: ITaskColumnHandler): () => void {
@@ -481,12 +485,6 @@ export class TaskDataProvider extends MemoryDataProvider implements ITaskDataPro
     private _isRelatedEntity(options?: IAvailableColumnOptions): boolean {
         return !!options?.entityName && options.entityName !== this.getEntityName();
     }
-
-    private _addHoursPerDay = (columns: IColumn[], options?: IAvailableColumnOptions): void => {
-        if (!this._isRelatedEntity(options)) {
-            columns.forEach((column, index) => columns[index] = this._withHoursPerDay(column));
-        }
-    };
 
     //a move, a discarded move and a failed save all come through here
     private _onRecordColumnValueChanged = (_record: IRecord, columnName: string): void => {

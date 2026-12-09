@@ -1,7 +1,8 @@
+import { HOOK_PRIORITY } from "@core";
 import { CellFocusedEvent, GridApi } from "ag-grid-community";
 import { IRecord, MemoryDataProvider } from "@talxis/client-libraries";
 import { StackRank } from "@core/stack-rank";
-import { IGridAgGridOptions, IGrid, GridControlHook, IGridEditedCell, GRID_MODULE_PRIORITY } from "@controls/grid";
+import { IGridAgGridOptions, IGrid, GridControlHook, IGridEditedCell } from "@controls/grid";
 import { IChecklist } from "./Checklist";
 import { CHECKLIST_LABELS } from "../../labels";
 
@@ -29,8 +30,8 @@ export class NewItemRow {
         this._grid = parameters.grid;
         this._checklist = parameters.checklist;
         //after the totals row, so the new-item row sits between the items and the totals
-        this._grid.hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.aggregation + 1);
-        this._grid.cells.hooks.control.add(this._onControl);
+        this._grid.hooks.agGridOptions.add(this._onAgGridOptions, HOOK_PRIORITY.extension);
+        this._grid.cells.hooks.control.add(this._onControl, HOOK_PRIORITY.extension);
         this._grid.modules.get('editing').events.addEventListener('onEditedCellChanged', this._onEditedCellChanged);
         this._grid.services.observe('gridApi', this._onGridApiAvailable);
     }

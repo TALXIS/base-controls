@@ -1,3 +1,4 @@
+import { HOOK_PRIORITY } from "@core";
 import { GridApi, IRowDragItem, RowDragEndEvent, RowDragEnterEvent } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { StackRank } from "@core/stack-rank";
@@ -21,9 +22,9 @@ export class Reordering {
     constructor(parameters: IReorderingParameters) {
         this._grid = parameters.grid;
         this._checklist = parameters.checklist;
-        this._grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions);
-        this._grid.hooks.agGridOptions.add(this._onAgGridOptions);
-        this._grid.theme.hooks.styles.add(this._onStyles);
+        this._grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions, HOOK_PRIORITY.extension);
+        this._grid.hooks.agGridOptions.add(this._onAgGridOptions, HOOK_PRIORITY.extension);
+        this._grid.theme.hooks.styles.add(this._onStyles, HOOK_PRIORITY.extension);
         this._grid.modules.get('editing').events.addEventListener('onEditedCellChanged', this._onEditedCellChanged);
         this._grid.services.observe('gridApi', this._onGridApiAvailable);
     }

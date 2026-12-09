@@ -1,7 +1,7 @@
 import { CellDoubleClickedEvent, ColDef, Column, EditableCallbackParams, ProcessUnpinnedColumnsParams, SuppressHeaderKeyboardEventParams, SuppressKeyboardEventParams, ValueFormatterParams, ValueGetterParams } from "ag-grid-community";
 import { DataProvider, DataTypes, EventEmitter, IColumn, IDataProvider, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import deepEqual from 'fast-deep-equal/es6';
-import { HookRegistry, IAlignment, IEventSubscriber, IHookPoint } from "@core";
+import { HookRegistry, IAlignment, IEventSubscriber, IHookPoint, HOOK_PRIORITY } from "@core";
 import { FieldRenderer } from "../../adapters/cell/field-renderer/FieldRenderer";
 import { IGridField } from "../fields";
 import { HeaderRenderer } from "../../adapters/column-header/renderer/HeaderRenderer";
@@ -65,7 +65,7 @@ export class Columns implements IColumns {
     constructor(parameters: IColumnsParameters) {
         this._grid = parameters.grid;
         this._headers = new ColumnHeaders({ provider: parameters.grid.provider, fluentTheme: parameters.grid.fluentTheme });
-        this._grid.hooks.agGridInitialOptions.add(result => result.options.processUnpinnedColumns = this._onProcessUnpinnedColumns);
+        this._grid.hooks.agGridInitialOptions.add(result => result.options.processUnpinnedColumns = this._onProcessUnpinnedColumns, HOOK_PRIORITY.core);
     }
 
     public get headers(): IColumnHeaders {

@@ -150,7 +150,7 @@ export class Editing implements IEditing {
         const columns = this._grid.columns;
         columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.editing);
         //after row selection has added its checkbox column
-        columns.hooks.definitions.add(this._onSelectionColumnDefinitions, GRID_MODULE_PRIORITY.rowSelection + 1);
+        columns.hooks.definitions.add(this._onSelectionColumnDefinitions, GRID_MODULE_PRIORITY.editingSelectionColumn);
         columns.headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.editing);
         this._grid.hooks.agGridOptions.add(result => {
             //AG Grid hands its own writes, such as a paste, over as `cellEditRequest`
@@ -160,7 +160,7 @@ export class Editing implements IEditing {
         this._grid.rows.addRowClass(LOCKED_RECORD_ROW_CLASS, ({ record }) => this._isRowLocked(record));
         if (this._isAutoSaveEnabled) {
             //after the DatasetControl's own commands
-            this._grid.datasetControl.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._removeSaveCommands, 1));
+            this._grid.datasetControl.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._removeSaveCommands, GRID_MODULE_PRIORITY.editing));
         }
     }
 

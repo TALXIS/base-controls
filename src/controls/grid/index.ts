@@ -60,4 +60,4 @@ export { createClipboardModule } from './modules/clipboard';
 export type { IClipboardModule, IGridClipboardOptions } from './modules/clipboard';
 export { createCellSelectionModule } from './modules/cell-selection';
 export type { ICellSelectionModule, IGridCellSelectionOptions } from './modules/cell-selection';
-export { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from './modules/priorities';
+export { GRID_MODULE_PRIORITY } from './modules/priorities';
