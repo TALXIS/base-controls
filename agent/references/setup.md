@@ -49,7 +49,7 @@ const loadDeals = async () => ({
         dataSource: ROWS,
         metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name', LogicalName: 'deal' },
         columns: [
-            { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true },
+            { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText },
             { name: 'value', displayName: 'Value', dataType: DataTypes.Currency },
             { name: 'stage', displayName: 'Stage', dataType: DataTypes.OptionSet, metadata: { OptionSet: [
                 { Value: 1, Label: 'Qualify', Color: '#605e5c' },

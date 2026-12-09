@@ -26,7 +26,7 @@ import { Grid, App, createRowSelectionModule, DatasetControl, IDatasetControlVie
 import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/base-controls/data'
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true },
+    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText },
     { name: 'owner', displayName: 'Owner', dataType: DataTypes.SingleLineText },
     { name: 'value', displayName: 'Value', dataType: DataTypes.WholeNone },
 ]

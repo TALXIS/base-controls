@@ -32,7 +32,7 @@ const deals = [
 ];
 
 const columns: IColumn[] = [
-    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, visualSizeFactor: 220, isPrimary: true, metadata: { RequiredLevel: 2 } },
+    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, visualSizeFactor: 220, metadata: { RequiredLevel: 2 } },
     { name: 'stage', displayName: 'Stage', dataType: DataTypes.OptionSet, metadata: { OptionSet: [
         { Value: 1, Label: 'Qualify', Color: '#605e5c' }, { Value: 3, Label: 'Negotiate', Color: '#c19c00' },
     ] } as any },
@@ -174,7 +174,7 @@ Editors (editing module): text box, multi-line, number, duration, date picker, o
 
 | `context` key | Type | Meaning |
 |---|---|---|
-| `isPrimary` | `boolean` | Value drawn as link that opens the record. |
+| `isPrimary` | `boolean` | Value drawn as link that opens the record. Set it only when the app opens one (`grid.hooks.openRecord`, or a host such as Dataverse); a link that goes nowhere is a dead end. |
 | `isRequired` | `boolean` | Header asterisk only (editing sets it from `RequiredLevel`); validates nothing. |
 | `alignment` | `'left' \| 'center' \| 'right'` | Default `'right'` for whole/decimal/currency. |
 | `widthOffset` | `number` | Unsaved extra px (grouping adds 80 to grouped columns). |
@@ -420,7 +420,7 @@ if (!response.ok) return { recordId: record.getRecordId(), success: false, field
 return super.onRecordSave(record);
 ```
 
-**Pin a column, make it a link, open records in your panel**
+**Pin a column, make it a link, open records in your panel** (a link only with the open that goes with it)
 ```ts
 grid.columns.hooks.definitions.add(defs => {
     const name = defs.find(def => def.colId === 'name')!;

@@ -1,0 +1,23 @@
+{
+  "name": "@talxis/create-base-controls",
+  "version": "0.0.1",
+  "description": "Creates a Vite + React app on @talxis/base-controls, with the coding-agent skill installed.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TALXIS/base-controls.git",
+    "directory": "create"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-base-controls": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "template",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  }
+}

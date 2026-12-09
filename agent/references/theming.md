@@ -22,7 +22,7 @@ const createDeals = () => new MemoryDataProvider({
     dataSource: [{ dealid: 'd1', name: 'Contoso: CRM rollout', value: 4000 }],
     metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name', LogicalName: 'deal' },
     columns: [
-        { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true },
+        { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText },
         { name: 'value', displayName: 'Value', dataType: DataTypes.Currency },
     ],
 })

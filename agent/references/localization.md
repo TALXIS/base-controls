@@ -32,7 +32,7 @@ const Deals = () => {
             metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name', LogicalName: 'deal', QuickFindColumns: ['name'] },
             //column names are data: translate them here
             columns: [
-                { name: 'name', displayName: 'Obchod', dataType: DataTypes.SingleLineText, isPrimary: true },
+                { name: 'name', displayName: 'Obchod', dataType: DataTypes.SingleLineText },
                 { name: 'value', displayName: 'Hodnota', dataType: DataTypes.Currency },
                 { name: 'closedate', displayName: 'Uzavření', dataType: DataTypes.DateAndTimeDateOnly },
             ],

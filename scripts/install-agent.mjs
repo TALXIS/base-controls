@@ -54,6 +54,9 @@ extension points (props, \`components\` slots, hooks, modules) instead of writin
 Wrap the app once in \`App\` from the package instead of assembling its providers by hand.
 For custom UI, call a slot's exported default with changed props or wrap it, and build new pieces from the
 control's own parts (such as \`Grid.Cell.*\`), never from raw markup.
+Totals, counts and subtotals of a list come from the grid's aggregation and grouping, not from summaries computed above it.
+Build what the library does not cover (header, layout) from Fluent UI v8 and its design rules; the navigation alone is Fluent v9's NavDrawer.
+The skill is the documentation: reading the package's files under \`node_modules/@talxis/\` is a last resort.
 ${END}`;
     const existing = existsSync(agentsMd) ? await readFile(agentsMd, 'utf8') : '';
     const block = new RegExp(`${BEGIN}[\\s\\S]*?${END}`);

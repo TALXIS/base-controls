@@ -154,5 +154,8 @@
     "rollup-plugin-dts": {
       "typescript": "$typescript"
     }
-  }
+  },
+  "bundleDependencies": [
+    "@talxis/client-libraries"
+  ]
 }

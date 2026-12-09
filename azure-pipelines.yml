@@ -38,6 +38,13 @@ steps:
     workingDir: '$(Build.SourcesDirectory)'
     customCommand: 'publish --access public'
     customEndpoint: 'NPM - networg-npm'
+- task: Npm@1
+  displayName: 'Publishing create-base-controls'
+  inputs:
+    command: 'custom'
+    workingDir: '$(Build.SourcesDirectory)/create'
+    customCommand: 'publish --access public'
+    customEndpoint: 'NPM - networg-npm'
 
 
 

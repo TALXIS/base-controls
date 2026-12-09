@@ -27,7 +27,7 @@ const createOrder = () => {
         dataSource: LINES,
         metadata: { PrimaryIdAttribute: 'lineid', PrimaryNameAttribute: 'product', LogicalName: 'orderline', QuickFindColumns: ['product'] },
         columns: [
-            { name: 'product', displayName: 'Product', dataType: DataTypes.SingleLineText, isPrimary: true },
+            { name: 'product', displayName: 'Product', dataType: DataTypes.SingleLineText },
             { name: 'quantity', displayName: 'Quantity', dataType: DataTypes.WholeNone },
             { name: 'unitprice', displayName: 'Unit price', dataType: DataTypes.Currency },
         ],
@@ -94,7 +94,7 @@ ReactDOM.render(<App><Order /></App>, document.getElementById('root'))
 | `name` | `string` | Key in the raw row |
 | `dataType` | `DataType` | Use `DataTypes.*` |
 | `displayName` | `string` | Header text; this is data, not a label: translate it yourself |
-| `isPrimary` | `boolean` | Drawn as the record link; quick-find fallback |
+| `isPrimary` | `boolean` | Drawn as a link that opens the record; quick-find fallback. Set it only when a click opens something, such as a `Form` in a `Panel` |
 | `isHidden` | `boolean` | Loaded but not shown |
 | `order`, `visualSizeFactor` | `number` | Position; width in px |
 | `disableSorting` | `boolean` | Default `true` only for multi-select option sets and action columns |
@@ -136,7 +136,7 @@ Metadata defaults filled in when you leave them out: editable (`IsValidForUpdate
 | `getSelectedRecordIds`, `setSelectedRecordIds`, `toggleSelectedRecordId`, `clearSelectedRecordIds` | | Fires `onRecordsSelected` |
 | `save` | `(records?: IRecord[]) => Promise<IRecordSaveOperationResult[]>` | Dirty records; result `{ recordId, success, fields, errors?: { fieldName?, message }[] }` |
 | `isDirty`, `getDirtyRecordIds`, `isValid`, `getInvalidRecordIds`, `clearChanges` | | Unsaved changes |
-| `newRecord` | `(options?: { rawData?, index?, recordId?, position?: 'start' \| 'end' }) => IRecord` | |
+| `newRecord` | `(options?: { rawData?, index?, recordId?, position?: 'start' \| 'end' }) => IRecord` | Experimental and not supported: the record is not appended to the list. Add a record through a `Form`, as below |
 | `deleteRecords` | `(ids: string[]) => Promise<{ success, results }>` | |
 | `isLoading`, `isError`, `getErrorMessage`, `setError(error, message?)` | | |
 | `addEventListener` | `(event, listener) => () => void` | Returns the remover; `removeEventListener` also exists |
@@ -316,10 +316,24 @@ const sum = totals.getTotalRowRecord()?.getValue('value_sum')
 totals.destroy()
 ```
 
-**To add and delete records:**
+**To add a record:** open a `Form` over a blank record (in a `Panel`, from a ribbon's *New* command); its save creates the record at your source, and the list reloads:
 ```ts
-const record = provider.newRecord({ rawData: { name: 'New deal' }, position: 'start' })
-await provider.save([record])
+const draft = createMemoryRecord({
+    columns: provider.getColumns(),
+    data: { dealid: crypto.randomUUID(), name: '' },
+    metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name' },
+    save: async record => {
+        await api.createDeal(record.toRawData())
+        //the list shows the new record once it loads again
+        await provider.refresh()
+        return { recordId: record.getRecordId(), success: true, fields: [] }
+    },
+})
+//<Form onLoad={async () => ({ record: draft })}> inside a <Panel>
+```
+
+**To delete records:**
+```ts
 await provider.deleteRecords(provider.getSelectedRecordIds())
 ```
 A `Grid` (and so `DatasetControl`'s body, `Checklist`, `TaskGrid`) drops the deleted rows and unselects them on `onAfterRecordsDeleted`; a control of your own listens to `provider.addEventListener('onAfterRecordsDeleted', results => …)` and redraws.
@@ -336,6 +350,8 @@ const record = createMemoryRecord({
 
 ## Pitfalls
 
+- **A primary column with nowhere to go.** `isPrimary` draws a link; with no `grid.hooks.openRecord` or host form behind it, a click does nothing. Leave `isPrimary` off and list the searched columns in `QuickFindColumns`.
+- **`provider.newRecord()` is experimental and not supported.** The record it makes is not appended to the list. Add a record through a `Form` over `createMemoryRecord`, then `provider.refresh()`.
 - **Option sets and two options read back as strings.** `getValue('status')` is `'3'`, a two-options value is `'1'`/`'0'`, a multi-select is `'1,4'`. Compare with `Number(record.getValue('status')) === 3` or `record.getValue('escalated') === '1'`.
 - **Lookups read back as arrays** `[{ etn, id: { guid }, name }]`, not `{ entityType, id, name }`.
 - **Setters do not load.** `setSorting`/`setFiltering`/`setSearchQuery` only store state; `await provider.refresh()` after them. `getPaging().loadNextPage()` loads at once.

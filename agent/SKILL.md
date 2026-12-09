@@ -20,8 +20,9 @@ Data questions (where records come from, how they save, how a value is typed, fo
 
 1. Read `references/setup.md` once per project: packages, types, `App` (the root every control needs), CSS.
 2. Find the task in the table below and read the reference files it names. Read `references/extension-model.md` before any customisation beyond props.
-3. Use only APIs the references or the package's own types (`node_modules/@talxis/base-controls/dist/index.d.ts`, `.../dist/controls/task-grid/gantt/index.d.ts`) show. Never guess a prop, slot, hook, module or export.
-4. Typecheck what you wrote. The library's types are strict and catch a wrong slot or hook shape.
+3. Use only APIs these references show. Never guess a prop, slot, hook, module or export. When the skill does not cover something, build that part from Fluent UI (`references/fluent-ui.md`) or ask the user.
+4. Reading the package's files under `node_modules/@talxis/` is a last resort, for when the references, a typecheck and the user leave the question open. Read its typings (`dist/index.d.ts`) before its code, and tell the user what the skill was missing.
+5. Typecheck what you wrote. The library's types are strict and catch a wrong slot or hook shape.
 
 ## What to use
 
@@ -37,6 +38,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | A bar of commands | `Ribbon`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
 | Records from memory, Dataverse or your own API | `MemoryDataProvider`, `FetchXmlDataProvider`, or a `DataProvider` subclass | `data-providers.md` |
 | An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parsing`), `record.getFormattedValue` | `client-libraries.md` |
+| The app around the controls: navigation, header, page layout, tabs, buttons, empty states | Fluent UI v8: `Stack`, `Text`, `Pivot`, `PrimaryButton`, base-controls' `CommandBar`; a brand-coloured top bar with a `Ribbon`, and Fluent v9's `NavDrawer` for the navigation, built by hand until the library has an app shell | `fluent-ui.md` |
 | Your brand's colours, dark mode | `useThemeBuilder` into `App`'s `appTheme`; `ThemeProvider` for one area | `theming.md` |
 | Another language, or your own wording | `App`'s `labels` (`CZECH_LABELS` and the other label maps) and `userSettings`; `LabelsProvider` for one part | `localization.md` |
 | Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` |
@@ -51,7 +53,9 @@ Use a control for every piece of UI it covers, also inside screens, panels and d
 | The UI needs | Use, not |
 |---|---|
 | One record to view or edit, anywhere: a page, a side panel, a dialog, a wizard step | `Form` over `createMemoryRecord` (or the list's record); not Fluent `TextField`s and a save button |
+| A new record in a list | a `Form` over a blank `createMemoryRecord` in a `Panel`, opened from the ribbon's *New*; its `save` creates the record and calls `provider.refresh()`. Not `provider.newRecord()`: it is experimental and does not append the record |
 | A list or table, even of five rows, or a pick-from-list | `DatasetControl` + `Grid.ClientSide`; not a `DetailsList` or a `<table>` |
+| Totals, sums, counts or averages of a list's records, such as income, expenses and a count, or subtotals per type or owner | the grid's totals and grouping: `createAggregationModule()` for a pinned totals row, `createGroupingModule()` with it for subtotals per group, preset with `provider.aggregation.addAggregation` and `provider.grouping.addGroupBy` (`grid.md`); not summary tiles computed above the list |
 | Things to tick off | `Checklist` |
 | Tasks, phases, a schedule or a timeline | `TaskGrid`, with `TaskGantt` for the timeline |
 | Places | `Map.Leaflet` / `Map.GoogleMaps`, which can sit beside the list as another view |
@@ -61,7 +65,7 @@ Use a control for every piece of UI it covers, also inside screens, panels and d
 | A message, an error, a validation result | `DatasetControl.Notifications`, `Form.Notifications`, a field's `error`/`errorMessage` |
 | A cell, header, pin or command that looks different | that control's slot or part (below), never raw markup |
 
-Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` between screens. A panel or dialog is the library's `Panel` / `Dialog` from `@talxis/base-controls` (Fluent's props, drawn in the app theme), with a control inside: a record opened from a list is a `Form` in a `Panel`.
+Fluent UI v8 is for what no control covers: navigation, the header, page layout, headings, a `Pivot` between screens. Build it from Fluent components and Fluent's design rules (`fluent-ui.md`), never from raw markup or another UI kit. A panel or dialog is the library's `Panel` / `Dialog` from `@talxis/base-controls` (Fluent's props, drawn in the app theme), with a control inside: a record opened from a list is a `Form` in a `Panel`.
 
 ## How to customise, cheapest first
 
@@ -79,6 +83,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 ## Rules that prevent most bugs
 
 - Wrap the app once in `App`: `ReactDOM.render(<App><MyPage /></App>, root)`. It provides the PCF context, state store, theme and strings and loads Fluent's icons. Do not hand-assemble `PcfContextProvider`, `StateProvider`, `AppThemeProvider` and `LabelsProvider` for the root, and do not call `initializeIcons()` yourself. Set the culture, language, theme and store through `App`'s props; a single provider is only for one part of a page. In a PCF, `PcfRoot` renders `App` for you.
+- An app fills the window when every box from `<html>` down to the control has a height: `html, body, #root` at `100%`, `App`'s `className` a full-height flex column, each box in between `flex: 1, minHeight: 0`, and the control `height='100%'` (`fluent-ui.md`, "Filling the window"). Never `position: fixed` or `100vh`, and no padding, title or description around a page that shows a list: its header and view picker are the page's top.
 - `DatasetControl` gets its provider from `onLoad`, which runs on every load. Build the provider inside `onLoad` over data kept outside the component; never in render.
 - Format and parse every value with the context's formatting, never your own: `usePcfContext().formatting.formatCurrency(n, 2)`, `formatDateShort(date)`, `formatPercent(fraction)`, `parsing.number.parse(...)`, or `record.getFormattedValue(column)`. No `Intl`, `toLocaleString`, `toFixed` or hard-coded `$` (`client-libraries.md`).
 - `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
@@ -86,9 +91,10 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 - Modules, `onSetup` and most structural props are read at mount. To change them, remount the control (a `key`), as the references say for each prop.
 - The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/base-controls/data`, never from the root `@talxis/base-controls`, which does not export them: `import type { IRecord } from '@talxis/base-controls/data'`.
 - Columns are `IColumn` from `@talxis/base-controls/data`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
+- `isPrimary` draws the column as a link that opens the record. Set it only when a click opens something: a `Form` in a `Panel` through `grid.hooks.openRecord`, or a host's record form. Without one, no column is primary, and quick find reads `QuickFindColumns`.
 - Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
 - `Map.Leaflet` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
-- Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls; v9 works too but the controls draw v8.
+- Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls, styled from `useTheme()` with `mergeStyleSets`; no hex colours, no other UI kit. Fluent v9 (`@fluentui/react-components`) is only for the app's navigation, its `NavDrawer` (`fluent-ui.md`).
 - Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, and its plain `Ui`; a *service* is something that reaches a runtime after it is built, or that a module provides, by key on its `services` (what a runtime builds or is given is a typed getter on it: `grid.columns`, `control.store`); a *runtime* is a control's state and logic.
 
 ## Reference files
@@ -108,6 +114,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 | `references/map.md` | `Map`, `Map.Leaflet`, `Map.GoogleMaps`: pins, popups, viewport, slots, a map library of your own |
 | `references/ribbon.md` | `Ribbon`, commands, `hooks.commands` |
 | `references/runtime.md` | `RuntimeHost`, `RuntimeLifecycle`, parts, notifications, a control of your own |
+| `references/fluent-ui.md` | The app around the controls in Fluent UI v8: an app shell, filling the window, which component for which need, Fluent's design rules |
 | `references/theming.md` | Themes, the theme builder, colour helpers |
 | `references/localization.md` | Labels, languages, your own wording |
 | `references/pcf.md` | Power Apps PCF controls: which entry, manifest properties, `PcfRoot`, `PcfEntry` and iframes, the dataset, field-binding and form entries, resx, state, pitfalls |

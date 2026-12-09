@@ -130,7 +130,7 @@ or on a provider `record.expressions.setCurrencySymbolExpression('amount', () =>
 | `getLocaleFromLanguageId(1029)` | `'cs-CZ'` |
 | `Sanitizer.Guid.removeGuidBrackets(id)`, `Sanitizer.Guid.isGuid(text)` | Dataverse ids |
 
-Everything else the package exports is typed in `node_modules/@talxis/client-libraries/dist/index.d.ts`.
+Use only what this file and `data-providers.md` show.
 
 ## Pitfalls
 
