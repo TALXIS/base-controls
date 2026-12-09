@@ -23,7 +23,7 @@ npm install @talxis/base-controls @fluentui/react@8.121.5
 | `@fluentui/react` | `<=8.121.5` | peer |
 | `@talxis/client-libraries` | installed with the library; import it through `@talxis/base-controls/data` | dependency |
 | `ag-grid-community`, `ag-grid-enterprise`, `ag-grid-react` | `36.2.0` exact | dependency (Grid) |
-| `dhtmlx-gantt` | `^10.0.3` | dependency (`/gantt` only) |
+| `dhtmlx-gantt` | `10.0.3` | dependency (`/gantt` only), pinned: 10.1 stops hiding non-working days |
 | `leaflet`, `react-leaflet@3`, `@vis.gl/react-google-maps` | — | dependency (Map) |
 | `@fluentui/react-components` (v9) | — | not used by the library; install only for v9 parts of your own |
 | `@types/powerapps-component-framework`, `@types/xrm` | — | dependency; installed with the package. They type `IColumn.displayName`, `isPrimary`, the metadata's `PrimaryNameAttribute`/`LogicalName` and `context.formatting`. A project whose tsconfig sets `types` must list them: `"types": ["powerapps-component-framework", "xrm"]`. |

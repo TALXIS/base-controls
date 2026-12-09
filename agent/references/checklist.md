@@ -253,8 +253,9 @@ const onSetup = (grid: IGrid) => {
                 onExecute: () => grid.fields.get(record, 'owner').setValue('Anna Novak') })
         }
     })
-    cells.hooks.theme.add((builder, { record, columnName }) => {
-        if (columnName === 'duedate' && !isDone(record) && new Date(record.getValue('duedate')) < new Date()) builder.tint('#d13438')
+    cells.hooks.theme.add((builder, { record, columnName, value }) => {
+        //value is undefined where the cell shows none, as in a grouped column
+        if (columnName === 'duedate' && value && !isDone(record) && new Date(value as Date) < new Date()) builder.tint(grid.fluentTheme.palette.red)
     })
     grid.modules.observe('editing', editing => editing.locks.hooks.cell.add((result, { record, columnName }) => {
         if (columnName === 'name' && isDone(record)) result.isLocked = true

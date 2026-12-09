@@ -258,7 +258,7 @@ Sorting/filtering are provider state too: preset with the provider's sorting/fil
 | Hook point | Signature | Decides |
 |---|---|---|
 | `cells.hooks.control` | `(result: { control: { name, parameters } }, { record, columnName, row, value, formattedValue, takesInput })` | Control (PCF name) and its parameters per cell; `takesInput` is true in editors and in-place cells. |
-| `cells.hooks.theme` | `(builder: ThemeBuilder, { record, columnName, row, value, formattedValue })` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')`, `builder.colors.{primary, background, text}`, `builder.edit(key, theme => …)` (one key = one edit, cached). |
+| `cells.hooks.theme` | `(builder: ThemeBuilder, { record, columnName, row, value, formattedValue })` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')`, `builder.colors.{primary, background, text}`, `builder.edit(key, theme => …)` (one key = one edit, cached). A cell coloured for its own value reads `value`, `undefined` where the cell shows none (a grouped column in a record row). |
 | `cells.hooks.loading` | `(result: { isLoading }, params)` | Shimmer instead of value. |
 | `cells.hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, params)` | Buttons shown while row hovered/focused/selected. `IUiCommand`: `{ key, text, iconName?, iconUrl?, iconOnly?, title?, disabled?, checked?, destructive?, commands?, onExecute? }`; `destructive: true` draws the icon in the error colour. |
 | `rows.hooks.height` | `(result: { height? }, { record, node })` | Row px; unset = `rowHeight`; a user-dragged height wins. |
@@ -435,10 +435,12 @@ grid.hooks.openRecord.add(request => { request.isHandled = true; openPanel(reque
 **Colour cells / rows, set a placeholder**
 ```ts
 const cells = grid.cells;
-cells.hooks.theme.add((builder, { record, columnName, row }) => {
+const { red, green } = grid.fluentTheme.palette;
+cells.hooks.theme.add((builder, { record, columnName, row, value }) => {
     if (row !== 'record') return;
-    if (columnName === 'closedate' && new Date(record.getValue('closedate')) < new Date()) builder.tint('#d13438');
-    if (Number(record.getValue('stage')) === 4) builder.tint('#107c10', 'subtle'); //whole row
+    //value is undefined where the cell shows none, as in a grouped column
+    if (columnName === 'closedate' && value && new Date(value as Date) < new Date()) builder.tint(red);
+    if (Number(record.getValue('stage')) === 4) builder.tint(green, 'subtle'); //whole row
 });
 cells.hooks.control.add((result, { columnName }) => { if (columnName === 'closedate') result.control.parameters.Placeholder = { raw: 'Not planned' }; });
 ```
@@ -526,6 +528,7 @@ const loadPipeline = async (): Promise<IDatasetControlStore> => {
 - **`gridApi` in `onSetup`/`onLoad`/module `onLoad`** is not there yet: `services.observe('gridApi', …)`; `get('gridApi')` only from `onReady`.
 - **Changing a mount prop or module parameter after mount does nothing**: remount with a new `key`.
 - **Hook reads external state** (a Set, a toggle): nothing redraws until you call the matching render/refresh.
+- **An empty cell painted strong** when the list is grouped: the hook coloured a cell from `record.getValue(column)`, but a grouped column's record cell shows nothing. Colour a cell for its value from the hook's `value`, which is `undefined` there.
 - **Module overwrites what your hook set** (`sortable`, `pinned`): your hook passes a negative priority; leave it at the default 0. **A column swallows clicks or lets them through wrongly**: set its `suppressMouseEventHandling`, or `columns.addMouseEventSuppressor(params => …)` for every column. **Summary rows** reach hooks with `getValue()` `null`: guard with `row === 'record'`.
 - **Opening a locked column/inactive row with a `column`/`row` hook does not open its cells**: the cell lock also ORs the record field's disabled state (which is derived from `IsValidForUpdate` and `isActive()`). Open cells in a `locks.hooks.cell` hook.
 - **Filter values in code** in another format (numbers for option sets) make the callout open empty.
