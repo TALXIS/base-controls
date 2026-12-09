@@ -2,7 +2,7 @@
 
 This document describes the intended structure of the client: its layers, what a host is, how declarations become
 screens, how code extends them, and the look. The principles are in [direction.md](direction.md). The extension model
-of a single control, with its vocabulary (runtime, module, part, service, hook, slot, surface, adapter), is in the
+of a single control, with its vocabulary (controller, module, part, service, hook, slot, surface, adapter), is in the
 guidance for agents that ships with the package and is not repeated here.
 
 ## Structure

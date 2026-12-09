@@ -24,6 +24,7 @@ deployed. Rows were checked by reading and searching the source, not by running 
 | C104 | One implementation of each composite among the exports | `Form` and `FormV2` are both exported. An older FetchXML provider and a newer strategy layer coexist. `legacy/` is exported |
 | C105 | A small public API | The root entry point exports implementation classes beside components |
 | C106 | What is on the default branch is what is published | The composites below exist on one long-lived branch only |
+| C107 | Runtime names what an application is deployed to. The object that holds the state of one control is its controller | The code and the guidance for agents call that object a runtime (`Runtime`, `RuntimeHost`, `useRuntime`) |
 
 ## 2. Rendering of declarations
 

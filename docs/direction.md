@@ -20,7 +20,12 @@ The client is one of three parts. The other two come first where they overlap.
 | Back end | [TALXIS/platform-runtime](https://github.com/TALXIS/platform-runtime) | The data API and the metadata API over the wire, compatible with the reference platform |
 | Client | this repository | Rendering an application from its metadata, and the components for everything beyond |
 
-In this repository "runtime" means the runtime of a control. The services of the back end are called the back end.
+The back end and the client together are the runtime: what an application is deployed to and does not modify, the
+code a platform provides to run it. An application is the metadata and, where needed, the code in its own repository.
+It reaches the runtime through declarations and the levels of extension, and changes nothing in it.
+
+The word runtime is used for nothing smaller. The object that holds the state and the lifecycle of one control is its
+controller.
 
 ## Terms
 
@@ -355,6 +360,8 @@ Test: an application that uses only field controls loads no grid, no chart and n
 - DO let an application take a new version of the client without a change to its metadata
 - DO version by the public API. A breaking change comes with the rewrite for consumers, preferably automated
 - DO NOT generate a project into a customer's repository for what the shell can render from metadata
+- DO NOT let an application modify the runtime: no patched copy of the client, no import past the public API, no
+  change to the shell. It gets a fix or a feature by taking a new version
 
 Test: an application at level 1 or 2 moves to a new version with no work.
 
