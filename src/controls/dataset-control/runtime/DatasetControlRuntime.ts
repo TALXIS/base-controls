@@ -1,13 +1,12 @@
 import type { ITheme } from "@fluentui/react";
 import { IAvailableRelatedColumn, IColumn, IDataProvider, IInternalDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import { IStateStore, Runtime, ServiceRegistry, IRuntimeNotifications } from "@core";
+import { HookRegistry, IStateStore, Runtime, ServiceRegistry, IRuntimeNotifications } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import type { IDatasetControlProps } from "../DatasetControl";
-import { IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn } from "./interfaces";
+import { DatasetControlSurfacesHook, IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn, IDatasetControlSurface } from "./interfaces";
 import { toScopedColumn } from "../adapters/edit-columns/toScopedColumn";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 import { DatasetControlState } from "./DatasetControlState";
-import { Surfaces, IDatasetControlSurfaces } from "../adapters/surfaces/Surfaces";
 import type { IRibbon } from "@controls/ribbon";
 import type { IViewSwitcher } from "../adapters/view-switcher/ViewSwitcher";
 import type { IQuickFind } from "../adapters/quick-find/QuickFind";
@@ -27,12 +26,16 @@ export interface IDatasetControlRuntimeParameters {
 }
 
 export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IDatasetControlModuleMap, IDatasetControl> implements IDatasetControl {
+    public readonly hooks = {
+        surfaces: new HookRegistry<DatasetControlSurfacesHook>(),
+    };
     private _services = new ServiceRegistry<IDatasetControlServiceMap>();
-    private _surfaces = new Surfaces();
     private _getProps: () => IDatasetControlProps;
+    private _getLabelsService: () => LabelsService;
     private _theme: ITheme;
     private _state: DatasetControlState;
     private _provider?: IDataProvider;
+    private _store?: IDatasetControlStore;
     private _isProviderOwned = true;
     private _views: IDatasetControlView[] = [];
     private _viewId?: string;
@@ -44,18 +47,12 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         this._getProps = parameters.getProps;
         this._theme = parameters.theme;
         this._state = parameters.state;
-        this._services.provide('runtime', this);
-        this._services.provide('labels', { getLabels: set => parameters.getLabelsService().getLabels(set) });
-        this._services.provide('surfaces', this._surfaces);
+        this._getLabelsService = parameters.getLabelsService;
         new UnsavedChangesGuard({ runtime: this });
     }
 
     public get services(): IDatasetControlServiceRegistry {
         return this._services;
-    }
-
-    public get surfaces(): IDatasetControlSurfaces {
-        return this._surfaces;
     }
 
     public get viewSwitcher(): IViewSwitcher {
@@ -86,6 +83,19 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         return this._services.get('provider');
     }
 
+    public get store(): IDatasetControlStore {
+        if (!this._store) {
+            throw new Error('The DatasetControl has no store until its onLoad has returned one.');
+        }
+        return this._store;
+    }
+
+    public getSurfaces(): IDatasetControlSurface[] {
+        const surfaces: IDatasetControlSurface[] = [];
+        this.hooks.surfaces.apply(surfaces);
+        return surfaces;
+    }
+
     public getViews(): IDatasetControlView[] {
         return this._views;
     }
@@ -107,7 +117,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
     }
 
     public getLabels<T extends Labels>(set: ILabelSet<T>): ILabels<T> {
-        return this._services.get('labels').getLabels(set);
+        return this._getLabelsService().getLabels(set);
     }
 
     public getTheme(): ITheme {
@@ -159,7 +169,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         const userQueries = this.modules.find('userQueries');
         this._isProviderOwned = this._getProps().destroyProviderOnUnmount !== false;
         const removeProvider = this._services.provide('provider', provider);
-        const removeStore = this._services.provide('store', store);
+        this._store = store;
         try {
             //the user's views are listed after the host's
             const userViews = userQueries?.getViews() ?? [];
@@ -201,7 +211,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         }
         catch (error) {
             removeProvider();
-            removeStore();
+            this._store = undefined;
             this._releaseProvider(provider);
             throw error;
         }

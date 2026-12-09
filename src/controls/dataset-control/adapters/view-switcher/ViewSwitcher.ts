@@ -1,12 +1,12 @@
 import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IHookPoint } from "@core";
-import { IDatasetControlServiceRegistry, IDatasetControlView } from "../../runtime/interfaces";
+import type { IDatasetControl, IDatasetControlView } from "../../runtime/interfaces";
 
 /** A hook over the actions under the views, which it adds to or changes in place. */
 export type ViewSwitcherCommandsHook = (commands: IUiCommand[]) => void;
 
 export interface IViewSwitcherParameters {
-    services: IDatasetControlServiceRegistry;
+    datasetControl: IDatasetControl;
     /** Offers Set as default for the views `onLoad`'s store listed. */
     enableSetDefault?: boolean;
 }
@@ -33,30 +33,29 @@ export interface IViewSwitcher {
 }
 
 export class ViewSwitcher implements IViewSwitcher {
-    private _services: IDatasetControlServiceRegistry;
+    private _datasetControl: IDatasetControl;
     private _enableSetDefault: boolean;
     public readonly hooks = {
         commands: new HookRegistry<ViewSwitcherCommandsHook>(),
     };
 
     constructor(parameters: IViewSwitcherParameters) {
-        this._services = parameters.services;
+        this._datasetControl = parameters.datasetControl;
         this._enableSetDefault = parameters.enableSetDefault ?? false;
     }
 
     public getViews(): IDatasetControlView[] {
-        return this._services.get('runtime').getViews();
+        return this._datasetControl.getViews();
     }
 
     public getView(): IDatasetControlView | undefined {
-        const viewId = this._services.get('runtime').getViewId();
+        const viewId = this._datasetControl.getViewId();
         return this.getViews().find(view => view.id === viewId);
     }
 
     public select(viewId: string): void {
-        const runtime = this._services.get('runtime');
-        if (viewId !== runtime.getViewId()) {
-            runtime.loadView(viewId);
+        if (viewId !== this._datasetControl.getViewId()) {
+            this._datasetControl.loadView(viewId);
         }
     }
 
@@ -70,19 +69,18 @@ export class ViewSwitcher implements IViewSwitcher {
         if (!view || view.default) {
             return false;
         }
-        const userQueries = this._services.get('runtime').modules.find('userQueries');
+        const userQueries = this._datasetControl.modules.find('userQueries');
         return userQueries?.hasView(viewId) ? userQueries.isSetDefaultEnabled() : this._enableSetDefault;
     }
 
     public async setDefault(viewId: string): Promise<void> {
-        const runtime = this._services.get('runtime');
-        const userQueries = runtime.modules.find('userQueries');
-        await runtime.execute(async () => {
+        const userQueries = this._datasetControl.modules.find('userQueries');
+        await this._datasetControl.execute(async () => {
             if (userQueries?.hasView(viewId)) {
                 await userQueries.setDefaultView(viewId);
             }
             else {
-                await this._services.get('store').setDefaultView!(viewId);
+                await this._datasetControl.store.setDefaultView!(viewId);
                 //a host view becomes the default only once the user's own default is cleared
                 if (userQueries?.isSetDefaultEnabled()) {
                     await userQueries.setDefaultView(undefined);

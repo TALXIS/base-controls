@@ -34,12 +34,12 @@ export class Viewport {
 
     constructor(parameters: IViewportParameters) {
         this._map = parameters.map;
-        this._stopListening = this._map.services.get('provider').addEventListener('onNewDataLoaded', this._onNewDataLoaded);
+        this._stopListening = this._map.provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded);
     }
 
     /** The view for the records the provider holds now; `undefined` while none has a position. */
     public getView(): IMapViewRequest | undefined {
-        const points = this._map.services.get('provider').getRecords().flatMap(record => this._map.getPoint(record) ?? []);
+        const points = this._map.provider.getRecords().flatMap(record => this._map.getPoint(record) ?? []);
         if (points.length === 0) {
             return undefined;
         }

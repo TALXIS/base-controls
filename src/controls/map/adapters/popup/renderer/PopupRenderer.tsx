@@ -14,7 +14,7 @@ export interface IPopupRendererProps {
 export const PopupRenderer = (props: IPopupRendererProps) => {
     const components = props.components ?? {};
     const record = useMapRecord();
-    const provider = useMap().services.get('provider');
+    const provider = useMap().provider;
     const columns = provider.getColumns().filter(column => !column.isHidden && !column.isPrimary && !!record.getFormattedValue(column.name));
 
     return <>

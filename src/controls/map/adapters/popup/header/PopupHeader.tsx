@@ -16,7 +16,7 @@ export interface IPopupHeaderProps {
 /** The record's name, with its status beside it. */
 export const PopupHeader = (props: IPopupHeaderProps) => {
     const record = useMapRecord();
-    const provider = useMap().services.get('provider');
+    const provider = useMap().provider;
     const getStatus = () => {
         const text = props.statusColumnName && record.getFormattedValue(props.statusColumnName);
         if (!props.statusColumnName || !text) {

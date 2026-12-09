@@ -43,7 +43,7 @@ const NO_COMPONENTS: IEditColumnsComponents = {};
 export const EditColumnsAdapter = (props: IEditColumnsAdapterProps) => {
     const runtime = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
-    const editColumns = useProvidePart(runtime, 'editColumns', () => new EditColumns({ services: runtime.services, provider }));
+    const editColumns = useProvidePart(runtime, 'editColumns', () => new EditColumns({ datasetControl: runtime, provider }));
     const labels = useLabels(EDIT_COLUMNS_LABELS);
     const openErrorDialog = useOpenErrorDialog();
     const components = props.components ?? NO_COMPONENTS;

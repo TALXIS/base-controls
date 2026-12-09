@@ -3,7 +3,7 @@ export type { IDatasetControlProps, IDatasetControlComponents } from './DatasetC
 export { createUserQueriesModule, USER_QUERIES_LABELS, USER_QUERIES_LABELS_CS, USER_QUERIES_GROUP, createTalxisUserQueriesModule, createDataverseUserQueriesModule, createLocalStorageUserQueriesModule, DataverseUserQueriesStore, LocalStorageUserQueriesStore } from './modules/user-queries';
 export type { ITalxisUserQueriesModuleParameters, IDataverseUserQueriesModuleParameters, IDataverseUserQueriesTable, ILocalStorageUserQueriesModuleParameters } from './modules/user-queries';
 export type { IUserQueriesModule, IUserQueriesStore, IUserQueryListItem, IUserQueryColumn, IUserQueryView, IUserQuerySavedValueMap, IUserQueriesModuleParameters, UserQueries, IUserQueriesNamespace, IUserQueriesParts, IUserQueriesProps, IUserQueriesComponents, IUserQueriesUi } from './modules/user-queries';
-export type { IDatasetControlSurface, IDatasetControlSurfaces, DatasetControlSurfacesHook } from './adapters/surfaces/Surfaces';
+export type { IDatasetControlSurface, IDatasetControlHooks, DatasetControlSurfacesHook } from './runtime/interfaces';
 export type {
     IDatasetControl, IDatasetControlPartMap, IDatasetControlStore, IDatasetControlSingleViewStore, IDatasetControlViewsStore,
     IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewControl, IDatasetControlResolvedView, IDatasetControlViewGroup, IDatasetControlProviderState, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlModuleLocator,

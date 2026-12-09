@@ -24,7 +24,7 @@ export const useMapRecord = (): IRecord => useContextWithNullCheck(MapRecordCont
 /** The provider's records that have a position; rerenders when the provider loads new data. */
 export const useMapRecords = (): IRecord[] => {
     const map = useMap();
-    const provider = map.services.get('provider');
+    const provider = map.provider;
     const { rerender } = useRerender();
     useEventEmitter<IDataProviderEventListeners>(provider, 'onNewDataLoaded', rerender);
     return provider.getRecords().filter(record => map.getPoint(record));

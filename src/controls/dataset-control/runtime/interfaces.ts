@@ -1,14 +1,13 @@
 import type { ITheme } from "@fluentui/react";
 import type { IColumn, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import type { IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator, IServiceRegistry, IStateStore } from "@core";
-import type { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
+import type { IHookPoint, IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator, IServiceRegistry, IStateStore } from "@core";
+import type { ILabels, ILabelSet, Labels } from "@labels";
 import type { IViewSwitcher } from "../adapters/view-switcher/ViewSwitcher";
 import type { IQuickFind } from "../adapters/quick-find/QuickFind";
 import type { IPagination } from "../adapters/pagination/Pagination";
 import type { IPageSizeSwitcher } from "../adapters/page-size-switcher/PageSizeSwitcher";
 import type { IEditColumns } from "../adapters/edit-columns/EditColumns";
 import type { IRibbon } from "@controls/ribbon";
-import type { Surfaces, IDatasetControlSurfaces } from "../adapters/surfaces/Surfaces";
 import type { IDatasetControlStore } from "./DatasetControlStore";
 
 /** A header views are listed under in the view switcher. */
@@ -88,6 +87,21 @@ export interface IDatasetControlModule<TName extends keyof IDatasetControlModule
 /** Looks up the modules the control loaded. */
 export type IDatasetControlModuleLocator = IServiceLocator<IDatasetControlModuleMap>;
 
+/** Something a module draws in the DatasetControl. */
+export interface IDatasetControlSurface {
+    key: string;
+    /** What it draws, or `null` while the module has nothing to show. */
+    onRender: () => JSX.Element | null;
+}
+
+/** A hook over what the modules draw in the DatasetControl. */
+export type DatasetControlSurfacesHook = (surfaces: IDatasetControlSurface[]) => void;
+
+export interface IDatasetControlHooks {
+    /** What the modules draw in the DatasetControl. */
+    readonly surfaces: IHookPoint<DatasetControlSurfacesHook>;
+}
+
 /** The DatasetControl as its consumer drives it; a new one for every mount. */
 export interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The parts rendered inside the control. */
@@ -106,14 +120,17 @@ export interface IDatasetControl<TData = unknown> extends IRuntime {
     readonly editColumns: IEditColumns;
     /** The modules the control loaded, by name. */
     readonly modules: IDatasetControlModuleLocator;
-    /** What modules draw in the control. */
-    readonly surfaces: IDatasetControlSurfaces;
+    readonly hooks: IDatasetControlHooks;
     /** What the control provides by key; observe `provider` to reach it before its first page loads. */
     readonly services: IDatasetControlServiceRegistry;
     /** The provider shown; throws until `onLoad` has handed it over, so read it from `onReady` on. */
     readonly provider: IDataProvider;
+    /** The store `onLoad` returned; throws until it has returned, so read it from `onReady` on. */
+    readonly store: IDatasetControlStore;
     /** The views of this mount, from `onLoad`; empty before they loaded. */
     getViews(): IDatasetControlView[];
+    /** Everything the modules draw in the control, in order. */
+    getSurfaces(): IDatasetControlSurface[];
     /** The view the provider shown is for. */
     getViewId(): string | undefined;
     /** That view as it was resolved, with its columns and data. */
@@ -133,13 +150,8 @@ export interface IDatasetControl<TData = unknown> extends IRuntime {
 }
 
 export interface IDatasetControlServiceMap {
-    runtime: IDatasetControl;
     /** The provider `onLoad` handed over, there before its view resolves. */
     provider: IDataProvider;
-    /** The store `onLoad` returned. */
-    store: IDatasetControlStore;
-    labels: Pick<LabelsService, 'getLabels'>;
-    surfaces: Surfaces;
 }
 
 export type IDatasetControlServiceRegistry = IServiceRegistry<IDatasetControlServiceMap>;

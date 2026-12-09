@@ -2,7 +2,7 @@ import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } fro
 import type { IColumn } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IDatasetControlServiceRegistry } from "../../runtime/interfaces";
+import type { IDatasetControl } from "../../runtime/interfaces";
 import { EditColumnsSession } from "./EditColumnsSession";
 
 /** What the column editor raises. */
@@ -12,7 +12,7 @@ export interface IEditColumnsEvents {
 }
 
 export interface IEditColumnsParameters {
-    services: IDatasetControlServiceRegistry;
+    datasetControl: IDatasetControl;
     provider: IDataProvider;
 }
 
@@ -49,7 +49,7 @@ export interface IEditColumns {
 /** Whether the column editor is open, and the edit it holds while it is. */
 export class EditColumns implements IEditColumns {
     public readonly events: IEventEmitter<IEditColumnsEvents> = new EventEmitter<IEditColumnsEvents>();
-    private _services: IDatasetControlServiceRegistry;
+    private _datasetControl: IDatasetControl;
     private _provider: IDataProvider;
     private _session?: EditColumnsSession;
     public readonly hooks = {
@@ -58,7 +58,7 @@ export class EditColumns implements IEditColumns {
     };
 
     constructor(parameters: IEditColumnsParameters) {
-        this._services = parameters.services;
+        this._datasetControl = parameters.datasetControl;
         this._provider = parameters.provider;
     }
 
@@ -90,7 +90,7 @@ export class EditColumns implements IEditColumns {
             this._session?.save();
             this.close();
             //the next mount restores the setup this one keeps as it goes
-            await this._services.get('runtime').reload();
+            await this._datasetControl.reload();
         });
     }
 

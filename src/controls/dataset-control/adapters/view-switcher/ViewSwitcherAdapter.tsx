@@ -24,7 +24,7 @@ export interface IViewSwitcherAdapterProps {
 export const ViewSwitcherAdapter = (props: IViewSwitcherAdapterProps) => {
     const runtime = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
-    const viewSwitcher = useProvidePart(runtime, 'viewSwitcher', () => new ViewSwitcher({ services: runtime.services, enableSetDefault: props.enableSetDefault }));
+    const viewSwitcher = useProvidePart(runtime, 'viewSwitcher', () => new ViewSwitcher({ datasetControl: runtime, enableSetDefault: props.enableSetDefault }));
     const labels = useLabels(VIEW_SWITCHER_LABELS);
     const views = viewSwitcher.getViews();
     const currentView = viewSwitcher.getView();

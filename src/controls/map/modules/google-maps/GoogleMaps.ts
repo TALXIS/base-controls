@@ -51,7 +51,7 @@ export class GoogleMaps implements IGoogleMaps {
     private _resolveInstanceReady?: () => void;
 
     constructor(parameters: IGoogleMapsConstructorParameters) {
-        this._viewport = parameters.map.services.get('viewport');
+        this._viewport = parameters.map.viewport;
         this._parameters = parameters.parameters;
         this._stopListening = this._viewport.events.addEventListener('onViewRequested', this._onViewRequested);
         parameters.map.lifecycle.waitUntil(new Promise<void>(resolve => this._resolveInstanceReady = resolve));
