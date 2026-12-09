@@ -1,0 +1,92 @@
+# Gaps
+
+What the design asks for and the code does not do, by milestone of the [roadmap](roadmap.md).
+
+This is the only document here that describes the code as it is. It was read on the branch that becomes the next
+major version, and on the TALXIS host as deployed.
+
+## Rules
+
+- DO remove a row in the pull request that closes it. This document gets shorter
+- DO add a row when the design gains something the code lacks
+- DO say what the code does, with the name that does it
+- DO NOT write here who works on a gap or when. That is in the issue tracker; an issue names the row
+- DO refer to a row by its identifier. An identifier is not reused
+
+## 1. One package that installs
+
+| Id | Design | Code |
+|---|---|---|
+| C101 | A new project installs the published package | The data layer is a dependency on a file path inside the repository, which the packed package does not carry |
+| C102 | The source of every layer is in this repository | The data layer is a prebuilt archive under `vendor/`. `./data` re-exports it |
+| C103 | Tests on every pull request | No unit or component tests. Checks exist for layers, exports, documentation and a consumer build |
+| C104 | One implementation of each composite among the exports | `Form` and `FormV2` are both exported. An older FetchXML provider and a newer strategy layer coexist. `legacy/` is exported |
+| C105 | A small public API | The root entry point exports implementation classes beside components |
+| C106 | What is on the default branch is what is published | The composites below exist on one long-lived branch only |
+
+## 2. Declarations render
+
+| Id | Design | Code |
+|---|---|---|
+| C201 | The control of a cell comes from the declaration | `XrmForm` picks the control by the data type of the column. The class identifier is parsed and not used |
+| C202 | A cell without a column is a control like any other | A subgrid, a quick view or a web resource shows a fixed bar |
+| C203 | Header, footer, events, libraries, form selection | Not drawn, not run |
+| C204 | A view renders from a saved query | Views are handed in as objects by a callback. No composite takes a saved query |
+| C205 | The command bar renders command definitions | `Ribbon` takes commands from a callback |
+| C206 | Navigation from a sitemap; the app | None in this repository |
+| C207 | Dashboards and charts | None |
+| C208 | An unsupported declaration shows as a placeholder that names it | Dropped or replaced by a generic bar |
+| C209 | Every composite is bindable in Microsoft's host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The controls built on them are packaged outside this repository |
+| C210 | An application reports which of its parts are still first-party | No report |
+
+## 3. Host services and shell
+
+| Id | Design | Code |
+|---|---|---|
+| C301 | The Xrm client API and the context are implemented here, over a transport | The shapes exist (`createXrm`, `createPcfContext`). Web API, table metadata and navigation calls throw "not implemented" |
+| C302 | Shell and pages are in this repository | They are in the TALXIS host, tied to its addresses, its sign-in and its globals |
+| C303 | Control loader and script loader are in this repository | In the TALXIS host. Here a nested control can be loaded by manifest for the data type of a field only |
+| C304 | No component reads a global or tests for a host | `window.Xrm` is read directly in about fifteen places. The data layer tests for one particular host |
+| C305 | The in-memory provider evaluates queries and answers metadata requests | It applies one level of filter conditions. There is no FetchXML evaluator and no in-memory Xrm; consumers wrote their own |
+| C306 | A call the host does not implement fails by name | Several return nothing |
+| C307 | A prototype tool contains no renderer | One carries its own shell, pages, in-memory Xrm and solution reader |
+
+## 4. Any back end
+
+| Id | Design | Code |
+|---|---|---|
+| C401 | Metadata comes through one provider over Dataverse's metadata API | Two providers: one over the Xrm client API of Microsoft's host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
+| C402 | The transport can be replaced | One seam exists in the newer strategy layer (`IDataverseTransport`); the rest calls `Xrm.WebApi` or `context.webAPI` where it stands |
+| C403 | A running screen follows changes of metadata | No mechanism |
+
+## 5. One look
+
+| Id | Design | Code |
+|---|---|---|
+| C501 | Every drawn value is a token | Styles are written per component against a theme object. No token layer |
+| C502 | A theme sets brand, logo, navigation layout, density and width | The theme builder takes three colors. The TALXIS host has a richer theme of its own, outside this repository |
+| C503 | A component works on any surface and in a dark theme | The TALXIS host fixes surfaces to white |
+| C504 | A change of theme applies completely to a mounted screen | Partly applied in the grid |
+| C505 | One generation of the design system in a page | Two are loaded side by side in the TALXIS host |
+| C506 | The look is verified by comparing rendered stories | Not done |
+
+## 6. Guardrails
+
+| Id | Design | Code |
+|---|---|---|
+| C601 | Lint rules ship with the package | None. The checks that exist run only in this repository |
+| C602 | Every composite has a strict tier | `XrmForm` is one. The others take callbacks for what a declaration says |
+| C603 | The level of every screen of an application can be listed | No report |
+
+## 7. Current platform libraries
+
+| Id | Design | Code |
+|---|---|---|
+| C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system |
+
+## 8. Other surfaces
+
+| Id | Design | Code |
+|---|---|---|
+| C801 | The structure of a page is available as data | Not exposed |
+| C802 | Fields, commands, tabs and views carry stable addresses from the metadata | No documented scheme |

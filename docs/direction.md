@@ -1,0 +1,245 @@
+# Direction
+
+This document states the purpose of the repository, what it owns, its principles and the checklist for reviewing a
+change. It describes the intended design; what is implemented is in the code and the issue tracker. The name of the
+package is expected to change. Nothing here depends on it; the text says "the client".
+
+- DO read this document before starting work on an issue or a pull request
+
+| Document | Subject |
+|---|---|
+| [architecture.md](architecture.md) | Layers, hosts, renderers, extension, look |
+| [roadmap.md](roadmap.md) | Milestones in order |
+| [gaps.md](gaps.md) | What the design asks for and the code does not do |
+
+The client is one of three parts. The other two come first where they overlap.
+
+| Part | Repository | Subject |
+|---|---|---|
+| Kernel | [TALXIS/platform-metadata](https://github.com/TALXIS/platform-metadata) | What solutions mean: components, layers, effective metadata, validation |
+| Back end | [TALXIS/platform-runtime](https://github.com/TALXIS/platform-runtime) | The data API and the metadata API over the wire, compatible with Dataverse |
+| Client | this repository | Rendering an application from its metadata, and the components for everything beyond |
+
+In this repository "runtime" means the runtime of a control. The services of the back end are called the back end.
+
+## Purpose
+
+The client renders a model-driven application from its metadata, and is the set of components from which anything
+the metadata cannot express is built.
+
+| Subject | Decision |
+|---|---|
+| Input | The metadata of an application: apps, sitemaps, forms, views, commands, control bindings, themes. Dataverse's declarations, extended by addition only |
+| Output | One look and one behavior on every screen of every application |
+| Contract with code | The Power Apps component framework and the Xrm client API. A component written against them runs in every host |
+| Excluded | Interpreting solutions, access to data other than through the host, and rules that must hold for every caller |
+
+## Rationale
+
+A coding agent generates a front end in minutes. What it generates differs from screen to screen, carries its own
+data access and its own rules, and belongs to whoever generated it. Ten such applications are ten products to
+maintain.
+
+A vendor answerable for a system needs the opposite: the same application every time, little code per application,
+and an upgrade that does not break it. An application described by metadata can be rendered, checked, tested and
+upgraded by the platform. An agent that assembles metadata from existing pieces produces something supportable. Code
+is for what metadata cannot say, and then it is built from the same pieces, under the same host.
+
+The same description serves callers that never open a screen: an API client, an agent, a conversation.
+
+## Ownership
+
+| Concern | Owner |
+|---|---|
+| Field controls, forms, grids and other dataset controls, the command bar | client |
+| Pages: form, view, dialog, dashboard, a control as a page | client |
+| Shell: layout, navigation from the sitemap, app switching, notifications, panels | client |
+| Host services: the component framework context and the Xrm client API over a back end, loading of controls and scripts, routing | client |
+| The look: tokens, themes, density, layouts | client |
+| Data access in the browser: records, datasets, providers, building FetchXML, formatting | client |
+| Reading metadata in the browser, through one provider interface | client |
+| Guardrails for code that extends the client: public API, lint rules, guidance for agents | client |
+| Forms, views, sitemaps, apps, commands and themes as components; their validation, layering and merge | kernel |
+| Declared rules that hold for every caller, and the application contract | kernel declares, back end enforces |
+| The data API, the metadata API over the wire, security, sign-in, files | back end: Dataverse or platform-runtime |
+| One deployment of a host: its addresses, identity provider and tenant settings | the application that deploys it |
+| Scaffolding, command line, design and prototype tools | their own repositories |
+| Acceptance test bindings | [TALXIS/tools-testkit-ui](https://github.com/TALXIS/tools-testkit-ui) |
+
+Three rules follow from the table.
+
+- DO render in this repository only. A tool that shows an application, a prototype included, uses the shell and the
+  components from here and contains no renderer of its own
+- DO reach data and metadata through host services. A component contains no address, no token and no HTTP request
+- DO NOT put into the client a rule that an API client or an agent would have to obey as well. It is declared in the
+  metadata and enforced by the back end; the client shows it
+
+## Principles
+
+### 1. Declarations first
+
+A screen that can be declared is declared.
+
+- DO render every part of an application from its metadata with no code written for that application: navigation
+  from the sitemap, forms from FormXml, views from saved queries, commands from their definitions, the look from a
+  theme
+- DO use Dataverse's declarations as they are. An extension is an addition that Microsoft's client ignores, such as a
+  control parameter, never a second format for something Dataverse already describes
+- DO NOT introduce a file or a table that describes an application beside its solution components
+- DO treat every callback that hands a component what a declaration already says as a gap in the renderer
+- DO give every composite a declarative entry: it takes a declaration and its bindings and needs nothing else
+
+Test: an application made only of solution components renders completely, in every host, with no code of its own.
+
+### 2. One look
+
+The client has an opinion on how an application looks, and applies it without exception.
+
+- DO draw the same thing the same way on every screen, in every application and in every host
+- DO take every color, size, space and font from tokens. A component has no literal of its own
+- DO express what a customer may change as a theme: brand colors, logo, navigation layout, density. A theme is a
+  declared component, not code and not a style sheet
+- DO NOT offer styling for one screen. A need for it is a missing option of the theme or a missing component
+- DO treat accessibility, keyboard use and localization as part of the look, with the same rule: built once, in the
+  component
+- AVOID a custom style sheet. Where a host allows one it is outside what is supported
+
+Test: a screen built by an agent from standard components cannot be told apart from one built by hand.
+
+### 3. Host and component
+
+The component framework context and the Xrm client API are the contract between a component and the page it runs
+in.
+
+- DO write every component against that contract and nothing else of the host
+- DO let the host provide navigation, data access, metadata, dialogs, formatting, user settings, resources and the
+  theme. A component does not reimplement any of it
+- DO NOT read a global, test for a particular host or branch on one inside a component
+- DO implement the contract once, as host services in this repository, over a transport that can be replaced
+- DO name what Microsoft names with Microsoft's names: PCF, Xrm, Dataverse. A new name needs a reason
+
+Test: a control moved between Microsoft's Unified Interface, the TALXIS host and a test harness needs no change.
+
+### 4. Levels of extension
+
+There are six ways to build a screen. Each costs more to own than the one before.
+
+| Level | What is written | Made of |
+|---|---|---|
+| 1 Declared | A form, a view, a sitemap, an app, a command, a theme | Metadata |
+| 2 Configured | A standard control chosen for a column, a subgrid or a view, with parameters | Metadata |
+| 3 Extended | A standard control changed through its own extension model: slots, hooks, modules | Code, shipped as a control |
+| 4 Custom control | A new control bound to a column or a dataset | Code, shipped as a control |
+| 5 Custom page | A control as a whole page, with or without the navigation and command bar of the host | Code, shipped as a control |
+| 6 Custom application | A layout of its own, built from the same components on the same host services | Code |
+
+- DO use the lowest level that meets the requirement, and state the reason for each level above the second in the
+  pull request
+- DO keep the contract of principle 3 at every level. Code at level 6 still gets navigation, data and the theme from
+  the host
+- DO make moving one level up small: a cell before a section, a section before a tab, a tab before a page
+- DO NOT skip levels because code is quick to generate. The cost is in owning it
+- DO push back on levels 3 to 6 as the party answerable for the system. They exist so that nothing is impossible,
+  not so that they are used
+
+Test: for any screen, the level of each of its parts can be listed by a tool.
+
+### 5. Same component in every host
+
+- DO ship a component so that it runs as a control in Microsoft's Unified Interface, in the TALXIS host, in a
+  custom application and in a test harness, from one source
+- DO keep the hosts identical in look and behavior where both render the same declaration. A difference is a defect
+  or a documented limit of one host
+- DO build prototypes from the real components on sample data. A prototype that looks different from the product
+  misleads
+- DO make every field control and every composite bindable in Microsoft's host in place of Microsoft's own: for a
+  column, for a subgrid or a view, for a form, for a page
+- DO let an application that runs in Microsoft's host adopt the client one binding at a time. A replacement is a
+  control binding in the metadata, level 2, and is undone the same way
+- DO NOT require a move to another host in order to use a component
+
+Test: one acceptance test passes against every host that renders the declaration. An application in Microsoft's host
+with every replaceable part replaced looks and behaves as it does in the TALXIS host.
+
+### 6. Any back end that speaks Dataverse
+
+- DO reach the back end through Dataverse's Web API and Dataverse's metadata API, by way of the host services
+- DO run unchanged against Dataverse, against platform-runtime and against an in-memory provider with sample data
+- DO read metadata through one provider interface. A service that composes metadata for one host is an optimization
+  behind that interface, not the contract
+- DO NOT parse solution files, merge layers or validate declarations in the browser. A form arrives from the API as
+  the kernel resolved it
+- DO follow changes: when the metadata changes, a running application refetches the changed components and keeps the
+  route, the open record and what the user typed
+
+Test: a host pointed at a local back end renders an application from source on disk, and a changed label appears
+without a reload.
+
+### 7. No rule only on a screen
+
+- DO show rules; do not own them. Required, read-only, visible, valid and allowed come from the metadata and the back
+  end
+- DO prefer a declared rule to a script. Form scripts and command scripts are supported for compatibility and are the
+  last choice
+- DO keep the structure of a screen available as data: which fields, commands and views a user has in front of them.
+  An agent or a conversation is given the same application from the same description
+- DO keep stable, documented hooks for automation on every component, so that a test or an agent addresses a field or
+  a command by its name in the metadata
+
+Test: what a user can do on a screen can be listed and done without the screen.
+
+### 8. Built for agents
+
+Most code that uses the client will be written by coding agents.
+
+- DO keep a public API that is small, typed, documented with a runnable example for each entry and stable across
+  minor versions
+- DO offer each composite at more than one tier: a strict one that takes declarations and switches, and a free one
+  that exposes its parts. Guidance and tooling for agents point at the strict tier
+- DO check code that extends the client with lint rules that ship with it: public entry points only, no styling past
+  the tokens, no global access, no data access past the host
+- DO make a bypass explicit and visible in review. Code that bypasses a check is outside what the vendor supports on
+  upgrade
+- DO ship the guidance for agents with the version it describes, and check it against the code
+
+Test: an agent that follows the shipped guidance produces code that passes the shipped rules.
+
+### 9. One package, in layers
+
+- DO ship one package with one version. Entry points separate what an application pays for; layers separate what
+  code may know
+- DO put a heavy or separately licensed dependency behind its own entry point
+- DO enforce the layers by a check: a lower layer never imports a higher one
+- DO NOT split a package to express a boundary. A second package is justified by a different licence, a different
+  release cadence or a consumer that must not receive the rest
+- DO delete what a consolidation replaces, in the same change
+
+Test: an application that uses only field controls loads no grid, no chart and no map.
+
+### 10. Operation
+
+- DO prefer the application with fewer customizations. It is cheaper to run, to support and to upgrade
+- DO let an application take a new version of the client without a change to its metadata
+- DO version by the public API. A breaking change comes with the rewrite for consumers, preferably automated
+- DO NOT generate a project into a customer's repository for what the shell can render from metadata
+
+Test: an application at level 1 or 2 moves to a new version with no work.
+
+## Review checklist
+
+The description of a pull request states the following, where it applies.
+
+| # | Subject | Statement | Principle |
+|---|---|---|---|
+| 1 | Declaration | Whether the change lets something be declared that needed code before, or the reverse | 1 |
+| 2 | Format | Whether it reads Dataverse's declaration as it is; an addition is named | 1 |
+| 3 | Look | Whether every value it draws with comes from tokens, and whether any screen can now differ from another | 2 |
+| 4 | Host | Whether a component gained knowledge of a host, a global or an address | 3 |
+| 5 | Level | The level of extension it adds to or serves | 4 |
+| 6 | Hosts | The hosts it was run in | 5 |
+| 7 | Back end | Whether it works against an in-memory provider and against a back end other than Dataverse | 6 |
+| 8 | Rule | Whether it adds a rule that an API client would not see | 7 |
+| 9 | Public API | What it adds to, changes in or removes from the public API, with the rewrite for consumers | 8, 10 |
+| 10 | Agent | Whether the guidance for agents and the lint rules were changed with it | 8 |
+| 11 | Layer | The layer it belongs to, and what an application that does not use it now loads | 9 |
+| 12 | Scope | Whether it belongs in the kernel or the back end instead | Ownership |

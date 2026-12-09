@@ -1,0 +1,257 @@
+# Architecture
+
+This document describes the intended structure of the client: its layers, what a host is, how declarations become
+screens, how code extends them, and the look. The principles are in [direction.md](direction.md). The extension model
+of a single control, with its vocabulary (runtime, module, part, service, hook, slot, surface, adapter), is in the
+guidance for agents that ships with the package and is not repeated here.
+
+## Structure
+
+```text
+ hosts          Microsoft's Unified Interface | TALXIS host | custom application | test harness | local host
+ ---------------------------------------------------------------------------------------------------------
+ host services  component framework context, Xrm client API, control and script loading, routing
+ shell          layout, navigation, app switching, notifications, panels
+ pages          form page, view page, dialog, dashboard, control page
+ composites     form, dataset control, grids, command bar, map, gantt
+ fields         one control for each column type
+ ui             drawing only: takes props, knows nothing
+ data           records, datasets, providers, FetchXML, formatting, metadata provider
+ theme, labels  tokens and themes; texts and their languages
+ core           the machinery of a control: hooks, services, events, state
+```
+
+A layer imports from the layers beneath it and never from one above. A check in the build enforces it.
+
+| Layer | May know | May not know |
+|---|---|---|
+| core, theme, labels | Nothing of Dataverse | Anything above |
+| data | The types of the component framework and of the Xrm client API | Any component, any host |
+| ui | Tokens and its own props | Data, metadata, the context |
+| fields | The component framework contract of one control | Forms, grids, pages |
+| composites | Fields, data, the declaration they render | Pages, the shell, a host |
+| pages | Composites, the page inputs of `Xrm.Navigation` | The shell, a back end |
+| shell | Pages, the sitemap, the app | A back end |
+| host services | Everything beneath, and one transport | A particular deployment |
+
+- DO keep a host out of every layer beneath host services. Microsoft's Unified Interface supplies its own shell, pages
+  and host services; the layers from composites down run inside it as controls
+- DO NOT let a composite fetch what a page should hand it, or a page what the host should hand it
+
+## Hosts
+
+A host is the page a component runs in. It provides the component framework context and the Xrm client API.
+
+| Host | Shell and pages | Host services | Back end |
+|---|---|---|---|
+| Microsoft's Unified Interface | Microsoft's | Microsoft's | Dataverse |
+| TALXIS host | From this repository | From this repository | Dataverse or platform-runtime, behind the deployment's own gateway |
+| Custom application | Its own layout, pages from this repository where wanted | From this repository | The same |
+| Local host | From this repository | From this repository | platform-runtime on the same machine, or an in-memory provider |
+| Test harness | None | From this repository, over an in-memory provider | None |
+
+- DO build every host except Microsoft's from the same shell, pages and host services. A host adds its addresses, its
+  sign-in and its deployment, and nothing a user sees
+- DO NOT write a second shell for prototypes, demos or tests. The local host is the product on another back end
+- DO provide what a component may ask of a host through the documented surface only: `context.webAPI`,
+  `context.navigation`, `context.utils`, `context.formatting`, `context.userSettings`, `context.resources`,
+  `context.mode`, `context.fluentDesignLanguage`, and `Xrm.WebApi`, `Xrm.Navigation`, `Xrm.Utility`, `Xrm.App`,
+  the form context
+- DO say what a host does not implement. A call that is not implemented fails with an error that names it; it never
+  returns nothing
+- DO keep additions to Microsoft's surface in one namespace of their own, documented, and absent from components
+  meant to run in Microsoft's host
+
+### Replacement in Microsoft's host
+
+Microsoft's host lets a control be bound where its own would be drawn. The client uses that to replace first-party
+parts one at a time, in an application that stays where it is.
+
+| Replaced | Bound as | Declared in |
+|---|---|---|
+| The control of a column | A field control | The form |
+| A subgrid or the grid of a view | A dataset control | The form, or the control configuration of the table |
+| A form | The form composite as one control filling the form | The form |
+| A page | A control opened as a page | The sitemap entry or the navigation call |
+| Navigation, command bar, dialogs of the host | Not replaceable there | Available in the TALXIS host |
+
+- DO deliver the controls of the client as a solution as well, so that an environment registers them and a binding
+  can name them
+- DO make a replacement equal in behavior to what it replaces before it is offered, and better where the client has
+  an opinion. A difference is documented with the control
+- DO keep a replacement free of code in the application: the binding and its parameters are all there is
+- DO report, for an application, which parts are still the first-party ones. When none are left, the application
+  runs in the TALXIS host unchanged
+
+### Host services
+
+| Service | Responsibility |
+|---|---|
+| Transport | The only code that sends a request. Dataverse's Web API and metadata API; replaceable by an in-memory one |
+| Web API | `Xrm.WebApi` and `context.webAPI` over the transport: records, FetchXML and OData queries, actions, files |
+| Metadata | Tables, columns, forms, views, apps, sitemaps, commands, control manifests, through one provider interface with a cache that follows changes |
+| Navigation | `Xrm.Navigation` and `context.navigation`: pages, dialogs, panels, lookups, errors. A page input is the route |
+| Control loader | Resolves the control of a cell or a view to an implementation, reads its manifest, builds its context and parameters, loads its bundle and resources |
+| Script loader | Loads the libraries a form or a command names and runs their handlers with the form context, isolated from the host |
+| Settings | User settings, languages, formatting, organization settings, environment variables |
+| Theme | Resolves the theme of the app into tokens and into `fluentDesignLanguage` |
+
+## Declarations and renderers
+
+| Declaration | Renderer | Notes |
+|---|---|---|
+| App | Shell | Which sitemap, which components, which theme |
+| Sitemap | Navigation | Areas, groups, subareas; each subarea is a page input |
+| Form, as FormXml | Form composite, on a form page or in a dialog | Header, tabs, columns, sections, rows, cells, footer; events and libraries; every form type |
+| Control binding in a form cell or a view | Control loader | The class identifier or the custom control name selects the control; its parameters come from the declaration |
+| View, as a saved query | Dataset control, on a view page or as a subgrid | Query and layout; quick find, lookup and associated views; personal views |
+| Command definitions | Command bar | Buttons, flyouts, rules; on a form, a view, a subgrid and the app |
+| Dashboard | Dashboard page | |
+| Chart | Chart control | |
+| Theme | Theme service | |
+| Labels | Labels | Every text a component draws, in the languages of the user |
+
+- DO resolve the control of a cell from the declaration: the control the form names, else the standard control of the
+  column type. A cell without a column, such as a subgrid, a quick view or a web resource, is resolved the same way
+- DO render a declaration the client does not support as a visible placeholder that names it, and report it. Nothing
+  is dropped silently
+- DO keep one implementation of each renderer. Two generations of one composite coexist only for the length of a
+  migration, and the older one is not exported
+- DO accept the form as the API delivers it. The typed reader of FormXml in this repository reads that one document;
+  it does not validate, merge or layer
+
+## Pages and navigation
+
+A page is addressed by the page input of `Xrm.Navigation.navigateTo`: a record, a list, a dashboard, a web resource, a
+custom page, a control.
+
+- DO make the page input the only way to open a page, from a sitemap entry, a command, a script or a link. The
+  address in the browser is that input
+- DO open the same page as a main page, a dialog or a side pane from one implementation
+- DO let a page be shown without the navigation and command bar of the host, as an option of the navigation call and
+  of the sitemap entry, for a control that fills the screen
+- DO NOT carry feature switches in an address that the declaration can carry
+
+## Extension
+
+The levels of extension are in [direction.md](direction.md#4-levels-of-extension). This section says how each is
+reached.
+
+| Level | Where the change is written | How the host finds it |
+|---|---|---|
+| 1 Declared | A solution component | The metadata API |
+| 2 Configured | A control binding with parameters, in a form or a view | The control loader |
+| 3 Extended | A control that wraps a standard composite and uses its slots, hooks and modules | Registered as a control; bound at level 2 |
+| 4 Custom control | A control with a manifest | The same |
+| 5 Custom page | A control opened as a page | A page input |
+| 6 Custom application | An application that mounts the provider stack and composes components | Its own entry point |
+
+- DO ship code at levels 3 to 5 as a control with a manifest, so that the host, Microsoft's included, loads it the
+  same way and the metadata says where it is used
+- DO expose the parts of a composite as slots, with each default exported, so that replacing one part does not mean
+  copying the rest
+- DO give each composite two tiers of entry
+
+| Tier | Takes | Gives up |
+|---|---|---|
+| Strict | A declaration, bindings, switches for features | Access to the drawn parts |
+| Free | The same parts, composed by the caller | Nothing |
+
+- DO point guidance, examples and tooling for agents at the strict tier
+- DO keep everything not exported from a documented entry point private, and check it
+
+### Guardrails
+
+Rules that ship with the package and run in the consumer's build and in pull request checks.
+
+| Rule | Purpose |
+|---|---|
+| Imports only from documented entry points | The public API stays the public API |
+| No color, size, space or font outside the tokens; no style sheet | One look |
+| No `window`, no global `Xrm`, no request outside the host services | A component runs in every host |
+| No test for a particular host | The same |
+| No rule on data that the metadata could declare | Every caller sees one behavior |
+| A level above the second carries a stated reason | Code is the exception |
+
+- DO make a suppression carry a reason and show in review
+- DO report, for an application, the level of every screen and every suppression. The vendor's support of an upgrade
+  covers what passes the rules
+
+## Look
+
+| Element | Decision |
+|---|---|
+| Tokens | Every drawn value is a token: color, type, space, size, radius, elevation, motion. Components reference tokens, never values |
+| Theme | A declared component that sets brand colors, logo, favicon, navigation layout, density and content width. It resolves to tokens once, in the theme service |
+| Surfaces | The areas of the shell: navigation, command bar, page, form header, panel. A theme colors a surface; a component reads the surface it is on |
+| Layouts | A fixed set of shell layouts and page layouts, chosen by declaration |
+| Density | A property of the theme and of the user, not of a component |
+| Icons | One set, by name |
+| Texts | Through labels, in every language the client supports; a consumer adds or rewords a text, it does not edit a component |
+| Accessibility | Keyboard, focus, contrast and screen reader support are properties of each component and are tested there |
+
+- DO make a component work on any surface and in a dark theme. A component assumes no background
+- DO apply a change of theme to a mounted screen completely
+- DO keep one generation of the design system in a page. Where a host supplies another, the theme service maps it
+- DO verify the look by comparing rendered stories, in each theme and density, on every change
+
+## Data and metadata
+
+- DO read and write records through data providers, which reach the back end only through the Web API service of
+  the host
+- DO provide an in-memory provider that evaluates FetchXML and OData filters over sample records and answers metadata
+  requests in the shapes of the Xrm client API. Stories, tests and prototypes use it
+- DO read metadata through the metadata provider. An implementation exists for Dataverse's metadata API; one that
+  uses a composed service of a deployment is an optimization with the same results
+- DO cache metadata by version and refetch what changed when the back end reports a change. A running screen keeps
+  its route, its record and its unsaved input
+- DO NOT keep a second description of tables, forms or views in the client. Sample data is data; it comes in the
+  format the data migration tools use
+
+What the client asks of a back end is listed, request by request, in the reference of
+[platform-runtime](https://github.com/TALXIS/platform-runtime).
+
+## Logic on a screen
+
+| Kind | Standing |
+|---|---|
+| Declared rules: required, read-only, visible, valid, default | Rendered from metadata; enforced by the back end as well |
+| Command rules | Evaluated by the command bar from their definitions |
+| Form scripts and command scripts | Loaded and run for compatibility, with the form context. The last choice for new work |
+| Logic inside a custom control | Allowed for presentation. A rule about data belongs in the metadata |
+
+- DO run scripts isolated from the host's own globals
+- DO report, for an application, the logic that exists only in scripts and controls. Other callers will not have it
+
+## Other surfaces
+
+A person at a screen is one caller among several.
+
+- DO expose, for the page a user is on, its structure as data: fields with their state, commands with their
+  availability, views with their columns
+- DO give every field, command, tab and view a stable address taken from the metadata, present in the rendered
+  page, for tests and for agents
+- DO keep the step bindings of [TALXIS/tools-testkit-ui](https://github.com/TALXIS/tools-testkit-ui) passing against
+  every host. A scenario written once runs on all of them
+- CONSIDER rendering the same declarations in a conversation: a form as questions, a view as a result, a command as
+  an action. The application contract of the kernel is the source, not the screen
+
+## Packaging
+
+- DO publish one package. Entry points: the base for fields and forms, and one for each heavy or separately licensed
+  family such as the grid, the gantt and the maps
+- DO take React and the design system as peers, in the versions the hosts supply
+- DO keep the source of every layer in this repository. Nothing is consumed as a prebuilt archive
+- DO ship the guidance for agents, the lint rules and the label resources in the package
+- DO state the licence of each entry point and of what it depends on. A dependency that needs a key takes it from the
+  host
+
+## Testing
+
+| Kind | Proves |
+|---|---|
+| Unit tests of data, core and host services | Behavior without a browser |
+| Component tests on the in-memory provider | A composite renders a declaration and reacts to input |
+| Rendered stories compared by image | The look, in each theme and density |
+| Acceptance scenarios | The same behavior in every host |
+| A consumer build of the packed package | It installs and its documented entry points resolve |
