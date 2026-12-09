@@ -16,6 +16,4 @@ export const GRID_MODULE_PRIORITY = {
     grouping: module + 60,
     aggregation: module + 70,
     clipboard: module + 80,
-    //wraps every column the modules made
-    rowSelectionGate: module + 90,
 } as const;

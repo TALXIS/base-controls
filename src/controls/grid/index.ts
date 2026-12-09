@@ -18,7 +18,7 @@ export type { IGridControl } from './adapters/cell/control/GridControl';
 export type { IColumnHeaders, IColumnHeaderAdornment, IColumnMenuSection, GridColumnMenuSectionsHook, GridColumnHeaderThemeHook, GridColumnHeaderAdornmentsHook } from './adapters/column-header/root/ColumnHeaders';
 export type { IColumnHeader, IColumnHeaderEvents } from './adapters/column-header/root/ColumnHeader';
 export type { IHeaderTheme } from './adapters/column-header/theme/HeaderTheme';
-export type { IColumns, IColumnsEvents, GridColumnDefinitionsHook, IGridColumnContext, IGridColumnControlContext, IGridColumnModeControl, IGridColDef } from './runtime/columns';
+export type { IColumns, IColumnsEvents, GridColumnDefinitionsHook, GridMouseEventSuppressor, IGridColumnContext, IGridColumnControlContext, IGridColumnModeControl, IGridColDef } from './runtime/columns';
 export { DEFAULT_COLUMN_WIDTH, getColumnContext } from './runtime/columns';
 export type { IRows, IRowsEvents, IGridRowHeight, GridRowHeightHook, GridRowClassRule } from './adapters/row/Rows';
 export type { IGridValidation, GridValidationHook } from './runtime/validation';

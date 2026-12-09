@@ -144,8 +144,7 @@ export class RowSelection implements IRowSelection {
 
     private _addHooks(): void {
         this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.rowSelection);
-        //after every module, so it reaches the columns they add
-        this._grid.columns.hooks.definitions.add(this._onGateClickSelection, GRID_MODULE_PRIORITY.rowSelectionGate);
+        this._grid.columns.addMouseEventSuppressor(this._isClickSelectionSuppressed);
         this._grid.hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.rowSelection);
     }
 
@@ -176,20 +175,8 @@ export class RowSelection implements IRowSelection {
         }));
     };
 
-    /** Keeps the clicks that mean something else from reaching AG Grid's row-click selection. */
-    private _onGateClickSelection = (columnDefs: ColDef<IRecord>[]): void => {
-        for (const columnDef of columnDefs) {
-            const suppressMouseEventHandling = columnDef.cellRendererParams?.suppressMouseEventHandling;
-            columnDef.cellRendererParams = {
-                ...columnDef.cellRendererParams,
-                suppressMouseEventHandling: (params: SuppressMouseEventHandlingParams<IRecord>) =>
-                    !!suppressMouseEventHandling?.(params) || this._isClickSelectionSuppressed(params),
-            };
-        }
-    };
-
     //the checkbox, a cell's commands, a group's chevron and a plain click on a group row bypass AG Grid's selection
-    private _isClickSelectionSuppressed(params: SuppressMouseEventHandlingParams<IRecord>): boolean {
+    private _isClickSelectionSuppressed = (params: SuppressMouseEventHandlingParams<IRecord>): boolean => {
         const event = params.event as MouseEvent;
         if (event.type !== 'click') {
             return false;
@@ -198,7 +185,7 @@ export class RowSelection implements IRowSelection {
         const hasModifier = event.ctrlKey || event.metaKey || event.shiftKey;
         const isGroupRow = !!this._grid.modules.find('grouping')?.isGroupRow(params.node);
         return this.isSelectionColumn(params.column?.getColId()) || isCommand || (isGroupRow && !hasModifier);
-    }
+    };
 
     private _onGridApiAvailable(): () => void {
         const provider = this._provider;

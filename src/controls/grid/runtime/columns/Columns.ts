@@ -1,4 +1,4 @@
-import { CellDoubleClickedEvent, ColDef, Column, EditableCallbackParams, ProcessUnpinnedColumnsParams, SuppressHeaderKeyboardEventParams, SuppressKeyboardEventParams, ValueFormatterParams, ValueGetterParams } from "ag-grid-community";
+import { CellDoubleClickedEvent, ColDef, Column, EditableCallbackParams, ProcessUnpinnedColumnsParams, SuppressHeaderKeyboardEventParams, SuppressKeyboardEventParams, SuppressMouseEventHandlingParams, ValueFormatterParams, ValueGetterParams } from "ag-grid-community";
 import { DataProvider, DataTypes, EventEmitter, IColumn, IDataProvider, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import deepEqual from 'fast-deep-equal/es6';
 import { HookRegistry, IAlignment, IEventSubscriber, IHookPoint, HOOK_PRIORITY } from "@core";
@@ -24,6 +24,9 @@ const MIN_SCROLLING_WIDTH = 50;
 /** A hook over the column definitions the grid is about to be given. */
 export type GridColumnDefinitionsHook = (columnDefs: ColDef<IRecord>[]) => void;
 
+/** Whether a mouse event in a cell is kept from AG Grid's own handling, such as row-click selection. */
+export type GridMouseEventSuppressor = (params: SuppressMouseEventHandlingParams<IRecord>) => boolean;
+
 export interface IColumnsParameters {
     grid: IGrid;
 }
@@ -48,6 +51,8 @@ export interface IColumns {
     readonly hooks: IColumnsHooks;
     /** Makes a column bound to no provider column, with the grid's defaults; `colDef` wins. */
     createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef;
+    /** Applies to every column, including those a consumer's hooks add, and keeps each column's own check. */
+    addMouseEventSuppressor(isSuppressed: GridMouseEventSuppressor): () => void;
     /** The definitions the grid is to be given, after every module has had its say. */
     getColumnDefinitions(): ColDef<IRecord>[];
     /** Writes the provider's columns through `update` and fires `onColumnsChanged`. */
@@ -60,6 +65,7 @@ export class Columns implements IColumns {
         definitions: new HookRegistry<GridColumnDefinitionsHook>(),
     };
     private _headers: IColumnHeaders;
+    private _mouseEventSuppressors: GridMouseEventSuppressor[] = [];
     public readonly events: IEventEmitter<IColumnsEvents> = new EventEmitter<IColumnsEvents>();
 
     constructor(parameters: IColumnsParameters) {
@@ -75,7 +81,12 @@ export class Columns implements IColumns {
     public getColumnDefinitions(): ColDef<IRecord>[] {
         const columnDefs = this._provider.getColumns().filter(column => !column.isHidden).map(column => this._getColumnDefinition(column));
         this.hooks.definitions.apply(columnDefs);
-        return columnDefs;
+        return this._mouseEventSuppressors.length === 0 ? columnDefs : columnDefs.map(columnDef => this._withMouseEventSuppressors(columnDef));
+    }
+
+    public addMouseEventSuppressor(isSuppressed: GridMouseEventSuppressor): () => void {
+        this._mouseEventSuppressors.push(isSuppressed);
+        return () => this._mouseEventSuppressors = this._mouseEventSuppressors.filter(suppressor => suppressor !== isSuppressed);
     }
 
     public updateColumns(update: (column: IColumn) => IColumn): void {
@@ -114,6 +125,12 @@ export class Columns implements IColumns {
             editable: !!colDef.cellEditor && !!editing && ((params: EditableCallbackParams<IRecord>) => editing.isEditorAvailable(params.data, params.colDef)),
             ...colDef,
         };
+    }
+
+    private _withMouseEventSuppressors(columnDef: ColDef<IRecord>): ColDef<IRecord> {
+        const isSuppressedByColumn: GridMouseEventSuppressor | undefined = columnDef.cellRendererParams?.suppressMouseEventHandling;
+        const suppressMouseEventHandling: GridMouseEventSuppressor = params => !!isSuppressedByColumn?.(params) || this._mouseEventSuppressors.some(isSuppressed => isSuppressed(params));
+        return { ...columnDef, cellRendererParams: { ...columnDef.cellRendererParams, suppressMouseEventHandling } };
     }
 
     private _getAlignment(column: IColumn): IAlignment {
