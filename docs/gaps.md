@@ -59,6 +59,8 @@ major version, and on the TALXIS host as deployed.
 | C401 | Metadata comes through one provider over Dataverse's metadata API | Two providers: one over the Xrm client API of Microsoft's host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
 | C402 | The transport can be replaced | One seam exists in the newer strategy layer (`IDataverseTransport`); the rest calls `Xrm.WebApi` or `context.webAPI` where it stands |
 | C403 | A running screen follows changes of metadata | No mechanism |
+| C404 | Dataverse's wire and Xrm shapes stay inside the Dataverse providers and adapters | Records travel in the Web API's shape with its annotations (`IRawRecord`), table metadata in the Xrm shape, views as FetchXML text. Composites read the component framework context directly |
+| C405 | The component framework context is built from host services this repository owns | The context is the service interface; there is none beneath it |
 
 ## 5. One look
 

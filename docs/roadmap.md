@@ -70,6 +70,7 @@ Scope:
 
 - the metadata provider over Dataverse's metadata API
 - the transport against [platform-runtime](https://github.com/TALXIS/platform-runtime)
+- provider interfaces free of Dataverse's wire shapes
 - following changes of metadata
 
 Exit criteria:
@@ -78,6 +79,7 @@ Exit criteria:
 - a changed label, a moved field and an added view appear on the running screen within the budget, with the route,
   the record and unsaved input kept
 - the same application runs against Dataverse with no change in the client
+- a provider for a source that does not speak Dataverse is added, and no composite, page or part of the shell changes
 
 ## 5. One look
 

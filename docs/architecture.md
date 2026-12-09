@@ -26,9 +26,9 @@ A layer imports from the layers beneath it and never from one above. A check in 
 | Layer | May know | May not know |
 |---|---|---|
 | core, theme, labels | Nothing of Dataverse | Anything above |
-| data | The types of the component framework and of the Xrm client API | Any component, any host |
+| data | Its own records, columns, types and queries. Dataverse's protocol only inside the Dataverse providers | Any component, any host |
 | ui | Tokens and its own props | Data, metadata, the context |
-| fields | The component framework contract of one control | Forms, grids, pages |
+| fields | The data layer; the component framework contract at the entry point of a control | Forms, grids, pages |
 | composites | Fields, data, the declaration they render | Pages, the shell, a host |
 | pages | Composites, the page inputs of `Xrm.Navigation` | The shell, a back end |
 | shell | Pages, the sitemap, the app | A back end |
@@ -58,7 +58,8 @@ A host is the page a component runs in. It provides the component framework cont
   where someone who comes from Power Platform starts: the same components, the same host services with a transport
   over Power Apps' data client, types generated from the same metadata
 - DO NOT make a code app write its own context or Xrm stand-in. It mounts the host services of this repository
-- DO provide what a component may ask of a host through the documented surface only: `context.webAPI`,
+- DO offer host services through interfaces of this repository, and build the component framework context and the
+  Xrm client API from them, for controls and scripts written for Microsoft's host: `context.webAPI`,
   `context.navigation`, `context.utils`, `context.formatting`, `context.userSettings`, `context.resources`,
   `context.mode`, `context.fluentDesignLanguage`, and `Xrm.WebApi`, `Xrm.Navigation`, `Xrm.Utility`, `Xrm.App`,
   the form context
@@ -92,8 +93,8 @@ parts one at a time, in an application that stays where it is.
 
 | Service | Responsibility |
 |---|---|
-| Transport | The only code that sends a request. Dataverse's Web API and metadata API; replaceable by an in-memory one |
-| Web API | `Xrm.WebApi` and `context.webAPI` over the transport: records, FetchXML and OData queries, actions, files |
+| Transport | The only code that sends a request. The first one speaks Dataverse's Web API and metadata API; others can be added, an in-memory one among them |
+| Data | Data providers over a transport: records, queries in the data layer's own model, actions, files. `Xrm.WebApi` and `context.webAPI` are offered from the Dataverse provider |
 | Metadata | Tables, columns, forms, views, apps, sitemaps, commands, control manifests, through one provider interface with a cache that follows changes |
 | Navigation | `Xrm.Navigation` and `context.navigation`: pages, dialogs, panels, lookups, errors. A page input is the route |
 | Control loader | Resolves the control of a cell or a view to an implementation, reads its manifest, builds its context and parameters, loads its bundle and resources |
@@ -181,7 +182,7 @@ custom page, a control.
 
 ## Extension
 
-The levels of extension are in [direction.md](direction.md#4-levels-of-extension). This section says how each is
+The levels of extension are in [direction.md](direction.md#5-levels-of-extension). This section says how each is
 reached.
 
 | Level | Where the change is written | How the host finds it |
@@ -244,8 +245,12 @@ Rules that ship with the package and run in the consumer's build and in pull req
 
 ## Data and metadata
 
-- DO read and write records through data providers, which reach the back end only through the Web API service of
-  the host
+- DO read and write records through data providers. A provider owns its protocol: the Dataverse provider turns a
+  query into FetchXML or OData and an answer into records, and nothing above it sees either
+- DO keep the provider interface free of any one protocol, so that a provider is written for an API of a customer, for
+  a protocol of the project's own, or for a connector
+- CONSIDER a provider over connectors, where the host supplies them as a Power Apps code app does. Data that should
+  obey the application's rules is better reached through the back end, which can present a remote source as a table
 - DO provide an in-memory provider that evaluates FetchXML and OData filters over sample records and answers metadata
   requests in the shapes of the Xrm client API. Stories, tests and prototypes use it
 - DO read metadata through the metadata provider. An implementation exists for Dataverse's metadata API; one that
