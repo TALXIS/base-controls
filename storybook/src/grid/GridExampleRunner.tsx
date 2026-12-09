@@ -28,7 +28,13 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     actions: {
         display: 'flex',
         alignItems: 'center',
+        flexWrap: 'wrap',
         gap: 4,
+        selectors: {
+            '.ms-Button-label': {
+                whiteSpace: 'nowrap',
+            },
+        },
     },
     play: {
         marginRight: 8,

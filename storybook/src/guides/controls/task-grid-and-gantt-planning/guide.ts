@@ -64,11 +64,12 @@ export const guide: IGuideDefinition = {
             text: 'The project\'s start and end show on the timeline, so an overrun stands out.',
             example: 'project',
             demo: {
+                highlights: [{ target: 'text:Project end', label: 'The end' }],
                 steps: [
-                    { say: 'App 2.0 has four weeks, from Project start to Project end.', do: 'show', target: 'text:Project end', pause: 2200 },
-                    { say: 'The release lands after the end, and the line shows it: drag it back inside.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
-                    { say: 'The store review has to come before it.', do: 'drag', target: '.gantt_task_line[data-task-id="review"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
-                    { say: 'Every bar now ends before Project end.', do: 'show', target: 'text:Project end', pause: 2200 },
+                    { say: 'App 2.0 has four weeks, but the release lands after Project end.', do: 'show', target: '.gantt_task_line[data-task-id="launch"]', pause: 2400 },
+                    { say: 'Drag it back inside.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 1800 },
+                    { say: 'The store review has to come before it.', do: 'drag', target: '.gantt_task_line[data-task-id="review"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 1800 },
+                    { say: 'Every bar now ends before Project end.', do: 'show', target: '.gantt_task_line[data-task-id="review"]', pause: 2200 },
                 ],
             },
             suggestions: ['Hide the today marker', 'Draw the project end as a dotted red line'],

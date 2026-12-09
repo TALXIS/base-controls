@@ -203,11 +203,37 @@ const isInView = (element: HTMLElement) => {
     return !!hit && (element.contains(hit) || hit.contains(element) || !!hit.closest(`[${DEMO_OVERLAY_ATTRIBUTE}]`))
 }
 
+const DEMO_POINTER_ID = 1
+
+let capturedElement: Element | null = null
+
 const mouse = (type: string, point: { x: number; y: number }, extra: MouseEventInit = {}) => {
-    const element = document.elementFromPoint(point.x, point.y) ?? document.body
-    const init = { bubbles: true, cancelable: true, composed: true, view: window, clientX: point.x, clientY: point.y, button: 0, ...extra }
     const isPointer = type.startsWith('pointer')
-    return element.dispatchEvent(isPointer ? new PointerEvent(type, { ...init, pointerId: 1, pointerType: 'mouse', isPrimary: true }) : new MouseEvent(type, init))
+    const element = (isPointer && capturedElement) || document.elementFromPoint(point.x, point.y) || document.body
+    const init = { bubbles: true, cancelable: true, composed: true, view: window, clientX: point.x, clientY: point.y, button: 0, ...extra }
+    return element.dispatchEvent(isPointer ? new PointerEvent(type, { ...init, pointerId: DEMO_POINTER_ID, pointerType: 'mouse', isPrimary: true }) : new MouseEvent(type, init))
+}
+
+//the browser will not capture a pointer it never saw pressed
+const emulatePointerCapture = () => {
+    const { setPointerCapture, releasePointerCapture } = Element.prototype
+    Element.prototype.setPointerCapture = function (this: Element, pointerId: number) {
+        if (pointerId !== DEMO_POINTER_ID) {
+            return setPointerCapture.call(this, pointerId)
+        }
+        capturedElement = this
+    }
+    Element.prototype.releasePointerCapture = function (this: Element, pointerId: number) {
+        if (pointerId !== DEMO_POINTER_ID) {
+            return releasePointerCapture.call(this, pointerId)
+        }
+        capturedElement = null
+    }
+    return () => {
+        Element.prototype.setPointerCapture = setPointerCapture
+        Element.prototype.releasePointerCapture = releasePointerCapture
+        capturedElement = null
+    }
 }
 
 const hover = (point: { x: number; y: number }) => {
@@ -312,19 +338,25 @@ export const playDemo = async (parameters: IDemoPlayParameters) => {
             }
             case 'drag': {
                 const by = step.by ?? { x: 0, y: 0 }
-                onFrame({ cursor: { ...cursor, pressed: true } })
-                mouse('pointerdown', cursor, { buttons: 1 })
-                mouse('mousedown', cursor, { buttons: 1 })
-                const start = cursor
-                for (let frame = 1; frame <= 12; frame++) {
-                    cursor = { x: start.x + by.x * frame / 12, y: start.y + by.y * frame / 12 }
+                const restoreCapture = emulatePointerCapture()
+                try {
                     onFrame({ cursor: { ...cursor, pressed: true } })
-                    mouse('pointermove', cursor, { buttons: 1 })
-                    mouse('mousemove', cursor, { buttons: 1 })
-                    await sleep(40, signal)
+                    mouse('pointerdown', cursor, { buttons: 1 })
+                    mouse('mousedown', cursor, { buttons: 1 })
+                    const start = cursor
+                    for (let frame = 1; frame <= 12; frame++) {
+                        cursor = { x: start.x + by.x * frame / 12, y: start.y + by.y * frame / 12 }
+                        onFrame({ cursor: { ...cursor, pressed: true } })
+                        mouse('pointermove', cursor, { buttons: 1 })
+                        mouse('mousemove', cursor, { buttons: 1 })
+                        await sleep(40, signal)
+                    }
+                    mouse('pointerup', cursor)
+                    mouse('mouseup', cursor)
                 }
-                mouse('pointerup', cursor)
-                mouse('mouseup', cursor)
+                finally {
+                    restoreCapture()
+                }
                 onFrame({ cursor: { ...cursor, pressed: false } })
                 break
             }
