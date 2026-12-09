@@ -30,7 +30,7 @@ A layer imports from the layers beneath it and never from one above. A check in 
 | ui | Tokens and its own props | Data, metadata, the context |
 | fields | The data layer; the component contract at the entry point of a control | Forms, grids, pages |
 | composites | Fields, data, the declaration they render | Pages, the shell, a host |
-| pages | Composites, the page inputs of `Xrm.Navigation` | The shell, a back end |
+| pages | Composites, the page input | The shell, a back end |
 | shell | Pages, the sitemap, the app | A back end |
 | host services | Everything beneath, and one transport | A particular deployment |
 
@@ -51,8 +51,10 @@ A host is the page a component runs in. It provides the context of the component
 | Local host | From this repository | From this repository | platform-runtime on the same machine, or an in-memory provider |
 | Test harness | None | From this repository, over an in-memory provider | None |
 
-- DO build every host except the first-party one from the same shell, pages and host services. A host adds its
+- DO build the TALXIS host and the local host from the same shell, pages and host services. Such a host adds its
   addresses, its sign-in and its deployment, and nothing a user sees
+- DO give a custom application and the test harness the same host services. The shell is not required of them: a
+  custom application has its own layout, and the test harness has none
 - DO NOT write a second shell for prototypes, demos or tests. The local host is the product on another back end
 - DO keep a hosted custom application working as a host. It is not the first choice for building an application, and
   it is where someone who comes from the reference platform starts: the same components, the same host services with a
@@ -71,16 +73,23 @@ A host is the page a component runs in. It provides the context of the component
 
 ### Replacement in the first-party host
 
-the first-party host lets a control be bound where its own would be drawn. The client uses that to replace first-party
+The first-party host lets a control be bound where its own would be drawn. The client uses that to replace first-party
 parts one at a time, in an application that stays where it is.
 
-| Replaced | Bound as | Declared in |
-|---|---|---|
-| The control of a column | A field control | The form |
-| A subgrid or the grid of a view | A dataset control | The form, or the control configuration of the table |
-| A form | The form composite as one control filling the form | The form |
-| A page | A control opened as a page | The sitemap entry or the navigation call |
-| Navigation, command bar, dialogs of the host | Not replaceable there | Available in the TALXIS host |
+| Replaced | Bound as | Declared in | Vendor's documentation |
+|---|---|---|---|
+| The control of a column | A field control | The form | Covers it |
+| A subgrid or the grid of a view | A dataset control | The form, or the control configuration of the table | Covers it |
+| The body of a form | The form composite as one control on a form that holds nothing else. The host's form still loads and saves the record and keeps its command bar | The form | Does not cover it |
+| A page | A control opened as a page | The sitemap entry or the navigation call | Does not cover it |
+| Navigation, command bar, dialogs of the host | Not replaceable there | Available in the TALXIS host | |
+
+- DO use what the first-party host makes possible, whether its vendor documents it or not. Waiting for documented
+  support is not a reason to leave a first-party part in place
+- DO mark a technique the documentation does not cover, as in the table, and keep a test for it against the
+  first-party host, so that a change there is noticed
+- DO have a fallback where one exists: a control that the host will not open as a page is placed on a page the host
+  does open
 
 - DO deliver the controls of the client as a solution as well, so that an environment registers them and a binding
   can name them
@@ -171,8 +180,9 @@ The table is a starting point, to be worked out with whoever maintains each comp
 
 ## Pages and navigation
 
-A page is addressed by the page input of `Xrm.Navigation.navigateTo`: a record, a list, a dashboard, a web resource, a
-custom page, a control.
+A page is addressed by a page input, a type this repository owns: a record, a list, a dashboard, a web resource, a
+custom page, a control. It covers what `Xrm.Navigation.navigateTo` accepts, and the client API's navigation is an
+adapter that maps to it.
 
 - DO make the page input the only way to open a page, from a sitemap entry, a command, a script or a link. The
   address in the browser is that input
@@ -253,8 +263,11 @@ Rules that ship with the package and run in the consumer's build and in pull req
 - CONSIDER a provider over connectors, where the host supplies them as a hosted custom application does. Data that
   should obey the application's rules is better reached through the back end, which can present a remote source as a
   table
-- DO provide an in-memory provider that evaluates FetchXML and OData filters over sample records and answers metadata
-  requests in the shapes of the client API. Stories, tests and prototypes use it
+- DO provide an in-memory provider that answers the same query and metadata contract as every other provider, over
+  sample records. Stories, tests and prototypes use it
+- DO provide a stand-in for the protocol of the reference platform beneath its provider: it evaluates FetchXML and
+  OData and answers in the platform's shapes. It serves tests of that provider and controls written against the
+  client API, and nothing else depends on it
 - DO read metadata through the metadata provider. An implementation exists for the metadata API of the reference
   platform; one that uses a composed service of a deployment is an optimization with the same results
 - DO cache metadata by version and refetch what changed when the back end reports a change. A running screen keeps
@@ -269,7 +282,8 @@ What the client asks of a back end is listed, request by request, in the referen
 
 | Kind | Standing |
 |---|---|
-| Declared rules: required, read-only, visible, valid, default | Rendered from metadata; enforced by the back end as well |
+| Constraints on data: what is valid, allowed and required of every caller | Declared in metadata and enforced by the back end. The client shows them and may check early |
+| Behavior of a form: visible, read-only, default, required on the form | Rendered from metadata. The reference platform applies these on a form only; one that must hold for every caller is declared as a constraint |
 | Command rules | Evaluated by the command bar from their definitions |
 | Form scripts and command scripts | Loaded and run for compatibility, with the form context. The last choice for new work |
 | Logic inside a custom control | Allowed for presentation. A rule about data belongs in the metadata |

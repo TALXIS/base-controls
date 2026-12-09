@@ -79,7 +79,7 @@ described without running anything. The table lists what follows from that diffe
 | Can a customer change the vendor's form and still take the next version? | A layer over the form, merged by the platform | A fork, merged by hand each time |
 | What happens to it when the component library changes its API? | Nothing. The renderer changes | Every call site is rewritten |
 | Does it run in the first-party host and in the TALXIS host? | Both render the declaration | In the host the code was built for |
-| Is a rule on it enforced for a call to the API? | The rule is in the metadata and the back end enforces it | The rule is in the component and does not hold for other callers |
+| Is a rule on it enforced for a call to the API? | A constraint declared in the metadata is enforced by the back end. Behavior of a form stays on the form and is known as such | The rule is in the component and does not hold for other callers |
 | Can an agent be told what a user can do here? | The declaration is the answer | The agent runs the screen in a browser and interprets what is drawn |
 | Can it be used in a conversation? | Rendered as questions and results from the same source | Written again |
 | How is it tested? | Scenarios address fields and commands by their names in the metadata | Selectors written for each screen |
@@ -273,6 +273,8 @@ Test: for any screen, the level of each of its parts can be listed by a tool.
 - DO let an application that runs in the first-party host adopt the client one binding at a time. A replacement is a
   control binding in the metadata, level 2, and is undone the same way
 - DO NOT require a move to another host for the use of a component
+- DO use what the first-party host makes possible, whether its vendor documents it or not, and mark where the
+  documentation does not cover it ([replacement](architecture.md#replacement-in-the-first-party-host))
 - DO keep a hosted custom application among the hosts. A custom application is the last level of extension, and it is
   also the first thing many people coming from the reference platform will build; it uses the same components and host
   services
@@ -302,6 +304,9 @@ without a reload.
 
 - DO show rules without owning them. Required, read-only, visible, valid and allowed come from the metadata and the
   back end
+- DO tell a constraint on data from behavior of a form. A constraint holds for every caller and the back end enforces
+  it. What the reference platform applies on a form only, such as a column required at the application level, is
+  presentation until it is declared as a constraint
 - DO prefer a declared rule to a script. Form scripts and command scripts are supported for compatibility and are the
   last choice
 - DO keep the structure of a screen available as data: which fields, commands and views a user has in front of them.

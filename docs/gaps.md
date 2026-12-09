@@ -2,8 +2,9 @@
 
 This document lists what the design asks for and the code does not do, by milestone of the [roadmap](roadmap.md).
 
-This is the only document here that describes the code as it is. The code was read on the branch that becomes the
-next major version, and on the TALXIS host as deployed.
+This is the only document here that describes the code as it is. The code was read on the branch
+`users/dominik.brych/grid-gantt` at `f87107d`, which becomes the next major version, and on the TALXIS host as
+deployed. Rows were checked by reading and searching the source, not by running it.
 
 ## Rules
 
@@ -36,7 +37,7 @@ next major version, and on the TALXIS host as deployed.
 | C206 | Navigation from a sitemap; the app | None in this repository |
 | C207 | Dashboards and charts | None |
 | C208 | An unsupported declaration shows as a placeholder that names it | Dropped or replaced by a generic bar |
-| C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The controls built on them are packaged outside this repository |
+| C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry needs a script of the application to supply the FormXml, the columns and the table metadata, and a callback to save. The controls built on the entry points are packaged outside this repository |
 | C210 | An application reports which of its parts are still first-party ones | No report |
 
 ## 3. Host services and shell
@@ -78,7 +79,7 @@ next major version, and on the TALXIS host as deployed.
 | Id | Design | Code |
 |---|---|---|
 | C601 | Lint rules ship with the package | None. The checks that exist run only in this repository |
-| C602 | Every composite has a strict tier | `XrmForm` is one. The others take callbacks for what a declaration says |
+| C602 | Every composite has a strict tier | None has one yet. `XrmForm` comes closest and still takes a callback that supplies the FormXml and the record. The others take callbacks for what a declaration says |
 | C603 | The level of every screen of an application can be listed | No report |
 
 ## 7. Current platform libraries
