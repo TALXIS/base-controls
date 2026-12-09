@@ -18,7 +18,7 @@ guidance for agents that ships with the package and is not repeated here.
  ui             drawing only: takes props, knows nothing
  data           records, datasets, providers, FetchXML, formatting, metadata provider
  theme, labels  tokens and themes; texts and their languages
- core           the machinery of a control: hooks, services, events, state
+ core           the internals of a control: hooks, services, events, state
 ```
 
 A layer imports from the layers beneath it and never from one above. A check in the build enforces it.
@@ -70,7 +70,7 @@ A host is the page a component runs in. It provides the component framework cont
 
 ### Replacement in Microsoft's host
 
-Microsoft's host lets a control be bound where its own would be drawn. The client uses that to replace first-party
+Microsoft's host lets a control be bound where its own would be drawn. The client uses that to replace Microsoft's
 parts one at a time, in an application that stays where it is.
 
 | Replaced | Bound as | Declared in |
@@ -83,11 +83,11 @@ parts one at a time, in an application that stays where it is.
 
 - DO deliver the controls of the client as a solution as well, so that an environment registers them and a binding
   can name them
-- DO make a replacement equal in behavior to what it replaces before it is offered, and better where the client has
-  an opinion. A difference is documented with the control
+- DO make a replacement equal in behavior to what it replaces before it is offered, and better where the client's
+  design differs. A difference is documented with the control
 - DO keep a replacement free of code in the application: the binding and its parameters are all there is
-- DO report, for an application, which parts are still the first-party ones. When none are left, the application
-  runs in the TALXIS host unchanged
+- DO report, for an application, which parts are still Microsoft's. When none are left, the application runs in the
+  TALXIS host unchanged
 
 ### Host services
 
@@ -192,7 +192,7 @@ reached.
 | 3 Extended | A control that wraps a standard composite and uses its slots, hooks and modules | Registered as a control; bound at level 2 |
 | 4 Custom control | A control with a manifest | The same |
 | 5 Custom page | A control opened as a page | A page input |
-| 6 Custom application | An application that mounts the provider stack and composes components | Its own entry point |
+| 6 Custom application | An application that mounts the host services and composes components | Its own entry point |
 
 - DO ship code at levels 3 to 5 as a control with a manifest, so that the host, Microsoft's included, loads it the
   same way and the metadata says where it is used
@@ -295,7 +295,7 @@ A person at a screen is one caller among several.
 - DO take React and the design system as peers, in the versions the hosts supply
 - DO keep the source of every layer in this repository. Nothing is consumed as a prebuilt archive
 - DO ship the guidance for agents, the lint rules and the label resources in the package
-- DO state the licence of each entry point and of what it depends on. A dependency that needs a key takes it from the
+- DO state the license of each entry point and of what it depends on. A dependency that needs a key takes it from the
   host
 
 ## Testing

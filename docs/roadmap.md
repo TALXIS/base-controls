@@ -27,7 +27,7 @@ Exit criteria:
 - tests run on every pull request
 - no consumer carries a patched copy of this repository
 
-## 2. Declarations render
+## 2. Rendering of declarations
 
 Scope:
 
@@ -94,7 +94,7 @@ Exit criteria:
 
 - no component holds a literal value for anything a token covers
 - changing the theme of a running application changes every screen completely
-- two applications with the same theme cannot be told apart by their chrome
+- two applications with the same theme cannot be told apart by their shell
 - a visual difference from a change shows in its pull request
 
 ## 6. Guardrails

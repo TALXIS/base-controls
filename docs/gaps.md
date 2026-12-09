@@ -1,9 +1,9 @@
 # Gaps
 
-What the design asks for and the code does not do, by milestone of the [roadmap](roadmap.md).
+This document lists what the design asks for and the code does not do, by milestone of the [roadmap](roadmap.md).
 
-This is the only document here that describes the code as it is. It was read on the branch that becomes the next
-major version, and on the TALXIS host as deployed.
+This is the only document here that describes the code as it is. The code was read on the branch that becomes the
+next major version, and on the TALXIS host as deployed.
 
 ## Rules
 
@@ -24,7 +24,7 @@ major version, and on the TALXIS host as deployed.
 | C105 | A small public API | The root entry point exports implementation classes beside components |
 | C106 | What is on the default branch is what is published | The composites below exist on one long-lived branch only |
 
-## 2. Declarations render
+## 2. Rendering of declarations
 
 | Id | Design | Code |
 |---|---|---|
@@ -37,7 +37,7 @@ major version, and on the TALXIS host as deployed.
 | C207 | Dashboards and charts | None |
 | C208 | An unsupported declaration shows as a placeholder that names it | Dropped or replaced by a generic bar |
 | C209 | Every composite is bindable in Microsoft's host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The controls built on them are packaged outside this repository |
-| C210 | An application reports which of its parts are still first-party | No report |
+| C210 | An application reports which of its parts are still Microsoft's | No report |
 
 ## 3. Host services and shell
 
@@ -57,7 +57,7 @@ major version, and on the TALXIS host as deployed.
 | Id | Design | Code |
 |---|---|---|
 | C401 | Metadata comes through one provider over Dataverse's metadata API | Two providers: one over the Xrm client API of Microsoft's host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
-| C402 | The transport can be replaced | One seam exists in the newer strategy layer (`IDataverseTransport`); the rest calls `Xrm.WebApi` or `context.webAPI` where it stands |
+| C402 | The transport can be replaced | One seam exists in the newer strategy layer (`IDataverseTransport`); the rest calls `Xrm.WebApi` or `context.webAPI` directly |
 | C403 | A running screen follows changes of metadata | No mechanism |
 | C404 | Dataverse's wire and Xrm shapes stay inside the Dataverse providers and adapters | Records travel in the Web API's shape with its annotations (`IRawRecord`), table metadata in the Xrm shape, views as FetchXML text. Composites read the component framework context directly |
 | C405 | The component framework context is built from host services this repository owns | The context is the service interface; there is none beneath it |
@@ -67,7 +67,7 @@ major version, and on the TALXIS host as deployed.
 | Id | Design | Code |
 |---|---|---|
 | C501 | Every drawn value is a token | Styles are written per component against a theme object. No token layer |
-| C502 | A theme sets brand, logo, navigation layout, density and width | The theme builder takes three colors. The TALXIS host has a richer theme of its own, outside this repository |
+| C502 | A theme sets brand, logo, navigation layout, density and width | The theme builder takes three colors. The TALXIS host has a theme of its own with more settings, outside this repository |
 | C503 | A component works on any surface and in a dark theme | The TALXIS host fixes surfaces to white |
 | C504 | A change of theme applies completely to a mounted screen | Partly applied in the grid |
 | C505 | One generation of the design system in a page | Two are loaded side by side in the TALXIS host |

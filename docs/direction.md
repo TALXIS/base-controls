@@ -31,7 +31,7 @@ the metadata cannot express is built.
 |---|---|
 | Input | The metadata of an application: apps, sitemaps, forms, views, commands, control bindings, themes. Dataverse's declarations, extended by addition only |
 | Output | One look and one behavior on every screen of every application |
-| Contract with what exists | The Power Apps component framework, the Xrm client API and Dataverse's Web API, supported in full at the boundary. Inside, the code depends on interfaces this repository owns |
+| Contract with what exists | The Power Apps component framework, the Xrm client API and Dataverse's Web API, supported in full at the edge. Inside, the code depends on interfaces this repository owns |
 | Excluded | Interpreting solutions, access to data other than through the host, and rules that must hold for every caller |
 
 ## Rationale
@@ -42,12 +42,13 @@ maintain.
 
 A vendor answerable for a system needs the opposite: the same application every time, little code per application,
 and an upgrade that does not break it. An application described by metadata can be rendered, checked, tested and
-upgraded by the platform. An agent that assembles metadata from existing pieces produces something supportable. Code
-is for what metadata cannot say, and then it is built from the same pieces, under the same host.
+upgraded by the platform. An agent that assembles metadata from existing components produces an application that can
+be supported. Code is for what metadata cannot say, and then it is built from the same components, under the same
+host.
 
 The same description serves callers that never open a screen: an API client, an agent, a conversation.
 
-## Why declarations
+## Rationale for declarations
 
 React makes a screen quick to write, and a coding agent makes it quicker. This section says why the client still puts
 a declaration first and code second. It is the part of this document most open to argument, so it is long.
@@ -56,66 +57,67 @@ a declaration first and code second. It is the part of this document most open t
 
 A tree of React components is a program. What a screen contains is known when the program runs, and only to the
 browser that ran it. A declaration is data. It can be read, compared, checked, merged, translated, secured and
-described without running anything. The rest follows from that difference.
+described without running anything. The table lists what follows from that difference.
 
 | Question | The screen is a declaration | The screen is code |
 |---|---|---|
-| Does the field it shows exist? | Checked when the solution is built, with file and line | Found by a user |
+| Does the field it shows exist? | Checked when the solution is built, with file and line | Found when the screen runs |
 | Which screens show this column? | A query over metadata | A search through source, then reading |
 | Can a customer change the vendor's form and still take the next version? | A layer over the form, merged by the platform | A fork, merged by hand each time |
 | What happens to it when the component library changes its API? | Nothing. The renderer changes | Every call site is rewritten |
-| Does it run in Microsoft's host and in ours? | Both render the declaration | Where the code was built for |
-| Is a rule on it enforced for a call to the API? | The rule is in the metadata and the back end enforces it | The rule is in the component and other callers pass |
-| Can an agent be told what a user can do here? | The declaration is the answer | It needs a browser, a screenshot and a guess |
+| Does it run in Microsoft's host and in the TALXIS host? | Both render the declaration | In the host the code was built for |
+| Is a rule on it enforced for a call to the API? | The rule is in the metadata and the back end enforces it | The rule is in the component and does not hold for other callers |
+| Can an agent be told what a user can do here? | The declaration is the answer | The agent runs the screen in a browser and interprets what is drawn |
 | Can it be used in a conversation? | Rendered as questions and results from the same source | Written again |
 | How is it tested? | Scenarios address fields and commands by their names in the metadata | Selectors written for each screen |
-| Does it look like the other screens? | It cannot look different | If its author was careful |
+| Does it look like the other screens? | It cannot look different | Where its author kept to the conventions |
 | Can one person, or an agent on their behalf, rearrange it? | A layer for that person, removed by deleting it | A build and a deployment |
 | Who owns it in three years? | The platform | Whoever generated it |
 
-### What it costs
+### Cost
 
-A declaration says only what its schema allows. A new idea does not fit until the schema grows, and growing it takes
-longer than writing the component once. A declaration is also one step away from what is drawn, which makes a
-rendering defect harder to trace.
+A declaration says only what its schema allows. A new idea does not fit until the schema is extended, and extending
+it takes longer than writing the component once. A declaration is also one step away from what is drawn, which makes
+a rendering defect harder to trace.
 
 That cost is paid once, in this repository. Code costs every application that contains it, at every upgrade.
 
-### What React is for
+### Role of React
 
-Every declaration is rendered by React components from this repository. Composition in React is the foundation, not
-the competitor.
+Every declaration is rendered by React components from this repository. Declarations are built on composition in
+React and do not replace it.
 
-- It is where a new component is designed, tried and shown. Nothing is declared before it has worked as a composition
-- It is the free tier of every composite and the last level of extension. What a declaration cannot say is written
-  with the same components, under the same host
-- It is how the renderers themselves are built
+| Use of composition | Detail |
+|---|---|
+| Design of a new component | It is designed, tried and shown as a composition. Nothing is declared before it has worked as one |
+| The free tier of every composite and the last level of extension | What a declaration cannot say is written with the same components, under the same host |
+| The renderers | They are built by composition |
 
-The direction of travel is from composition to declaration. A concept that has proved itself as a composition gets a
-definition: the part of its API that is data, with a schema. From then on applications declare it, and composition
-stays for the part that is not data ([definitions](architecture.md#definitions)).
+A concept starts as a composition. Once it has proved itself it gets a definition: the part of its API that is data,
+with a schema. From then on applications declare it, and composition stays for the part that is not data
+([definitions](architecture.md#definitions)).
 
-### Why Dataverse's declarations
+### Dataverse's declarations
 
-FormXml, saved queries and sitemaps are not kept because they are well designed.
+The reasons for keeping FormXml, saved queries and sitemaps do not depend on how the formats are designed:
 
-- The applications that exist are written in them and run today
+- the applications that exist are written in them and run today
 - Microsoft's host renders them, so an application adopts the client one control at a time and can leave the same way
-- Validation, layering, deployment, tools and people for them exist
-- A second format for a form means two forms
+- validation, layering, deployment, tools and people for them exist
+- a second format for a form means two forms
 
 Their formats stay at the edge. A reader turns FormXml into the typed definition the form composite takes, and no
-component handles XML. The same holds for the Xrm client API and the Web API: they are supported in full where they
-are the boundary and kept out of everything else, so that a protocol the project controls can be added later
+component handles XML. The same holds for the Xrm client API and the Web API: they are supported in full at the edge
+and kept out of everything else, so that a protocol the project controls can be added later
 ([principle 4](#4-microsofts-contracts-at-the-edge)). Where Dataverse declares nothing, for a task plan, a map or the
-setup of a list, the client defines the declaration, as a component type of the kernel's open model.
+setup of a list, the client defines the declaration, as a component type of the kernel's open meta model.
 
 ### Work done by agents
 
 An agent asked to change a screen changes its declaration, where the declaration can express the change. The edit is
-small, checked by the kernel in a second and reviewed as data. An agent that writes a React screen instead produces
-code that somebody owns from then on. The guidance, the tools and the checks of this repository lead an agent to the
-first and make the second a decision.
+small, checked by the kernel within a second and reviewed as data. An agent that writes a React screen instead
+produces code that somebody owns from then on. The guidance, the tools and the checks of this repository lead an
+agent to the first and require a decision for the second.
 
 ## Ownership
 
@@ -161,13 +163,13 @@ A screen that can be declared is declared.
 - DO keep Dataverse's formats at the edge. A reader turns a format into the typed definition a composite takes; no
   component handles XML
 - DO introduce a concept that Dataverse does not declare as a composition first. Once it has proved itself, give it a
-  definition and declare it as a component type of the kernel's open model
+  definition and declare it as a component type of the kernel's open meta model
 
 Test: an application made only of solution components renders completely, in every host, with no code of its own.
 
 ### 2. One look
 
-The client has an opinion on how an application looks, and applies it without exception.
+The client prescribes how an application looks, without exception.
 
 - DO draw the same thing the same way on every screen, in every application and in every host
 - DO take every color, size, space and font from tokens. A component has no literal of its own
@@ -194,9 +196,9 @@ Test: a control moved between Microsoft's Unified Interface, the TALXIS host and
 
 ### 4. Microsoft's contracts at the edge
 
-The component framework, the Xrm client API and Dataverse's Web API are what joins the pieces today: Microsoft's host,
-controls already written, the back ends that exist. They are stable and documented, and they are supported in full.
-They are not the shape of the code.
+The component framework, the Xrm client API and Dataverse's Web API are the contract between the parts today:
+Microsoft's host, controls already written, the back ends that exist. They are stable and documented, and they are
+supported in full. Inside, the code does not depend on them.
 
 | Knowledge | Lives in |
 |---|---|
@@ -210,9 +212,9 @@ They are not the shape of the code.
   in the data layer's own model, typed definitions, host services as interfaces
 - DO build the component framework context and the Xrm client API from the host services, not the services from
   them
-- DO support the contracts completely where they are the boundary: a control in Microsoft's host, a control somebody
-  else wrote running here, a request to a Dataverse back end
-- DO be able to add a second protocol, one the project controls, as a provider and an adapter, with no change to a
+- DO support the contracts completely at the edge: a control in Microsoft's host, a control somebody else wrote
+  running here, a request to a Dataverse back end
+- DO let a second protocol, one the project controls, be added as a provider and an adapter, with no change to a
   composite, a page or the shell
 - DO NOT let a type of Microsoft's appear in the signature of a composite, a page or the shell
 
@@ -236,8 +238,8 @@ There are six ways to build a screen. Each costs more to own than the one before
 - DO keep to principle 3 at every level. Code at level 6 still gets navigation, data and the theme from the host
 - DO make moving one level up small: a cell before a section, a section before a tab, a tab before a page
 - DO NOT skip levels because code is quick to generate. The cost is in owning it
-- DO push back on levels 3 to 6 as the party answerable for the system. They exist so that nothing is impossible,
-  not so that they are used
+- DO resist levels 3 to 6 as the party answerable for the system. They exist so that nothing is impossible, and they
+  are the exception
 
 Test: for any screen, the level of each of its parts can be listed by a tool.
 
@@ -253,7 +255,7 @@ Test: for any screen, the level of each of its parts can be listed by a tool.
   column, for a subgrid or a view, for a form, for a page
 - DO let an application that runs in Microsoft's host adopt the client one binding at a time. A replacement is a
   control binding in the metadata, level 2, and is undone the same way
-- DO NOT require a move to another host in order to use a component
+- DO NOT require a move to another host for the use of a component
 - DO keep a Power Apps code app among the hosts. A custom application is the last level of extension, and it is also
   the first thing many people coming from Power Platform will build; it uses the same components and host services
 
@@ -279,8 +281,8 @@ without a reload.
 
 ### 8. No rule only on a screen
 
-- DO show rules; do not own them. Required, read-only, visible, valid and allowed come from the metadata and the back
-  end
+- DO show rules without owning them. Required, read-only, visible, valid and allowed come from the metadata and the
+  back end
 - DO prefer a declared rule to a script. Form scripts and command scripts are supported for compatibility and are the
   last choice
 - DO keep the structure of a screen available as data: which fields, commands and views a user has in front of them.
@@ -290,7 +292,7 @@ without a reload.
 
 Test: what a user can do on a screen can be listed and done without the screen.
 
-### 9. Built for agents
+### 9. Use by agents
 
 Most code that uses the client will be written by coding agents.
 
@@ -317,7 +319,7 @@ screen, it produces a change to a declaration.
   code may know
 - DO put a heavy or separately licensed dependency behind its own entry point
 - DO enforce the layers by a check: a lower layer never imports a higher one
-- DO NOT split a package to express a boundary. A second package is justified by a different licence, a different
+- DO NOT split a package to express a boundary. A second package is justified by a different license, a different
   release cadence or a consumer that must not receive the rest
 - DO delete what a consolidation replaces, in the same change
 
