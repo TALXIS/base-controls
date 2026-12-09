@@ -16,9 +16,12 @@ export const guide: IGuideDefinition = {
             example: 'wrap',
             demo: {
                 steps: [
-                    { say: 'Jonas gave one star, and his review runs past the end of the row.', do: 'show', target: 'cell:Jonas Becker/comment', pause: 1200 },
-                    { say: 'Double-click it: the editor opens on several lines and shows the rest.', do: 'doubleClick', target: 'cell:Jonas Becker/comment', pause: 2600 },
-                    { say: 'The courier missed the pickup too. Escape closes it unchanged.', do: 'press', text: 'Escape', pause: 1200 },
+                    { say: 'Tom left a short review on one line.', do: 'show', target: 'cell:Tom Hughes/comment', pause: 1200 },
+                    { say: 'Double-click it to say more.', do: 'doubleClick', target: 'cell:Tom Hughes/comment', pause: 500 },
+                    { say: 'Type a longer review.', do: 'type', text: 'Grinds evenly, but it is loud. My flat is small, so I grind the beans the night before and keep them in a jar.', pause: 400 },
+                    { say: 'Enter, and the cell wraps the new text onto a second line.', do: 'press', text: 'Enter', pause: 2000 },
+                    { say: 'Past two lines it ends in an ellipsis: drag the row taller to read the rest.', do: 'show', target: 'cell:Jonas Becker/comment', pause: 2200 },
+                    { say: 'Save keeps the longer review.', do: 'click', target: 'text:Save', pause: 1200 },
                 ],
             },
             suggestions: ['Make each row as tall as its review', 'Make the Review column wider'],
