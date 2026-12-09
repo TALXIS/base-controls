@@ -1,7 +1,7 @@
 import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
-import { createCellSelectionModule, createClipboardModule, createEditingModule, Grid, GRID_MODULE_PRIORITY, IGrid, IGridCellParams, IColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/base-controls'
+import { createCellSelectionModule, createClipboardModule, createEditingModule, Grid, IGrid, IGridCellParams, IColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/base-controls'
 import { createFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { COLUMNS, DATE_COLUMN_NAMES, getDataSource, PRIMARY_ID } from './parsingScratchData'
 import { mockTimeZone } from './mockTimeZone'
@@ -109,7 +109,7 @@ const addParsingColumns = (columnDefs: ColDef<IRecord>[], columns: IColumns) => 
 
 const onSetup = (grid: IGrid) => {
     const columns = grid.columns
-    columns.hooks.definitions.add(columnDefs => addParsingColumns(columnDefs, columns), GRID_MODULE_PRIORITY.clipboard + 1)
+    columns.hooks.definitions.add(columnDefs => addParsingColumns(columnDefs, columns))
 }
 
 const createModules = (autoSave: boolean): IGridModule[] => [

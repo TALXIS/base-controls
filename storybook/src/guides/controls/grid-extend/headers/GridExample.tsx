@@ -1,6 +1,6 @@
 import React from 'react'
 import { Icon } from '@fluentui/react'
-import { Grid, createSortingModule, DatasetControl, GRID_MODULE_PRIORITY, IGrid } from '@talxis/base-controls'
+import { Grid, createSortingModule, DatasetControl, IGrid } from '@talxis/base-controls'
 import { Operators, Type } from '@talxis/base-controls/data'
 import { createProductsProvider } from './products'
 
@@ -45,7 +45,7 @@ const onSetup = (grid: IGrid) => {
                 { key: 'all', text: 'Every category', checked: !shown, onExecute: () => showCategory(null) },
             ],
         })
-    }, GRID_MODULE_PRIORITY.sorting + 1)
+    })
 }
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProductsProvider() })}>

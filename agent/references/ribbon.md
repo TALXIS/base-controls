@@ -168,13 +168,13 @@ const onSetup = (ribbon: IRibbon) => {
 }
 ```
 
-To disable every command after all other hooks ran (higher priority runs later):
+To disable every command, built-in ones included (a hook at the default priority runs after them):
 ```tsx
 ribbon.hooks.commands.add(commands => {
     for (const command of commands) {
         command.disabled = isClosed()
     }
-}, 10)
+})
 ```
 
 To remove a command by id:

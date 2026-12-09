@@ -1,4 +1,4 @@
-import { IGrid, IGridModule, GRID_MODULE_PRIORITY } from '@talxis/base-controls'
+import { IGrid, IGridModule } from '@talxis/base-controls'
 import { IRecord } from '@talxis/base-controls/data'
 import { findDeal, isClosed, isSummaryRow, LOST, WON } from './pipeline'
 import type { IFeature } from './features'
@@ -42,13 +42,12 @@ const dealCommands: IGridModule = {
 const closedDealColours: IGridModule = {
     name: 'closedDealColours',
     onLoad: grid => {
-        //runs after grouping repaints the rows
         grid.cells.hooks.theme.add((builder, { record }) => {
             if (isSummaryRow(record) || !isClosed(record)) {
                 return
             }
             builder.tint(Number(record.getValue('stage')) === WON ? '#107c10' : '#d13438')
-        }, GRID_MODULE_PRIORITY.grouping + 1)
+        })
     },
 }
 

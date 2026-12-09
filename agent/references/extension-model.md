@@ -12,7 +12,7 @@ import {
     HookRegistry, IHookPoint, ServiceRegistry, IServiceRegistry, IServiceLocator, IEventSubscriber, useEventEmitter, useRerender,
     useProvidePart, useRuntime, Runtime, RuntimeHost, IRuntime, IRuntimePartMap, IRuntimeModule,
     //per-control modules and accessors
-    IGridModule, IGrid, useGrid, useGridModule, useGridService, useGridServices, IGridServiceMap, IGridServiceRegistry, GRID_MODULE_PRIORITY,
+    IGridModule, IGrid, useGrid, useGridModule, useGridService, useGridServices, IGridServiceMap, IGridServiceRegistry, HOOK_PRIORITY, GRID_MODULE_PRIORITY,
     IDatasetControl, IDatasetControlModule, useDatasetControl, useDatasetControlModule,
     IMapModule, useMap, useMapModule, IFormModule, useFormV2,
 } from '@talxis/base-controls'
@@ -213,7 +213,7 @@ interface IHookPoint<THook extends (...args: any[]) => void> {
 ```
 
 - A hook **mutates what it is handed and returns nothing**: push to an array, set a field on a result object (`result.isLocked = true`, `request.isHandled = true`, `builder.tint(…)`).
-- `priority` defaults to `0`; ascending; equal priorities run in the order added. Built-in grid modules use `GRID_MODULE_PRIORITY` (`rowModel: 10, editing: 15, rowSelection: 20, cellSelection: 30, sorting: 40, filtering: 50, grouping: 60, aggregation: 70, clipboard: 80`); TaskGrid uses `TASK_GRID_PRIORITY`. Pass a higher number to see their results.
+- `priority` defaults to `0`; ascending; equal priorities run in the order added. Every built-in hook runs below 0, in the `HOOK_PRIORITY` bands `core` (-3000), `module` (-2000) and `extension` (-1000): grid modules at `GRID_MODULE_PRIORITY`, TaskGrid at `TASK_GRID_PRIORITY`. So a hook at the default priority sees their results and has the last word; pass a lower number only to run before one.
 - `add` returns the **remover**; keep it when the hook lives shorter than the control (returning it from an `observe` effect removes it automatically when the observed object goes).
 - Hooks are applied when the owner next computes the result. Most run on every load/render; some owners must be told to re-apply: `ribbon.reload()`, `grid.refreshAgGridOptions()`, `grid.cells.render({ columnNames })`. `validation.hooks.result` and `locks.hooks.column` react to a hook being added or removed by themselves.
 - Add hooks in `onSetup` (before the first load) or a module's `onLoad`, not in a React effect after the control is ready.

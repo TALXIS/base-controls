@@ -1664,7 +1664,12 @@ interface IColumns {
     };
     /** Makes a column bound to no provider column, with the grid's defaults; \`colDef\` wins. */
     createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef;
+    /** Applies to every column, including those a consumer's hooks add, and keeps each column's own check. */
+    addMouseEventSuppressor(isSuppressed: GridMouseEventSuppressor): () => void;
 }
+
+/** Whether AG Grid leaves a mouse event in a cell to the cell. */
+type GridMouseEventSuppressor = (params: { event: MouseEvent; node: { data?: IRecord }; column?: any; api: GridApi }) => boolean;
 
 type GridCellRow = 'record' | 'group' | 'total';
 
@@ -2298,20 +2303,28 @@ interface IGridModule<TName extends keyof IGridModuleMap = keyof IGridModuleMap>
     onDestroy?(instance: any): void;
 }
 
-/** A hook's priority defaults to 0. */
 /** AG Grid's module behind gridApi.flashCells. */
 declare const HighlightChangesModule: unknown;
 
+/** Where built-in hooks run; all are below 0, so a hook at the default priority 0 runs after them. */
+declare const HOOK_PRIORITY: {
+    readonly core: -3000;
+    readonly module: -2000;
+    readonly extension: -1000;
+};
+
+/** Where the grid's modules run their hooks, in the HOOK_PRIORITY.module band. */
 declare const GRID_MODULE_PRIORITY: {
-    readonly rowModel: 10;
-    readonly editing: 15;
-    readonly rowSelection: 20;
-    readonly cellSelection: 30;
-    readonly sorting: 40;
-    readonly filtering: 50;
-    readonly grouping: 60;
-    readonly aggregation: 70;
-    readonly clipboard: 80;
+    readonly rowModel: -1990;
+    readonly editing: -1985;
+    readonly rowSelection: -1980;
+    readonly editingSelectionColumn: -1979;
+    readonly cellSelection: -1970;
+    readonly sorting: -1960;
+    readonly filtering: -1950;
+    readonly grouping: -1940;
+    readonly aggregation: -1930;
+    readonly clipboard: -1920;
 };
 
 /** The id of the column a record locked as a whole shows its lock in. */
@@ -4190,8 +4203,16 @@ declare class StackRank {
     static between(previousRank?: string | null, nextRank?: string | null): string;
     static compare(previousRank?: string | null, nextRank?: string | null): number;
 }
-/** Where the task grid's hooks run, after every grid module's. */
-declare const TASK_GRID_PRIORITY: { tree: number };
+/** Where the task grid's hooks run, in the HOOK_PRIORITY.extension band after every grid module's. */
+declare const TASK_GRID_PRIORITY: {
+    readonly runtime: number;
+    readonly tree: number;
+    readonly splitSync: number;
+    readonly columns: number;
+    readonly templates: number;
+    readonly gantt: number;
+    readonly lookupManyMenu: number;
+};
 /** The column holding expand and collapse all in its header, and each task's row commands. */
 declare const TASK_COMMANDS_COLUMN_KEY: string;
 /** The column a task's ancestor names are written to, when a view has it. */

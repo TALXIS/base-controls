@@ -1,7 +1,7 @@
 import React from 'react'
 import { CommandBarButton, Icon, keyframes, mergeStyleSets, PrimaryButton, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
-import { getTextColorForBackground, GRID_MODULE_PRIORITY, IGridModule, createCellSelectionModule, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, Callout, Grid, GridValidationHook, IColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
+import { getTextColorForBackground, IGridModule, createCellSelectionModule, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, Callout, Grid, GridValidationHook, IColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, IAddControlNotificationOptions, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { COLUMNS, DEFAULT_ROW_COUNT, getDataSource, PRIMARY_ID } from './scratchGridData'
 
@@ -102,7 +102,6 @@ const heatmapModule: IGridModule = {
             provider.removeEventListener('onNewDataLoaded', onDataLoaded)
         })
 
-        //after the grouping and totals hooks, which reset backgrounds
         cells.hooks.theme.add((builder, { record, columnName }) => {
             const dataType = provider.getColumnsMap()[columnName]?.dataType
             //a column the grid adds, such as the checkbox column, holds no value of its own
@@ -112,7 +111,7 @@ const heatmapModule: IGridModule = {
             const color = getColor(record, columnName, dataType)
             builder.colors.background = color
             builder.colors.text = getTextColorForBackground(color)
-        }, GRID_MODULE_PRIORITY.aggregation + 1)
+        })
     },
 }
 
@@ -507,7 +506,7 @@ export const ScratchGrid = (props: IScratchGridProps) => {
                         onSetup={grid => {
                             (window as any).__scratchGrid = grid
                             const columns = grid.columns
-                            columns.hooks.definitions.add(columnDefs => changeScratchColumns(columnDefs, columns), GRID_MODULE_PRIORITY.clipboard + 1)
+                            columns.hooks.definitions.add(columnDefs => changeScratchColumns(columnDefs, columns))
                             grid.validation.hooks.result.add(validateEstimate)
                         }}
                         onReady={grid => { (window as any).__scratchGridApi = grid.services.get('gridApi') }} />

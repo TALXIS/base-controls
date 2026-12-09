@@ -280,7 +280,7 @@ IDependenciesStore   { loadDependencies(taskIds): ITaskDependency[]; createDepen
 | `ribbon.hooks.commands` (DatasetControl part `'ribbon'`) | `(commands: ICommand[]) => void` | Push `{ id, label, icon: { name }, disabled?, onExecute }` |
 | `grid.cells.hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, { record, columnName }) => void` | Row commands on `TASK_COMMANDS_COLUMN_KEY` |
 | `grid.cells.hooks.theme` | `(builder, { record, columnName }) => void` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')` |
-| `grid.columns.hooks.definitions` | `(colDefs: ColDef[]) => void` | Add at `TASK_GRID_PRIORITY.tree + 1` to run after the tree's own |
+| `grid.columns.hooks.definitions` | `(colDefs: ColDef[]) => void` | At the default priority it runs after the tree's own |
 | `provider.hooks.availableColumns` | `(columns: IColumn[], options?) => void` | |
 | `taskRuntime.settings.hooks.toggles` | `(settings: ITaskGridSetting[]) => void` | The toggles of `TaskGrid.DatasetControl.Settings` |
 | `taskRuntime.savingChains.hooks.links` | `(result: { linkedTaskIds: string[] }, { taskId }) => void` | Tasks that stay locked while `taskId` saves |
@@ -289,7 +289,7 @@ IDependenciesStore   { loadDependencies(taskIds): ITaskDependency[]; createDepen
 
 ### Slots
 
-Cell slots go into `colDef.cellRendererParams.components` from a `columns.hooks.definitions` hook at `TASK_GRID_PRIORITY.tree + 1`:
+Cell slots go into `colDef.cellRendererParams.components` from a `columns.hooks.definitions` hook at the default priority:
 
 | Cell (column) | Components type | Slots |
 |---|---|---|
@@ -351,7 +351,7 @@ const duplicateModule: IDatasetControlModule<'duplicate'> = {
                     data: { subject: record.getValue('subject') + ' (copy)' },
                 })
             } })
-        }, TASK_GRID_PRIORITY.tree + 1))
+        }))
     },
 }
 ```
@@ -402,7 +402,7 @@ const onSetup = (grid: IGrid) => {
             progress: { onRender: props => <ProgressIndicator className={props.className} barHeight={5} percentComplete={props.percent / 100} /> },
         }
         if (done) done.cellRendererParams = { ...done.cellRendererParams, components }
-    }, TASK_GRID_PRIORITY.tree + 1)
+    })
     grid.cells.hooks.theme.add((builder, { record }) => {
         if (Number(record.getValue('status')) === 3) builder.tint('#c19c00')
     })
@@ -471,7 +471,7 @@ class ApiTaskStore implements ITaskStore {
 - **Every task read-only**: a task is active only when its `stateCode` value `== 0`; a row without the column or with `null` is inactive. Give every row `statecode: 0` (or map `stateCode` to your column).
 - **Option-set values come back as strings**: compare with `Number(record.getValue('status'))`.
 - **`onTasksUpdated` misses cell edits**: subscribe to the provider's `onRecordColumnValueChanged` or `onAfterRecordSaved`.
-- **Slots overwritten**: add `columns.hooks.definitions` hooks at `TASK_GRID_PRIORITY.tree + 1` so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
+- **Slots overwritten**: keep `columns.hooks.definitions` hooks at the default priority so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
 - **Ribbon hooks**: add them from `TaskGrid.DatasetControl`'s `onSetup` through `control.parts.observe('ribbon', …)` and `control.modules.observe('taskRuntime', …)`; the runtime does not exist yet in `onSetup`.
 - **Module column never shows**: a module column (`assignedto`, `TASK_CHECKLIST_COLUMN_NAME`…) shows only when a view lists it by name or the user adds it in Edit columns.
 - **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/base-controls/data`).

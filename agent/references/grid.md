@@ -9,9 +9,9 @@ All from `@talxis/base-controls` unless noted.
 - Components: `Grid` (namespace + bare grid), `Grid.ClientSide`, `Grid.ServerSide`, `Grid.Editing.Cell`, `Grid.ValueRenderer`, `Grid.Ui.ValueRenderer.OptionSet`, module cells (see Parts).
 - Module factories: `createClientSideRowModelModule`, `createServerSideRowModelModule`, `createEditingModule`, `createRowSelectionModule`, `createCellSelectionModule`, `createClipboardModule`, `createSortingModule`, `createFilteringModule`, `createGroupingModule`, `createAggregationModule`, `createLicenseModule`.
 - React hooks: `useGrid`, `useGridService`, `useGridServices`, `useGridModule`, `useGridCell`, `useGridField`, `useGridColumnHeader`.
-- Constants: `GRID_MODULE_PRIORITY`, `GRID_MODULE_CELL_THEME_PRIORITY`, `RECORD_SAVE_COLUMN_KEY`, `RECORD_LOCK_COLUMN_KEY`, `LOCKED_RECORD_ROW_CLASS`, `SELECTION_COLUMN_KEY`, `GROUP_EXPANSION_COLUMN_KEY`, `DEFAULT_COLUMN_WIDTH` (200).
+- Constants: `HOOK_PRIORITY`, `GRID_MODULE_PRIORITY`, `RECORD_SAVE_COLUMN_KEY`, `RECORD_LOCK_COLUMN_KEY`, `LOCKED_RECORD_ROW_CLASS`, `SELECTION_COLUMN_KEY`, `GROUP_EXPANSION_COLUMN_KEY`, `DEFAULT_COLUMN_WIDTH` (200).
 - Helpers: `getColumnContext(colDef)`, `listenToGridApi(gridApi, listeners) => remove` (safe after AG Grid is destroyed).
-- Types: `IGridProps`, `IGrid`, `IGridModule`, `IGridModuleMap`, `IGridServiceMap`, `IGridColDef`, `IGridColumnContext`, `IGridCellParams`, every `I…Components` and hook type named below.
+- Types: `IGridProps`, `IGrid`, `IGridModule`, `IGridModuleMap`, `IGridServiceMap`, `IGridColDef`, `GridMouseEventSuppressor`, `IGridColumnContext`, `IGridCellParams`, every `I…Components` and hook type named below.
 - Labels: `GRID_LABELS`, `GRID_SORTING_LABELS`, `GRID_FILTERING_LABELS`, `FILTER_OPERATORS_LABELS`, `GRID_GROUPING_LABELS`, `GRID_AGGREGATION_LABELS` (+ `…_CS` etc.).
 - `@talxis/base-controls/data`: `MemoryDataProvider`, `IColumn`, `IRecord`, `DataTypes`, `Operators`, `Type`. `ag-grid-community`/`ag-grid-enterprise` (36.2.0, as shipped): only AG Grid modules for `agGridModules` and types such as `ColDef`, `GridApi`.
 
@@ -129,7 +129,7 @@ Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetC
 |---|---|
 | `fields` | `get(record, columnName): IGridField` — `getValue()`, `getFormattedValue()`, `isValid(): IFieldValidationResult`, `getRecord()`, `getColumnName()`, `getColumn()`, `setValue(v): Promise<IRecordSaveOperationResult> \| null` (saves when auto-save is on, else `null`). |
 | `cells` | `render({ columnNames?, recordIds? }?)`, `getCells()`, `getCell(record, columnName)` (on-screen only), `events.onFocusedCellChanged(record?, columnName?)`, `hooks.{control, theme, loading, commands, row}`. |
-| `columns` | `hooks.definitions`, `events.{onCellDoubleClicked(record, columnName), onColumnsChanged(columns)}`, `headers` (below), `createUnboundColDef(colDef & { colId })`, `getColumnDefinitions()`, `updateColumns(update)`. |
+| `columns` | `hooks.definitions`, `events.{onCellDoubleClicked(record, columnName), onColumnsChanged(columns)}`, `headers` (below), `createUnboundColDef(colDef & { colId })`, `addMouseEventSuppressor(isSuppressed) => remove`, `getColumnDefinitions()`, `updateColumns(update)`. |
 | `columns.headers` | `render()`, `hooks.{menuSections, adornments, theme}`, `getMenuSections(header)`, `getAdornments(header)`. |
 | `rows` | `hooks.height`, `addRowClass(className, rule) => remove`, `refreshRowClasses(records)`, `isHighlighted(record)`, `setRowHeight(record, px)`, `events.{onRowClicked(record), onHighlightedRowsChanged()}`. |
 | `validation` | `hooks.result`, `get({ record, columnName })`. |
@@ -238,7 +238,7 @@ Without a licence AG Grid logs a console message and watermarks every grid on ho
 ### Module instances (`grid.modules.get(name)`, `useGridModule(name)`; types `IGrid<Name>`)
 
 - **editing**: `isEditing(record, col)`, `start(cell)`, `finish(cell)`, `isAutoSaveEnabled()`, `locks`, `events.onEditedCellChanged(previous?, next?)` (`{ recordId, columnName }`).
-- **rowSelection**: `getMode()`, `selectRecords(provider, ids)`, `toggleRecord(record)`, `hooks.{selectRecords, selectionState}`. Selection lives in `provider.getSelectedRecordIds()` / `setSelectedRecordIds(ids)` (bypasses the hooks).
+- **rowSelection**: `getMode()`, `selectRecords(provider, ids)`, `toggleRecord(record)`, `hooks.{selectRecords, selectionState}`. Its click gate is a `columns.addMouseEventSuppressor`, so a column you add is covered too. Selection lives in `provider.getSelectedRecordIds()` / `setSelectedRecordIds(ids)` (bypasses the hooks).
 - **sorting**: `sortColumn(col, descending?, appendToExisting?)`, `clearColumnSorting(col)`, `isSorted(column)`, `isSortedDescending(column)`, `getSorting()`.
 - **filtering**: `openFilter(col, target?)` (target = header element), `closeFilter()`, `isFiltered(column)`, `getColumnFilter(col)`, `removeColumnFilter(col, saveToDataset?)`, `getFiltering()`, `hooks.filterControlParameters`, `events`.
 - **grouping**: `setExpandedLevel(level)`, `getExpandedLevel()`, `getDeepestLevel()` (-1 ungrouped, 0 flat), `toggleColumnGroup(col)`, `toggleGroup(node)`, `isGroupRow(node)`, `isColumnGrouped(column)`, `getGroupedCount(record, col)`.
@@ -253,7 +253,7 @@ Sorting/filtering are provider state too: preset with the provider's sorting/fil
 
 ### Hooks
 
-`IHookPoint<THook>.add(hook, priority = 0) => remove`; ascending priority, then insertion order; a hook mutates its first argument. Modules add theirs at `GRID_MODULE_PRIORITY` = `{ rowModel: 10, editing: 15, rowSelection: 20, cellSelection: 30, sorting: 40, filtering: 50, grouping: 60, aggregation: 70, clipboard: 80 }`; grouping/aggregation cell colours at `GRID_MODULE_CELL_THEME_PRIORITY` = `{ grouping: -30, aggregation: -20 }` (so your theme hooks at 0 win). A hook at 0 runs **before** module hooks; to override a module, add at `GRID_MODULE_PRIORITY.<module> + 1`.
+`IHookPoint<THook>.add(hook, priority = 0) => remove`; ascending priority, then insertion order; a hook mutates its first argument. Every built-in hook runs below 0 (`HOOK_PRIORITY` = `{ core: -3000, module: -2000, extension: -1000 }`), so a hook at the default 0 runs after every module and has the last word: overriding a module needs no priority. Modules add theirs at `GRID_MODULE_PRIORITY`, in the module band in this order: `rowModel`, `editing`, `rowSelection`, `editingSelectionColumn`, `cellSelection`, `sorting`, `filtering`, `grouping`, `aggregation`, `clipboard`. Pass a lower number only to run before one, such as `GRID_MODULE_PRIORITY.grouping - 1`.
 
 | Hook point | Signature | Decides |
 |---|---|---|
@@ -344,7 +344,7 @@ Slots are `Partial` objects merged over defaults. Pass a column's slots through 
 | `SELECTION_COLUMN_KEY` | cell: `container`, `checkbox.{onRender, onRenderCheckbox(IUiCheckboxRenderProps)}` (container takes the click); header (`headerComponentParams`): `headerCheckbox.{onRender, onRenderCheckbox}` |
 | `GROUP_EXPANSION_COLUMN_KEY` headerComponentParams | `expandCollapse.{onRender, onRenderButton({ className, action: 'expand' \| 'collapse', title, disabled, onClick })}` |
 
-Restyle module columns from a `columns.hooks.definitions` hook at `GRID_MODULE_PRIORITY.clipboard + 1` (after they exist). Strings: override the label sets with `App`'s `labels`, or `LabelsProvider` around one grid.
+Restyle module columns from a `columns.hooks.definitions` hook at the default priority, which runs after they exist. Strings: override the label sets with `App`'s `labels`, or `LabelsProvider` around one grid.
 
 ### Writing a module
 
@@ -430,7 +430,7 @@ grid.columns.hooks.definitions.add(defs => {
 grid.hooks.openRecord.add(request => { request.isHandled = true; openPanel(request.reference.id.guid); });
 ```
 
-**Take a column out of sorting** (sorting sets `sortable` at 40): `columns.hooks.definitions.add(defs => { defs.find(d => d.colId === 'notes')!.sortable = false; }, GRID_MODULE_PRIORITY.sorting + 1)`. Or `disableSorting: true` on the `IColumn`. No filtering: `metadata.SupportedFilterConditionOperators: []`.
+**Take a column out of sorting**: `columns.hooks.definitions.add(defs => { defs.find(d => d.colId === 'notes')!.sortable = false; })`, which runs after sorting set `sortable`. Or `disableSorting: true` on the `IColumn`. No filtering: `metadata.SupportedFilterConditionOperators: []`.
 
 **Colour cells / rows, set a placeholder**
 ```ts
@@ -496,7 +496,7 @@ headers.hooks.adornments.add((adornments, header) => {
 headers.hooks.menuSections.add((sections, header) => {
     if (header.getColDef().colId !== 'closedate') return;
     sections.push({ key: 'quick', title: 'Quick filters', commands: [{ key: 'all', text: 'Show all', onExecute: () => { provider.setFiltering(null); provider.refresh(); } }] });
-}, GRID_MODULE_PRIORITY.aggregation + 1);
+});
 ```
 
 **Open grouped and totalled**
@@ -526,7 +526,7 @@ const loadPipeline = async (): Promise<IDatasetControlStore> => {
 - **`gridApi` in `onSetup`/`onLoad`/module `onLoad`** is not there yet: `services.observe('gridApi', …)`; `get('gridApi')` only from `onReady`.
 - **Changing a mount prop or module parameter after mount does nothing**: remount with a new `key`.
 - **Hook reads external state** (a Set, a toggle): nothing redraws until you call the matching render/refresh.
-- **Hook at default priority overwritten by a module** (`sortable`, `pinned`): add at `GRID_MODULE_PRIORITY.<module> + 1`. **Summary rows** reach hooks with `getValue()` `null`: guard with `row === 'record'`.
+- **Module overwrites what your hook set** (`sortable`, `pinned`): your hook passes a negative priority; leave it at the default 0. **A column swallows clicks or lets them through wrongly**: set its `suppressMouseEventHandling`, or `columns.addMouseEventSuppressor(params => …)` for every column. **Summary rows** reach hooks with `getValue()` `null`: guard with `row === 'record'`.
 - **Opening a locked column/inactive row with a `column`/`row` hook does not open its cells**: the cell lock also ORs the record field's disabled state (which is derived from `IsValidForUpdate` and `isActive()`). Open cells in a `locks.hooks.cell` hook.
 - **Filter values in code** in another format (numbers for option sets) make the callout open empty.
 - **AG Grid api writes don't reach the provider**: `node.setDataValue` never changes the record (use `record.setValue`); autosized widths aren't saved; `gridApi.setGridOption` is overwritten by option hooks.

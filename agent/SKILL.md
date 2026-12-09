@@ -71,7 +71,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
    - **Wrap the default**, or return `null` to leave the piece out.
    - **Replace the slot** with your own component, drawn from the render props alone. A slot that needs React hooks returns a component of yours.
    - **Build a new piece from the control's parts.** Each widget is a namespace of the adapters it is drawn from: a new grid cell is `Grid.Cell.Root > Theme > Container > Loading > Control > your content`, so it keeps the row's theme, selection and focus. Never draw a cell, header or pin from raw markup or AG Grid params.
-3. **Hooks.** Change one decision a control makes, such as what opening a record does or which rows are locked: `runtime.hooks.<thing>.add(hook, priority?)` inside `onSetup`. `add` returns the remover.
+3. **Hooks.** Change one decision a control makes, such as what opening a record does or which rows are locked: `runtime.hooks.<thing>.add(hook, priority?)` inside `onSetup`. `add` returns the remover. Built-in hooks run below 0, so yours at the default priority has the last word.
 4. **Modules.** A feature you add to a control's `modules` list: the built-in ones are `create…Module()` factories; one of your own is an object with a `name` and `onLoad`, typed by augmenting the control's module map (`IGridModuleMap`, …) with `declare module '@talxis/base-controls'`.
 5. **Parts of your own.** A component placed among a control's parts (inside `DatasetControl`, beside the ribbon) that reads the control with `useDatasetControl()`, `useDataProvider()` and the like.
 6. **A runtime of your own.** Only when nothing above fits: `RuntimeHost` + `RuntimeLifecycle`.
