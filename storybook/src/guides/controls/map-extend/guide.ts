@@ -16,7 +16,7 @@ export const guide: IGuideDefinition = {
             example: 'bubbles',
             demo: {
                 steps: [
-                    { say: 'London sells the most, so its bubble is the biggest. Open it.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(6)', pause: 2500 },
+                    { say: 'London sells the most, so its bubble is the biggest. The pin under it still opens its popup.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(6)', pause: 2500 },
                     { say: 'Cardiff sells the least: its bubble is the smallest.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(7)', pause: 2500 },
                     { say: 'Cardiff sells the least: its bubble is the smallest.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(7)', pause: 1000 },
                 ],
@@ -41,7 +41,7 @@ export const guide: IGuideDefinition = {
             text: 'Draw a layer of your own inside the map: today\'s deliveries, sized by order.',
             example: 'layer',
             demo: {
-                highlights: [{ target: 'path.leaflet-interactive', label: 'A delivery' }],
+                highlights: [{ target: 'path.leaflet-interactive:nth-of-type(7)', label: 'The biggest order' }],
                 steps: [
                     { say: 'Green circles are today\'s deliveries, sized by order. Open the biggest, near Leeds.', do: 'click', target: 'path.leaflet-interactive:nth-of-type(7)', pause: 2000 },
                     { say: 'The layer is part of the map: zoom in, and the circles stay on their streets.', do: 'click', target: '.leaflet-control-zoom-in', pause: 2000 },

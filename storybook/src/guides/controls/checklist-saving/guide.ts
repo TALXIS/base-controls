@@ -35,10 +35,12 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Moving day. Tick two jobs: nothing is saved yet.', do: 'click', target: 'cell:Pack the kitchen/completed', pause: 500 },
-                    { say: 'Moving day. Tick two jobs: nothing is saved yet.', do: 'click', target: 'cell:Redirect the post/completed', pause: 1200 },
+                    { say: 'Moving day. Tick two jobs: nothing is saved yet.', do: 'click', target: 'cell:Redirect the post/completed', pause: 500 },
+                    { say: 'Moving day. Tick two jobs: nothing is saved yet.', do: 'show', target: 'text:Saved: nothing yet', pause: 1400 },
                     { say: 'The post is not redirected yet. Discard changes puts both back.', do: 'click', target: 'text:Discard changes', pause: 1600 },
                     { say: 'Tick only the kitchen, then Save.', do: 'click', target: 'cell:Pack the kitchen/completed', pause: 700 },
-                    { say: 'Tick only the kitchen, then Save.', do: 'click', target: 'text:Save', pause: 2200 },
+                    { say: 'Tick only the kitchen, then Save.', do: 'click', target: 'text:Save', pause: 1000 },
+                    { say: 'Only the kitchen is saved.', do: 'show', target: 'text:Saved: Pack the kitchen', pause: 2000 },
                 ],
             },
             suggestions: ['Ask before saving more than three changes', 'Show how many changes are waiting beside the ribbon'],

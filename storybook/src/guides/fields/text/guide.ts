@@ -75,9 +75,8 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: '[data-id="cell-account-number"] [data-icon-name="Copy"]', label: 'Copy, even when locked' }],
                 steps: [
-                    { say: 'Finance needs the account number for a transfer, but the field is locked.', do: 'show', target: '[data-id="cell-account-number"] input', pause: 1600 },
-                    { say: 'Its copy button still works: click it.', do: 'click', target: '[data-id="cell-account-number"] [data-icon-name="Copy"]', pause: 600 },
-                    { say: 'The button says Copied, and the number is on the clipboard.', do: 'show', target: 'text:Copied', pause: 2400 },
+                    { say: 'Finance needs the account number for a transfer, but the field is locked.', do: 'show', target: '[data-id="cell-account-number"] input', pause: 1800 },
+                    { say: 'The copy button stays: one click puts the number on the clipboard.', do: 'hover', target: '[data-id="cell-account-number"] [data-icon-name="Copy"]', pause: 2200 },
                 ],
             },
             suggestions: ['Make the field editable when a checkbox is ticked'],

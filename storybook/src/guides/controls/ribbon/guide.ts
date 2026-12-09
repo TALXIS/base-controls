@@ -32,8 +32,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Six commands, and room for all of them. Now make the page narrower.', do: 'drag', target: '.ms-Slider-thumb', by: { x: -250, y: 0 }, pause: 1200 },
-                    { say: 'What no longer fits moves into the overflow menu.', do: 'click', target: '.ms-CommandBar-overflowButton', pause: 1000 },
-                    { say: 'Archive is disabled, and its tooltip says why.', do: 'hover', target: 'text:Archive', pause: 2000 },
+                    { say: 'What no longer fits moves into the overflow menu, Archive greyed out with it.', do: 'click', target: '.ms-CommandBar-overflowButton', pause: 2200 },
                     { say: 'The rest run from the menu as usual.', do: 'click', target: 'text:Version history', pause: 600 },
                     { say: 'The rest run from the menu as usual.', do: 'show', target: 'text:Last command: Version history', pause: 1600 },
                 ],

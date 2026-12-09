@@ -42,6 +42,13 @@ export const guide: IGuideDefinition = {
             title: 'A list to read',
             text: 'With no modules the list only shows its items.',
             example: 'read-only',
+            demo: {
+                steps: [
+                    { say: 'The fire safety check is signed off. Try to tick the first aid kit.', do: 'click', target: 'cell:First aid kit restocked/completed', pause: 1600 },
+                    { say: 'It stays open, and renaming does nothing either.', do: 'doubleClick', target: 'cell:First aid kit restocked/name', pause: 1600 },
+                    { say: 'No empty row offers a new item.', do: 'show', target: 'row:Evacuation map in every room', pause: 2000 },
+                ],
+            },
             suggestions: ['Let the user tick items but not add or delete them'],
         },
     ],

@@ -16,7 +16,7 @@ export const guide: IGuideDefinition = {
             example: 'dialog',
             demo: {
                 steps: [
-                    { say: 'Pay INV-2041. The bank refuses, and the error opens in a dialog.', do: 'click', target: 'text:Pay now', pause: 1600 },
+                    { say: 'Pay INV-2041. The bank refuses, and the error opens in a dialog: close it to go on.', do: 'click', target: 'text:Pay now', pause: 1600 },
                     { say: 'The ribbon carries on: Approve still works.', do: 'click', target: 'text:Approve', pause: 600 },
                     { say: 'The ribbon carries on: Approve still works.', do: 'show', target: 'text:Invoice INV-2041: Approved', pause: 1800 },
                 ],

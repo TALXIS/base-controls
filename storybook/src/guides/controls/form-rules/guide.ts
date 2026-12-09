@@ -26,6 +26,7 @@ export const guide: IGuideDefinition = {
                     { say: '…brings in a whole section, required too.', do: 'show', target: 'text:Delivery address', pause: 1400 },
                     { say: 'Save, and the form lists the three fields still empty.', do: 'click', target: 'text:Save', pause: 1400 },
                     { say: 'Save, and the form lists the three fields still empty.', do: 'click', target: 'text:Select to view them', pause: 2400 },
+                    { say: 'Save, and the form lists the three fields still empty.', do: 'click', target: 'text:Select to view them', pause: 600 },
                 ],
             },
             suggestions: ['Make the city required only when the street is filled in', 'Hide Purchase order completely while Payment is Card'],
