@@ -1,9 +1,9 @@
 import React from 'react'
-import { DocumentCard, DocumentCardDetails, ITheme, mergeStyleSets, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
-import { DatasetControl, useDataProviderEvents, useTheme } from '@talxis/base-controls'
+import { DocumentCard, DocumentCardDetails, IPersonaStyleProps, IPersonaStyles, mergeStyleSets, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
+import { DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 
-const getStyles = (theme: ITheme) => mergeStyleSets({
+const styles = mergeStyleSets({
     cards: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
@@ -14,21 +14,20 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         minWidth: 0,
         maxWidth: 'none',
     },
-    meta: {
-        color: theme.semanticColors.bodySubtext,
-    },
+})
+
+const getPersonaStyles = ({ theme }: IPersonaStyleProps): Partial<IPersonaStyles> => ({
+    secondaryText: { color: theme.semanticColors.bodyText },
 })
 
 const EmployeeCards = () => {
     const provider = useDataProviderEvents(['onNewDataLoaded'])
-    const theme = useTheme()
-    const styles = React.useMemo(() => getStyles(theme), [theme])
     return <div className={styles.cards}>
         {provider.getRecords().map(employee => <DocumentCard key={employee.getRecordId()} className={styles.card}>
             <DocumentCardDetails>
                 <Stack tokens={{ childrenGap: 12, padding: 16 }}>
-                    <Persona text={employee.getFormattedValue('name') ?? ''} secondaryText={employee.getFormattedValue('role') ?? ''} size={PersonaSize.size48} />
-                    <Text className={styles.meta}>{employee.getFormattedValue('department')}, {employee.getFormattedValue('location')}, {employee.getFormattedValue('holiday')} days off left</Text>
+                    <Persona text={employee.getFormattedValue('name') ?? ''} secondaryText={employee.getFormattedValue('role') ?? ''} size={PersonaSize.size48} styles={getPersonaStyles} />
+                    <Text>{employee.getFormattedValue('department')}, {employee.getFormattedValue('location')}, {employee.getFormattedValue('holiday')} days off left</Text>
                 </Stack>
             </DocumentCardDetails>
         </DocumentCard>)}

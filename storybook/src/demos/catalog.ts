@@ -48,7 +48,7 @@ export const APP_DEMOS = [
                 { say: 'Close the form and see every store on the map.', do: 'press', text: 'Escape', pause: 600 },
                 { say: 'Close the form and see every store on the map.', do: 'click', target: 'text:All stores', pause: 500 },
                 { say: 'Close the form and see every store on the map.', do: 'click', target: 'text:On the map', pause: 2200 },
-                { say: 'The map draws the same records. Click a pin for its details.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 2500 },
+                { say: 'The map draws the same records: Kraków\'s pin already says Open, with its bigger floor area.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 2800 },
                 { say: 'Click the pin again to close its details.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 800 },
             ],
         },

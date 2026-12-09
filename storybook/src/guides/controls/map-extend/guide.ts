@@ -8,7 +8,7 @@ export const guide: IGuideDefinition = {
     iconName: 'Puzzle',
     imports: "import { DatasetControl, Map, useMap, useMapModule, useMapRecord, useMapRecords } from '@talxis/base-controls'",
     knowledge: ['map', 'extension-model'],
-    usedIn: ['Trip planner', 'Store openings'],
+    usedIn: ['Trip planner'],
     sections: [
         {
             title: 'Sales bubbles under pins',
@@ -43,8 +43,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'path.leaflet-interactive', label: 'A delivery' }],
                 steps: [
-                    { say: 'Green circles are today\'s deliveries, sized by order. Click the smallest.', do: 'click', target: 'path.leaflet-interactive', pause: 2200 },
-                    { say: 'Switch the layer off: the store pins stay.', do: 'click', target: 'button[role=switch]', pause: 1800 },
+                    { say: 'Green circles are today\'s deliveries, sized by order. Open the biggest, near Leeds.', do: 'click', target: 'path.leaflet-interactive:nth-of-type(7)', pause: 2000 },
+                    { say: 'The layer is part of the map: zoom in, and the circles stay on their streets.', do: 'click', target: '.leaflet-control-zoom-in', pause: 2000 },
+                    { say: 'Switch the layer off: the deliveries go, the store pins stay.', do: 'click', target: 'button[role=switch]', pause: 1800 },
                     { say: 'And back on.', do: 'click', target: 'button[role=switch]', pause: 1800 },
                 ],
             },

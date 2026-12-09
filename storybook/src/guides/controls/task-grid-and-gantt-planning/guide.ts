@@ -37,7 +37,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'The cabinets start a day late: drag them, and mind the fitters\' day off.', do: 'drag', target: '.gantt_task_line[data-task-id="cabinets"] .gantt_task_content', by: { x: 62, y: 0 }, pause: 2500 },
                     { say: 'Three working days now end on Friday: the holiday does not count.', do: 'show', target: '.gantt_task_line[data-task-id="cabinets"]', pause: 2000 },
-                    { say: 'The worktops arrive on Monday, so they cannot be fitted earlier.', do: 'show', target: 'text:Worktops arrive', pause: 2000 },
+                    { say: 'A marker flags Monday, when the worktops arrive and their fitting starts.', do: 'show', target: 'text:Worktops arrive', pause: 2000 },
                     { say: 'Settings hide the days off when they get in the way.', do: 'click', target: 'text:Settings', pause: 700 },
                     { say: 'Settings hide the days off when they get in the way.', do: 'click', target: 'text:Hide non-working days', pause: 1500 },
                     { say: 'Settings hide the days off when they get in the way.', do: 'press', text: 'Escape', pause: 1500 },
@@ -54,7 +54,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Which task is that bar? Click it: the grid selects its row.', do: 'click', target: '.gantt_task_line[data-task-id="reviews"]', pause: 1800 },
                     { say: 'Click another: the selection follows, and the line below names it.', do: 'click', target: '.gantt_task_line[data-task-id="ads"]', pause: 2200 },
-                    { say: 'The press release has no dates yet: hold Alt and drag across its row to draw them.', do: 'show', target: '.gantt_task_row[data-task-id="press"]', pause: 2800 },
+                    { say: 'Your turn: the press release has no dates. Hold Alt and drag across its row.', do: 'show', target: '.gantt_task_row[data-task-id="press"]', pause: 2800 },
                 ],
             },
             suggestions: ['Show the drawn dates in a message after each new task', 'Let the user select bars with Shift and a box'],
@@ -66,9 +66,9 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'App 2.0 has four weeks, from Project start to Project end.', do: 'show', target: 'text:Project end', pause: 2200 },
-                    { say: 'The release lands after the end: drag it back inside.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
-                    { say: 'The store review has to come before it.', do: 'drag', target: '.gantt_task_line[data-task-id="review"]', by: { x: -130, y: 0 }, pause: 2000 },
-                    { say: 'Zoom to fit frames the whole project.', do: 'click', target: 'text:Zoom to fit', pause: 2500 },
+                    { say: 'The release lands after the end, and the line shows it: drag it back inside.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
+                    { say: 'The store review has to come before it.', do: 'drag', target: '.gantt_task_line[data-task-id="review"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 2000 },
+                    { say: 'Every bar now ends before Project end.', do: 'show', target: 'text:Project end', pause: 2200 },
                 ],
             },
             suggestions: ['Hide the today marker', 'Draw the project end as a dotted red line'],

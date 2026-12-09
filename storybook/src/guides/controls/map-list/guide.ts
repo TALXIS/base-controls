@@ -8,7 +8,7 @@ export const guide: IGuideDefinition = {
     iconName: 'MapLayers',
     imports: "import { Grid, DatasetControl, Map, useMapModule, useMapRecords } from '@talxis/base-controls'",
     knowledge: ['map', 'dataset-control', 'grid'],
-    usedIn: ['Store openings', 'Trip planner'],
+    usedIn: ['Store openings'],
     sections: [
         {
             title: 'A list beside the map',

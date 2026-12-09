@@ -9,13 +9,13 @@ const HEAVY_KG = 20
 const onSetup = (grid: IGrid) => {
     const cells = grid.cells
     const fields = grid.fields
-    cells.hooks.theme.add((builder, { record, columnName }) => {
-        if (columnName === 'weight' && Number(record.getValue('weight')) > HEAVY_KG) {
+    cells.hooks.theme.add((builder, { columnName, row, value }) => {
+        if (row === 'record' && columnName === 'weight' && Number(value) > HEAVY_KG) {
             builder.tint('#ca5010')
         }
     })
-    cells.hooks.commands.add((result, { record, columnName }) => {
-        if (columnName === 'status' && Number(record.getValue('status')) === IN_TRANSIT) {
+    cells.hooks.commands.add((result, { record, columnName, row }) => {
+        if (row === 'record' && columnName === 'status' && Number(record.getValue('status')) === IN_TRANSIT) {
             result.commands.push({
                 key: 'delivered',
                 text: 'Mark as delivered',

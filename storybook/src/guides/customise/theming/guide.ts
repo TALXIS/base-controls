@@ -40,6 +40,13 @@ export const guide: IGuideDefinition = {
             title: 'Your own components',
             text: 'Your own components read the theme too, so one card looks at home in light and dark.',
             example: 'own-components',
+            demo: {
+                steps: [
+                    { say: 'Your card reads its icon colour from the theme around it.', do: 'show', target: '[data-icon-name="People"]', pause: 1800 },
+                    { say: 'The brand turns berry: pick it, and both cards follow.', do: 'click', target: 'button[title="Berry"]', pause: 2200 },
+                    { say: 'Teal too: the same card, light and dark, without a change to its code.', do: 'click', target: 'button[title="Teal"]', pause: 2400 },
+                ],
+            },
             suggestions: ['Add a count of people on site at the bottom of the card', 'Draw each status as a coloured dot before the name'],
         },
         {

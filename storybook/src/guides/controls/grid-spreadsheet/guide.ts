@@ -18,7 +18,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Head office wants the first quarter for four stores. Start at January.', do: 'click', target: 'cell:Old Town Roastery/jan', pause: 400 },
                     { say: 'Drag across three months and four stores.', do: 'drag', target: 'cell:Old Town Roastery/jan', by: { x: 220, y: 126 }, pause: 1200 },
-                    { say: 'Ctrl+C copies the block with its month names. Paste it below or in Excel.', do: 'show', target: 'textarea', pause: 2400 },
+                    { say: 'Now Ctrl+C copies the block with its month names. Paste it here or in Excel.', do: 'show', target: 'field:Paste here to see what you copied', pause: 2400 },
                 ],
             },
             suggestions: ['Copy the values without the column names', 'Copy amounts as plain numbers, without the currency sign'],

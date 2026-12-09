@@ -15,9 +15,8 @@ export const TASK_ROWS: IRawRecord[] = [
     { taskid: 'ios', subject: 'Build for iOS', parentid: parent('build'), stackrank: '0|100000:', statecode: 0, owner: 'Daniel Okafor', start: day(7), due: day(18), done: 30 },
     { taskid: 'android', subject: 'Build for Android', parentid: parent('build'), stackrank: '0|200000:', statecode: 0, owner: 'Yuki Sato', start: day(9), due: day(21), done: 20 },
     { taskid: 'beta', subject: 'Run the beta', parentid: parent('build'), stackrank: '0|300000:', statecode: 0, owner: 'Yuki Sato', start: day(21), due: day(24), done: 0 },
-    { taskid: 'ship', subject: 'Ship it', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Daniel Okafor', start: day(28), due: day(32), done: 0 },
-    { taskid: 'review', subject: 'Pass the store review', parentid: parent('ship'), stackrank: '0|100000:', statecode: 0, owner: 'Daniel Okafor', start: day(28), due: day(31), done: 0 },
-    { taskid: 'launch', subject: 'Release to the stores', parentid: parent('ship'), stackrank: '0|200000:', statecode: 0, owner: 'Daniel Okafor', start: null, due: day(32), done: 0 },
+    { taskid: 'review', subject: 'Pass the store review', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Daniel Okafor', start: day(28), due: day(31), done: 0 },
+    { taskid: 'launch', subject: 'Release to the stores', parentid: null, stackrank: '0|400000:', statecode: 0, owner: 'Daniel Okafor', start: null, due: day(32), done: 0 },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [

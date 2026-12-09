@@ -24,17 +24,8 @@ const resolveView: Record<string, (provider: IDataProvider) => IDatasetControlVi
     visited: provider => filterByStatus(provider, VISITED),
 }
 
-export const loadTrip = async (): Promise<IDatasetControlViewsStore> => {
-    const provider = createCitiesProvider()
-    //a second per load, like a server, so the placeholder and the cover show
-    const getDataAsync = provider.getDataAsync.bind(provider)
-    provider.getDataAsync = async (...args: Parameters<typeof getDataAsync>) => {
-        await new Promise(resolve => setTimeout(resolve, 1000))
-        return getDataAsync(...args)
-    }
-    return {
-        provider,
-        getViews: async () => VIEWS,
-        getView: async (viewId, provider) => resolveView[viewId](provider),
-    }
-}
+export const loadTrip = async (): Promise<IDatasetControlViewsStore> => ({
+    provider: createCitiesProvider(),
+    getViews: async () => VIEWS,
+    getView: async (viewId, provider) => resolveView[viewId](provider),
+})

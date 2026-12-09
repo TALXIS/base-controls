@@ -72,12 +72,23 @@ export const guide: IGuideDefinition = {
                     { say: 'Leave the field: your message goes away.', do: 'click', target: '[data-id="cell-title"] input', pause: 2500 },
                 ],
             },
-            suggestions: ['Allow workshops up to a whole day', 'Show the error only as a red outline'],
+            suggestions: ['Allow workshops up to a whole day', 'Refuse workshops shorter than 30 minutes'],
         },
         {
             title: 'Read only',
             text: 'A read-only duration still reads in words.',
             example: 'read-only',
+            demo: {
+                steps: [
+                    { say: 'The timesheet is approved, so Jan\'s hours are locked.', do: 'show', target: '[data-id="cell-logged"] input', pause: 1800 },
+                    { say: 'He forgot the last 45 minutes. Reopen the timesheet.', do: 'click', target: '[data-id="cell-approved"] button', pause: 1200 },
+                    { say: 'Now the field takes text: type 3 hours.', do: 'click', target: '[data-id="cell-logged"] input', pause: 300 },
+                    { say: 'Now the field takes text: type 3 hours.', do: 'type', text: '3 hours', pause: 400 },
+                    { say: 'Now the field takes text: type 3 hours.', do: 'press', text: 'Enter', pause: 600 },
+                    { say: 'Approve it again: locked, and it still reads 3 hours.', do: 'click', target: '[data-id="cell-approved"] button', pause: 2400 },
+                ],
+            },
+            suggestions: ['Add a second task and a read-only total for the week'],
         },
         {
             title: 'Your own unit words',

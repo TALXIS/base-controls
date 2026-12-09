@@ -38,11 +38,15 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'Summary sets Contact and Company side by side, in two columns.', do: 'show', target: 'text:Company', pause: 1500 },
                     { say: 'Fabrikam moved to Hamburg. The address is on its own tab.', do: 'click', target: '[data-id="tab-header-address"]', pause: 1000 },
-                    { say: 'Two cells a row with labels on top. Type the new city.', do: 'click', target: '[data-id="cell-city"] input', pause: 200 },
-                    { say: 'Two cells a row with labels on top. Type the new city.', do: 'type', text: 'Hamburg', pause: 600 },
+                    { say: 'Two cells a row, the street across both, labels on top. Type the new address.', do: 'click', target: '[data-id="cell-street"] input', pause: 200 },
+                    { say: 'Two cells a row, the street across both, labels on top. Type the new address.', do: 'type', text: 'Am Sandtorkai 50', pause: 300 },
+                    { say: 'Two cells a row, the street across both, labels on top. Type the new address.', do: 'click', target: '[data-id="cell-postalcode"] input', pause: 200 },
+                    { say: 'Two cells a row, the street across both, labels on top. Type the new address.', do: 'type', text: '20457', pause: 300 },
+                    { say: 'Two cells a row, the street across both, labels on top. Type the new address.', do: 'click', target: '[data-id="cell-city"] input', pause: 200 },
+                    { say: 'Two cells a row, the street across both, labels on top. Type the new address.', do: 'type', text: 'Hamburg', pause: 600 },
                     { say: 'Look back at Summary…', do: 'click', target: '[data-id="tab-header-summary"]', pause: 1000 },
-                    { say: '…and return: the new city is still there.', do: 'click', target: '[data-id="tab-header-address"]', pause: 900 },
-                    { say: '…and return: the new city is still there.', do: 'show', target: '[data-id="cell-city"] input', pause: 1500 },
+                    { say: '…and return: the unsaved address is still there.', do: 'click', target: '[data-id="tab-header-address"]', pause: 900 },
+                    { say: '…and return: the unsaved address is still there.', do: 'show', target: '[data-id="cell-city"] input', pause: 1500 },
                 ],
             },
             suggestions: [
@@ -52,7 +56,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Required fields and your rules',
-            text: 'Required and recommended fields come from the column, and you can add rules of your own.',
+            text: 'The column says what is required. The form can require or recommend more, and add your rules.',
             example: 'validation',
             demo: {
                 steps: [
@@ -61,7 +65,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Two things stop it: no email, and a mobile without +420. Fix the mobile.', do: 'type', text: '+420 602 123 456', pause: 600 },
                     { say: 'Leave the field and your rule is met. Now the email.', do: 'click', target: '[data-id="cell-email"] input', pause: 200 },
                     { say: 'Leave the field and your rule is met. Now the email.', do: 'type', text: 'jana.novakova@contoso.example', pause: 300 },
-                    { say: 'Save again: it goes through.', do: 'click', target: 'text:Save', pause: 2200 },
+                    { say: 'Save again: it goes through. Job title is only recommended, so empty is fine.', do: 'click', target: 'text:Save', pause: 2400 },
                 ],
             },
             suggestions: [

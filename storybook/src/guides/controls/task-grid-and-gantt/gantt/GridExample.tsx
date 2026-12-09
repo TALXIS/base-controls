@@ -16,13 +16,13 @@ const gridModules = [createTaskEditingModule()]
 const ganttModules = [createLibraryModule(), createBarDraggingModule(), createTaskTooltipModule()]
 
 const GridExample = () => {
-    const [lastChange, setLastChange] = React.useState('Nothing yet')
+    const [lastChange, setLastChange] = React.useState('nothing yet')
 
     const onSetup = (control: IDatasetControl<ITaskViewData>) => {
         control.modules.observe('taskRuntime', taskRuntime => taskRuntime.services.observe('provider', provider =>
             provider.addEventListener('onAfterRecordSaved', result => {
                 const record = provider.getRecordsMap()[result.recordId]
-                setLastChange(`${record?.getValue('subject')} runs from ${record?.getFormattedValue('start')} to ${record?.getFormattedValue('due')}`)
+                setLastChange(`${record?.getValue('subject')}, ${record?.getFormattedValue('start')} to ${record?.getFormattedValue('due')}, ${record?.getFormattedValue('done')}% done`)
             })))
     }
 
@@ -40,6 +40,6 @@ const GridExample = () => {
                 </TaskGantt.Split>
             </DatasetControl.Body>
         </TaskGrid.DatasetControl>
-        <MessageBar>Last change: {lastChange}</MessageBar>
+        <MessageBar>Last saved: {lastChange}</MessageBar>
     </Stack>
 }

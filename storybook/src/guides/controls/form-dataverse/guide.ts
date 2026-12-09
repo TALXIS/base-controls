@@ -8,7 +8,6 @@ export const guide: IGuideDefinition = {
     iconName: 'Code',
     imports: "import { Form, IXrmFormContext, createMemoryRecord } from '@talxis/base-controls'",
     knowledge: ['form'],
-    usedIn: ['Account form'],
     sections: [
         {
             title: 'Show and require a field',

@@ -14,6 +14,19 @@ export const guide: IGuideDefinition = {
             title: 'Change how values draw',
             text: 'A column slot hands its default props back changed, and the cell keeps everything else.',
             example: 'cell-slot',
+            demo: {
+                highlights: [{ target: 'cell:Contoso: CRM rollout/probability', label: 'Your % sign' }],
+                steps: [
+                    { say: 'Your slot writes a % after every probability. Fabrikam\'s renewal went well: open it.', do: 'doubleClick', target: 'cell:Fabrikam: Support renewal/probability', pause: 500 },
+                    { say: 'The editor still takes a plain number. Type 60.', do: 'type', text: '60', pause: 400 },
+                    { say: 'The editor still takes a plain number. Type 60.', do: 'press', text: 'Enter', pause: 400 },
+                    { say: 'The slot draws the new value with its % at once.', do: 'show', target: 'cell:Fabrikam: Support renewal/probability', pause: 1600 },
+                    { say: 'A slip of the finger on Northwind: 200.', do: 'doubleClick', target: 'cell:Northwind: Data migration/probability', pause: 400 },
+                    { say: 'A slip of the finger on Northwind: 200.', do: 'type', text: '200', pause: 300 },
+                    { say: 'A slip of the finger on Northwind: 200.', do: 'press', text: 'Enter', pause: 400 },
+                    { say: 'The cell kept its checks: over 100 is marked, % sign and all.', do: 'show', target: 'cell:Northwind: Data migration/probability', pause: 2200 },
+                ],
+            },
             suggestions: ['Write the probability of won deals as Won', 'Write each close date as the number of days left'],
         },
         {

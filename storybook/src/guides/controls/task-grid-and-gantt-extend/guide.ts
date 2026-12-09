@@ -24,7 +24,7 @@ export const guide: IGuideDefinition = {
                     { say: 'The stage hire is reopened at 80%. Its due date has passed, so it turns red.', do: 'press', text: 'Enter', pause: 2500 },
                 ],
             },
-            suggestions: ['Colour the bars by owner', 'Make tasks due this week orange'],
+            suggestions: ['Colour tasks that have not started grey', 'Make tasks due this week orange'],
         },
         {
             title: 'A tooltip of your own',

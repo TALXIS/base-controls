@@ -1,19 +1,25 @@
 import React from 'react'
-import { Persona, PersonaSize } from '@fluentui/react'
+import { IPersonaStyleProps, IPersonaStyles, Persona, PersonaSize } from '@fluentui/react'
 import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
+
+const getPersonaStyles = ({ theme }: IPersonaStyleProps): Partial<IPersonaStyles> => ({
+    secondaryText: { color: theme.semanticColors.bodyText },
+    tertiaryText: { color: theme.semanticColors.bodyText },
+})
 
 const EmployeeCard = () => {
     const provider = useDataProviderEvents(['onRecordsSelected', 'onNewDataLoaded'])
     const employee = provider.getRecordsMap()[provider.getSelectedRecordIds()[0]]
     if (!employee) {
-        return <Persona text='Pick someone' secondaryText='Their card shows here' size={PersonaSize.size48} />
+        return <Persona text='Pick someone' secondaryText='Their card shows here' size={PersonaSize.size48} styles={getPersonaStyles} />
     }
     return <Persona
         text={employee.getFormattedValue('name') ?? ''}
         secondaryText={`${employee.getFormattedValue('role')}, ${employee.getFormattedValue('location')}`}
         tertiaryText={employee.getFormattedValue('email') ?? ''}
         size={PersonaSize.size72}
+        styles={getPersonaStyles}
     />
 }
 

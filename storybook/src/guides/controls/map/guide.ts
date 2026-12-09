@@ -15,8 +15,9 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'Six capitals, six pins, and the map fits them all. Click Berlin.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 2200 },
-                    { say: 'Its popup lists the record. Warsaw next: one popup at a time.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 2200 },
+                    { say: 'Six capitals, six pins, and the map fits them all in view. Open Berlin.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 1000 },
+                    { say: 'The popup shows the name, then each column that is not hidden: the country.', do: 'show', target: '.leaflet-popup', pause: 2000 },
+                    { say: 'Open Warsaw: one popup at a time, so Berlin\'s closes.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 2200 },
                     { say: 'Click the pin again to close it.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 1200 },
                 ],
             },
@@ -65,17 +66,19 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Tiles of your choice',
-            text: 'Map tiles ignore the app theme, so pass dark ones when the page is dark.',
+            text: 'Pass the tiles you like. They ignore the app theme, so this starts dark in the dark theme.',
             example: 'tiles',
             demo: {
                 steps: [
-                    { say: 'These tiles are dark whatever the app theme. Switch to the light ones.', do: 'click', target: 'button[role=switch]', pause: 2500 },
-                    { say: 'And back to dark.', do: 'click', target: 'button[role=switch]', pause: 2000 },
+                    { say: 'The Helsinki team wants to see its harbour. Open the Helsinki pin first.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 1500 },
+                    { say: 'Switch to satellite tiles.', do: 'click', target: 'text:Satellite', pause: 1800 },
+                    { say: 'New tiles mount the map again: the same pins, fitted afresh, and the popup closed.', do: 'show', target: '.leaflet-container', pause: 2200 },
+                    { say: 'Back to the street map.', do: 'click', target: 'text:Streets', pause: 1800 },
                 ],
             },
             suggestions: [
-                'Use the dark tiles only when the app theme is dark',
-                'Switch to satellite imagery tiles',
+                'Add a topographic map to the choices',
+                'Remember the chosen tiles for the next visit',
             ],
         },
     ],

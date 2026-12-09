@@ -1,4 +1,4 @@
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+import { DataTypes, GetDataEvent, IRetrievedData, MemoryDataProvider } from '@talxis/base-controls/data'
 
 //the columns a pin's position is read from
 export const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }
@@ -62,8 +62,16 @@ const CAPITALS = [
     { name: 'Zagreb', country: 'Croatia', lat: 45.815, lng: 15.9819, population: 767000, euSince: 2013, region: 3, status: WISHLIST },
 ]
 
+//stands in for a server: each load takes a second, so the placeholder and the cover show
+class CapitalsServer extends MemoryDataProvider {
+    public async getDataAsync(pageNumber: number, pageSize: number, previousPageNumber: number, event: GetDataEvent): Promise<IRetrievedData> {
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        return super.getDataAsync(pageNumber, pageSize, previousPageNumber, event)
+    }
+}
+
 //every provider shares the rows, so a saved change outlives a remount
-export const createCitiesProvider = () => new MemoryDataProvider({
+export const createCitiesProvider = () => new CapitalsServer({
     dataSource: CAPITALS,
     metadata: { PrimaryIdAttribute: 'name', PrimaryNameAttribute: 'name', LogicalName: 'capital', QuickFindColumns: ['name', 'country'] },
     columns: COLUMNS,

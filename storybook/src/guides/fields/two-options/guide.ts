@@ -42,8 +42,9 @@ export const guide: IGuideDefinition = {
             example: 'read-only',
             demo: {
                 steps: [
-                    { say: 'The bank checked Omar\'s identity. Try to flip it.', do: 'click', target: '.ms-Toggle button', pause: 1200 },
-                    { say: 'It stays on: the user sees the value but cannot change it.', do: 'show', target: '.ms-Toggle', pause: 2000 },
+                    { say: 'The bank checked Omar\'s identity, so the switch is locked. Try to flip it.', do: 'click', target: '[data-id="cell-identity"] button', pause: 1200 },
+                    { say: 'It stays on Verified: the user sees the value but cannot change it.', do: 'show', target: '[data-id="cell-identity"] .ms-Toggle', pause: 1800 },
+                    { say: 'His marketing consent is his own choice: that switch flips.', do: 'click', target: '[data-id="cell-consent"] button', pause: 2200 },
                 ],
             },
         },

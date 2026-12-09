@@ -41,7 +41,7 @@ export const guide: IGuideDefinition = {
             title: 'Rules on the picks',
             text: 'Check the picks and hand back an error message; here three days at most.',
             example: 'validation',
-            suggestions: ['Require exactly two days', 'Show the error only as a red outline'],
+            suggestions: ['Require exactly two days', 'Refuse Monday: the farm is closed'],
             demo: {
                 steps: [
                     { say: 'The farm delivers three days a week at most, and four are ticked.', do: 'click', target: '[data-icon-name="ChevronDown"]', pause: 1400 },

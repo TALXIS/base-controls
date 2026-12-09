@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
 import { createDealsProvider } from './deals'
 
 const probabilityCell: IGridCellRendererComponents = {
@@ -23,6 +23,6 @@ const onSetup = (grid: IGrid) => grid.columns.hooks.definitions.add(columnDefs =
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
-        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} />
+        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

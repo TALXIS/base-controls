@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 import { DEALS } from './deals'
 
@@ -23,9 +23,11 @@ export const DEAL_COLUMNS: IColumn[] = [
     { name: 'contact', displayName: 'Contact', dataType: DataTypes.SingleLineEmail, visualSizeFactor: 185 },
 ]
 
-const GridExample = () => <DatasetControl
-    onLoad={async () => ({ provider: new MemoryDataProvider({ dataSource: DEALS, metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name' }, columns: DEAL_COLUMNS }) })}
-   >
+const loadDeals = async (): Promise<IDatasetControlStore> => ({
+    provider: new MemoryDataProvider({ dataSource: DEALS, metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name', LogicalName: 'deal' }, columns: DEAL_COLUMNS }),
+})
+
+const GridExample = () => <DatasetControl onLoad={loadDeals}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>

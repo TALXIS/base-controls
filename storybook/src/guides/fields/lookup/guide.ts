@@ -74,7 +74,7 @@ export const guide: IGuideDefinition = {
             title: 'A required record',
             text: 'Hand back an error message and the field shows it until the user picks a record.',
             example: 'validation',
-            suggestions: ['Show the error only as a red outline'],
+            suggestions: ['Refuse Contoso Freight: it does not ship abroad'],
             demo: {
                 steps: [
                     { say: 'The shipment cannot leave without a carrier.', do: 'show', target: 'text:Choose who delivers this shipment.', pause: 1600 },
@@ -112,7 +112,7 @@ export const guide: IGuideDefinition = {
                     { say: 'Remove the headset to see the catalogue.', do: 'hover', target: '.talxis__lookupControl', pause: 600 },
                     { say: 'Remove the headset to see the catalogue.', do: 'click', target: '.talxis__lookupControl [data-icon-name="Cancel"]', pause: 1000 },
                     { say: 'Each product has an icon, a code and a price.', do: 'click', target: '.ms-BasePicker-input', pause: 2200 },
-                    { say: 'Pick the webcam: the pill takes its icon and colour.', do: 'click', target: 'text:Webcam HD', pause: 2200 },
+                    { say: 'Pick the webcam: its pill keeps the icon, on your colour.', do: 'click', target: 'text:Webcam HD', pause: 2200 },
                 ],
             },
         },

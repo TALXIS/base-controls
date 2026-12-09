@@ -8,7 +8,7 @@ export const guide: IGuideDefinition = {
     iconName: 'MapPin',
     imports: "import { DatasetControl, Map, useMapRecord } from '@talxis/base-controls'",
     knowledge: ['map'],
-    usedIn: ['Trip planner', 'Store openings'],
+    usedIn: ['Trip planner'],
     sections: [
         {
             title: 'Popups of your own',

@@ -16,7 +16,7 @@ const GridExample = () => {
                     }}
                     onOverrideComponentProps={props => ({
                         ...props,
-                        clickToCopyProps: props.clickToCopyProps && { ...props.clickToCopyProps, showOnlyOnHover: false },
+                        clickToCopyProps: props.clickToCopyProps && { ...props.clickToCopyProps, showOnlyOnHover: false, successText: 'Copied' },
                     })} />
             </Form.Ui.Cell>
         </Form.Ui.Section>

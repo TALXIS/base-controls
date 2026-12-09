@@ -8,7 +8,6 @@ export const guide: IGuideDefinition = {
     iconName: 'Save',
     imports: "import { Dialog, Form, useForm } from '@talxis/base-controls'",
     knowledge: ['form'],
-    usedIn: ['Account form'],
     sections: [
         {
             title: 'Save as you go',

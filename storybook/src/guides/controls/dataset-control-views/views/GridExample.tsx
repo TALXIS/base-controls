@@ -16,7 +16,10 @@ const getView = async (viewId: string, provider: IDataProvider): Promise<IDatase
         return { columns: [{ name: 'title' }, { name: 'customer' }, { name: 'status' }, { name: 'priority' }, { name: 'assignee' }] }
     }
     if (viewId === 'urgent') {
-        provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'priority', conditionOperator: Operators.Equal.Value, value: String(HIGH) }] })
+        provider.setFiltering({ filterOperator: Type.And.Value, conditions: [
+            { attributeName: 'priority', conditionOperator: Operators.Equal.Value, value: String(HIGH) },
+            { attributeName: 'status', conditionOperator: Operators.DoesNotEqual.Value, value: String(RESOLVED) },
+        ] })
         return { columns: [{ name: 'title' }, { name: 'status' }, { name: 'opened' }, { name: 'assignee' }, { name: 'priority', isHidden: true }] }
     }
     provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.Equal.Value, value: String(RESOLVED) }] })

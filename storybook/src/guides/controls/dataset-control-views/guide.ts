@@ -18,7 +18,7 @@ export const guide: IGuideDefinition = {
                 steps: [
                     { say: 'A support lead starts the day: what is urgent?', do: 'click', target: 'text:Open tickets', pause: 700 },
                     { say: 'A support lead starts the day: what is urgent?', do: 'click', target: 'text:High priority', pause: 1300 },
-                    { say: 'Only the urgent tickets, and an Opened column to see how long they wait.', do: 'show', target: 'header:opened', pause: 1800 },
+                    { say: 'Only the urgent tickets still open, and an Opened column to see how long they wait.', do: 'show', target: 'header:opened', pause: 1800 },
                     { say: 'Then a look at what the team closed.', do: 'click', target: 'text:High priority', pause: 700 },
                     { say: 'Then a look at what the team closed.', do: 'click', target: '[role=menuitem][aria-posinset="3"]', pause: 1300 },
                     { say: 'Resolved tickets, with the customer back and no status to read.', do: 'show', target: 'header:customer', pause: 1800 },

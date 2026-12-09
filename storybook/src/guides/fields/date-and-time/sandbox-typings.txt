@@ -26,7 +26,7 @@ interface IFieldParameters {
 interface IInputFieldParameters extends IFieldParameters {
     EnableCopyButton?: IFieldFlag;
     EnableDeleteButton?: IFieldFlag;
-    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    /** Without it no error shows, not even the red outline. */
     ShowErrorMessage?: IFieldFlag;
 }
 

@@ -17,9 +17,8 @@ export const guide: IGuideDefinition = {
             demo: {
                 steps: [
                     { say: 'Jonas gave one star, and his review runs past the end of the row.', do: 'show', target: 'cell:Jonas Becker/comment', pause: 1200 },
-                    { say: 'Drag the grip on its bottom edge to read the rest.', do: 'drag', target: '.ag-row[row-id="r4"] .ag-cell[col-id="comment"] [class^=grip-]', by: { x: 0, y: 60 }, pause: 1800 },
-                    { say: 'Double-click, and it edits on several lines.', do: 'doubleClick', target: 'cell:Jonas Becker/comment', pause: 1800 },
-                    { say: 'Escape closes it again.', do: 'press', text: 'Escape', pause: 1000 },
+                    { say: 'Double-click it: the editor opens on several lines and shows the rest.', do: 'doubleClick', target: 'cell:Jonas Becker/comment', pause: 2600 },
+                    { say: 'The courier missed the pickup too. Escape closes it unchanged.', do: 'press', text: 'Escape', pause: 1200 },
                 ],
             },
             suggestions: ['Make each row as tall as its review', 'Make the Review column wider'],

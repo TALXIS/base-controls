@@ -43,7 +43,7 @@ export const guide: IGuideDefinition = {
             title: 'A required choice',
             text: 'Hand back an error message and the field shows it until the user picks.',
             example: 'validation',
-            suggestions: ['Show the error only as a red outline'],
+            suggestions: ['Refuse Changed my mind as a reason'],
             demo: {
                 steps: [
                     { say: 'The return cannot go through without a reason.', do: 'show', target: 'text:Tell us why you are returning it.', pause: 1600 },

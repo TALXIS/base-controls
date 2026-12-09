@@ -68,12 +68,22 @@ export const guide: IGuideDefinition = {
                     { say: 'Leave the field: the message goes and the length shows.', do: 'press', text: 'Escape', pause: 2500 },
                 ],
             },
-            suggestions: ['Make the phase at most 30 days', 'Show the error only as a red outline'],
+            suggestions: ['Make the phase at most 30 days', 'Refuse a start in the past'],
         },
         {
             title: 'Read only',
             text: 'A read-only date drops its calendar button and keeps the user\'s format.',
             example: 'read-only',
+            demo: {
+                steps: [
+                    { say: 'Order 1042 is dispatched, so its delivery date is locked: no calendar button.', do: 'show', target: '[data-id="cell-delivery"] input', pause: 1800 },
+                    { say: 'The customer will be away on the 5th. Undo the dispatch: the button is back.', do: 'click', target: '[data-id="cell-dispatched"] button', pause: 1200 },
+                    { say: 'Open the calendar and move the delivery to the 6th.', do: 'click', target: '[data-id="cell-delivery"] .ms-Button [data-icon-name="Calendar"]', pause: 1200 },
+                    { say: 'Open the calendar and move the delivery to the 6th.', do: 'click', target: 'text:6', pause: 1200 },
+                    { say: 'Dispatch it again: locked on the 6th, still in the user\'s format.', do: 'click', target: '[data-id="cell-dispatched"] button', pause: 2400 },
+                ],
+            },
+            suggestions: ['Lock the delivery date once it has passed'],
         },
         {
             title: 'A booking window',

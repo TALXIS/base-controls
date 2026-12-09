@@ -47,20 +47,17 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         minWidth: 0,
         maxWidth: 'none',
     },
-    meta: {
-        color: theme.semanticColors.bodySubtext,
-    },
 })
 
 const PRIORITIES = TICKET_COLUMNS.find(column => column.name === 'priority')!.metadata!.OptionSet!
 
-const TicketCard = (props: { ticket: IRecord, className: string, metaClassName: string }) => {
+const TicketCard = (props: { ticket: IRecord, className: string }) => {
     const priority = PRIORITIES.find(option => option.Value === Number(props.ticket.getValue('priority')))
     return <DocumentCard className={props.className}>
         <DocumentCardDetails>
             <DocumentCardTitle title={props.ticket.getFormattedValue('title') ?? ''} shouldTruncate />
             <Stack tokens={{ childrenGap: 8, padding: '0 16px 12px' }} horizontalAlign='start'>
-                <Text variant='small' className={props.metaClassName}>{props.ticket.getFormattedValue('customer')}, {props.ticket.getFormattedValue('assignee')}</Text>
+                <Text variant='small'>{props.ticket.getFormattedValue('customer')}, {props.ticket.getFormattedValue('assignee')}</Text>
                 {priority && <Grid.Ui.ValueRenderer.OptionSet options={[{ label: priority.Label, value: priority.Value, color: priority.Color }]} />}
             </Stack>
         </DocumentCardDetails>
@@ -82,7 +79,7 @@ const Lane = (props: { group: IRecord, styles: ReturnType<typeof getStyles> }) =
     const count = formatting.formatInteger(Number(props.group.getValue('status_count')))
     return <div className={props.styles.lane}>
         <Text variant='mediumPlus'>{props.group.getFormattedValue('status_group')} ({count})</Text>
-        {tickets.map(ticket => <TicketCard key={ticket.getRecordId()} ticket={ticket} className={props.styles.card} metaClassName={props.styles.meta} />)}
+        {tickets.map(ticket => <TicketCard key={ticket.getRecordId()} ticket={ticket} className={props.styles.card} />)}
     </div>
 }
 

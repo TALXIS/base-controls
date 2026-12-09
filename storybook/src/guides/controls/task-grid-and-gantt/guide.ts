@@ -58,7 +58,7 @@ export const guide: IGuideDefinition = {
             example: 'gantt',
             demo: {
                 steps: [
-                    { say: 'Hover a bar: the tooltip has its owner, progress and dates.', do: 'hover', target: '.gantt_task_line[data-task-id="fitout"]', pause: 2200 },
+                    { say: 'Hover the fit-out: the tooltip has its progress, dates and length.', do: 'hover', target: '.gantt_task_line[data-task-id="fitout"]', pause: 2200 },
                     { say: 'The sign maker is two days late: drag the signage on.', do: 'drag', target: '.gantt_task_line[data-task-id="signage"] .gantt_task_content', by: { x: 60, y: 0 }, pause: 2200 },
                     { say: 'The fitters finish: set it to 100% in the grid, and its bar fills.', do: 'doubleClick', target: 'cell:Fit out the shop/done', pause: 500 },
                     { say: 'The fitters finish: set it to 100% in the grid, and its bar fills.', do: 'type', text: '100', pause: 300 },

@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { createMemoryRecord } from '@talxis/base-controls'
 import { DataTypes } from '@talxis/base-controls/data'
 
@@ -21,7 +22,7 @@ export const invoice = createMemoryRecord({
         customer: 'Tailspin Toys',
         amount: 12480,
         paymentterms: 2,
-        duedate: '2026-12-31',
+        duedate: dayjs().add(30, 'day').format('YYYY-MM-DD'),
     },
     metadata: { PrimaryIdAttribute: 'invoiceid', PrimaryNameAttribute: 'invoicenumber' },
 })

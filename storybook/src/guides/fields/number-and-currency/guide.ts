@@ -63,12 +63,22 @@ export const guide: IGuideDefinition = {
                     { say: 'Leave the field: the message goes and the total appears.', do: 'click', target: '[data-id="cell-quantity"] input', pause: 2500 },
                 ],
             },
-            suggestions: ['Allow discounts up to 75 %', 'Show the error only as a red outline'],
+            suggestions: ['Allow discounts up to 75 %', 'Refuse more than 10 machines'],
         },
         {
             title: 'Read only',
             text: 'A read-only number hides its spin buttons and keeps its format.',
             example: 'read-only',
+            demo: {
+                steps: [
+                    { say: 'The warehouse system keeps the stock, so it is locked: no spin buttons.', do: 'show', target: '[data-id="cell-stock"] input', pause: 1800 },
+                    { say: 'Open a stock count: the buttons appear.', do: 'click', target: '[data-id="cell-count"] button', pause: 1200 },
+                    { say: 'Two sleeves were split open. Step the stock down twice.', do: 'click', target: '[data-id="cell-stock"] [data-icon-name="ChevronDownSmall"]', pause: 600 },
+                    { say: 'Two sleeves were split open. Step the stock down twice.', do: 'click', target: '[data-id="cell-stock"] [data-icon-name="ChevronDownSmall"]', pause: 1000 },
+                    { say: 'Close the count: 1,838 stays, locked and in the user\'s format.', do: 'click', target: '[data-id="cell-count"] button', pause: 2400 },
+                ],
+            },
+            suggestions: ['Show who last counted the stock under the field'],
         },
         {
             title: 'Units and prefixes',

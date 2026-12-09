@@ -15,7 +15,7 @@ const downloadCsv = (provider: IDataProvider) => {
     const columns = provider.getColumns().filter(column => !column.isHidden)
     const lines = [
         columns.map(column => column.displayName).join(','),
-        ...provider.getRecords().map(record => columns.map(column => `"${record.getFormattedValue(column.name) ?? ''}"`).join(',')),
+        ...provider.getRecords().map(record => columns.map(column => `"${(record.getFormattedValue(column.name) ?? '').replace(/"/g, '""')}"`).join(',')),
     ]
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }))

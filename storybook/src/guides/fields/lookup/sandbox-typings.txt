@@ -26,7 +26,7 @@ interface IFieldParameters {
 interface IInputFieldParameters extends IFieldParameters {
     EnableCopyButton?: IFieldFlag;
     EnableDeleteButton?: IFieldFlag;
-    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    /** Without it no error shows, not even the red outline. */
     ShowErrorMessage?: IFieldFlag;
 }
 
@@ -72,7 +72,7 @@ interface ILookupParameters extends IFieldParameters {
     IsInlineNewEnabled?: IFieldFlag;
     /** `false` stops a click on a picked record calling `context.navigation.openForm`. */
     EnableNavigation?: IFieldFlag;
-    /** Shows `errorMessage` under the field; without it only the outline turns red. */
+    /** Without it no error shows, not even the red outline. */
     ShowErrorMessage?: IFieldFlag;
 }
 
