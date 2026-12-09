@@ -50,6 +50,7 @@ major version, and on the TALXIS host as deployed.
 | C305 | The in-memory provider evaluates queries and answers metadata requests | It applies one level of filter conditions. There is no FetchXML evaluator and no in-memory Xrm; consumers wrote their own |
 | C306 | A call the host does not implement fails by name | Several return nothing |
 | C307 | A prototype tool contains no renderer | One carries its own shell, pages, in-memory Xrm and solution reader |
+| C308 | A code app mounts the host services of this repository | The code app starter writes its own slice of the context, and reads data through generated services outside the host services |
 
 ## 4. Any back end
 
@@ -82,7 +83,7 @@ major version, and on the TALXIS host as deployed.
 
 | Id | Design | Code |
 |---|---|---|
-| C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system |
+| C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system. A code app on React 18 installs it with an override |
 
 ## 8. Other surfaces
 
@@ -90,3 +91,13 @@ major version, and on the TALXIS host as deployed.
 |---|---|---|
 | C801 | The structure of a page is available as data | Not exposed |
 | C802 | Fields, commands, tabs and views carry stable addresses from the metadata | No documented scheme |
+
+## 9. Declared composites
+
+| Id | Design | Code |
+|---|---|---|
+| C901 | Every composite publishes the schema of its definition | The types exist in TypeScript. No schema is published |
+| C902 | A definition Dataverse has no component for is a record of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, table metadata, translations), or it is code |
+| C903 | A composition that uses only data can be written out as a definition | No export |
+| C904 | An agent that changes a screen produces a declaration | The agent skill and the assistant in Storybook produce React code |
+| C905 | A change for one person is a layer | State is kept under a key in a state store |

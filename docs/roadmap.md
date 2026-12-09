@@ -7,7 +7,7 @@ in flight is in the issue tracker.
 - DO reach every milestone through a thin slice first: one table with one form and one view, through every layer,
   then wider
 
-Milestones 1 to 4 build on each other. Milestones 5 to 8 are ordered by what they depend on and can overlap.
+Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on and can overlap.
 
 ## 1. One package that installs
 
@@ -61,6 +61,7 @@ Exit criteria:
 - a local host is the same code with other addresses
 - a prototype tool contains no shell, no page, no Xrm implementation and no query evaluator
 - a control runs unchanged in Microsoft's host, in the TALXIS host and in the test harness
+- a Power Apps code app mounts the host services of this repository and writes no context of its own
 - no component reads a global or tests for a host
 
 ## 4. Any back end
@@ -118,7 +119,7 @@ Scope:
 
 Exit criteria:
 
-- the package installs beside a current React without an override
+- the package installs beside a current React without an override, in a Power Apps code app as well
 - a control built today loads in every host
 
 ## 8. Other surfaces
@@ -134,6 +135,25 @@ Exit criteria:
 - an agent reads what a user sees on a page and acts on it without parsing the page
 - an acceptance scenario addresses fields and commands by their names in the metadata
 - a form is filled and a command run in a conversation, with the rules the screen would apply
+
+## 9. Declared composites
+
+Follows milestone 6, and needs declared component types in the kernel.
+
+Scope:
+
+- the schema of the definition of every composite, published with the package
+- those schemas registered with the kernel as component types
+- the strict tier of each composite rendering a record of its type
+- a change for one person as a layer
+
+Exit criteria:
+
+- a task plan, a map and a list with its views are added to an application as solution components, with no code
+- a definition that names a column that does not exist fails validation before anything renders
+- a composition that uses only data is written out as a definition and renders the same
+- an agent asked to rearrange a screen produces a change to a definition, and removing the change restores the screen
+- an agent is told what a screen holds and allows from its definition, without a browser
 
 ## Budgets
 
@@ -153,3 +173,4 @@ Exit criteria:
 | [TALXIS/platform-metadata](https://github.com/TALXIS/platform-metadata) | Declares what the client renders; validates it; serves it as effective metadata |
 | [TALXIS/platform-runtime](https://github.com/TALXIS/platform-runtime) | The back end of a local host: data API, metadata API, change feed |
 | [TALXIS/tools-testkit-ui](https://github.com/TALXIS/tools-testkit-ui) | Acceptance scenarios that run against every host |
+| [TALXIS/lab](https://github.com/TALXIS/lab) | The end-to-end demonstration. Its checkpoints are where the exit criteria above are shown to hold together with the other repositories |

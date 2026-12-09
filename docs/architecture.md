@@ -47,12 +47,17 @@ A host is the page a component runs in. It provides the component framework cont
 | Microsoft's Unified Interface | Microsoft's | Microsoft's | Dataverse |
 | TALXIS host | From this repository | From this repository | Dataverse or platform-runtime, behind the deployment's own gateway |
 | Custom application | Its own layout, pages from this repository where wanted | From this repository | The same |
+| Power Apps code app | Its own layout, as a custom application | From this repository, mounted by the application | Dataverse, through the data client Power Apps supplies |
 | Local host | From this repository | From this repository | platform-runtime on the same machine, or an in-memory provider |
 | Test harness | None | From this repository, over an in-memory provider | None |
 
 - DO build every host except Microsoft's from the same shell, pages and host services. A host adds its addresses, its
   sign-in and its deployment, and nothing a user sees
 - DO NOT write a second shell for prototypes, demos or tests. The local host is the product on another back end
+- DO keep a Power Apps code app working as a host. It is not the first choice for building an application, and it is
+  where someone who comes from Power Platform starts: the same components, the same host services with a transport
+  over Power Apps' data client, types generated from the same metadata
+- DO NOT make a code app write its own context or Xrm stand-in. It mounts the host services of this repository
 - DO provide what a component may ask of a host through the documented surface only: `context.webAPI`,
   `context.navigation`, `context.utils`, `context.formatting`, `context.userSettings`, `context.resources`,
   `context.mode`, `context.fluentDesignLanguage`, and `Xrm.WebApi`, `Xrm.Navigation`, `Xrm.Utility`, `Xrm.App`,
@@ -119,6 +124,48 @@ parts one at a time, in an application that stays where it is.
   migration, and the older one is not exported
 - DO accept the form as the API delivers it. The typed reader of FormXml in this repository reads that one document;
   it does not validate, merge or layer
+
+## Definitions
+
+A definition is the part of a composite's API that is data: its structure, its switches, its bindings to tables,
+columns and views, and the names of the code it uses. It has a schema. The strict tier of a composite takes a
+definition and nothing else.
+
+| Carrier | Used when | Example |
+|---|---|---|
+| A Dataverse component | Dataverse declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
+| Parameters of a control binding | The definition is small and belongs to one place of use | The switches of a grid on a subgrid |
+| A record of a declared component type | Dataverse declares nothing for it, or the definition is shared, layered or large | A task plan, a map over a view, the views and modules of a list |
+
+- DO publish the schema of the definition of every composite, generated from its types and shipped with the package
+- DO register each schema with the kernel as a declared component type. The kernel then reads the records, checks
+  them against the schema and against the tables and columns they name, layers them, and serves them through the
+  metadata API as it does a form or a view
+- DO keep a definition free of code. It names a slot implementation, a hook or a module by a registered name, and the
+  code behind the name ships as a control
+- DO keep composition and definition equivalent. What the strict tier renders from a definition can be written as a
+  composition in the free tier, and a composition that uses only data can be written out as a definition
+- DO NOT carry a definition as text inside a parameter once it is shared, layered or large. Nothing checks JSON in a
+  string
+- DO express a change made for one person, or by an agent on their behalf, as a layer over the definition. It can be
+  inspected, switched off and removed
+
+One definition serves a person, as rendered components; an agent, as the description of what the screen holds and
+allows; a test, as the names it addresses; and a conversation.
+
+| Composite | Data in its API | Carrier to aim for |
+|---|---|---|
+| Form | Tabs, columns, sections, fields, events | The form component of Dataverse |
+| List | Views with their columns, grouping and source; switches; modules with their parameters | The saved query for query and layout; a declared type for the rest |
+| Grid | Switches, sizes, modules | Parameters of the binding |
+| Task plan with its chart | Its columns and settings | A declared type |
+| Map | The columns that hold a position, the map provider | Parameters of the binding |
+| Command bar | Commands and their rules | The command definitions of Dataverse |
+| Theme | Brand colors, surfaces | The theme component |
+| Labels | Texts by language | Localized labels |
+| What a user left behind | Selected view, column widths, filters | A layer of that person |
+
+The table is a starting point, to be worked out with whoever maintains each composite.
 
 ## Pages and navigation
 
