@@ -1,5 +1,5 @@
 import React from 'react'
-import type { Meta, StoryObj } from '@storybook/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { FormV2Playground } from '../../../form/form-v2/FormV2Playground'
 import { CardPlayground } from '../../../form/form-v2/CardPlayground'
 

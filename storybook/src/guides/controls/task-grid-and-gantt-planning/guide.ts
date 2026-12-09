@@ -66,7 +66,7 @@ export const guide: IGuideDefinition = {
             demo: {
                 highlights: [{ target: 'text:Project end', label: 'The end' }],
                 steps: [
-                    { say: 'App 2.0 has four weeks, but the release lands after Project end.', do: 'show', target: '.gantt_task_line[data-task-id="launch"]', pause: 2400 },
+                    { say: 'App 2.0 has four weeks, but the release lands after Project end.', do: 'show', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', pause: 2400 },
                     { say: 'Drag it back inside.', do: 'drag', target: '.gantt_task_line[data-task-id="launch"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 1800 },
                     { say: 'The store review has to come before it.', do: 'drag', target: '.gantt_task_line[data-task-id="review"] .gantt_task_content', by: { x: -130, y: 0 }, pause: 1800 },
                     { say: 'Every bar now ends before Project end.', do: 'show', target: '.gantt_task_line[data-task-id="review"]', pause: 2200 },

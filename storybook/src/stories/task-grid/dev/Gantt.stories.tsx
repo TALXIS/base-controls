@@ -1,5 +1,5 @@
 import React from 'react'
-import type { Meta, StoryObj } from '@storybook/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { GanttDateTimeTaskGrid, GanttTaskGrid } from '../../../task-grid/dev/GanttTaskGrid'
 import { GanttStressTaskGrid } from '../../../task-grid/dev/GanttStressTaskGrid'
 import { FlakyGanttTaskGrid } from '../../../task-grid/dev/FlakyGanttTaskGrid'

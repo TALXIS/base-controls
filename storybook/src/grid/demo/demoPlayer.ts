@@ -236,7 +236,23 @@ const emulatePointerCapture = () => {
     }
 }
 
+let hoveredElement: Element | null = null
+
+const leave = (element: Element, relatedTarget: Element | null, point: { x: number; y: number }) => {
+    const init = { cancelable: true, composed: true, view: window, clientX: point.x, clientY: point.y, relatedTarget }
+    const pointer = { pointerId: DEMO_POINTER_ID, pointerType: 'mouse', isPrimary: true }
+    element.dispatchEvent(new PointerEvent('pointerout', { ...init, ...pointer, bubbles: true }))
+    element.dispatchEvent(new PointerEvent('pointerleave', { ...init, ...pointer, bubbles: false }))
+    element.dispatchEvent(new MouseEvent('mouseout', { ...init, bubbles: true }))
+    element.dispatchEvent(new MouseEvent('mouseleave', { ...init, bubbles: false }))
+}
+
 const hover = (point: { x: number; y: number }) => {
+    const element = document.elementFromPoint(point.x, point.y)
+    if (hoveredElement && hoveredElement !== element && hoveredElement.isConnected) {
+        leave(hoveredElement, element, point)
+    }
+    hoveredElement = element
     for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointermove', 'mousemove']) {
         mouse(type, point)
     }
@@ -295,6 +311,7 @@ const type = async (text: string, signal: AbortSignal) => {
 /** Plays a demo's steps on the live preview, moving the cursor and sending the events a user would. */
 export const playDemo = async (parameters: IDemoPlayParameters) => {
     const { root, steps, signal, onFrame } = parameters
+    hoveredElement = null
     let cursor = (() => {
         const rect = root.getBoundingClientRect()
         return { x: rect.left + rect.width / 2, y: Math.max(rect.top + 40, 40) }

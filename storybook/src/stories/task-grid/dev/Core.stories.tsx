@@ -1,5 +1,5 @@
 import React from 'react'
-import type { Meta, StoryObj } from '@storybook/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { CoreTaskGrid } from '../../../task-grid/dev/CoreTaskGrid'
 import { RootTaskGrid } from '../../../task-grid/dev/RootTaskGrid'
 import { StressTaskGrid } from '../../../task-grid/dev/StressTaskGrid'

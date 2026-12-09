@@ -32,7 +32,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
     importsCode: {
         overflowX: 'auto',
-        whiteSpace: 'nowrap',
+        whiteSpace: 'pre',
         fontFamily: 'Consolas, Menlo, monospace',
         fontSize: 13,
         lineHeight: 22,
