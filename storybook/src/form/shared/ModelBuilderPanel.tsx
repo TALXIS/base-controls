@@ -10,7 +10,8 @@ import {
     Stack,
     Text,
     TextField,
-    getTheme,
+    ITheme,
+    useTheme,
     mergeStyleSets,
 } from "@fluentui/react"
 import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/base-controls/data"
@@ -33,9 +34,8 @@ interface IModelBuilderPanelProps {
 
 export type TEditorMode = "ui" | "json"
 
-const theme = getTheme()
 
-const styles = mergeStyleSets({
+const getModelBuilderPanelStyles = (theme: ITheme) => mergeStyleSets({
     root: {
         display: "flex",
         flexDirection: "column",
@@ -177,7 +177,13 @@ const describeColumn = (column: IColumn): string => {
     return "—"
 }
 
+const useModelBuilderPanelStyles = () => {
+    const theme = useTheme()
+    return useMemo(() => getModelBuilderPanelStyles(theme), [theme])
+}
+
 const LookupTargetsField = () => {
+    const styles = useModelBuilderPanelStyles()
     const field = useField()
     const targets: string[] = Array.isArray(field?.getValue()) ? field!.getValue() : []
 
@@ -219,6 +225,7 @@ const LookupTargetsField = () => {
 }
 
 const OptionSetField = (props: { maxOptions?: number; restrictValueTo01?: boolean }) => {
+    const styles = useModelBuilderPanelStyles()
     const field = useField()
     const optionSet = normalizeOptions(field?.getValue())
     const atMaxOptions = props.maxOptions !== undefined && optionSet.length >= props.maxOptions
@@ -331,7 +338,7 @@ const FieldMetadataSection = (props: { dataType: string }) => {
             <Form.Column>
                 <Form.Section label="Lookup targets" cellLabelPosition="Top">
                     <Form.Field name="targets" validation={validation}>
-                        <Form.Cell label={null}>
+                        <Form.Cell label="">
                             <Form.Control components={{ onRenderControl: () => <LookupTargetsField /> }} />
                         </Form.Cell>
                     </Form.Field>
@@ -355,7 +362,7 @@ const FieldMetadataSection = (props: { dataType: string }) => {
             <Form.Column>
                 <Form.Section label="Options" cellLabelPosition="Top">
                     <Form.Field name="optionSet" validation={validation}>
-                        <Form.Cell label={null}>
+                        <Form.Cell label="">
                             <Form.Control components={{ onRenderControl: () => <OptionSetField maxOptions={props.dataType === DataTypes.TwoOptions ? 2 : undefined} restrictValueTo01={props.dataType === DataTypes.TwoOptions} /> }} />
                         </Form.Cell>
                     </Form.Field>
@@ -384,6 +391,7 @@ const DuplicateNameWarning = (props: { columns: IColumn[]; selectedIndex: number
 }
 
 export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
+    const styles = useModelBuilderPanelStyles()
     const monacoTheme = useMonacoTheme()
     const { columns, editorMode, onChange, lockedFieldNames = new Set<string>(), primaryIdAttribute } = props
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
@@ -540,7 +548,8 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                 { name: "optionSet", alias: "optionSet", displayName: "Options", dataType: DataTypes.Multiple },
             ],
             data: {
-                id: column?.name ?? "",
+                //a memory record needs a non-empty id
+                id: column?.name || "unselected-field",
                 name: column?.name ?? "",
                 targets: Array.isArray(rawTargets) ? rawTargets : [],
                 optionSet: normalizeOptions(column?.metadata?.OptionSet),

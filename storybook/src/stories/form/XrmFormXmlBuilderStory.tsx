@@ -122,13 +122,15 @@ export const XrmFormXmlBuilderStory = () => {
         }
     }, [formXmlText])
 
-    React.useEffect(() => {
-        if (!parsedFormXml.value) {
-            return
-        }
-
+    //set while rendering: the form loads in its own effect, which runs before this component's effects
+    if (parsedFormXml.value) {
         currentFormXml = formXmlText
-        setPreviewKey((value) => value + 1)
+    }
+
+    React.useEffect(() => {
+        if (parsedFormXml.value) {
+            setPreviewKey((value) => value + 1)
+        }
     }, [formXmlText, parsedFormXml.value])
 
     const fieldNamesInFormXml = React.useMemo(() => {
