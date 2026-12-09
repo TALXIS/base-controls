@@ -10,7 +10,7 @@ export interface IDateRangeProps {
 /** The dates the dependency links, from the predecessor's edge to the successor's. */
 export const DateRange = (props: IDateRangeProps) => {
     const { gantt, dependency, predecessor, successor } = useLinkTooltip();
-    const schedule = gantt.services.get('schedule');
+    const schedule = gantt.schedule;
     const formatEdge = (record: IRecord | undefined, edge: GanttSpanEdge) => {
         const placement = record && schedule.getPlacement(record);
         if (!placement) {

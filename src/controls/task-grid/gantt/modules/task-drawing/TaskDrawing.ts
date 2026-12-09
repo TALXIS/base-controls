@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import type { IGantt } from "../../interfaces";
-import type { IGanttSurface } from "../../surfaces";
+import type { IGanttSurface } from "../../interfaces";
 import type { IGanttSpan } from "../../schedule";
 import { runQuietly } from "../../../runtime/runQuietly";
 import { Layer } from "./adapters/layer";
@@ -36,8 +36,8 @@ export class TaskDrawing implements ITaskDrawing {
     constructor(gantt: IGantt, parameters: ITaskDrawingParameters) {
         this._gantt = gantt;
         this._parameters = parameters;
-        gantt.surfaces.hooks.surfaces.add(this._onSurfaces);
-        gantt.services.get('theme').hooks.styles.add(result => result.styles.push(getTaskDrawingStyles()));
+        gantt.hooks.surfaces.add(this._onSurfaces);
+        gantt.theme.hooks.styles.add(result => result.styles.push(getTaskDrawingStyles()));
     }
 
     public isEnabled(): boolean {
@@ -47,15 +47,15 @@ export class TaskDrawing implements ITaskDrawing {
     public async create(rowTaskId: string, span: IGanttSpan): Promise<void> {
         const taskRuntime = this._gantt.getTaskRuntime();
         const parentId = taskRuntime.getProvider().getRecordTree().structure.getParent(rowTaskId)?.getRecordId();
-        await runQuietly(() => taskRuntime.tasks.create(parentId, { position: { before: rowTaskId }, data: this._gantt.services.get('schedule').getColumnValues(span) }));
+        await runQuietly(() => taskRuntime.tasks.create(parentId, { position: { before: rowTaskId }, data: this._gantt.schedule.getColumnValues(span) }));
     }
 
     public canDrawDates(taskId: string): boolean {
         const chart = this._gantt.services.find('chart');
-        const tasks = this._gantt.services.find('tasks');
+        const tasks = this._gantt.tasks;
         const record = tasks?.getRecord(taskId);
         const taskRuntime = this._gantt.getTaskRuntime();
-        if (!chart?.isTaskExists(taskId) || !tasks || !record || this._gantt.services.get('schedule').getPlacement(record) || !taskRuntime.isEditingEnabled() || !this._gantt.services.get('grid').modules.find('editing')) {
+        if (!chart?.isTaskExists(taskId) || !tasks || !record || this._gantt.schedule.getPlacement(record) || !taskRuntime.isEditingEnabled() || !this._gantt.services.get('grid').modules.find('editing')) {
             return false;
         }
         const hasSubtasks = taskRuntime.getProvider().getRecordTree().structure.getDescendants(taskId).length > 0;
@@ -63,9 +63,9 @@ export class TaskDrawing implements ITaskDrawing {
     }
 
     public drawDates(taskId: string, span: IGanttSpan): void {
-        const record = this._gantt.services.get('tasks').getRecord(taskId);
+        const record = this._gantt.tasks.getRecord(taskId);
         if (record) {
-            this._gantt.services.get('schedule').save(record, span);
+            this._gantt.schedule.save(record, span);
         }
     }
 

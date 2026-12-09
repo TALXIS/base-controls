@@ -67,7 +67,7 @@ const GanttMount = (props: ITaskGanttProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const theme = useTheme();
     const { rerender } = useRerender();
-    const isChartReady = !!gantt.services.find('chart');
+    const isChartReady = gantt.isChartReady();
     const stylesVersion = gantt.theme.getVersion();
     const moduleStyles = useMemo(() => gantt.theme.getStyles(theme), [theme, stylesVersion]);
 
@@ -78,7 +78,7 @@ const GanttMount = (props: ITaskGanttProps) => {
 
     return <GanttContext.Provider value={gantt}>
         <TaskGanttUi.Chart chartRef={containerRef} moduleStyles={moduleStyles} components={props.components?.chart}>
-            {isChartReady && gantt.surfaces.getSurfaces().map(surface => <Fragment key={surface.key}>{surface.onRender()}</Fragment>)}
+            {isChartReady && gantt.getSurfaces().map(surface => <Fragment key={surface.key}>{surface.onRender()}</Fragment>)}
             <OverlayLayer components={props.components?.overlay} />
             <SkeletonLayer components={props.components?.skeleton} />
         </TaskGanttUi.Chart>

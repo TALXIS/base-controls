@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import Selecto, { OnDragEnd, OnDragStart, OnScroll, OnSelect } from "selecto";
-import { useGanttModule, useGanttService } from "../../../../context";
+import { useGantt, useGanttModule, useGanttService } from "../../../../context";
 import { GANTT_TASK_ID_ATTRIBUTE, GANTT_TASK_LINE_CLASS } from "../../../../chart";
 import { ROW_SELECTED_CLASS, SELECTION_ARMED_CLASS, SELECTION_BOX_CLASS, BAR_SELECTED_CLASS } from "../../classNames";
 
@@ -10,7 +10,7 @@ const SCROLL_STEP = 10;
 /** Shift+drag selects the bars under a band that `Selecto` draws. */
 export const SelectionBoxLayer = () => {
     const chart = useGanttService('chart');
-    const dragging = useGanttService('dragging');
+    const dragging = useGantt().dragging;
     const selection = useGanttModule('taskSelection');
 
     useEffect(() => {

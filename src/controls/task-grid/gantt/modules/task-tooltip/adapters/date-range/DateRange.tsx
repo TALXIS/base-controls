@@ -8,7 +8,7 @@ export interface IDateRangeProps {
 /** The task's start, end and duration as the timeline draws them, not as the record holds them. */
 export const DateRange = (props: IDateRangeProps) => {
     const { gantt, span, milestone, duration } = useTaskTooltip();
-    const schedule = gantt.services.get('schedule');
+    const schedule = gantt.schedule;
     const range = span ? schedule.formatSpan(span).range : milestone && schedule.formatDate(milestone.date, milestone.edges[0]);
     if (!range) {
         return null;

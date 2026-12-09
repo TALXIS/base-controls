@@ -19,8 +19,8 @@ export const LinkTooltipSurface = () => {
     const gantt = useGantt();
     const { onRender, ...parts } = useGanttModule('links').getComponents().tooltip ?? {};
     const chart = useGanttService('chart');
-    const dragging = useGanttService('dragging');
-    const tasks = useGanttService('tasks');
+    const dragging = useGantt().dragging;
+    const tasks = useGantt().tasks;
     const [hovered, setHovered] = useHoverIntent<IHoveredLink>();
 
     useEventEmitter<IGanttDraggingEvents>(dragging?.events, 'onDragStarted', () => setHovered(undefined));

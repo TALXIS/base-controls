@@ -325,7 +325,7 @@ export class GanttSchedule implements IGanttSchedule {
         if (this._isDateOnly(edge)) {
             return DAY_STEP;
         }
-        const pixelsPerDay = this._gantt.services.find('zooming')?.getPixelsPerDay() ?? 0;
+        const pixelsPerDay = this._gantt.zooming.getPixelsPerDay() ?? 0;
         return TIME_STEPS.find(snapStep => pixelsPerDay * snapStep.minutes / MINUTES_PER_DAY >= MIN_SNAP_WIDTH) ?? DAY_STEP;
     }
 }

@@ -1,5 +1,6 @@
 import type { GanttStatic, Task } from "dhtmlx-gantt";
 import { HookRegistry, IHookPoint } from "@core";
+import type { IGantt } from "../interfaces";
 import { DAYS_PER_UNIT, IGanttSpan, MILLISECONDS_PER_DAY, MILLISECONDS_PER_HOUR, MILLISECONDS_PER_WEEK } from "../schedule";
 import { getHorizontalScrollbar, renderGeometry, shiftTimelineDrag, syncWheelScrollOrigin } from "../chart";
 
@@ -69,13 +70,13 @@ const MILLISECONDS_PER_UNIT: Record<string, number> = {
 };
 
 export interface IGanttTimelineParameters {
-    chart: GanttStatic;
+    gantt: IGantt;
     /** The dates the range never goes past. */
     getLimits: () => IGanttSpan;
 }
 
 export class GanttTimeline implements IGanttTimeline {
-    private _chart: GanttStatic;
+    private _gantt: IGantt;
     private _getLimits: () => IGanttSpan;
     private _rangeBeforeFitting?: IGanttSpan;
     private _scrollBlockDepth = 0;
@@ -90,15 +91,20 @@ export class GanttTimeline implements IGanttTimeline {
     };
 
     constructor(parameters: IGanttTimelineParameters) {
-        this._chart = parameters.chart;
+        this._gantt = parameters.gantt;
         this._getLimits = parameters.getLimits;
-        this._chart.templates.timeline_cell_class = (_task: Task, date: Date) => this._getClass(this.hooks.cellClass, date);
-        this._chart.templates.scale_cell_class = (date: Date) => this._getClass(this.hooks.scaleCellClass, date);
-        //scales without a css of their own take scale_cell_class
-        this._chart.config.inherit_scale_class = true;
-        this._chart.attachEvent('onGanttScroll', this._onGanttScroll);
-        this._chart.attachEvent('onGanttReady', this._onGanttReady);
+        this._gantt.services.observe('chart', this._onChart);
     }
+
+    private _onChart = (chart: GanttStatic): (() => void) => {
+        chart.templates.timeline_cell_class = (_task: Task, date: Date) => this._getClass(this.hooks.cellClass, date);
+        chart.templates.scale_cell_class = (date: Date) => this._getClass(this.hooks.scaleCellClass, date);
+        //scales without a css of their own take scale_cell_class
+        chart.config.inherit_scale_class = true;
+        chart.attachEvent('onGanttScroll', this._onGanttScroll);
+        chart.attachEvent('onGanttReady', this._onGanttReady);
+        return this._onChartGone;
+    };
 
     public ensureRange(date: Date, millisecondsPerPixel: number): boolean {
         const columnDuration = this._getColumnDuration(date);
@@ -219,13 +225,13 @@ export class GanttTimeline implements IGanttTimeline {
         this._renderKeepingViewport();
     }
 
-    public destroy(): void {
+    private _onChartGone = (): void => {
         this._isDestroyed = true;
         this._view?.removeEventListener('mouseup', this._onPointerUp);
         if (this._edgeFrame !== undefined) {
             cancelAnimationFrame(this._edgeFrame);
         }
-    }
+    };
 
     private _getClass(hooks: HookRegistry<GanttCellClassHook>, date: Date): string {
         const classNames: string[] = [];
@@ -343,4 +349,8 @@ export class GanttTimeline implements IGanttTimeline {
             this._renderKeepingViewport();
         }
     };
+
+    private get _chart(): GanttStatic {
+        return this._gantt.services.get('chart');
+    }
 }

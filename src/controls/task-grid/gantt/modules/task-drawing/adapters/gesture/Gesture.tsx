@@ -37,8 +37,8 @@ export const Gesture = (props: IGestureProps) => {
     const { chart, dragging } = props;
     const gantt = useGantt();
     const taskDrawing = useGanttModule('taskDrawing');
-    const timeline = gantt.services.get('timeline');
-    const schedule = gantt.services.get('schedule');
+    const timeline = gantt.timeline;
+    const schedule = gantt.schedule;
     const [preview, setPreview] = useState<Omit<IPreviewProps, 'components'>>();
     const activeDragRef = useRef<IActiveDrag>();
     const pointerRef = useRef<IPointer>();

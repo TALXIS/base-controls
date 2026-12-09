@@ -4,7 +4,7 @@ import { EventEmitter } from "@talxis/client-libraries";
 import type { LabelsOf } from "@labels";
 import type { ITaskRuntime } from "../../../runtime";
 import type { IGantt } from "../../interfaces";
-import type { IGanttSurface } from "../../surfaces";
+import type { IGanttSurface } from "../../interfaces";
 import type { GanttSpanEdge } from "../../schedule";
 import { MARKERS_LABELS } from "./labels";
 import type { MarkerLineStyle } from "./ui";
@@ -97,8 +97,8 @@ export class Markers implements IMarkers {
         this._gantt = gantt;
         this._parameters = parameters;
         this._store = parameters.createStore?.(gantt.getTaskRuntime());
-        gantt.surfaces.hooks.surfaces.add(this._onSurfaces);
-        gantt.services.get('theme').hooks.styles.add(result => result.styles.push(getMarkersStyles()));
+        gantt.hooks.surfaces.add(this._onSurfaces);
+        gantt.theme.hooks.styles.add(result => result.styles.push(getMarkersStyles()));
         //not awaited so the chart draws before the store's markers load
         this.reload();
     }

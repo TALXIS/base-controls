@@ -12,15 +12,14 @@ import type { IDatasetControl } from "@controls/dataset-control/runtime";
 import type { ITaskViewData } from "../../runtime/provider";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { GANTT_LABELS } from "../labels";
-import type { GanttChartConfigHook, IGantt, IGanttEvents, IGanttModule, IGanttModuleMap, IGanttServiceMap } from "../interfaces";
-import { GanttSurfaces } from "../surfaces";
+import type { GanttChartConfigHook, GanttSurfacesHook, IGantt, IGanttEvents, IGanttModule, IGanttModuleMap, IGanttServiceMap, IGanttSurface } from "../interfaces";
 import { GanttTheme } from "../theme";
-import { GanttSchedule, IGanttSpan } from "../schedule";
-import { GanttTimeline } from "../timeline";
-import { GanttZooming } from "../zooming";
-import { GanttDragging } from "../dragging";
-import { GanttTasks } from "../tasks";
-import { GanttOverlay } from "../overlay";
+import { GanttSchedule, IGanttSchedule, IGanttSpan } from "../schedule";
+import { GanttTimeline, IGanttTimeline } from "../timeline";
+import { GanttZooming, IGanttZooming } from "../zooming";
+import { GanttDragging, IGanttDragging } from "../dragging";
+import { GanttTasks, IGanttTasks } from "../tasks";
+import { GanttOverlay, IGanttOverlay } from "../overlay";
 import { GANTT_CONTAINER_CLASS } from "../chart";
 import type { ITaskGanttProps } from "../TaskGantt";
 import type { ILibrary } from "../modules/library";
@@ -37,13 +36,22 @@ export interface IGanttRuntimeParameters {
 export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGantt> implements IGantt {
     public readonly events = new EventEmitter<IGanttEvents>();
     public readonly services = new ServiceRegistry<IGanttServiceMap>();
-    public readonly surfaces = new GanttSurfaces();
     public readonly theme = new GanttTheme();
     private _taskRuntime: ITaskRuntime;
     private _datasetControl: IDatasetControl<ITaskViewData>;
     private _getProps: () => ITaskGanttProps;
+    private _getLabelsService: () => LabelsService;
+    private _state: IStateStore;
+    private _schedule: GanttSchedule;
+    private _overlay: GanttOverlay;
+    private _timeline: GanttTimeline;
+    private _dragging: GanttDragging;
+    private _zooming: GanttZooming;
+    private _tasks: GanttTasks;
+    private _isChartReady = false;
     public readonly hooks = {
         chartConfig: new HookRegistry<GanttChartConfigHook>(),
+        surfaces: new HookRegistry<GanttSurfacesHook>(),
     };
     private _removeCellCommandsHook?: () => void;
     private _unsubscribes: (() => void)[] = [];
@@ -57,17 +65,55 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         this._taskRuntime = parameters.taskRuntime;
         this._datasetControl = parameters.taskRuntime.services.get('datasetControl');
         this._getProps = parameters.getProps;
-        this.services.provide('taskRuntime', parameters.taskRuntime);
-        this.services.provide('labels', { getLabels: set => parameters.getLabelsService().getLabels(set) });
-        this.services.provide('theme', this.theme);
-        this.services.provide('state', parameters.state);
-        const schedule = new GanttSchedule(this);
-        this.services.provide('schedule', schedule);
-        const overlay = new GanttOverlay(parameters.taskRuntime.getProvider());
-        this.services.provide('overlay', overlay, { onDestroy: () => overlay.destroy() });
+        this._getLabelsService = parameters.getLabelsService;
+        this._state = parameters.state;
+        this._schedule = new GanttSchedule(this);
+        this._overlay = new GanttOverlay(parameters.taskRuntime.getProvider());
+        this._timeline = new GanttTimeline({ gantt: this, getLimits: () => this._getTimelineLimits() });
+        this._dragging = new GanttDragging({ gantt: this });
+        this._zooming = new GanttZooming({ gantt: this });
+        this._tasks = new GanttTasks({ gantt: this, onParsed: this._onTasksParsed });
         this._unsubscribes.push(this._datasetControl.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._addCommands)));
         //while the dataset control still holds what the chart's teardown reads
         this._unsubscribes.push(this._datasetControl.lifecycle.events.addEventListener('onDestroyed', () => this.lifecycle.destroy()));
+    }
+
+    public get schedule(): IGanttSchedule {
+        return this._schedule;
+    }
+
+    public get overlay(): IGanttOverlay {
+        return this._overlay;
+    }
+
+    public get tasks(): IGanttTasks {
+        return this._tasks;
+    }
+
+    public get timeline(): IGanttTimeline {
+        return this._timeline;
+    }
+
+    public get zooming(): IGanttZooming {
+        return this._zooming;
+    }
+
+    public get dragging(): IGanttDragging {
+        return this._dragging;
+    }
+
+    public get state(): IStateStore {
+        return this._state;
+    }
+
+    public isChartReady(): boolean {
+        return this._isChartReady;
+    }
+
+    public getSurfaces(): IGanttSurface[] {
+        const surfaces: IGanttSurface[] = [];
+        this.hooks.surfaces.apply(surfaces);
+        return surfaces;
     }
 
     public getProps(): ITaskGanttProps {
@@ -79,7 +125,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
     }
 
     public getLabels<T extends Labels>(set: ILabelSet<T>): ILabels<T> {
-        return this.services.get('labels').getLabels(set);
+        return this._getLabelsService().getLabels(set);
     }
 
     public getLibrary(): ILibrary {
@@ -87,7 +133,9 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
     }
 
     public render(): void {
-        this.services.find('chart')?.render();
+        if (this._isChartReady) {
+            this.services.get('chart').render();
+        }
     }
 
     /** Draws the chart into the container once the grid beside it is ready. */
@@ -95,7 +143,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         this._unsubscribes.push(this._datasetControl.parts.observe('grid', grid => {
             const taskGrid = grid as IGrid<ITaskGridServiceMap>;
             return taskGrid.services.observe('gridApi', gridApi => {
-                if (!this.services.find('chart')) {
+                if (!this.services.has('chart')) {
                     this._draw(container, taskGrid, gridApi);
                     this._resolveDrawn?.();
                 }
@@ -122,29 +170,22 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         if (this._removeCellCommandsHook && this._gridApi && !this._gridApi.isDestroyed()) {
             this._gridApi.refreshCells({ columns: [this._taskRuntime.getFieldMapping().subject], force: true });
         }
+        this._isChartReady = false;
         this.services.destroy();
+        this._overlay.destroy();
     }
 
-    //config hooks run before init and the services are provided after it
+    //the chart is provided before init so what observes it sets its templates and events first
     private _draw(container: HTMLElement, grid: IGrid<ITaskGridServiceMap>, gridApi: GridApi<IRecord>): void {
         const chart = this._createChart(grid);
         this._gridApi = gridApi;
-        const schedule = this.services.get('schedule');
-        const timeline = new GanttTimeline({ chart, getLimits: () => this._getTimelineLimits() });
-        const dragging = new GanttDragging(chart);
-        const zooming = new GanttZooming({ chart, taskRuntime: this._taskRuntime, schedule, timeline, state: this.services.get('state') });
-        const tasks = new GanttTasks({ chart, gridApi, gantt: this, schedule, onParsed: this._onTasksParsed });
+        this.services.provide('grid', grid);
+        this.services.provide('chart', chart, { onDestroy: () => chart.destructor() });
         this.hooks.chartConfig.apply(chart);
         chart.init(container);
-
-        this.services.provide('chart', chart, { onDestroy: () => chart.destructor() });
-        this.services.provide('timeline', timeline, { onDestroy: () => timeline.destroy() });
-        this.services.provide('dragging', dragging);
-        this.services.provide('zooming', zooming, { onDestroy: () => zooming.destroy() });
-        this.services.provide('grid', grid);
-        this.services.provide('tasks', tasks, { onDestroy: () => tasks.destroy() });
+        this._isChartReady = true;
         this._watchTaskRange();
-        tasks.parse();
+        this._tasks.parse();
         this.events.dispatchEvent('onChartReady', chart);
         this._datasetControl.parts.find('ribbon')?.reload();
         this._removeCellCommandsHook = grid.cells.hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree + 40);
@@ -152,11 +193,11 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
     }
 
     private _onCellCommands: GridCellCommandsHook = (result, { record, columnName }) => {
-        if (columnName !== this._taskRuntime.getFieldMapping().subject || !this._taskRuntime.getProvider().getRecordsMap()[record.getRecordId()] || !this.services.get('schedule').getPlacement(record)) {
+        if (columnName !== this._taskRuntime.getFieldMapping().subject || !this._taskRuntime.getProvider().getRecordsMap()[record.getRecordId()] || !this._schedule.getPlacement(record)) {
             return;
         }
         const label = this.getLabels(GANTT_LABELS).get('gantt.showTask');
-        result.commands.push({ key: 'showOnTimeline', text: label, iconName: 'Timeline', iconOnly: true, onExecute: () => this.services.find('zooming')?.showTask(record) });
+        result.commands.push({ key: 'showOnTimeline', text: label, iconName: 'Timeline', iconOnly: true, onExecute: () => this._zooming.showTask(record) });
     };
 
     //every feature starts off until a part or module turns it on
@@ -201,10 +242,9 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
     //called on every zoom and scroll step
     private _getTaskRange(): IGanttSpan | undefined {
         if (this._isTaskRangeStale) {
-            const chartTasks = this.services.find('tasks');
-            const records = chartTasks?.getTaskIds().map(taskId => chartTasks.getRecord(taskId)).filter((record): record is IRecord => !!record) ?? [];
-            this._taskRange = this.services.get('schedule').getRange(records);
-            this._isTaskRangeStale = !chartTasks;
+            const records = this._tasks.getTaskIds().map(taskId => this._tasks.getRecord(taskId)).filter((record): record is IRecord => !!record);
+            this._taskRange = this._schedule.getRange(records);
+            this._isTaskRangeStale = !this._isChartReady;
         }
         return this._taskRange;
     }
@@ -232,16 +272,14 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
     //a fit needs a viewport laid out with a width
     private _restoreZoomOnceSized(): void {
         const taskArea = this.services.find('chart')?.$task;
-        const timeline = this.services.find('timeline');
-        const zooming = this.services.find('zooming');
-        if (!taskArea || !timeline || timeline.getViewportWidth() > 0) {
-            zooming?.restore();
+        if (!taskArea || this._timeline.getViewportWidth() > 0) {
+            this._zooming.restore();
             return;
         }
         const observer = new ResizeObserver(() => {
-            if (timeline.getViewportWidth() > 0) {
+            if (this._timeline.getViewportWidth() > 0) {
                 observer.disconnect();
-                zooming?.restore();
+                this._zooming.restore();
             }
         });
         observer.observe(taskArea);
@@ -249,10 +287,10 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
 
     private _addCommands = (commands: IRibbonCommand[]): void => {
         const labels = this.getLabels(GANTT_LABELS);
-        const isDisabled = !this.services.find('zooming');
+        const isDisabled = !this._isChartReady;
         commands.push(
-            { id: 'ganttZoomToFit', label: labels.get('gantt.zoomToFit'), icon: { name: 'ZoomToFit' }, disabled: isDisabled, onExecute: () => this.services.get('zooming').zoomToFit() },
-            { id: 'ganttGoToToday', label: labels.get('gantt.goToToday'), icon: { name: 'GotoToday' }, disabled: isDisabled, onExecute: () => this.services.get('timeline').jumpToToday() },
+            { id: 'ganttZoomToFit', label: labels.get('gantt.zoomToFit'), icon: { name: 'ZoomToFit' }, disabled: isDisabled, onExecute: () => this._zooming.zoomToFit() },
+            { id: 'ganttGoToToday', label: labels.get('gantt.goToToday'), icon: { name: 'GotoToday' }, disabled: isDisabled, onExecute: () => this._timeline.jumpToToday() },
         );
     };
 }

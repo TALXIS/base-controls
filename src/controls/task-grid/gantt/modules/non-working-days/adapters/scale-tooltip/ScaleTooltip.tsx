@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useGanttModule, useGanttService } from "../../../../context";
+import { useGantt, useGanttModule, useGanttService } from "../../../../context";
 import { GANTT_SCALE_CELL_CLASS } from "../../../../chart";
 import { NON_WORKING_DAY_CLASS } from "../../classNames";
 import { ITooltipDay } from "../../ui/tooltip";
@@ -14,7 +14,7 @@ interface IHoveredCell {
 export const ScaleTooltip = () => {
     const nonWorkingDays = useGanttModule('nonWorkingDays');
     const chart = useGanttService('chart');
-    const timeline = useGanttService('timeline');
+    const timeline = useGantt().timeline;
     const [hovered, setHovered] = useState<IHoveredCell>();
 
     useEffect(() => {

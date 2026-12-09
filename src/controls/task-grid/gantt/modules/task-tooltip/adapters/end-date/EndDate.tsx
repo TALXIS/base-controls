@@ -10,7 +10,7 @@ export interface IEndDateProps {
 /** The task's end as the timeline draws it, not as the record holds it. */
 export const EndDate = (props: IEndDateProps) => {
     const { gantt, span, milestone } = useTaskTooltip();
-    const schedule = gantt.services.get('schedule');
+    const schedule = gantt.schedule;
     const text = span ? schedule.formatSpan(span).end : milestone?.edges.includes('end') && schedule.formatDate(milestone.date, 'end');
     if (!text) {
         return null;

@@ -16,6 +16,6 @@ export const Duration = (props: IDurationProps) => {
     if (duration === undefined) {
         return null;
     }
-    const text = gantt.services.get('schedule').formatDuration(duration);
+    const text = gantt.schedule.formatDuration(duration);
     return <Field.Value label={labels.get('taskTooltip.duration')} iconName={props.iconName ?? 'Clock'} components={props.components}>{text}</Field.Value>;
 };

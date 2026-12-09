@@ -5,7 +5,7 @@ import type { IDependencies, TaskDependencyRefusal, TaskDependencyType } from ".
 import { extendTaskVisibility, GANTT_DRAG_MARKER_CLASS, GANTT_LINK_CONTROL_CLASS, GANTT_LINK_CONTROL_START_CLASS, GANTT_LINK_TOOLTIP_CLASS } from "../../chart";
 import { runQuietly } from "../../../runtime/runQuietly";
 import type { IGantt } from "../../interfaces";
-import type { IGanttSurface } from "../../surfaces";
+import type { IGanttSurface } from "../../interfaces";
 import { IRendererComponents } from "./adapters/renderer/components";
 import { LinkTooltipSurface } from "./adapters/surface";
 import { LINKS_LABELS } from "./labels";
@@ -85,11 +85,11 @@ export class Links implements ILinks {
         }
         this._dependencies = dependencies;
         gantt.hooks.chartConfig.add(this._configureChart);
-        gantt.services.get('theme').hooks.styles.add((result, theme) => result.styles.push(getLinksStyles(theme)));
-        gantt.surfaces.hooks.surfaces.add(this._onSurfaces);
+        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getLinksStyles(theme)));
+        gantt.hooks.surfaces.add(this._onSurfaces);
         gantt.events.addEventListener('onTasksParsed', this._syncLinks);
         this._offDependenciesChanged = this._dependencies.events.addEventListener('onDependenciesChanged', this._syncLinks);
-        gantt.services.observe('chart', this._onChartReady);
+        gantt.services.observe('chart', this._onChart);
     }
 
     private get _labels(): LabelsOf<typeof LINKS_LABELS> {
@@ -141,21 +141,25 @@ export class Links implements ILinks {
         surfaces.push({ key: 'linkTooltip', onRender: () => createElement(LinkTooltipSurface) });
     };
 
-    private _onChartReady = (chart: GanttStatic): (() => void) => {
-        //the chart hides links to tasks outside the rendered range
-        extendTaskVisibility(chart, taskId => chart.isTaskExists(taskId) && chart.getGlobalTaskIndex(taskId) >= 0);
+    private _onChart = (chart: GanttStatic): (() => void) => {
         chart.attachEvent('onBeforeLinkAdd', this._onBeforeLinkAdd);
         chart.attachEvent('onLinkDblClick', this._onLinkDblClick);
-        const document = chart.$root.ownerDocument;
-        //captured so the drop is known before the library redraws its tooltip
-        document.addEventListener('mousemove', this._onPointerMove, { capture: true, passive: true });
+        chart.attachEvent('onGanttReady', () => this._onChartReady(chart));
         return () => {
-            document.removeEventListener('mousemove', this._onPointerMove, { capture: true });
+            const document = chart.$root?.ownerDocument;
+            document?.removeEventListener('mousemove', this._onPointerMove, { capture: true });
             this._cancelMarkLinkDrop();
-            document.documentElement.style.removeProperty(LINK_DRAG_POINTER_VARIABLES.x);
-            document.documentElement.style.removeProperty(LINK_DRAG_POINTER_VARIABLES.y);
+            document?.documentElement.style.removeProperty(LINK_DRAG_POINTER_VARIABLES.x);
+            document?.documentElement.style.removeProperty(LINK_DRAG_POINTER_VARIABLES.y);
         };
     };
+
+    private _onChartReady(chart: GanttStatic): void {
+        //the chart hides links to tasks outside the rendered range
+        extendTaskVisibility(chart, taskId => chart.isTaskExists(taskId) && chart.getGlobalTaskIndex(taskId) >= 0);
+        //captured so the drop is known before the library redraws its tooltip
+        chart.$root.ownerDocument.addEventListener('mousemove', this._onPointerMove, { capture: true, passive: true });
+    }
 
     private _onPointerMove = (event: MouseEvent): void => {
         const chart = this._gantt.services.find('chart');
@@ -288,7 +292,7 @@ export class Links implements ILinks {
     private async _deleteLink(dependencyId: string): Promise<void> {
         const taskRuntime = this._gantt.getTaskRuntime();
         const dependency = this._dependencies.getDependencies().find(candidate => candidate.id === dependencyId);
-        const getName = (taskId?: string) => (taskId && this._gantt.services.get('tasks').getRecord(taskId)?.getFormattedValue(taskRuntime.getFieldMapping().subject)) ?? '';
+        const getName = (taskId?: string) => (taskId && this._gantt.tasks.getRecord(taskId)?.getFormattedValue(taskRuntime.getFieldMapping().subject)) ?? '';
         const text = this._labels.get('links.confirmDeleteLink', { predecessor: getName(dependency?.predecessorTaskId), successor: getName(dependency?.successorTaskId) });
         const confirmation = await taskRuntime.services.get('pcfContext').navigation.openConfirmDialog({ text });
         if (confirmation.confirmed) {

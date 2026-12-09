@@ -2,6 +2,7 @@ import type { GanttStatic } from "dhtmlx-gantt";
 import { EventEmitter } from "@talxis/client-libraries";
 import { GANTT_DRAGGING_DISABLED_CLASS, GANTT_TASK_LINE_CLASS } from "../chart";
 import type { IEventSubscriber } from "@core";
+import type { IGantt } from "../interfaces";
 
 export interface IGanttDraggingEvents {
     onDragStarted: (taskId: string) => void;
@@ -21,21 +22,29 @@ export interface IGanttDragging {
     isDraggingDisabled(): boolean;
 }
 
+export interface IGanttDraggingParameters {
+    gantt: IGantt;
+}
+
 export class GanttDragging implements IGanttDragging {
     public readonly events = new EventEmitter<IGanttDraggingEvents>();
-    private _chart: GanttStatic;
+    private _gantt: IGantt;
     private _draggedTaskId?: string;
     private _disablers = new Set<symbol>();
 
-    constructor(chart: GanttStatic) {
-        this._chart = chart;
+    constructor(parameters: IGanttDraggingParameters) {
+        this._gantt = parameters.gantt;
+        this._gantt.services.observe('chart', this._onChart);
+    }
+
+    private _onChart = (chart: GanttStatic): void => {
         //the plugin resets this config as it starts
         chart.plugins({ drag_timeline: true });
         chart.config.drag_timeline = { ignore: `.${GANTT_DRAGGING_DISABLED_CLASS}, .${GANTT_TASK_LINE_CLASS}` };
         chart.attachEvent('onBeforeTaskDrag', () => !this.isDraggingDisabled());
         chart.attachEvent('onTaskDrag', this._onTaskDrag);
         chart.attachEvent('onAfterTaskDrag', this._onAfterTaskDrag);
-    }
+    };
 
     public disableDragging(): () => void {
         const disabler = Symbol();
@@ -55,7 +64,7 @@ export class GanttDragging implements IGanttDragging {
     }
 
     private _onDisabledChanged(isDisabled: boolean): void {
-        this._chart.$root?.classList.toggle(GANTT_DRAGGING_DISABLED_CLASS, isDisabled);
+        this._gantt.services.find('chart')?.$root?.classList.toggle(GANTT_DRAGGING_DISABLED_CLASS, isDisabled);
         this.events.dispatchEvent('onDraggingDisabledChanged', isDisabled);
     }
 

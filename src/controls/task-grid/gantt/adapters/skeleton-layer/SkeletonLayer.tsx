@@ -18,7 +18,7 @@ export const SkeletonLayer = (props: ISkeletonLayerProps) => {
         return () => setGrid(undefined);
     })), []);
 
-    if (gantt.services.find('chart')) {
+    if (gantt.isChartReady()) {
         return null;
     }
     return <TaskGanttUi.Skeleton components={props.components} rowHeight={grid?.settings.getDefaultRowHeight()} scaleHeight={grid?.viewport.getHeaderHeight() || undefined} />;

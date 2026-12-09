@@ -21,7 +21,7 @@ export const ZoomSlider = (props: IZoomSliderProps) => {
     const datasetControl = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
     const [gantt, setGantt] = useState<IGantt | undefined>(() => datasetControl.parts.find('gantt'));
-    const zooming = gantt?.services.find('zooming');
+    const zooming = gantt?.isChartReady() ? gantt.zooming : undefined;
     const { rerender } = useRerender();
     const labels = useLabels(GANTT_LABELS);
 

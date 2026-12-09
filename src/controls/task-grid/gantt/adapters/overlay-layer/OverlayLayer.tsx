@@ -1,5 +1,5 @@
 import { useEventEmitter, useRerender } from "@core";
-import { useGanttService } from "../../context";
+import { useGantt } from "../../context";
 import type { IGanttOverlayEvents } from "../../overlay";
 import { IOverlayComponents } from "../../ui/overlay";
 import { TaskGanttUi } from "../../ui";
@@ -10,7 +10,7 @@ export interface IOverlayLayerProps {
 
 /** Draws the cover over the Gantt while the `overlay` service has it shown. */
 export const OverlayLayer = (props: IOverlayLayerProps) => {
-    const overlay = useGanttService('overlay');
+    const overlay = useGantt().overlay;
     const { rerender } = useRerender();
 
     useEventEmitter<IGanttOverlayEvents>(overlay.events, 'onVisibilityChanged', rerender);

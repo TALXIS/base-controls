@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import type { IGantt } from "../../interfaces";
-import type { IGanttSurface } from "../../surfaces";
+import type { IGanttSurface } from "../../interfaces";
 import type { IRendererComponents } from "./adapters/renderer";
 import { TaskTooltipSurface } from "./adapters/surface";
 
@@ -27,7 +27,7 @@ export class TaskTooltip implements ITaskTooltip {
 
     constructor(gantt: IGantt, parameters: ITaskTooltipParameters) {
         this._parameters = parameters;
-        gantt.surfaces.hooks.surfaces.add(this._onSurfaces);
+        gantt.hooks.surfaces.add(this._onSurfaces);
     }
 
     public getStatusColumnName(): string | undefined {

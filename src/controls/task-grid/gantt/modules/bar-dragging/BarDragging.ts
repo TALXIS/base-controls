@@ -27,8 +27,8 @@ export class BarDragging implements IBarDragging {
         this._isMoveEnabled = parameters.enableMove ?? true;
         this._isResizeEnabled = parameters.enableResize ?? true;
         gantt.hooks.chartConfig.add(this._configureChart);
-        gantt.services.get('theme').hooks.styles.add((result, theme) => result.styles.push(getBarDraggingStyles(theme)));
-        gantt.services.observe('chart', this._onChartReady);
+        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getBarDraggingStyles(theme)));
+        gantt.services.observe('chart', this._onChart);
     }
 
     private _configureChart = (chart: GanttStatic): void => {
@@ -39,16 +39,20 @@ export class BarDragging implements IBarDragging {
         chart.config.duration_unit = 'minute';
     };
 
-    private _onChartReady = (chart: GanttStatic): (() => void) => {
+    private _onChart = (chart: GanttStatic): (() => void) => {
         chart.attachEvent('onBeforeTaskDrag', this._onBeforeTaskDrag);
         chart.attachEvent('onTaskDrag', this._onTaskDrag);
         chart.attachEvent('onBeforeTaskChanged', this._onBeforeTaskChanged);
         chart.attachEvent('onAfterTaskDrag', this._onAfterTaskDrag);
+        chart.attachEvent('onGanttReady', () => this._onChartReady(chart));
+        return () => document.removeEventListener('mouseup', this._onPointerUp);
+    };
+
+    private _onChartReady(chart: GanttStatic): void {
         //captured since the chart measures the bar in its own mousedown
         chart.$root.addEventListener('mousedown', this._onPointerDown, true);
         document.addEventListener('mouseup', this._onPointerUp);
-        return () => document.removeEventListener('mouseup', this._onPointerUp);
-    };
+    }
 
     private _onPointerDown = (event: MouseEvent): void => {
         const chart = this._gantt.services.find('chart');
@@ -60,12 +64,12 @@ export class BarDragging implements IBarDragging {
         const taskId = chart.locate(event);
         const span = taskId && chart.isTaskExists(taskId) ? toSpan(chart.getTask(taskId)) : undefined;
         if (isEnabled && span && this._canDrag(String(taskId))) {
-            this._gantt.services.get('timeline').fitRangeTo(span);
+            this._gantt.timeline.fitRangeTo(span);
         }
     };
 
     private _onPointerUp = (): void => {
-        this._gantt.services.find('timeline')?.restoreRange();
+        this._gantt.timeline.restoreRange();
     };
 
     private _onBeforeTaskDrag = (id: string | number, mode: string): boolean => {
@@ -81,7 +85,7 @@ export class BarDragging implements IBarDragging {
 
     //a second change would race the one being saved
     private _canDrag(taskId: string): boolean {
-        const tasks = this._gantt.services.find('tasks');
+        const tasks = this._gantt.tasks;
         const isEditable = this._gantt.getTaskRuntime().isEditingEnabled() && !!this._gantt.services.get('grid').modules.find('editing');
         return !!tasks && isEditable && !tasks.isLocked(taskId) && !tasks.isInSavingChain(taskId);
     }
@@ -89,14 +93,14 @@ export class BarDragging implements IBarDragging {
     //the chart's own rounding on drop and its shortest bar follow the same steps
     private _configureSnapping(): void {
         const chart = this._gantt.services.get('chart');
-        const schedule = this._gantt.services.get('schedule');
+        const schedule = this._gantt.schedule;
         chart.config.time_step = Math.min(schedule.getSnapMinutes('start'), schedule.getSnapMinutes('end'));
         chart.config.min_duration = schedule.getSnapMinutes('end') * MILLISECONDS_PER_MINUTE;
     }
 
     private _onTaskDrag = (id: string | number, mode: string, task: Task): void => {
         const chart = this._gantt.services.get('chart');
-        const timeline = this._gantt.services.get('timeline');
+        const timeline = this._gantt.timeline;
         this._snap(task, mode);
         //lets the bar travel past either end of what is drawn
         if (task.end_date) {
@@ -120,8 +124,8 @@ export class BarDragging implements IBarDragging {
         if (!drag || !span || !original || (mode !== MOVE_MODE && mode !== RESIZE_MODE)) {
             return;
         }
-        const schedule = this._gantt.services.get('schedule');
-        const record = this._gantt.services.get('tasks').getRecord(String(task.id));
+        const schedule = this._gantt.schedule;
+        const record = this._gantt.tasks.getRecord(String(task.id));
         const placement = record && schedule.getPlacement(record);
         if (placement?.kind === 'milestone') {
             task.start_date = task.end_date = schedule.snapMilestone(span.start, placement.edges, original.start);
@@ -140,11 +144,11 @@ export class BarDragging implements IBarDragging {
     private _onAfterTaskDrag = (id: string | number): void => {
         const taskId = String(id);
         const span = toSpan(this._gantt.services.get('chart').getTask(taskId));
-        const record = this._gantt.services.get('tasks').getRecord(taskId);
+        const record = this._gantt.tasks.getRecord(taskId);
         if (!record || !span) {
             return;
         }
-        const schedule = this._gantt.services.get('schedule');
+        const schedule = this._gantt.schedule;
         const placement = schedule.getPlacement(record);
         if (placement?.kind === 'milestone') {
             schedule.saveMilestone(record, span.start, placement.edges);

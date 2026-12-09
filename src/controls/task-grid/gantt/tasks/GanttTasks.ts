@@ -56,16 +56,11 @@ const SUMMARY_BAR_HEIGHT = 12;
 export const TASK_BAR_HEIGHT = 20;
 
 export interface IGanttTasksParameters {
-    chart: GanttStatic;
-    gridApi: GridApi<IRecord>;
     gantt: IGantt;
-    schedule: IGanttSchedule;
     onParsed: (isFirstLoad: boolean) => void;
 }
 
 export class GanttTasks implements IGanttTasks {
-    private _chart: GanttStatic;
-    private _gridApi: GridApi<IRecord>;
     private _gantt: IGantt;
     private _taskRuntime: ITaskRuntime;
     private _schedule: IGanttSchedule;
@@ -76,8 +71,7 @@ export class GanttTasks implements IGanttTasks {
     private _scheduledFrame?: number;
     private _pendingUpdates = new Map<string, IRecord>();
     private _scheduledUpdateFrame?: number;
-    private _removers: (() => void)[] = [];
-    private _motion: GanttTaskMotion;
+    private _motion?: GanttTaskMotion;
     public readonly hooks = {
         task: new HookRegistry<GanttTaskHook>(),
         taskClass: new HookRegistry<GanttTaskClassHook>(),
@@ -85,27 +79,37 @@ export class GanttTasks implements IGanttTasks {
     };
 
     constructor(parameters: IGanttTasksParameters) {
-        this._chart = parameters.chart;
-        this._gridApi = parameters.gridApi;
         this._gantt = parameters.gantt;
         this._taskRuntime = parameters.gantt.getTaskRuntime();
-        this._schedule = parameters.schedule;
+        this._schedule = parameters.gantt.schedule;
         this._onParsed = parameters.onParsed;
-        this._motion = new GanttTaskMotion(this._chart);
+        this._gantt.services.observe('chart', this._onChart);
+    }
+
+    private _onChart = (chart: GanttStatic): (() => void) => {
+        const gridApi = this._gridApi;
         const provider = this._taskRuntime.getProvider();
-        this._chart.templates.task_class = (_start: Date, _end: Date, task: Task) => this._getTaskClass(task);
-        this._chart.templates.task_row_class = (_start: Date, _end: Date, task: Task) => this._getRowClass(task);
+        this._motion = new GanttTaskMotion(chart);
+        chart.templates.task_class = (_start: Date, _end: Date, task: Task) => this._getTaskClass(task);
+        chart.templates.task_row_class = (_start: Date, _end: Date, task: Task) => this._getRowClass(task);
         //the grid beside it shows each task's name on the same row
-        this._chart.templates.task_text = () => '';
-        setTaskIndexResolver(this._chart, taskId => this._taskIndexes.get(taskId) ?? -1);
-        this._gridApi.addEventListener('modelUpdated', this._scheduleParse);
-        this._removers.push(
-            () => !this._gridApi.isDestroyed() && this._gridApi.removeEventListener('modelUpdated', this._scheduleParse),
+        chart.templates.task_text = () => '';
+        setTaskIndexResolver(chart, taskId => this._taskIndexes.get(taskId) ?? -1);
+        gridApi.addEventListener('modelUpdated', this._scheduleParse);
+        const removers = [
+            () => !gridApi.isDestroyed() && gridApi.removeEventListener('modelUpdated', this._scheduleParse),
             provider.addEventListener('onRecordColumnValueChanged', this._onRecordColumnValueChanged),
             provider.taskEvents.addEventListener('onTasksUpdated', this._onTasksUpdated),
             this._taskRuntime.services.get('savingChains').events.addEventListener('onChainsChanged', this._onSavingChainsChanged),
-        );
-    }
+        ];
+        return () => {
+            this._cancelScheduledParse();
+            if (this._scheduledUpdateFrame !== undefined) {
+                cancelAnimationFrame(this._scheduledUpdateFrame);
+            }
+            removers.forEach(remove => remove());
+        };
+    };
 
     public getRecord(taskId: string): IRecord | undefined {
         return this._taskRuntime.getProvider().getRecordsMap()[taskId];
@@ -129,7 +133,7 @@ export class GanttTasks implements IGanttTasks {
 
     public parse(): void {
         this._cancelScheduledParse();
-        if (this._gridApi.isDestroyed()) {
+        if (!this._gantt.isChartReady() || this._gridApi.isDestroyed()) {
             return;
         }
         const tasks: Task[] = [];
@@ -148,23 +152,16 @@ export class GanttTasks implements IGanttTasks {
             this._taskIndexes.set(String(task.id), branchIndex);
             tasks.push({ ...task, parent: parentId, open: true });
         }
-        const before = this._isFirstLoad ? new Map() : this._motion.capture(this._taskIds);
+        const motion = this._motion!;
+        const before = this._isFirstLoad ? new Map() : motion.capture(this._taskIds);
         this._taskIds = tasks.map(task => String(task.id));
         this._chart.batchUpdate(() => {
             this._chart.clearAll();
             this._chart.parse({ data: tasks });
         });
-        this._motion.play(before);
+        motion.play(before);
         this._onParsed(this._isFirstLoad);
         this._isFirstLoad = false;
-    }
-
-    public destroy(): void {
-        this._cancelScheduledParse();
-        if (this._scheduledUpdateFrame !== undefined) {
-            cancelAnimationFrame(this._scheduledUpdateFrame);
-        }
-        this._removers.forEach(remove => remove());
     }
 
     private _getTaskClass(task: Task): string {
@@ -243,7 +240,8 @@ export class GanttTasks implements IGanttTasks {
     }
 
     private _updateTasks(records: IRecord[]): void {
-        const before = this._motion.capture(records.map(record => record.getRecordId()));
+        const motion = this._motion!;
+        const before = motion.capture(records.map(record => record.getRecordId()));
         this._chart.batchUpdate(() => {
             for (const record of records) {
                 const taskId = record.getRecordId();
@@ -255,7 +253,7 @@ export class GanttTasks implements IGanttTasks {
                 this._chart.updateTask(taskId);
             }
         });
-        this._motion.play(before);
+        motion.play(before);
     }
 
     private _toTask(record: IRecord, node?: IRowNode<IRecord>): Task {
@@ -292,5 +290,13 @@ export class GanttTasks implements IGanttTasks {
     private _getProgress(record: IRecord): number {
         const columnName = this._taskRuntime.getFieldMapping().percentComplete;
         return columnName ? (Number(record.getValue(columnName)) || 0) / 100 : 0;
+    }
+
+    private get _chart(): GanttStatic {
+        return this._gantt.services.get('chart');
+    }
+
+    private get _gridApi(): GridApi<IRecord> {
+        return this._gantt.services.get('grid').services.get('gridApi');
     }
 }

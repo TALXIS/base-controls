@@ -18,9 +18,9 @@ export const TaskTooltipSurface = () => {
     const gantt = useGantt();
     const { onRender, ...parts } = useGanttModule('taskTooltip').getComponents();
     const chart = useGanttService('chart');
-    const dragging = useGanttService('dragging');
-    const tasks = useGanttService('tasks');
-    const schedule = gantt.services.get('schedule');
+    const dragging = useGantt().dragging;
+    const tasks = useGantt().tasks;
+    const schedule = gantt.schedule;
     const [hovered, setHovered] = useHoverIntent<IHoveredTask>();
     const draggedTaskIdRef = useRef<string>();
 

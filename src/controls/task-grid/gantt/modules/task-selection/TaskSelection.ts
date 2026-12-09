@@ -4,7 +4,7 @@ import type { GanttStatic } from "dhtmlx-gantt";
 import type { ITaskDataProvider } from "../../../runtime/provider";
 import { runQuietly } from "../../../runtime/runQuietly";
 import type { IGantt } from "../../interfaces";
-import type { IGanttSurface } from "../../surfaces";
+import type { IGanttSurface } from "../../interfaces";
 import type { IGanttTasks } from "../../tasks";
 import type { IGanttStyles } from "../../theme";
 import { ROW_SELECTED_CLASS, BAR_SELECTED_CLASS } from "./classNames";
@@ -36,11 +36,11 @@ export class TaskSelection implements ITaskSelection {
         this._gantt = gantt;
         this._provider = gantt.getTaskRuntime().getProvider();
         this._offSelectionChanged = this._provider.addEventListener('onRecordsSelected', this._onSelectionChanged);
-        gantt.services.observe('chart', this._onChartReady);
-        gantt.services.observe('tasks', this._onTasksReady);
-        gantt.services.get('theme').hooks.styles.add(this._onStyles);
+        gantt.services.observe('chart', this._onChart);
+        this._addSelectedClasses(gantt.tasks);
+        gantt.theme.hooks.styles.add(this._onStyles);
         if (parameters.enableSelectionBox ?? true) {
-            gantt.surfaces.hooks.surfaces.add(this._onSurfaces);
+            gantt.hooks.surfaces.add(this._onSurfaces);
         }
     }
 
@@ -58,15 +58,15 @@ export class TaskSelection implements ITaskSelection {
         this._offSelectionChanged();
     }
 
-    private _onChartReady = (chart: GanttStatic): void => {
+    private _onChart = (chart: GanttStatic): void => {
         chart.attachEvent('onTaskClick', this._onTaskClick);
         chart.attachEvent('onTaskDblClick', this._onTaskDblClick);
     };
 
-    private _onTasksReady = (tasks: IGanttTasks): void => {
+    private _addSelectedClasses(tasks: IGanttTasks): void {
         tasks.hooks.rowClass.add((classNames, { record }) => this._addClassIfSelected(classNames, record.getRecordId(), ROW_SELECTED_CLASS));
         tasks.hooks.taskClass.add((classNames, { record }) => this._addClassIfSelected(classNames, record.getRecordId(), BAR_SELECTED_CLASS));
-    };
+    }
 
     private _onSurfaces = (surfaces: IGanttSurface[]): void => {
         surfaces.push({ key: 'selectionBox', onRender: () => createElement(SelectionBoxLayer) });
@@ -106,7 +106,7 @@ export class TaskSelection implements ITaskSelection {
     };
 
     private _onTaskDblClick = (id: string | number): boolean => {
-        const record = this._gantt.services.find('tasks')?.getRecord(String(id));
+        const record = this._gantt.tasks.getRecord(String(id));
         if (record) {
             runQuietly(() => this._gantt.getTaskRuntime().tasks.open([record.getRecordId()]));
         }
@@ -114,7 +114,7 @@ export class TaskSelection implements ITaskSelection {
     };
 
     private _selectRange(taskId: string, isAdditive: boolean): void {
-        const taskIds = this._gantt.services.find('tasks')?.getTaskIds() ?? [];
+        const taskIds = this._gantt.tasks.getTaskIds() ?? [];
         const from = taskIds.indexOf(this._rangeAnchorTaskId ?? taskId);
         const to = taskIds.indexOf(taskId);
         if (from >= 0 && to >= 0) {

@@ -3,6 +3,7 @@ import { EventEmitter, IFormatting, IRecord } from "@talxis/client-libraries";
 import type { GanttStatic, ZoomLevel } from "dhtmlx-gantt";
 import { HookRegistry, IStateStore, IEventSubscriber, IHookPoint } from "@core";
 import type { ITaskRuntime } from "../../runtime";
+import type { IGantt } from "../interfaces";
 import { DAYS_PER_UNIT, HOURS_PER_DAY, IGanttSchedule, IGanttSpan, MILLISECONDS_PER_DAY } from "../schedule";
 import type { IGanttTimeline } from "../timeline";
 import { WHEEL_LINE_HEIGHT } from "../chart";
@@ -78,11 +79,7 @@ export interface IGanttScaleLabelHookParameters {
 export type GanttScaleLabelHook = (result: { label: string }, parameters: IGanttScaleLabelHookParameters) => void;
 
 export interface IGanttZoomingParameters {
-    chart: GanttStatic;
-    taskRuntime: ITaskRuntime;
-    schedule: IGanttSchedule;
-    timeline: IGanttTimeline;
-    state: IStateStore;
+    gantt: IGantt;
 }
 
 interface IPendingZoom {
@@ -99,7 +96,7 @@ interface ILegacyZoom {
 
 export class GanttZooming implements IGanttZooming {
     public readonly events = new EventEmitter<IGanttZoomingEvents>();
-    private _chart: GanttStatic;
+    private _gantt: IGantt;
     private _taskRuntime: ITaskRuntime;
     private _schedule: IGanttSchedule;
     private _timeline: IGanttTimeline;
@@ -115,26 +112,35 @@ export class GanttZooming implements IGanttZooming {
     private _anchorX?: number;
     private _pending?: IPendingZoom;
     private _frame?: number;
-    private _unwatchUserQueries: () => void;
     public readonly hooks = {
         scaleLabel: new HookRegistry<GanttScaleLabelHook>(),
     };
 
     constructor(parameters: IGanttZoomingParameters) {
-        this._chart = parameters.chart;
-        this._taskRuntime = parameters.taskRuntime;
-        this._schedule = parameters.schedule;
-        this._timeline = parameters.timeline;
-        this._state = parameters.state;
+        this._gantt = parameters.gantt;
+        this._taskRuntime = parameters.gantt.getTaskRuntime();
+        this._schedule = parameters.gantt.schedule;
+        this._timeline = parameters.gantt.timeline;
+        this._state = parameters.gantt.state;
         const levels = this._createLevels(this._taskRuntime.getProvider().getFormatting());
         //an hour level means nothing without a time of day
         this._levels = this._schedule.hasTimeOfDay() ? levels : levels.filter(level => this._getFinestScale(level).unit !== 'hour');
         this._minPixelsPerDay = MIN_COLUMN_WIDTH / this._getLevelDays(this._levels[0]);
         this._maxPixelsPerDay = MAX_COLUMN_WIDTH / this._getLevelDays(this._levels[this._levels.length - 1]);
-        this._chart.attachEvent('onGanttReady', this._onGanttReady);
-        this._chart.attachEvent('onGanttScroll', this._onGanttScroll);
-        this._unwatchUserQueries = this._taskRuntime.services.get('datasetControl').modules.observe('userQueries', userQueries => userQueries.saveWithView('ganttZoom', this._getSavedZoom));
+        this._gantt.services.observe('chart', this._onChart);
     }
+
+    private _onChart = (chart: GanttStatic): (() => void) => {
+        chart.attachEvent('onGanttReady', this._onGanttReady);
+        chart.attachEvent('onGanttScroll', this._onGanttScroll);
+        const unwatchUserQueries = this._taskRuntime.services.get('datasetControl').modules.observe('userQueries', userQueries => userQueries.saveWithView('ganttZoom', this._getSavedZoom));
+        return () => {
+            unwatchUserQueries();
+            if (this._frame !== undefined) {
+                cancelAnimationFrame(this._frame);
+            }
+        };
+    };
 
     public getPosition(): number {
         const span = Math.log(this._maxPixelsPerDay) - Math.log(this._minPixelsPerDay);
@@ -195,13 +201,6 @@ export class GanttZooming implements IGanttZooming {
             this._rememberAnchor(new Date(anchorDate), centreX);
         }
         this._applyNow(pixelsPerDay, centreX);
-    }
-
-    public destroy(): void {
-        this._unwatchUserQueries();
-        if (this._frame !== undefined) {
-            cancelAnimationFrame(this._frame);
-        }
     }
 
     //batched to one render a frame
@@ -422,5 +421,9 @@ export class GanttZooming implements IGanttZooming {
             { name: 'day-hour', scales: [dayHeader, { unit: 'hour', step: 1, format: time }] },
         ];
         return levels.map(level => ({ ...level, scales: level.scales.map((scale, row) => this._withLabelHooks(scale, row)) as ZoomLevel['scales'] }));
+    }
+
+    private get _chart(): GanttStatic {
+        return this._gantt.services.get('chart');
     }
 }

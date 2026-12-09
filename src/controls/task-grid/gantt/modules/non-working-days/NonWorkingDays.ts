@@ -6,7 +6,7 @@ import type { LabelsOf } from "@labels";
 import type { ITaskRuntime } from "../../../runtime";
 import type { ITaskGridSetting } from "../../../adapters/dataset-control/settings/TaskSettings";
 import type { IGantt } from "../../interfaces";
-import type { IGanttSurface } from "../../surfaces";
+import type { IGanttSurface } from "../../interfaces";
 import type { GanttCellClassHook, IGanttTimeline } from "../../timeline";
 import { addClockDuration, GanttDurationHook, GanttSnapHook, getClockDuration, IGanttSpan, MILLISECONDS_PER_MINUTE } from "../../schedule";
 import { setScaleIgnores } from "../../chart";
@@ -104,14 +104,14 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
         this._components = parameters.components ?? {};
         this._store = parameters.createStore?.(gantt.getTaskRuntime());
         this._calendar = new NonWorkingDayCalendar(this._getWeekends());
-        gantt.services.get('theme').hooks.styles.add((result, theme) => result.styles.push(getNonWorkingDaysStyles(theme)));
-        gantt.surfaces.hooks.surfaces.add(this._onSurfaces);
-        gantt.services.get('schedule').hooks.duration.add(this._countWorkingTime);
+        gantt.theme.hooks.styles.add((result, theme) => result.styles.push(getNonWorkingDaysStyles(theme)));
+        gantt.hooks.surfaces.add(this._onSurfaces);
+        gantt.schedule.hooks.duration.add(this._countWorkingTime);
         if (!parameters.enableDropOnNonWorkingDays) {
-            gantt.services.get('schedule').hooks.snap.add(this._keepOffNonWorkingDays);
+            gantt.schedule.hooks.snap.add(this._keepOffNonWorkingDays);
         }
-        gantt.services.observe('chart', this._onChartReady);
-        gantt.services.observe('timeline', this._onTimelineReady);
+        gantt.services.observe('chart', this._onChart);
+        this._addNonWorkingDayClasses(gantt.timeline);
         const datasetControl = gantt.getTaskRuntime().services.get('datasetControl');
         this._unwatchUserQueries = datasetControl.modules.observe('userQueries', userQueries => userQueries.saveWithView('showNonWorkingDays', () => this.isVisible()));
         this._unwatchTaskSettings = datasetControl.parts.observe('taskSettings', settings => settings.hooks.settings.add(this._addSettings));
@@ -124,13 +124,13 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
     }
 
     public isVisible(): boolean {
-        const state = this._gantt.services.get('state').get<boolean>(SHOW_NON_WORKING_DAYS_STATE_KEY);
+        const state = this._gantt.state.get<boolean>(SHOW_NON_WORKING_DAYS_STATE_KEY);
         const data = this._gantt.getTaskRuntime().getView()?.data;
         return state ?? data?.showNonWorkingDays ?? data?.ganttShowNonWorkingDays ?? this._isVisibleByDefault;
     }
 
     public setVisible(isVisible: boolean): void {
-        this._gantt.services.get('state').set(SHOW_NON_WORKING_DAYS_STATE_KEY, isVisible);
+        this._gantt.state.set(SHOW_NON_WORKING_DAYS_STATE_KEY, isVisible);
         this._gantt.render();
         this.events.dispatchEvent('onVisibilityChanged', isVisible);
     }
@@ -176,8 +176,9 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
         return [{ id: 'weekend', date: FIRST_WEEKEND, endDate: FIRST_WEEKEND.add(1, 'day'), description, recurrence: 'FREQ=WEEKLY' }];
     }
 
-    private _onChartReady = (chart: GanttStatic): void => {
-        setScaleIgnores(chart, date => !this.isVisible() && this.isNonWorkingDay(date) && this._isDayScaleVisible());
+    private _onChart = (chart: GanttStatic): void => {
+        //the timeline's scale helper exists once the chart is drawn
+        chart.attachEvent('onGanttReady', () => setScaleIgnores(chart, date => !this.isVisible() && this.isNonWorkingDay(date) && this._isDayScaleVisible()));
     };
 
     private _keepOffNonWorkingDays: GanttSnapHook = (result, { change, original, anchor }) => {
@@ -209,7 +210,7 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
             return { start, end: addClockDuration(start, getClockDuration(original.start, original.end)) };
         }
         //in whole snap steps so the bar stays on the scale's grid
-        const stepMs = this._gantt.services.get('schedule').getSnapMinutes('start') * MILLISECONDS_PER_MINUTE;
+        const stepMs = this._gantt.schedule.getSnapMinutes('start') * MILLISECONDS_PER_MINUTE;
         const length = getClockDuration(original.start, original.end);
         const offset = Math.min(length, Math.max(0, Math.round(getClockDuration(original.start, originalAnchor) / stepMs) * stepMs));
         originalAnchor = addClockDuration(original.start, offset);
@@ -256,7 +257,7 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
     };
 
     //only day and hour cells are shaded since week cells start on a Monday
-    private _onTimelineReady = (timeline: IGanttTimeline): void => {
+    private _addNonWorkingDayClasses(timeline: IGanttTimeline): void {
         const addNonWorkingDayClass: GanttCellClassHook = (classNames, { date }) => {
             if (this.isNonWorkingDay(date) && this._isDayScaleVisible()) {
                 classNames.push(NON_WORKING_DAY_CLASS);
@@ -264,11 +265,10 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
         };
         timeline.hooks.cellClass.add(addNonWorkingDayClass);
         timeline.hooks.scaleCellClass.add(addNonWorkingDayClass);
-    };
+    }
 
-    //read while drawing: the zoom is provided after the chart
     private _isDayScaleVisible(): boolean {
-        return this._gantt.services.find('zooming')?.isDayScaleVisible() ?? false;
+        return this._gantt.zooming.isDayScaleVisible();
     }
 
     private _onSurfaces = (surfaces: IGanttSurface[]): void => {

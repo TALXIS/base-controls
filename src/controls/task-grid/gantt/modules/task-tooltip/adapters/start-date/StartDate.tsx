@@ -10,7 +10,7 @@ export interface IStartDateProps {
 /** The task's start as the timeline draws it, not as the record holds it. */
 export const StartDate = (props: IStartDateProps) => {
     const { gantt, span, milestone } = useTaskTooltip();
-    const schedule = gantt.services.get('schedule');
+    const schedule = gantt.schedule;
     const text = span ? schedule.formatSpan(span).start : milestone?.edges.includes('start') && schedule.formatDate(milestone.date, 'start');
     if (!text) {
         return null;
