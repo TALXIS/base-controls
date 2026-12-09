@@ -16,8 +16,8 @@ const libraryAliases = Object.entries(libraryPaths)
     ? { find: new RegExp(`^${alias.slice(0, -2)}/(.*)$`), replacement: path.resolve(storybookDir, '../..', target.slice(0, -2), '$1') }
     : { find: new RegExp(`^${alias}$`), replacement: path.resolve(storybookDir, '../..', target) });
 
-//the stories under src/stories are kept for development and left out of the sidebar
-const stories: NonNullable<StorybookConfig['stories']> = ['../src/pages/**/*.stories.@(ts|tsx)'];
+//the stories under src/stories are the development stories, listed under Dev
+const stories: NonNullable<StorybookConfig['stories']> = ['../src/pages/**/*.stories.@(ts|tsx)', '../src/stories/**/*.stories.@(ts|tsx)'];
 
 const ISOLATED_FRAME_ENTRY = 'isolated-frame-entry';
 

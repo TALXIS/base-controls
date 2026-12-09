@@ -157,6 +157,7 @@ const preview: Preview = {
           ['Store openings', 'Sales pipeline', 'Office move plan', 'Trip planner', 'Account form', 'Launch checklist'],
           'Playground',
           'Build with AI',
+          'Dev',
         ],
       },
     },
