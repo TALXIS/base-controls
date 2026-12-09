@@ -1,12 +1,14 @@
-export { Form } from "./Form";
-export { ControlComponents } from './adapters/control';
+export * from './namespace';
 export type { IControlComponents, IControlRenderProps, IControlErrorRenderProps } from './adapters/control';
-export { FormRibbonComponents } from './adapters/ribbon';
-export type { IFormRibbonComponents, IFormRibbonRenderProps, FormSaveState } from './adapters/ribbon';
-export type { IFormNotificationsComponents, IFormNotificationsRenderProps } from './adapters/notifications';
-export * from './ui';
+export type { FormSaveState } from './adapters/ribbon';
+export type {
+    IFormUi, TabLikeChild,
+} from './ui';
+export type {
+    IXrmFormNamespace, IXrmFormParts, IXrmFormProps, IXrmFormComponents, IXrmFormLoadResult, IOnXrmFormReadyParameters,
+    IXrmFormContext, IXrmDataContext, IXrmUiContext, IXrmEntityContext, IXrmAttributeContext, IXrmControlContext, IXrmTabContext, IXrmSectionContext,
+} from './modules/xrm-form';
 export * from './interfaces';
 export * from './hooks';
 export * from './labels';
-export * from './modules/xrm-form';
 export * from './runtime/createMemoryRecord';

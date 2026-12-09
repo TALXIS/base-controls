@@ -1,10 +1,10 @@
-import { css, Text } from "@fluentui/react";
-import { CommandBar } from "@legacy";
-import { ThemeProvider, useTheme, useThemeBuilder } from "@theme";
-import { IUiCommand, toCommandBarItem } from "@ui";
+import type { IUiCommand } from "@ui";
+import { ColumnBox } from "./box";
+import { ColumnText } from "./text";
+import { ColumnCommands } from "./commands";
 
 /** What a draggable column is handed. */
-export interface IDatasetControlUiEditColumnsColumnRenderProps {
+export interface IListColumnRenderProps {
     className: string;
     columnName: string;
     /** The element dragged. */
@@ -17,40 +17,30 @@ export interface IDatasetControlUiEditColumnsColumnRenderProps {
 }
 
 /** What a column's name is handed. */
-export interface IDatasetControlUiEditColumnsColumnTextRenderProps {
+export interface IColumnTextRenderProps {
     className: string;
     text: string;
 }
 
 /** What a column's commands are handed. */
-export interface IDatasetControlUiEditColumnsColumnCommandsRenderProps {
+export interface IColumnCommandsRenderProps {
     className: string;
     commands: IUiCommand[];
 }
 
 /** The replaceable pieces of a column in the list. */
-export interface IDatasetControlUiEditColumnsColumnComponents {
-    onRender: (props: IDatasetControlUiEditColumnsColumnRenderProps) => JSX.Element | null;
-    onRenderText: (props: IDatasetControlUiEditColumnsColumnTextRenderProps) => JSX.Element | null;
-    onRenderCommands: (props: IDatasetControlUiEditColumnsColumnCommandsRenderProps) => JSX.Element | null;
+export interface IListColumnComponents {
+    /** Defaults to `DatasetControl.Ui.EditColumns.ColumnList.Column.Box`. */
+    onRender: (props: IListColumnRenderProps) => JSX.Element | null;
+    /** Defaults to `DatasetControl.Ui.EditColumns.ColumnList.Column.Text`. */
+    onRenderText: (props: IColumnTextRenderProps) => JSX.Element | null;
+    /** Defaults to `DatasetControl.Ui.EditColumns.ColumnList.Column.Commands`. */
+    onRenderCommands: (props: IColumnCommandsRenderProps) => JSX.Element | null;
 }
 
-const ColumnRoot = (props: IDatasetControlUiEditColumnsColumnRenderProps) => {
-    const theme = useTheme();
-    const columnTheme = useThemeBuilder({ colors: { primary: theme.palette.themePrimary, background: theme.semanticColors.buttonBackgroundPressed, text: theme.semanticColors.bodyText } });
-    return <ThemeProvider theme={columnTheme} className={props.className} ref={props.rootRef} data-column-name={props.columnName} style={props.style} {...props.dragProps}>
-        {props.children}
-    </ThemeProvider>;
-};
-
-/** The defaults for {@link IDatasetControlUiEditColumnsColumnComponents}. */
-export const DatasetControlUiEditColumnsColumnComponents: IDatasetControlUiEditColumnsColumnComponents = {
-    onRender: props => <ColumnRoot {...props} />,
-    onRenderText: props => <Text className={props.className} title={props.text}>{props.text}</Text>,
-    onRenderCommands: props => <CommandBar styles={{ root: css(props.className) }} items={[]} farItems={props.commands.map(command => ({
-        ...toCommandBarItem(command),
-        //dnd-kit swallows the click
-        onClick: undefined,
-        onMouseUp: command.onExecute && (() => command.onExecute!()),
-    }))} />,
+/** The defaults for {@link IListColumnComponents}. */
+export const ListColumnComponents: IListColumnComponents = {
+    onRender: props => <ColumnBox {...props} />,
+    onRenderText: props => <ColumnText {...props} />,
+    onRenderCommands: props => <ColumnCommands {...props} />,
 };

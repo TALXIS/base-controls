@@ -1,9 +1,11 @@
-import type { LookupManyAppearance } from "../../LookupMany";
-import { LookupManyUiColorfulOption, LookupManyUiColorfulPill, ILookupManyUiPillProps, ILookupManyUiSelectOptionRenderProps, LookupManyUiSelectComponents, LookupManyUiPill, LookupManyUiPersonOption, LookupManyUiPersonPill } from "../../ui";
+import type { LookupManyAppearance } from "./LookupMany";
+import type { IPillProps } from "./ui/pill";
+import type { ISelectOptionRenderProps } from "./ui/select";
+import { LookupManyUi } from "./ui";
 
 export interface ILookupManyAppearanceComponents {
-    onRenderPill: (props: ILookupManyUiPillProps) => JSX.Element;
-    onRenderOption: (props: ILookupManyUiSelectOptionRenderProps) => JSX.Element;
+    onRenderPill: (props: IPillProps) => JSX.Element;
+    onRenderOption: (props: ISelectOptionRenderProps) => JSX.Element;
 }
 
 /** How a column draws its records, by the appearance the module maps it to. */
@@ -11,20 +13,20 @@ export const getLookupManyAppearanceComponents = (appearance: LookupManyAppearan
     switch (appearance.type) {
         case 'colorful': {
             return {
-                onRenderPill: props => <LookupManyUiColorfulPill {...props} colorPropertyName={appearance.colorPropertyName} />,
-                onRenderOption: props => <LookupManyUiColorfulOption {...props} colorPropertyName={appearance.colorPropertyName} />,
+                onRenderPill: props => <LookupManyUi.Pill.Colorful {...props} colorPropertyName={appearance.colorPropertyName} />,
+                onRenderOption: props => <LookupManyUi.Select.ColorfulOption {...props} colorPropertyName={appearance.colorPropertyName} />,
             };
         }
         case 'people': {
             return {
-                onRenderPill: props => <LookupManyUiPersonPill {...props} imageUrlPropertyName={appearance.imageUrlPropertyName} />,
-                onRenderOption: props => <LookupManyUiPersonOption {...props} imageUrlPropertyName={appearance.imageUrlPropertyName} />,
+                onRenderPill: props => <LookupManyUi.Pill.Person {...props} imageUrlPropertyName={appearance.imageUrlPropertyName} />,
+                onRenderOption: props => <LookupManyUi.Select.PersonOption {...props} imageUrlPropertyName={appearance.imageUrlPropertyName} />,
             };
         }
         case 'plain': {
             return {
-                onRenderPill: props => <LookupManyUiPill {...props} />,
-                onRenderOption: LookupManyUiSelectComponents.onRenderOption,
+                onRenderPill: props => <LookupManyUi.Pill {...props} />,
+                onRenderOption: props => <LookupManyUi.Select.Option {...props} />,
             };
         }
     }

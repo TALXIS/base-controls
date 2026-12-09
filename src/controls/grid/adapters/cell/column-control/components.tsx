@@ -1,12 +1,12 @@
 import { IGridValueRenderer } from "../../value-renderer";
 
 /** The replaceable piece of what a column draws for a cell's value. */
-export interface ICellColumnControlComponents {
+export interface IColumnControlComponents {
     /** What draws the cell's value, the only slot handed a `defaultRender`. */
     onRender: (props: IGridValueRenderer, defaultRender: (props: IGridValueRenderer) => JSX.Element | null) => JSX.Element | null;
 }
 
-/** The defaults for {@link ICellColumnControlComponents}. */
-export const CellColumnControlComponents: ICellColumnControlComponents = {
+/** The defaults for {@link IColumnControlComponents}. */
+export const ColumnControlComponents: IColumnControlComponents = {
     onRender: (props, defaultRender) => defaultRender(props),
 };

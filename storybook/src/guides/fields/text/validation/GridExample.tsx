@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, TextField, usePcfContext } from '@talxis/base-controls'
+import { Form, TextField, usePcfContext } from '@talxis/base-controls'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -17,14 +17,14 @@ const GridExample = () => {
     const [email, setEmail] = React.useState<string | null>('invoices@contoso')
     const error = getEmailError(email)
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label="Billing details">
-            <FormUi.Cell id="company" label="Company">
+        <Form.Ui.Section label="Billing details">
+            <Form.Ui.Cell id="company" label="Company">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: company, type: 'SingleLine.Text' } }}
                     onNotifyOutputChanged={outputs => setCompany(outputs.value || null)} />
-            </FormUi.Cell>
-            <FormUi.Cell id="email" label="Invoice email">
+            </Form.Ui.Cell>
+            <Form.Ui.Cell id="email" label="Invoice email">
                 <TextField
                     context={context}
                     parameters={{
@@ -32,7 +32,7 @@ const GridExample = () => {
                         ShowErrorMessage: { raw: true },
                     }}
                     onNotifyOutputChanged={outputs => setEmail(outputs.value || null)} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

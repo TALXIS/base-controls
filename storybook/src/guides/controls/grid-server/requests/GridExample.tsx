@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createFilteringModule, createSortingModule, DatasetControl, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
+import { Grid, createFilteringModule, createSortingModule, DatasetControl, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
 import { createOrdersProvider } from './orders'
 
 const LastRequest = () => {
@@ -29,7 +29,7 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createSortingModule(), createFilteringModule()]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createSortingModule(), createFilteringModule()]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

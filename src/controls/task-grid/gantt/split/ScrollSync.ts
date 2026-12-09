@@ -2,7 +2,7 @@ import type { GanttStatic } from "dhtmlx-gantt";
 import { getVerticalScrollbar, WHEEL_LINE_HEIGHT } from "../chart";
 
 /** Keeps the chart and the grid scrolled to the same rows, in the same frame. */
-export class GridGanttScrollSync {
+export class ScrollSync {
     private _chart: GanttStatic;
     private _gridScroller: HTMLElement;
     private _chartScroller?: HTMLElement;

@@ -1,5 +1,5 @@
 /** What a tree cell's indent is handed. */
-export interface ITaskGridUiTreeCellIndentRenderProps {
+export interface ICellIndentRenderProps {
     className: string;
     /** How deep in the tree the task is. */
     level: number;
@@ -8,11 +8,11 @@ export interface ITaskGridUiTreeCellIndentRenderProps {
 }
 
 /** The replaceable pieces of a tree cell's indent. */
-export interface ITaskGridUiTreeCellIndentComponents {
-    onRender: (props: ITaskGridUiTreeCellIndentRenderProps) => JSX.Element | null;
+export interface ICellIndentComponents {
+    onRender: (props: ICellIndentRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ITaskGridUiTreeCellIndentComponents}. */
-export const TaskGridUiTreeCellIndentComponents: ITaskGridUiTreeCellIndentComponents = {
+/** The defaults for {@link ICellIndentComponents}. */
+export const CellIndentComponents: ICellIndentComponents = {
     onRender: props => <div className={props.className} />,
 };

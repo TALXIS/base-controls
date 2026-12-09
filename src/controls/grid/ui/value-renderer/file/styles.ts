@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getFieldFileStyles = () => mergeStyleSets({
+export const getRendererFileStyles = () => mergeStyleSets({
     fileRoot: {
         display: 'flex',
         alignItems: 'center',

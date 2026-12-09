@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { Operators, Type } from '@talxis/base-controls/data'
 import { createStoresProvider } from './stores'
 
@@ -31,6 +31,6 @@ const GridExample = () => <DatasetControl onLoad={loadStores} onSetup={onSetup}>
     </DatasetControl.Header>
     <DatasetControl.Notifications />
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
 </DatasetControl>

@@ -1,7 +1,7 @@
 import type { IDatasetControlModule } from "@controls/dataset-control/runtime/interfaces";
 import { CustomColumns, ICustomColumns, ICustomColumnsParameters } from "./CustomColumns";
 
-/** The user's own task columns, for `TaskDatasetControl`'s `modules`. */
+/** The user's own task columns, for `TaskGrid.DatasetControl`'s `modules`. */
 export interface ICustomColumnsModule extends IDatasetControlModule<'customColumns'> { }
 
 declare module "@controls/dataset-control/runtime/interfaces" {

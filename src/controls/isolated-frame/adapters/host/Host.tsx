@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { ErrorBoundary } from "@core";
 import { ErrorState } from "@ui";
-import { IIsolatedFrameParameters, IsolatedFrame } from "./IsolatedFrame";
-import { IsolatedFrameUiFrame } from "../ui/IsolatedFrameUiFrame";
+import { IIsolatedFrameParameters, IsolatedFrame } from "../../runtime/IsolatedFrame";
+import { IsolatedFrameUi } from "../../ui";
 
-export interface IIsolatedFrameHostProps {
+export interface IHostProps {
     parameters: IIsolatedFrameParameters;
     contentProps: object;
     className?: string;
@@ -12,12 +12,12 @@ export interface IIsolatedFrameHostProps {
     height?: string;
 }
 
-interface IIsolatedFrameViewProps extends IIsolatedFrameHostProps {
+interface IIsolatedFrameViewProps extends IHostProps {
     onLoadFailed: (error: unknown) => void;
 }
 
 /** Draws the iframe an `IsolatedFrame` runs in, and shows in its place why it failed to load. */
-export const IsolatedFrameHost = (props: IIsolatedFrameHostProps) => {
+export const Host = (props: IHostProps) => {
     const [loadError, setLoadError] = useState<unknown>();
     const [attempt, setAttempt] = useState(0);
 
@@ -47,5 +47,5 @@ const IsolatedFrameView = (props: IIsolatedFrameViewProps) => {
         }
     };
 
-    return <IsolatedFrameUiFrame onLoad={onLoad} title={props.title} className={props.className} height={props.height} />;
+    return <IsolatedFrameUi.Frame onLoad={onLoad} title={props.title} className={props.className} height={props.height} />;
 };

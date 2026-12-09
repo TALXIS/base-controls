@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiEditColumnsSelectorStyles = () => mergeStyleSets({
+export const getColumnsSelectorStyles = () => mergeStyleSets({
     selector: {},
     label: {},
     option: {

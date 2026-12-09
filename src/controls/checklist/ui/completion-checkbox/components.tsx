@@ -1,15 +1,16 @@
-import { Check } from "@fluentui/react";
+import { CheckboxCheck } from "./check";
+import { CheckboxButton } from "./button";
 import type { IUiCheckboxRenderProps } from "@ui";
 
 /** What the completion checkbox's button is handed. */
-export interface IChecklistUiCompletionCheckboxRenderProps extends IUiCheckboxRenderProps {
+export interface ICompletionCheckboxRenderProps extends IUiCheckboxRenderProps {
     /** Its tooltip. */
     title: string;
     children: React.ReactNode;
 }
 
 /** What the check is handed. */
-export interface IChecklistUiCompletionCheckboxCheckRenderProps {
+export interface ICheckboxCheckRenderProps {
     className: string;
     checked: boolean;
     /** Whether the user just ticked it, so it pops. */
@@ -17,23 +18,15 @@ export interface IChecklistUiCompletionCheckboxCheckRenderProps {
 }
 
 /** The replaceable pieces of the completion checkbox. */
-export interface IChecklistUiCompletionCheckboxComponents {
-    onRender: (props: IChecklistUiCompletionCheckboxRenderProps) => JSX.Element | null;
-    onRenderCheck: (props: IChecklistUiCompletionCheckboxCheckRenderProps) => JSX.Element | null;
+export interface ICompletionCheckboxComponents {
+    /** Defaults to `Checklist.Ui.CompletionCheckbox.Button`. */
+    onRender: (props: ICompletionCheckboxRenderProps) => JSX.Element | null;
+    /** Defaults to `Checklist.Ui.CompletionCheckbox.Check`. */
+    onRenderCheck: (props: ICheckboxCheckRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IChecklistUiCompletionCheckboxComponents}. */
-export const ChecklistUiCompletionCheckboxComponents: IChecklistUiCompletionCheckboxComponents = {
-    onRender: props => <button
-        type="button"
-        role="checkbox"
-        aria-checked={props.checked}
-        aria-label={props.ariaLabel}
-        title={props.title}
-        disabled={props.disabled}
-        className={props.className}
-        onClick={() => props.onToggle()}>
-        {props.children}
-    </button>,
-    onRenderCheck: props => <Check className={props.className} checked={props.checked} />,
+/** The defaults for {@link ICompletionCheckboxComponents}. */
+export const CompletionCheckboxComponents: ICompletionCheckboxComponents = {
+    onRender: props => <CheckboxButton {...props} />,
+    onRenderCheck: props => <CheckboxCheck {...props} />,
 };

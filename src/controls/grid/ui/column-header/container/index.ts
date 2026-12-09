@@ -1,2 +1,2 @@
-export * from './ColumnHeaderUiContainer';
+export * from './HeaderContainer';
 export * from './components';

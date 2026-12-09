@@ -1,5 +1,5 @@
 import React from 'react'
-import { DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
@@ -10,8 +10,8 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' },
 })
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} height='480px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} height='480px'>
     <DatasetControl.Body>
         <TaskGrid defaultExpandedLevel={0} />
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

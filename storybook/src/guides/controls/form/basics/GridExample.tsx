@@ -7,7 +7,7 @@ const GridExample = () => {
     const [lastChange, setLastChange] = React.useState('nothing yet')
 
     return <div>
-        <Form.Root
+        <Form
             onLoad={async () => ({ record: account })}
             onFieldValueChanged={name => setLastChange(name)}>
             <Form.Ribbon />
@@ -19,7 +19,7 @@ const GridExample = () => {
                 <Form.Field name='customersince'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='description'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             </Form.Section>
-        </Form.Root>
+        </Form>
         <Text block styles={{ root: { marginTop: 12 } }}>Last changed field: {lastChange}</Text>
     </div>
 }

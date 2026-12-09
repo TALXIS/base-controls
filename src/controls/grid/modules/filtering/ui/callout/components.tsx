@@ -1,15 +1,16 @@
-import { Callout, IUiCalloutRenderProps, toCalloutTarget } from "@ui";
-import type { IFilteringUiCalloutHeaderComponents } from "./header";
+import { CalloutPopup } from "./popup";
+import { IUiCalloutRenderProps } from "@ui";
+import type { ICalloutHeaderComponents } from "./header";
 
 /** The replaceable pieces of the callout a column's filter is set in. */
-export interface IFilteringUiCalloutComponents {
-    /** What everything is drawn in, pointed at the column's header. */
+export interface ICalloutComponents {
+    /** What everything is drawn in; defaults to `Grid.Filtering.Ui.Callout.Popup`. */
     onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
     /** The title and the close button. */
-    header?: Partial<IFilteringUiCalloutHeaderComponents>;
+    header?: Partial<ICalloutHeaderComponents>;
 }
 
-/** The defaults for {@link IFilteringUiCalloutComponents}. */
-export const FilteringUiCalloutComponents: IFilteringUiCalloutComponents = {
-    onRender: props => <Callout target={toCalloutTarget(props.anchor)} calloutWidth={230} className={props.className} onDismiss={() => props.onDismiss?.()}>{props.children}</Callout>,
+/** The defaults for {@link ICalloutComponents}. */
+export const CalloutComponents: ICalloutComponents = {
+    onRender: props => <CalloutPopup {...props} />,
 };

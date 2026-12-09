@@ -1,7 +1,7 @@
 import { Attribute, DataTypes, EventEmitter, IAvailableRelatedColumn, IColumn, IDataProvider, IEventEmitter, ILinkEntityExposedExpression } from "@talxis/client-libraries";
 import { toScopedColumn } from "./toScopedColumn";
 
-export interface IDatasetControlEditColumnsSessionEvents {
+export interface IEditColumnsSessionEvents {
     onColumnsChanged: () => void;
     onColumnAdded: (column: IColumn) => void;
     onScopeChanged: () => void;
@@ -11,14 +11,14 @@ export interface IDatasetControlEditColumnsSessionEvents {
     onScopesLoaded: () => void;
 }
 
-export interface IDatasetControlEditColumnsSessionParameters {
+export interface IEditColumnsSessionParameters {
     provider: IDataProvider;
 }
 
 
 /** An edit of the columns that reaches the provider only when saved. */
-export class DatasetControlEditColumnsSession {
-    public readonly events: IEventEmitter<IDatasetControlEditColumnsSessionEvents> = new EventEmitter<IDatasetControlEditColumnsSessionEvents>();
+export class EditColumnsSession {
+    public readonly events: IEventEmitter<IEditColumnsSessionEvents> = new EventEmitter<IEditColumnsSessionEvents>();
     private _provider: IDataProvider;
     private _columns: IColumn[];
     //keyed by the related entity's id attribute and the lookup it is reached through
@@ -27,7 +27,7 @@ export class DatasetControlEditColumnsSession {
     private _relatedScopes: IAvailableRelatedColumn[] = [];
     private _error?: unknown;
 
-    constructor(parameters: IDatasetControlEditColumnsSessionParameters) {
+    constructor(parameters: IEditColumnsSessionParameters) {
         this._provider = parameters.provider;
         this._columns = this._provider.getColumns().map(column => ({ ...column }));
         this._linking = new Map(this._provider.getLinking().map(link => [`${link.from}_${link.to}`, link]));

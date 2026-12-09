@@ -1,2 +1,2 @@
-export * from './TaskDrawingUiPreview';
+export * from './Preview';
 export * from './components';

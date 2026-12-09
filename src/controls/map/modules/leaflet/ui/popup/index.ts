@@ -1,2 +1,2 @@
-export * from './LeafletUiPopup';
+export * from './Popup';
 export * from './components';

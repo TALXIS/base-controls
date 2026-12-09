@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, Lookup, TextField, usePcfContext } from '@talxis/base-controls'
+import { Form, Lookup, TextField, usePcfContext } from '@talxis/base-controls'
 import { CUSTOMERS, describeTables, IRecordReference, searchCustomers } from './customers'
 
 const GridExample = () => {
@@ -10,8 +10,8 @@ const GridExample = () => {
     const customer = CUSTOMERS.find(candidate => candidate.id === value[0]?.id)
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='New order' layout={{ lg: 1 }}>
-            <FormUi.Cell label='Customer'>
+        <Form.Ui.Section label='New order' layout={{ lg: 1 }}>
+            <Form.Ui.Cell label='Customer'>
                 <Lookup
                     context={context}
                     parameters={{
@@ -21,10 +21,10 @@ const GridExample = () => {
                     }}
                     onSearch={searchCustomers}
                     onNotifyOutputChanged={outputs => setValue(outputs.value ?? [])} />
-            </FormUi.Cell>
-            <FormUi.Cell label='Ships to' id='ships-to'>
+            </Form.Ui.Cell>
+            <Form.Ui.Cell label='Ships to' id='ships-to'>
                 <TextField context={readOnlyContext} parameters={{ value: { raw: customer?.city ?? null, type: 'SingleLine.Text' } }} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

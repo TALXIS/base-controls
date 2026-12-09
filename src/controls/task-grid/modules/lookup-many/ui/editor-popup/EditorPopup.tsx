@@ -2,21 +2,21 @@ import { useTheme } from "@theme";
 import { useMemo, useRef } from "react";
 
 import { useResizeEffect } from "@ui";
-import { ILookupManyUiEditorPopupComponents, LookupManyUiEditorPopupComponents } from "./components";
-import { getLookupManyUiEditorPopupStyles, LOOKUP_MANY_EDITOR_POPUP_MIN_WIDTH } from "./styles";
+import { IEditorPopupComponents, EditorPopupComponents } from "./components";
+import { getEditorPopupStyles, LOOKUP_MANY_EDITOR_POPUP_MIN_WIDTH } from "./styles";
 
-export interface ILookupManyUiEditorPopupProps {
+export interface IEditorPopupProps {
     /** The width of the cell it pops out over. */
     cellWidth: number;
     children?: React.ReactNode;
-    components?: Partial<ILookupManyUiEditorPopupComponents>;
+    components?: Partial<IEditorPopupComponents>;
 }
 
 /** A popup cell editor's box, kept inside the grid. */
-export const LookupManyUiEditorPopup = (props: ILookupManyUiEditorPopupProps) => {
-    const components = { ...LookupManyUiEditorPopupComponents, ...props.components };
+export const EditorPopup = (props: IEditorPopupProps) => {
+    const components = { ...EditorPopupComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getLookupManyUiEditorPopupStyles(theme), [theme]);
+    const styles = useMemo(() => getEditorPopupStyles(theme), [theme]);
     const rootRef = useRef<HTMLDivElement>(null);
     const shiftRef = useRef({ x: 0, y: 0 });
 

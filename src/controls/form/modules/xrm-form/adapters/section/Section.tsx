@@ -1,17 +1,17 @@
-import { Form } from "../../../../Form";
+import { Section as FormSection } from "../../../../adapters/section";
 import { IFormXmlSection } from "../../form-xml-form";
-import { XrmCell } from "../xrm-cell/XrmCell";
-import { XrmField } from "../xrm-field";
+import { Cell } from "../cell/Cell";
+import { Field } from "../field";
 import { useXrmSection } from "./useXrmSection";
 
-export interface IXrmSectionProps {
+export interface ISectionProps {
     section: IFormXmlSection;
 }
 
-export const XrmSection = (props: IXrmSectionProps) => {
+export const Section = (props: ISectionProps) => {
     const section = useXrmSection(props.section);
 
-    return <Form.Section
+    return <FormSection
         id={section.id ?? section.name ?? undefined}
         cellLabelPosition={section.getCellLabelPosition()}
         showLabel={section.showlabel}
@@ -23,7 +23,7 @@ export const XrmSection = (props: IXrmSectionProps) => {
     >
         {section.getVisibleCells().map((cell, index) => {
             const key = cell.id ?? index;
-            return <XrmField key={key} control={cell.control} onRenderChildren={() => <XrmCell key={key} cell={cell} />} />
+            return <Field key={key} control={cell.control} onRenderChildren={() => <Cell key={key} cell={cell} />} />
         })}
-    </Form.Section>;
+    </FormSection>;
 };

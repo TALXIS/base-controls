@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { IRuntimeModule, IServiceLocator } from "@core";
 import type { IMap } from "./runtime/MapRuntime";
-import type { IMapComponents } from "./components";
+import type { IMapComponents } from "./Map";
 
 export interface IMapPoint {
     latitude: number;

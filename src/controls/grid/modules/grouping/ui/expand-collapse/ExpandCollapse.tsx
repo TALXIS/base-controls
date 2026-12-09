@@ -1,21 +1,21 @@
 import { useMemo } from "react";
-import { GroupingUiExpandCollapseComponents, IGroupingUiExpandCollapseComponents } from "./components";
-import { getGroupingUiExpandCollapseStyles } from "./styles";
+import { ExpandCollapseComponents, IExpandCollapseComponents } from "./components";
+import { getExpandCollapseStyles } from "./styles";
+import { CollapseButton } from "./button";
 
-export interface IGroupingUiExpandCollapseProps {
+export interface IExpandCollapseProps {
     expandTitle: string;
     collapseTitle: string;
     canExpand: boolean;
     canCollapse: boolean;
     onExpand: () => void;
     onCollapse: () => void;
-    components?: Partial<IGroupingUiExpandCollapseComponents>;
+    components?: Partial<IExpandCollapseComponents>;
 }
 
-/** The buttons that open and close the groups a level at a time. */
-export const GroupingUiExpandCollapse = (props: IGroupingUiExpandCollapseProps) => {
-    const styles = useMemo(() => getGroupingUiExpandCollapseStyles(), []);
-    const components = { ...GroupingUiExpandCollapseComponents, ...props.components };
+const ExpandCollapseRoot = (props: IExpandCollapseProps) => {
+    const styles = useMemo(() => getExpandCollapseStyles(), []);
+    const components = { ...ExpandCollapseComponents, ...props.components };
 
     return components.onRender({
         className: styles.root,
@@ -25,3 +25,8 @@ export const GroupingUiExpandCollapse = (props: IGroupingUiExpandCollapseProps) 
         </>,
     });
 };
+
+/** The buttons that open and close the groups a level at a time. */
+export const ExpandCollapse = Object.assign(ExpandCollapseRoot, {
+    Button: CollapseButton,
+});

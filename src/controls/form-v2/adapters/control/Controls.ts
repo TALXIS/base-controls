@@ -1,8 +1,8 @@
 import { ServiceRegistry } from "@core";
-import type { IFormControl } from "./FormControl";
+import type { IFormControl } from "./Control";
 
 /** The form's controls, by name. */
-export interface IFormControls {
+export interface IControls {
     /** The controls drawn, by name. */
     readonly parts: ServiceRegistry<{ [name: string]: IFormControl }>;
     /** @throws While no control of that name is drawn. */
@@ -12,7 +12,7 @@ export interface IFormControls {
     getAll(): IFormControl[];
 }
 
-export class FormControls implements IFormControls {
+export class Controls implements IControls {
     public readonly parts = new ServiceRegistry<{ [name: string]: IFormControl }>();
 
     public get(name: string): IFormControl {

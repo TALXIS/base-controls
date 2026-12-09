@@ -1,2 +1,2 @@
-export * from './MapUiMarker';
+export * from './Marker';
 export * from './components';

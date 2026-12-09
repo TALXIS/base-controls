@@ -1,15 +1,15 @@
 import { createContext, useContext } from "react";
-import { IGridColumnHeader } from "./GridColumnHeader";
+import { IColumnHeader } from "./ColumnHeader";
 
-export const GridColumnHeaderContext = createContext<IGridColumnHeader | undefined>(undefined);
+export const GridColumnHeaderContext = createContext<IColumnHeader | undefined>(undefined);
 GridColumnHeaderContext.displayName = 'GridColumnHeader';
 
-/** A new symbol each time `ColumnHeaderRoot` is asked to draw the header again, and nothing more. */
+/** A new symbol each time `HeaderRoot` is asked to draw the header again. */
 export const GridColumnHeaderRevisionContext = createContext<symbol>(Symbol('columnHeaderRevision'));
 GridColumnHeaderRevisionContext.displayName = 'GridColumnHeaderRevision';
 
 /** The header this component is drawing. */
-export const useGridColumnHeader = (): IGridColumnHeader => {
+export const useGridColumnHeader = (): IColumnHeader => {
     const header = useContext(GridColumnHeaderContext);
     useContext(GridColumnHeaderRevisionContext);
     if (!header) {

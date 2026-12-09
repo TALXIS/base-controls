@@ -1,12 +1,13 @@
 import * as React from "react";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
-import { FormV2UiCellComponents, FormV2UiCellRequiredLevel, IFormV2UiCellComponents } from "./components";
-import { getCellLabelPosition, getFormV2UiCellStyles } from "./styles";
-import { FormV2UiCellLabel } from "./label";
+import { CellComponents, CellRequiredLevel, ICellComponents } from "./components";
+import { getCellLabelPosition, getCellStyles } from "./styles";
+import { CellLabel } from "./label";
 import { useFormV2UiSectionBodyContext } from "../section";
-import { Layout } from "../layout";
+import { Layout } from "../../layout";
+import { CellError } from "./error";
 
-export interface IFormV2UiCellProps {
+export interface ICellProps {
     name?: string;
     label?: string;
     colspan?: number;
@@ -20,10 +21,10 @@ export interface IFormV2UiCellProps {
     errorMessage?: string;
     children?: React.ReactNode;
     /** Replacements for its slots. */
-    components?: Partial<IFormV2UiCellComponents>;
+    components?: Partial<ICellComponents>;
 }
 
-const getRequiredLevel = (requiredLevel: RequiredLevelEnum): FormV2UiCellRequiredLevel => {
+const getRequiredLevel = (requiredLevel: RequiredLevelEnum): CellRequiredLevel => {
     switch (requiredLevel) {
         case RequiredLevelEnum.None:
             return 'none';
@@ -34,19 +35,18 @@ const getRequiredLevel = (requiredLevel: RequiredLevelEnum): FormV2UiCellRequire
     }
 };
 
-/** One field with its label. */
-export const FormV2UiCell = (props: IFormV2UiCellProps) => {
-    const components = { ...FormV2UiCellComponents, ...props.components };
+const CellRoot = (props: ICellProps) => {
+    const components = { ...CellComponents, ...props.components };
     const section = useFormV2UiSectionBodyContext();
     const { rowspan, label, disabled, hidden, requiredLevel = RequiredLevelEnum.None } = props;
-    const styles = getFormV2UiCellStyles({ section, label, rowspan, hidden });
+    const styles = getCellStyles({ section, label, rowspan, hidden });
 
     return components.onRender({
         className: styles.cell,
         'data-id': props.name ? `cell-${props.name}` : undefined,
         style: Layout.getColumnStyles(props.colspan, section?.columnsPerRow),
         children: <>
-            {(label || disabled) && <FormV2UiCellLabel
+            {(label || disabled) && <CellLabel
                 className={styles.label}
                 text={label}
                 requiredLevel={getRequiredLevel(requiredLevel)}
@@ -63,3 +63,11 @@ export const FormV2UiCell = (props: IFormV2UiCellProps) => {
         </>,
     });
 };
+
+/** One field with its label. */
+export const Cell = Object.assign(CellRoot, {
+    /** The error below the control. */
+    Error: CellError,
+    /** The label with its required mark and lock. */
+    Label: CellLabel,
+});

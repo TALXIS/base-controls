@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, LabelsProvider, OptionSet, translateLabels, TWO_OPTIONS_LABELS, TwoOptions, usePcfContext } from '@talxis/base-controls'
+import { Form, LabelsProvider, OptionSet, translateLabels, TWO_OPTIONS_LABELS, TwoOptions, usePcfContext } from '@talxis/base-controls'
 
 const ENGLISH = 1
 const CZECH = 2
@@ -14,21 +14,21 @@ const GridExample = () => {
     const context = usePcfContext()
     const [language, setLanguage] = React.useState<number | null>(ENGLISH)
     const [hasParking, setHasParking] = React.useState(true)
-    const parking = <FormUi.Cell label={language === CZECH ? 'Parkování' : 'Parking'}>
+    const parking = <Form.Ui.Cell label={language === CZECH ? 'Parkování' : 'Parking'}>
         <TwoOptions
             context={context}
             parameters={{ value: { raw: hasParking, attributes: { Options: [{ Value: 0, Label: '', Color: '' }, { Value: 1, Label: '', Color: '' }] } } }}
             onNotifyOutputChanged={outputs => setHasParking(!!outputs.value)} />
-    </FormUi.Cell>
+    </Form.Ui.Cell>
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Office in Brno' layout={{ lg: 1 }}>
-            <FormUi.Cell label='Language'>
+        <Form.Ui.Section label='Office in Brno' layout={{ lg: 1 }}>
+            <Form.Ui.Cell label='Language'>
                 <OptionSet
                     context={context}
                     parameters={{ value: { raw: language, attributes: { Options: [{ Value: ENGLISH, Label: 'English', Color: '' }, { Value: CZECH, Label: 'Čeština', Color: '' }] } } }}
                     onNotifyOutputChanged={outputs => setLanguage(outputs.value ?? ENGLISH)} />
-            </FormUi.Cell>
+            </Form.Ui.Cell>
             {language === CZECH ? <LabelsProvider labels={CZECH_YES_NO}>{parking}</LabelsProvider> : parking}
-        </FormUi.Section>
+        </Form.Ui.Section>
     </Stack>
 }

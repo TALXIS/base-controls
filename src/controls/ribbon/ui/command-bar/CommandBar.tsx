@@ -1,22 +1,22 @@
 import { useMemo } from "react";
 import { css, useTheme } from "@fluentui/react";
 import { IUiCommand } from "@ui/slots";
-import { IRibbonUiCommandBarComponents, RibbonUiCommandBarComponents } from "./components";
-import { getRibbonUiCommandBarStyles } from "./styles";
+import { BarCommands } from "./commands";
+import { ICommandBarComponents, CommandBarComponents } from "./components";
+import { getCommandBarStyles } from "./styles";
 
-export interface IRibbonUiCommandBarProps {
+export interface ICommandBarProps {
     commands: IUiCommand[];
     /** Which side the commands are drawn against; defaults to `'start'`. */
     align?: 'start' | 'end';
     className?: string;
-    components?: Partial<IRibbonUiCommandBarComponents>;
+    components?: Partial<ICommandBarComponents>;
 }
 
-/** The commands as a command bar, fitted to the width it is given. */
-export const RibbonUiCommandBar = (props: IRibbonUiCommandBarProps) => {
-    const components = { ...RibbonUiCommandBarComponents, ...props.components };
+const CommandBarRoot = (props: ICommandBarProps) => {
+    const components = { ...CommandBarComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getRibbonUiCommandBarStyles(theme), [theme]);
+    const styles = useMemo(() => getCommandBarStyles(theme), [theme]);
     return components.onRender({
         className: css(styles.ribbon, props.className),
         commands: props.commands,
@@ -25,3 +25,8 @@ export const RibbonUiCommandBar = (props: IRibbonUiCommandBarProps) => {
         imageIconClassName: styles.imageIcon,
     });
 };
+
+/** The commands as a command bar, fitted to the width it is given. */
+export const CommandBar = Object.assign(CommandBarRoot, {
+    Commands: BarCommands,
+});

@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 import { useGanttModule, useGanttService } from "../../../../context";
 import { GANTT_SCALE_CELL_CLASS } from "../../../../chart";
 import { NON_WORKING_DAY_CLASS } from "../../classNames";
-import { INonWorkingDaysUiTooltipDay, NonWorkingDaysUiTooltip } from "../../ui/tooltip";
+import { ITooltipDay } from "../../ui/tooltip";
+import { NonWorkingDaysUi } from "../../ui";
 
 interface IHoveredCell {
     cell: HTMLElement;
-    days: INonWorkingDaysUiTooltipDay[];
+    days: ITooltipDay[];
 }
 
 /** Finds the shaded scale cell under the pointer and shows its day's descriptions. */
-export const NonWorkingDayScaleTooltip = () => {
+export const ScaleTooltip = () => {
     const nonWorkingDays = useGanttModule('nonWorkingDays');
     const chart = useGanttService('chart');
     const timeline = useGanttService('timeline');
@@ -38,5 +39,5 @@ export const NonWorkingDayScaleTooltip = () => {
         return () => listeners.abort();
     }, [chart, timeline]);
 
-    return hovered ? <NonWorkingDaysUiTooltip target={hovered.cell} days={hovered.days} components={nonWorkingDays.getComponents().tooltip} /> : null;
+    return hovered ? <NonWorkingDaysUi.Tooltip target={hovered.cell} days={hovered.days} components={nonWorkingDays.getComponents().tooltip} /> : null;
 };

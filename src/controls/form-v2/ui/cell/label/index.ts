@@ -1,2 +1,2 @@
-export * from './FormV2UiCellLabel';
+export * from './CellLabel';
 export * from './components';

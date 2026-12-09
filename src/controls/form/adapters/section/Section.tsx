@@ -1,8 +1,10 @@
-import { usePcfContext } from "@pcf";
-import { FormUi, IFormUiSectionProps } from "../../ui";
+import { FormUi } from "../../ui";
+import type { ISectionProps as IUiSectionProps } from "../../ui/section";
 
-export type { IFormUiSectionProps } from "../../ui";
+/** Props for `Form.Section`. */
+export interface ISectionProps extends IUiSectionProps { }
 
-export const Section = (props: IFormUiSectionProps) => {
+/** A titled group of cells, laid out by its width. */
+export const Section = (props: ISectionProps) => {
     return <FormUi.Section {...props} />;
 };

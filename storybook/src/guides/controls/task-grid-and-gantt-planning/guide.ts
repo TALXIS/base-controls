@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Planning in the chart',
     lead: 'Turn the chart into a planning board: links, markers, days off and the project\'s dates.',
     iconName: 'Calendar',
-    imports: "import { TaskDatasetControl, TaskGrid, createMemoryDependenciesModule, createMemoryProjectModule } from '@talxis/base-controls'\nimport { TaskGantt, createLinksModule, createMarkersModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, createTaskDrawingModule } from '@talxis/base-controls/gantt'",
+    imports: "import { TaskGrid, createMemoryDependenciesModule, createMemoryProjectModule } from '@talxis/base-controls'\nimport { TaskGantt, createLinksModule, createMarkersModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, createTaskDrawingModule } from '@talxis/base-controls/gantt'",
     knowledge: ['gantt', 'task-grid'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [

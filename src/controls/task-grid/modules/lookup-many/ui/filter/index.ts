@@ -1,3 +1,2 @@
-export * from './LookupManyUiFilter';
+export * from './Filter';
 export * from './components';
-export * from './buttons';

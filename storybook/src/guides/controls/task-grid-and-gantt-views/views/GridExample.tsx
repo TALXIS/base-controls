@@ -1,5 +1,5 @@
 import React from 'react'
-import { DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ITaskDataProvider, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, PATH_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ITaskDataProvider, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, PATH_COLUMN_NAME, TaskGrid } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
@@ -28,17 +28,17 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     getView,
 })
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} height='540px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} height='540px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind />
-            <TaskDatasetControl.Settings enableHideInactiveTasks={false} />
+            <TaskGrid.DatasetControl.Settings enableHideInactiveTasks={false} />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
         <TaskGrid defaultExpandedLevel={0} />
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

@@ -1,1 +1,1 @@
-export * from './LeafletMarkers';
+export * from './Markers';

@@ -1,16 +1,16 @@
 import { useLabels } from "@labels";
 import { LINKS_LABELS } from "../../labels";
 import { IFieldValueComponents, Field } from "@ui";
-import { useLinkTooltip } from "../link-tooltip-surface/context";
+import { useLinkTooltip } from "../surface/context";
 
-export interface ILinkTooltipTaskProps {
+export interface ITaskProps {
     end: 'predecessor' | 'successor';
     iconName: string;
     components?: Partial<IFieldValueComponents>;
 }
 
 /** The name of the task at one end of the dependency. */
-export const LinkTooltipTask = (props: ILinkTooltipTaskProps) => {
+export const Task = (props: ITaskProps) => {
     const { gantt, dependency } = useLinkTooltip();
     const labels = useLabels(LINKS_LABELS);
     const chart = gantt.services.get('chart');

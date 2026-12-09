@@ -1,7 +1,7 @@
-import { Icon } from "@fluentui/react";
+import { ValueIcon } from "./icon";
 
 /** The field's icon. */
-export interface IFieldValueIconRenderProps {
+export interface IValueIconRenderProps {
     className: string;
     iconName: string;
 }
@@ -10,14 +10,14 @@ export interface IFieldValueIconRenderProps {
 export interface IFieldValueComponents {
     /** Holds the icon, the label and the value. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** Drawn only with an icon name. */
-    onRenderIcon: (props: IFieldValueIconRenderProps) => JSX.Element | null;
+    /** Drawn only with an icon name; defaults to `Field.Value.Icon`. */
+    onRenderIcon: (props: IValueIconRenderProps) => JSX.Element | null;
     onRenderLabel: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
 }
 
 /** The defaults for {@link IFieldValueComponents}. */
 export const FieldValueComponents: IFieldValueComponents = {
     onRender: props => <div {...props} />,
-    onRenderIcon: props => <Icon className={props.className} iconName={props.iconName} />,
+    onRenderIcon: props => <ValueIcon {...props} />,
     onRenderLabel: props => <span {...props} />,
 };

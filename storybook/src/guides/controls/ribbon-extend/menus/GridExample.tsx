@@ -1,6 +1,6 @@
 import React from 'react'
 import { Calendar, Icon, Stack, SwatchColorPicker, Text } from '@fluentui/react'
-import { IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, RibbonUiCommandBarComponents, usePcfContext } from '@talxis/base-controls'
+import { IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, usePcfContext } from '@talxis/base-controls'
 
 const COLOURS = [
     { id: 'red', label: 'Red', color: '#d13438' },
@@ -47,7 +47,7 @@ const GridExample = () => {
 
     const components: IRibbonComponents = {
         commandBar: {
-            onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(withMenu) }),
+            onRender: props => <Ribbon.Ui.CommandBar.Commands {...props} commands={props.commands.map(withMenu)} />,
         },
     }
 

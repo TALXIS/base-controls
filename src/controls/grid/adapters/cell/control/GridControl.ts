@@ -4,15 +4,15 @@ import { BaseControls } from "@pcf";
 import { IGridValueRenderer, IGridValueRendererParameters } from "../../value-renderer";
 import { IGridServiceRegistry } from "../../../runtime";
 import { IGridField } from "../../../runtime/fields";
-import type { IGridCell } from "../root/GridCell";
-import { GridFieldControl, IGridFieldControl } from "./GridFieldControl";
+import type { ICell } from "../root/Cell";
+import { FieldControl, IFieldControl } from "./FieldControl";
 import { hasResizeGrip } from "../resize-grip/hasResizeGrip";
-import type { IGridCellControl } from "../root/GridCells";
+import type { IGridCellControl } from "../root/Cells";
 
 export interface IGridControlParameters {
     services: IGridServiceRegistry;
     /** The cell this draws. */
-    cell: IGridCell;
+    cell: ICell;
     /** The field this draws, where the cell is bound to one. */
     field?: IGridField;
     takesInput?: boolean;
@@ -21,7 +21,7 @@ export interface IGridControlParameters {
 /** What one cell shows and what it shows it with. */
 export interface IGridControl {
     /** What the field behind this control draws with. */
-    getFieldControl(): IGridFieldControl | undefined;
+    getFieldControl(): IFieldControl | undefined;
     /** Whether something other than the cell renderer draws this cell. */
     isCustomRendererEnabled(): boolean;
     /** What draws this cell and what it is given. */
@@ -37,8 +37,8 @@ export class GridControl implements IGridControl {
     private _record: IRecord;
     private _columnName: string;
     private _takesInput: boolean;
-    private _cell: IGridCell;
-    private _fieldControl?: IGridFieldControl;
+    private _cell: ICell;
+    private _fieldControl?: IFieldControl;
     private _context?: { isDisabled: boolean; value: IPcfContext };
 
     constructor(parameters: IGridControlParameters) {
@@ -48,11 +48,11 @@ export class GridControl implements IGridControl {
         this._columnName = parameters.cell.getColumnName();
         this._takesInput = !!parameters.takesInput;
         this._fieldControl = parameters.field
-            ? new GridFieldControl({ services: parameters.services, field: parameters.field, cell: parameters.cell, takesInput: this._takesInput })
+            ? new FieldControl({ services: parameters.services, field: parameters.field, cell: parameters.cell, takesInput: this._takesInput })
             : undefined;
     }
 
-    public getFieldControl(): IGridFieldControl | undefined {
+    public getFieldControl(): IFieldControl | undefined {
         return this._fieldControl;
     }
 

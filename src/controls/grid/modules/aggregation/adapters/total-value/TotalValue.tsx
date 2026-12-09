@@ -1,10 +1,11 @@
-import { useGridCell } from "../../../../adapters/cells/root/context";
-import { useGridField } from "../../../../adapters/cells/field";
+import { useGridCell } from "../../../../adapters/cell/root/context";
+import { useGridField } from "../../../../adapters/cell/field";
 import { useGridModule } from "../../../../useGridModule";
-import { AggregationUi, IAggregationUiTotalValueComponents } from "../../ui";
+import { ITotalValueComponents } from "../../ui/total-value";
+import { AggregationUi } from "../../ui";
 
 export interface ITotalValueProps {
-    components?: Partial<IAggregationUiTotalValueComponents>;
+    components?: Partial<ITotalValueComponents>;
 }
 
 /** What the cell's column adds up to, and what that total is called. */

@@ -6,17 +6,18 @@ import { useControlStateStore, useEventEmitter, useLatest, useRerender } from "@
 import { useLabelsService } from "@labels";
 import { useDatasetControl } from "@controls/dataset-control/adapters/root";
 import { RuntimeHost, useProvidePart, useRuntime } from "@controls/runtime-host";
-import { useTaskRuntime } from "../adapters/root/context";
+import { useTaskRuntime } from "../adapters/dataset-control/context";
 import { GanttRuntime } from "./runtime";
 import { GanttContext } from "./context";
 import type { IGantt, IGanttEvents, IGanttModule } from "./interfaces";
 import type { IGanttThemeEvents } from "./theme";
-import { GanttOverlayLayer } from "./adapters/overlay";
-import { GanttSkeletonLayer } from "./adapters/skeleton";
-import { GanttUiChart, IGanttUiChartComponents } from "./ui/chart";
-import type { IGanttUiOverlayComponents } from "./ui/overlay";
-import { GanttUiSkeleton, IGanttUiSkeletonComponents } from "./ui/skeleton";
+import { OverlayLayer } from "./adapters/overlay-layer";
+import { SkeletonLayer } from "./adapters/skeleton-layer";
+import { IChartComponents } from "./ui/chart";
+import type { IOverlayComponents } from "./ui/overlay";
+import { ISkeletonComponents } from "./ui/skeleton";
 import { getTaskGanttStyles } from "./styles";
+import { TaskGanttUi } from "./ui";
 
 export interface ITaskGanttProps {
     /** Read once, at mount; must include a library module. */
@@ -35,14 +36,14 @@ export interface ITaskGanttProps {
 /** The replaceable pieces of the Gantt, by the part they belong to. */
 export interface ITaskGanttComponents {
     /** The area the chart is drawn into. */
-    chart?: Partial<IGanttUiChartComponents>;
+    chart?: Partial<IChartComponents>;
     /** The cover the `overlay` service shows over the chart. */
-    overlay?: Partial<IGanttUiOverlayComponents>;
+    overlay?: Partial<IOverlayComponents>;
     /** What covers the chart until it is drawn. */
-    skeleton?: Partial<IGanttUiSkeletonComponents>;
+    skeleton?: Partial<ISkeletonComponents>;
 }
 
-/** The tasks of a `TaskDatasetControl` on a timeline, row for row with the `TaskGrid`. */
+/** The tasks of a `TaskGrid.DatasetControl` on a timeline, row for row with the `TaskGrid`. */
 export const TaskGanttRoot = (props: ITaskGanttProps) => {
     const taskRuntime = useTaskRuntime();
     const state = useControlStateStore(props.stateKey);
@@ -51,7 +52,7 @@ export const TaskGanttRoot = (props: ITaskGanttProps) => {
     const styles = useMemo(() => getTaskGanttStyles(), []);
 
     const createRuntime = () => new GanttRuntime({ taskRuntime, state, getLabelsService: () => labelsServiceRef.current, getProps: () => propsRef.current });
-    const placeholder = { onRender: () => <GanttUiSkeleton components={props.components?.skeleton} /> };
+    const placeholder = { onRender: () => <TaskGanttUi.Skeleton components={props.components?.skeleton} /> };
 
     return <RuntimeHost<GanttRuntime> createRuntime={createRuntime} onSetup={gantt => propsRef.current.onSetup?.(gantt)} onReady={gantt => propsRef.current.onReady?.(gantt)} className={styles.runtime} components={{ placeholder }}>
         <GanttMount {...props} />
@@ -76,10 +77,10 @@ const GanttMount = (props: ITaskGanttProps) => {
     useEffect(() => gantt.mount(containerRef.current!), []);
 
     return <GanttContext.Provider value={gantt}>
-        <GanttUiChart chartRef={containerRef} moduleStyles={moduleStyles} components={props.components?.chart}>
+        <TaskGanttUi.Chart chartRef={containerRef} moduleStyles={moduleStyles} components={props.components?.chart}>
             {isChartReady && gantt.surfaces.getSurfaces().map(surface => <Fragment key={surface.key}>{surface.onRender()}</Fragment>)}
-            <GanttOverlayLayer components={props.components?.overlay} />
-            <GanttSkeletonLayer components={props.components?.skeleton} />
-        </GanttUiChart>
+            <OverlayLayer components={props.components?.overlay} />
+            <SkeletonLayer components={props.components?.skeleton} />
+        </TaskGanttUi.Chart>
     </GanttContext.Provider>;
 };

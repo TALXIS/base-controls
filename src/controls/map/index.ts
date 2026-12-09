@@ -1,10 +1,13 @@
 export * from './interfaces';
 export * from './namespace';
-export * from './components';
-export * from './context';
+export type { IMapComponents } from './Map';
+export { useMap, useMapModule, useMapRecord, useMapRecords } from './adapters/root';
 export * from './runtime/MapRuntime';
-export * from './ui';
-export * from './adapters/popup';
-export * from './modules/google-maps';
-export * from './modules/leaflet';
-export type { MapViewport, IMapViewRequest, IMapViewportEvents } from './runtime/MapViewport';
+export type { IMapUi } from './ui';
+export type {
+    IGoogleMapsNamespace, IGoogleMapsParts, IGoogleMapsProps, IGoogleMaps, IGoogleMapsEvents, IGoogleMapsComponents, IGoogleMapsUi,
+} from './modules/google-maps';
+export type {
+    ILeafletNamespace, ILeafletParts, ILeafletProps, ILeaflet, ILeafletEvents, ILeafletComponents, ILeafletUi,
+} from './modules/leaflet';
+export type { Viewport, IMapViewRequest, IViewportEvents } from './runtime/Viewport';

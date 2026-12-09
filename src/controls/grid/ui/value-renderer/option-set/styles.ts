@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { getJustifyContent, IAlignment } from "@core";
 
-export const getOptionSetRendererStyles = (alignment: IAlignment) => {
+export const getOptionSetStyles = (alignment: IAlignment) => {
     return mergeStyleSets({
         optionSetRoot: {
             display: 'flex',

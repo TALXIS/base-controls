@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiEmptyStateStyles = () => mergeStyleSets({
+export const getEmptyStateStyles = () => mergeStyleSets({
     datasetControlEmptyState: {
         flex: 1,
         display: 'flex',

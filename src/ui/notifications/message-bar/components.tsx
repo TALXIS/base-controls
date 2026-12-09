@@ -1,7 +1,10 @@
-import { IconButton, MessageBar, MessageBarType } from "@fluentui/react";
 import { INotificationMessage } from "@core";
-import { IUiCalloutRenderProps, toCalloutTarget } from "../../slots";
-import { Callout } from "../../surfaces";
+import { IUiCalloutRenderProps } from "../../slots";
+import { BarGroup } from "./group";
+import { MessageBar } from "./message-bar";
+import { BarMessage } from "./message";
+import { ToggleButton } from "./toggle-button";
+import { BarList } from "./list";
 
 /** A bar the notification bar draws. */
 export interface INotificationMessageBarRenderProps {
@@ -19,19 +22,19 @@ export interface INotificationMessageBarRenderProps {
 }
 
 /** A message's text. */
-export interface INotificationMessageBarMessageRenderProps {
+export interface IBarMessageRenderProps {
     /** The message, as HTML. */
     html: string;
 }
 
 /** The chevron of a group; a click anywhere on the group toggles it. */
-export interface INotificationMessageBarToggleRenderProps {
+export interface IToggleButtonRenderProps {
     className: string;
     isUnfolded: boolean;
 }
 
 /** What holds a group's bar and its unfolded list. */
-export interface INotificationMessageBarGroupRenderProps {
+export interface IBarGroupRenderProps {
     className: string;
     /** What the unfolded list is drawn under. */
     rootRef: React.RefObject<HTMLDivElement>;
@@ -42,33 +45,23 @@ export interface INotificationMessageBarGroupRenderProps {
 
 /** The replaceable pieces of a notification bar. */
 export interface INotificationMessageBarComponents {
-    /** What several messages are drawn in, folded under one bar. */
-    onRenderGroup: (props: INotificationMessageBarGroupRenderProps) => JSX.Element | null;
-    /** Every bar drawn: the single one, the grouped one and each message listed under it. */
+    /** What several messages are drawn in, folded under one bar; defaults to `NotificationMessageBar.Group`. */
+    onRenderGroup: (props: IBarGroupRenderProps) => JSX.Element | null;
+    /** Every bar drawn: the single one, the grouped one and each message listed under it; defaults to `NotificationMessageBar.MessageBar`. */
     onRenderMessageBar: (props: INotificationMessageBarRenderProps) => JSX.Element | null;
-    onRenderMessage: (props: INotificationMessageBarMessageRenderProps) => JSX.Element | null;
-    onRenderToggleButton: (props: INotificationMessageBarToggleRenderProps) => JSX.Element | null;
-    /** The unfolded list of a group; its `children` are the bars. */
+    /** Defaults to `NotificationMessageBar.Message`. */
+    onRenderMessage: (props: IBarMessageRenderProps) => JSX.Element | null;
+    /** Defaults to `NotificationMessageBar.ToggleButton`. */
+    onRenderToggleButton: (props: IToggleButtonRenderProps) => JSX.Element | null;
+    /** The unfolded list of a group; its `children` are the bars; defaults to `NotificationMessageBar.List`. */
     onRenderList: (props: IUiCalloutRenderProps) => JSX.Element | null;
 }
 
-const MESSAGE_BAR_TYPES: Record<INotificationMessage['level'], MessageBarType> = {
-    ERROR: MessageBarType.error,
-    WARNING: MessageBarType.warning,
-    SUCCESS: MessageBarType.success,
-    INFO: MessageBarType.info,
-};
-
 /** The defaults for {@link INotificationMessageBarComponents}. */
 export const NotificationMessageBarComponents: INotificationMessageBarComponents = {
-    //the unfolded list is a portal, so its clicks reach this element only through React
-    onRenderGroup: props => <div ref={props.rootRef} className={props.className} onClick={event => props.rootRef.current?.contains(event.target as Node) && props.onToggle()}>{props.children}</div>,
-    onRenderMessageBar: props => <MessageBar className={props.className} messageBarType={MESSAGE_BAR_TYPES[props.level]} actions={props.actions as JSX.Element | undefined} onDismiss={props.onDismiss}>{props.children}</MessageBar>,
-    onRenderMessage: props => <div dangerouslySetInnerHTML={{ __html: props.html }} />,
-    onRenderToggleButton: props => <IconButton className={props.className} iconProps={{ iconName: 'ChevronDown' }} />,
-    onRenderList: props => {
-        const anchor = props.anchor;
-        const width = 'current' in anchor ? anchor.current?.offsetWidth : undefined;
-        return <Callout className={props.className} target={toCalloutTarget(anchor)} calloutWidth={width} isBeakVisible={false} gapSpace={0} onDismiss={props.onDismiss}>{props.children}</Callout>;
-    },
+    onRenderGroup: props => <BarGroup {...props} />,
+    onRenderMessageBar: props => <MessageBar {...props} />,
+    onRenderMessage: props => <BarMessage {...props} />,
+    onRenderToggleButton: props => <ToggleButton {...props} />,
+    onRenderList: props => <BarList {...props} />,
 };

@@ -1,5 +1,6 @@
+import { CellBox } from "./box";
 /** What an item's name is handed. */
-export interface IChecklistUiNameCellRenderProps {
+export interface INameCellRenderProps {
     /** Carries the strike-through once the item is finished. */
     className: string;
     isCompleted: boolean;
@@ -7,12 +8,12 @@ export interface IChecklistUiNameCellRenderProps {
 }
 
 /** The replaceable pieces of an item's name. */
-export interface IChecklistUiNameCellComponents {
-    /** The box the name is drawn in. */
-    onRender: (props: IChecklistUiNameCellRenderProps) => JSX.Element | null;
+export interface INameCellComponents {
+    /** The box the name is drawn in; defaults to `Checklist.Ui.NameCell.Box`. */
+    onRender: (props: INameCellRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IChecklistUiNameCellComponents}. */
-export const ChecklistUiNameCellComponents: IChecklistUiNameCellComponents = {
-    onRender: props => <div className={props.className}>{props.children}</div>,
+/** The defaults for {@link INameCellComponents}. */
+export const NameCellComponents: INameCellComponents = {
+    onRender: props => <CellBox {...props} />,
 };

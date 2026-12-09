@@ -1,11 +1,12 @@
 import React, { useMemo } from "react";
-import { FormV2UiTabContext } from "./context";
-import { FormV2UiTabComponents, IFormV2UiTabComponents } from "./components";
-import { ILayoutBreakpoints, Layout } from "../layout";
-import { useCalculatedColumns } from "../layout/useCalculatedColumns";
-import { getFormV2UiTabStyles } from "./styles";
+import { TabContext } from "./context";
+import { TabComponents, ITabComponents } from "./components";
+import { ILayoutBreakpoints, Layout } from "../../layout";
+import { useCalculatedColumns } from "../../layout/useCalculatedColumns";
+import { getTabStyles } from "./styles";
+import { TabBox } from "./box";
 
-export interface IFormV2UiTabProps {
+export interface ITabProps {
     name: string;
     /** Columns per row by width; `lg` alone derives the rest. */
     layout?: Partial<ILayoutBreakpoints>;
@@ -13,19 +14,18 @@ export interface IFormV2UiTabProps {
     hidden?: boolean;
     children?: React.ReactNode;
     /** Replacements for its slots. */
-    components?: Partial<IFormV2UiTabComponents>;
+    components?: Partial<ITabComponents>;
 }
 
-/** One tab's content: its columns, laid out by the tab's width. */
-export const FormV2UiTab = (props: IFormV2UiTabProps) => {
-    const components = { ...FormV2UiTabComponents, ...props.components };
+const TabRoot = (props: ITabProps) => {
+    const components = { ...TabComponents, ...props.components };
     const containerRef = React.useRef<HTMLDivElement>(null);
     const columnCount = React.Children.toArray(props.children).filter(child => React.isValidElement(child)).length;
     const breakpoints = { ...Layout.createDefaultColumnBreakpoints({ lg: columnCount, ...props.layout }), ...props.layout };
-    const styles = useMemo(() => getFormV2UiTabStyles(!!props.hidden), [props.hidden]);
+    const styles = useMemo(() => getTabStyles(!!props.hidden), [props.hidden]);
     const { containerStyles, columnsPerRow } = useCalculatedColumns({ breakpoints, ref: containerRef });
 
-    return <FormV2UiTabContext.Provider value={{ columnsPerRow }}>
+    return <TabContext.Provider value={{ columnsPerRow }}>
         {components.onRender({
             className: styles.tab,
             style: containerStyles,
@@ -33,5 +33,10 @@ export const FormV2UiTab = (props: IFormV2UiTabProps) => {
             name: props.name,
             children: props.children,
         })}
-    </FormV2UiTabContext.Provider>;
+    </TabContext.Provider>;
 };
+
+/** One tab's content: its columns, laid out by the tab's width. */
+export const Tab = Object.assign(TabRoot, {
+    Box: TabBox,
+});

@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getLookupManyUiFilterStyles = () => mergeStyleSets({
+export const getFilterStyles = () => mergeStyleSets({
     root: {
         display: 'flex',
         flexDirection: 'column',

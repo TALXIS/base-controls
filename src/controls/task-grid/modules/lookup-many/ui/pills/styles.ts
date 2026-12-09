@@ -3,7 +3,7 @@ import { CELL_VALUE_PADDING } from "../../../constants";
 
 const GAP = 4;
 
-export const getLookupManyUiPillsStyles = () => {
+export const getPillsStyles = () => {
     return mergeStyleSets({
         root: {
             position: 'relative',

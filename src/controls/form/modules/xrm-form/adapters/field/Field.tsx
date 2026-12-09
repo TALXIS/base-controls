@@ -1,22 +1,22 @@
-import { Form } from "../../../../Form";
+import { Field as FormField } from "../../../../adapters/field";
 import { IFormXmlControl } from "../../form-xml-form";
 import { useXrmAttribute } from "./useXrmAttribute";
 
-interface IXrmFieldProps {
+export interface IFieldProps {
     children?: React.ReactNode;
     control?: IFormXmlControl;
     //has to be like this so children rerenders when field event emitter toggles
     onRenderChildren?: () => React.ReactNode;
 }
 
-export const XrmField = (props: IXrmFieldProps) => {
+export const Field = (props: IFieldProps) => {
     const { onRenderChildren } = props;
     const datafieldname = props.control?.datafieldname;
     const attribute = useXrmAttribute(props.control?.datafieldname);
     const validation = attribute?.getValidation();
     const requiredLevel = attribute?.getRequiredLevel();
 
-    return <Form.Field name={datafieldname} validation={validation} requiredLevel={requiredLevel}>
+    return <FormField name={datafieldname} validation={validation} requiredLevel={requiredLevel}>
         {onRenderChildren?.()}
-    </Form.Field>
+    </FormField>
 }

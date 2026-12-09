@@ -1,6 +1,6 @@
 import { IColumn } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui";
-import type { IDatasetControlUiEditColumnsColumnComponents } from "./column";
+import type { IListColumnComponents } from "./column";
 
 /** A column in the list, with what it offers to do. */
 export interface IEditColumnsListColumn {
@@ -13,21 +13,21 @@ export interface IEditColumnsListColumn {
 }
 
 /** What the column list is handed. */
-export interface IDatasetControlUiEditColumnsColumnListRenderProps {
+export interface IColumnListRenderProps {
     className: string;
     rootRef: React.RefObject<HTMLDivElement>;
     children: React.ReactNode;
 }
 
 /** The replaceable pieces of the column list. */
-export interface IDatasetControlUiEditColumnsColumnListComponents {
+export interface IColumnListComponents {
     /** What the columns are drawn in, and what is scrolled to a column. */
-    onRender: (props: IDatasetControlUiEditColumnsColumnListRenderProps) => JSX.Element | null;
+    onRender: (props: IColumnListRenderProps) => JSX.Element | null;
     /** Each draggable column. */
-    column?: Partial<IDatasetControlUiEditColumnsColumnComponents>;
+    column?: Partial<IListColumnComponents>;
 }
 
-/** The defaults for {@link IDatasetControlUiEditColumnsColumnListComponents}. */
-export const DatasetControlUiEditColumnsColumnListComponents: IDatasetControlUiEditColumnsColumnListComponents = {
+/** The defaults for {@link IColumnListComponents}. */
+export const ColumnListComponents: IColumnListComponents = {
     onRender: props => <div ref={props.rootRef} className={props.className}>{props.children}</div>,
 };

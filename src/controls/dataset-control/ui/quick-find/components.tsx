@@ -1,9 +1,10 @@
-import { TextField } from "@legacy";
-import { IDatasetControlUiQuickFindCalloutComponents } from "./callout";
-import { IDatasetControlUiQuickFindCompactButtonComponents } from "./compact-button";
+import type { IFindCalloutComponents } from "./callout";
+import type { ICompactButtonComponents } from "./compact-button";
+import { FindBox } from "./box";
+import { TextField } from "./text-field";
 
 /** The strings of the quick find's callout. */
-export interface IDatasetControlUiQuickFindLabels {
+export interface IQuickFindLabels {
     /** Shown when the query starts with `*`. */
     leadingWildcardWarning: string;
     /** The start of the sentence above the columns. */
@@ -15,7 +16,7 @@ export interface IDatasetControlUiQuickFindLabels {
 }
 
 /** What the box around the quick find is handed. */
-export interface IDatasetControlUiQuickFindRenderProps {
+export interface IQuickFindRenderProps {
     className: string;
     /** The box the callout points at. */
     rootRef?: React.RefObject<HTMLDivElement>;
@@ -25,7 +26,7 @@ export interface IDatasetControlUiQuickFindRenderProps {
 }
 
 /** What the search field is handed. */
-export interface IDatasetControlUiQuickFindTextFieldRenderProps {
+export interface ITextFieldRenderProps {
     className: string;
     text: string;
     placeholder: string;
@@ -40,35 +41,19 @@ export interface IDatasetControlUiQuickFindTextFieldRenderProps {
 }
 
 /** The replaceable pieces of the quick find. */
-export interface IDatasetControlUiQuickFindComponents {
-    /** The box around the field, which the callout points at. */
-    onRender: (props: IDatasetControlUiQuickFindRenderProps) => JSX.Element | null;
-    /** The search field. */
-    onRenderTextField: (props: IDatasetControlUiQuickFindTextFieldRenderProps) => JSX.Element | null;
+export interface IQuickFindComponents {
+    /** The box the callout points at; defaults to `DatasetControl.Ui.QuickFind.Box`. */
+    onRender: (props: IQuickFindRenderProps) => JSX.Element | null;
+    /** The search field; defaults to `DatasetControl.Ui.QuickFind.TextField`. */
+    onRenderTextField: (props: ITextFieldRenderProps) => JSX.Element | null;
     /** The search button drawn in place of the field while the quick find is compact. */
-    compact?: Partial<IDatasetControlUiQuickFindCompactButtonComponents>;
+    compact?: Partial<ICompactButtonComponents>;
     /** What explains how the search matches, under the field. */
-    callout?: Partial<IDatasetControlUiQuickFindCalloutComponents>;
+    callout?: Partial<IFindCalloutComponents>;
 }
 
-/** The defaults for {@link IDatasetControlUiQuickFindComponents}. */
-export const DatasetControlUiQuickFindComponents: IDatasetControlUiQuickFindComponents = {
-    onRender: props => <div
-        ref={props.rootRef}
-        className={props.className}
-        onBlur={event => props.onFocusLeave && !event.currentTarget.contains(event.relatedTarget as Node | null) && props.onFocusLeave()}>
-        {props.children}
-    </div>,
-    onRenderTextField: props => <TextField
-        className={props.className}
-        value={props.text}
-        placeholder={props.placeholder}
-        disabled={props.disabled}
-        autoFocus={props.autoFocus}
-        onClick={() => props.onClick()}
-        onBlur={() => props.onBlur()}
-        onChange={(_, value) => props.onTextChange(value ?? '')}
-        onKeyUp={event => event.key === 'Enter' && props.onSearch()}
-        deleteButtonProps={props.onClear ? { key: 'clear', iconProps: { iconName: 'Cancel' }, onClick: () => props.onClear!() } : undefined}
-        suffixItems={[{ key: 'search', iconProps: { iconName: 'Search' }, onClick: () => props.onSearch() }]} />,
+/** The defaults for {@link IQuickFindComponents}. */
+export const QuickFindComponents: IQuickFindComponents = {
+    onRender: props => <FindBox {...props} />,
+    onRenderTextField: props => <TextField {...props} />,
 };

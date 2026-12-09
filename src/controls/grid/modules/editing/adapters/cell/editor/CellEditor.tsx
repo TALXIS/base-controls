@@ -1,13 +1,13 @@
 import { ICellRendererParams } from "ag-grid-community";
 import { ITheme } from "@theme";
-import { CellContainer } from "../../../../adapters/cells/container/CellContainer";
-import { CellControl } from "../../../../adapters/cells/control/CellControl";
-import { CellColumnControl } from "../../../../adapters/cells/column-control/CellColumnControl";
-import { CellLoading } from "../../../../adapters/cells/loading/CellLoading";
-import { CellRoot } from "../../../../adapters/cells/root/CellRoot";
-import { CellTheme } from "../../../../adapters/cells/theme/CellTheme";
-import { CellResizeGrip } from "../../../../adapters/cells/resize-grip/CellResizeGrip";
-import { hasResizeGrip } from "../../../../adapters/cells/resize-grip/hasResizeGrip";
+import { CellContainer } from "../../../../../adapters/cell/container/CellContainer";
+import { CellControl } from "../../../../../adapters/cell/control/CellControl";
+import { ColumnControl } from "../../../../../adapters/cell/column-control/ColumnControl";
+import { CellLoading } from "../../../../../adapters/cell/loading/CellLoading";
+import { CellRoot } from "../../../../../adapters/cell/root/CellRoot";
+import { CellThemeAdapter } from "../../../../../adapters/cell/theme/CellThemeAdapter";
+import { ResizeGrip } from "../../../../../adapters/cell/resize-grip/ResizeGrip";
+import { hasResizeGrip } from "../../../../../adapters/cell/resize-grip/hasResizeGrip";
 import { ICellEditorComponents } from "./components";
 
 export interface ICellEditorProps extends ICellRendererParams {
@@ -22,16 +22,16 @@ export const CellEditor = (props: ICellEditorProps) => {
     const content = <CellContainer components={components.container}>
         <CellLoading components={components.loading}>
             <CellControl components={components.control}>
-                <CellColumnControl components={components.columnControl} />
+                <ColumnControl components={components.columnControl} />
             </CellControl>
         </CellLoading>
     </CellContainer>;
 
     return <CellRoot {...props} takesInput>
-        <CellTheme theme={props.theme}>
+        <CellThemeAdapter theme={props.theme}>
             {hasResizeGrip(props.colDef)
-                ? <CellResizeGrip components={components.resizeGrip}>{content}</CellResizeGrip>
+                ? <ResizeGrip components={components.resizeGrip}>{content}</ResizeGrip>
                 : content}
-        </CellTheme>
+        </CellThemeAdapter>
     </CellRoot>;
 };

@@ -1,4 +1,4 @@
-import { IMapUiMarkerComponents, IMapUiMarkerPinProps, Map, MapUiMarkerComponents, useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
+import { Map, useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
 import { Icon, Stack, Text } from '@fluentui/react'
 import { REGIONS, VISITED } from './data'
 
@@ -17,22 +17,22 @@ export const useCapital = () => {
 const getRegionColor = (region: unknown) => REGIONS.find(candidate => candidate.Value === Number(region))?.Color
 
 //dark while selected, otherwise in the colour of the capital's region
-const TripPin = (props: IMapUiMarkerPinProps) => {
+const TripPin = (props: React.ComponentProps<typeof Map.Ui.Marker.Pin>) => {
     const { capital, isSelected } = useCapital()
-    return <Map.Ui.MarkerPin {...props} color={isSelected ? '#323130' : getRegionColor(capital.getValue('region'))} />
+    return <Map.Ui.Marker.Pin {...props} color={isSelected ? '#323130' : getRegionColor(capital.getValue('region'))} />
 }
 
 //a tick in place of the dot once the capital is visited
 const TripDot = (props: React.HTMLAttributes<HTMLDivElement>) => useCapital().isVisited
     //turned back upright inside the turned teardrop
     ? <Icon iconName='CheckMark' style={{ color: 'white', fontSize: 14, fontWeight: 600, transform: 'rotate(45deg)' }} />
-    : MapUiMarkerComponents.onRenderDot(props)
+    : <div {...props} />
 
 //the capital's name shows on hover
-const TripMarker = (props: React.HTMLAttributes<HTMLDivElement>) => MapUiMarkerComponents.onRender({ ...props, title: useMapRecord().getFormattedValue('name') ?? undefined })
+const TripMarker = (props: React.HTMLAttributes<HTMLDivElement>) => <div {...props} title={useMapRecord().getFormattedValue('name') ?? undefined} />
 
 //the pin's slots, for components.marker.pin
-export const TRIP_PINS: Partial<IMapUiMarkerComponents> = {
+export const TRIP_PINS: React.ComponentProps<typeof Map.Ui.Marker>['components'] = {
     onRender: props => <TripMarker {...props} />,
     onRenderPin: props => <TripPin {...props} />,
     onRenderDot: props => <TripDot {...props} />,

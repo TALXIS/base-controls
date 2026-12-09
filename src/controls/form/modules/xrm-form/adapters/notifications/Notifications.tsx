@@ -1,7 +1,7 @@
-import { Form } from "../../../../Form";
+import { Notifications as FormNotifications } from "../../../../adapters/notifications";
 import { INotification } from "../../form-xml-form";
 import { useXrmNotifications } from "./useXrmNotifications";
-import { useXrmFormComponents } from "../xrm-form/context";
+import { useXrmFormComponents } from "../root/context";
 
 const getNotifications = (notifications: INotification[]) => {
     return notifications.map(notification => ({
@@ -10,9 +10,9 @@ const getNotifications = (notifications: INotification[]) => {
     }));
 }
 
-export const XrmNotifications = () => {
+export const Notifications = () => {
     const messages = getNotifications(useXrmNotifications());
     const components = useXrmFormComponents();
 
-    return <Form.Notifications messages={messages} components={components.notifications} />
+    return <FormNotifications messages={messages} components={components.notifications} />
 }

@@ -1,7 +1,8 @@
-import type { MarkerLineStyle } from "./MarkerUiLine";
+import { LineStroke } from "./stroke";
+import type { MarkerLineStyle } from "./Line";
 
 /** What a marker's line is handed. */
-export interface IMarkerUiLineRenderProps {
+export interface ILineRenderProps {
     className: string;
     /** The colour its chip is filled with. */
     color: string;
@@ -9,12 +10,12 @@ export interface IMarkerUiLineRenderProps {
 }
 
 /** The replaceable pieces of a marker's line. */
-export interface IMarkerUiLineComponents {
-    /** The line itself, down the whole timeline. */
-    onRender: (props: IMarkerUiLineRenderProps) => JSX.Element | null;
+export interface ILineComponents {
+    /** The line itself, down the whole timeline; defaults to `TaskGantt.Markers.Ui.Line.Stroke`. */
+    onRender: (props: ILineRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IMarkerUiLineComponents}. */
-export const MarkerUiLineComponents: IMarkerUiLineComponents = {
-    onRender: props => <div className={props.className} style={{ background: props.lineStyle === 'solid' ? props.color : `repeating-linear-gradient(to bottom, ${props.color} 0 6px, transparent 6px 11px)` }} />,
+/** The defaults for {@link ILineComponents}. */
+export const LineComponents: ILineComponents = {
+    onRender: props => <LineStroke {...props} />,
 };

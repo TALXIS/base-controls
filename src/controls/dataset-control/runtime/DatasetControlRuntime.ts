@@ -2,18 +2,18 @@ import type { ITheme } from "@fluentui/react";
 import { IAvailableRelatedColumn, IColumn, IDataProvider, IInternalDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
 import { IStateStore, Runtime, ServiceRegistry, IRuntimeNotifications } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
-import type { IDatasetControlProps } from "../adapters/root/Root";
+import type { IDatasetControlProps } from "../DatasetControl";
 import { IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn } from "./interfaces";
 import { toScopedColumn } from "../adapters/edit-columns/toScopedColumn";
-import { DatasetControlUnsavedChangesGuard } from "./DatasetControlUnsavedChangesGuard";
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 import { DatasetControlState } from "./DatasetControlState";
-import { DatasetControlSurfaces, IDatasetControlSurfaces } from "../adapters/surfaces/DatasetControlSurfaces";
+import { Surfaces, IDatasetControlSurfaces } from "../adapters/surfaces/Surfaces";
 import type { IRibbon } from "@controls/ribbon";
-import type { IDatasetControlViewSwitcher } from "../adapters/view-switcher/DatasetControlViewSwitcher";
-import type { IDatasetControlQuickFind } from "../adapters/quick-find/DatasetControlQuickFind";
-import type { IDatasetControlPagination } from "../adapters/pagination/DatasetControlPagination";
-import type { IDatasetControlPageSizeSwitcher } from "../adapters/page-size-switcher/DatasetControlPageSizeSwitcher";
-import type { IDatasetControlEditColumns } from "../adapters/edit-columns/DatasetControlEditColumns";
+import type { IViewSwitcher } from "../adapters/view-switcher/ViewSwitcher";
+import type { IQuickFind } from "../adapters/quick-find/QuickFind";
+import type { IPagination } from "../adapters/pagination/Pagination";
+import type { IPageSizeSwitcher } from "../adapters/page-size-switcher/PageSizeSwitcher";
+import type { IEditColumns } from "../adapters/edit-columns/EditColumns";
 import type { IDatasetControlStore } from "./DatasetControlStore";
 
 const PROVIDER_ERROR_NOTIFICATION_ID = 'provider-error';
@@ -28,7 +28,7 @@ export interface IDatasetControlRuntimeParameters {
 
 export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IDatasetControlModuleMap, IDatasetControl> implements IDatasetControl {
     private _services = new ServiceRegistry<IDatasetControlServiceMap>();
-    private _surfaces = new DatasetControlSurfaces();
+    private _surfaces = new Surfaces();
     private _getProps: () => IDatasetControlProps;
     private _theme: ITheme;
     private _state: DatasetControlState;
@@ -47,7 +47,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         this._services.provide('runtime', this);
         this._services.provide('labels', { getLabels: set => parameters.getLabelsService().getLabels(set) });
         this._services.provide('surfaces', this._surfaces);
-        new DatasetControlUnsavedChangesGuard({ runtime: this });
+        new UnsavedChangesGuard({ runtime: this });
     }
 
     public get services(): IDatasetControlServiceRegistry {
@@ -58,7 +58,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         return this._surfaces;
     }
 
-    public get viewSwitcher(): IDatasetControlViewSwitcher {
+    public get viewSwitcher(): IViewSwitcher {
         return this.parts.get('viewSwitcher');
     }
 
@@ -66,19 +66,19 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         return this.parts.get('ribbon');
     }
 
-    public get quickFind(): IDatasetControlQuickFind {
+    public get quickFind(): IQuickFind {
         return this.parts.get('quickFind');
     }
 
-    public get pagination(): IDatasetControlPagination {
+    public get pagination(): IPagination {
         return this.parts.get('pagination');
     }
 
-    public get pageSizeSwitcher(): IDatasetControlPageSizeSwitcher {
+    public get pageSizeSwitcher(): IPageSizeSwitcher {
         return this.parts.get('pageSizeSwitcher');
     }
 
-    public get editColumns(): IDatasetControlEditColumns {
+    public get editColumns(): IEditColumns {
         return this.parts.get('editColumns');
     }
 

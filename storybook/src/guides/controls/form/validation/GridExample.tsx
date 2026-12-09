@@ -15,7 +15,7 @@ const GridExample = () => {
         }
     }
 
-    return <Form.Root onLoad={async () => ({ record: contact })} onFieldValueChanged={onFieldValueChanged}>
+    return <Form onLoad={async () => ({ record: contact })} onFieldValueChanged={onFieldValueChanged}>
         <Form.Ribbon />
         <Form.Notifications />
         <Form.Section label='Contact' layout={{ lg: 1 }}>
@@ -25,5 +25,5 @@ const GridExample = () => {
             <Form.Field name='jobtitle'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             <Form.Field name='postalcode'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
         </Form.Section>
-    </Form.Root>
+    </Form>
 }

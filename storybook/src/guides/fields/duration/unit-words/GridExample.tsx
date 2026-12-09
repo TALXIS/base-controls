@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Duration, DURATION_LABELS, FormUi, LabelsProvider, translateLabels, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, DURATION_LABELS, LabelsProvider, translateLabels, usePcfContext } from '@talxis/base-controls'
 
 const SHORT_UNITS = translateLabels(DURATION_LABELS, {
     'duration.minuteWords': 'm, min, mins, minute, minutes',
@@ -14,20 +14,20 @@ const GridExample = () => {
     const [train, setTrain] = React.useState<number | null>(45)
     return <LabelsProvider labels={SHORT_UNITS}>
         <Stack styles={{ root: { maxWidth: 480 } }}>
-            <FormUi.Section label="Trip to Lisbon">
-                <FormUi.Cell id="flight" label="Flight">
+            <Form.Ui.Section label="Trip to Lisbon">
+                <Form.Ui.Cell id="flight" label="Flight">
                     <Duration
                         context={context}
                         parameters={{ value: { raw: flight } }}
                         onNotifyOutputChanged={outputs => setFlight(typeof outputs.value === 'number' ? outputs.value : null)} />
-                </FormUi.Cell>
-                <FormUi.Cell id="train" label="Train to the hotel">
+                </Form.Ui.Cell>
+                <Form.Ui.Cell id="train" label="Train to the hotel">
                     <Duration
                         context={context}
                         parameters={{ value: { raw: train } }}
                         onNotifyOutputChanged={outputs => setTrain(typeof outputs.value === 'number' ? outputs.value : null)} />
-                </FormUi.Cell>
-            </FormUi.Section>
+                </Form.Ui.Cell>
+            </Form.Ui.Section>
         </Stack>
     </LabelsProvider>
 }

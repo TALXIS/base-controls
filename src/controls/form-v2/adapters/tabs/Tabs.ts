@@ -1,53 +1,53 @@
 import { EventEmitter } from "@talxis/client-libraries";
 import { IEventSubscriber, ServiceRegistry } from "@core";
-import type { IFormTab } from "../tab/FormTab";
+import type { ITab } from "../tab/Tab";
 
 /** What the form's tabs raise. */
-export interface IFormTabsEvents {
+export interface ITabsEvents {
     /** Fires when another tab is opened. */
-    onActiveTabChanged: (tab: IFormTab) => void;
+    onActiveTabChanged: (tab: ITab) => void;
     /** Fires when a tab is drawn. */
-    onTabAdded: (tab: IFormTab) => void;
+    onTabAdded: (tab: ITab) => void;
     /** Fires when a tab is no longer drawn. */
-    onTabRemoved: (tab: IFormTab) => void;
+    onTabRemoved: (tab: ITab) => void;
 }
 
 /** The form's tabs: finding them, and which one is open. */
-export interface IFormTabs {
-    readonly events: IEventSubscriber<IFormTabsEvents>;
+export interface ITabs {
+    readonly events: IEventSubscriber<ITabsEvents>;
     /** The tabs drawn, by name. */
-    readonly parts: ServiceRegistry<{ [name: string]: IFormTab }>;
+    readonly parts: ServiceRegistry<{ [name: string]: ITab }>;
     /** @throws While no tab of that name is drawn. */
-    get(name: string): IFormTab;
-    find(name: string): IFormTab | undefined;
+    get(name: string): ITab;
+    find(name: string): ITab | undefined;
     /** In the order they are drawn. */
-    getAll(): IFormTab[];
+    getAll(): ITab[];
     /** The tab opened, or the first visible one until one is. */
-    getActive(): IFormTab | undefined;
+    getActive(): ITab | undefined;
     /** Opens the tab, keeping the one it leaves drawn. */
     setActive(name: string): void;
     /** Raises `onTabAdded` now and `onTabRemoved` when the returned detach is called. */
-    attach(tab: IFormTab): () => void;
+    attach(tab: ITab): () => void;
 }
 
-export class FormTabs implements IFormTabs {
-    public readonly events = new EventEmitter<IFormTabsEvents>();
-    public readonly parts = new ServiceRegistry<{ [name: string]: IFormTab }>();
+export class Tabs implements ITabs {
+    public readonly events = new EventEmitter<ITabsEvents>();
+    public readonly parts = new ServiceRegistry<{ [name: string]: ITab }>();
     private _activeName?: string;
 
-    public get(name: string): IFormTab {
+    public get(name: string): ITab {
         return this.parts.get(name);
     }
 
-    public find(name: string): IFormTab | undefined {
+    public find(name: string): ITab | undefined {
         return this.parts.find(name);
     }
 
-    public getAll(): IFormTab[] {
+    public getAll(): ITab[] {
         return this.parts.getAll();
     }
 
-    public getActive(): IFormTab | undefined {
+    public getActive(): ITab | undefined {
         const active = this._activeName === undefined ? undefined : this.parts.find(this._activeName);
         return active ?? this.getAll().find(tab => tab.isVisible());
     }
@@ -64,7 +64,7 @@ export class FormTabs implements IFormTabs {
         this.events.dispatchEvent('onActiveTabChanged', active);
     }
 
-    public attach(tab: IFormTab): () => void {
+    public attach(tab: ITab): () => void {
         this.events.dispatchEvent('onTabAdded', tab);
         return () => this.events.dispatchEvent('onTabRemoved', tab);
     }

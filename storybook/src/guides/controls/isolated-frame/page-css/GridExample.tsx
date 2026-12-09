@@ -1,6 +1,6 @@
 import React from 'react'
 import { ITheme, Stack, Text, Toggle } from '@fluentui/react'
-import { App, ClientSideGrid, createIsolatedComponent, DatasetControl, useAppTheme } from '@talxis/base-controls'
+import { Grid, App, createIsolatedComponent, DatasetControl, useAppTheme } from '@talxis/base-controls'
 import { loadDeals } from './deals'
 import { FRAME_SCRIPTS } from './frameScripts'
 import { PORTAL_CSS } from './portalCss'
@@ -12,7 +12,7 @@ const Deals = () => <DatasetControl onLoad={loadDeals}>
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
 </DatasetControl>
 

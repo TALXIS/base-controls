@@ -79,7 +79,7 @@ const field = (name: string) => <Form.Field key={name} name={name}><Form.Cell><F
 const GridExample = () => {
     const [tab, setTab] = React.useState('general')
 
-    return <Form.Root onLoad={async () => ({ record })} enableAutoSave>
+    return <Form onLoad={async () => ({ record })} enableAutoSave>
         <Form.Ribbon components={{ onRender: props => <DemoRibbon {...props} /> }} />
         <Form.Notifications />
         <Form.Tabs expandedTab={tab} onTabChange={setTab}>
@@ -105,7 +105,7 @@ const GridExample = () => {
                 </Form.Column>
             </Form.Tab>
         </Form.Tabs>
-    </Form.Root>
+    </Form>
 }
 `
 
@@ -124,11 +124,11 @@ const GridExample = () => {
     const [tab, setTab] = React.useState('main')
     const [summary, setSummary] = React.useState<{ fieldName?: string; errorMessage?: string }[]>([])
 
-    return <Form.Root onLoad={async () => ({ record })} onValidationSummaryChanged={setSummary}>
+    return <Form onLoad={async () => ({ record })} onValidationSummaryChanged={setSummary}>
         <Stack tokens={{ childrenGap: 12 }}>
             <MessageBar messageBarType={MessageBarType.info} isMultiline>
                 Scenario: hidden-tab validation registration. Start on <strong>Main</strong> and save without opening <strong>Hidden validation</strong>.
-                The save should be blocked at once, because Form.Root registers the hidden field's config.
+                The save should be blocked at once, because Form registers the hidden field's config.
             </MessageBar>
             {summary.length > 0 && <MessageBar messageBarType={MessageBarType.warning} isMultiline>
                 {summary.map((validation, index) => <div key={index}>{validation.fieldName ?? 'form'}: {validation.errorMessage}</div>)}
@@ -154,7 +154,7 @@ const GridExample = () => {
                 </Form.Tab>
             </Form.Tabs>
         </Stack>
-    </Form.Root>
+    </Form>
 }
 `
 

@@ -1,18 +1,19 @@
 import { useMemo } from "react";
 import { useAppTheme } from "@theme";
-import { IRecordSaveUiErrorCalloutHeaderComponents, RecordSaveUiErrorCalloutHeaderComponents } from "./components";
-import { getRecordSaveUiErrorCalloutHeaderStyles } from "./styles";
+import { ICalloutHeaderComponents, CalloutHeaderComponents } from "./components";
+import { getCalloutHeaderStyles } from "./styles";
+import { HeaderIcon } from "./icon";
+import { HeaderTitle } from "./title";
 
-export interface IRecordSaveUiErrorCalloutHeaderProps {
+export interface ICalloutHeaderProps {
     title: string;
-    components?: Partial<IRecordSaveUiErrorCalloutHeaderComponents>;
+    components?: Partial<ICalloutHeaderComponents>;
 }
 
-/** The error callout's icon and title. */
-export const RecordSaveUiErrorCalloutHeader = (props: IRecordSaveUiErrorCalloutHeaderProps) => {
+const CalloutHeaderRoot = (props: ICalloutHeaderProps) => {
     const theme = useAppTheme();
-    const styles = useMemo(() => getRecordSaveUiErrorCalloutHeaderStyles(theme), [theme]);
-    const components = { ...RecordSaveUiErrorCalloutHeaderComponents, ...props.components };
+    const styles = useMemo(() => getCalloutHeaderStyles(theme), [theme]);
+    const components = { ...CalloutHeaderComponents, ...props.components };
     return components.onRender({
         className: styles.header,
         children: <>
@@ -21,3 +22,11 @@ export const RecordSaveUiErrorCalloutHeader = (props: IRecordSaveUiErrorCalloutH
         </>,
     });
 };
+
+/** The error callout's icon and title. */
+export const CalloutHeader = Object.assign(CalloutHeaderRoot, {
+    /** The error icon. */
+    Icon: HeaderIcon,
+    /** The title. */
+    Title: HeaderTitle,
+});

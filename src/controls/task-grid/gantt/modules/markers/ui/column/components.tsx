@@ -1,5 +1,6 @@
+import { ColumnBox } from "./box";
 /** What the marker's column is handed. */
-export interface IMarkerUiColumnRenderProps {
+export interface IColumnRenderProps {
     className: string;
     /** Its offset at the marker's date. */
     left: number;
@@ -7,12 +8,12 @@ export interface IMarkerUiColumnRenderProps {
 }
 
 /** The replaceable pieces of the column that places one marker. */
-export interface IMarkerUiColumnComponents {
-    /** Sits at the marker's date and holds its track and scale. */
-    onRender: (props: IMarkerUiColumnRenderProps) => JSX.Element | null;
+export interface IColumnComponents {
+    /** Sits at the marker's date and holds its track and scale; defaults to `TaskGantt.Markers.Ui.Column.Box`. */
+    onRender: (props: IColumnRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IMarkerUiColumnComponents}. */
-export const MarkerUiColumnComponents: IMarkerUiColumnComponents = {
-    onRender: props => <div className={props.className} style={{ left: props.left }}>{props.children}</div>,
+/** The defaults for {@link IColumnComponents}. */
+export const ColumnComponents: IColumnComponents = {
+    onRender: props => <ColumnBox {...props} />,
 };

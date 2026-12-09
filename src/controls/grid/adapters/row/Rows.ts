@@ -5,7 +5,7 @@ import { IGridServiceRegistry } from "../../runtime";
 import { getRowNode } from "./getRowNode";
 import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
 
-export interface IGridRowsEvents {
+export interface IRowsEvents {
     /** Fires when the rows the user is at change. */
     onHighlightedRowsChanged: () => void;
     /** Fires when a row with a record is clicked. */
@@ -23,19 +23,19 @@ export type GridRowHeightHook = (result: IGridRowHeight, parameters: { record: I
 /** Whether a row with a record takes a class. */
 export type GridRowClassRule = (parameters: { record: IRecord; node: IRowNode<IRecord> }) => boolean;
 
-export interface IGridRowsParameters {
+export interface IRowsParameters {
     services: IGridServiceRegistry;
 }
 
-export interface IGridRowsHooks {
+export interface IRowsHooks {
     /** How tall a row is. */
     readonly height: IHookPoint<GridRowHeightHook>;
 }
 
 /** What is true of a row as a whole. */
-export interface IGridRows {
-    readonly events: IEventSubscriber<IGridRowsEvents>;
-    readonly hooks: IGridRowsHooks;
+export interface IRows {
+    readonly events: IEventSubscriber<IRowsEvents>;
+    readonly hooks: IRowsHooks;
     /** Puts the class on every row with a record the rule holds for; pinned rows never take it. */
     addRowClass(className: string, rule: GridRowClassRule): () => void;
     /** Runs the class rules over the records' rows again. */
@@ -46,8 +46,8 @@ export interface IGridRows {
     setRowHeight(record: IRecord, height: number): void;
 }
 
-export class GridRows implements IGridRows {
-    public readonly events = new EventEmitter<IGridRowsEvents>();
+export class Rows implements IRows {
+    public readonly events = new EventEmitter<IRowsEvents>();
     private _services: IGridServiceRegistry;
     private _hoveredRecordId?: string;
     private _focusedRecordId?: string;
@@ -61,7 +61,7 @@ export class GridRows implements IGridRows {
     //one object, so the options are not handed to AG Grid again on every refresh
     private _rowClassRules: RowClassRules<IRecord> = {};
 
-    constructor(parameters: IGridRowsParameters) {
+    constructor(parameters: IRowsParameters) {
         this._services = parameters.services;
         this._services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
         this._services.get('grid').hooks.agGridOptions.add(result => {

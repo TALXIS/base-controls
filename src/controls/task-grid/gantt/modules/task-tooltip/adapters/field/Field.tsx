@@ -1,15 +1,15 @@
 import { getSelectedOptions } from "@data";
-import { IFieldValueComponents, Field } from "@ui";
-import { useTaskTooltip } from "../task-tooltip-surface/context";
+import { IFieldValueComponents, Field as SharedField } from "@ui";
+import { useTaskTooltip } from "../surface/context";
 
-export interface ITaskTooltipFieldProps {
+export interface IFieldProps {
     columnName: string;
     iconName?: string;
     components?: Partial<IFieldValueComponents>;
 }
 
 /** One column of the task under its display name, an option set's as tags; nothing while empty. */
-export const TaskTooltipField = (props: ITaskTooltipFieldProps) => {
+export const Field = (props: IFieldProps) => {
     const { gantt, record } = useTaskTooltip();
     const value = record.getFormattedValue(props.columnName);
     if (!value) {
@@ -18,7 +18,7 @@ export const TaskTooltipField = (props: ITaskTooltipFieldProps) => {
     const column = gantt.getTaskRuntime().getProvider().getColumnsMap()[props.columnName];
     const label = column?.displayName ?? props.columnName;
     const options = column ? getSelectedOptions(record.getValue(props.columnName), column) : [];
-    return <Field.Value label={label} iconName={props.iconName} components={props.components}>
-        {options.length > 0 ? options.map(option => <Field.OptionSet key={option.value} label={option.label} color={option.color} />) : value}
-    </Field.Value>;
+    return <SharedField.Value label={label} iconName={props.iconName} components={props.components}>
+        {options.length > 0 ? options.map(option => <SharedField.OptionSet key={option.value} label={option.label} color={option.color} />) : value}
+    </SharedField.Value>;
 };

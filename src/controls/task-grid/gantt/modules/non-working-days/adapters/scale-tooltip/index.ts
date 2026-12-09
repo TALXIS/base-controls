@@ -1,1 +1,1 @@
-export * from './NonWorkingDayScaleTooltip';
+export * from './ScaleTooltip';

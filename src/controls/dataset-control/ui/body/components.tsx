@@ -1,10 +1,10 @@
 /** The replaceable pieces of the body. */
-export interface IDatasetControlUiBodyComponents {
+export interface IBodyComponents {
     /** The box of the body. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
-/** The defaults for {@link IDatasetControlUiBodyComponents}. */
-export const DatasetControlUiBodyComponents: IDatasetControlUiBodyComponents = {
+/** The defaults for {@link IBodyComponents}. */
+export const BodyComponents: IBodyComponents = {
     onRender: props => <div {...props} />,
 };

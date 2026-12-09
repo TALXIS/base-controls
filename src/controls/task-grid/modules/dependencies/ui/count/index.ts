@@ -1,2 +1,2 @@
-export * from './DependenciesUiCount';
+export * from './Count';
 export * from './components';

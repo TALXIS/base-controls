@@ -1,6 +1,6 @@
 import React from 'react'
 import { PrimaryButton } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControl, useDataProviderEvents, useDatasetControl } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IDatasetControl, useDataProviderEvents, useDatasetControl } from '@talxis/base-controls'
 import { IRecord } from '@talxis/base-controls/data'
 import { createOrdersProvider, PACKED, WAITING } from './orders'
 
@@ -51,6 +51,6 @@ const GridExample = () => <DatasetControl onSetup={onSetup} onLoad={async () => 
     </DatasetControl.Header>
     <DatasetControl.Notifications />
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
 </DatasetControl>

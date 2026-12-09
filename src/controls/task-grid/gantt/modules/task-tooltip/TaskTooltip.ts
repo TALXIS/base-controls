@@ -1,12 +1,12 @@
 import { createElement } from "react";
 import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../surfaces";
-import type { ITaskTooltipRendererComponents } from "./adapters/renderer";
-import { TaskTooltipSurface } from "./adapters/task-tooltip-surface";
+import type { IRendererComponents } from "./adapters/renderer";
+import { TaskTooltipSurface } from "./adapters/surface";
 
 /** The tooltip's replaceable pieces: the whole of it, or the default's parts. */
-export interface ITaskTooltipComponents extends ITaskTooltipRendererComponents {
-    /** The whole tooltip, composed from `TaskTooltip`'s parts; the default's parts go unused with it. */
+export interface ITaskTooltipComponents extends IRendererComponents {
+    /** The whole tooltip, composed from `TaskGantt.TaskTooltip`'s parts; the default's parts go unused with it. */
     onRender?: () => JSX.Element | null;
 }
 

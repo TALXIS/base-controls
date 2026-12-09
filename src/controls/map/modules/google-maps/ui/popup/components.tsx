@@ -1,7 +1,7 @@
-import { InfoWindow } from "@vis.gl/react-google-maps";
+import { PopupWindow } from "./window";
 
 /** What the popup is handed. */
-export interface IGoogleMapsUiPopupRenderProps {
+export interface IPopupRenderProps {
     className: string;
     /** The marker it opens over. */
     anchor?: google.maps.marker.AdvancedMarkerElement | null;
@@ -11,11 +11,12 @@ export interface IGoogleMapsUiPopupRenderProps {
 }
 
 /** The replaceable pieces of the popup. */
-export interface IGoogleMapsUiPopupComponents {
-    onRender: (props: IGoogleMapsUiPopupRenderProps) => JSX.Element | null;
+export interface IPopupComponents {
+    /** Defaults to `Map.GoogleMaps.Ui.Popup.Window`. */
+    onRender: (props: IPopupRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IGoogleMapsUiPopupComponents}. */
-export const GoogleMapsUiPopupComponents: IGoogleMapsUiPopupComponents = {
-    onRender: props => <InfoWindow className={props.className} anchor={props.anchor} headerDisabled onClose={() => props.onClose?.()}>{props.children}</InfoWindow>,
+/** The defaults for {@link IPopupComponents}. */
+export const PopupComponents: IPopupComponents = {
+    onRender: props => <PopupWindow {...props} />,
 };

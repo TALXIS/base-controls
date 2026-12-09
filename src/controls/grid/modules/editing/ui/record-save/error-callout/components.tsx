@@ -1,22 +1,23 @@
-import { Callout, IUiCalloutRenderProps, toCalloutTarget } from "@ui";
-import type { IRecordSaveUiErrorCalloutHeaderComponents } from "./header";
-import type { IRecordSaveUiErrorCalloutErrorComponents } from "./error";
-import type { IRecordSaveUiErrorCalloutFooterComponents } from "./footer";
+import { CalloutPopup } from "./popup";
+import { IUiCalloutRenderProps } from "@ui";
+import type { ICalloutHeaderComponents } from "./header";
+import type { ICalloutErrorComponents } from "./error";
+import type { ICalloutFooterComponents } from "./footer";
 
 /** The replaceable pieces of what a row says when its record refused to save. */
-export interface IRecordSaveUiErrorCalloutComponents {
-    /** What everything is drawn in, pointed at the indicator. */
+export interface IErrorCalloutComponents {
+    /** What it is drawn in; defaults to `Grid.Editing.Ui.RecordSave.ErrorCallout.Popup`. */
     onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
     /** What the list of errors is drawn in. */
     onRenderErrors: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    header?: Partial<IRecordSaveUiErrorCalloutHeaderComponents>;
+    header?: Partial<ICalloutHeaderComponents>;
     /** Each reason the record refused to save. */
-    error?: Partial<IRecordSaveUiErrorCalloutErrorComponents>;
-    footer?: Partial<IRecordSaveUiErrorCalloutFooterComponents>;
+    error?: Partial<ICalloutErrorComponents>;
+    footer?: Partial<ICalloutFooterComponents>;
 }
 
-/** The defaults for {@link IRecordSaveUiErrorCalloutComponents}. */
-export const RecordSaveUiErrorCalloutComponents: IRecordSaveUiErrorCalloutComponents = {
-    onRender: props => <Callout target={toCalloutTarget(props.anchor)} className={props.className} onDismiss={() => props.onDismiss?.()}>{props.children}</Callout>,
+/** The defaults for {@link IErrorCalloutComponents}. */
+export const ErrorCalloutComponents: IErrorCalloutComponents = {
+    onRender: props => <CalloutPopup {...props} />,
     onRenderErrors: props => <div {...props} />,
 };

@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { ITheme } from "@theme";
 
-export const getDatasetControlUiEditColumnsColumnStyles = (theme: ITheme) => mergeStyleSets({
+export const getListColumnStyles = (theme: ITheme) => mergeStyleSets({
     column: {
         display: 'flex',
         alignItems: 'center',

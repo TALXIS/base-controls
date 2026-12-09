@@ -1,2 +1,2 @@
-export * from './RibbonUiShimmer';
+export * from './Shimmer';
 export * from './components';

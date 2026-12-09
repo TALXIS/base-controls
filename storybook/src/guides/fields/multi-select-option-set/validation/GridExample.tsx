@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, MultiSelectOptionSet, usePcfContext } from '@talxis/base-controls'
+import { Form, MultiSelectOptionSet, usePcfContext } from '@talxis/base-controls'
 import { DAYS } from './days'
 
 //RequiredLevelEnum.ApplicationRequired
@@ -19,8 +19,8 @@ const GridExample = () => {
     const [days, setDays] = React.useState<number[] | null>([1, 2, 3, 5])
     const error = getDaysError(days)
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Fresh produce plan'>
-            <FormUi.Cell label='Delivery days' requiredLevel={REQUIRED}>
+        <Form.Ui.Section label='Fresh produce plan'>
+            <Form.Ui.Cell label='Delivery days' requiredLevel={REQUIRED}>
                 <MultiSelectOptionSet
                     context={context}
                     parameters={{
@@ -28,7 +28,7 @@ const GridExample = () => {
                         ShowErrorMessage: { raw: true },
                     }}
                     onNotifyOutputChanged={outputs => setDays(outputs.value ?? null)} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

@@ -1,7 +1,8 @@
 export * from './createDependenciesModule';
 export * from './labels';
 export * from './constants';
-export * from './ui';
+export type { IDependenciesNamespace } from './namespace';
+export type { IDependenciesUi } from './ui';
 export * from './memory';
 export * from './dataverse';
 export * from './talxis';

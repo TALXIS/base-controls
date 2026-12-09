@@ -2,8 +2,9 @@ import { useTheme } from "@theme";
 import type { GanttStatic } from "dhtmlx-gantt";
 import { useGantt, useGanttModule } from "../../../../context";
 import type { IMarker } from "../../Markers";
-import { MarkerChipDirection, MarkerUiChip, MarkerUiColumn, MarkerUiLine, MarkerUiScale, MarkerUiTrack } from "../../ui";
+import { MarkerChipDirection } from "../../ui/scale";
 import { MarkerContext } from "./context";
+import { MarkersUi } from "../../ui";
 
 /** Where a marker's chip sits on the scale. */
 export interface IMarkerChipPlacement {
@@ -36,13 +37,13 @@ export const Marker = (props: IMarkerProps) => {
     const title = `${marker.text} · ${gantt.getTaskRuntime().getProvider().getFormatting().formatDateShort(date)}`;
 
     return <MarkerContext.Provider value={{ marker, left }}>
-        <MarkerUiColumn left={left} components={components.column}>
-            <MarkerUiTrack scaleHeight={scaleHeight} components={components.track}>
-                <MarkerUiLine color={color} lineStyle={marker.lineStyle} components={components.line} />
-            </MarkerUiTrack>
-            <MarkerUiScale scaleHeight={scaleHeight} row={chip.row} rowHeight={props.rowHeight} direction={chip.direction} components={components.scale}>
-                <MarkerUiChip text={marker.text} title={title} color={color} maxWidth={chip.maxWidth} measureRef={props.measureRef} components={components.chip} />
-            </MarkerUiScale>
-        </MarkerUiColumn>
+        <MarkersUi.Column left={left} components={components.column}>
+            <MarkersUi.Track scaleHeight={scaleHeight} components={components.track}>
+                <MarkersUi.Line color={color} lineStyle={marker.lineStyle} components={components.line} />
+            </MarkersUi.Track>
+            <MarkersUi.Scale scaleHeight={scaleHeight} row={chip.row} rowHeight={props.rowHeight} direction={chip.direction} components={components.scale}>
+                <MarkersUi.Chip text={marker.text} title={title} color={color} maxWidth={chip.maxWidth} measureRef={props.measureRef} components={components.chip} />
+            </MarkersUi.Scale>
+        </MarkersUi.Column>
     </MarkerContext.Provider>;
 };

@@ -1,6 +1,6 @@
 import React from 'react'
 import { CommandBar, ICommandBarItemProps, Stack, Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControl, IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControl, IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/base-controls'
 import { IDataProvider, Operators, Type } from '@talxis/base-controls/data'
 import { createShipmentsProvider, DELAYED } from './shipments'
 
@@ -57,7 +57,7 @@ const GridExample = () => {
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors />
+                <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
             <DatasetControl.Footer>
                 <DatasetControl.Footer.End>

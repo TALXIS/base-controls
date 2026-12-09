@@ -1,6 +1,6 @@
 import React from 'react'
 import { DocumentCard, DocumentCardDetails, DocumentCardTitle, ITheme, mergeStyleSets, Stack, Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, OptionSetRenderer, useDataProvider, useDatasetControl, useDataProviderEvents, useEventEmitter, usePcfContext, useTheme } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, useDataProvider, useDatasetControl, useDataProviderEvents, useEventEmitter, usePcfContext, useTheme } from '@talxis/base-controls'
 import { IDataProvider, IDataProviderEventListeners, IRecord } from '@talxis/base-controls/data'
 import { createTicketsProvider, TICKET_COLUMNS } from './tickets'
 
@@ -61,7 +61,7 @@ const TicketCard = (props: { ticket: IRecord, className: string, metaClassName: 
             <DocumentCardTitle title={props.ticket.getFormattedValue('title') ?? ''} shouldTruncate />
             <Stack tokens={{ childrenGap: 8, padding: '0 16px 12px' }} horizontalAlign='start'>
                 <Text variant='small' className={props.metaClassName}>{props.ticket.getFormattedValue('customer')}, {props.ticket.getFormattedValue('assignee')}</Text>
-                {priority && <OptionSetRenderer options={[{ label: priority.Label, value: priority.Value, color: priority.Color }]} />}
+                {priority && <Grid.Ui.ValueRenderer.OptionSet options={[{ label: priority.Label, value: priority.Value, color: priority.Color }]} />}
             </Stack>
         </DocumentCardDetails>
     </DocumentCard>
@@ -102,7 +102,7 @@ const Tickets = () => {
             <Board />
         </DatasetControl.EmptyState>
     }
-    return <ClientSideGrid enableOptionSetColors />
+    return <Grid.ClientSide enableOptionSetColors />
 }
 
 const GridExample = () => <DatasetControl onLoad={loadTickets}>

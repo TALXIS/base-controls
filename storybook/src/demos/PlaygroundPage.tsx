@@ -19,7 +19,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
 })
 
-const BLANK_CODE = `import { ClientSideGrid, createEditingModule, createSortingModule, DatasetControl } from '@talxis/base-controls'
+const BLANK_CODE = `import { Grid, createEditingModule, createSortingModule, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 //three contacts in memory; ask the assistant to turn them into anything
@@ -39,7 +39,7 @@ const createProvider = () => new MemoryDataProvider({
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProvider() })} height='480px'>
     <DatasetControl.Body>
-        <ClientSideGrid modules={[createEditingModule(), createSortingModule()]} />
+        <Grid.ClientSide modules={[createEditingModule(), createSortingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>
 `

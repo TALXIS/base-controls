@@ -4,10 +4,11 @@ import { useLabels } from "@labels";
 import { usePcfContext } from "@pcf";
 import { useDatasetControlModule } from "@controls/dataset-control";
 import { FILTER_OPERATOR_LABEL_KEYS, FILTER_OPERATORS_LABELS, GRID_FILTERING_LABELS, useGridColumnHeader, useGridService } from "@controls/grid";
-import { useTaskRuntime } from "../../../../adapters/root/context";
-import { LookupManyUiFilter, LookupManyFilterValueKind } from "../../ui";
-import { getLookupManyAppearanceComponents } from "../lookup-many-appearance";
+import { useTaskRuntime } from "../../../../adapters/dataset-control/context";
+import { LookupManyFilterValueKind } from "../../ui/filter";
+import { getLookupManyAppearanceComponents } from "../../getLookupManyAppearanceComponents";
 import { LOOKUP_MANY_LABELS } from "../../labels";
+import { LookupManyUi } from "../../ui";
 
 type Reference = ComponentFramework.EntityReference;
 type Condition = ComponentFramework.PropertyHelper.DataSetApi.ConditionExpression;
@@ -37,7 +38,7 @@ const wrapText = (operator: number, text: string): string => {
 const unwrapText = (value: string): string => value.replace(/^%|%$/g, '');
 
 /** A lookup-many column's filter callout, writing the condition into the tasks' filter. */
-export const LookupManyFilterCallout = () => {
+export const FilterCallout = () => {
     const header = useGridColumnHeader();
     const context = usePcfContext();
     const operatorLabels = useLabels(FILTER_OPERATORS_LABELS);
@@ -98,7 +99,7 @@ export const LookupManyFilterCallout = () => {
     };
 
     const supportedOperators: number[] = column.metadata?.SupportedFilterConditionOperators ?? [];
-    return <LookupManyUiFilter
+    return <LookupManyUi.Filter
         target={header.getElement()}
         title={filteringLabels.get('gridFiltering.filterMenuFilterBy')}
         context={context}

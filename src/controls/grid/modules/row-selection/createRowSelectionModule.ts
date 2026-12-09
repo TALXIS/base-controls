@@ -1,7 +1,7 @@
 import { RowSelectionModule } from "ag-grid-community";
 import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
-import { GridRowSelection } from "./GridRowSelection";
+import { RowSelection } from "./RowSelection";
 import { IGridRowSelectionServiceMap } from "./interfaces";
 
 export interface IRowSelectionModuleParameters {
@@ -18,6 +18,6 @@ export const createRowSelectionModule = (parameters: IRowSelectionModuleParamete
     onLoad: ({ services: gridServices }) => {
         const services = new ServiceRegistry<IGridRowSelectionServiceMap>();
         services.provide('gridServices', gridServices);
-        return new GridRowSelection({ services, mode: parameters.mode });
+        return new RowSelection({ services, mode: parameters.mode });
     },
 });

@@ -10,8 +10,8 @@ import { TASK_GRID_PRIORITY } from "../../priorities";
 import { TASK_COMMANDS_COLUMN_KEY } from "../../constants";
 import { TEMPLATES_LABELS } from "./labels";
 import { TemplateSelector } from "./adapters/template-selector";
-import type { ITemplatesUiRecordListComponents } from "./ui/record-selector/record-list/components";
-import type { ITemplatesUiRecordSelectorFrameComponents } from "./ui/record-selector/record-selector-frame/components";
+import type { ISelectorListComponents } from "./ui/record-selector/list/components";
+import type { ISelectorFrameComponents } from "./ui/record-selector/frame/components";
 import { runQuietly } from "../../runtime/runQuietly";
 
 /** A template's own task, named after it, with the tasks under it. */
@@ -42,9 +42,9 @@ export interface ITemplatesStore {
 /** The replaceable parts of what the templates draw, by the piece they belong to. */
 export interface ITemplatesComponents {
     /** The box the selector is drawn in, in the New and row add menus. */
-    selector?: Partial<ITemplatesUiRecordSelectorFrameComponents>;
+    selector?: Partial<ISelectorFrameComponents>;
     /** The templates offered in the selector. */
-    list?: Partial<ITemplatesUiRecordListComponents>;
+    list?: Partial<ISelectorListComponents>;
 }
 
 export interface ITemplatesParameters {
@@ -68,7 +68,7 @@ export interface ITemplates {
 const RIBBON_PRIORITY = 10;
 const FROM_TEMPLATE_COMMAND_ID = 'newFromTemplate';
 
-/** Templates offered from the ribbon's New and from each row's add command. */
+/** TemplatesNamespace offered from the ribbon's New and from each row's add command. */
 export class Templates implements ITemplates {
     public readonly components: ITemplatesComponents;
     private _taskRuntime: ITaskRuntime;

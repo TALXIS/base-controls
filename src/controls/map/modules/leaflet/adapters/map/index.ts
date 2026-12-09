@@ -1,1 +1,1 @@
-export * from './Leaflet';
+export * from './LeafletAdapter';

@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getRuntimeHostUiContainerStyles = () => mergeStyleSets({
+export const getContainerStyles = () => mergeStyleSets({
     //what the loading overlay covers
     runtime: {
         position: 'relative',

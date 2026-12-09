@@ -1,2 +1,2 @@
-export * from './MarkerUiChip';
+export * from './Chip';
 export * from './components';

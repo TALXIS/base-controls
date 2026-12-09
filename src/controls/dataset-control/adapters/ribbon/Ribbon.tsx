@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useLatest, getClassNames } from "@core";
-import { IRibbonProps, IRibbon, Ribbon as SharedRibbon } from "@controls/ribbon";
+import { IRibbonProps as ISharedRibbonProps, IRibbon, Ribbon as SharedRibbon } from "@controls/ribbon";
 import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useDatasetControlRegion } from "../region";
-import { DatasetControlRibbonCommands } from "./DatasetControlRibbonCommands";
-import { getDatasetControlRibbonStyles } from "./styles";
+import { RibbonCommands } from "./RibbonCommands";
+import { getRibbonStyles } from "./styles";
 
 /** The ids of the commands `DatasetControl.Ribbon` adds of its own. */
 export const DATASET_CONTROL_RIBBON_COMMAND_IDS = {
@@ -14,7 +14,7 @@ export const DATASET_CONTROL_RIBBON_COMMAND_IDS = {
 } as const;
 
 /** Props for `DatasetControl.Ribbon`; reach the ribbon through `control.parts.get('ribbon')`. */
-export interface IDatasetControlRibbonProps extends Omit<IRibbonProps, 'onSetup' | 'align'> {
+export interface IRibbonProps extends Omit<ISharedRibbonProps, 'onSetup' | 'align'> {
     /** Adds Refresh, which asks first when there are unsaved changes; defaults to `true`. */
     enableRefresh?: boolean;
     /** Adds Save while there are unsaved changes; defaults to `true`. */
@@ -24,15 +24,15 @@ export interface IDatasetControlRibbonProps extends Omit<IRibbonProps, 'onSetup'
 }
 
 /** The ribbon, loaded again whenever the selected records change; in an `End` region its commands sit against the right. */
-export const Ribbon = (props: IDatasetControlRibbonProps) => {
+export const Ribbon = (props: IRibbonProps) => {
     const runtime = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
-    const styles = useMemo(() => getDatasetControlRibbonStyles(), []);
+    const styles = useMemo(() => getRibbonStyles(), []);
     const removeRef = useRef<() => void>();
     const detachRef = useRef<() => void>();
     const region = useDatasetControlRegion();
     const propsRef = useLatest(props);
-    const commands = useMemo(() => new DatasetControlRibbonCommands({ provider, datasetControl: runtime, getProps: () => propsRef.current }), []);
+    const commands = useMemo(() => new RibbonCommands({ provider, datasetControl: runtime, getProps: () => propsRef.current }), []);
     const { enableRefresh, enableSave, enableDiscard, ...ribbonProps } = props;
 
     useEffect(() => () => {

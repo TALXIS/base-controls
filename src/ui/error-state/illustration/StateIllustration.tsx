@@ -1,17 +1,22 @@
 import { useMemo } from "react";
 import { useTheme } from "@theme";
-import { ErrorStateIllustrationComponents, IErrorStateIllustrationComponents } from "./components";
-import { getErrorStateIllustrationStyles } from "./styles";
+import { StateIllustrationComponents, IStateIllustrationComponents } from "./components";
+import { getStateIllustrationStyles } from "./styles";
+import { IllustrationIcon } from "./icon";
 
-export interface IErrorStateIllustrationProps {
-    components?: Partial<IErrorStateIllustrationComponents>;
+export interface IStateIllustrationProps {
+    components?: Partial<IStateIllustrationComponents>;
 }
 
-/** An unplugged plug, drawn in the theme's colors. */
-export const ErrorStateIllustration = (props: IErrorStateIllustrationProps) => {
-    const components = { ...ErrorStateIllustrationComponents, ...props.components };
+const StateIllustrationRoot = (props: IStateIllustrationProps) => {
+    const components = { ...StateIllustrationComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getErrorStateIllustrationStyles(theme), [theme]);
+    const styles = useMemo(() => getStateIllustrationStyles(theme), [theme]);
 
     return components.onRender({ className: styles.illustration });
 };
+
+/** An unplugged plug, drawn in the theme's colors. */
+export const StateIllustration = Object.assign(StateIllustrationRoot, {
+    Icon: IllustrationIcon,
+});

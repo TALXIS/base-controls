@@ -1,17 +1,13 @@
-import { LeafletUiRoot } from './LeafletUi';
-import { LeafletUiPopup } from './popup';
+import { LeafletMap } from './map';
+import { TileLayer } from './map/tile-layer';
+import { Popup } from './popup';
 
-export type { ILeafletUiProps } from './LeafletUi';
-export * from './components';
-export * from './popup';
-
-/** The parts of {@link LeafletUi}. */
-export interface ILeafletUiParts {
-    /** Leaflet's popup, drawn as a Fluent callout. */
-    Popup: typeof LeafletUiPopup;
-}
+export const LeafletUi = {
+    /** A Leaflet map over a tile layer, with the `Container` and `TileLayer` its slots draw. */
+    Map: LeafletMap,
+    /** Leaflet's popup drawn as a Fluent callout, with the `Window` its slot draws. */
+    Popup,
+};
 
 /** The Leaflet map as plain UI, with no runtime behind it. */
-export const LeafletUi: typeof LeafletUiRoot & ILeafletUiParts = Object.assign(LeafletUiRoot, {
-    Popup: LeafletUiPopup,
-});
+export type ILeafletUi = typeof LeafletUi;

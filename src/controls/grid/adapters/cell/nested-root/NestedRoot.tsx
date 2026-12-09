@@ -8,16 +8,16 @@ import { GridServicesContext } from "../../../context";
 import { GridCellContext, GridCellRevisionContext } from "../root/context";
 import { GridFieldContext } from "../field/context";
 import { GridControlContext } from "../column-control/context";
-import { getNestedReactRootStyles } from "./styles";
+import { getNestedRootStyles } from "./styles";
 
-export interface ICellNestedRootProps {
+export interface INestedRootProps {
     children?: React.ReactNode;
 }
 
 /** Draws its children in their own React root so their handlers run ahead of AG Grid's. */
-export const CellNestedRoot = (props: ICellNestedRootProps) => {
+export const NestedRoot = (props: INestedRootProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const styles = useMemo(() => getNestedReactRootStyles(), []);
+    const styles = useMemo(() => getNestedRootStyles(), []);
     const services = useContext(GridServicesContext);
     const cell = useContext(GridCellContext);
     const revision = useContext(GridCellRevisionContext);

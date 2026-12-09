@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
 import { createProductsProvider } from './products'
 
 const SearchResult = () => {
@@ -26,7 +26,7 @@ const GridExample = () => <DatasetControl onLoad={loadProducts}>
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

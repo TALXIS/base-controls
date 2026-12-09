@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { IAlignment } from "@core";
 
-export const getColumnHeaderUiPrefixStyles = (alignment: IAlignment) => mergeStyleSets({
+export const getHeaderPrefixStyles = (alignment: IAlignment) => mergeStyleSets({
     prefix: {
         display: 'flex',
         alignItems: 'center',

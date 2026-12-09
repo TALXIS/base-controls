@@ -1,5 +1,5 @@
-export * from './GoogleMap';
-export type { IGoogleMaps, IGoogleMapsEvents } from './GoogleMapsRuntime';
-export * from './ui';
-export type { IGoogleMapsComponents } from './adapters/google-maps';
-export type { IGoogleMapsMarkerComponents, IGoogleMapsMarkerPopupComponents, IGoogleMapsMarkersComponents } from './adapters/markers';
+export type { IGoogleMapsNamespace, IGoogleMapsParts } from './namespace';
+export type { IGoogleMapsProps } from './GoogleMapsRoot';
+export type { IGoogleMaps, IGoogleMapsEvents } from './GoogleMaps';
+export type { IGoogleMapsUi } from './ui';
+export type { IGoogleMapsComponents } from './adapters/map';

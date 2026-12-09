@@ -1,6 +1,6 @@
 import { useEventEmitter, useRerender } from "@core";
 import { Card, ICardTitleProps } from "@ui";
-import type { IFormSectionEvents } from "../section/FormSection";
+import type { ISectionEvents } from "../Section";
 import { useFormSection } from "../context";
 
 /** Props for `FormV2.Section.Title`. */
@@ -10,6 +10,6 @@ export interface ISectionTitleProps extends Omit<ICardTitleProps, 'children'> { 
 export const SectionTitle = (props: ISectionTitleProps) => {
     const section = useFormSection();
     const { rerender } = useRerender();
-    useEventEmitter<IFormSectionEvents>(section.events, 'onLabelChanged', rerender);
+    useEventEmitter<ISectionEvents>(section.events, 'onLabelChanged', rerender);
     return <Card.Title {...props}>{section.getLabel()}</Card.Title>;
 };

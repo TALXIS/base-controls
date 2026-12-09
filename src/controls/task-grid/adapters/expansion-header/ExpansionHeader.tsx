@@ -1,7 +1,7 @@
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import { useDataProviderEvents } from "@controls/dataset-control/adapters/root";
-import { Grid, GroupingUi, IColumnHeaderParams } from "@controls/grid";
+import { Grid, IColumnHeaderParams } from "@controls/grid";
 import { useTaskGridService } from "../../useTaskGridServices";
 import { TASK_GRID_LABELS } from "../../labels";
 import type { ITaskDataProviderEvents } from "../../runtime/provider";
@@ -26,7 +26,7 @@ export const ExpansionHeader = (props: IExpansionHeaderProps) => {
     //the column has no menu to make room for
     return <Grid.ColumnHeader.Root {...props}>
         <Grid.ColumnHeader.Theme>
-            <GroupingUi.ExpandCollapse
+            <Grid.Grouping.Ui.ExpandCollapse
                 expandTitle={labels.get('taskGrid.expandLevel')}
                 collapseTitle={labels.get('taskGrid.collapseLevel')}
                 canExpand={expansion.canExpandLevel()}

@@ -3,8 +3,8 @@ import type { IDataProvider } from "@talxis/client-libraries";
 import { DatasetControl } from "@controls/dataset-control";
 import { Labels, LabelsProvider } from "@labels";
 import { useDataProviderEvents } from "@controls/dataset-control/adapters/root";
-import { TemplatesUiRecordList, TemplatesUiRecordSelectorFrame } from "../../ui/record-selector";
 import { IRecordSelectorComponents } from "./components";
+import { TemplatesUi } from "../../ui";
 
 export interface IRecordSelectorProps {
     /** The records to offer, searched and paged through the provider itself. */
@@ -19,7 +19,7 @@ const RecordSelectorList = (props: Pick<IRecordSelectorProps, 'onRecordSelected'
     const provider = useDataProviderEvents(['onNewDataLoaded']);
     const primaryNameAttribute = provider.getMetadata().PrimaryNameAttribute;
     const records = provider.getRecords().map(record => ({ id: record.getRecordId(), name: record.getFormattedValue(primaryNameAttribute) ?? undefined }));
-    return <TemplatesUiRecordList records={records} onRecordSelected={props.onRecordSelected} components={props.components?.list} />;
+    return <TemplatesUi.RecordSelector.List records={records} onRecordSelected={props.onRecordSelected} components={props.components?.list} />;
 };
 
 /** A searchable, paged, virtualized single-record picker over any provider. */
@@ -30,7 +30,7 @@ export const RecordSelector = (props: IRecordSelectorProps) => {
         ...(noRecordsFound && { 'emptyState.noRecordsFound': noRecordsFound }),
     }), [searchPlaceholder, noRecordsFound]);
 
-    return <TemplatesUiRecordSelectorFrame components={props.components?.frame}>
+    return <TemplatesUi.RecordSelector.Frame components={props.components?.frame}>
         {parts => <LabelsProvider labels={labels}>
             <DatasetControl height='100%' onLoad={async () => ({ provider: props.createProvider() })}>
                 <DatasetControl.Header components={parts.header}>
@@ -50,5 +50,5 @@ export const RecordSelector = (props: IRecordSelectorProps) => {
                 </DatasetControl.Footer>
             </DatasetControl>
         </LabelsProvider>}
-    </TemplatesUiRecordSelectorFrame>;
+    </TemplatesUi.RecordSelector.Frame>;
 };

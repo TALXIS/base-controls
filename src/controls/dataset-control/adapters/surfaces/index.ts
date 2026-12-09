@@ -1,1 +1,1 @@
-export * from './Surfaces';
+export * from './SurfacesAdapter';

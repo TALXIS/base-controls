@@ -14,6 +14,7 @@ import { getDatasetColumnFilteringStyles } from "./styles";
 import { useDebouncedCallback } from "use-debounce";
 import { IConditionEvents } from "@talxis/client-libraries";
 
+/** The condition editor of one column, bound to the provider's filtering. */
 export const DatasetColumnFiltering = (props: IDatasetColumnFiltering) => {
     const onOverrideComponentProps = props.onOverrideComponentProps ?? ((props) => props);
     const { onNotifyOutputChanged } = useControl('DatasetFiltering', props);

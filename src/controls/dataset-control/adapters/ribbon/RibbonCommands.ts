@@ -1,24 +1,24 @@
 import { IDataProvider, IInternalDataProvider } from "@talxis/client-libraries";
 import type { IRibbonCommand, IRibbon } from "@controls/ribbon";
-import { DATASET_CONTROL_RIBBON_COMMAND_IDS, IDatasetControlRibbonProps } from "./Ribbon";
+import { DATASET_CONTROL_RIBBON_COMMAND_IDS, IRibbonProps } from "./Ribbon";
 import type { IDatasetControl } from "../../runtime/interfaces";
 import { RIBBON_LABELS } from "./labels";
 
-export interface IDatasetControlRibbonCommandsParameters {
+export interface IRibbonCommandsParameters {
     provider: IDataProvider;
     datasetControl: IDatasetControl;
-    getProps: () => IDatasetControlRibbonProps;
+    getProps: () => IRibbonProps;
 }
 
 /** The DatasetControl ribbon's own commands, and when the ribbon loads them again. */
-export class DatasetControlRibbonCommands {
+export class RibbonCommands {
     private _provider: IInternalDataProvider;
     private _datasetControl: IDatasetControl;
-    private _getProps: () => IDatasetControlRibbonProps;
+    private _getProps: () => IRibbonProps;
     private _ribbon?: IRibbon;
     private _wasDirty = false;
 
-    constructor(parameters: IDatasetControlRibbonCommandsParameters) {
+    constructor(parameters: IRibbonCommandsParameters) {
         this._provider = parameters.provider as IInternalDataProvider;
         this._datasetControl = parameters.datasetControl;
         this._getProps = parameters.getProps;

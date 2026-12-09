@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
-import { RIBBON_HEIGHT } from "../styles";
+import { RIBBON_HEIGHT } from "../command-bar/styles";
 
-export const getRibbonUiShimmerStyles = (align: 'start' | 'end') => mergeStyleSets({
+export const getShimmerStyles = (align: 'start' | 'end') => mergeStyleSets({
     ribbonShimmer: {
         height: RIBBON_HEIGHT,
         display: 'flex',

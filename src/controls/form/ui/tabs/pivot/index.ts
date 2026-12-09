@@ -1,2 +1,2 @@
-export * from './Pivot';
+export * from './TabsPivot';
 export * from './components';

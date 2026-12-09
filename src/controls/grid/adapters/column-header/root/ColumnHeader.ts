@@ -3,15 +3,15 @@ import { EventEmitter, IEventEmitter, IColumn, IRecord } from "@talxis/client-li
 import { IAlignment, IEventSubscriber } from "@core";
 import { IGridServiceRegistry } from "../../../runtime";
 import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
-import { GridColumnHeaderTheme, IGridColumnHeaderTheme } from "../theme/GridColumnHeaderTheme";
-import { IColumnHeaderAdornment, IColumnMenuSection } from "./GridColumnHeaders";
+import { HeaderTheme, IHeaderTheme } from "../theme/HeaderTheme";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "./ColumnHeaders";
 
-export interface IGridColumnHeaderEvents {
+export interface IColumnHeaderEvents {
     /** Whether the header's menu is to be drawn. */
     onMenuVisibilityChanged: (isOpen: boolean) => void;
 }
 
-export interface IGridColumnHeaderParameters {
+export interface IColumnHeaderParameters {
     services: IGridServiceRegistry;
     /** The column AG Grid is drawing. */
     column: Column;
@@ -20,10 +20,10 @@ export interface IGridColumnHeaderParameters {
 }
 
 /** The column a header is drawn for, with what the modules add to it. */
-export interface IGridColumnHeader {
-    readonly events: IEventSubscriber<IGridColumnHeaderEvents>;
+export interface IColumnHeader {
+    readonly events: IEventSubscriber<IColumnHeaderEvents>;
     /** What this header is drawn in. */
-    getTheme(): IGridColumnHeaderTheme;
+    getTheme(): IHeaderTheme;
     /** Asks for the menu to open, unless nothing would be in it. */
     openMenu(): void;
     /** Asks for it to go away again. */
@@ -48,21 +48,21 @@ export interface IGridColumnHeader {
     getElement(): HTMLElement | undefined;
 }
 
-export class GridColumnHeader implements IGridColumnHeader {
-    public readonly events: IEventEmitter<IGridColumnHeaderEvents> = new EventEmitter<IGridColumnHeaderEvents>();
+export class ColumnHeader implements IColumnHeader {
+    public readonly events: IEventEmitter<IColumnHeaderEvents> = new EventEmitter<IColumnHeaderEvents>();
     private _services: IGridServiceRegistry;
     private _column: Column;
     private _element?: HTMLElement;
-    private _theme: IGridColumnHeaderTheme;
+    private _theme: IHeaderTheme;
 
-    constructor(parameters: IGridColumnHeaderParameters) {
+    constructor(parameters: IColumnHeaderParameters) {
         this._services = parameters.services;
         this._column = parameters.column;
         this._element = parameters.element;
-        this._theme = new GridColumnHeaderTheme({ services: parameters.services, header: this });
+        this._theme = new HeaderTheme({ services: parameters.services, header: this });
     }
 
-    public getTheme(): IGridColumnHeaderTheme {
+    public getTheme(): IHeaderTheme {
         return this._theme;
     }
 

@@ -1,2 +1,2 @@
-export * from './CardFooterStart';
+export * from './FooterStart';
 export * from './components';

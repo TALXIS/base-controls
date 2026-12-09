@@ -1,3 +1,2 @@
-//`CellContainer` is published through the namespace.
-export type { ICellContainerProps } from './CellContainer';
+export * from './CellContainer';
 export { useIsInsideCellContainer } from './context';

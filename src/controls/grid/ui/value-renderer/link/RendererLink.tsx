@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { Link } from "@fluentui/react";
 import { useLineClamp } from "../useLineClamp";
-import { getFieldLinkStyles } from "./styles";
+import { getRendererLinkStyles } from "./styles";
 
-export interface IFieldLinkProps {
+export interface IRendererLinkProps {
     text: string | null;
     /** Where it navigates to. Without one it is a link that only calls back. */
     href?: string;
@@ -12,9 +12,9 @@ export interface IFieldLinkProps {
 }
 
 /** A value as a link: an address it navigates to, a record it opens, or neither. */
-export const FieldLink = (props: IFieldLinkProps) => {
+export const RendererLink = (props: IRendererLinkProps) => {
     const { ref, lines } = useLineClamp(!!props.isMultiline);
-    const styles = useMemo(() => getFieldLinkStyles(!!props.isMultiline, lines), [props.isMultiline, lines]);
+    const styles = useMemo(() => getRendererLinkStyles(!!props.isMultiline, lines), [props.isMultiline, lines]);
 
     const onClick = (event: React.MouseEvent<HTMLElement>) => {
         if (!props.onClick) {

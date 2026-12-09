@@ -2,12 +2,20 @@ import { useEventEmitter, useLatest, useRerender } from "@core";
 import { ErrorMessageBar } from "@ui/error-message-bar";
 import { IUiCommand } from "@ui/slots";
 import { ILoadingBoundaryComponents } from "@ui/loading-boundary";
-import { IRuntimeMountErrorComponents, RuntimeHost, useRuntime } from "@controls/runtime-host";
+import { IRuntimeHostComponents, IRuntimeMountErrorComponents, RuntimeHost, useRuntime } from "@controls/runtime-host";
 import { IRibbonCommand } from "./interfaces";
 import { IRibbon, IRibbonEvents, RibbonRuntime } from "./runtime/RibbonRuntime";
-import { IRibbonComponents } from "./components";
-import { RibbonUiShimmer, RibbonUiCommandBar } from "./ui";
-import { Ribbon } from "./namespace";
+import { RibbonUi } from "./ui";
+import type { ICommandBarComponents } from "./ui/command-bar";
+import type { IShimmerComponents } from "./ui/shimmer";
+
+/** Replacements for what the ribbon and its host draw. */
+export interface IRibbonComponents extends Partial<Omit<IRuntimeHostComponents, 'placeholder'>> {
+    /** The commands' bar. */
+    commandBar?: Partial<ICommandBarComponents>;
+    /** The shimmer that stands in for the commands until the first load finishes. */
+    shimmer?: Partial<IShimmerComponents>;
+}
 
 export interface IRibbonProps {
     /** Called on init and on every `reload()`, and may return the commands directly; the ones `hooks.commands` adds follow. */
@@ -33,7 +41,7 @@ export const RibbonRoot = (props: IRibbonProps) => {
 
     const { shimmer, container, loadingOverlay, executeError } = props.components ?? {};
     const placeholder: Partial<ILoadingBoundaryComponents> = {
-        onRender: () => <RibbonUiShimmer align={props.align} components={shimmer} />,
+        onRender: () => <RibbonUi.Shimmer align={props.align} components={shimmer} />,
     };
     const mountError: Partial<IRuntimeMountErrorComponents> = {
         onRender: error => <ErrorMessageBar title={error.title} details={error.details} onRetry={error.onRetry} onOpenDetails={error.onOpenDetails && (() => error.onOpenDetails!())} />,
@@ -65,5 +73,5 @@ const RibbonMount = (props: IRibbonProps) => {
         onExecute: command.commands ? undefined : () => { runtime.executeCommand(command); },
     });
 
-    return <RibbonUiCommandBar commands={(runtime.getCommands() ?? []).map(toCommand)} align={props.align} components={props.components?.commandBar} />;
+    return <RibbonUi.CommandBar commands={(runtime.getCommands() ?? []).map(toCommand)} align={props.align} components={props.components?.commandBar} />;
 };

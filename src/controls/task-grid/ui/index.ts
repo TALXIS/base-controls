@@ -1,34 +1,33 @@
-import { TaskGridUiSettingsMenu } from './settings-menu';
-import { TaskGridUiTreeCellIndent } from './tree-cell-indent';
-import { TaskGridUiPercentComplete } from './percent-complete';
-import { TaskGridUiCommandsContainer } from './commands-container';
-import { TaskGridUiCommandBar } from './command-bar';
+import { ControlSettings } from './dataset-control/settings';
+import { CellIndent } from './tree-cell/indent';
+import { CellProgress } from './percent-complete-cell/progress';
+import { CellContainer } from './task-commands-cell/container';
+import { CommandBar } from './task-commands-cell/command-bar';
 
-export * from './settings-menu';
-export * from './tree-cell-indent';
-export * from './percent-complete';
-export * from './commands-container';
-export * from './command-bar';
+export const TaskGridUi = {
+    /** What the task grid adds to its `DatasetControl`. */
+    DatasetControl: {
+        /** A button opening a menu of toggles, with the `Button` its slot draws. */
+        Settings: ControlSettings,
+    },
+    /** What the subject cell draws besides the grid's own cell parts. */
+    TreeCell: {
+        /** The room before a task's subject that shows how deep in the tree it is. */
+        Indent: CellIndent,
+    },
+    /** What the percent complete cell draws while it is not edited. */
+    PercentCompleteCell: {
+        /** A bar filled to the value, with the `Bar` its slot draws. */
+        Progress: CellProgress,
+    },
+    /** What a task's row commands cell draws. */
+    TaskCommandsCell: {
+        /** The element the commands are drawn in, spanning the cell. */
+        Container: CellContainer,
+        /** The first command on the bar and the others in its menu. */
+        CommandBar,
+    },
+};
 
 /** The task grid's parts as plain UI, with no runtime behind them. */
-export interface ITaskGridUi {
-    /** A button opening a menu of toggles. */
-    SettingsMenu: typeof TaskGridUiSettingsMenu;
-    /** The room before a task's subject that shows how deep in the tree it is. */
-    TreeCellIndent: typeof TaskGridUiTreeCellIndent;
-    /** A bar filled to the value, with the value after it. */
-    PercentComplete: typeof TaskGridUiPercentComplete;
-    /** The element a task's row commands are drawn in. */
-    CommandsContainer: typeof TaskGridUiCommandsContainer;
-    /** The first command on the bar and the others in its menu. */
-    CommandBar: typeof TaskGridUiCommandBar;
-}
-
-/** Every part of the task grid as plain UI, with no runtime behind it. */
-export const TaskGridUi: ITaskGridUi = {
-    SettingsMenu: TaskGridUiSettingsMenu,
-    TreeCellIndent: TaskGridUiTreeCellIndent,
-    PercentComplete: TaskGridUiPercentComplete,
-    CommandsContainer: TaskGridUiCommandsContainer,
-    CommandBar: TaskGridUiCommandBar,
-};
+export type ITaskGridUi = typeof TaskGridUi;

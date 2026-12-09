@@ -1,6 +1,6 @@
 import React from 'react'
 import dayjs from 'dayjs'
-import { ClientSideGrid, createEditingModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell } from '@talxis/base-controls'
+import { createEditingModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell } from '@talxis/base-controls'
 import { createInvoicesProvider } from './invoices'
 
 const PAID = 3
@@ -17,11 +17,11 @@ const DueIn = () => {
     const invoice = useGridCell().getRecord()
     const due = invoice.getValue('due')
     if (!due || Number(invoice.getValue('status')) === PAID) {
-        return <Grid.Cell.Ui.ValueRenderer value={{ type: 'placeholder', text: '---' }} alignment='right' />
+        return <Grid.Ui.ValueRenderer value={{ type: 'placeholder', text: '---' }} alignment='right' />
     }
     const days = dayjs(due).startOf('day').diff(dayjs().startOf('day'), 'day')
     const suffixIcon = days < 0 ? { iconName: 'Warning', title: 'Overdue' } : undefined
-    return <Grid.Cell.Ui.ValueRenderer value={{ type: 'text', text: describe(days) }} alignment='right' suffixIcon={suffixIcon} />
+    return <Grid.Ui.ValueRenderer value={{ type: 'text', text: describe(days) }} alignment='right' suffixIcon={suffixIcon} />
 }
 
 const DueInCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
@@ -52,6 +52,6 @@ const onSetup = (grid: IGrid) => {
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
+        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

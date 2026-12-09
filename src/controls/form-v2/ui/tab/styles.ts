@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getFormV2UiTabStyles = (hidden: boolean) => {
+export const getTabStyles = (hidden: boolean) => {
     return mergeStyleSets({
         tab: {
             gap: 12,

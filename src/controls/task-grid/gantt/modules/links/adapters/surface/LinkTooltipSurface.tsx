@@ -6,7 +6,7 @@ import { GANTT_TASK_LINK_CLASS } from "../../../../chart";
 import { useGantt, useGanttModule, useGanttService } from "../../../../context";
 import type { IGanttDraggingEvents } from "../../../../dragging";
 import { isChartPointerBusy, useHoverIntent } from "../../../../hover";
-import { LinkTooltipRenderer } from "../renderer/LinkTooltipRenderer";
+import { Renderer } from "../renderer/Renderer";
 import { LinkTooltipContext } from "./context";
 
 interface IHoveredLink {
@@ -49,6 +49,6 @@ export const LinkTooltipSurface = () => {
     const { dependency, target } = hovered;
     const context = { gantt, dependency, target, predecessor: tasks.getRecord(dependency.predecessorTaskId), successor: tasks.getRecord(dependency.successorTaskId) };
     return <LinkTooltipContext.Provider value={context}>
-        {onRender ? onRender() : <LinkTooltipRenderer components={parts} />}
+        {onRender ? onRender() : <Renderer components={parts} />}
     </LinkTooltipContext.Provider>;
 };

@@ -1,23 +1,23 @@
 import { Column, ColumnMovedEvent, ColumnResizedEvent, ColumnState, GridApi } from "ag-grid-community";
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import { IGridServiceRegistry } from "..";
-import { DEFAULT_COLUMN_WIDTH } from "../columns/GridColumns";
+import { DEFAULT_COLUMN_WIDTH } from "../columns/Columns";
 import { getColumnContext } from "../columns/colDef";
 import { listenToGridApi } from "../grid/listenToGridApi";
 
-export interface IGridColumnLayoutParameters {
+export interface IColumnLayoutParameters {
     services: IGridServiceRegistry;
 }
 
 /** Lays out column widths and writes the user's resizes back to the provider. */
-export class GridColumnLayout {
+export class ColumnLayout {
     private _services: IGridServiceRegistry;
     /** What the widths were last laid out for so a user's drag outlives a reload. */
     private _layoutKey?: string;
     //once the user drags, every column keeps the width it had on screen
     private _fixedWidths = new Map<string, number>();
 
-    constructor(parameters: IGridColumnLayoutParameters) {
+    constructor(parameters: IColumnLayoutParameters) {
         this._services = parameters.services;
         this._services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
     }

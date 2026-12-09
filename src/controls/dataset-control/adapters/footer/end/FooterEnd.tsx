@@ -1,5 +1,6 @@
-import { DatasetControlUi, IDatasetControlUiFooterEndComponents } from "../../ui";
-import { DatasetControlRegionContext } from "../region";
+import { IFooterEndComponents } from "../../../ui/footer/end";
+import { DatasetControlRegionContext } from "../../region";
+import { DatasetControlUi } from "../../../ui";
 
 /** Props for `DatasetControl.Footer.End`. */
 export interface IFooterEndProps {
@@ -8,10 +9,10 @@ export interface IFooterEndProps {
     /** Added to the region's box. */
     className?: string;
     /** Replacements for the region's slots. */
-    components?: Partial<IDatasetControlUiFooterEndComponents>;
+    components?: Partial<IFooterEndComponents>;
 }
 
 /** The footer's right region, such as for the paging. */
 export const FooterEnd = (props: IFooterEndProps) => <DatasetControlRegionContext.Provider value="end">
-    <DatasetControlUi.FooterEnd {...props} />
+    <DatasetControlUi.Footer.End {...props} />
 </DatasetControlRegionContext.Provider>;

@@ -1,6 +1,6 @@
 import React from 'react'
 import { MessageBar, Stack } from '@fluentui/react'
-import { createRowSelectionModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createRowSelectionModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
@@ -27,7 +27,7 @@ const GridExample = () => {
     }
 
     return <Stack tokens={{ childrenGap: 8 }}>
-        <TaskDatasetControl onLoad={loadTasks} onSetup={onSetup} enableCreation enableEditing height='560px'>
+        <TaskGrid.DatasetControl onLoad={loadTasks} onSetup={onSetup} enableCreation enableEditing height='560px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>
                     <TaskGantt.ZoomSlider />
@@ -39,7 +39,7 @@ const GridExample = () => {
                     <TaskGantt modules={ganttModules} />
                 </TaskGantt.Split>
             </DatasetControl.Body>
-        </TaskDatasetControl>
+        </TaskGrid.DatasetControl>
         <MessageBar>Selected: {selected}</MessageBar>
     </Stack>
 }

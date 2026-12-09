@@ -53,15 +53,15 @@ const GridExample = () => {
     return <Stack tokens={{ childrenGap: 12 }}>
         <Dropdown label='Root task' styles={{ root: { maxWidth: 360 } }} options={ROOT_OPTIONS} selectedKey={rootTaskId} onChange={(_, option) => setRootTaskId(String(option?.key ?? ''))} />
         {/* the root is read on load */}
-        <TaskDatasetControl key={rootTaskId} modules={datasetControlModules} enableCreation enableEditing enableDeletion stateKey='devRootTasks' height='600px' onLoad={onLoad}>
+        <TaskGrid.DatasetControl key={rootTaskId} modules={datasetControlModules} enableCreation enableEditing enableDeletion stateKey='devRootTasks' height='600px' onLoad={onLoad}>
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>
                     <DatasetControl.ViewSwitcher />
                 </DatasetControl.Header.Start>
                 <DatasetControl.Header.End>
-                    <TaskDatasetControl.Ribbon />
+                    <TaskGrid.DatasetControl.Ribbon />
                     <DatasetControl.QuickFind />
-                    <TaskDatasetControl.Settings />
+                    <TaskGrid.DatasetControl.Settings />
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Notifications />
@@ -70,10 +70,10 @@ const GridExample = () => {
             </DatasetControl.Body>
             <DatasetControl.Footer>
                 <DatasetControl.Footer.Start>
-                    <TaskDatasetControl.PageSizeSwitcher />
+                    <TaskGrid.DatasetControl.PageSizeSwitcher />
                 </DatasetControl.Footer.Start>
             </DatasetControl.Footer>
-        </TaskDatasetControl>
+        </TaskGrid.DatasetControl>
     </Stack>
 }
 `

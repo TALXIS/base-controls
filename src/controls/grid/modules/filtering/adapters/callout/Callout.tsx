@@ -7,25 +7,26 @@ import { DatasetColumnFiltering } from "../dataset-column-filtering/DatasetColum
 import { IOptionSet } from "@fields/option-set";
 import { INestedControlRenderer } from "@fields/nested-control-renderer/interfaces";
 import { IControl, IParameters } from "@pcf/interfaces";
-import { GridFilterControl } from "../../GridFiltering";
+import { GridFilterControl } from "../../Filtering";
 import { useGridService } from "../../../../useGridService";
 import { useGridModule } from "../../../../useGridModule";
 import { GRID_FILTERING_LABELS } from "../../labels";
-import { FilteringUi, IFilteringUiCalloutComponents } from "../../ui";
-import { getFilterCalloutStyles } from "./styles";
+import { ICalloutComponents } from "../../ui/callout";
+import { getCalloutStyles } from "./styles";
+import { FilteringUi } from "../../ui";
 
-export interface IFilterCalloutProps {
+export interface ICalloutProps {
     column: IColumn;
     /** What the callout points at. */
     target?: HTMLElement;
     onDismiss: () => void;
-    components?: Partial<IFilteringUiCalloutComponents>;
+    components?: Partial<ICalloutComponents>;
 }
 
 /** The callout a column's filter is set in, wired to the provider it filters. */
-export const FilterCallout = (props: IFilterCalloutProps) => {
+export const Callout = (props: ICalloutProps) => {
     const { column, onDismiss } = props;
-    const filterCalloutStyles = useMemo(() => getFilterCalloutStyles(), []);
+    const filterCalloutStyles = useMemo(() => getCalloutStyles(), []);
     const filtering = useGridModule('filtering');
     const provider = useGridService('provider');
     const dataProvider = provider as IInternalDataProvider;

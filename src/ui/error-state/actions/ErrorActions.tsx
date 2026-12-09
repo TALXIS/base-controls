@@ -1,21 +1,21 @@
 import { useMemo } from "react";
-import { ErrorStateActionsComponents, IErrorStateActionsComponents } from "./components";
-import { getErrorStateActionsStyles } from "./styles";
+import { ErrorActionsComponents, IErrorActionsComponents } from "./components";
+import { getErrorActionsStyles } from "./styles";
+import { ErrorAction } from "./action";
 
-export interface IErrorStateActionsProps {
+export interface IErrorActionsProps {
     retryText: string;
     detailsText: string;
     /** Adds the retry button. */
     onRetry?: () => void;
     /** Adds the details button. */
     onOpenDetails?: () => void;
-    components?: Partial<IErrorStateActionsComponents>;
+    components?: Partial<IErrorActionsComponents>;
 }
 
-/** The error state's buttons; nothing when there is nothing to do. */
-export const ErrorStateActions = (props: IErrorStateActionsProps) => {
-    const components = { ...ErrorStateActionsComponents, ...props.components };
-    const styles = useMemo(() => getErrorStateActionsStyles(), []);
+const ErrorActionsRoot = (props: IErrorActionsProps) => {
+    const components = { ...ErrorActionsComponents, ...props.components };
+    const styles = useMemo(() => getErrorActionsStyles(), []);
     if (!props.onRetry && !props.onOpenDetails) {
         return null;
     }
@@ -27,3 +27,8 @@ export const ErrorStateActions = (props: IErrorStateActionsProps) => {
         </>,
     });
 };
+
+/** The error state's buttons; nothing when there is nothing to do. */
+export const ErrorActions = Object.assign(ErrorActionsRoot, {
+    Action: ErrorAction,
+});

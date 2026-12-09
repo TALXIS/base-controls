@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, TwoOptions, usePcfContext } from '@talxis/base-controls'
+import { Form, TwoOptions, usePcfContext } from '@talxis/base-controls'
 
 const STORES = [
     { id: 'harbour', name: 'Brighton' },
@@ -12,8 +12,8 @@ const GridExample = () => {
     const context = usePcfContext()
     const [open, setOpen] = React.useState<Record<string, boolean>>({ harbour: true, market: true, castle: false })
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Stores today' layout={{ lg: 1 }}>
-            {STORES.map(store => <FormUi.Cell key={store.id} id={store.id} label={store.name}>
+        <Form.Ui.Section label='Stores today' layout={{ lg: 1 }}>
+            {STORES.map(store => <Form.Ui.Cell key={store.id} id={store.id} label={store.name}>
                 <TwoOptions
                     context={context}
                     parameters={{
@@ -21,7 +21,7 @@ const GridExample = () => {
                         EnableOptionSetColors: { raw: true },
                     }}
                     onNotifyOutputChanged={outputs => setOpen({ ...open, [store.id]: !!outputs.value })} />
-            </FormUi.Cell>)}
-        </FormUi.Section>
+            </Form.Ui.Cell>)}
+        </Form.Ui.Section>
     </Stack>
 }

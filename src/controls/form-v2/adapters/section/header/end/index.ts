@@ -1,1 +1,1 @@
-export * from './SectionHeaderEnd';
+export * from './HeaderEnd';

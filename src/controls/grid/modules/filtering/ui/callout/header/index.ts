@@ -1,2 +1,2 @@
-export * from './FilteringUiCalloutHeader';
+export * from './CalloutHeader';
 export * from './components';

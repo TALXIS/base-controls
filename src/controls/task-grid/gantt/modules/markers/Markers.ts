@@ -7,8 +7,14 @@ import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../surfaces";
 import type { GanttSpanEdge } from "../../schedule";
 import { MARKERS_LABELS } from "./labels";
-import type { MarkerLineStyle, IMarkerUiChipComponents, IMarkerUiColumnComponents, IMarkerUiLayerComponents, IMarkerUiLineComponents, IMarkerUiScaleComponents, IMarkerUiTrackComponents } from "./ui";
-import { MarkerLayer } from "./adapters/marker-layer";
+import type { MarkerLineStyle } from "./ui";
+import type { IChipComponents } from "./ui/chip";
+import type { IColumnComponents } from "./ui/column";
+import type { ILayerComponents } from "./ui/layer";
+import type { ILineComponents } from "./ui/line";
+import type { IScaleComponents } from "./ui/scale";
+import type { ITrackComponents } from "./ui/track";
+import { Layer } from "./adapters/layer";
 import { getMarkersStyles } from "./styles";
 import type { IEventSubscriber } from "@core";
 
@@ -33,12 +39,12 @@ export interface IMarkersStore {
 
 /** The replaceable pieces of every marker, by the part they belong to. */
 export interface IMarkersComponents {
-    layer?: Partial<IMarkerUiLayerComponents>;
-    column?: Partial<IMarkerUiColumnComponents>;
-    track?: Partial<IMarkerUiTrackComponents>;
-    scale?: Partial<IMarkerUiScaleComponents>;
-    line?: Partial<IMarkerUiLineComponents>;
-    chip?: Partial<IMarkerUiChipComponents>;
+    layer?: Partial<ILayerComponents>;
+    column?: Partial<IColumnComponents>;
+    track?: Partial<ITrackComponents>;
+    scale?: Partial<IScaleComponents>;
+    line?: Partial<ILineComponents>;
+    chip?: Partial<IChipComponents>;
 }
 
 /** Today, marked on the timeline. */
@@ -139,7 +145,7 @@ export class Markers implements IMarkers {
     }
 
     private _onSurfaces = (surfaces: IGanttSurface[]): void => {
-        surfaces.push({ key: 'markers', onRender: () => createElement(MarkerLayer) });
+        surfaces.push({ key: 'markers', onRender: () => createElement(Layer) });
     };
 }
 

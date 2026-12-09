@@ -1,8 +1,8 @@
 import { IRecord } from "@talxis/client-libraries";
 import { IGrid } from "@controls/grid";
-import { ChecklistColumns } from "./ChecklistColumns";
-import { ChecklistReordering } from "./ChecklistReordering";
-import { ChecklistNewItemRow } from "./ChecklistNewItemRow";
+import { Columns } from "./Columns";
+import { Reordering } from "./Reordering";
+import { NewItemRow } from "./NewItemRow";
 
 /** Which of the provider's columns carry the label, the order and the completion state. */
 export interface IChecklistFieldMapping {
@@ -17,17 +17,17 @@ export interface IChecklistFieldMapping {
 declare module "@controls/grid/interfaces" {
     interface IGridModuleMap {
         /** The checklist, in a grid the `CheckList` draws. */
-        checklist: IGridChecklist;
+        checklist: IChecklist;
     }
 }
 
-export interface IGridChecklistParameters {
+export interface IChecklistParameters {
     grid: IGrid;
     fieldMapping: IChecklistFieldMapping;
 }
 
 /** What makes the grid a checklist. */
-export interface IGridChecklist {
+export interface IChecklist {
     /** The columns the checklist works with. */
     getFieldMapping(): IChecklistFieldMapping;
     /** Whether the record is one of the list's items, not the row that adds one. */
@@ -38,19 +38,19 @@ export interface IGridChecklist {
     destroy(): void;
 }
 
-export class GridChecklist implements IGridChecklist {
+export class Checklist implements IChecklist {
     private _grid: IGrid;
     private _fieldMapping: IChecklistFieldMapping;
-    private _newItemRow?: ChecklistNewItemRow;
+    private _newItemRow?: NewItemRow;
 
-    constructor(parameters: IGridChecklistParameters) {
+    constructor(parameters: IChecklistParameters) {
         this._grid = parameters.grid;
         this._fieldMapping = parameters.fieldMapping;
         this._warnWhenUnsorted();
-        new ChecklistColumns({ services: this._grid.services, checklist: this });
+        new Columns({ services: this._grid.services, checklist: this });
         if (this._grid.modules.find('editing')) {
-            new ChecklistReordering({ grid: this._grid, checklist: this });
-            this._newItemRow = new ChecklistNewItemRow({ grid: this._grid, checklist: this });
+            new Reordering({ grid: this._grid, checklist: this });
+            this._newItemRow = new NewItemRow({ grid: this._grid, checklist: this });
         }
     }
 

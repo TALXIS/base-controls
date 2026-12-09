@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, Lookup, usePcfContext } from '@talxis/base-controls'
+import { Form, Lookup, usePcfContext } from '@talxis/base-controls'
 import { describeTables, IRecordReference, searchCarriers } from './carriers'
 
 //RequiredLevelEnum.ApplicationRequired
@@ -12,8 +12,8 @@ const GridExample = () => {
     const [carrier, setCarrier] = React.useState<IRecordReference[]>([])
     const error = carrier.length ? undefined : 'Choose who delivers this shipment.'
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Shipment SH-7781'>
-            <FormUi.Cell label='Carrier' requiredLevel={REQUIRED}>
+        <Form.Ui.Section label='Shipment SH-7781'>
+            <Form.Ui.Cell label='Carrier' requiredLevel={REQUIRED}>
                 <Lookup
                     context={context}
                     parameters={{
@@ -24,7 +24,7 @@ const GridExample = () => {
                     }}
                     onSearch={searchCarriers}
                     onNotifyOutputChanged={outputs => setCarrier(outputs.value ?? [])} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

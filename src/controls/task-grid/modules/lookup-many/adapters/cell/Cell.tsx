@@ -4,12 +4,12 @@ import { ErrorBoundary } from "@core";
 import { ErrorMessageBar } from "@ui";
 import { useDatasetControlModule } from "@controls/dataset-control";
 import { Grid, IGridCellParams, useGridCell, useGridField, useGridService } from "@controls/grid";
-import { useTaskRuntime } from "../../../../adapters/root/context";
+import { useTaskRuntime } from "../../../../adapters/dataset-control/context";
 import { runQuietly } from "../../../../runtime/runQuietly";
-import { LookupManyUiPills } from "../../ui";
-import { getLookupManyAppearanceComponents } from "../lookup-many-appearance";
+import { getLookupManyAppearanceComponents } from "../../getLookupManyAppearanceComponents";
+import { LookupManyUi } from "../../ui";
 
-const LookupManyCellPills = () => {
+const CellPills = () => {
     const cell = useGridCell();
     const field = useGridField();
     const isNavigationEnabled = useGridService('settings').isNavigationEnabled();
@@ -23,13 +23,13 @@ const LookupManyCellPills = () => {
     const onOpen = (reference: ComponentFramework.EntityReference) => runQuietly(() => runtime.tasks.openRelatedRecord(reference, columnName));
 
     return <ErrorBoundary error={lookupMany.getError()} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} />}>
-        <LookupManyUiPills value={field?.getValue() ?? []} onOpen={isNavigationEnabled ? onOpen : undefined} components={components} />
+        <LookupManyUi.Pills value={field?.getValue() ?? []} onOpen={isNavigationEnabled ? onOpen : undefined} components={components} />
     </ErrorBoundary>;
 };
 
 /** A lookup-many cell with its records on one line and the rest in a hoverable `+N`. */
-export const LookupManyCell = (props: IGridCellParams) => {
+export const Cell = (props: IGridCellParams) => {
     return <Grid.Cell.Field record={props.data!} name={props.colDef!.colId!}>
-        <Grid.Cell.Renderer {...props} components={{ columnControl: { onRender: () => <LookupManyCellPills /> } }} />
+        <Grid.Cell.Renderer {...props} components={{ columnControl: { onRender: () => <CellPills /> } }} />
     </Grid.Cell.Field>;
 };

@@ -1,13 +1,13 @@
 import { ICellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { ITheme } from "@theme";
-import { CellField } from "../../../../adapters/cells/field/CellField";
-import { CellRoot } from "../../../../adapters/cells/root/CellRoot";
-import { CellTheme } from "../../../../adapters/cells/theme/CellTheme";
-import { CellContainer } from "../../../../adapters/cells/container/CellContainer";
-import { CellLoading } from "../../../../adapters/cells/loading/CellLoading";
-import { CellControl } from "../../../../adapters/cells/control/CellControl";
-import { CellCommands } from "../../../../adapters/cells/commands/CellCommands";
+import { CellField } from "../../../../adapters/cell/field/CellField";
+import { CellRoot } from "../../../../adapters/cell/root/CellRoot";
+import { CellThemeAdapter } from "../../../../adapters/cell/theme/CellThemeAdapter";
+import { CellContainer } from "../../../../adapters/cell/container/CellContainer";
+import { CellLoading } from "../../../../adapters/cell/loading/CellLoading";
+import { CellControl } from "../../../../adapters/cell/control/CellControl";
+import { CellCommands } from "../../../../adapters/cell/commands/CellCommands";
 import { useGridModule } from "../../../../useGridModule";
 import { TotalValue } from "../total-value/TotalValue";
 import { ITotalCellComponents } from "./components";
@@ -28,7 +28,7 @@ export const TotalCell = (props: ITotalCellProps) => {
 
     return <CellField record={record} name={aggregation.getAggregateValueColumnName(record, props.colDef!.colId!)}>
         <CellRoot {...props}>
-            <CellTheme theme={props.theme}>
+            <CellThemeAdapter theme={props.theme}>
                 <CellContainer components={components.container}>
                     <CellLoading components={components.loading}>
                         <CellControl>
@@ -37,7 +37,7 @@ export const TotalCell = (props: ITotalCellProps) => {
                         <CellCommands components={components.commands} />
                     </CellLoading>
                 </CellContainer>
-            </CellTheme>
+            </CellThemeAdapter>
         </CellRoot>
     </CellField>;
 };

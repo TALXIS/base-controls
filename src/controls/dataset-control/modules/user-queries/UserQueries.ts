@@ -20,12 +20,12 @@ export interface IUserQueriesCommands {
     enableSetDefault?: boolean;
 }
 
-export interface IDatasetControlUserQueriesParameters extends IUserQueriesCommands {
+export interface IUserQueriesParameters extends IUserQueriesCommands {
     datasetControl: IDatasetControl;
     store: IUserQueriesStore;
 }
 
-export interface IDatasetControlUserQueriesEvents {
+export interface IUserQueriesEvents {
     /** The user picked Manage views. */
     onManageRequested: () => void;
 }
@@ -38,8 +38,8 @@ interface ISavedValue {
 }
 
 /** The user's views of one mount: listed with the control's, saved, and opened with what they kept. */
-export class DatasetControlUserQueries {
-    private _events = new EventEmitter<IDatasetControlUserQueriesEvents>();
+export class UserQueries {
+    private _events = new EventEmitter<IUserQueriesEvents>();
     private _datasetControl: IDatasetControl;
     private _store: IUserQueriesStore;
     private _commands: IUserQueriesCommands;
@@ -47,7 +47,7 @@ export class DatasetControlUserQueries {
     private _views: IUserQueryListItem[] = [];
     private _manageProvider?: IDataProvider;
 
-    constructor(parameters: IDatasetControlUserQueriesParameters) {
+    constructor(parameters: IUserQueriesParameters) {
         const { datasetControl, store, ...commands } = parameters;
         this._datasetControl = datasetControl;
         this._store = store;
@@ -55,7 +55,7 @@ export class DatasetControlUserQueries {
         datasetControl.parts.observe('viewSwitcher', viewSwitcher => viewSwitcher.hooks.commands.add(this._addCommands));
     }
 
-    public get events(): IEventSubscriber<IDatasetControlUserQueriesEvents> {
+    public get events(): IEventSubscriber<IUserQueriesEvents> {
         return this._events;
     }
 
@@ -222,6 +222,6 @@ export class DatasetControlUserQueries {
 declare module "../../runtime/interfaces" {
     interface IDatasetControlModuleMap {
         /** The user's own views. */
-        userQueries: DatasetControlUserQueries;
+        userQueries: UserQueries;
     }
 }

@@ -1,2 +1,2 @@
-export * from './LookupManyUiSelect';
+export * from './Select';
 export * from './components';

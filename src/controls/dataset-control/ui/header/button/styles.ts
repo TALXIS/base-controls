@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
-import { HEADER_PART_HEIGHT } from "../layout";
+import { HEADER_PART_HEIGHT } from "../../layout";
 
-export const getDatasetControlUiHeaderButtonStyles = () => mergeStyleSets({
+export const getHeaderButtonStyles = () => mergeStyleSets({
     //keeps its label whole; the ribbon and the quick find give way first
     datasetControlHeaderButton: {
         display: 'inline-flex',

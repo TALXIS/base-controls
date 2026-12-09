@@ -9,14 +9,14 @@ export interface IRuntimeExecuteFailure {
     error: unknown;
 }
 
-export interface IRuntimeHostUiErrorDialogProps {
+export interface IErrorDialogProps {
     /** Oldest first. */
     failures: IRuntimeExecuteFailure[];
     onDismiss: (failure: IRuntimeExecuteFailure) => void;
 }
 
 /** Opens the platform's error dialog for the oldest failure, and the next once it closes. */
-export const RuntimeHostUiErrorDialog = (props: IRuntimeHostUiErrorDialogProps) => {
+export const ErrorDialog = (props: IErrorDialogProps) => {
     //the one UI that reads the PCF context: its look is the platform's own dialog
     const pcfContext = usePcfContext();
     const [failure] = props.failures;

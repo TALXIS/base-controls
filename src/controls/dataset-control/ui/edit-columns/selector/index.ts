@@ -1,2 +1,2 @@
-export * from './DatasetControlUiEditColumnsSelector';
+export * from './ColumnsSelector';
 export * from './components';

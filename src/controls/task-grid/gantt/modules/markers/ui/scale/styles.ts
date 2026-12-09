@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
-import type { MarkerChipDirection } from "./MarkerUiScale";
+import type { MarkerChipDirection } from "./Scale";
 
-export const getMarkerUiScaleStyles = (direction: MarkerChipDirection) => mergeStyleSets({
+export const getScaleStyles = (direction: MarkerChipDirection) => mergeStyleSets({
     scale: {
         position: 'absolute',
         top: 0,

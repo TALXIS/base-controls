@@ -1,11 +1,13 @@
 import { css } from "@fluentui/react";
 import { ReactNode, useMemo } from 'react';
-import type { IMapPoint } from '../../../interfaces';
-import { ILeafletUiComponents, LeafletUiComponents } from './components';
-import { getLeafletUiStyles } from './styles';
+import type { IMapPoint } from '../../../../interfaces';
+import { ILeafletMapComponents, LeafletMapComponents } from './components';
+import { getLeafletMapStyles } from './styles';
+import { MapContainer } from "./container";
+import { TileLayer } from "./tile-layer";
 
 /** Props for the Leaflet map, as plain UI. */
-export interface ILeafletUiProps {
+export interface ILeafletMapProps {
     tileUrl: string;
     attribution: string;
     /** Where the view starts. */
@@ -15,13 +17,12 @@ export interface ILeafletUiProps {
     children?: ReactNode;
     className?: string;
     /** Replacements for its slots. */
-    components?: Partial<ILeafletUiComponents>;
+    components?: Partial<ILeafletMapComponents>;
 }
 
-/** A Leaflet map over a tile layer; Leaflet's CSS is the app's to import. */
-export const LeafletUiRoot = (props: ILeafletUiProps) => {
-    const components = { ...LeafletUiComponents, ...props.components };
-    const styles = useMemo(() => getLeafletUiStyles(), []);
+const LeafletMapRoot = (props: ILeafletMapProps) => {
+    const components = { ...LeafletMapComponents, ...props.components };
+    const styles = useMemo(() => getLeafletMapStyles(), []);
     return components.onRender({
         className: css(styles.map, props.className),
         center: props.defaultCenter,
@@ -32,3 +33,11 @@ export const LeafletUiRoot = (props: ILeafletUiProps) => {
         </>,
     });
 };
+
+/** A Leaflet map over a tile layer; Leaflet's CSS is the app's to import. */
+export const LeafletMap = Object.assign(LeafletMapRoot, {
+    /** The react-leaflet map container. */
+    Container: MapContainer,
+    /** The tiles under the pins. */
+    TileLayer,
+});

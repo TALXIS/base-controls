@@ -1,7 +1,7 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
-import type { FormSaveState } from "./components";
+import type { FormSaveState } from "./CommandBar";
 
-export const getRibbonStyles = (theme: ITheme, saveState: FormSaveState) => {
+export const getCommandBarStyles = (theme: ITheme, saveState: FormSaveState) => {
     return mergeStyleSets({
         ribbon: {
             selectors: {

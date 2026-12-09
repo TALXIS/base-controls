@@ -33,11 +33,11 @@ export type GridColumnLockHook = (result: IGridLock, parameters: IGridColumnLock
 export type GridRowLockHook = (result: IGridLock, parameters: IGridRowLockParameters) => void;
 export type GridCellLockHook = (result: IGridLock, parameters: IGridCellLockParameters) => void;
 
-export interface IGridLocksParameters {
+export interface ILocksParameters {
     services: IGridServiceRegistry;
 }
 
-export interface IGridLocksHooks {
+export interface ILocksHooks {
     /** Locks or opens a column; it starts locked when not valid for update. */
     readonly column: IHookPoint<GridColumnLockHook>;
     /** Locks or opens a row; it starts locked when its record is inactive. */
@@ -47,8 +47,8 @@ export interface IGridLocksHooks {
 }
 
 /** Whether a column, a row or a cell is locked. */
-export interface IGridLocks {
-    readonly hooks: IGridLocksHooks;
+export interface ILocks {
+    readonly hooks: ILocksHooks;
     isColumnLocked(columnName: string): boolean;
     isRowLocked(record: IRecord): boolean;
     /** Whether the cell is locked by its column, its row or its own hooks. */
@@ -57,7 +57,7 @@ export interface IGridLocks {
     getCellLockLevel(record: IRecord, columnName: string): IGridLockLevel | undefined;
 }
 
-export class GridLocks implements IGridLocks {
+export class Locks implements ILocks {
     private _services: IGridServiceRegistry;
     private _isLockedByColumn = new Map<string, boolean>();
     public readonly hooks = {
@@ -66,7 +66,7 @@ export class GridLocks implements IGridLocks {
         cell: new HookRegistry<GridCellLockHook>(),
     };
 
-    constructor(parameters: IGridLocksParameters) {
+    constructor(parameters: ILocksParameters) {
         this._services = parameters.services;
     }
 

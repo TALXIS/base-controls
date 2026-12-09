@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getMarkerUiLayerStyles = () => mergeStyleSets({
+export const getLayerStyles = () => mergeStyleSets({
     layer: {
         position: 'absolute',
         top: 0,

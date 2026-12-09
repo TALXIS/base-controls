@@ -1,5 +1,5 @@
 import React from 'react'
-import { DatasetControl, LeafletMap } from '@talxis/base-controls'
+import { Map, DatasetControl } from '@talxis/base-controls'
 import { Toggle } from '@fluentui/react'
 import { loadCities } from './cities'
 
@@ -16,7 +16,7 @@ const GridExample = () => {
     return <div>
         <Toggle label='Dark tiles' inlineLabel checked={isDark} onChange={(_, checked) => setIsDark(!!checked)} />
         <DatasetControl onLoad={loadCities}>
-            <LeafletMap fieldMapping={FIELD_MAPPING} height='440px' {...(isDark ? DARK_TILES : {})} />
+            <Map.Leaflet fieldMapping={FIELD_MAPPING} height='440px' {...(isDark ? DARK_TILES : {})} />
         </DatasetControl>
     </div>
 }

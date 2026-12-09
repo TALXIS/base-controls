@@ -1,10 +1,10 @@
 import { ColDef } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { GRID_MODULE_PRIORITY, RECORD_SAVE_COLUMN_KEY, GridCellCommandsHook, IGridColumnContext, IGridServiceRegistry } from "@controls/grid";
-import { IGridChecklist } from "./GridChecklist";
+import { IChecklist } from "./Checklist";
 import { CHECKLIST_LABELS } from "../../labels";
-import { CompletionCell } from "./adapters/completion-cell";
-import { NameCell } from "./adapters/name-cell";
+import { CompletionCell } from "../../adapters/completion-cell";
+import { NameCell } from "../../adapters/name-cell";
 import { CONTROL_COLUMN_WIDTH, DELETE_COLUMN_NAME } from "./constants";
 
 //AG Grid's colDef defaults are `{ resizable: true, sortable: true }`
@@ -20,18 +20,18 @@ const CONTROL_COLUMN_DEFINITION: ColDef<IRecord> = {
     lockPinned: true,
 };
 
-export interface IChecklistColumnsParameters {
+export interface IColumnsParameters {
     services: IGridServiceRegistry;
-    checklist: IGridChecklist;
+    checklist: IChecklist;
 }
 
 /** The checkbox column first, the delete column last, and the stack rank hidden. */
-export class ChecklistColumns {
+export class Columns {
     private _services: IGridServiceRegistry;
-    private _checklist: IGridChecklist;
+    private _checklist: IChecklist;
     private _deleteColumnDefinition: ColDef<IRecord>;
 
-    constructor(parameters: IChecklistColumnsParameters) {
+    constructor(parameters: IColumnsParameters) {
         this._services = parameters.services;
         this._checklist = parameters.checklist;
         this._deleteColumnDefinition = this._getDeleteColumnDefinition();

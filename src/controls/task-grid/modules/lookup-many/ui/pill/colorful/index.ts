@@ -1,1 +1,1 @@
-export * from './LookupManyUiColorfulPill';
+export * from './PillColorful';

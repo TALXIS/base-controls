@@ -1,9 +1,9 @@
 import React from 'react';
 import { useDatasetControl } from '@controls/dataset-control';
 import {
-    createAggregationModule, createCellSelectionModule, createClipboardModule, createEditingModule, createFilteringModule, createGroupingModule,
+    Grid, createAggregationModule, createCellSelectionModule, createClipboardModule, createEditingModule, createFilteringModule, createGroupingModule,
     createLicenseModule, createRowSelectionModule, createSortingModule, IGrid, IGridCellSelectionOptions, IGridClipboardOptions, IGridColDef,
-    IGridColumnContext, IGridColumnModeControl, IGridModule, IAggregationModuleParameters, IGroupingModuleParameters, ServerSideGrid,
+    IGridColumnContext, IGridColumnModeControl, IGridModule, IAggregationModuleParameters, IGroupingModuleParameters,
 } from '@controls/grid';
 
 /** The grid's setup a view carries in `control.parameters`. */
@@ -41,7 +41,7 @@ export interface IPcfDatasetControlGridProps {
 export const PcfDatasetControlGrid = (props: IPcfDatasetControlGridProps) => {
     const view = useDatasetControl().getView();
     const parameters = (view?.control?.parameters ?? {}) as IPcfDatasetControlGridParameters;
-    return <ServerSideGrid
+    return <Grid.ServerSide
         key={view?.id}
         stateKey="grid"
         modules={props.modules}

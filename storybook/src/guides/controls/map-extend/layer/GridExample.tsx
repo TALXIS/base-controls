@@ -1,5 +1,5 @@
 import React from 'react'
-import { DatasetControl, ILeafletComponents, LeafletMap, LeafletUiComponents } from '@talxis/base-controls'
+import { DatasetControl, ILeafletComponents, Map } from '@talxis/base-controls'
 import { Toggle } from '@fluentui/react'
 import { loadStores } from './stores'
 import { DeliveriesLayer } from './DeliveriesLayer'
@@ -11,17 +11,17 @@ const GridExample = () => {
 
     const components: ILeafletComponents = {
         map: {
-            onRender: props => LeafletUiComponents.onRender({ ...props, children: <>
+            onRender: props => <Map.Leaflet.Ui.Map.Container {...props}>
                 {props.children}
                 {showDeliveries && <DeliveriesLayer />}
-            </> }),
+            </Map.Leaflet.Ui.Map.Container>,
         },
     }
 
     return <div>
         <Toggle label="Today's deliveries" inlineLabel checked={showDeliveries} onChange={(_, checked) => setShowDeliveries(!!checked)} />
         <DatasetControl onLoad={loadStores}>
-            <LeafletMap fieldMapping={FIELD_MAPPING} height='440px' components={components} />
+            <Map.Leaflet fieldMapping={FIELD_MAPPING} height='440px' components={components} />
         </DatasetControl>
     </div>
 }

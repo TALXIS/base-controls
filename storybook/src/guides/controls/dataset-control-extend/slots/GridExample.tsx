@@ -1,7 +1,6 @@
 import React from 'react'
 import {
-    ClientSideGrid, DatasetControl, DatasetControlUiEmptyStateComponents, DatasetControlUiQuickFindComponents,
-    DatasetControlUiViewSwitcherComponents, IDatasetControlViewsStore,
+    Grid, DatasetControl, IDatasetControlViewsStore, MenuButton,
 } from '@talxis/base-controls'
 import { Operators, Type } from '@talxis/base-controls/data'
 import { createTicketsProvider, HIGH, RESOLVED } from './tickets'
@@ -22,20 +21,20 @@ const GridExample = () => <DatasetControl onLoad={loadTickets}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher components={{
-                onRender: props => DatasetControlUiViewSwitcherComponents.onRender({ ...props, iconName: 'Headset' }),
+                onRender: props => <MenuButton {...props} iconName='Headset' />,
             }} />
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind components={{
-                onRenderTextField: props => DatasetControlUiQuickFindComponents.onRenderTextField({ ...props, placeholder: 'Ticket or customer' }),
+                onRenderTextField: props => <DatasetControl.Ui.QuickFind.TextField {...props} placeholder='Ticket or customer' />,
             }} />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors components={{
+        <Grid.ClientSide enableOptionSetColors components={{
             overlays: {
                 emptyState: {
-                    onRenderText: props => DatasetControlUiEmptyStateComponents.onRenderText({ ...props, text: 'No tickets match. Try a customer, such as Contoso.' }),
+                    onRenderText: props => <DatasetControl.Ui.EmptyState.Text {...props} text='No tickets match. Try a customer, such as Contoso.' />,
                 },
             },
         }} />

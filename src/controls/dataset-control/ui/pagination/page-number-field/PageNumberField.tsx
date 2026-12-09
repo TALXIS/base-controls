@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { DatasetControlUiPageNumberFieldComponents, IDatasetControlUiPageNumberFieldComponents } from "./components";
-import { getDatasetControlUiPageNumberFieldStyles } from "./styles";
+import { PageNumberFieldComponents, IPageNumberFieldComponents } from "./components";
+import { getPageNumberFieldStyles } from "./styles";
+import { TextField } from "./text-field";
 
 /** Props for the page number field, as plain UI. */
-export interface IDatasetControlUiPageNumberFieldProps {
+export interface IPageNumberFieldProps {
     /** The page drawn as the current one. */
     pageNumber: number;
     /** Names the field for screen readers. */
@@ -13,14 +14,13 @@ export interface IDatasetControlUiPageNumberFieldProps {
     /** Called with the page the user typed, on Enter or when the field loses focus. */
     onMoveTo: (pageNumber: number) => void;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiPageNumberFieldComponents>;
+    components?: Partial<IPageNumberFieldComponents>;
 }
 
-/** The current page's number, which the user can overwrite to go to another page. */
-export const DatasetControlUiPageNumberField = (props: IDatasetControlUiPageNumberFieldProps) => {
-    const components = { ...DatasetControlUiPageNumberFieldComponents, ...props.components };
+const PageNumberFieldRoot = (props: IPageNumberFieldProps) => {
+    const components = { ...PageNumberFieldComponents, ...props.components };
     const [text, setText] = useState<string>();
-    const styles = useMemo(() => getDatasetControlUiPageNumberFieldStyles(), []);
+    const styles = useMemo(() => getPageNumberFieldStyles(), []);
 
     const commit = () => {
         const pageNumber = Number(text);
@@ -41,3 +41,8 @@ export const DatasetControlUiPageNumberField = (props: IDatasetControlUiPageNumb
         onCancel: () => setText(undefined),
     });
 };
+
+/** The current page's number, which the user can overwrite to go to another page. */
+export const PageNumberField = Object.assign(PageNumberFieldRoot, {
+    TextField,
+});

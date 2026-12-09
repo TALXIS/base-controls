@@ -24,7 +24,7 @@ class MemoryMarkersStore implements IMarkersStore {
     }
 }
 
-/** Markers kept in the `markers` table you pass. */
+/** MarkersNamespace kept in the `markers` table you pass. */
 export const createMemoryMarkersModule = (parameters: IMemoryMarkersModuleParameters): IMarkersModule => {
     const { markers, ...moduleParameters } = parameters;
     return createMarkersModule({ ...moduleParameters, createStore: () => new MemoryMarkersStore(markers) });

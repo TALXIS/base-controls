@@ -1,5 +1,5 @@
 import React from 'react'
-import { App, ClientSideGrid, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, usePcfContext } from '@talxis/base-controls'
+import { Grid, App, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, usePcfContext } from '@talxis/base-controls'
 import { LanguagePicker } from './LanguagePicker'
 import { ILanguage, LANGUAGES } from './languages'
 import { loadOrders } from './orders'
@@ -19,7 +19,7 @@ const Orders = (props: { language: ILanguage }) => {
             </DatasetControl.Header.End>
         </DatasetControl.Header>
         <DatasetControl.Body>
-            <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule(), createFilteringModule()]} />
+            <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule(), createFilteringModule()]} />
         </DatasetControl.Body>
         <DatasetControl.Footer>
             <DatasetControl.Footer.Start>

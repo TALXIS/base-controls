@@ -1,21 +1,23 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
 
-import { DependenciesUiCountComponents, IDependenciesUiCountComponents } from "./components";
-import { getDependenciesUiCountStyles } from "./styles";
+import { CountComponents, ICountComponents } from "./components";
+import { getCountStyles } from "./styles";
+import { CountIcon } from "./icon";
+import { CountArrow } from "./arrow";
+import { CountText } from "./count/CountText";
 
-export interface IDependenciesUiCountProps {
+export interface ICountProps {
     direction: 'predecessors' | 'successors';
     count: number;
-    components?: Partial<IDependenciesUiCountComponents>;
+    components?: Partial<ICountComponents>;
 }
 
-/** How many dependencies a task has in one direction. */
-export const DependenciesUiCount = (props: IDependenciesUiCountProps) => {
+const CountRoot = (props: ICountProps) => {
     const { direction, count } = props;
-    const components = { ...DependenciesUiCountComponents, ...props.components };
+    const components = { ...CountComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getDependenciesUiCountStyles(theme), [theme]);
+    const styles = useMemo(() => getCountStyles(theme), [theme]);
 
     if (count === 0) {
         return null;
@@ -29,3 +31,13 @@ export const DependenciesUiCount = (props: IDependenciesUiCountProps) => {
         </>,
     });
 };
+
+/** How many dependencies a task has in one direction. */
+export const Count = Object.assign(CountRoot, {
+    /** A link icon before the count. */
+    Icon: CountIcon,
+    /** An arrow pointing down for predecessors and up for successors. */
+    Arrow: CountArrow,
+    /** The number of dependencies as text. */
+    Count: CountText,
+});

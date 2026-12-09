@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import { useAppTheme } from "@theme";
 import { IUiCommandGroup } from "@ui";
-import { IDatasetControlUiViewSwitcherComponents, DatasetControlUiViewSwitcherComponents } from "./components";
-import { getDatasetControlUiViewSwitcherStyles } from "./styles";
+import { IViewSwitcherComponents, ViewSwitcherComponents } from "./components";
+import { getViewSwitcherStyles } from "./styles";
 
 /** Props for the view switcher, as plain UI. */
-export interface IDatasetControlUiViewSwitcherProps {
+export interface IViewSwitcherProps {
     /** The current view's name. */
     text: string;
     /** The views under their group titles, then the commands under no title. */
@@ -16,14 +16,14 @@ export interface IDatasetControlUiViewSwitcherProps {
     onMenuOpen?: () => void;
     disabled?: boolean;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiViewSwitcherComponents>;
+    components?: Partial<IViewSwitcherComponents>;
 }
 
 /** A button named after the current view, opening the list of views. */
-export const DatasetControlUiViewSwitcher = (props: IDatasetControlUiViewSwitcherProps) => {
-    const components = { ...DatasetControlUiViewSwitcherComponents, ...props.components };
+export const ViewSwitcher = (props: IViewSwitcherProps) => {
+    const components = { ...ViewSwitcherComponents, ...props.components };
     const appTheme = useAppTheme();
-    const styles = useMemo(() => getDatasetControlUiViewSwitcherStyles(appTheme), [appTheme]);
+    const styles = useMemo(() => getViewSwitcherStyles(appTheme), [appTheme]);
 
     return components.onRender({
         className: styles.viewSwitcher,

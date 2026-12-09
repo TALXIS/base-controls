@@ -6,7 +6,9 @@ import { useField } from "../field";
 import { useDisabledContext } from "../../ui/cell";
 import { ControlComponents, IControlComponents } from "./components";
 import { ControlComponentContext, useControlComponents } from "./context";
+import { ControlRenderer } from "./renderer";
 
+/** Props for `Form.Control`. */
 export interface IControlProps {
     id?: string;
     disabled?: boolean;
@@ -30,7 +32,7 @@ const BoundControl = (props: IControlProps & { field: IField }) => {
     })}</>
 }
 
-export const Control = (props: IControlProps) => {
+const ControlRoot = (props: IControlProps) => {
     const { disabled = false } = props;
     const field = useField();
     const disabledContext = useDisabledContext();
@@ -47,3 +49,9 @@ export const Control = (props: IControlProps) => {
         <BoundControl {...props} field={field} />
     </ControlComponentContext.Provider>
 }
+
+/** The control of the field around it, with its validation error. */
+export const Control = Object.assign(ControlRoot, {
+    /** The field's control, chosen by its data type. */
+    Renderer: ControlRenderer,
+});

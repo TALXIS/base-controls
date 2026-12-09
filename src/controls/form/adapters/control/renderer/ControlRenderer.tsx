@@ -31,6 +31,7 @@ const getControlValue = (column: IColumn, value: any): any => {
     }
 }
 
+/** The field's control, chosen by its data type. */
 export const ControlRenderer = (props: IControlRenderProps) => {
     const { disabled, field } = props;
     const form = useForm();

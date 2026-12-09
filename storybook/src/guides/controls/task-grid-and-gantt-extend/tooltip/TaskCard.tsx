@@ -1,18 +1,18 @@
 import React from 'react'
-import { TaskTooltip } from '@talxis/base-controls/gantt'
+import { TaskGantt } from '@talxis/base-controls/gantt'
 
-export const TaskCard = () => <TaskTooltip.Callout>
-    <TaskTooltip.Header />
-    <TaskTooltip.Body>
-        <TaskTooltip.FieldList>
-            <TaskTooltip.Field columnName='owner' iconName='Contact' />
-            <TaskTooltip.Field columnName='reviewer' iconName='ReviewSolid' />
-            <TaskTooltip.Progress />
-        </TaskTooltip.FieldList>
-    </TaskTooltip.Body>
-    <TaskTooltip.Footer>
-        <TaskTooltip.FieldList>
-            <TaskTooltip.DateRange />
-        </TaskTooltip.FieldList>
-    </TaskTooltip.Footer>
-</TaskTooltip.Callout>
+export const TaskCard = () => <TaskGantt.TaskTooltip.Callout>
+    <TaskGantt.TaskTooltip.Header />
+    <TaskGantt.TaskTooltip.Ui.Body>
+        <TaskGantt.TaskTooltip.FieldList>
+            <TaskGantt.TaskTooltip.Field columnName='owner' iconName='Contact' />
+            <TaskGantt.TaskTooltip.Field columnName='reviewer' iconName='ReviewSolid' />
+            <TaskGantt.TaskTooltip.Progress />
+        </TaskGantt.TaskTooltip.FieldList>
+    </TaskGantt.TaskTooltip.Ui.Body>
+    <TaskGantt.TaskTooltip.Ui.Footer>
+        <TaskGantt.TaskTooltip.FieldList>
+            <TaskGantt.TaskTooltip.DateRange />
+        </TaskGantt.TaskTooltip.FieldList>
+    </TaskGantt.TaskTooltip.Ui.Footer>
+</TaskGantt.TaskTooltip.Callout>

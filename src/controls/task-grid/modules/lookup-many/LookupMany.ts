@@ -9,10 +9,13 @@ import type { ITaskGridServiceMap } from "../../services";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { TaskColumnValues } from "../../runtime/column-values";
 import { LOOKUP_MANY_LABELS } from "./labels";
-import { LookupManyCell } from "./adapters/lookup-many-cell";
-import { LookupManyCellEditor } from "./adapters/lookup-many-cell-editor";
-import { LookupManyColumnHeader } from "./adapters/lookup-many-column-header";
-import type { ILookupManyUiEditorPopupComponents, ILookupManyUiFilterComponents, ILookupManyUiPillsComponents, ILookupManyUiSelectComponents } from "./ui";
+import { Cell } from "./adapters/cell";
+import { CellEditor } from "./adapters/cell-editor";
+import { ColumnHeader } from "./adapters/column-header";
+import type { IEditorPopupComponents } from "./ui/editor-popup";
+import type { IFilterComponents } from "./ui/filter";
+import type { IPillsComponents } from "./ui/pills";
+import type { ISelectComponents } from "./ui/select";
 
 type Reference = ComponentFramework.EntityReference;
 type Condition = ComponentFramework.PropertyHelper.DataSetApi.ConditionExpression;
@@ -61,13 +64,13 @@ export interface ILookupManyStore<TColumn extends ILookupManyColumn = ILookupMan
 /** The replaceable parts of what the lookup-many columns draw, by the piece they belong to. */
 export interface ILookupManyComponents {
     /** The records in a cell. */
-    cell?: Partial<ILookupManyUiPillsComponents>;
+    cell?: Partial<IPillsComponents>;
     /** The picker a cell is edited in. */
-    editor?: Partial<ILookupManyUiSelectComponents>;
+    editor?: Partial<ISelectComponents>;
     /** The box the editor pops out in over the cell. */
-    editorPopup?: Partial<ILookupManyUiEditorPopupComponents>;
+    editorPopup?: Partial<IEditorPopupComponents>;
     /** A column's filter callout. */
-    filter?: Partial<ILookupManyUiFilterComponents>;
+    filter?: Partial<IFilterComponents>;
 }
 
 export interface ILookupManyParameters<TColumn extends ILookupManyColumn = ILookupManyColumn> {
@@ -262,9 +265,9 @@ export class LookupMany<TColumn extends ILookupManyColumn = ILookupManyColumn> i
             if (!this.getColumn(colDef.colId!)) {
                 continue;
             }
-            colDef.cellRenderer = LookupManyCell;
-            colDef.cellEditor = LookupManyCellEditor;
-            colDef.headerComponent = LookupManyColumnHeader;
+            colDef.cellRenderer = Cell;
+            colDef.cellEditor = CellEditor;
+            colDef.headerComponent = ColumnHeader;
             colDef.cellEditorPopup = true;
             colDef.cellEditorPopupPosition = 'over';
             colDef.suppressKeyboardEvent = this._suppressKeyboardEvent;

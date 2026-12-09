@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from "react";
-import { HeaderItemContext } from "../header-item/context";
+import { HeaderItemContext } from "./item/context";
 
 /** What a part inside `DatasetControl.Header` can ask of the header. */
 export interface IDatasetControlHeader {

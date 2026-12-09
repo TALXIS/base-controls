@@ -1,2 +1,2 @@
-export * from './MarkerUiLine';
+export * from './Line';
 export * from './components';

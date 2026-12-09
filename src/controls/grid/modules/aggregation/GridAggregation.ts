@@ -5,15 +5,15 @@ import { AggregationFunction, IColumn, IDataProvider, IInternalDataProvider, IRe
 import { LabelsOf } from "@labels";
 import { GRID_AGGREGATION_LABELS } from "./labels";
 import { IGridAggregationComponents } from "./components";
-import { IGridCellLoading, IGridCellRowResult } from "../../adapters/cells/root/GridCells";
-import { IGridRowHeight } from "../../adapters/rows/GridRows";
-import { RowError } from "../../adapters/rows/error";
+import { IGridCellLoading, IGridCellRowResult } from "../../adapters/cell/root/Cells";
+import { IGridRowHeight } from "../../adapters/row/Rows";
+import { RowError } from "../../adapters/row/error";
 import { IGridAgGridOptions } from "../../runtime/grid";
-import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
+import { EmptyRenderer } from "../../adapters/cell/empty-renderer/EmptyRenderer";
 import { TotalCell } from "./adapters/total-cell/TotalCell";
 import { AggregateCell } from "./adapters/aggregate-cell/AggregateCell";
-import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
-import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
 import { IGridAggregationServiceRegistry } from "./interfaces";
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridAgTheme } from "../../runtime/theme";
@@ -210,7 +210,7 @@ export class GridAggregation implements IGridAggregation {
             if (params.data && this._isTotalRecord(params.data)) {
                 return column?.aggregation?.aggregationFunction
                     ? { component: TotalCell }
-                    : { component: CellEmptyRenderer };
+                    : { component: EmptyRenderer };
             }
             if (params.data && this._isGroupRecord(params.data) && this._isColumnAggregated(column)) {
                 return { component: AggregateCell };
@@ -251,7 +251,7 @@ export class GridAggregation implements IGridAggregation {
 
 
     /** What the column is totalling, for the header's tooltip. */
-    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader): void => {
+    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IColumnHeader): void => {
         const column = header.getColumn();
         const aggregationFunction = column?.aggregation?.aggregationFunction;
         if (!column || !aggregationFunction || this._services.get('gridServices').get('grid').modules.find('grouping')?.isColumnGrouped(column)) {
@@ -266,7 +266,7 @@ export class GridAggregation implements IGridAggregation {
     };
 
     /** The totals a column's menu offers, with the current one checked. */
-    private _onMenuSection = (sections: IColumnMenuSection[], header: IGridColumnHeader): void => {
+    private _onMenuSection = (sections: IColumnMenuSection[], header: IColumnHeader): void => {
         const column = header.getColumn();
         const supported = column?.metadata?.SupportedAggregations ?? [];
         if (!column || !this.canAggregateColumn(column) || !supported.length) {

@@ -1,1 +1,1 @@
-export * from './SelectionCheckbox';
+export * from './Checkbox';

@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getRowSelectionUiCheckboxStyles = () => mergeStyleSets({
+export const getCheckboxStyles = () => mergeStyleSets({
     container: {
         width: '100%',
         height: '100%',

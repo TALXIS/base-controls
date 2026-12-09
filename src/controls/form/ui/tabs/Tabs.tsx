@@ -1,17 +1,18 @@
 import * as React from "react";
-import { FormUiTabComponents, type IFormUiTabsComponents } from "./components";
+import { TabsComponents, type ITabsComponents } from "./components";
+import { TabsPivot } from "./pivot";
 
 export type TabLikeChild = React.ReactElement<{ id: string; label?: string; }>;
 
-export interface IFormTabsProps {
+export interface ITabsProps {
     expandedTab: string;
     onTabChange: (tabId: string) => void;
     children?: TabLikeChild | TabLikeChild[];
-    components?: Partial<IFormUiTabsComponents>;
+    components?: Partial<ITabsComponents>;
 }
 
-export const FormUiTabs = (props: IFormTabsProps) => {
-    const components = { ...FormUiTabComponents, ...props.components };
+const TabsRoot = (props: ITabsProps) => {
+    const components = { ...TabsComponents, ...props.components };
     const children = React.Children.toArray(props.children).filter(child => React.isValidElement(child)) as TabLikeChild[];
     const missingId = children.find(child => !child.props.id);
     if (missingId) {
@@ -24,3 +25,8 @@ export const FormUiTabs = (props: IFormTabsProps) => {
         onSelect: props.onTabChange,
     });
 };
+
+export const Tabs = Object.assign(TabsRoot, {
+    /** The headers as a Fluent pivot, with the expanded tab's content below. */
+    Pivot: TabsPivot,
+});

@@ -1,14 +1,15 @@
 import { ReactNode } from "react";
-import { ITooltipUiCalloutComponents, TooltipUiCallout } from "../../../../ui/tooltip";
-import { useTaskTooltip } from "../task-tooltip-surface/context";
+import { ITooltipCalloutComponents } from "../../../../ui/tooltip/callout";
+import { useTaskTooltip } from "../surface/context";
+import { TaskGanttUi } from "../../../../ui";
 
-export interface ITaskTooltipCalloutProps {
+export interface ICalloutProps {
     children?: ReactNode;
-    components?: Partial<ITooltipUiCalloutComponents>;
+    components?: Partial<ITooltipCalloutComponents>;
 }
 
 /** The callout the tooltip is drawn in, next to the pointer. */
-export const TaskTooltipCallout = (props: ITaskTooltipCalloutProps) => {
+export const Callout = (props: ICalloutProps) => {
     const { target } = useTaskTooltip();
-    return <TooltipUiCallout target={target} components={props.components}>{props.children}</TooltipUiCallout>;
+    return <TaskGanttUi.Tooltip.Callout target={target} components={props.components}>{props.children}</TaskGanttUi.Tooltip.Callout>;
 };

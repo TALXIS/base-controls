@@ -13,7 +13,7 @@ import { createMemoryRecord, DatasetControl, useDataProvider, useDataProviderEve
 
 ```tsx
 import ReactDOM from 'react-dom'
-import { App, ClientSideGrid, createEditingModule, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, App, createEditingModule, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 import { PrimaryButton, Text } from '@fluentui/react'
 
@@ -52,7 +52,7 @@ const Summary = () => {
 
 const Order = () => <DatasetControl onLoad={async () => ({ provider: createOrder() })} height='400px'>
     <DatasetControl.Body>
-        <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />
+        <Grid.ClientSide modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start><Summary /></DatasetControl.Footer.Start>

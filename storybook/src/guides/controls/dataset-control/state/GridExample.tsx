@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
-import { ClientSideGrid, createSortingModule, DatasetControl, StateProvider } from '@talxis/base-controls'
+import { Grid, createSortingModule, DatasetControl, StateProvider } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 
 const GridExample = () => {
@@ -14,7 +14,7 @@ const GridExample = () => {
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors modules={[createSortingModule()]} />
+                <Grid.ClientSide enableOptionSetColors modules={[createSortingModule()]} />
             </DatasetControl.Body>
             <DatasetControl.Footer>
                 <DatasetControl.Footer.End>

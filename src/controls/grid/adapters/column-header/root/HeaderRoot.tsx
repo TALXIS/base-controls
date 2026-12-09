@@ -3,7 +3,7 @@ import { Column } from "ag-grid-community";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { useRerender } from "@core";
 import { useGridService } from "../../../useGridService";
-import { IGridColumnHeadersEvents } from "./GridColumnHeaders";
+import { IColumnHeadersEvents } from "./ColumnHeaders";
 import { GridColumnHeaderContext, GridColumnHeaderRevisionContext } from "./context";
 
 /** What a column header is drawn from, of everything AG Grid hands a header component. */
@@ -14,19 +14,19 @@ export interface IColumnHeaderParams {
     eGridHeader?: HTMLElement;
 }
 
-export interface IColumnHeaderRootProps extends IColumnHeaderParams {
+export interface IHeaderRootProps extends IColumnHeaderParams {
     children?: React.ReactNode;
 }
 
 /** What makes a header a header of this grid: everything inside it belongs to one column. */
-export const ColumnHeaderRoot = (props: IColumnHeaderRootProps) => {
+export const HeaderRoot = (props: IHeaderRootProps) => {
     const headers = useGridService('columns').headers;
     const header = useMemo(
         () => headers.createHeader({ column: props.column, element: props.eGridHeader }),
         [headers, props.column, props.eGridHeader]);
     const { rerender: redraw, revision } = useRerender();
 
-    useEventEmitter<IGridColumnHeadersEvents>(headers.events, 'onRenderRequested', redraw);
+    useEventEmitter<IColumnHeadersEvents>(headers.events, 'onRenderRequested', redraw);
 
     return <GridColumnHeaderContext.Provider value={header}>
         <GridColumnHeaderRevisionContext.Provider value={revision}>{props.children}</GridColumnHeaderRevisionContext.Provider>

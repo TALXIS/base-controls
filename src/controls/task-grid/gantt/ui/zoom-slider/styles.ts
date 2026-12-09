@@ -1,7 +1,7 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
 import { getTextColorForBackground } from "@theme";
 
-export const getGanttUiZoomSliderStyles = (theme: ITheme, disabled?: boolean) => {
+export const getZoomSliderStyles = (theme: ITheme, disabled?: boolean) => {
     const iconColor = encodeURIComponent(disabled ? theme.palette.neutralSecondary : getTextColorForBackground(theme.palette.themePrimary));
     return mergeStyleSets({
         root: {

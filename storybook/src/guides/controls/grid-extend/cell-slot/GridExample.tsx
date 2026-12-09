@@ -1,14 +1,14 @@
 import React from 'react'
-import { CellUiValueRendererComponents, ClientSideGrid, DatasetControl, ICellRendererComponents, IGrid } from '@talxis/base-controls'
+import { Grid, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
 import { createDealsProvider } from './deals'
 
-const probabilityCell: ICellRendererComponents = {
+const probabilityCell: IGridCellRendererComponents = {
     columnControl: {
         onRender: (props, defaultRender) => defaultRender({
             ...props,
             components: {
                 ...props.components,
-                onRenderText: text => CellUiValueRendererComponents.onRenderText({ ...text, text: text.isPlaceholder ? text.text : `${text.text} %` }),
+                onRenderText: text => <Grid.Ui.ValueRenderer.Text {...text} text={text.isPlaceholder ? text.text : `${text.text} %`} />,
             },
         }),
     },
@@ -23,6 +23,6 @@ const onSetup = (grid: IGrid) => grid.services.get('columns').hooks.columnDefini
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors onSetup={onSetup} />
+        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} />
     </DatasetControl.Body>
 </DatasetControl>

@@ -1,1 +1,1 @@
-export * from './GoogleMapsMarkers';
+export * from './Markers';

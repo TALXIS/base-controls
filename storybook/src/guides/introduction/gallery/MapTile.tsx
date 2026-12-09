@@ -1,4 +1,4 @@
-import { DatasetControl, LeafletMap, useTheme } from '@talxis/base-controls'
+import { Map, DatasetControl, useTheme } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const STORES = [
@@ -28,7 +28,7 @@ const DARK_TILES = {
     attribution: 'Tiles &copy; Esri',
 }
 
-const StoreMap = () => <LeafletMap fieldMapping={{ latitude: 'lat', longitude: 'lng' }} height='100%' {...(useTheme().isInverted ? DARK_TILES : {})} />
+const StoreMap = () => <Map.Leaflet fieldMapping={{ latitude: 'lat', longitude: 'lng' }} height='100%' {...(useTheme().isInverted ? DARK_TILES : {})} />
 
 export const MapTile = () => <DatasetControl onLoad={loadStores} height='100%'>
     <StoreMap />

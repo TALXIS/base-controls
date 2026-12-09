@@ -1,10 +1,10 @@
 import React from 'react'
-import { IRibbonCommand, IRibbonComponents, Ribbon, RibbonUiCommandBarComponents } from '@talxis/base-controls'
+import { IRibbonCommand, IRibbonComponents, Ribbon } from '@talxis/base-controls'
 import { Label, Stack, Text } from '@fluentui/react'
 
 const ICONS_ONLY: IRibbonComponents = {
     commandBar: {
-        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true })) }),
+        onRender: props => <Ribbon.Ui.CommandBar.Commands {...props} commands={props.commands.map(command => ({ ...command, iconOnly: true }))} />,
     },
 }
 

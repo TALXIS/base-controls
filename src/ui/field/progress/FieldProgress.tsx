@@ -3,6 +3,7 @@ import { useMemo } from "react";
 
 import { IFieldProgressComponents, FieldProgressComponents } from "./components";
 import { getFieldProgressStyles } from "./styles";
+import { ProgressBar } from "./bar";
 
 export interface IFieldProgressProps {
     /** From 0 to 100. */
@@ -14,8 +15,7 @@ export interface IFieldProgressProps {
     components?: Partial<IFieldProgressComponents>;
 }
 
-/** A bar filled to the progress, with the progress after it. */
-export const FieldProgress = (props: IFieldProgressProps) => {
+const FieldProgressRoot = (props: IFieldProgressProps) => {
     const components = { ...FieldProgressComponents, ...props.components };
     const theme = useTheme();
     const styles = useMemo(() => getFieldProgressStyles(theme), [theme]);
@@ -29,3 +29,8 @@ export const FieldProgress = (props: IFieldProgressProps) => {
         </>,
     });
 };
+
+/** A bar filled to the progress, with the progress after it. */
+export const FieldProgress = Object.assign(FieldProgressRoot, {
+    Bar: ProgressBar,
+});

@@ -2,14 +2,15 @@ import { useGridService } from "../../../useGridService";
 import { useLabels } from "@labels";
 import { GRID_LABELS } from "../../../labels";
 import { useGridCell } from "../root/context";
-import { CellUi, ICellUiLockIconComponents } from "../../../ui/cells";
+import { ILockIconComponents } from "../../../ui/cell/lock-icon";
+import { GridUi } from "../../../ui";
 
-export interface ICellLockIconProps {
-    components?: Partial<ICellUiLockIconComponents>;
+export interface ILockIconProps {
+    components?: Partial<ILockIconComponents>;
 }
 
 /** What says a cell is locked for its record, where its column is not. */
-export const CellLockIcon = (props: ICellLockIconProps) => {
+export const LockIcon = (props: ILockIconProps) => {
     const cell = useGridCell();
     const locks = useGridService('grid').modules.find('editing')?.locks;
     const labels = useLabels(GRID_LABELS);
@@ -18,5 +19,5 @@ export const CellLockIcon = (props: ICellLockIconProps) => {
     if (locks?.getCellLockLevel(cell.getRecord(), cell.getColumnName()) !== 'cell') {
         return null;
     }
-    return <CellUi.LockIcon message={labels.get('grid.valueLocked')} alignment={cell.getAlignment()} components={props.components} />;
+    return <GridUi.Cell.LockIcon message={labels.get('grid.valueLocked')} alignment={cell.getAlignment()} components={props.components} />;
 };

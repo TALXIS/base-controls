@@ -1,9 +1,9 @@
 import * as React from "react";
-import type { IFormUiColumnProps } from "./Column";
+import type { IColumnProps } from "./Column";
 
-export const ColumnContext = React.createContext<IFormUiColumnProps | null>(null);
+export const ColumnContext = React.createContext<IColumnProps | null>(null);
 
-export const useColumnContext = (componentName: string): IFormUiColumnProps => {
+export const useColumnContext = (componentName: string): IColumnProps => {
     const context = React.useContext(ColumnContext);
     if (context === null) {
         throw new Error(`[Form] ${componentName} must be rendered inside Column.`);

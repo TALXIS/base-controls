@@ -1,11 +1,11 @@
 import { EventEmitter } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
-import type { IForm } from "../../../runtime/interfaces";
-import type { IFormTab } from "../../tab/FormTab";
-import type { IFormControl } from "../../control/FormControl";
+import type { IForm } from "../../runtime/interfaces";
+import type { ITab } from "../tab/Tab";
+import type { IFormControl } from "../control/Control";
 
 /** What a section raises. */
-export interface IFormSectionEvents {
+export interface ISectionEvents {
     /** Fires when the section is shown or hidden. */
     onVisibleChanged: (visible: boolean) => void;
     /** Fires when the section's label changes. */
@@ -13,11 +13,11 @@ export interface IFormSectionEvents {
 }
 
 /** A titled group of controls. */
-export interface IFormSection {
-    readonly events: IEventSubscriber<IFormSectionEvents>;
+export interface ISection {
+    readonly events: IEventSubscriber<ISectionEvents>;
     getName(): string;
     /** The tab the section is drawn in, if any. */
-    getTab(): IFormTab | undefined;
+    getTab(): ITab | undefined;
     getLabel(): string | undefined;
     setLabel(label: string): void;
     isVisible(): boolean;
@@ -26,23 +26,23 @@ export interface IFormSection {
     getControls(): IFormControl[];
 }
 
-export interface IFormSectionParameters {
+export interface ISectionParameters {
     name: string;
     form: IForm;
-    tab?: IFormTab;
+    tab?: ITab;
     label?: string;
     visible?: boolean;
 }
 
-export class FormSection implements IFormSection {
-    public readonly events = new EventEmitter<IFormSectionEvents>();
+export class Section implements ISection {
+    public readonly events = new EventEmitter<ISectionEvents>();
     private _name: string;
     private _form: IForm;
-    private _tab?: IFormTab;
+    private _tab?: ITab;
     private _label?: string;
     private _visible: boolean;
 
-    constructor(parameters: IFormSectionParameters) {
+    constructor(parameters: ISectionParameters) {
         this._name = parameters.name;
         this._form = parameters.form;
         this._tab = parameters.tab;
@@ -54,7 +54,7 @@ export class FormSection implements IFormSection {
         return this._name;
     }
 
-    public getTab(): IFormTab | undefined {
+    public getTab(): ITab | undefined {
         return this._tab;
     }
 

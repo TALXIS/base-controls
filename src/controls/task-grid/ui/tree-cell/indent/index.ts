@@ -1,2 +1,2 @@
-export * from './TaskGridUiTreeCellIndent';
+export * from './CellIndent';
 export * from './components';

@@ -1,11 +1,11 @@
 import React from 'react'
-import { DatasetControl, IMapUiMarkerPinProps, LeafletMap, Map, useMapRecord } from '@talxis/base-controls'
+import { DatasetControl, Map, useMapRecord } from '@talxis/base-controls'
 import { loadStores, STATUSES } from './stores'
 
 //a component, so it may call React hooks
-const StorePin = (props: IMapUiMarkerPinProps) => {
+const StorePin = (props: React.ComponentProps<typeof Map.Ui.Marker.Pin>) => {
     const status = Number(useMapRecord().getValue('status'))
-    return <Map.Ui.MarkerPin {...props} color={STATUSES.find(option => option.Value === status)?.Color} />
+    return <Map.Ui.Marker.Pin {...props} color={STATUSES.find(option => option.Value === status)?.Color} />
 }
 
 const GridExample = () => <DatasetControl onLoad={loadStores} height='440px'>
@@ -15,6 +15,6 @@ const GridExample = () => <DatasetControl onLoad={loadStores} height='440px'>
         </DatasetControl.Header.Start>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <LeafletMap fieldMapping={{ latitude: 'lat', longitude: 'lng' }} components={{ marker: { pin: { onRenderPin: props => <StorePin {...props} /> } } }} />
+        <Map.Leaflet fieldMapping={{ latitude: 'lat', longitude: 'lng' }} components={{ marker: { pin: { onRenderPin: props => <StorePin {...props} /> } } }} />
     </DatasetControl.Body>
 </DatasetControl>

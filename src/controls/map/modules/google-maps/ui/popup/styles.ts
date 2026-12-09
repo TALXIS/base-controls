@@ -4,7 +4,7 @@ import { ITheme, mergeStyleSets } from "@fluentui/react";
 export const GOOGLE_MAPS_UI_POPUP_CLASS = 'talxis-google-maps-popup';
 
 //Google's own classes, styled to match the Gantt's tooltip callout
-export const getGoogleMapsUiPopupStyles = (theme: ITheme) => mergeStyleSets({
+export const getPopupStyles = (theme: ITheme) => mergeStyleSets({
     popup: {
         color: theme.semanticColors.bodyText,
         selectors: {

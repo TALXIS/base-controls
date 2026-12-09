@@ -1,18 +1,18 @@
 import { useRerender } from "@core";
 import { useLabels } from "@labels";
 import { useGridModule } from "../../../../useGridModule";
-import { ColumnHeaderRoot, IColumnHeaderParams } from "../../../../adapters/column-header/root/ColumnHeaderRoot";
-import { ColumnHeaderTheme } from "../../../../adapters/column-header/theme/ColumnHeaderTheme";
+import { HeaderRoot, IColumnHeaderParams } from "../../../../adapters/column-header/root/HeaderRoot";
+import { HeaderThemeAdapter } from "../../../../adapters/column-header/theme/HeaderThemeAdapter";
 import { GRID_GROUPING_LABELS } from "../../labels";
+import { IExpansionHeaderComponents } from "./components";
 import { GroupingUi } from "../../ui";
-import { IGroupExpansionHeaderComponents } from "./components";
 
-export interface IGroupExpansionHeaderProps extends IColumnHeaderParams {
-    components?: IGroupExpansionHeaderComponents;
+export interface IExpansionHeaderProps extends IColumnHeaderParams {
+    components?: IExpansionHeaderComponents;
 }
 
 /** Opens and closes the groups a level at a time. */
-export const GroupExpansionHeader = (props: IGroupExpansionHeaderProps) => {
+export const ExpansionHeader = (props: IExpansionHeaderProps) => {
     //the grouping module is loaded wherever this header draws
     const grouping = useGridModule('grouping');
     const labels = useLabels(GRID_GROUPING_LABELS);
@@ -25,8 +25,8 @@ export const GroupExpansionHeader = (props: IGroupExpansionHeaderProps) => {
     };
 
     //no container: it draws the menu button this column lacks
-    return <ColumnHeaderRoot {...props}>
-        <ColumnHeaderTheme>
+    return <HeaderRoot {...props}>
+        <HeaderThemeAdapter>
             <GroupingUi.ExpandCollapse
                 expandTitle={labels.get('gridGrouping.expandLevel')}
                 collapseTitle={labels.get('gridGrouping.collapseLevel')}
@@ -35,6 +35,6 @@ export const GroupExpansionHeader = (props: IGroupExpansionHeaderProps) => {
                 onExpand={() => onStepLevel(1)}
                 onCollapse={() => onStepLevel(-1)}
                 components={props.components?.expandCollapse} />
-        </ColumnHeaderTheme>
-    </ColumnHeaderRoot>;
+        </HeaderThemeAdapter>
+    </HeaderRoot>;
 };

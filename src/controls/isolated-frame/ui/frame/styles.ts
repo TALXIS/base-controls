@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getIsolatedFrameUiFrameStyles = (height?: string) => mergeStyleSets({
+export const getFrameStyles = (height?: string) => mergeStyleSets({
     frame: {
         display: 'block',
         width: '100%',

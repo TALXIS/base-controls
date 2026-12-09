@@ -1,14 +1,14 @@
-import { Form } from "../../../../Form";
-import { XrmTab } from "../xrm-tab";
+import { Tabs as FormTabs } from "../../../../adapters/tabs";
+import { Tab } from "../tab";
 import { useXrmTabs } from "./useXrmTabs";
-import { useXrmFormComponents } from "../xrm-form/context";
+import { useXrmFormComponents } from "../root/context";
 
-export const XrmTabs = () => {
+export const Tabs = () => {
     const tabs = useXrmTabs();
     const selectedTab = tabs.getExpandedTab();
     const components = useXrmFormComponents();
 
-    return <Form.Tabs components={components.tabs} expandedTab={selectedTab.id} onTabChange={(tabId) => tabs.setExpandedTab(tabId)}>
-        {tabs.getVisibleTabs().map(tab => <XrmTab id={tab.id} key={tab.id} tab={tab} label={tab.getLabel() ?? undefined} />)}
-    </Form.Tabs>
+    return <FormTabs components={components.tabs} expandedTab={selectedTab.id} onTabChange={(tabId) => tabs.setExpandedTab(tabId)}>
+        {tabs.getVisibleTabs().map(tab => <Tab id={tab.id} key={tab.id} tab={tab} label={tab.getLabel() ?? undefined} />)}
+    </FormTabs>
 }

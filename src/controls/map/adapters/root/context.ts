@@ -1,8 +1,8 @@
 import React from "react";
 import { IDataProviderEventListeners, IRecord } from "@talxis/client-libraries";
 import { useContextWithNullCheck, useEventEmitter, useRerender } from "@core";
-import type { IMap } from "./runtime/MapRuntime";
-import type { IMapModuleMap } from "./interfaces";
+import type { IMap } from "../../runtime/MapRuntime";
+import type { IMapModuleMap } from "../../interfaces";
 
 export const MapContext = React.createContext<IMap | null>(null);
 

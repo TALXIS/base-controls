@@ -3,7 +3,7 @@ import { mergeStyleSets } from "@fluentui/react"
 /** How far the list of errors grows before it scrolls. */
 const MAX_LIST_HEIGHT = 220;
 
-export const getRecordSaveUiErrorCalloutStyles = () => {
+export const getErrorCalloutStyles = () => {
     return mergeStyleSets({
         errorCallout: {
             '.ms-Callout-main': {

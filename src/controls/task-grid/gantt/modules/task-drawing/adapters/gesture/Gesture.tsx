@@ -5,11 +5,12 @@ import type { IGanttDragging } from "../../../../dragging";
 import { TASK_BAR_HEIGHT } from "../../../../tasks";
 import { GANTT_TASK_LINE_CLASS } from "../../../../chart";
 import { TASK_DRAWING_ARMED_CLASS } from "../../classNames";
-import { getCreateTarget, isCreateTarget, ITimelineCreateTarget } from "../../timelineGeometry";
-import { TaskDrawingUiPreview, ITaskDrawingUiPreviewProps } from "../../ui/preview";
+import { getCreateTarget, isCreateTarget, ITimelineCreateTarget } from "./timelineGeometry";
+import { IPreviewProps } from "../../ui/preview";
 import { useTimelineAutoScroll } from "./useTimelineAutoScroll";
+import { TaskDrawingUi } from "../../ui";
 
-export interface ITaskDrawingGestureProps {
+export interface IGestureProps {
     chart: GanttStatic;
     dragging: IGanttDragging;
 }
@@ -32,13 +33,13 @@ interface IPointer {
 }
 
 /** Listens for the drags that draw a task or its dates, and draws the preview. */
-export const TaskDrawingGesture = (props: ITaskDrawingGestureProps) => {
+export const Gesture = (props: IGestureProps) => {
     const { chart, dragging } = props;
     const gantt = useGantt();
     const taskDrawing = useGanttModule('taskDrawing');
     const timeline = gantt.services.get('timeline');
     const schedule = gantt.services.get('schedule');
-    const [preview, setPreview] = useState<Omit<ITaskDrawingUiPreviewProps, 'components'>>();
+    const [preview, setPreview] = useState<Omit<IPreviewProps, 'components'>>();
     const activeDragRef = useRef<IActiveDrag>();
     const pointerRef = useRef<IPointer>();
     const releaseDraggingRef = useRef<() => void>();
@@ -193,5 +194,5 @@ export const TaskDrawingGesture = (props: ITaskDrawingGestureProps) => {
         };
     }, [chart, listeners]);
 
-    return preview ? <TaskDrawingUiPreview {...preview} components={taskDrawing.getComponents().preview} /> : null;
+    return preview ? <TaskDrawingUi.Preview {...preview} components={taskDrawing.getComponents().preview} /> : null;
 };

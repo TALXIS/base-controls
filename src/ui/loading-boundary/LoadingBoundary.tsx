@@ -12,7 +12,7 @@ export interface ILoadingBoundaryProps {
 }
 
 /** A spinner with a text beside it while `isLoading`, otherwise the children. */
-export const LoadingBoundary = (props: ILoadingBoundaryProps) => {
+export const LoadingBoundaryRoot = (props: ILoadingBoundaryProps) => {
     const components = { ...LoadingBoundaryComponents, ...props.components };
     const styles = useMemo(() => getLoadingBoundaryStyles(), []);
     const labels = useLabels(LOADING_BOUNDARY_LABELS);

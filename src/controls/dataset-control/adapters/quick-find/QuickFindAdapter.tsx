@@ -1,26 +1,27 @@
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
-import { DatasetControlUi, IDatasetControlUiQuickFindComponents } from "../../ui";
+import { IQuickFindComponents } from "../../ui/quick-find";
 import { useDataProviderEvents } from "../root";
 import { useProvidePart, useRuntime } from "@controls/runtime-host";
 import type { IDatasetControl } from "../../runtime";
 import { QUICK_FIND_LABELS } from "./labels";
-import { DatasetControlQuickFind, IDatasetControlQuickFindEvents } from "./DatasetControlQuickFind";
+import { QuickFind, IQuickFindEvents } from "./QuickFind";
+import { DatasetControlUi } from "../../ui";
 
 /** Props for `DatasetControl.QuickFind`. */
-export interface IQuickFindProps {
+export interface IQuickFindAdapterProps {
     /** Replacements for the quick find's slots. */
-    components?: Partial<IDatasetControlUiQuickFindComponents>;
+    components?: Partial<IQuickFindComponents>;
 }
 
 /** Searches the provider for what the user types. */
-export const QuickFind = (props: IQuickFindProps) => {
+export const QuickFindAdapter = (props: IQuickFindAdapterProps) => {
     const provider = useDataProviderEvents(['onLoading']);
-    const quickFind = useProvidePart(useRuntime<IDatasetControl>(), 'quickFind', () => new DatasetControlQuickFind({ provider }));
+    const quickFind = useProvidePart(useRuntime<IDatasetControl>(), 'quickFind', () => new QuickFind({ provider }));
     const labels = useLabels(QUICK_FIND_LABELS);
     const { rerender } = useRerender();
 
-    useEventEmitter<IDatasetControlQuickFindEvents>(quickFind.events, 'onQueryChanged', rerender);
+    useEventEmitter<IQuickFindEvents>(quickFind.events, 'onQueryChanged', rerender);
 
     return <DatasetControlUi.QuickFind
         value={quickFind.getQuery()}

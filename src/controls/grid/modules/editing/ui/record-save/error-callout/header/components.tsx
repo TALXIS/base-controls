@@ -1,26 +1,29 @@
-import { Icon, Text } from "@fluentui/react";
+import { HeaderTitle } from "./title";
+import { HeaderIcon } from "./icon";
 
 /** What the header's icon is handed. */
-export interface IRecordSaveUiErrorCalloutHeaderIconRenderProps {
+export interface IHeaderIconRenderProps {
     className: string;
 }
 
 /** What the header's title is handed. */
-export interface IRecordSaveUiErrorCalloutHeaderTitleRenderProps {
+export interface IHeaderTitleRenderProps {
     className: string;
     text: string;
 }
 
 /** The replaceable pieces of the error callout's header. */
-export interface IRecordSaveUiErrorCalloutHeaderComponents {
+export interface ICalloutHeaderComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderIcon: (props: IRecordSaveUiErrorCalloutHeaderIconRenderProps) => JSX.Element | null;
-    onRenderTitle: (props: IRecordSaveUiErrorCalloutHeaderTitleRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Editing.Ui.RecordSave.ErrorCallout.Header.Icon`. */
+    onRenderIcon: (props: IHeaderIconRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Editing.Ui.RecordSave.ErrorCallout.Header.Title`. */
+    onRenderTitle: (props: IHeaderTitleRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IRecordSaveUiErrorCalloutHeaderComponents}. */
-export const RecordSaveUiErrorCalloutHeaderComponents: IRecordSaveUiErrorCalloutHeaderComponents = {
+/** The defaults for {@link ICalloutHeaderComponents}. */
+export const CalloutHeaderComponents: ICalloutHeaderComponents = {
     onRender: props => <div {...props} />,
-    onRenderIcon: props => <Icon className={props.className} iconName="StatusErrorFull" />,
-    onRenderTitle: props => <Text className={props.className} variant="mediumPlus">{props.text}</Text>,
+    onRenderIcon: props => <HeaderIcon {...props} />,
+    onRenderTitle: props => <HeaderTitle {...props} />,
 };

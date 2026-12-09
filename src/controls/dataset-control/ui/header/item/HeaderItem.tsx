@@ -1,13 +1,13 @@
 import { useContext, useMemo, useRef } from "react";
 import { getClassNames } from "@core";
 import { useCompactItem } from "@ui";
-import { IsolatedHeaderItemContext } from "../header/context";
+import { IsolatedHeaderItemContext } from "../context";
 import { HeaderItemContext } from "./context";
-import { getDatasetControlUiHeaderItemStyles } from "./styles";
+import { getHeaderItemStyles } from "./styles";
 
 /** The box around one child of a header region, which hides while another part has the header to itself. */
-export const DatasetControlUiHeaderItem = (props: { children?: React.ReactNode }) => {
-    const styles = useMemo(() => getDatasetControlUiHeaderItemStyles(), []);
+export const HeaderItem = (props: { children?: React.ReactNode }) => {
+    const styles = useMemo(() => getHeaderItemStyles(), []);
     const ref = useRef<HTMLDivElement>(null);
     const isolated = useContext(IsolatedHeaderItemContext);
     const isHidden = !!isolated && !ref.current?.contains(isolated);

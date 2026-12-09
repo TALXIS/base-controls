@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Decimal, FormUi, usePcfContext } from '@talxis/base-controls'
+import { Form, Decimal, usePcfContext } from '@talxis/base-controls'
 import { IInvoice, INVOICES } from './invoices'
 
 const GridExample = () => {
@@ -8,8 +8,8 @@ const GridExample = () => {
     const [invoices, setInvoices] = React.useState<IInvoice[]>(INVOICES)
     const setAmount = (id: string, amount: number | null) => setInvoices(current => current.map(invoice => invoice.id === id ? { ...invoice, amount } : invoice))
     return <Stack styles={{ root: { maxWidth: 520 } }}>
-        <FormUi.Section label="Open invoices" labelWidth={200} layout={{ lg: 1 }}>
-            {invoices.map(invoice => <FormUi.Cell key={invoice.id} id={invoice.id} label={`${invoice.customer} (${invoice.currency})`}>
+        <Form.Ui.Section label="Open invoices" labelWidth={200} layout={{ lg: 1 }}>
+            {invoices.map(invoice => <Form.Ui.Cell key={invoice.id} id={invoice.id} label={`${invoice.customer} (${invoice.currency})`}>
                 <Decimal
                     context={context}
                     parameters={{
@@ -21,7 +21,7 @@ const GridExample = () => {
                         },
                     }}
                     onNotifyOutputChanged={outputs => setAmount(invoice.id, typeof outputs.value === 'number' ? outputs.value : null)} />
-            </FormUi.Cell>)}
-        </FormUi.Section>
+            </Form.Ui.Cell>)}
+        </Form.Ui.Section>
     </Stack>
 }

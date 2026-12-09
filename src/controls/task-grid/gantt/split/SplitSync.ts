@@ -6,28 +6,28 @@ import type { IStateStore } from "@core";
 import type { ITaskRuntime } from "../../runtime";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import type { IGantt } from "../interfaces";
-import { GridGanttScrollSync } from "./GridGanttScrollSync";
-import { GridGanttHoverSync } from "./GridGanttHoverSync";
+import { ScrollSync } from "./ScrollSync";
+import { HoverSync } from "./HoverSync";
 
 const GANTT_SIZE_STATE_KEY = 'ganttSize';
 
-export interface IGridGanttSplitSyncParameters {
+export interface ISplitSyncParameters {
     taskRuntime: ITaskRuntime;
     /** Where the Split keeps the Gantt's share of the width. */
     state: IStateStore;
 }
 
 /** Keeps the grid and the Gantt beside it lined up and scrolled together. */
-export class GridGanttSplitSync {
+export class SplitSync {
     private _taskRuntime: ITaskRuntime;
     private _state: IStateStore;
     private _grid?: IGrid;
-    private _scrollSync?: GridGanttScrollSync;
-    private _hoverSync?: GridGanttHoverSync;
+    private _scrollSync?: ScrollSync;
+    private _hoverSync?: HoverSync;
     private _removers: (() => void)[];
 
     //made with the grid, before AG Grid reads its options
-    constructor(parameters: IGridGanttSplitSyncParameters) {
+    constructor(parameters: ISplitSyncParameters) {
         this._taskRuntime = parameters.taskRuntime;
         this._state = parameters.state;
         const datasetControl = this._taskRuntime.services.get('datasetControl');
@@ -71,9 +71,9 @@ export class GridGanttSplitSync {
         this._destroySync();
         const gridScroller = this._grid?.services.find('gridApi') && this._grid.services.get('viewport').getScrollElement();
         if (gridScroller) {
-            this._scrollSync = new GridGanttScrollSync(chart, gridScroller);
+            this._scrollSync = new ScrollSync(chart, gridScroller);
             const gridRoot = gridScroller.closest<HTMLElement>('.ag-root-wrapper');
-            this._hoverSync = gridRoot ? new GridGanttHoverSync(chart, gridRoot) : undefined;
+            this._hoverSync = gridRoot ? new HoverSync(chart, gridRoot) : undefined;
         }
     };
 

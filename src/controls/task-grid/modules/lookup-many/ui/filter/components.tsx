@@ -1,11 +1,13 @@
-import { IOptionSet, OptionSet } from "@fields/option-set";
-import { TextField } from "@fields/text-field";
-import type { IFilteringUiCalloutComponents } from "@controls/grid";
-import type { ILookupManyUiSelectComponents } from "../lookup-many-select";
-import type { ILookupManyUiFilterButtonsComponents } from "./buttons";
+import { IOptionSet } from "@fields/option-set";
+import type { ComponentProps } from "react";
+import type { Grid } from "@controls/grid";
+import type { ISelectComponents } from "../select";
+import type { IFilterButtonsComponents } from "./buttons";
+import { FilterOperator } from "./operator";
+import { FilterText } from "./text";
 
 /** What the operator picker is handed. */
-export interface ILookupManyUiFilterOperatorRenderProps {
+export interface IFilterOperatorRenderProps {
     /** What the default field control is drawn with. */
     context: IOptionSet['context'];
     operators: { value: number; label: string }[];
@@ -14,7 +16,7 @@ export interface ILookupManyUiFilterOperatorRenderProps {
 }
 
 /** What the text the operator compares with is handed. */
-export interface ILookupManyUiFilterTextRenderProps {
+export interface IFilterTextRenderProps {
     /** What the default field control is drawn with. */
     context: IOptionSet['context'];
     text: string;
@@ -22,32 +24,27 @@ export interface ILookupManyUiFilterTextRenderProps {
 }
 
 /** The replaceable pieces of {@link LookupManyFilter}. */
-export interface ILookupManyUiFilterComponents {
+export interface IFilterComponents {
     /** Holds the operator, the value and the buttons. */
     onRenderContainer: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderOperator: (props: ILookupManyUiFilterOperatorRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGrid.LookupMany.Ui.Filter.Operator`. */
+    onRenderOperator: (props: IFilterOperatorRenderProps) => JSX.Element | null;
     /** Holds what the operator compares with. */
     onRenderValue: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** The text compared with, for operators that compare with text. */
-    onRenderText: (props: ILookupManyUiFilterTextRenderProps) => JSX.Element | null;
+    /** The text compared with, for operators that compare with text; defaults to `TaskGrid.LookupMany.Ui.Filter.Text`. */
+    onRenderText: (props: IFilterTextRenderProps) => JSX.Element | null;
     /** The callout the filter is drawn in. */
-    callout?: Partial<IFilteringUiCalloutComponents>;
+    callout?: ComponentProps<typeof Grid.Filtering.Ui.Callout>['components'];
     /** The picker of the records compared with. */
-    select?: Partial<ILookupManyUiSelectComponents>;
+    select?: Partial<ISelectComponents>;
     /** Apply and Clear. */
-    buttons?: Partial<ILookupManyUiFilterButtonsComponents>;
+    buttons?: Partial<IFilterButtonsComponents>;
 }
 
-/** The defaults for {@link ILookupManyUiFilterComponents}. */
-export const LookupManyUiFilterComponents: ILookupManyUiFilterComponents = {
+/** The defaults for {@link IFilterComponents}. */
+export const FilterComponents: IFilterComponents = {
     onRenderContainer: props => <div {...props} />,
-    onRenderOperator: props => <OptionSet
-        context={props.context}
-        parameters={{ value: { raw: props.operator, attributes: { Options: props.operators.map(operator => ({ Value: operator.value, Label: operator.label, Color: '' })) } } as IOptionSet['parameters']['value'] }}
-        onNotifyOutputChanged={outputs => outputs.value != null && props.onChange(outputs.value)} />,
+    onRenderOperator: props => <FilterOperator {...props} />,
     onRenderValue: props => <div {...props} />,
-    onRenderText: props => <TextField
-        context={props.context}
-        parameters={{ value: { raw: props.text }, AutoFocus: { raw: true } }}
-        onNotifyOutputChanged={outputs => props.onChange(outputs.value ?? '')} />,
+    onRenderText: props => <FilterText {...props} />,
 };

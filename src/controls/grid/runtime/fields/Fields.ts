@@ -2,21 +2,21 @@ import { IRecord } from "@talxis/client-libraries";
 import type { IGridServiceRegistry } from "..";
 import { GridField, IGridField } from "./GridField";
 
-export interface IGridFieldsParameters {
+export interface IFieldsParameters {
     services: IGridServiceRegistry;
 }
 
 /** Hands out the fields of the grid's records. */
-export interface IGridFields {
+export interface IFields {
     /** The same instance for as long as the record lives. */
     get(record: IRecord, columnName: string): IGridField;
 }
 
-export class GridFields implements IGridFields {
+export class Fields implements IFields {
     private _services: IGridServiceRegistry;
     private _fields = new WeakMap<IRecord, Map<string, IGridField>>();
 
-    constructor(parameters: IGridFieldsParameters) {
+    constructor(parameters: IFieldsParameters) {
         this._services = parameters.services;
     }
 

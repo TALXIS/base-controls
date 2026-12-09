@@ -1,20 +1,20 @@
 import { ReactNode, useMemo } from "react";
 import { IUiPoint } from "@ui";
 import { useAppTheme } from "@theme";
-import { ITooltipUiCalloutComponents, TooltipUiCalloutComponents } from "./components";
-import { getTooltipUiCalloutStyles } from "./styles";
+import { ITooltipCalloutComponents, TooltipCalloutComponents } from "./components";
+import { getTooltipCalloutStyles } from "./styles";
+import { CalloutPopup } from "./popup";
 
-export interface ITooltipUiCalloutProps {
+export interface ITooltipCalloutProps {
     target: IUiPoint;
     children?: ReactNode;
-    components?: Partial<ITooltipUiCalloutComponents>;
+    components?: Partial<ITooltipCalloutComponents>;
 }
 
-/** The callout a tooltip is drawn in, next to a point. */
-export const TooltipUiCallout = (props: ITooltipUiCalloutProps) => {
-    const components = { ...TooltipUiCalloutComponents, ...props.components };
+const TooltipCalloutRoot = (props: ITooltipCalloutProps) => {
+    const components = { ...TooltipCalloutComponents, ...props.components };
     const appTheme = useAppTheme();
-    const styles = useMemo(() => getTooltipUiCalloutStyles(appTheme), [appTheme]);
+    const styles = useMemo(() => getTooltipCalloutStyles(appTheme), [appTheme]);
 
     return components.onRender({
         anchor: props.target,
@@ -22,3 +22,9 @@ export const TooltipUiCallout = (props: ITooltipUiCalloutProps) => {
         children: components.onRenderContainer({ className: styles.container, children: props.children }),
     });
 };
+
+/** The callout a tooltip is drawn in, next to a point. */
+export const TooltipCallout = Object.assign(TooltipCalloutRoot, {
+    /** A Fluent callout below and right of the point, without a beak. */
+    Popup: CalloutPopup,
+});

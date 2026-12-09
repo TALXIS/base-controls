@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Extend it',
     lead: 'Every grid hook and cell slot works on the checklist.',
     iconName: 'Puzzle',
-    imports: "import { Checklist, ChecklistUiNameCellComponents, ICompletionCellComponents, IGrid } from '@talxis/base-controls'",
+    imports: "import { Checklist, IChecklistCompletionCellComponents, IGrid } from '@talxis/base-controls'",
     knowledge: ['checklist', 'grid', 'extension-model'],
     usedIn: ['Launch checklist'],
     sections: [

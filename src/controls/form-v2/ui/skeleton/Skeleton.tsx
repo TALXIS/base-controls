@@ -1,15 +1,20 @@
-import { FormV2UiSkeletonComponents, IFormV2UiSkeletonComponents } from "./components";
-import { IFormV2UiSkeletonShimmerProps } from "./SkeletonShimmer";
+import { SkeletonComponents, ISkeletonComponents } from "./components";
+import type { ISkeletonShimmerProps } from "./shimmer";
+import { SkeletonShimmer } from "./shimmer";
 
 /** Props for the placeholder shown while the form loads. */
-export interface IFormV2UiSkeletonProps extends IFormV2UiSkeletonShimmerProps {
+export interface ISkeletonProps extends ISkeletonShimmerProps {
     /** Replacements for its slots. */
-    components?: Partial<IFormV2UiSkeletonComponents>;
+    components?: Partial<ISkeletonComponents>;
 }
 
-/** What stands in for the form while it loads. */
-export const FormV2UiSkeleton = (props: IFormV2UiSkeletonProps) => {
+const SkeletonRoot = (props: ISkeletonProps) => {
     const { components: componentsProp, ...shimmerProps } = props;
-    const components = { ...FormV2UiSkeletonComponents, ...componentsProp };
+    const components = { ...SkeletonComponents, ...componentsProp };
     return components.onRender(shimmerProps);
 };
+
+/** What stands in for the form while it loads. */
+export const Skeleton = Object.assign(SkeletonRoot, {
+    Shimmer: SkeletonShimmer,
+});

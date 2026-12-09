@@ -1,23 +1,24 @@
 import { Fragment, useMemo } from "react";
 import { IAlignment } from "@core";
-import { OptionSetRendererComponents, IOptionSetRendererComponents } from "./components";
-import { getOptionSetRendererStyles } from "./styles";
+import { OptionSetComponents, IOptionSetComponents } from "./components";
+import { getOptionSetStyles } from "./styles";
+import { OptionSetOption } from "./option";
 
-export interface IOptionSetRendererProps {
+export interface IOptionSetProps {
     /** The options to draw, in the order they should read. */
-    options: IOptionSetRendererOption[];
+    options: IOptionSetOption[];
     /** How they sit in the space they are given. Left, unless told otherwise. */
     alignment?: IAlignment;
-    components?: Partial<IOptionSetRendererComponents>;
+    components?: Partial<IOptionSetComponents>;
 }
 
 /** What an option renderer is handed. */
-export interface IOptionSetRendererOptionRenderProps {
-    option: IOptionSetRendererOption;
+export interface IOptionSetOptionRenderProps {
+    option: IOptionSetOption;
 }
 
 /** One option, as this component needs it. */
-export interface IOptionSetRendererOption {
+export interface IOptionSetOption {
     /** What it reads as. */
     label: string;
     /** What identifies it, and what tells it apart from the others across renders. */
@@ -26,10 +27,9 @@ export interface IOptionSetRendererOption {
     color?: string;
 }
 
-/** A set of options, drawn. */
-export const OptionSetRenderer = (props: IOptionSetRendererProps) => {
-    const styles = useMemo(() => getOptionSetRendererStyles(props.alignment ?? 'left'), [props.alignment]);
-    const components = { ...OptionSetRendererComponents, ...props.components };
+const OptionSetRoot = (props: IOptionSetProps) => {
+    const styles = useMemo(() => getOptionSetStyles(props.alignment ?? 'left'), [props.alignment]);
+    const components = { ...OptionSetComponents, ...props.components };
 
     return components.onRender({
         className: styles.optionSetRoot,
@@ -38,3 +38,8 @@ export const OptionSetRenderer = (props: IOptionSetRendererProps) => {
         </Fragment>),
     });
 };
+
+/** A set of options, drawn. */
+export const OptionSet = Object.assign(OptionSetRoot, {
+    Option: OptionSetOption,
+});

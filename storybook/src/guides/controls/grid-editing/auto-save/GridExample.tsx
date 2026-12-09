@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createEditingModule, DatasetControl, useDataProvider } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, useDataProvider } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 
 const SaveStatus = () => {
@@ -20,7 +20,7 @@ const SaveStatus = () => {
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createEmployeesProvider() })}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createEditingModule({ enableAutoSave: true })]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createEditingModule({ enableAutoSave: true })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

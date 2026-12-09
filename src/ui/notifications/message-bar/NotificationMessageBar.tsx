@@ -18,7 +18,7 @@ const getLevel = (messages: INotificationMessage[]): INotificationMessage['level
 	return messages.every(message => message.level === 'SUCCESS') ? 'SUCCESS' : 'INFO';
 };
 
-export const NotificationMessageBar = (props: INotificationMessageBarProps) => {
+export const NotificationMessageBarRoot = (props: INotificationMessageBarProps) => {
 	const theme = useTheme();
 	const { messages = [] } = props;
 	const components = { ...NotificationMessageBarComponents, ...props.components };

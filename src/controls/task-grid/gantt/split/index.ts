@@ -1,1 +1,1 @@
-export * from './GridGanttSplitSync';
+export * from './SplitSync';

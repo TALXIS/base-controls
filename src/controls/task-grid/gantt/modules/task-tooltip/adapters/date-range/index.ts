@@ -1,1 +1,1 @@
-export * from './TaskTooltipDateRange';
+export * from './DateRange';

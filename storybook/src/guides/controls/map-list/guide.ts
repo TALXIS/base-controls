@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Map and list together',
     lead: 'Whatever else sits in the dataset control works on the same records as the map.',
     iconName: 'MapLayers',
-    imports: "import { ClientSideGrid, DatasetControl, LeafletMap, useMapModule, useMapRecords } from '@talxis/base-controls'",
+    imports: "import { Grid, DatasetControl, Map, useMapModule, useMapRecords } from '@talxis/base-controls'",
     knowledge: ['map', 'dataset-control', 'grid'],
     usedIn: ['Store openings', 'Trip planner'],
     sections: [

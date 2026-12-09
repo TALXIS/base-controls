@@ -1,6 +1,6 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
 
-export const getRecordSaveUiIndicatorStyles = (theme: ITheme) => {
+export const getSaveIndicatorStyles = (theme: ITheme) => {
     return mergeStyleSets({
         root: {
             height: '100%',

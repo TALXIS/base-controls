@@ -1,1 +1,1 @@
-export * from './RuntimeLoadingOverlay';
+export * from './LoadingOverlay';

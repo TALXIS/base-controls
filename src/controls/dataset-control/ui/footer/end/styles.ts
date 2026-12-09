@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
-import { HIDDEN_LAYER_HOSTS } from "../layout";
+import { HIDDEN_LAYER_HOSTS } from "../../layout";
 
-export const getDatasetControlUiFooterEndStyles = () => mergeStyleSets({
+export const getFooterEndStyles = () => mergeStyleSets({
     datasetControlFooterEnd: {
         ...HIDDEN_LAYER_HOSTS,
         display: 'flex',

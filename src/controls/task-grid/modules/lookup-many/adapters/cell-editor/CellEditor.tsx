@@ -2,19 +2,19 @@ import { useEffect, useMemo } from "react";
 import { useLabels } from "@labels";
 import type { ICellEditorParams } from "ag-grid-community";
 import { useDatasetControlModule } from "@controls/dataset-control";
-import { EditingCell, Grid, IGridCellParams, useGridCell, useGridField } from "@controls/grid";
-import { useTaskRuntime } from "../../../../adapters/root/context";
-import { LookupManyUiEditorPopup, LookupManyUiSelect } from "../../ui";
-import { getLookupManyAppearanceComponents } from "../lookup-many-appearance";
+import { Grid, IGridCellParams, useGridCell, useGridField } from "@controls/grid";
+import { useTaskRuntime } from "../../../../adapters/dataset-control/context";
+import { getLookupManyAppearanceComponents } from "../../getLookupManyAppearanceComponents";
 import { LOOKUP_MANY_LABELS } from "../../labels";
+import { LookupManyUi } from "../../ui";
 
-interface ILookupManyCellSelectProps {
+interface ICellSelectProps {
     /** The key that opened the editor, the first letter of the search. */
     eventKey: string | null;
     cellWidth: number;
 }
 
-const LookupManyCellSelect = (props: ILookupManyCellSelectProps) => {
+const CellSelect = (props: ICellSelectProps) => {
     const cell = useGridCell();
     const field = useGridField();
     const runtime = useTaskRuntime();
@@ -27,8 +27,8 @@ const LookupManyCellSelect = (props: ILookupManyCellSelectProps) => {
     useEffect(() => () => optionsProvider?.destroy(), [optionsProvider]);
     const labels = useLabels(LOOKUP_MANY_LABELS);
 
-    return <LookupManyUiEditorPopup cellWidth={props.cellWidth} components={lookupMany.components.editorPopup}>
-        <LookupManyUiSelect
+    return <LookupManyUi.EditorPopup cellWidth={props.cellWidth} components={lookupMany.components.editorPopup}>
+        <LookupManyUi.Select
             dataProvider={optionsProvider}
             value={field?.getValue() ?? []}
             disabled={!optionsProvider}
@@ -39,13 +39,13 @@ const LookupManyCellSelect = (props: ILookupManyCellSelectProps) => {
             getRemoveText={reference => labels.get('lookupMany.remove', { name: reference.name ?? '' })}
             components={components}
             onChange={value => field?.setValue(value)} />
-    </LookupManyUiEditorPopup>;
+    </LookupManyUi.EditorPopup>;
 };
 
 /** A lookup-many cell being edited in a picker popped out over the cell. */
-export const LookupManyCellEditor = (props: IGridCellParams & Pick<ICellEditorParams, 'eventKey'>) => {
+export const CellEditor = (props: IGridCellParams & Pick<ICellEditorParams, 'eventKey'>) => {
     const cellWidth = props.column?.getActualWidth() ?? 0;
     return <Grid.Cell.Field record={props.data!} name={props.colDef!.colId!}>
-        <EditingCell.Editor {...props} components={{ columnControl: { onRender: () => <LookupManyCellSelect eventKey={props.eventKey} cellWidth={cellWidth} /> } }} />
+        <Grid.Editing.Cell.Editor {...props} components={{ columnControl: { onRender: () => <CellSelect eventKey={props.eventKey} cellWidth={cellWidth} /> } }} />
     </Grid.Cell.Field>;
 };

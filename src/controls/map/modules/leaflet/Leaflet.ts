@@ -3,8 +3,8 @@ import { EventEmitter } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
 import type { IMapLibrary } from "../../interfaces";
 import type { IMap } from "../../runtime/MapRuntime";
-import type { IMapViewRequest, MapViewport } from "../../runtime/MapViewport";
-import type { ILeafletComponents } from "./adapters/leaflet";
+import type { IMapViewRequest, Viewport } from "../../runtime/Viewport";
+import type { ILeafletComponents } from "./adapters/map";
 
 export interface ILeafletParameters {
     /** The tile URL template; OpenStreetMap's by default. */
@@ -39,9 +39,9 @@ export interface ILeafletConstructorParameters {
 const OPEN_STREET_MAP_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OPEN_STREET_MAP_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-export class LeafletRuntime implements ILeaflet {
+export class Leaflet implements ILeaflet {
     public readonly events = new EventEmitter<ILeafletEvents>();
-    private _viewport: MapViewport;
+    private _viewport: Viewport;
     private _parameters: ILeafletParameters;
     private _instance?: LeafletMap;
     private _stopListening: () => void;

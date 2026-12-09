@@ -4,31 +4,31 @@ import { CellEditingStartedEvent, CellEditingStoppedEvent, CellEditRequestEvent,
 import { DataProvider, DataTypes, EventEmitter, getValueType, IColumn, IEventEmitter, IRecord, IValueType } from "@talxis/client-libraries";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
 import { IGridServiceRegistry } from "../../runtime";
-import type { IGridCell } from "../../adapters/cells/root/GridCell";
-import { IColumnHeaderAdornment } from "../../adapters/column-header/root/GridColumnHeaders";
-import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
-import { CellUi } from "../../ui/cells";
+import type { ICell } from "../../adapters/cell/root/Cell";
+import { IColumnHeaderAdornment } from "../../adapters/column-header/root/ColumnHeaders";
+import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 import { ITheme } from "@theme";
 import { IGridStyles } from "../../runtime/theme";
-import { GridLocks, IGridLocks } from "./GridLocks";
+import { Locks, ILocks } from "./Locks";
 import { getGridEditingStyles } from "./styles";
 import { LOCKED_RECORD_ROW_CLASS, RECORD_LOCK_COLUMN_KEY, RECORD_SAVE_COLUMN_KEY } from "./constants";
-import { RecordLockIndicatorCell } from "./adapters/record-lock-indicator/RecordLockIndicatorCell";
+import { LockIndicatorCell } from "./adapters/record-lock-indicator-cell/LockIndicatorCell";
 import { SELECTION_COLUMN_KEY } from "../row-selection/constants";
-import { RecordSaveSelectionCell } from "./adapters/record-save-selection-cell/RecordSaveSelectionCell";
-import { RecordSaveIndicatorCell } from "./adapters/record-save-indicator/RecordSaveIndicatorCell";
-import { CellFieldEditor } from "./adapters/field-cell-editor/CellFieldEditor";
+import { SaveSelectionCell } from "./adapters/record-save-selection-cell/SaveSelectionCell";
+import { SaveIndicatorCell } from "./adapters/record-save-indicator-cell/SaveIndicatorCell";
+import { FieldEditor } from "./adapters/cell/field-editor/FieldEditor";
 import { getColumnContext } from "../../runtime/columns/colDef";
-import { getRowNode } from "../../adapters/rows/getRowNode";
+import { getRowNode } from "../../adapters/row/getRowNode";
 import { GRID_LABELS } from "../../labels";
 import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/Ribbon";
 import type { IRibbonCommand } from "@controls/ribbon";
+import { GridUi } from "../../ui";
 
 declare module "../../interfaces" {
     interface IGridModuleMap {
         /** Which cell the user is editing, whether an edit saves itself, and what is locked. */
-        editing: IGridEditing;
+        editing: IEditing;
     }
 }
 
@@ -38,36 +38,36 @@ export interface IGridEditedCell {
     columnName: string;
 }
 
-export interface IGridEditingEvents {
+export interface IEditingEvents {
     onEditedCellChanged: (previous: IGridEditedCell | undefined, next: IGridEditedCell | undefined) => void;
 }
 
-export interface IGridEditingParameters {
+export interface IEditingParameters {
     services: IGridServiceRegistry;
     enableAutoSave?: boolean;
 }
 
 /** Which cell the user is editing and the keys that start and end it. */
-export interface IGridEditing {
+export interface IEditing {
     /** Subscribe to the editing events. */
-    readonly events: IEventSubscriber<IGridEditingEvents>;
+    readonly events: IEventSubscriber<IEditingEvents>;
     /** Whether the user is editing this cell, in place or in the editor AG Grid opened. */
     isEditing(record: IRecord, columnName: string): boolean;
     /** Whether an edit saves its record straight away. */
     isAutoSaveEnabled(): boolean;
     /** Whether a column, a record's row or a cell is locked. */
-    readonly locks: IGridLocks;
+    readonly locks: ILocks;
     /** Whether the user is editing this cell, counting an editor from the moment it is drawn. */
-    isBeingEdited(cell: IGridCell): boolean;
+    isBeingEdited(cell: ICell): boolean;
     /** Whether an editor may be opened over this cell. */
     isEditorAvailable(record: IRecord | undefined, colDef: ColDef<IRecord>): boolean;
     /** The user stepped into what this cell draws. */
-    start(cell: IGridCell): void;
+    start(cell: ICell): void;
     /** Ends the edit and brings the highlight back. */
-    finish(cell: IGridCell): void;
+    finish(cell: ICell): void;
 }
 
-export class GridEditing implements IGridEditing {
+export class Editing implements IEditing {
     private _services: IGridServiceRegistry;
     //by record and column, not by cell
     private _editedCell?: IGridEditedCell;
@@ -76,13 +76,13 @@ export class GridEditing implements IGridEditing {
     //by record, so the lock hooks run once per record rather than on every pass
     private _isLockedByRecord = new WeakMap<IRecord, boolean>();
     private _isRecordLockColumnVisible = false;
-    public readonly events: IEventEmitter<IGridEditingEvents> = new EventEmitter<IGridEditingEvents>();
-    public readonly locks: GridLocks;
+    public readonly events: IEventEmitter<IEditingEvents> = new EventEmitter<IEditingEvents>();
+    public readonly locks: Locks;
 
-    constructor(parameters: IGridEditingParameters) {
+    constructor(parameters: IEditingParameters) {
         this._services = parameters.services;
         this._isAutoSaveEnabled = !!parameters.enableAutoSave;
-        this.locks = new GridLocks({ services: this._services });
+        this.locks = new Locks({ services: this._services });
         this._addHooks();
         this._services.observe('keyboard', keyboard => {
             keyboard.onKeyDown(event => this._onKeyDown(event));
@@ -112,7 +112,7 @@ export class GridEditing implements IGridEditing {
         }
     };
 
-    public isBeingEdited(cell: IGridCell): boolean {
+    public isBeingEdited(cell: ICell): boolean {
         //an editor was opened because the user asked to type here
         if (cell.takesInput() && !this._isOneClickEdit(cell.getColDef())) {
             return true;
@@ -132,11 +132,11 @@ export class GridEditing implements IGridEditing {
         return this._editedCell?.recordId === record.getRecordId() && this._editedCell?.columnName === columnName;
     }
 
-    public start(cell: IGridCell): void {
+    public start(cell: ICell): void {
         this._setEditedCell({ recordId: cell.getRecord().getRecordId(), columnName: cell.getColumnName() });
     }
 
-    public finish(cell: IGridCell): void {
+    public finish(cell: ICell): void {
         const gridApi = this._services.find('gridApi');
         if (!gridApi) {
             return;
@@ -178,7 +178,7 @@ export class GridEditing implements IGridEditing {
             if (!column) {
                 continue;
             }
-            colDef.cellEditor = CellFieldEditor;
+            colDef.cellEditor = FieldEditor;
             colDef.editable = this._hasEditor(column) && ((params: EditableCallbackParams<IRecord>) => this.isEditorAvailable(params.data, params.colDef));
             if (this._isColumnRequired(column)) {
                 colDef.context = { ...colDef.context, isRequired: true };
@@ -193,7 +193,7 @@ export class GridEditing implements IGridEditing {
         if (!selectionColDef) {
             return;
         }
-        selectionColDef.cellRenderer = RecordSaveSelectionCell;
+        selectionColDef.cellRenderer = SaveSelectionCell;
         const recordSaveColumnIndex = columnDefs.findIndex(colDef => colDef.colId === RECORD_SAVE_COLUMN_KEY);
         if (recordSaveColumnIndex !== -1) {
             columnDefs.splice(recordSaveColumnIndex, 1);
@@ -212,7 +212,7 @@ export class GridEditing implements IGridEditing {
             pinned: 'left',
             suppressSizeToFit: true,
             suppressMovable: true,
-            cellRenderer: RecordSaveIndicatorCell,
+            cellRenderer: SaveIndicatorCell,
         });
     }
 
@@ -230,7 +230,7 @@ export class GridEditing implements IGridEditing {
             suppressMovable: true,
             //later pushes of the definitions keep the visibility set here
             initialHide: true,
-            cellRenderer: RecordLockIndicatorCell,
+            cellRenderer: LockIndicatorCell,
         });
     }
 
@@ -277,14 +277,14 @@ export class GridEditing implements IGridEditing {
         this._gridApi.setColumnsVisible([RECORD_LOCK_COLUMN_KEY], isVisible);
     }
 
-    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader): void => {
+    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IColumnHeader): void => {
         if (!this.locks.isColumnLocked(header.getColDef().colId!)) {
             return;
         }
         adornments.push({
             key: 'lock',
             placement: 'suffix',
-            onRender: () => createElement(CellUi.LockIcon, { message: this._services.get('labels').getLabels(GRID_LABELS).get('grid.columnLocked') }),
+            onRender: () => createElement(GridUi.Cell.LockIcon, { message: this._services.get('labels').getLabels(GRID_LABELS).get('grid.columnLocked') }),
         });
     };
 
@@ -428,12 +428,12 @@ export class GridEditing implements IGridEditing {
         this.events.dispatchEvent('onEditedCellChanged', previous, editedCell);
     }
 
-    private _getEditedCell(): IGridCell | undefined {
+    private _getEditedCell(): ICell | undefined {
         return this._cells.getCells().find(cell => this._editedCell?.recordId === cell.getRecord().getRecordId()
             && this._editedCell?.columnName === cell.getColumnName());
     }
 
-    private _getFocusedCell(): IGridCell | undefined {
+    private _getFocusedCell(): ICell | undefined {
         const gridApi = this._services.find('gridApi');
         const focusedCell = gridApi?.getFocusedCell();
         if (!gridApi || !focusedCell) {
@@ -443,13 +443,13 @@ export class GridEditing implements IGridEditing {
         return record ? this._cells.getCell(record, focusedCell.column.getColId()) : undefined;
     }
 
-    private _isEditorOpen(gridApi: GridApi<IRecord>, cell: IGridCell): boolean {
+    private _isEditorOpen(gridApi: GridApi<IRecord>, cell: ICell): boolean {
         return gridApi.getEditingCells().some(editing => editing.rowIndex === cell.getNode()?.rowIndex
             && editing.colId === cell.getColumnName());
     }
 
     //deferred: focus set during an editor's teardown is lost to the document
-    private _returnFocus(gridApi: GridApi<IRecord>, cell: IGridCell): void {
+    private _returnFocus(gridApi: GridApi<IRecord>, cell: ICell): void {
         const rowIndex = cell.getNode()?.rowIndex;
         if (rowIndex === null || rowIndex === undefined) {
             return;

@@ -1,7 +1,7 @@
-import { IconButton } from "@fluentui/react";
+import { CollapseButton } from "./button";
 
 /** What an expand or collapse button is handed. */
-export interface IGroupingUiExpandCollapseButtonRenderProps {
+export interface ICollapseButtonRenderProps {
     className: string;
     /** Whether the button opens or closes a level of groups. */
     action: 'expand' | 'collapse';
@@ -11,20 +11,15 @@ export interface IGroupingUiExpandCollapseButtonRenderProps {
 }
 
 /** The replaceable pieces of what opens and closes the groups a level at a time. */
-export interface IGroupingUiExpandCollapseComponents {
+export interface IExpandCollapseComponents {
     /** What both buttons are drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderButton: (props: IGroupingUiExpandCollapseButtonRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Grouping.Ui.ExpandCollapse.Button`. */
+    onRenderButton: (props: ICollapseButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IGroupingUiExpandCollapseComponents}. */
-export const GroupingUiExpandCollapseComponents: IGroupingUiExpandCollapseComponents = {
+/** The defaults for {@link IExpandCollapseComponents}. */
+export const ExpandCollapseComponents: IExpandCollapseComponents = {
     onRender: props => <div {...props} />,
-    onRenderButton: props => <IconButton
-        className={props.className}
-        title={props.title}
-        ariaLabel={props.title}
-        disabled={props.disabled}
-        iconProps={{ iconName: props.action === 'expand' ? 'Add' : 'Remove' }}
-        onClick={() => props.onClick()} />,
+    onRenderButton: props => <CollapseButton {...props} />,
 };

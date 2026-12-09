@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo } from "react";
 import { TabContext } from "./context";
-import { ILayoutBreakpoints, Layout } from "../layout";
-import { useCalculatedColumns } from "../layout/useCalculatedColumns";
-import { getFormUiTabStyles } from "./styles";
+import { ILayoutBreakpoints, Layout } from "../../layout";
+import { useCalculatedColumns } from "../../layout/useCalculatedColumns";
+import { getTabStyles } from "./styles";
 
-export interface IFormUiTabProps {
+export interface ITabProps {
     id: string;
     label?: string;
     children?: React.ReactNode;
@@ -13,12 +13,12 @@ export interface IFormUiTabProps {
     onColumnsPerRowChanged?: (columnsPerRow: number) => void;
 }
 
-export const FormUiTab = (props: IFormUiTabProps) => {
+export const Tab = (props: ITabProps) => {
     const { children, id } = props;
     const containerRef = React.useRef<HTMLDivElement>(null);
     const columnComponents = React.Children.toArray(props.children).filter(child => React.isValidElement(child));
     const breakpoints: Partial<ILayoutBreakpoints> = { ...{ lg: columnComponents.length }, ...props.layout };
-    const styles = useMemo(() => getFormUiTabStyles(), []);
+    const styles = useMemo(() => getTabStyles(), []);
     const columnBreakpoints = { ...Layout.createDefaultColumnBreakpoints(breakpoints), ...props.layout };
 
     const { containerStyles, columnsPerRow } = useCalculatedColumns({

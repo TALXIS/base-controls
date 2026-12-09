@@ -1,9 +1,11 @@
 import { useMemo } from "react";
-import { IUserQueriesUiManageViewsPanelComponents, UserQueriesUiManageViewsPanelComponents } from "./components";
-import { getUserQueriesUiManageViewsPanelStyles } from "./styles";
+import { IManageViewsPanelComponents, ManageViewsPanelComponents } from "./components";
+import { getManageViewsPanelStyles } from "./styles";
+import { PanelDrawer } from "./drawer";
+import { CloseButton } from "./close-button";
 
 /** Props for the panel the user's views are managed in, as plain UI. */
-export interface IUserQueriesUiManageViewsPanelProps {
+export interface IManageViewsPanelProps {
     title: string;
     closeText: string;
     /** What lists the views. */
@@ -11,13 +13,12 @@ export interface IUserQueriesUiManageViewsPanelProps {
     /** Called by the close button and on closing the panel. */
     onDismiss: () => void;
     /** Replacements for its slots. */
-    components?: Partial<IUserQueriesUiManageViewsPanelComponents>;
+    components?: Partial<IManageViewsPanelComponents>;
 }
 
-/** A panel holding the list of the user's views, with Close in its footer. */
-export const UserQueriesUiManageViewsPanel = (props: IUserQueriesUiManageViewsPanelProps) => {
-    const components = { ...UserQueriesUiManageViewsPanelComponents, ...props.components };
-    const styles = useMemo(() => getUserQueriesUiManageViewsPanelStyles(), []);
+const ManageViewsPanelRoot = (props: IManageViewsPanelProps) => {
+    const components = { ...ManageViewsPanelComponents, ...props.components };
+    const styles = useMemo(() => getManageViewsPanelStyles(), []);
 
     return components.onRender({
         className: styles.userQueriesManageViewsPanel,
@@ -27,3 +28,11 @@ export const UserQueriesUiManageViewsPanel = (props: IUserQueriesUiManageViewsPa
         children: props.children,
     });
 };
+
+/** A panel holding the list of the user's views, with Close in its footer. */
+export const ManageViewsPanel = Object.assign(ManageViewsPanelRoot, {
+    /** The Fluent panel. */
+    Drawer: PanelDrawer,
+    /** The close button in its footer. */
+    CloseButton,
+});

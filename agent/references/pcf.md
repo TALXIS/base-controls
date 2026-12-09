@@ -25,7 +25,7 @@ import {
 | Your own UI, drawn straight into the host's container | `PcfRoot` in your own `StandardControl` | `ReactDOM.render(<PcfRoot …>)` in `updateView` |
 | The host's view (subgrid, home page) as the library's grid | `createPcfDatasetBindingFrame(key, PcfDatasetBindingGrid)` + `PcfDatasetBindingEntry` + `POWER_APPS_GRID_BODY` | `class X extends PcfDatasetBindingEntry<IInputs>` |
 | Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `createPcfFieldBindingFrame(key, PcfFieldBindingGrid)` + `PcfFieldBindingEntry` | `class X extends PcfFieldBindingEntry<IInputs>` |
-| A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `XrmForm` | helper you call from your own `StandardControl` |
+| A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
 | One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) under `PcfRoot` | your own `StandardControl` with `getOutputs` |
 
 Every entry is a standard control (`control-type="standard"`) that mounts with `ReactDOM.render`: bundle `react`/`react-dom` 16.8–17 and `@fluentui/react` ≤ 8.121.5 into the PCF.
@@ -168,7 +168,7 @@ Property names are exact; the entries read them by name. `of-type` in brackets.
 | `RowHeight`, `DefaultExpandedGroupLevel` | dataset grid | `Whole.None` | |
 | `GroupingType` | dataset grid | `Enum` `nested` \| `flat` | |
 | `InlineRibbonButtonIds` | dataset grid | `SingleLine.Text` | Comma-separated host `commandButtonId`s drawn in each highlighted row |
-| `GridColumns` | dataset grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
+| `Columns` | dataset grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
 
 A field-bound PCF also needs one `usage="bound"` property (the host requires it); the entry does not read it.
 
@@ -176,7 +176,7 @@ A field-bound PCF also needs one `usage="bound"` property (the host requires it)
 
 `IPcfBindingView` (the `Views` JSON): `{ id, name, group?: { id, name }, dataSource: string /*FetchXML*/ | IRawRecord[] /*Memory*/, columns?: Partial<IColumn>[] /*name required*/, data?, control?: { name: 'grid', parameters: IPcfDatasetControlGridParameters } }`.
 
-`IPcfDatasetControlGridParameters` (a view's `control.parameters`, read when the view opens): `licenseKey`, `rowHeight`, `enableEditing`, `enableAutoSave`, `enableSorting` (on unless `false`), `enableFiltering` (on unless `false`), `cellSelection` (on unless `false`), `clipboard` (on unless `false`), `grouping` (`{}` turns it on), `aggregation` (`{}` turns it on), `enableZebra`, `enableNavigation`, `enableOptionSetColors`, `selectableRows`, `colDefs`. The dataset grid adds `inlineRibbon: { commandButtonIds, columnName? }`, drawn by `createPowerAppsInlineRibbonModule({ commandButtonIds, columnName?, getRecordCommands })`. `createPcfDatasetControlGridModules(parameters)` builds the module list; `PcfDatasetControlGrid` draws a `ServerSideGrid` keyed by view.
+`IPcfDatasetControlGridParameters` (a view's `control.parameters`, read when the view opens): `licenseKey`, `rowHeight`, `enableEditing`, `enableAutoSave`, `enableSorting` (on unless `false`), `enableFiltering` (on unless `false`), `cellSelection` (on unless `false`), `clipboard` (on unless `false`), `grouping` (`{}` turns it on), `aggregation` (`{}` turns it on), `enableZebra`, `enableNavigation`, `enableOptionSetColors`, `selectableRows`, `colDefs`. The dataset grid adds `inlineRibbon: { commandButtonIds, columnName? }`, drawn by `createPowerAppsInlineRibbonModule({ commandButtonIds, columnName?, getRecordCommands })`. `createPcfDatasetControlGridModules(parameters)` builds the module list; `PcfDatasetControlGrid` draws a `Grid.ServerSide` keyed by view.
 
 Strings in views, columns and `EntityMetadata` may hold:
 - `{{t 'key'}}` or `{{t 'key' name: 'value'}}`: the `Translations` text for the user's LCID, else 1033, else the first; a missing key warns once and shows the key.
@@ -303,7 +303,7 @@ export const configureDeals = (parameters: IPcfBindingScriptParameters<IPcfBindi
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import { Spinner } from '@fluentui/react'
-import { App, IPcfXrmFormEntryInputs, PcfXrmFormEntry, XrmForm } from '@talxis/base-controls'
+import { App, Form, IPcfXrmFormEntryInputs, PcfXrmFormEntry } from '@talxis/base-controls'
 
 export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFormEntryInputs, {}> {
     private _entry = new PcfXrmFormEntry<IPcfXrmFormEntryInputs>()
@@ -314,7 +314,7 @@ export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFor
 
     public updateView(context: ComponentFramework.Context<IPcfXrmFormEntryInputs>): void {
         this._entry.updateView(context, props => ReactDOM.render(<App context={props.context} appTheme={props.theme} labels={props.labels}>
-            <XrmForm key={props.loadVersion} onLoad={props.onLoad} onFormReady={({ formContext }) => props.onFormReady(formContext)} />
+            <Form.Xrm key={props.loadVersion} onLoad={props.onLoad} onFormReady={({ formContext }) => props.onFormReady(formContext)} />
         </App>, props.container), container => ReactDOM.render(<Spinner />, container))
     }
 

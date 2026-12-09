@@ -1,19 +1,13 @@
-import { ChecklistUiCompletionCheckbox } from './completion-checkbox';
-import { ChecklistUiNameCell } from './name-cell';
-
-export * from './completion-checkbox';
-export * from './name-cell';
-
-/** The checklist's parts as plain UI, with no grid behind them. */
-export interface IChecklistUi {
-    /** The round check an item is ticked off with. */
-    CompletionCheckbox: typeof ChecklistUiCompletionCheckbox;
-    /** The box an item's name is drawn in, struck through once the item is finished. */
-    NameCell: typeof ChecklistUiNameCell;
-}
+import { CompletionCheckbox } from './completion-checkbox';
+import { NameCell } from './name-cell';
 
 /** Every part of the checklist as plain UI, with no grid behind it. */
-export const ChecklistUi: IChecklistUi = {
-    CompletionCheckbox: ChecklistUiCompletionCheckbox,
-    NameCell: ChecklistUiNameCell,
+export const ChecklistUi = {
+    /** The round check an item is ticked off with, with the pieces its slots draw. */
+    CompletionCheckbox,
+    /** An item's name, struck through once finished, with the `Box` its slot draws. */
+    NameCell,
 };
+
+/** The checklist's parts as plain UI, with no grid behind them. */
+export type IChecklistUi = typeof ChecklistUi;

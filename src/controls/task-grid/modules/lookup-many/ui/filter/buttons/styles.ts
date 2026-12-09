@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getLookupManyUiFilterButtonsStyles = () => mergeStyleSets({
+export const getFilterButtonsStyles = () => mergeStyleSets({
     buttons: {
         display: 'flex',
         justifyContent: 'flex-end',

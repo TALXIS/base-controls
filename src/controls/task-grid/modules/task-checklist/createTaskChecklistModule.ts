@@ -1,7 +1,7 @@
 import type { IDatasetControlModule } from "@controls/dataset-control/runtime/interfaces";
 import { TaskChecklist, ITaskChecklistParameters } from "./TaskChecklist";
 
-/** Each task's checklist progress, for `TaskDatasetControl`'s `modules`. */
+/** Each task's checklist progress, for `TaskGrid.DatasetControl`'s `modules`. */
 export interface ITaskChecklistModule extends IDatasetControlModule<'taskChecklist'> { }
 
 /** Shows each task's checklist items as `done/total`, loaded through its store. */

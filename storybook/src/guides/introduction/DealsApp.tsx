@@ -1,4 +1,4 @@
-import { App, ClientSideGrid, DatasetControl } from '@talxis/base-controls'
+import { Grid, App, DatasetControl } from '@talxis/base-controls'
 import { MemoryDataProvider } from '@talxis/base-controls/data'
 import { DEAL_COLUMNS, DEALS } from './deals'
 
@@ -13,7 +13,7 @@ const loadDeals = async () => ({
 export const DealsApp = () => <App>
     <DatasetControl onLoad={loadDeals} height='240px'>
         <DatasetControl.Body>
-            <ClientSideGrid enableOptionSetColors />
+            <Grid.ClientSide enableOptionSetColors />
         </DatasetControl.Body>
     </DatasetControl>
 </App>

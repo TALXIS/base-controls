@@ -1,10 +1,10 @@
 import { IIconProps } from "@fluentui/react";
 import { IAlignment } from "@core";
 import { IControl, ILookupProperty, IOutputs, IParameters, IStringProperty, ITwoOptionsProperty } from "@pcf";
-import type { IGridCell } from "../cells/root/GridCell";
+import type { ICell } from "../cell/root/Cell";
 import type { IGrid } from "../../runtime/grid";
 import { IColumn, IDataProvider, IRecord } from "@talxis/client-libraries";
-import { ICellUiValueRendererComponents } from "../../ui/value-renderer/components";
+import { IValueRendererComponents } from "../../ui/value-renderer/components";
 
 export interface IGridValueRendererParameters extends IParameters {
     /** A lookup's also carries the views it searches, for a control hook to narrow. */
@@ -23,7 +23,7 @@ export interface IGridValueRendererParameters extends IParameters {
     }
     /** The cell this is drawn in: what it may do there and what it offers. */
     Cell: {
-        raw: IGridCell | undefined;
+        raw: ICell | undefined;
     }
     /** Always the main provider, even when the cell is drawn by a child data provider. */
     Provider: {
@@ -49,5 +49,5 @@ export interface IGridValueRendererParameters extends IParameters {
 export interface IGridValueRenderer extends IControl<IGridValueRendererParameters, IOutputs, never> {
     /** Put on the element the value is drawn in, alongside its own class. */
     className?: string;
-    components?: Partial<ICellUiValueRendererComponents>;
+    components?: Partial<IValueRendererComponents>;
 }

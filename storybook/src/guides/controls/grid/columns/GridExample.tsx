@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl } from '@talxis/base-controls'
+import { Grid, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
 import { DEALS } from './deals'
 
@@ -27,6 +27,6 @@ const GridExample = () => <DatasetControl
     onLoad={async () => ({ provider: new MemoryDataProvider({ dataSource: DEALS, metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name' }, columns: DEAL_COLUMNS }) })}
    >
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
 </DatasetControl>

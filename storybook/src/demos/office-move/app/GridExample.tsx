@@ -1,4 +1,4 @@
-import { createFilteringModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ILookupManyColumn, IMemoryLookupManyValues, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createFilteringModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, ILookupManyColumn, IMemoryLookupManyValues, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TASK_CHECKLIST_COLUMN_NAME, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import { OFFICE_COLUMNS, OFFICE_METADATA, OFFICE_TASKS } from './office'
 import { ASSIGNMENTS, PEOPLE, PERSON_COLUMNS, PERSON_METADATA } from './people'
@@ -76,16 +76,16 @@ const ganttModules = [
     createTaskTooltipModule({ statusColumnName: 'status' }),
 ]
 
-export const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskModules} enableCreation enableEditing enableDeletion stateKey='officeMovePlan' height='640px'>
+export const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} enableCreation enableEditing enableDeletion stateKey='officeMovePlan' height='640px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
             <TaskGantt.ZoomSlider />
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
-            <TaskDatasetControl.Ribbon />
+            <TaskGrid.DatasetControl.Ribbon />
             <DatasetControl.QuickFind />
-            <TaskDatasetControl.Settings />
+            <TaskGrid.DatasetControl.Settings />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
@@ -94,4 +94,4 @@ export const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules=
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

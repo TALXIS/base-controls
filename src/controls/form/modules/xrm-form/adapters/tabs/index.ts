@@ -1,1 +1,1 @@
-export * from './XrmTabs';
+export * from './Tabs';

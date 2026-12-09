@@ -1,7 +1,7 @@
 import React from 'react'
 import dayjs from 'dayjs'
 import { Stack } from '@fluentui/react'
-import { DateTime, Duration, FormUi, usePcfContext } from '@talxis/base-controls'
+import { Form, DateTime, Duration, usePcfContext } from '@talxis/base-controls'
 
 const getEndError = (start: Date | null, end: Date | null) => {
     if (!end) {
@@ -21,14 +21,14 @@ const GridExample = () => {
     const error = getEndError(start, end)
     const days = error ? null : dayjs(end).diff(start, 'day') + 1
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label="Fit-out phase">
-            <FormUi.Cell id="start" label="Start">
+        <Form.Ui.Section label="Fit-out phase">
+            <Form.Ui.Cell id="start" label="Start">
                 <DateTime
                     context={context}
                     parameters={{ value: { raw: start, attributes: { Format: 'DateOnly', Behavior: 2 } } }}
                     onNotifyOutputChanged={outputs => setStart(outputs.value instanceof Date ? outputs.value : null)} />
-            </FormUi.Cell>
-            <FormUi.Cell id="end" label="End">
+            </Form.Ui.Cell>
+            <Form.Ui.Cell id="end" label="End">
                 <DateTime
                     context={context}
                     parameters={{
@@ -36,10 +36,10 @@ const GridExample = () => {
                         ShowErrorMessage: { raw: true },
                     }}
                     onNotifyOutputChanged={outputs => setEnd(outputs.value instanceof Date ? outputs.value : null)} />
-            </FormUi.Cell>
-            <FormUi.Cell id="length" label="Length">
+            </Form.Ui.Cell>
+            <Form.Ui.Cell id="length" label="Length">
                 <Duration context={readOnlyContext} parameters={{ value: { raw: days === null ? null : days * 24 * 60 } }} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

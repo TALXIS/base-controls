@@ -1,6 +1,6 @@
 import { CustomEditorModule } from "ag-grid-community";
 import { IGridModule } from "../../interfaces";
-import { GridEditing } from "./GridEditing";
+import { Editing } from "./Editing";
 
 export interface IEditingModuleParameters {
     /** Whether an edit saves its record straight away. */
@@ -13,5 +13,5 @@ export interface IEditingModule extends IGridModule<'editing'> { }
 export const createEditingModule = (parameters?: IEditingModuleParameters): IEditingModule => ({
     name: 'editing',
     agGridModules: [CustomEditorModule],
-    onLoad: ({ services }) => new GridEditing({ services, enableAutoSave: parameters?.enableAutoSave }),
+    onLoad: ({ services }) => new Editing({ services, enableAutoSave: parameters?.enableAutoSave }),
 });

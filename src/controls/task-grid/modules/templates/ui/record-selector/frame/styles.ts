@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { RECORD_SELECTOR_WIDTH } from "../constants";
 
-export const getTemplatesUiRecordSelectorFrameStyles = () => mergeStyleSets({
+export const getSelectorFrameStyles = () => mergeStyleSets({
     root: {
         height: 285,
         width: RECORD_SELECTOR_WIDTH,

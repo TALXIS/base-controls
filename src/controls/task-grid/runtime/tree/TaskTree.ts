@@ -11,7 +11,10 @@ import type { ITaskGridTree, ITaskRuntime } from "..";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { TASK_GRID_LABELS } from "../../labels";
 import { TaskExpansion } from "./TaskExpansion";
-import { ExpansionHeader, PercentCompleteCell, TaskCommandsCell, TreeCell } from "../../adapters";
+import { ExpansionHeader } from "../../adapters/expansion-header";
+import { PercentCompleteCell } from "../../adapters/percent-complete-cell";
+import { TaskCommandsCell } from "../../adapters/task-commands-cell";
+import { TreeCell } from "../../adapters/tree-cell";
 import { TASK_COMMANDS_COLUMN_KEY } from "../../constants";
 import { runQuietly } from "../runQuietly";
 

@@ -1,2 +1,2 @@
-export * from './GanttUiSkeleton';
+export * from './Skeleton';
 export * from './components';

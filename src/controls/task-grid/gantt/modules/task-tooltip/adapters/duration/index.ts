@@ -1,1 +1,1 @@
-export * from './TaskTooltipDuration';
+export * from './Duration';

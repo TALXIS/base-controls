@@ -1,8 +1,8 @@
 import type { IFormApi, IFormEventProps, IFormLoadResult } from "../../interfaces";
 import type { IControlComponents } from "../../adapters/control/components";
-import type { IFormRibbonComponents } from "../../adapters/ribbon/components";
-import type { IFormNotificationsComponents } from "../../adapters/notifications/components";
-import { IFormUiTabsComponents } from "../../ui";
+import type { IRibbonComponents } from "../../adapters/ribbon/components";
+import type { INotificationsComponents } from "../../adapters/notifications/components";
+import type { ITabsComponents } from "../../ui/tabs";
 
 /**
  * Public Xrm section context exposed by `XrmForm`.
@@ -236,8 +236,8 @@ export interface IXrmFormProps extends Partial<IFormEventProps> {
 
 export interface IXrmFormComponents {
     control: Partial<IControlComponents>;
-    tabs: Partial<IFormUiTabsComponents>;
-    ribbon: Partial<IFormRibbonComponents>;
-    notifications: Partial<IFormNotificationsComponents>;
+    tabs: Partial<ITabsComponents>;
+    ribbon: Partial<IRibbonComponents>;
+    notifications: Partial<INotificationsComponents>;
 }
 

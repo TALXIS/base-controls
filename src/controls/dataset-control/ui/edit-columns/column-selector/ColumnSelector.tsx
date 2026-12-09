@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { InputActionMeta, SelectInstance } from "react-select";
 import { Attribute, IColumn } from "@talxis/client-libraries";
-import { DatasetControlUiEditColumnsSelector, IDatasetControlUiEditColumnsSelectorComponents } from "../edit-columns-selector";
-import { getDatasetControlUiEditColumnsColumnSelectorStyles } from "./styles";
+import { ColumnsSelector, IColumnsSelectorComponents } from "../selector";
+import { getColumnSelectorStyles } from "./styles";
 
 /** Props for the picker of the column to add, as plain UI. */
-export interface IDatasetControlUiEditColumnsColumnSelectorProps {
+export interface IColumnSelectorProps {
     /** The columns already chosen, hidden from the options. */
     value: IColumn[];
     /** Shown while nothing is typed. */
@@ -25,15 +25,15 @@ export interface IDatasetControlUiEditColumnsColumnSelectorProps {
     /** Called with the column the user picked. */
     onAdd: (column: IColumn) => void;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiEditColumnsSelectorComponents<IColumn>>;
+    components?: Partial<IColumnsSelectorComponents<IColumn>>;
 }
 
 //react-select clears the typed text on these, which would end the search
 const INPUT_CLEARING_ACTIONS = new Set(['menu-close', 'input-blur', 'set-value']);
 
 /** Searches the columns that can be added, and adds the one picked. */
-export const DatasetControlUiEditColumnsColumnSelector = (props: IDatasetControlUiEditColumnsColumnSelectorProps) => {
-    const styles = useMemo(() => getDatasetControlUiEditColumnsColumnSelectorStyles(), []);
+export const ColumnSelector = (props: IColumnSelectorProps) => {
+    const styles = useMemo(() => getColumnSelectorStyles(), []);
     const ref = useRef<SelectInstance<IColumn, true>>(null);
     const [defaultOptions, setDefaultOptions] = useState<IColumn[]>([]);
     const [isLoadingDefaultOptions, setIsLoadingDefaultOptions] = useState(true);
@@ -64,7 +64,7 @@ export const DatasetControlUiEditColumnsColumnSelector = (props: IDatasetControl
         setTimeout(() => ref.current?.focusInput());
     };
 
-    return <DatasetControlUiEditColumnsSelector<IColumn, true>
+    return <ColumnsSelector<IColumn, true>
         ref={ref}
         className={styles.editColumnsColumnSelector}
         isMulti

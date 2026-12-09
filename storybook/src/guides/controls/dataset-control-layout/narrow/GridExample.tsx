@@ -1,6 +1,6 @@
 import React from 'react'
 import { mergeStyleSets, Slider } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore, useDataProvider } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore, useDataProvider } from '@talxis/base-controls'
 import { IDataProvider } from '@talxis/base-controls/data'
 import { createTicketsProvider } from './tickets'
 import { getView, VIEWS } from './views'
@@ -52,7 +52,7 @@ const GridExample = () => {
                     </DatasetControl.Header.End>
                 </DatasetControl.Header>
                 <DatasetControl.Body>
-                    <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+                    <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
                 </DatasetControl.Body>
                 <DatasetControl.Footer>
                     <DatasetControl.Footer.Start>

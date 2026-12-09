@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getFieldLookupStyles = () => mergeStyleSets({
+export const getRendererLookupStyles = () => mergeStyleSets({
     lookupRoot: {
         display: 'flex',
         flexWrap: 'wrap',

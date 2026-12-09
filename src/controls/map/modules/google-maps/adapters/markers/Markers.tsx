@@ -1,43 +1,44 @@
 import { AdvancedMarker, useAdvancedMarkerRef } from "@vis.gl/react-google-maps";
 import { useEventEmitter, useRerender } from "@core";
-import { useMap, useMapModule, useMapRecord } from "../../../../context";
-import { IMapUiMarkerComponents, MapUiMarker } from "../../../../ui";
-import { MapMarkers } from "../../../../adapters/markers";
-import type { IMapPopupComponents } from "../../../../adapters/popup";
-import { MapPopupContent } from "../../../../adapters/popup/MapPopupContent";
-import type { IGoogleMapsEvents, IGoogleMaps } from "../../GoogleMapsRuntime";
-import { GoogleMapsUi, IGoogleMapsUiPopupComponents } from "../../ui";
+import { useMap, useMapModule, useMapRecord } from "../../../../adapters/root/context";
+import { IMarkerComponents as IUiMarkerComponents } from "../../../../ui/marker";
+import { Markers as MapMarkers } from "../../../../adapters/markers";
+import { IPopupComponents, Popup as MapPopup } from "../../../../adapters/popup";
+import type { IGoogleMapsEvents, IGoogleMaps } from "../../GoogleMaps";
+import { IPopupComponents as IUiPopupComponents } from "../../ui/popup";
+import { MapUi } from "../../../../ui";
+import { GoogleMapsUi } from "../../ui";
 
 /** The popup a pin opens. */
-export interface IGoogleMapsMarkerPopupComponents extends IMapPopupComponents {
+export interface IMarkerPopupComponents extends IPopupComponents {
     /** Google's info window around the content. */
-    container?: Partial<IGoogleMapsUiPopupComponents>;
+    container?: Partial<IUiPopupComponents>;
 }
 
 /** Replacements for a pin's and its popup's slots, by the part they belong to. */
-export interface IGoogleMapsMarkerComponents {
-    /** The Fluent pin, `MapUi.Marker`. */
-    pin?: Partial<IMapUiMarkerComponents>;
-    popup?: IGoogleMapsMarkerPopupComponents;
+export interface IMarkerComponents {
+    /** The Fluent pin, `Map.Ui.Marker`. */
+    pin?: Partial<IUiMarkerComponents>;
+    popup?: IMarkerPopupComponents;
 }
 
 /** Replacements for a pin's slots and its popup's. */
-export interface IGoogleMapsMarkersComponents {
-    marker?: IGoogleMapsMarkerComponents;
+export interface IMarkersComponents {
+    marker?: IMarkerComponents;
 }
 
-export interface IGoogleMapsMarkersProps {
-    components?: IGoogleMapsMarkersComponents;
+export interface IMarkersProps {
+    components?: IMarkersComponents;
 }
 
 /** Draws a pin for each record with a position, with its popup. */
-export const GoogleMapsMarkers = (props: IGoogleMapsMarkersProps) => {
+export const Markers = (props: IMarkersProps) => {
     return <MapMarkers>
         <GoogleMapsMarker components={props.components?.marker} />
     </MapMarkers>;
 };
 
-const GoogleMapsMarker = (props: { components?: IGoogleMapsMarkerComponents }) => {
+const GoogleMapsMarker = (props: { components?: IMarkerComponents }) => {
     const record = useMapRecord();
     const point = useMap().getPoint(record)!;
     const googleMaps = useMapModule('library') as IGoogleMaps;
@@ -49,10 +50,10 @@ const GoogleMapsMarker = (props: { components?: IGoogleMapsMarkerComponents }) =
 
     return <>
         <AdvancedMarker ref={markerRef} position={{ lat: point.latitude, lng: point.longitude }} onClick={() => googleMaps.openPopup(recordId)}>
-            <MapUiMarker components={props.components?.pin} />
+            <MapUi.Marker components={props.components?.pin} />
         </AdvancedMarker>
         {googleMaps.getOpenRecordId() === recordId && <GoogleMapsUi.Popup anchor={marker} onClose={() => googleMaps.closePopup()} components={popup?.container}>
-            <MapPopupContent components={popup} />
+            <MapPopup components={popup} />
         </GoogleMapsUi.Popup>}
     </>;
 };

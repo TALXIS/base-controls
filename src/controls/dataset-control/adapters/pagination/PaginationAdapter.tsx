@@ -1,29 +1,30 @@
 import { useEffect } from "react";
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
-import { DatasetControlUi, IDatasetControlUiPaginationComponents } from "../../ui";
+import { IPaginationComponents } from "../../ui/pagination";
 import { useDataProvider } from "../root";
 import { useProvidePart, useRuntime } from "@controls/runtime-host";
 import type { IDatasetControl } from "../../runtime";
 import { useDatasetControlRegion } from "../region";
 import { PAGINATION_LABELS } from "./labels";
-import { DatasetControlPagination, IDatasetControlPaginationEvents } from "./DatasetControlPagination";
+import { Pagination, IPaginationEvents } from "./Pagination";
+import { DatasetControlUi } from "../../ui";
 
 /** Props for `DatasetControl.Pagination`. */
-export interface IPaginationProps {
+export interface IPaginationAdapterProps {
     /** Replacements for the pagination's slots. */
-    components?: Partial<IDatasetControlUiPaginationComponents>;
+    components?: Partial<IPaginationComponents>;
 }
 
 /** Moves between the provider's pages. */
-export const Pagination = (props: IPaginationProps) => {
+export const PaginationAdapter = (props: IPaginationAdapterProps) => {
     const provider = useDataProvider();
-    const pagination = useProvidePart(useRuntime<IDatasetControl>(), 'pagination', () => new DatasetControlPagination({ provider }));
+    const pagination = useProvidePart(useRuntime<IDatasetControl>(), 'pagination', () => new Pagination({ provider }));
     const labels = useLabels(PAGINATION_LABELS);
     const { rerender } = useRerender();
     const region = useDatasetControlRegion();
 
-    useEventEmitter<IDatasetControlPaginationEvents>(pagination.events, 'onPagingChanged', rerender);
+    useEventEmitter<IPaginationEvents>(pagination.events, 'onPagingChanged', rerender);
     useEffect(() => () => pagination.destroy(), []);
 
     const pageCount = pagination.getPageCount();

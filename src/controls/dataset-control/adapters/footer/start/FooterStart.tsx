@@ -1,5 +1,6 @@
-import { DatasetControlUi, IDatasetControlUiFooterStartComponents } from "../../ui";
-import { DatasetControlRegionContext } from "../region";
+import { IFooterStartComponents } from "../../../ui/footer/start";
+import { DatasetControlRegionContext } from "../../region";
+import { DatasetControlUi } from "../../../ui";
 
 /** Props for `DatasetControl.Footer.Start`. */
 export interface IFooterStartProps {
@@ -8,10 +9,10 @@ export interface IFooterStartProps {
     /** Added to the region's box. */
     className?: string;
     /** Replacements for the region's slots. */
-    components?: Partial<IDatasetControlUiFooterStartComponents>;
+    components?: Partial<IFooterStartComponents>;
 }
 
 /** The footer's left region, such as for the record count. */
 export const FooterStart = (props: IFooterStartProps) => <DatasetControlRegionContext.Provider value="start">
-    <DatasetControlUi.FooterStart {...props} />
+    <DatasetControlUi.Footer.Start {...props} />
 </DatasetControlRegionContext.Provider>;

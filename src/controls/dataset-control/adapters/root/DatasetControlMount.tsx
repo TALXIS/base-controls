@@ -1,8 +1,8 @@
 import { useRuntime } from "@controls/runtime-host";
 import type { DatasetControlRuntime } from "../../runtime";
 import { DatasetControlContext } from "./context";
-import { Surfaces } from "../surfaces/Surfaces";
-import type { IDatasetControlProps } from "./Root";
+import { SurfacesAdapter } from "../surfaces/SurfacesAdapter";
+import type { IDatasetControlProps } from "../../DatasetControl";
 
 /** One mount of the control: the parts, drawn on that mount's ready runtime. */
 export const DatasetControlMount = (props: IDatasetControlProps) => {
@@ -10,6 +10,6 @@ export const DatasetControlMount = (props: IDatasetControlProps) => {
 
     return <DatasetControlContext.Provider value={runtime}>
         {props.children}
-        <Surfaces />
+        <SurfacesAdapter />
     </DatasetControlContext.Provider>;
 };

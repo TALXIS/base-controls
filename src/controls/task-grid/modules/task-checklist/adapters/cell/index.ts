@@ -1,1 +1,1 @@
-export * from './TaskChecklistCell';
+export * from './Cell';

@@ -1,16 +1,16 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, DatasetControlUiPaginationComponents, IDatasetControlUiPaginationComponents } from '@talxis/base-controls'
+import { Grid, DatasetControl } from '@talxis/base-controls'
 import { Label } from '@fluentui/react'
 import { loadEmployees } from './employees'
 
-const PREVIOUS_AND_NEXT: Partial<IDatasetControlUiPaginationComponents> = {
-    onRenderButton: props => props.target === 'first' || props.target === 'last' ? null : DatasetControlUiPaginationComponents.onRenderButton(props),
+const PREVIOUS_AND_NEXT: React.ComponentProps<typeof DatasetControl.Pagination>['components'] = {
+    onRenderButton: props => props.target === 'first' || props.target === 'last' ? null : <DatasetControl.Ui.Pagination.Button {...props} />,
     onRenderPageCount: () => null,
 }
 
 const GridExample = () => <DatasetControl onLoad={loadEmployees} height='250px'>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

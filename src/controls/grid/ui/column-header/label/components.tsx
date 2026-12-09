@@ -1,17 +1,18 @@
-import { Text } from "@fluentui/react";
+import { LabelText } from "./text";
 
 /** What a column's name is handed. */
-export interface IColumnHeaderUiLabelRenderProps {
+export interface IHeaderLabelRenderProps {
     className: string;
     text?: string;
 }
 
 /** The replaceable pieces of what a column is called. */
-export interface IColumnHeaderUiLabelComponents {
-    onRender: (props: IColumnHeaderUiLabelRenderProps) => JSX.Element | null;
+export interface IHeaderLabelComponents {
+    /** Defaults to `Grid.Ui.ColumnHeader.Label.Text`. */
+    onRender: (props: IHeaderLabelRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IColumnHeaderUiLabelComponents}. */
-export const ColumnHeaderUiLabelComponents: IColumnHeaderUiLabelComponents = {
-    onRender: props => <Text className={props.className}>{props.text}</Text>,
+/** The defaults for {@link IHeaderLabelComponents}. */
+export const HeaderLabelComponents: IHeaderLabelComponents = {
+    onRender: props => <LabelText {...props} />,
 };

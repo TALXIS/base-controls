@@ -1,28 +1,30 @@
 import { useMemo } from "react";
 import { css } from "@fluentui/react";
 import { useTheme } from "@theme";
-import type { FormV2UiCellRequiredLevel } from "../components";
-import { FormV2UiCellLabelComponents, IFormV2UiCellLabelComponents } from "./components";
-import { getFormV2UiCellLabelStyles } from "./styles";
+import type { CellRequiredLevel } from "../components";
+import { CellLabelComponents, ICellLabelComponents } from "./components";
+import { getCellLabelStyles } from "./styles";
+import { LabelText } from "./text";
+import { RequiredMark } from "./required-mark";
+import { LabelLock } from "./lock";
 
-export interface IFormV2UiCellLabelProps {
+export interface ICellLabelProps {
     text?: string;
-    requiredLevel: FormV2UiCellRequiredLevel;
+    requiredLevel: CellRequiredLevel;
     /** Shows the lock. */
     locked: boolean;
     /** Whether the label sits above the control rather than beside it. */
     isTop: boolean;
     /** Sizes the label against the section. */
     className?: string;
-    components?: Partial<IFormV2UiCellLabelComponents>;
+    components?: Partial<ICellLabelComponents>;
 }
 
-/** A cell's label with its required mark and lock. */
-export const FormV2UiCellLabel = (props: IFormV2UiCellLabelProps) => {
+const CellLabelRoot = (props: ICellLabelProps) => {
     const { text, requiredLevel } = props;
     const theme = useTheme();
-    const styles = useMemo(() => getFormV2UiCellLabelStyles(theme, requiredLevel, props.isTop), [theme, requiredLevel, props.isTop]);
-    const components = { ...FormV2UiCellLabelComponents, ...props.components };
+    const styles = useMemo(() => getCellLabelStyles(theme, requiredLevel, props.isTop), [theme, requiredLevel, props.isTop]);
+    const components = { ...CellLabelComponents, ...props.components };
     return components.onRender({
         className: css(styles.label, props.className),
         children: <>
@@ -32,3 +34,13 @@ export const FormV2UiCellLabel = (props: IFormV2UiCellLabelProps) => {
         </>,
     });
 };
+
+/** A cell's label with its required mark and lock. */
+export const CellLabel = Object.assign(CellLabelRoot, {
+    /** The label's text. */
+    Text: LabelText,
+    /** The required mark beside the text. */
+    RequiredMark,
+    /** The lock shown while the field cannot be changed. */
+    Lock: LabelLock,
+});

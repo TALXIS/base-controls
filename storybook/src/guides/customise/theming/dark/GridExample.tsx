@@ -1,5 +1,5 @@
 import React from 'react'
-import { AppThemeProvider, ClientSideGrid, createRowSelectionModule, createSortingModule, DatasetControl, IRibbonCommand, useThemeBuilder } from '@talxis/base-controls'
+import { Grid, AppThemeProvider, createRowSelectionModule, createSortingModule, DatasetControl, IRibbonCommand, useThemeBuilder } from '@talxis/base-controls'
 import { ChoiceGroup, Stack, Text } from '@fluentui/react'
 import { loadInvoices } from './invoices'
 
@@ -38,7 +38,7 @@ const GridExample = () => {
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors enableZebra modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule()]} />
+                <Grid.ClientSide enableOptionSetColors enableZebra modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule()]} />
             </DatasetControl.Body>
         </DatasetControl>
     </AppThemeProvider>

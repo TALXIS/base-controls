@@ -1,5 +1,5 @@
 import React from 'react'
-import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
@@ -19,11 +19,11 @@ const ganttModules = [
     createTaskTooltipModule({ statusColumnName: 'status', components: { onRender: () => <TaskCard /> } }),
 ]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing height='440px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='440px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={50}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

@@ -1,1 +1,1 @@
-export * from './LinkTooltipPredecessor';
+export * from './Predecessor';

@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Rows, columns and selection',
     lead: 'Rows that grow to fit long text, columns that stay in place, and selection on your terms.',
     iconName: 'CheckList',
-    imports: "import { ClientSideGrid, createRowSelectionModule, IGrid } from '@talxis/base-controls'",
+    imports: "import { Grid, createRowSelectionModule, IGrid } from '@talxis/base-controls'",
     knowledge: ['grid', 'extension-model', 'data-providers'],
     usedIn: ['Sales pipeline'],
     sections: [

@@ -30,10 +30,10 @@ export interface ITaskGridViewsLoadResult extends ITaskGridLoadResultBase {
     setDefaultView?(viewId: string): Promise<void>;
 }
 
-/** What a `TaskDatasetControl`'s `onLoad` returns. */
+/** What a `TaskGrid.DatasetControl`'s `onLoad` returns. */
 export type ITaskGridLoadResult = ITaskGridSingleViewLoadResult | ITaskGridViewsLoadResult;
 
-/** The tasks of a `TaskDatasetControl`, drawn as a tree in its body. */
+/** The tasks of a `TaskGrid.DatasetControl`, drawn as a tree in its body. */
 export interface ITaskGridProps extends Omit<IGridProps, 'modules'> {
     /** Read once, at mount, and loaded after the task tree. */
     modules?: ITaskGridGridModule[];

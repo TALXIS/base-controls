@@ -1,7 +1,7 @@
 import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
 import { IGridSortingComponents } from "./components";
-import { GridSorting } from "./GridSorting";
+import { Sorting } from "./Sorting";
 import { IGridSortingServiceMap } from "./interfaces";
 
 export interface ISortingModuleParameters {
@@ -19,6 +19,6 @@ export const createSortingModule = (parameters?: ISortingModuleParameters): ISor
         const services = new ServiceRegistry<IGridSortingServiceMap>();
         services.provide('gridServices', gridServices);
         services.provide('components', parameters?.components ?? {});
-        return new GridSorting({ services });
+        return new Sorting({ services });
     },
 });

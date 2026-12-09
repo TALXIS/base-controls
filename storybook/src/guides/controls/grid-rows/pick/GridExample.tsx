@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IGrid, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IGrid, useDataProviderEvents } from '@talxis/base-controls'
 import { createDealsProvider } from './deals'
 
 const CLOSED_STAGES = [4, 5]
@@ -20,7 +20,7 @@ const PickedDeals = () => {
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors onSetup={onSetup} modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

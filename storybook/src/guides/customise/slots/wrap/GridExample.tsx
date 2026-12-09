@@ -1,9 +1,9 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, DatasetControl, ICellRendererComponents, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
 import { ProgressIndicator, Stack } from '@fluentui/react'
 import { loadProjects } from './projects'
 
-const PROGRESS_CELL: ICellRendererComponents = {
+const PROGRESS_CELL: IGridCellRendererComponents = {
     columnControl: {
         onRender: (props, defaultRender) => <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 10 }} styles={{ root: { width: '100%' } }}>
             <ProgressIndicator percentComplete={Number(props.parameters.value.raw ?? 0) / 100} styles={{ root: { flex: 1 } }} />
@@ -21,6 +21,6 @@ const onSetup = (grid: IGrid) => {
 
 const GridExample = () => <DatasetControl onLoad={loadProjects} height='270px'>
     <DatasetControl.Body>
-        <ClientSideGrid onSetup={onSetup} modules={[createEditingModule()]} />
+        <Grid.ClientSide onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

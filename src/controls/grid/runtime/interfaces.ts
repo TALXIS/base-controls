@@ -4,17 +4,17 @@ import type { IDataProvider, IRecord } from "@talxis/client-libraries";
 import type { ITheme } from "@theme";
 import type { IServiceRegistry, IStateStore } from "@core";
 import type { LabelsService } from "@labels";
-import type { IGridSettings } from "./settings";
+import type { ISettings } from "./settings";
 import type { IGrid } from "./grid";
-import type { IGridColumns } from "./columns";
-import type { IGridCells } from "../adapters/cells/root/GridCells";
-import type { IGridKeyboard } from "./keyboard";
-import type { IGridRows } from "../adapters/rows/GridRows";
+import type { IColumns } from "./columns";
+import type { ICells } from "../adapters/cell/root/Cells";
+import type { IKeyboard } from "./keyboard";
+import type { IRows } from "../adapters/row/Rows";
 import type { IGridValidation } from "./validation";
-import type { IGridSurfaces } from "../adapters/surfaces/GridSurfaces";
-import type { IGridFields } from "./fields";
+import type { ISurfaces } from "../adapters/surfaces/Surfaces";
+import type { IFields } from "./fields";
 import type { IGridTheme } from "./theme";
-import type { IGridViewport } from "./viewport";
+import type { IViewport } from "./viewport";
 import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
 
 /** Everything the grid is made of that a module or your code may use. */
@@ -24,7 +24,7 @@ export interface IGridServiceMap {
     /** What the grid's parts keep for the next mount. */
     state: IStateStore;
     /** What is true of a row as a whole. */
-    rows: IGridRows;
+    rows: IRows;
     /** What the grid says about the values its records hold. */
     validation: IGridValidation;
     /** Where the records, the columns and the paging come from. */
@@ -38,19 +38,19 @@ export interface IGridServiceMap {
     /** The AG Grid theme made from it, and the hooks modules edit it through. */
     gridTheme: IGridTheme;
     /** The column definitions and the hooks modules add to them through. */
-    columns: IGridColumns;
+    columns: IColumns;
     /** What a cell shows and the hooks modules add to it through. */
-    cells: IGridCells;
+    cells: ICells;
     /** What the modules draw over the grid. */
-    surfaces: IGridSurfaces;
+    surfaces: ISurfaces;
     /** The fields of the grid's records, saved as the grid saves. */
-    fields: IGridFields;
+    fields: IFields;
     /** What the caller asked the grid to be, with its defaults applied. */
-    settings: IGridSettings;
+    settings: ISettings;
     /** What the user is pressing while the grid is doing something about it. */
-    keyboard: IGridKeyboard;
+    keyboard: IKeyboard;
     /** The grid's vertical scroll and header height. */
-    viewport: IGridViewport;
+    viewport: IViewport;
     /** The running grid. */
     grid: IGrid;
     /** The DatasetControl the grid is inside. */

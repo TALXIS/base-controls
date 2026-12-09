@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ClientSideGrid, createEditingModule, IGridProps, IGridModule, IGridModuleMap } from "@controls/grid";
+import { Grid, createEditingModule, IGridProps, IGridModule, IGridModuleMap } from "@controls/grid";
 import { createChecklistModule, IChecklistFieldMapping } from "./modules/checklist";
 
 /** A checklist's grid module; the row model is always client-side and the checklist's own is added last. */
@@ -20,5 +20,5 @@ export const ChecklistRoot = (props: IChecklistProps) => {
         createChecklistModule({ fieldMapping }),
     ], []);
 
-    return <ClientSideGrid enableZebra={false} enableOptionSetColors={true} {...gridProps} modules={modules} />;
+    return <Grid.ClientSide enableZebra={false} enableOptionSetColors={true} {...gridProps} modules={modules} />;
 };

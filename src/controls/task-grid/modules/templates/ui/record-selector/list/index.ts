@@ -1,2 +1,2 @@
-export * from './TemplatesUiRecordList';
+export * from './SelectorList';
 export * from './components';

@@ -1,25 +1,22 @@
-import { Icon } from "@fluentui/react";
-import { TooltipHost } from "@ui";
+import { ErrorIcon } from "./icon";
 
 /** What the icon of an invalid cell is handed. */
-export interface ICellUiFieldErrorIconRenderProps {
+export interface IErrorIconRenderProps {
     className: string;
     /** What is wrong with the value. */
     message: string;
 }
 
 /** The replaceable pieces of what a cell says about an invalid value. */
-export interface ICellUiFieldErrorComponents {
+export interface IFieldErrorComponents {
     /** What marks the cell's edges. */
     onRenderOutline: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** The icon carrying the message. */
-    onRenderIcon: (props: ICellUiFieldErrorIconRenderProps) => JSX.Element | null;
+    /** The icon carrying the message; defaults to `Grid.Ui.Cell.FieldError.Icon`. */
+    onRenderIcon: (props: IErrorIconRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ICellUiFieldErrorComponents}. */
-export const CellUiFieldErrorComponents: ICellUiFieldErrorComponents = {
+/** The defaults for {@link IFieldErrorComponents}. */
+export const FieldErrorComponents: IFieldErrorComponents = {
     onRenderOutline: props => <div {...props} />,
-    onRenderIcon: props => <TooltipHost content={props.message} hostClassName={props.className}>
-        <Icon iconName='StatusErrorFull' aria-label={props.message} />
-    </TooltipHost>,
+    onRenderIcon: props => <ErrorIcon {...props} />,
 };

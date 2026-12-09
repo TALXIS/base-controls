@@ -1,2 +1,2 @@
-export * from './CellUiContainer';
+export * from './CellContainer';
 export * from './components';

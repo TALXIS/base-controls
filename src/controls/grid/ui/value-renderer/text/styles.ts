@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { getMultilineStyles } from "../styles";
 
-export const getFieldTextStyles = (isMultiline: boolean, isPlaceholder: boolean, lines: number) => {
+export const getRendererTextStyles = (isMultiline: boolean, isPlaceholder: boolean, lines: number) => {
     return mergeStyleSets({
         text: {
             minWidth: 0,

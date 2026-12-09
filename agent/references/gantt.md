@@ -1,24 +1,19 @@
 # Gantt
 
-`TaskGantt` from `@talxis/base-controls/gantt` draws the tasks of the enclosing `TaskDatasetControl` (see `task-grid.md`) as bars on a DHTMLX Gantt timeline, row for row beside a `TaskGrid`. It has a runtime of its own (`IGantt`) with services, hooks, surfaces and a theme; every feature (the DHTMLX build, bar dragging, drawing, selection, tooltip, links, markers, non-working days) is a Gantt module in `TaskGantt.modules`. It is a separate entry point because it pulls in `dhtmlx-gantt` and its CSS.
+`TaskGantt` from `@talxis/base-controls/gantt` draws the tasks of the enclosing `TaskGrid.DatasetControl` (see `task-grid.md`) as bars on a DHTMLX Gantt timeline, row for row beside a `TaskGrid`. It has a runtime of its own (`IGantt`) with services, hooks, surfaces and a theme; every feature (the DHTMLX build, bar dragging, drawing, selection, tooltip, links, markers, non-working days) is a Gantt module in `TaskGantt.modules`. It is a separate entry point because it pulls in `dhtmlx-gantt` and its CSS.
 
 ## Imports
 
 ```ts
 import {
-    TaskGantt, useGantt, useGanttService, useGanttModule, useProvideGanttService, useMarker, useTaskTooltip, useLinkTooltip,
-    createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule,
-    createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule,
-    createNonWorkingDaysModule, createMemoryNonWorkingDaysModule,
-    TaskTooltip, LinkTooltip, MarkerUiChipComponents, MarkerUiLineComponents, GanttUi, GANTT_TASK_ID_ATTRIBUTE,
-    GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS,
+    TaskGantt, useGantt, useGanttService, useGanttModule, useProvideGanttService, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS,
 } from '@talxis/base-controls/gantt'
 import type {
     IGantt, IGanttModule, IGanttModuleMap, ITaskGanttProps, IMarker, IMarkersStore, INonWorkingDay, INonWorkingDaysStore,
-    IMarkerUiChipRenderProps, IMarkerUiLineRenderProps, IGanttSpan, IGanttZooming, IGanttTasks, IGanttSchedule, IGanttTimeline,
+    IChipRenderProps, ILineRenderProps, IGanttSpan, IGanttZooming, IGanttTasks, IGanttSchedule, IGanttTimeline,
 } from '@talxis/base-controls/gantt'
 //the task side comes from the main entry
-import { TaskDatasetControl, TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field } from '@talxis/base-controls'
+import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
@@ -26,7 +21,7 @@ import { TaskDatasetControl, TaskGrid, DatasetControl, createTaskEditingModule, 
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid, createTaskEditingModule } from '@talxis/base-controls'
+import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createTaskEditingModule } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
 
@@ -58,10 +53,10 @@ const gridModules = [createTaskEditingModule()]
 //the library module is required
 const ganttModules = [createLibraryModule(), createBarDraggingModule(), createTaskTooltipModule()]
 
-const Plan = () => <TaskDatasetControl onLoad={loadTasks} enableCreation enableEditing height='520px'>
+const Plan = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableCreation enableEditing height='520px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start><TaskGantt.ZoomSlider /></DatasetControl.Header.Start>
-        <DatasetControl.Header.End><TaskDatasetControl.Ribbon /></DatasetControl.Header.End>
+        <DatasetControl.Header.End><TaskGrid.DatasetControl.Ribbon /></DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={55}>
@@ -69,7 +64,7 @@ const Plan = () => <TaskDatasetControl onLoad={loadTasks} enableCreation enableE
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>
 
 ReactDOM.render(<App><Plan /></App>, document.getElementById('root'))
 ```
@@ -87,15 +82,15 @@ ReactDOM.render(<App><Plan /></App>, document.getElementById('root'))
 | `onSetup` | `(gantt: IGantt) => void` | — | Each mount, before init: add hooks and subscribe |
 | `onReady` | `(gantt: IGantt) => void` | — | Once per mount when loaded and drawn |
 
-`TaskGantt` must sit inside a `TaskDatasetControl` whose `fieldMapping` has `startDate` and `endDate` (else throws "TaskGantt needs startDate and endDate in the task field mapping."). While drawn, it is the DatasetControl part `'gantt'` (`datasetControl.parts.observe('gantt', …)`). It adds ribbon commands Zoom to fit (`ganttZoomToFit`) and Go to today (`ganttGoToToday`).
+`TaskGantt` must sit inside a `TaskGrid.DatasetControl` whose `fieldMapping` has `startDate` and `endDate` (else throws "TaskGantt needs startDate and endDate in the task field mapping."). While drawn, it is the DatasetControl part `'gantt'` (`datasetControl.parts.observe('gantt', …)`). It adds ribbon commands Zoom to fit (`ganttZoomToFit`) and Go to today (`ganttGoToToday`).
 
 Namespace parts:
 
 | Part | Props | Notes |
 |---|---|---|
-| `TaskGantt.Split` | `children: [grid, gantt]`, `stateKey?`, `defaultGanttSize?` (percent, default `60`), `components?: Partial<IGridGanttUiSplitComponents>` | Resizable split, grid first. The size is kept per view |
-| `TaskGantt.ZoomSlider` | `components?: Partial<IGanttUiZoomSliderComponents>` | Put in `DatasetControl.Header` |
-| `TaskGantt.Ui` | | `GanttUi`: the plain UI parts |
+| `TaskGantt.Split` | `children: [grid, gantt]`, `stateKey?`, `defaultGanttSize?` (percent, default `60`), `components?: Partial<ISplitComponents>` | Resizable split, grid first. The size is kept per view |
+| `TaskGantt.ZoomSlider` | `components?: Partial<IZoomSliderComponents>` | Put in `DatasetControl.Header` |
+| `TaskGantt.Ui` | | The plain UI parts: `Chart`, `Overlay`, `Skeleton.Shimmer`, `ZoomSlider.Slider/.ZoomButton`, `Split.Group/.Pane/.Handle`, `Tooltip.Callout.Popup` |
 
 ### `IGantt` (from `useGantt()`, `onSetup`, a module's `onLoad`, or `datasetControl.parts.find('gantt')`)
 
@@ -164,13 +159,13 @@ All go in `TaskGantt.modules`. Read one with `useGanttModule(name)` (throws if a
 | Module (name) | Factory | Notes |
 |---|---|---|
 | Library (`'library'`, priority -100) | `createLibraryModule()` / `createProLibraryModule({ Gantt })` | Free build imports its CSS itself. PRO: pass the PRO build's `Gantt` export and import its CSS yourself |
-| Bar dragging (`'barDragging'`) | `createBarDraggingModule({ enableMove? = true, enableResize? = true })` | Needs `enableEditing` on `TaskDatasetControl` and `createTaskEditingModule()` in `TaskGrid.modules`. Locked or saving tasks do not move |
+| Bar dragging (`'barDragging'`) | `createBarDraggingModule({ enableMove? = true, enableResize? = true })` | Needs `enableEditing` on `TaskGrid.DatasetControl` and `createTaskEditingModule()` in `TaskGrid.modules`. Locked or saving tasks do not move |
 | Task drawing (`'taskDrawing'`) | `createTaskDrawingModule({ components?: { preview? } })` | Ctrl+drag on a row draws a new task above that row's task (needs `enableCreation`). Alt+drag on a task without dates draws its dates. `ITaskDrawing`: `isEnabled()`, `create(rowTaskId, span)`, `canDrawDates(taskId)`, `drawDates(taskId, span)` |
 | Task selection (`'taskSelection'`) | `createTaskSelectionModule({ enableSelectionBox? = true })` | Click, Ctrl+click, Shift+drag a band; selection is the grid's. Double-click opens the task. `ITaskSelection`: `isSelected(id)`, `select(ids, { isAdditive? })` |
 | Task tooltip (`'taskTooltip'`) | `createTaskTooltipModule({ statusColumnName?, components? })` | Name, status pill, progress, dates, duration. `statusColumnName` names an option-set column drawn as a pill |
-| Links (`'links'`) | `createLinksModule({ components?: { tooltip? } })` | Draws dependencies as arrows; **needs `createDependenciesModule` (any variant) in `TaskDatasetControl.modules`**, else throws. Editable with `enableEditing`: drag from a bar's end dot to another bar's dot (the ends pick FS/SS/FF/SF); double-click a link deletes it after a confirm. `ILinks`: `isEditable()` |
+| Links (`'links'`) | `createLinksModule({ components?: { tooltip? } })` | Draws dependencies as arrows; **needs `createDependenciesModule` (any variant) in `TaskGrid.DatasetControl.modules`**, else throws. Editable with `enableEditing`: drag from a bar's end dot to another bar's dot (the ends pick FS/SS/FF/SF); double-click a link deletes it after a confirm. `ILinks`: `isEditable()` |
 | Markers (`'markers'`) | `createMarkersModule({ today?, project?, createStore?, components? })` / `createMemoryMarkersModule({ markers: MemoryTable<IMemoryMarker>, today?, project?, components? })` | Line plus a chip on the scale. Today (palette red, dotted) unless `today: { enableMarker: false }`; project start/end when a project module is loaded (`project: { enableMarkers?, color?, lineStyle? }`) |
-| Non-working days (`'nonWorkingDays'`) | `createNonWorkingDaysModule({ enableWeekends? = true, isVisibleByDefault? = true, enableDropOnNonWorkingDays? = false, createStore?, components? })` / `createMemoryNonWorkingDaysModule({ nonWorkingDays: MemoryTable<IMemoryNonWorkingDay>, … })` | Shades weekends and listed days (once the scale shows days); dragged or drawn bars move off them; adds Hide non-working days to `TaskDatasetControl.Settings` |
+| Non-working days (`'nonWorkingDays'`) | `createNonWorkingDaysModule({ enableWeekends? = true, isVisibleByDefault? = true, enableDropOnNonWorkingDays? = false, createStore?, components? })` / `createMemoryNonWorkingDaysModule({ nonWorkingDays: MemoryTable<IMemoryNonWorkingDay>, … })` | Shades weekends and listed days (once the scale shows days); dragged or drawn bars move off them; adds Hide non-working days to `TaskGrid.DatasetControl.Settings` |
 
 Data shapes:
 
@@ -217,12 +212,12 @@ Write a store for markers or holidays from your API with `createMarkersModule({ 
 |---|---|---|
 | `TaskGantt.components` | `chart` | `onRender(HTMLAttributes)`, `onRenderChart({ chartRef, className })` |
 | | `overlay` | `onRender(HTMLAttributes)` |
-| | `skeleton` | `onRender(HTMLAttributes)`, `onRenderSkeleton(IGanttUiSkeletonShimmerProps)` |
+| | `skeleton` | `onRender(HTMLAttributes)`, `onRenderSkeleton(ISkeletonShimmerProps)` |
 | `TaskGantt.Split.components` | | `onRender({ className, onResize, children })`, `onRenderPane({ className, defaultSize, children })`, `onRenderHandle({ className })` |
 | `TaskGantt.ZoomSlider.components` | | `onRender(HTMLAttributes)`, `onRenderSlider(…)`, `onRenderZoomButton({ direction: 'in' \| 'out', … })` |
-| Task tooltip `components` | `onRender` | `() => JSX.Element \| null`: the whole tooltip, composed from `TaskTooltip` parts |
+| Task tooltip `components` | `onRender` | `() => JSX.Element \| null`: the whole tooltip, composed from `TaskGantt.TaskTooltip` parts |
 | | `callout`, `header` (+ `status`), `body`, `footer`, `fieldList`, `progress`, `dateRange` | Slots of each default part |
-| Links `components.tooltip` | `onRender` + part keys | Compose from `LinkTooltip` parts |
+| Links `components.tooltip` | `onRender` + part keys | Compose from `TaskGantt.Links` parts |
 | Task drawing `components.preview` | | `onRenderRow({ className, top, height, children })`, `onRenderSpan({ className, left, width, height })`, `onRenderCallout(IUiCalloutRenderProps)`, `onRenderText({ className, text })` |
 | Markers `components` | `layer` | `onRender(HTMLAttributes)` |
 | | `column` | `onRender({ className, left, children })` |
@@ -232,11 +227,11 @@ Write a store for markers or holidays from your API with `createMarkersModule({ 
 | | `chip` | `onRender({ className, text, title, color, maxWidth?, measureRef? })` |
 | Non-working days `components.tooltip` | | `onRender(IUiCalloutRenderProps)`, `onRenderContainer`, `onRenderDescription({ day: { id, description } })` |
 
-Each marker slot has only `onRender`; defaults are `MarkerUi*Components` (`MarkerUiChipComponents.onRender(props)` draws the default). Inside a marker slot, `useMarker()` returns `{ marker: IMarker, left }`.
+Each marker slot has only `onRender`; defaults are `TaskGantt.Markers.Ui.Chip.Label`, `.Line.Stroke`, `.Column.Box`, `.Track.Box` and `.Scale.Box` (`<TaskGantt.Markers.Ui.Chip.Label {...props} />` draws the default chip). Inside a marker slot, `useMarker()` returns `{ marker: IMarker, left }`.
 
-Tooltip parts: `TaskTooltip.Renderer` (the default), `.Callout`, `.Header`, `.Body`, `.Footer`, `.FieldList`, `.Field({ columnName, iconName?, components? })`, `.StartDate`, `.EndDate`, `.Duration`, `.DateRange`, `.Progress`. Inside, `useTaskTooltip()` returns `{ gantt, record, task, target, span?, milestone?, duration?, color? }`. `Field.Value` (main entry) draws a labelled row: `<Field.Value label iconName>{children}</Field.Value>`.
+Tooltip parts: `TaskGantt.TaskTooltip.Renderer` (the default), `.Callout`, `.Header`, `.Ui.Body`, `.Ui.Footer` (`.Ui.Footer.Start/.End`), `.FieldList`, `.Field({ columnName, iconName?, components? })`, `.StartDate`, `.EndDate`, `.Duration`, `.DateRange`, `.Progress`. Inside, `useTaskTooltip()` returns `{ gantt, record, task, target, span?, milestone?, duration?, color? }`. `Field.Value` (main entry) draws a labelled row: `<Field.Value label iconName>{children}</Field.Value>`.
 
-Link tooltip parts: `LinkTooltip.Renderer`, `.Callout`, `.Header`, `.Body`, `.Footer`, `.FieldList`, `.Predecessor`, `.Successor`, `.DateRange`; `useLinkTooltip()` returns `{ gantt, dependency, predecessor?, successor?, target }`.
+Link tooltip parts: `TaskGantt.Links.Renderer`, `.Callout`, `.Header`, `.Ui.Body`, `.Ui.Footer`, `.FieldList`, `.Predecessor`, `.Successor`, `.DateRange`; `useLinkTooltip()` returns `{ gantt, dependency, predecessor?, successor?, target }`.
 
 ### Writing a Gantt module
 
@@ -293,11 +288,11 @@ const HoursLeft = () => {
     return <Field.Value label='Hours left' iconName='Clock'>{Number(record.getValue('effort')) * (100 - Number(record.getValue('done'))) / 100} h</Field.Value>
 }
 const tooltip = createTaskTooltipModule({ statusColumnName: 'status', components: {
-    onRender: () => <TaskTooltip.Callout>
-        <TaskTooltip.Header />
-        <TaskTooltip.Body><TaskTooltip.FieldList><TaskTooltip.Field columnName='priority' iconName='Flag' /><HoursLeft /></TaskTooltip.FieldList></TaskTooltip.Body>
-        <TaskTooltip.Footer><TaskTooltip.FieldList><TaskTooltip.DateRange /></TaskTooltip.FieldList></TaskTooltip.Footer>
-    </TaskTooltip.Callout>,
+    onRender: () => <TaskGantt.TaskTooltip.Callout>
+        <TaskGantt.TaskTooltip.Header />
+        <TaskGantt.TaskTooltip.Ui.Body><TaskGantt.TaskTooltip.FieldList><TaskGantt.TaskTooltip.Field columnName='priority' iconName='Flag' /><HoursLeft /></TaskGantt.TaskTooltip.FieldList></TaskGantt.TaskTooltip.Ui.Body>
+        <TaskGantt.TaskTooltip.Ui.Footer><TaskGantt.TaskTooltip.FieldList><TaskGantt.TaskTooltip.DateRange /></TaskGantt.TaskTooltip.FieldList></TaskGantt.TaskTooltip.Ui.Footer>
+    </TaskGantt.TaskTooltip.Callout>,
 } })
 //the view must load 'status', 'priority', 'effort': list them, hidden if needed: { name: 'status', isHidden: true }
 ```
@@ -340,15 +335,15 @@ const holidays = new MemoryTable({ idKey: 'id', rows: [
 ] })
 const ganttModules = [createLibraryModule(), createMemoryMarkersModule({ markers: milestones, today: { lineStyle: 'solid' } }),
     createMemoryNonWorkingDaysModule({ nonWorkingDays: holidays })]
-//<TaskDatasetControl.Settings /> in the header shows the Hide non-working days toggle
+//<TaskGrid.DatasetControl.Settings /> in the header shows the Hide non-working days toggle
 ```
 
 To replace one marker's chip, keeping the rest default:
 
 ```tsx
-const Chip = (props: IMarkerUiChipRenderProps) => {
+const Chip = (props: IChipRenderProps) => {
     const { marker } = useMarker()
-    if (marker.id !== 'movein') return MarkerUiChipComponents.onRender(props)
+    if (marker.id !== 'movein') return <TaskGantt.Markers.Ui.Chip.Label {...props} />
     return <div ref={props.measureRef} className={props.className} title={props.title} style={{ background: props.color, color: 'white' }}>{props.text}</div>
 }
 createMemoryMarkersModule({ markers: milestones, components: { chip: { onRender: props => <Chip {...props} /> } } })
@@ -411,10 +406,10 @@ const ganttModules = [createProLibraryModule({ Gantt }), /* … */]
 - **A coloured link keeps grey corners and arrowhead**: dhtmlx Gantt (9 and later; 10 is installed) draws a link's line, corners and arrow from the CSS variable `--dhx-gantt-link-background`. Set the variable on your `link_class` class instead of the line's `background-color`: `.link-late { --dhx-gantt-link-background: #d13438; --dhx-gantt-link-background-hover: #a4262c }` (hover swaps in the second).
 - **Throws "needs a library module"**: put `createLibraryModule()` (or the PRO one) in `TaskGantt.modules`.
 - **Throws "needs startDate and endDate"**: map both in the task `fieldMapping`.
-- **Links throw**: `createLinksModule` needs a dependencies module in `TaskDatasetControl.modules`.
+- **Links throw**: `createLinksModule` needs a dependencies module in `TaskGrid.DatasetControl.modules`.
 - **Bars do not drag**: `createBarDraggingModule()` needs `enableEditing` and `createTaskEditingModule()` in `TaskGrid.modules`. Locked (inactive) and saving tasks stay put.
 - **Ctrl+drag draws nothing**: task drawing needs `enableCreation`.
-- **Tooltip status pill or field empty**: the tooltip reads only columns the view loads. List `statusColumnName` and every `TaskTooltip.Field` column in the view, `isHidden: true` if they should not show in the grid.
+- **Tooltip status pill or field empty**: the tooltip reads only columns the view loads. List `statusColumnName` and every `TaskGantt.TaskTooltip.Field` column in the view, `isHidden: true` if they should not show in the grid.
 - **`useGanttService('chart')` is `undefined`** on the first render: chart, zooming, timeline, dragging, grid and tasks are deferred. Guard, or use `services.observe` in a module.
 - **`useGantt()` throws** outside `TaskGantt`. Draw your component as a surface (or in a tooltip/marker slot) to be inside.
 - **Hook added too late**: add `chartConfig` hooks in a module's `onLoad` or `onSetup`, which run before the chart is drawn; after that call `gantt.render()`.

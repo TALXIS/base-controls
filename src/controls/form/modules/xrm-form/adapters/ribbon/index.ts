@@ -1,1 +1,1 @@
-export * from './XrmRibbon';
+export * from './Ribbon';

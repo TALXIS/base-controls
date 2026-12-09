@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, DatasetControl, IGrid } from '@talxis/base-controls'
 import { Stack, SwatchColorPicker, Toggle } from '@fluentui/react'
 import { isOverTarget, loadStores } from './stores'
 
@@ -51,7 +51,7 @@ const GridExample = () => {
         </Stack>
         <DatasetControl onLoad={loadStores} height='260px'>
             <DatasetControl.Body>
-                <ClientSideGrid onSetup={onSetup} />
+                <Grid.ClientSide onSetup={onSetup} />
             </DatasetControl.Body>
         </DatasetControl>
     </Stack>

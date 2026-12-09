@@ -5,7 +5,7 @@ import { HEADER_PART_HEIGHT } from "../layout";
 //the width of the footer below which only previous, the field and next stay
 const NARROW = '@container (max-width: 559px)';
 
-export const getDatasetControlUiPaginationStyles = (theme: ITheme, align: 'start' | 'end') => mergeStyleSets({
+export const getPaginationStyles = (theme: ITheme, align: 'start' | 'end') => mergeStyleSets({
     //its first and last buttons line up with the footer's edges
     datasetControlPagination: {
         flex: '1 1 auto',

@@ -3,18 +3,18 @@ import { useRerender } from "@core";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { useGridService } from "../../../../useGridService";
 import { useGridModule } from "../../../../useGridModule";
-import { ColumnHeaderRoot, IColumnHeaderParams } from "../../../../adapters/column-header/root/ColumnHeaderRoot";
-import { ColumnHeaderTheme } from "../../../../adapters/column-header/theme/ColumnHeaderTheme";
-import { IGridRowSelectionState } from "../../GridRowSelection";
+import { HeaderRoot, IColumnHeaderParams } from "../../../../adapters/column-header/root/HeaderRoot";
+import { HeaderThemeAdapter } from "../../../../adapters/column-header/theme/HeaderThemeAdapter";
+import { IGridRowSelectionState } from "../../RowSelection";
+import { IHeaderComponents } from "./components";
 import { RowSelectionUi } from "../../ui";
-import { ISelectionHeaderComponents } from "./components";
 
-export interface ISelectionHeaderProps extends IColumnHeaderParams {
-    components?: ISelectionHeaderComponents;
+export interface IHeaderProps extends IColumnHeaderParams {
+    components?: IHeaderComponents;
 }
 
 /** The header of the column the checkboxes live in: what selects every record, and clears them. */
-export const SelectionHeader = (props: ISelectionHeaderProps) => {
+export const Header = (props: IHeaderProps) => {
     const selection = useGridModule('rowSelection');
     const provider = useGridService('provider');
     const { rerender } = useRerender();
@@ -40,14 +40,14 @@ export const SelectionHeader = (props: ISelectionHeaderProps) => {
     };
 
     //no container: it draws the menu button this column lacks
-    return <ColumnHeaderRoot {...props}>
-        <ColumnHeaderTheme>
+    return <HeaderRoot {...props}>
+        <HeaderThemeAdapter>
             <RowSelectionUi.HeaderCheckbox
                 state={getCheckboxState()}
                 //drawn only in multiple mode and while there is something to select
                 isCheckboxVisible={selection.getMode() === 'multiple' && (provider.getSortedRecordIds().length > 0 || provider.isLoading())}
                 onChange={onChange}
                 components={props.components?.headerCheckbox} />
-        </ColumnHeaderTheme>
-    </ColumnHeaderRoot>;
+        </HeaderThemeAdapter>
+    </HeaderRoot>;
 };

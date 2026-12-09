@@ -1,6 +1,7 @@
-import type { IGroupingUiExpandCollapseComponents } from "@controls/grid";
+import type { ComponentProps } from "react";
+import type { Grid } from "@controls/grid";
 
 /** The replaceable pieces of the expand and collapse all header, by the part they belong to. */
 export interface IExpansionHeaderComponents {
-    expandCollapse?: Partial<IGroupingUiExpandCollapseComponents>;
+    expandCollapse?: ComponentProps<typeof Grid.Grouping.Ui.ExpandCollapse>['components'];
 }

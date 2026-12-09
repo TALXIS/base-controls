@@ -155,10 +155,10 @@ const MARKER_ROWS = [
     { id: 'yearEnd', text: 'Year-end freeze', date: '2026-12-15', color: '#8764b8' },
 ]
 
-const BetaCutoffChip = (props: IMarkerUiChipRenderProps) => {
+const BetaCutoffChip = (props: React.ComponentProps<typeof TaskGantt.Markers.Ui.Chip.Label>) => {
     const { marker } = useMarker()
     if (marker.id !== 'betaCutoff') {
-        return MarkerUiChipComponents.onRender(props)
+        return <TaskGantt.Markers.Ui.Chip.Label {...props} />
     }
     const days = marker.date.startOf('day').diff(dayjs().startOf('day'), 'day')
     const countdown = days === 0 ? 'today' : days > 0 ? 'in ' + days + 'd' : Math.abs(days) + 'd ago'
@@ -194,10 +194,10 @@ const fiscalScaleModule = {
     },
 }
 
-const BetaCutoffLine = (props: IMarkerUiLineRenderProps) => {
+const BetaCutoffLine = (props: React.ComponentProps<typeof TaskGantt.Markers.Ui.Line.Stroke>) => {
     const { marker } = useMarker()
     if (marker.id !== 'betaCutoff') {
-        return MarkerUiLineComponents.onRender(props)
+        return <TaskGantt.Markers.Ui.Line.Stroke {...props} />
     }
     return <div className={props.className + ' ' + betaCutoffStyles.line} />
 }
@@ -246,21 +246,21 @@ const GridExample = () => {
         createTaskTooltipModule({
             statusColumnName: 'statuscode',
             components: {
-                onRender: () => <TaskTooltip.Callout>
-                    <TaskTooltip.Header />
-                    <TaskTooltip.Body>
-                        <TaskTooltip.FieldList>
-                            <TaskTooltip.Progress />
-                            <TaskTooltip.Field columnName='assignedto' />
-                            <TaskTooltip.Field columnName='priority' />
-                        </TaskTooltip.FieldList>
-                    </TaskTooltip.Body>
-                    <TaskTooltip.Footer>
-                        <TaskTooltip.FieldList>
-                            <TaskTooltip.DateRange />
-                        </TaskTooltip.FieldList>
-                    </TaskTooltip.Footer>
-                </TaskTooltip.Callout>,
+                onRender: () => <TaskGantt.TaskTooltip.Callout>
+                    <TaskGantt.TaskTooltip.Header />
+                    <TaskGantt.TaskTooltip.Ui.Body>
+                        <TaskGantt.TaskTooltip.FieldList>
+                            <TaskGantt.TaskTooltip.Progress />
+                            <TaskGantt.TaskTooltip.Field columnName='assignedto' />
+                            <TaskGantt.TaskTooltip.Field columnName='priority' />
+                        </TaskGantt.TaskTooltip.FieldList>
+                    </TaskGantt.TaskTooltip.Ui.Body>
+                    <TaskGantt.TaskTooltip.Ui.Footer>
+                        <TaskGantt.TaskTooltip.FieldList>
+                            <TaskGantt.TaskTooltip.DateRange />
+                        </TaskGantt.TaskTooltip.FieldList>
+                    </TaskGantt.TaskTooltip.Ui.Footer>
+                </TaskGantt.TaskTooltip.Callout>,
             },
         }),
         createLinksModule(),
@@ -275,7 +275,7 @@ const GridExample = () => {
         }
     }
 
-    return <TaskDatasetControl modules={datasetControlModules} enableCreation enableEditing enableDeletion stateKey='${data.storageKey}' height='100%' onLoad={onLoad}>
+    return <TaskGrid.DatasetControl modules={datasetControlModules} enableCreation enableEditing enableDeletion stateKey='${data.storageKey}' height='100%' onLoad={onLoad}>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <DatasetControl.ViewSwitcher>
@@ -284,10 +284,10 @@ const GridExample = () => {
                 <TaskGantt.ZoomSlider />
             </DatasetControl.Header.Start>
             <DatasetControl.Header.End>
-                <TaskDatasetControl.Ribbon />
+                <TaskGrid.DatasetControl.Ribbon />
                 <DatasetControl.EditColumns />
                 <DatasetControl.QuickFind />
-                <TaskDatasetControl.Settings />
+                <TaskGrid.DatasetControl.Settings />
             </DatasetControl.Header.End>
         </DatasetControl.Header>
         <DatasetControl.Notifications />
@@ -299,10 +299,10 @@ const GridExample = () => {
         </DatasetControl.Body>
         <DatasetControl.Footer>
             <DatasetControl.Footer.Start>
-                <TaskDatasetControl.PageSizeSwitcher />
+                <TaskGrid.DatasetControl.PageSizeSwitcher />
             </DatasetControl.Footer.Start>
         </DatasetControl.Footer>
-    </TaskDatasetControl>
+    </TaskGrid.DatasetControl>
 }
 `
 

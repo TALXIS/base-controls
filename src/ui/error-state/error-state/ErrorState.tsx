@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { useTheme } from "@theme";
 import { useLabels } from "@labels";
 import { ErrorStateComponents, IErrorStateComponents } from "./components";
-import { ErrorStateActions } from "./actions";
-import { ErrorStateIllustration } from "./illustration";
-import { ERROR_STATE_LABELS } from "./labels";
+import { ErrorActions } from "../actions";
+import { StateIllustration } from "../illustration";
+import { ERROR_STATE_LABELS } from "../labels";
 import { getErrorStateStyles } from "./styles";
 
 export interface IErrorStateProps {
@@ -33,10 +33,10 @@ export const ErrorStateRoot = (props: IErrorStateProps) => {
         children: components.onRenderBody({
             className: styles.body,
             children: <>
-                <ErrorStateIllustration components={components.illustration} />
+                <StateIllustration components={components.illustration} />
                 {components.onRenderHeading({ className: styles.heading, text: labels.get('errorState.heading') })}
                 {components.onRenderMessage({ className: styles.message, text: title })}
-                <ErrorStateActions
+                <ErrorActions
                     retryText={labels.get('errorState.tryAgain')}
                     detailsText={labels.get('errorState.details')}
                     onRetry={props.onRetry}

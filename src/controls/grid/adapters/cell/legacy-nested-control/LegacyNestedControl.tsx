@@ -7,7 +7,7 @@ import { ITheme, useAppTheme } from "@theme";
 import { IGridControl } from "../control/GridControl";
 import { useGridCell } from "../root";
 import { useGridService } from "../../../useGridService";
-import { CellNestedRoot } from "../nested-react-root/CellNestedRoot";
+import { NestedRoot } from "../nested-root/NestedRoot";
 import { getBindings } from "./getBindings";
 
 const client = new Client();
@@ -28,7 +28,7 @@ const getCellDesignLanguage = (theme: ITheme, applicationTheme: ITheme, designLa
     v8FluentOverrides: { palette: theme.palette, semanticColors: theme.semanticColors, fonts: theme.fonts, effects: theme.effects },
 } as ComponentFramework.FluentDesignState);
 
-export interface ICellLegacyNestedControlProps {
+export interface ILegacyNestedControlProps {
     /** What the cell renderer would have been given. */
     controlProps: IGridValueRenderer;
     /** The cell this is drawing. */
@@ -36,7 +36,7 @@ export interface ICellLegacyNestedControlProps {
 }
 
 /** A control the nested-control registry resolves, as a cell needs it. */
-export const CellLegacyNestedControl = (props: ICellLegacyNestedControlProps) => {
+export const LegacyNestedControl = (props: ILegacyNestedControlProps) => {
     const { controlProps, control } = props;
     const { context, parameters } = controlProps;
     const cell = useGridCell();
@@ -47,7 +47,7 @@ export const CellLegacyNestedControl = (props: ICellLegacyNestedControlProps) =>
     const controlName = control.getControl().name;
 
     //a root of its own runs the control's handlers before AG Grid's
-    return <CellNestedRoot>
+    return <NestedRoot>
         <NestedControlRenderer
             context={context}
             parameters={{
@@ -92,7 +92,7 @@ export const CellLegacyNestedControl = (props: ICellLegacyNestedControlProps) =>
                     };
                 }
             })} />
-    </CellNestedRoot>;
+    </NestedRoot>;
 };
 
 //keeps the bound value with the views the control hooks shaped

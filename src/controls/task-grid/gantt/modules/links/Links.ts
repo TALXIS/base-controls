@@ -6,8 +6,8 @@ import { extendTaskVisibility, GANTT_DRAG_MARKER_CLASS, GANTT_LINK_CONTROL_CLASS
 import { runQuietly } from "../../../runtime/runQuietly";
 import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../surfaces";
-import { ILinkTooltipRendererComponents } from "./adapters/renderer/components";
-import { LinkTooltipSurface } from "./adapters/link-tooltip-surface";
+import { IRendererComponents } from "./adapters/renderer/components";
+import { LinkTooltipSurface } from "./adapters/surface";
 import { LINKS_LABELS } from "./labels";
 import { LINK_DRAG_POINTER_VARIABLES, LINK_DROP_ATTRIBUTE, LINK_SAVING_CLASS } from "./classNames";
 import { getDragLinkTooltipClass, getDragLinkTooltipHtml, IDragLinkTooltipEnd } from "./dragTooltip";
@@ -18,8 +18,8 @@ export interface ILinksParameters {
 }
 
 /** A dependency line's tooltip: the whole of it, or the default's parts. */
-export interface ILinkTooltipComponents extends ILinkTooltipRendererComponents {
-    /** The whole tooltip, composed from `LinkTooltip`'s parts; the default's parts go unused with it. */
+export interface ILinkTooltipComponents extends IRendererComponents {
+    /** The whole tooltip, composed from `TaskGantt.Links`'s parts; the default's parts go unused with it. */
     onRender?: () => JSX.Element | null;
 }
 
@@ -81,7 +81,7 @@ export class Links implements ILinks {
         this._parameters = parameters;
         const dependencies = gantt.getTaskRuntime().services.get('datasetControl').modules.find('dependencies');
         if (!dependencies) {
-            throw new Error("The links module needs a dependencies module, such as createMemoryDependenciesModule(), in TaskDatasetControl's modules.");
+            throw new Error("The links module needs a dependencies module, such as createMemoryDependenciesModule(), in TaskGrid.DatasetControl's modules.");
         }
         this._dependencies = dependencies;
         gantt.hooks.chartConfig.add(this._configureChart);

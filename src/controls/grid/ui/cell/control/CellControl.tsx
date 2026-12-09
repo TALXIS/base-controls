@@ -1,19 +1,19 @@
 import React, { useMemo } from "react";
 import { getClassNames, IAlignment } from "@core";
-import { CellUiControlComponents, ICellUiControlComponents } from "./components";
-import { getCellUiControlStyles } from "./styles";
+import { CellControlComponents, ICellControlComponents } from "./components";
+import { getCellControlStyles } from "./styles";
 
-export interface ICellUiControlProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface ICellControlProps extends React.HTMLAttributes<HTMLDivElement> {
     /** Which edge the value reads from. */
     alignment?: IAlignment;
-    components?: Partial<ICellUiControlComponents>;
+    components?: Partial<ICellControlComponents>;
 }
 
 /** The room a cell's value is drawn in. */
-export const CellUiControl = (props: ICellUiControlProps) => {
+export const CellControl = (props: ICellControlProps) => {
     const { alignment = 'left', className, components: _, ...divProps } = props;
-    const components = { ...CellUiControlComponents, ...props.components };
-    const styles = useMemo(() => getCellUiControlStyles(alignment), [alignment]);
+    const components = { ...CellControlComponents, ...props.components };
+    const styles = useMemo(() => getCellControlStyles(alignment), [alignment]);
 
     return components.onRender({ ...divProps, className: getClassNames([styles.control, className]) });
 };

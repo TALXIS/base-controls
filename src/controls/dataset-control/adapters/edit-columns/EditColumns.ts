@@ -3,26 +3,26 @@ import type { IColumn } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IDatasetControlServiceRegistry } from "../../runtime/interfaces";
-import { DatasetControlEditColumnsSession } from "./DatasetControlEditColumnsSession";
+import { EditColumnsSession } from "./EditColumnsSession";
 
 /** What the column editor raises. */
-export interface IDatasetControlEditColumnsEvents {
+export interface IEditColumnsEvents {
     /** The editor opened or closed. */
     onOpenChanged: () => void;
 }
 
-export interface IDatasetControlEditColumnsParameters {
+export interface IEditColumnsParameters {
     services: IDatasetControlServiceRegistry;
     provider: IDataProvider;
 }
 
 /** A hook over the commands at the top of the column editor, which it adds to or changes in place. */
-export type EditColumnsCommandsHook = (commands: IUiCommand[], session: DatasetControlEditColumnsSession) => void;
+export type EditColumnsCommandsHook = (commands: IUiCommand[], session: EditColumnsSession) => void;
 
 /** A hook over the commands of one chosen column, Remove first, which it adds to or changes in place. */
-export type EditColumnsColumnCommandsHook = (commands: IUiCommand[], column: IColumn, session: DatasetControlEditColumnsSession) => void;
+export type EditColumnsColumnCommandsHook = (commands: IUiCommand[], column: IColumn, session: EditColumnsSession) => void;
 
-export interface IDatasetControlEditColumnsHooks {
+export interface IEditColumnsHooks {
     /** The commands at the top of the editor. */
     readonly commands: IHookPoint<EditColumnsCommandsHook>;
     /** Each chosen column's commands. */
@@ -30,9 +30,9 @@ export interface IDatasetControlEditColumnsHooks {
 }
 
 /** Opens and closes the column editor. */
-export interface IDatasetControlEditColumns {
+export interface IEditColumns {
     /** Subscribe to the editor's events. */
-    readonly events: IEventSubscriber<IDatasetControlEditColumnsEvents>;
+    readonly events: IEventSubscriber<IEditColumnsEvents>;
     /** Whether the editor is open. */
     isOpen(): boolean;
     /** Opens the editor over a copy of the provider's columns. */
@@ -42,22 +42,22 @@ export interface IDatasetControlEditColumns {
     /** Asks about unsaved changes first, then writes the edit, closes the editor and remounts the control. */
     save(): Promise<void>;
     /** The edit in progress; there only while the editor is open. */
-    getSession(): DatasetControlEditColumnsSession | undefined;
-    readonly hooks: IDatasetControlEditColumnsHooks;
+    getSession(): EditColumnsSession | undefined;
+    readonly hooks: IEditColumnsHooks;
 }
 
 /** Whether the column editor is open, and the edit it holds while it is. */
-export class DatasetControlEditColumns implements IDatasetControlEditColumns {
-    public readonly events: IEventEmitter<IDatasetControlEditColumnsEvents> = new EventEmitter<IDatasetControlEditColumnsEvents>();
+export class EditColumns implements IEditColumns {
+    public readonly events: IEventEmitter<IEditColumnsEvents> = new EventEmitter<IEditColumnsEvents>();
     private _services: IDatasetControlServiceRegistry;
     private _provider: IDataProvider;
-    private _session?: DatasetControlEditColumnsSession;
+    private _session?: EditColumnsSession;
     public readonly hooks = {
         commands: new HookRegistry<EditColumnsCommandsHook>(),
         columnCommands: new HookRegistry<EditColumnsColumnCommandsHook>(),
     };
 
-    constructor(parameters: IDatasetControlEditColumnsParameters) {
+    constructor(parameters: IEditColumnsParameters) {
         this._services = parameters.services;
         this._provider = parameters.provider;
     }
@@ -71,7 +71,7 @@ export class DatasetControlEditColumns implements IDatasetControlEditColumns {
         if (this._session) {
             return;
         }
-        this._session = new DatasetControlEditColumnsSession({ provider: this._provider });
+        this._session = new EditColumnsSession({ provider: this._provider });
         this.events.dispatchEvent('onOpenChanged');
     }
 
@@ -94,19 +94,19 @@ export class DatasetControlEditColumns implements IDatasetControlEditColumns {
         });
     }
 
-    public getSession(): DatasetControlEditColumnsSession | undefined {
+    public getSession(): EditColumnsSession | undefined {
         return this._session;
     }
 
     /** The commands at the top of the editor. */
-    public getCommands(session: DatasetControlEditColumnsSession): IUiCommand[] {
+    public getCommands(session: EditColumnsSession): IUiCommand[] {
         const commands: IUiCommand[] = [];
         this.hooks.commands.apply(commands, session);
         return commands;
     }
 
     /** The commands of a chosen column, starting from Remove. */
-    public getColumnCommands(column: IColumn, session: DatasetControlEditColumnsSession, removeCommand: IUiCommand): IUiCommand[] {
+    public getColumnCommands(column: IColumn, session: EditColumnsSession, removeCommand: IUiCommand): IUiCommand[] {
         const commands = [removeCommand];
         this.hooks.columnCommands.apply(commands, column, session);
         return commands;

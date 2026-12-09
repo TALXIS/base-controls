@@ -2,11 +2,11 @@ import { useMemo } from "react";
 import { mergeStyles } from "@fluentui/react";
 import { useTheme } from "@theme";
 import { EDIT_COLUMNS_WIDTH, QUICK_FIND_WIDTH, RIBBON_WIDTH, VIEW_SWITCHER_WIDTH } from "@controls/dataset-control/ui/layout";
-import { getDatasetControlUiSkeletonStyles } from "@controls/dataset-control/ui/skeleton/styles";
-import { getMapUiSkeletonStyles } from "./styles";
+import { getSkeletonShimmerStyles } from "@controls/dataset-control/ui/skeleton/shimmer/styles";
+import { getSkeletonStyles } from "./styles";
 
 /** What the placeholder is shaped like; fits `DatasetControl`'s `components.skeleton.onRender`. */
-export interface IMapUiSkeletonProps {
+export interface ISkeletonProps {
     /** Container height. Left unset, the map placeholder is 400px tall. */
     height?: string;
     /** The ribbon above the map. */
@@ -31,11 +31,11 @@ const PINS = [[250, 200], [430, 290], [560, 160], [700, 330], [820, 220], [380, 
 const PIN_PATH = 'M0 0 C-4 -9 -12 -14 -12 -22 A12 12 0 1 1 12 -22 C12 -14 4 -9 0 0 Z';
 
 /** A shimmering placeholder shaped like a ribbon and a map with pins. */
-export const MapUiSkeleton = (props: IMapUiSkeletonProps) => {
+export const Skeleton = (props: ISkeletonProps) => {
     const theme = useTheme();
     const hasFixedHeight = !!props.height;
-    const styles = useMemo(() => getDatasetControlUiSkeletonStyles(theme, hasFixedHeight, props.height === '100%'), [theme, hasFixedHeight, props.height]);
-    const mapStyles = useMemo(() => getMapUiSkeletonStyles(theme, hasFixedHeight), [theme, hasFixedHeight]);
+    const styles = useMemo(() => getSkeletonShimmerStyles(theme, hasFixedHeight, props.height === '100%'), [theme, hasFixedHeight, props.height]);
+    const mapStyles = useMemo(() => getSkeletonStyles(theme, hasFixedHeight), [theme, hasFixedHeight]);
     const showHeader = props.showHeader ?? true;
 
     return (

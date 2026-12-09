@@ -3,15 +3,14 @@ import { IRecord } from "@talxis/client-libraries";
 import { ITheme } from "@theme";
 import { IAlignment } from "@core";
 import { IGridValueRenderer } from "../../../../adapters/value-renderer";
-import { CellField } from "../../../../adapters/cells/field/CellField";
-import { CellRoot } from "../../../../adapters/cells/root/CellRoot";
-import { CellTheme } from "../../../../adapters/cells/theme/CellTheme";
-import { CellContainer } from "../../../../adapters/cells/container/CellContainer";
-import { CellLoading } from "../../../../adapters/cells/loading/CellLoading";
-import { CellControl } from "../../../../adapters/cells/control/CellControl";
-import { CellColumnControl } from "../../../../adapters/cells/column-control/CellColumnControl";
-import { CellCommands } from "../../../../adapters/cells/commands/CellCommands";
-import { CellColumnControlComponents } from "../../../../adapters/cells/column-control/components";
+import { CellField } from "../../../../adapters/cell/field/CellField";
+import { CellRoot } from "../../../../adapters/cell/root/CellRoot";
+import { CellThemeAdapter } from "../../../../adapters/cell/theme/CellThemeAdapter";
+import { CellContainer } from "../../../../adapters/cell/container/CellContainer";
+import { CellLoading } from "../../../../adapters/cell/loading/CellLoading";
+import { CellControl } from "../../../../adapters/cell/control/CellControl";
+import { ColumnControl } from "../../../../adapters/cell/column-control/ColumnControl";
+import { CellCommands } from "../../../../adapters/cell/commands/CellCommands";
 import { useGridModule } from "../../../../useGridModule";
 import { IAggregateCellComponents } from "./components";
 
@@ -29,7 +28,7 @@ export const AggregateCell = (props: IAggregateCellProps) => {
     //the aggregation module is loaded wherever this cell draws
     const aggregation = useGridModule('aggregation');
     const components = { ...aggregation.components.aggregateCell, ...props.components };
-    const onRenderControl = components.columnControl?.onRender ?? CellColumnControlComponents.onRender;
+    const onRenderControl = components.columnControl?.onRender ?? ((controlProps, defaultRender) => defaultRender(controlProps));
     //the selector draws this only for a group row, so the record is there
     const record = props.data!;
 
@@ -39,16 +38,16 @@ export const AggregateCell = (props: IAggregateCellProps) => {
 
     return <CellField record={record} name={aggregation.getAggregateValueColumnName(record, props.colDef!.colId!)}>
         <CellRoot {...props}>
-            <CellTheme theme={props.theme}>
+            <CellThemeAdapter theme={props.theme}>
                 <CellContainer components={components.container}>
                     <CellLoading components={components.loading}>
                         <CellControl components={components.control}>
-                            <CellColumnControl components={{ onRender: onRenderRightAligned }} />
+                            <ColumnControl components={{ onRender: onRenderRightAligned }} />
                         </CellControl>
                         <CellCommands components={components.commands} />
                     </CellLoading>
                 </CellContainer>
-            </CellTheme>
+            </CellThemeAdapter>
         </CellRoot>
     </CellField>;
 };

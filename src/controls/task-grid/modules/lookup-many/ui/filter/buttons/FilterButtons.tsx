@@ -1,20 +1,21 @@
 import { useMemo } from "react";
-import { ILookupManyUiFilterButtonsComponents, LookupManyUiFilterButtonsComponents } from "./components";
-import { getLookupManyUiFilterButtonsStyles } from "./styles";
+import { IFilterButtonsComponents, FilterButtonsComponents } from "./components";
+import { getFilterButtonsStyles } from "./styles";
+import { ApplyButton } from "./apply-button";
+import { ClearButton } from "./clear-button";
 
-export interface ILookupManyUiFilterButtonsProps {
+export interface IFilterButtonsProps {
     applyText: string;
     clearText: string;
     isClearDisabled: boolean;
     onApply: () => void;
     onClear: () => void;
-    components?: Partial<ILookupManyUiFilterButtonsComponents>;
+    components?: Partial<IFilterButtonsComponents>;
 }
 
-/** The filter's Apply and Clear. */
-export const LookupManyUiFilterButtons = (props: ILookupManyUiFilterButtonsProps) => {
-    const styles = useMemo(() => getLookupManyUiFilterButtonsStyles(), []);
-    const components = { ...LookupManyUiFilterButtonsComponents, ...props.components };
+const FilterButtonsRoot = (props: IFilterButtonsProps) => {
+    const styles = useMemo(() => getFilterButtonsStyles(), []);
+    const components = { ...FilterButtonsComponents, ...props.components };
     return components.onRender({
         className: styles.buttons,
         children: <>
@@ -23,3 +24,11 @@ export const LookupManyUiFilterButtons = (props: ILookupManyUiFilterButtonsProps
         </>,
     });
 };
+
+/** The filter's Apply and Clear. */
+export const FilterButtons = Object.assign(FilterButtonsRoot, {
+    /** A primary button that applies the filter. */
+    ApplyButton,
+    /** A default button that clears what the filter compares with. */
+    ClearButton,
+});

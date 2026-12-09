@@ -1,1 +1,1 @@
-export * from './LinkTooltipHeader';
+export * from './Header';

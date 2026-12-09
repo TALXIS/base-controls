@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createRowSelectionModule, createSortingModule, DatasetControl, Form, IRibbonCommand } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, createSortingModule, DatasetControl, Form, IRibbonCommand } from '@talxis/base-controls'
 import { Stack } from '@fluentui/react'
 import { krakow, loadStores } from './stores'
 
@@ -20,16 +20,16 @@ export const StoreScreen = () => <Stack horizontal wrap tokens={{ childrenGap: 1
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors enableZebra modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule()]} />
+                <Grid.ClientSide enableOptionSetColors enableZebra modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule()]} />
             </DatasetControl.Body>
         </DatasetControl>
     </Stack.Item>
     <Stack.Item styles={{ root: { flex: '1 1 240px', minWidth: 0 } }}>
-        <Form.Root onLoad={async () => ({ record: krakow })}>
+        <Form onLoad={async () => ({ record: krakow })}>
             <Form.Ribbon />
             <Form.Section label='Kraków Kazimierz'>
                 {FIELDS.map(name => <Form.Field key={name} name={name}><Form.Cell><Form.Control /></Form.Cell></Form.Field>)}
             </Form.Section>
-        </Form.Root>
+        </Form>
     </Stack.Item>
 </Stack>

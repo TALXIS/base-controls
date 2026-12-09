@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControl, IRibbonCommand } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControl, IRibbonCommand } from '@talxis/base-controls'
 import { createInvoicesProvider } from './invoices'
 
 const GridExample = () => {
@@ -29,7 +29,7 @@ const GridExample = () => {
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors />
+                <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl>
         {exported && <pre><Text>{exported}</Text></pre>}

@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { IAlignment } from "@core";
 
-export const getCellUiControlStyles = (alignment: IAlignment) => mergeStyleSets({
+export const getCellControlStyles = (alignment: IAlignment) => mergeStyleSets({
     control: {
         //a right-aligned column reads outwards from its edge
         order: alignment === 'right' ? 2 : 1,

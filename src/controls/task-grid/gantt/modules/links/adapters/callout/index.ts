@@ -1,1 +1,1 @@
-export * from './LinkTooltipCallout';
+export * from './Callout';

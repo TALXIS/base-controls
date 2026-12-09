@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import type { IGrid } from "@controls/grid";
 import { useGantt } from "../../context";
-import { GanttUiSkeleton, IGanttUiSkeletonComponents } from "../../ui/skeleton";
+import { ISkeletonComponents } from "../../ui/skeleton";
+import { TaskGanttUi } from "../../ui";
 
-export interface IGanttSkeletonLayerProps {
-    components?: Partial<IGanttUiSkeletonComponents>;
+export interface ISkeletonLayerProps {
+    components?: Partial<ISkeletonComponents>;
 }
 
 /** Covers the chart with the skeleton until it is drawn. */
-export const GanttSkeletonLayer = (props: IGanttSkeletonLayerProps) => {
+export const SkeletonLayer = (props: ISkeletonLayerProps) => {
     const gantt = useGantt();
     const [grid, setGrid] = useState<IGrid>();
 
@@ -20,5 +21,5 @@ export const GanttSkeletonLayer = (props: IGanttSkeletonLayerProps) => {
     if (gantt.services.find('chart')) {
         return null;
     }
-    return <GanttUiSkeleton components={props.components} rowHeight={grid?.services.get('settings').getDefaultRowHeight()} scaleHeight={grid?.services.get('viewport').getHeaderHeight() || undefined} />;
+    return <TaskGanttUi.Skeleton components={props.components} rowHeight={grid?.services.get('settings').getDefaultRowHeight()} scaleHeight={grid?.services.get('viewport').getHeaderHeight() || undefined} />;
 };

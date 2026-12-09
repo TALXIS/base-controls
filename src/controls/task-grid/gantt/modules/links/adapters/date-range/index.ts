@@ -1,1 +1,1 @@
-export * from './LinkTooltipDateRange';
+export * from './DateRange';

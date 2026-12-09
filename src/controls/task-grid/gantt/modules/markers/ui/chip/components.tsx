@@ -1,7 +1,7 @@
-import { TooltipHost } from "@ui";
+import { ChipLabel } from "./label";
 
 /** What a marker's chip is handed. */
-export interface IMarkerUiChipRenderProps {
+export interface IChipRenderProps {
     className: string;
     text: string;
     /** What the chip says when pointed at, such as the date. */
@@ -14,13 +14,12 @@ export interface IMarkerUiChipRenderProps {
 }
 
 /** The replaceable pieces of a marker's chip on the scale. */
-export interface IMarkerUiChipComponents {
-    onRender: (props: IMarkerUiChipRenderProps) => JSX.Element | null;
+export interface IChipComponents {
+    /** Defaults to `TaskGantt.Markers.Ui.Chip.Label`. */
+    onRender: (props: IChipRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IMarkerUiChipComponents}. */
-export const MarkerUiChipComponents: IMarkerUiChipComponents = {
-    onRender: props => <TooltipHost hostClassName={props.className} content={props.title}>
-        <span ref={props.measureRef} style={{ maxWidth: props.maxWidth }}>{props.text}</span>
-    </TooltipHost>,
+/** The defaults for {@link IChipComponents}. */
+export const ChipComponents: IChipComponents = {
+    onRender: props => <ChipLabel {...props} />,
 };

@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { getJustifyContent, IAlignment } from "@core";
 
-export const getColumnHeaderUiContentStyles = (alignment: IAlignment) => mergeStyleSets({
+export const getHeaderContentStyles = (alignment: IAlignment) => mergeStyleSets({
     content: {
         display: 'flex',
         flex: 1,

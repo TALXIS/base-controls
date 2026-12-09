@@ -1,10 +1,10 @@
 import { EventEmitter } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
 import type { IForm } from "../../runtime/interfaces";
-import type { IFormSection } from "../section/section/FormSection";
+import type { ISection } from "../section/Section";
 
 /** What a tab raises. */
-export interface IFormTabEvents {
+export interface ITabEvents {
     /** Fires when the tab is shown or hidden. */
     onVisibleChanged: (visible: boolean) => void;
     /** Fires when the tab's label changes. */
@@ -14,8 +14,8 @@ export interface IFormTabEvents {
 }
 
 /** One tab of the form. */
-export interface IFormTab {
-    readonly events: IEventSubscriber<IFormTabEvents>;
+export interface ITab {
+    readonly events: IEventSubscriber<ITabEvents>;
     getName(): string;
     getLabel(): string;
     setLabel(label: string): void;
@@ -26,27 +26,27 @@ export interface IFormTab {
     isLoaded(): boolean;
     /** Opens the tab. */
     setActive(): void;
-    getSections(): IFormSection[];
+    getSections(): ISection[];
     /** Draws the tab's controls from now on. */
     load(): void;
 }
 
-export interface IFormTabParameters {
+export interface ITabParameters {
     name: string;
     form: IForm;
     label?: string;
     visible?: boolean;
 }
 
-export class FormTab implements IFormTab {
-    public readonly events = new EventEmitter<IFormTabEvents>();
+export class Tab implements ITab {
+    public readonly events = new EventEmitter<ITabEvents>();
     private _name: string;
     private _form: IForm;
     private _label: string;
     private _visible: boolean;
     private _isLoaded = false;
 
-    constructor(parameters: IFormTabParameters) {
+    constructor(parameters: ITabParameters) {
         this._name = parameters.name;
         this._form = parameters.form;
         this._label = parameters.label ?? parameters.name;
@@ -95,7 +95,7 @@ export class FormTab implements IFormTab {
         this._form.tabs.setActive(this._name);
     }
 
-    public getSections(): IFormSection[] {
+    public getSections(): ISection[] {
         return this._form.sections.getAll().filter(section => section.getTab() === this);
     }
 }

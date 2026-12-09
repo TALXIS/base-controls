@@ -2,12 +2,12 @@ import { useLabels } from "@labels";
 import { usePcfContext } from "@pcf";
 import { useDataProvider } from "../../../../adapters/root";
 import type { IRibbonCommand, IRibbonComponents } from "@controls/ribbon";
-import { Ribbon } from "../../../../adapters/ribbon/Ribbon";
-import type { DatasetControlUserQueries } from "../../DatasetControlUserQueries";
+import { Ribbon } from "../../../../adapters/ribbon";
+import type { UserQueries } from "../../UserQueries";
 import { USER_QUERIES_LABELS } from "../../labels";
 
 export interface IManageViewsRibbonProps {
-    userQueries: DatasetControlUserQueries;
+    userQueries: UserQueries;
     components?: IRibbonComponents;
 }
 

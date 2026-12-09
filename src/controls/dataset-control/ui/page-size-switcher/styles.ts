@@ -3,7 +3,7 @@ import { SELECTED_COMMAND_CLASS } from "@ui";
 import { ITheme } from "@theme";
 import { HEADER_PART_HEIGHT } from "../layout";
 
-export const getDatasetControlUiPageSizeSwitcherStyles = (theme: ITheme) => mergeStyleSets({
+export const getPageSizeSwitcherStyles = (theme: ITheme) => mergeStyleSets({
     datasetControlPageSizeSwitcher: {
         height: HEADER_PART_HEIGHT,
     },

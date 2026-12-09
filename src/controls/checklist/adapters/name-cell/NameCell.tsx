@@ -1,18 +1,19 @@
 import { ICellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { GridValueRenderer, IGridValueRenderer, Grid, useGridModule } from "@controls/grid";
-import { IChecklistUiNameCellComponents, ChecklistUiNameCell } from "../../ui/name-cell";
+import { IGridValueRenderer, Grid, useGridModule } from "@controls/grid";
+import { INameCellComponents as IUiNameCellComponents } from "../../ui/name-cell";
 import { INameCellComponents } from "./components";
+import { ChecklistUi } from "../../ui";
 
 export interface INameCellProps extends ICellRendererParams<IRecord> {
     components?: INameCellComponents;
 }
 
-const NameValue = (props: IGridValueRenderer & { nameComponents?: Partial<IChecklistUiNameCellComponents> }) => {
+const NameValue = (props: IGridValueRenderer & { nameComponents?: Partial<IUiNameCellComponents> }) => {
     const { nameComponents, ...valueProps } = props;
     const checkList = useGridModule('checklist');
     const isCompleted = checkList.isCompleted(valueProps.parameters.Record.raw);
-    return <GridValueRenderer {...valueProps} components={{ ...valueProps.components, onRender: containerProps => <ChecklistUiNameCell {...containerProps} isCompleted={isCompleted} components={nameComponents} /> }} />;
+    return <Grid.ValueRenderer {...valueProps} components={{ ...valueProps.components, onRender: containerProps => <ChecklistUi.NameCell {...containerProps} isCompleted={isCompleted} components={nameComponents} /> }} />;
 };
 
 /** The cell of an item's name, struck through once the item is finished. */

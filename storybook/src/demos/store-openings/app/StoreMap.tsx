@@ -1,4 +1,4 @@
-import { LeafletMap, useTheme } from '@talxis/base-controls'
+import { Map, useTheme } from '@talxis/base-controls'
 
 //OpenStreetMap's own tiles are light only
 const DARK_TILES = {
@@ -9,5 +9,5 @@ const DARK_TILES = {
 //a pin for each store of the DatasetControl around it, with a popup of its fields
 export const StoreMap = () => {
     const isDark = useTheme().isInverted
-    return <LeafletMap fieldMapping={{ latitude: 'lat', longitude: 'lng' }} {...(isDark ? DARK_TILES : {})} />
+    return <Map.Leaflet fieldMapping={{ latitude: 'lat', longitude: 'lng' }} {...(isDark ? DARK_TILES : {})} />
 }

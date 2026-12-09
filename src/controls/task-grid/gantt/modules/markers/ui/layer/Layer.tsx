@@ -1,17 +1,17 @@
 import { ReactNode, useMemo } from "react";
-import { MarkerUiLayerComponents, IMarkerUiLayerComponents } from "./components";
-import { getMarkerUiLayerStyles } from "./styles";
+import { LayerComponents, ILayerComponents } from "./components";
+import { getLayerStyles } from "./styles";
 
-export interface IMarkerUiLayerProps {
+export interface ILayerProps {
     /** The markers. */
     children?: ReactNode;
-    components?: Partial<IMarkerUiLayerComponents>;
+    components?: Partial<ILayerComponents>;
 }
 
 /** A layer over the timeline, above the bars, that lets the pointer through. */
-export const MarkerUiLayer = (props: IMarkerUiLayerProps) => {
-    const components = { ...MarkerUiLayerComponents, ...props.components };
-    const styles = useMemo(() => getMarkerUiLayerStyles(), []);
+export const Layer = (props: ILayerProps) => {
+    const components = { ...LayerComponents, ...props.components };
+    const styles = useMemo(() => getLayerStyles(), []);
 
     return components.onRender({ className: styles.layer, children: props.children });
 };

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IDatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
 import { createStoresProvider } from './stores'
 
 const SelectedCount = () => {
@@ -35,7 +35,7 @@ const GridExample = () => <DatasetControl onLoad={loadStores} onSetup={onSetup}>
     </DatasetControl.Header>
     <DatasetControl.Notifications />
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

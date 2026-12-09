@@ -4,19 +4,19 @@ import { getDefaultLookupViews } from "@fields/nested-control-renderer/propertie
 import { IGridValueRendererParameters } from "../../value-renderer";
 import { IGridServiceRegistry } from "../../../runtime";
 import { IGridField } from "../../../runtime/fields";
-import type { IGridCell } from "../root/GridCell";
+import type { ICell } from "../root/Cell";
 
-export interface IGridFieldControlParameters {
+export interface IFieldControlParameters {
     services: IGridServiceRegistry;
     /** The field this draws. */
     field: IGridField;
     /** The cell it draws in, whose column definition says how. */
-    cell: IGridCell;
+    cell: ICell;
     takesInput?: boolean;
 }
 
 /** What a cell bound to a record's column draws with. */
-export interface IGridFieldControl {
+export interface IFieldControl {
     getField(): IGridField;
     /** The column as this record's own provider has it. */
     getColumn(): IColumn;
@@ -26,13 +26,13 @@ export interface IGridFieldControl {
     getParameters(): Partial<IGridValueRendererParameters>;
 }
 
-export class GridFieldControl implements IGridFieldControl {
+export class FieldControl implements IFieldControl {
     private _services: IGridServiceRegistry;
     private _field: IGridField;
-    private _cell: IGridCell;
+    private _cell: ICell;
     private _takesInput: boolean;
 
-    constructor(parameters: IGridFieldControlParameters) {
+    constructor(parameters: IFieldControlParameters) {
         this._services = parameters.services;
         this._field = parameters.field;
         this._cell = parameters.cell;

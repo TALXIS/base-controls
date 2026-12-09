@@ -66,7 +66,7 @@ const GridExample = () => {
         }
     }
 
-    return <TaskDatasetControl modules={datasetControlModules} enableCreation enableEditing enableDeletion stateKey='devStressTasks' height='100%' onLoad={onLoad}>
+    return <TaskGrid.DatasetControl modules={datasetControlModules} enableCreation enableEditing enableDeletion stateKey='devStressTasks' height='100%' onLoad={onLoad}>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <DatasetControl.ViewSwitcher>
@@ -74,10 +74,10 @@ const GridExample = () => {
                 </DatasetControl.ViewSwitcher>
             </DatasetControl.Header.Start>
             <DatasetControl.Header.End>
-                <TaskDatasetControl.Ribbon />
+                <TaskGrid.DatasetControl.Ribbon />
                 <DatasetControl.EditColumns />
                 <DatasetControl.QuickFind />
-                <TaskDatasetControl.Settings />
+                <TaskGrid.DatasetControl.Settings />
             </DatasetControl.Header.End>
         </DatasetControl.Header>
         <DatasetControl.Notifications />
@@ -86,10 +86,10 @@ const GridExample = () => {
         </DatasetControl.Body>
         <DatasetControl.Footer>
             <DatasetControl.Footer.Start>
-                <TaskDatasetControl.PageSizeSwitcher />
+                <TaskGrid.DatasetControl.PageSizeSwitcher />
             </DatasetControl.Footer.Start>
         </DatasetControl.Footer>
-    </TaskDatasetControl>
+    </TaskGrid.DatasetControl>
 }
 `
 

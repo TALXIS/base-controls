@@ -1,2 +1,2 @@
-export * from './TaskGridUiCommandsContainer';
+export * from './CellContainer';
 export * from './components';

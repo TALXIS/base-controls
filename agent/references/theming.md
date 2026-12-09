@@ -15,7 +15,7 @@ Import `ITheme` from `@talxis/base-controls` (it extends Fluent's with `effects.
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { App, ClientSideGrid, DatasetControl, useThemeBuilder } from '@talxis/base-controls'
+import { Grid, App, DatasetControl, useThemeBuilder } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const createDeals = () => new MemoryDataProvider({
@@ -36,7 +36,7 @@ const BrandedDeals = () => {
         {/* a control reads the theme as it mounts: remount on change */}
         <DatasetControl key={theme.id} onLoad={async () => ({ provider: createDeals() })} height='400px'>
             <DatasetControl.Body>
-                <ClientSideGrid />
+                <Grid.ClientSide />
             </DatasetControl.Body>
         </DatasetControl>
     </App>
@@ -98,7 +98,7 @@ Each option in `column.metadata.OptionSet` may carry `Color` (hex). Shown when:
 
 | Where | Switch |
 |---|---|
-| `ClientSideGrid` / `Grid` cells | `enableOptionSetColors` prop (on by default in `TaskGrid` and `Checklist`) |
+| `Grid.ClientSide` / `Grid` cells | `enableOptionSetColors` prop (on by default in `TaskGrid` and `Checklist`) |
 | `OptionSet`, `MultiSelectOptionSet` field controls | `parameters.EnableOptionSetColors: { raw: true }` |
 | Your own component | `getSelectedOptions(value, column)` returns `{ label, value, color }[]`; draw with `getTintColors(color, useTheme())` |
 

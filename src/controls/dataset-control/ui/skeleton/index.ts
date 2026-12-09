@@ -1,3 +1,2 @@
-export * from './DatasetControlUiSkeleton';
-export * from './DatasetControlUiSkeletonShimmer';
+export * from './Skeleton';
 export * from './components';

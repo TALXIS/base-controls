@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, Lookup, usePcfContext } from '@talxis/base-controls'
+import { Form, Lookup, usePcfContext } from '@talxis/base-controls'
 import { describeTables, IRecordReference, PEOPLE, searchPeople } from './people'
 
 const GridExample = () => {
@@ -8,8 +8,8 @@ const GridExample = () => {
     describeTables()
     const [attendees, setAttendees] = React.useState<IRecordReference[]>(PEOPLE.slice(0, 3))
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label='Quarterly review'>
-            <FormUi.Cell label='Attendees'>
+        <Form.Ui.Section label='Quarterly review'>
+            <Form.Ui.Cell label='Attendees'>
                 <Lookup
                     context={context}
                     parameters={{
@@ -20,7 +20,7 @@ const GridExample = () => {
                     }}
                     onSearch={searchPeople}
                     onNotifyOutputChanged={outputs => setAttendees(outputs.value ?? [])} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

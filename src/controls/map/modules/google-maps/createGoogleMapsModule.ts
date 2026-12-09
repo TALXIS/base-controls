@@ -1,6 +1,6 @@
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import type { IMapModule } from "../../interfaces";
-import { IGoogleMapsParameters, GoogleMapsRuntime } from "./GoogleMapsRuntime";
+import { IGoogleMapsParameters, GoogleMaps } from "./GoogleMaps";
 
 export interface IGoogleMapsModule extends IMapModule<'library'> { }
 
@@ -15,7 +15,7 @@ export const createGoogleMapsModule = (parameters: IGoogleMapsParameters): IGoog
             setOptions({ key: parameters.apiKey });
         }
         await importLibrary('maps');
-        return new GoogleMapsRuntime({ map, parameters });
+        return new GoogleMaps({ map, parameters });
     },
-    onDestroy: googleMaps => (googleMaps as GoogleMapsRuntime).destroy(),
+    onDestroy: googleMaps => (googleMaps as GoogleMaps).destroy(),
 });

@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
-import { ClientSideGrid, createCellSelectionModule, createClipboardModule, createEditingModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createCellSelectionModule, createClipboardModule, createEditingModule, DatasetControl } from '@talxis/base-controls'
 import { createProductsProvider } from './products'
 
 const SUPPLIER_UPDATE = [
@@ -19,7 +19,7 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid
+        <Grid.ClientSide
             enableOptionSetColors
             modules={[createEditingModule(), createCellSelectionModule(), createClipboardModule()]}
         />

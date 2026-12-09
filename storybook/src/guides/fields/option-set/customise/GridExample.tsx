@@ -1,6 +1,6 @@
 import React from 'react'
 import { Icon, Stack } from '@fluentui/react'
-import { FormUi, OptionSet, usePcfContext } from '@talxis/base-controls'
+import { Form, OptionSet, usePcfContext } from '@talxis/base-controls'
 import { PRIORITIES, PRIORITY_ICONS } from './priorities'
 
 const GridExample = () => {
@@ -8,8 +8,8 @@ const GridExample = () => {
     const [priority, setPriority] = React.useState<number | null>(4)
     const icon = priority ? PRIORITY_ICONS[priority] : undefined
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Ticket #5531: printer offline'>
-            <FormUi.Cell label='Priority'>
+        <Form.Ui.Section label='Ticket #5531: printer offline'>
+            <Form.Ui.Cell label='Priority'>
                 <OptionSet
                     context={context}
                     parameters={{ value: { raw: priority, attributes: { Options: PRIORITIES } } }}
@@ -22,7 +22,7 @@ const GridExample = () => {
                             {defaultRender?.(option)}
                         </Stack> : null,
                     })} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

@@ -1,21 +1,22 @@
 import { useLayoutEffect, useState } from "react";
 import { useEventEmitter, useRerender } from "@core";
-import type { IFormTabsEvents } from "./FormTabs";
-import { FormV2Ui, IFormV2UiTabsComponents } from "../../ui";
+import type { ITabsEvents } from "./Tabs";
+import { FormV2Ui } from "../../ui";
+import type { ITabsComponents } from "../../ui/tabs";
 import { useFormV2 } from "../root";
 
 /** Props for `FormV2.Tabs`. */
-export interface ITabsProps {
+export interface ITabsAdapterProps {
     /** The tab open at first; the first visible tab when left out. */
     defaultTab?: string;
     /** The `FormV2.Tab`s. */
     children?: React.ReactNode;
     /** Replacements for the tabs' slots. */
-    components?: Partial<IFormV2UiTabsComponents>;
+    components?: Partial<ITabsComponents>;
 }
 
 /** The tab strip over the form's tabs. */
-export const Tabs = (props: ITabsProps) => {
+export const TabsAdapter = (props: ITabsAdapterProps) => {
     const form = useFormV2();
     const { rerender } = useRerender();
 
@@ -23,7 +24,7 @@ export const Tabs = (props: ITabsProps) => {
     const tabs = form.tabs.getAll();
     const activeTab = form.tabs.getActive();
 
-    useEventEmitter<IFormTabsEvents>(form.tabs.events, ['onTabAdded', 'onTabRemoved', 'onActiveTabChanged'], rerender);
+    useEventEmitter<ITabsEvents>(form.tabs.events, ['onTabAdded', 'onTabRemoved', 'onActiveTabChanged'], rerender);
     //the tabs provide themselves while they render, after the strip
     useLayoutEffect(rerender, []);
     useLayoutEffect(() => {

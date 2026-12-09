@@ -1,21 +1,22 @@
 import { useMemo } from "react";
-import { DatasetControlUiEditColumnsPanelFooterComponents, IDatasetControlUiEditColumnsPanelFooterComponents } from "./components";
-import { getDatasetControlUiEditColumnsPanelFooterStyles } from "./styles";
+import { PanelFooterComponents, IPanelFooterComponents } from "./components";
+import { getPanelFooterStyles } from "./styles";
+import { SaveButton } from "./save-button";
+import { CancelButton } from "./cancel-button";
 
-export interface IDatasetControlUiEditColumnsPanelFooterProps {
+export interface IPanelFooterProps {
     saveText: string;
     cancelText: string;
     /** Disables the save button. */
     isSaveDisabled?: boolean;
     onSave: () => void;
     onCancel: () => void;
-    components?: Partial<IDatasetControlUiEditColumnsPanelFooterComponents>;
+    components?: Partial<IPanelFooterComponents>;
 }
 
-/** The column editor's save and cancel buttons. */
-export const DatasetControlUiEditColumnsPanelFooter = (props: IDatasetControlUiEditColumnsPanelFooterProps) => {
-    const styles = useMemo(() => getDatasetControlUiEditColumnsPanelFooterStyles(), []);
-    const components = { ...DatasetControlUiEditColumnsPanelFooterComponents, ...props.components };
+const PanelFooterRoot = (props: IPanelFooterProps) => {
+    const styles = useMemo(() => getPanelFooterStyles(), []);
+    const components = { ...PanelFooterComponents, ...props.components };
     return components.onRender({
         className: styles.footer,
         children: <>
@@ -24,3 +25,11 @@ export const DatasetControlUiEditColumnsPanelFooter = (props: IDatasetControlUiE
         </>,
     });
 };
+
+/** The column editor's save and cancel buttons. */
+export const PanelFooter = Object.assign(PanelFooterRoot, {
+    /** The save button. */
+    SaveButton,
+    /** The cancel button. */
+    CancelButton,
+});

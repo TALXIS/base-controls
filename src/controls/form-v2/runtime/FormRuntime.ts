@@ -2,9 +2,9 @@ import { EventEmitter, IField, IFieldValidationResult, IRecord, IRecordSaveOpera
 import { RequiredLevelEnum } from "@talxis/client-metadata";
 import { ErrorHelper, HookRegistry, Runtime } from "@core";
 import type { IFormV2Props } from "../FormV2";
-import { FormTabs, IFormTabs } from "../adapters/tabs/FormTabs";
-import { FormSections, IFormSections } from "../adapters/section/section/FormSections";
-import { FormControls, IFormControls } from "../adapters/control/FormControls";
+import { Tabs, ITabs } from "../adapters/tabs/Tabs";
+import { Sections, ISections } from "../adapters/section/Sections";
+import { Controls, IControls } from "../adapters/control/Controls";
 import { FormSaveBlocker, IFormEvents, IForm, IFormModule, IFormModuleMap, IFormPartMap, IFormSaveRequest, IFormValidation } from "./interfaces";
 
 export interface IFormRuntimeParameters {
@@ -32,9 +32,9 @@ export class FormRuntime extends Runtime<IFormPartMap, IFormModuleMap, IForm> im
     public readonly events = new EventEmitter<IFormEvents>();
     private _getProps: () => IFormV2Props;
     private _record?: IRecord;
-    private _tabs = new FormTabs();
-    private _sections = new FormSections();
-    private _controls = new FormControls();
+    private _tabs = new Tabs();
+    private _sections = new Sections();
+    private _controls = new Controls();
     private _isSaveAttempted = false;
     private _isDirty = false;
     private _validationSummary: IFormValidation[] = [];
@@ -51,15 +51,15 @@ export class FormRuntime extends Runtime<IFormPartMap, IFormModuleMap, IForm> im
         this._getProps = parameters.getProps;
     }
 
-    public get tabs(): IFormTabs {
+    public get tabs(): ITabs {
         return this._tabs;
     }
 
-    public get sections(): IFormSections {
+    public get sections(): ISections {
         return this._sections;
     }
 
-    public get controls(): IFormControls {
+    public get controls(): IControls {
         return this._controls;
     }
 

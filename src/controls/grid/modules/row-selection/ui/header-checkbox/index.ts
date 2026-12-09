@@ -1,2 +1,2 @@
-export * from './RowSelectionUiHeaderCheckbox';
+export * from './HeaderCheckbox';
 export * from './components';

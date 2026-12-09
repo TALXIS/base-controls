@@ -1,7 +1,7 @@
 import * as React from "react";
-import { IFormUiSectionProps } from "./Section";
+import { ISectionProps } from "./Section";
 
-export interface ISectionContext extends IFormUiSectionProps {
+export interface ISectionContext extends ISectionProps {
     columnsPerRow: number;
     containerWidth: number;
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
 import { createDealsProvider } from './deals'
 
 const WON = 4
@@ -15,6 +15,6 @@ const onSetup = (grid: IGrid) => grid.modules.observe('editing', editing => edit
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
+        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

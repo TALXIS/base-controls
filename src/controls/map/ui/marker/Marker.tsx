@@ -1,20 +1,20 @@
 import { useMemo } from "react";
 import { getClassNames } from "@core";
 import { useTheme } from "@theme";
-import { IMapUiMarkerComponents, MapUiMarkerComponents } from "./components";
-import { getMapUiMarkerStyles } from "./styles";
+import { IMarkerComponents, MarkerComponents } from "./components";
+import { getMarkerStyles } from "./styles";
+import { MarkerPin } from "./pin";
 
-export interface IMapUiMarkerProps {
+export interface IMarkerProps {
     className?: string;
     /** Replacements for its slots. */
-    components?: Partial<IMapUiMarkerComponents>;
+    components?: Partial<IMarkerComponents>;
 }
 
-/** One pin, a teardrop whose tip is at the bottom centre of its box. */
-export const MapUiMarker = (props: IMapUiMarkerProps) => {
-    const components = { ...MapUiMarkerComponents, ...props.components };
+const MarkerRoot = (props: IMarkerProps) => {
+    const components = { ...MarkerComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getMapUiMarkerStyles(theme), [theme]);
+    const styles = useMemo(() => getMarkerStyles(theme), [theme]);
 
     return components.onRender({
         className: getClassNames([styles.container, props.className]),
@@ -23,3 +23,9 @@ export const MapUiMarker = (props: IMapUiMarkerProps) => {
         }),
     });
 };
+
+/** One pin, a teardrop whose tip is at the bottom centre of its box. */
+export const Marker = Object.assign(MarkerRoot, {
+    /** The teardrop of the pin, in a colour. */
+    Pin: MarkerPin,
+});

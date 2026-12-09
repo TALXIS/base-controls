@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getCellUiLoadingStyles = () => mergeStyleSets({
+export const getCellLoadingStyles = () => mergeStyleSets({
     shimmerRoot: {
         width: '100%',
         paddingLeft: 10,

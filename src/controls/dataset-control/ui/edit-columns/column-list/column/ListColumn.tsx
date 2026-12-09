@@ -3,19 +3,21 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useTheme } from "@theme";
 import type { IEditColumnsListColumn } from "../components";
-import { DatasetControlUiEditColumnsColumnComponents, IDatasetControlUiEditColumnsColumnComponents } from "./components";
-import { getDatasetControlUiEditColumnsColumnStyles } from "./styles";
+import { ListColumnComponents, IListColumnComponents } from "./components";
+import { getListColumnStyles } from "./styles";
+import { ColumnBox } from "./box";
+import { ColumnText } from "./text";
+import { ColumnCommands } from "./commands";
 
-export interface IDatasetControlUiEditColumnsColumnProps extends IEditColumnsListColumn {
-    components?: Partial<IDatasetControlUiEditColumnsColumnComponents>;
+export interface IListColumnProps extends IEditColumnsListColumn {
+    components?: Partial<IListColumnComponents>;
 }
 
-/** One column in the list, dragged by its body. */
-export const DatasetControlUiEditColumnsColumn = (props: IDatasetControlUiEditColumnsColumnProps) => {
+const ListColumnRoot = (props: IListColumnProps) => {
     const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: props.column.name });
     const theme = useTheme();
-    const styles = useMemo(() => getDatasetControlUiEditColumnsColumnStyles(theme), [theme]);
-    const components = { ...DatasetControlUiEditColumnsColumnComponents, ...props.components };
+    const styles = useMemo(() => getListColumnStyles(theme), [theme]);
+    const components = { ...ListColumnComponents, ...props.components };
 
     return components.onRender({
         className: styles.column,
@@ -29,3 +31,13 @@ export const DatasetControlUiEditColumnsColumn = (props: IDatasetControlUiEditCo
         </>,
     });
 };
+
+/** One column in the list, dragged by its body. */
+export const ListColumn = Object.assign(ListColumnRoot, {
+    /** The dragged element. */
+    Box: ColumnBox,
+    /** The column's name. */
+    Text: ColumnText,
+    /** The column's commands. */
+    Commands: ColumnCommands,
+});

@@ -1,1 +1,1 @@
-export * from './XrmCell';
+export * from './Cell';

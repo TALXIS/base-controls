@@ -3,6 +3,7 @@ import { useMemo } from "react";
 
 import { IFieldDateRangeComponents, FieldDateRangeComponents } from "./components";
 import { getFieldDateRangeStyles } from "./styles";
+import { RangeIcon } from "./icon";
 
 export interface IFieldDateRangeProps {
     /** Such as `3 Feb – 18 Feb 2026`, or a single date. */
@@ -11,8 +12,7 @@ export interface IFieldDateRangeProps {
     components?: Partial<IFieldDateRangeComponents>;
 }
 
-/** When something runs, with how long it runs after it. */
-export const FieldDateRange = (props: IFieldDateRangeProps) => {
+const FieldDateRangeRoot = (props: IFieldDateRangeProps) => {
     const components = { ...FieldDateRangeComponents, ...props.components };
     const theme = useTheme();
     const styles = useMemo(() => getFieldDateRangeStyles(theme), [theme]);
@@ -26,3 +26,8 @@ export const FieldDateRange = (props: IFieldDateRangeProps) => {
         </>,
     });
 };
+
+/** When something runs, with how long it runs after it. */
+export const FieldDateRange = Object.assign(FieldDateRangeRoot, {
+    Icon: RangeIcon,
+});

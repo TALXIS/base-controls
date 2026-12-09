@@ -1,4 +1,4 @@
+export * from './EditColumnsAdapter';
 export * from './EditColumns';
-export * from './DatasetControlEditColumns';
-export * from './DatasetControlEditColumnsSession';
+export * from './EditColumnsSession';
 export * from './labels';

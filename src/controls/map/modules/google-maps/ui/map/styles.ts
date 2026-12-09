@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getGoogleMapsUiStyles = () => {
+export const getGoogleMapStyles = () => {
     return mergeStyleSets({
         map: {
             width: '100%',

@@ -1,7 +1,10 @@
-import { FormUi, IFormUiColumnProps } from "../../ui";
+import { FormUi } from "../../ui";
+import type { IColumnProps as IUiColumnProps } from "../../ui/column";
 
-export type { IFormUiColumnProps } from "../../ui";
+/** Props for `Form.Column`. */
+export interface IColumnProps extends IUiColumnProps { }
 
-export const Column = (props: IFormUiColumnProps) => {
+/** A column of sections inside a tab. */
+export const Column = (props: IColumnProps) => {
     return <FormUi.Column {...props} />;
 };

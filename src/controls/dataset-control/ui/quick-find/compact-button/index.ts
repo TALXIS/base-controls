@@ -1,2 +1,2 @@
-export * from './DatasetControlUiQuickFindCompactButton';
+export * from './CompactButton';
 export * from './components';

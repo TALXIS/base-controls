@@ -1,7 +1,7 @@
 import type { IDatasetControlModule } from "@controls/dataset-control/runtime/interfaces";
 import { IProjectParameters, Project } from "./Project";
 
-/** Loads the project the tasks belong to, for `TaskDatasetControl`'s `modules`. */
+/** Loads the project the tasks belong to, for `TaskGrid.DatasetControl`'s `modules`. */
 export interface IProjectModule extends IDatasetControlModule<'project'> { }
 
 /** The project the tasks belong to, loaded on every mount as the `project` module. */

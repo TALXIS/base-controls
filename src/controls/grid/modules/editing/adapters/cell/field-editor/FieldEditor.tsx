@@ -1,10 +1,10 @@
-import { CellEditor, ICellEditorProps } from "../cell-editor/CellEditor";
-import { CellField } from "../../../../adapters/cells/field/CellField";
+import { CellEditor, ICellEditorProps } from "../editor/CellEditor";
+import { CellField } from "../../../../../adapters/cell/field/CellField";
 
-export interface ICellFieldEditorProps extends ICellEditorProps { }
+export interface IFieldEditorProps extends ICellEditorProps { }
 
 /** The cell of a record's column while it is being edited. */
-export const CellFieldEditor = (props: ICellFieldEditorProps) => {
+export const FieldEditor = (props: IFieldEditorProps) => {
     return <CellField record={props.data} name={props.colDef!.colId!}>
         <CellEditor {...props} />
     </CellField>;

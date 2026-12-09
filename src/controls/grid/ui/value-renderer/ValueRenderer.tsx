@@ -1,44 +1,47 @@
 import { Fragment, useMemo } from "react";
 import { getClassNames, IAlignment } from "@core";
-import { ICellUiValueRendererComponents, CellUiValueRendererComponents } from "./components";
-import { IFileValue } from "./field-file";
-import { IOptionSetRendererOption, OptionSetRenderer } from "./option-set-renderer";
-import { CellUiAffixIcon, ICellUiAffixIcon } from "./affix-icon";
-import { getCellUiValueRendererStyles } from "./styles";
+import { IValueRendererComponents, ValueRendererComponents } from "./components";
+import { IFileValue } from "./file";
+import { IOptionSetOption, OptionSet } from "./option-set";
+import { AffixIcon, IAffixIcon } from "./affix-icon";
+import { getValueRendererStyles } from "./styles";
+import { RendererText } from "./text";
+import { RendererLink } from "./link";
+import { RendererLookup } from "./lookup";
+import { RendererFile } from "./file";
 
 /** One link of a value: an address it navigates to, a click it runs, or neither. */
-export interface ICellUiValueRendererLink {
+export interface IValueRendererLink {
     text: string;
     href?: string;
     onClick?: () => void;
 }
 
 /** What a value is drawn as. */
-export type ICellUiValueRendererValue =
+export type IValueRendererValue =
     | { type: 'placeholder'; text: string }
     | { type: 'text'; text: string }
-    | { type: 'link'; link: ICellUiValueRendererLink }
-    | { type: 'lookup'; links: (ICellUiValueRendererLink & { key: string })[] }
+    | { type: 'link'; link: IValueRendererLink }
+    | { type: 'lookup'; links: (IValueRendererLink & { key: string })[] }
     | { type: 'file'; file: IFileValue; isImage: boolean }
-    | { type: 'options'; options: IOptionSetRendererOption[] };
+    | { type: 'options'; options: IOptionSetOption[] };
 
-export interface ICellUiValueRendererProps {
-    value: ICellUiValueRendererValue;
+export interface IValueRendererProps {
+    value: IValueRendererValue;
     /** Which edge the value reads from; defaults to `'left'`. */
     alignment?: IAlignment;
     /** Whether the value wraps onto as many lines as it needs. */
     isMultiline?: boolean;
-    prefixIcon?: ICellUiAffixIcon;
-    suffixIcon?: ICellUiAffixIcon;
+    prefixIcon?: IAffixIcon;
+    suffixIcon?: IAffixIcon;
     className?: string;
-    components?: Partial<ICellUiValueRendererComponents>;
+    components?: Partial<IValueRendererComponents>;
 }
 
-/** A value in its cell, drawn by what it is, between an optional prefix and suffix icon. */
-export const CellUiValueRenderer = (props: ICellUiValueRendererProps) => {
+const ValueRendererRoot = (props: IValueRendererProps) => {
     const { value, alignment = 'left', isMultiline = false } = props;
-    const components = { ...CellUiValueRendererComponents, ...props.components };
-    const styles = useMemo(() => getCellUiValueRendererStyles(alignment, isMultiline), [alignment, isMultiline]);
+    const components = { ...ValueRendererComponents, ...props.components };
+    const styles = useMemo(() => getValueRendererStyles(alignment, isMultiline), [alignment, isMultiline]);
 
     const renderValue = (): JSX.Element => {
         switch (value.type) {
@@ -53,7 +56,7 @@ export const CellUiValueRenderer = (props: ICellUiValueRendererProps) => {
             case 'file':
                 return components.onRenderFile({ file: value.file, isImage: value.isImage });
             case 'options':
-                return <OptionSetRenderer options={value.options} alignment={alignment} components={components.options} />;
+                return <OptionSet options={value.options} alignment={alignment} components={components.options} />;
             default:
                 return components.onRenderText({ text: value.text, isMultiline });
         }
@@ -62,9 +65,25 @@ export const CellUiValueRenderer = (props: ICellUiValueRendererProps) => {
     return components.onRender({
         className: getClassNames([styles.valueRendererUi, props.className]),
         children: <>
-            {props.prefixIcon && <CellUiAffixIcon {...props.prefixIcon} position="prefix" components={components.affixIcon} />}
+            {props.prefixIcon && <AffixIcon {...props.prefixIcon} position="prefix" components={components.affixIcon} />}
             {renderValue()}
-            {props.suffixIcon && <CellUiAffixIcon {...props.suffixIcon} position="suffix" components={components.affixIcon} />}
+            {props.suffixIcon && <AffixIcon {...props.suffixIcon} position="suffix" components={components.affixIcon} />}
         </>,
     });
 };
+
+/** A value in its cell, drawn by what it is, between an optional prefix and suffix icon. */
+export const ValueRenderer = Object.assign(ValueRendererRoot, {
+    /** An icon before or after the value, with the `Icon` its slot draws. */
+    AffixIcon,
+    /** A text value. */
+    Text: RendererText,
+    /** One link. */
+    Link: RendererLink,
+    /** A lookup's links. */
+    Lookup: RendererLookup,
+    /** A file's link. */
+    File: RendererFile,
+    /** An option set's values as tags, with the `Option` its slot draws. */
+    OptionSet,
+});

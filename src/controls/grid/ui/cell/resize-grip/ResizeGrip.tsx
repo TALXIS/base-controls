@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { css } from "@fluentui/react";
 import { useLatest } from "@core";
-import { CellUiResizeGripComponents, ICellUiResizeGripComponents } from "./components";
-import { getCellUiResizeGripStyles } from "./styles";
+import { ResizeGripComponents, IResizeGripComponents } from "./components";
+import { getResizeGripStyles } from "./styles";
+import { GripBox } from "./box";
+import { GripHandle } from "./grip";
 
-export interface ICellUiResizeGripProps {
+export interface IResizeGripProps {
     /** The row's height a drag starts from. */
     height?: number;
     /** The height the drag has reached, as it reaches it. */
@@ -12,20 +14,19 @@ export interface ICellUiResizeGripProps {
     /** Put on the container, alongside its own class. */
     className?: string;
     children?: React.ReactNode;
-    components?: Partial<ICellUiResizeGripComponents>;
+    components?: Partial<IResizeGripComponents>;
 }
 
 //a row dragged to nothing takes its own grip off the screen with it
 const MIN_HEIGHT = 20;
 
-/** What a row is dragged taller by: wrap it around what a cell draws. */
-export const CellUiResizeGrip = (props: ICellUiResizeGripProps) => {
+const ResizeGripRoot = (props: IResizeGripProps) => {
     const { children } = props;
     const propsRef = useLatest(props);
     const rootRef = useRef<HTMLDivElement>(null);
     const gripRef = useRef<HTMLDivElement>(null);
-    const components = { ...CellUiResizeGripComponents, ...props.components };
-    const styles = useMemo(() => getCellUiResizeGripStyles(), []);
+    const components = { ...ResizeGripComponents, ...props.components };
+    const styles = useMemo(() => getResizeGripStyles(), []);
 
     const onPointerDown = (event: PointerEvent) => {
         //the same press reads as a cell range or a row drag to the grid
@@ -64,3 +65,11 @@ export const CellUiResizeGrip = (props: ICellUiResizeGripProps) => {
         </>,
     });
 };
+
+/** What a row is dragged taller by: wrap it around what a cell draws. */
+export const ResizeGrip = Object.assign(ResizeGripRoot, {
+    /** The box measured as the drag starts. */
+    Box: GripBox,
+    /** The element the drag starts from. */
+    Grip: GripHandle,
+});

@@ -1,2 +1,1 @@
-//published through the namespace.
-export type { ICellEmptyRendererProps } from './CellEmptyRenderer';
+export * from './EmptyRenderer';

@@ -1,27 +1,27 @@
 import { Fragment, useMemo } from "react";
-import { GridValueRenderer, IGridValueRenderer } from "../../value-renderer";
+import { ValueRenderer, IGridValueRenderer } from "../../value-renderer";
 import { useGridCell } from "../root/context";
-import { CellLegacyNestedControl } from "../legacy-nested-control-renderer";
+import { LegacyNestedControl } from "../legacy-nested-control";
 import { GridControlContext } from "./context";
-import { CellColumnControlComponents, ICellColumnControlComponents } from "./components";
+import { ColumnControlComponents, IColumnControlComponents } from "./components";
 
-export interface ICellColumnControlProps {
-    components?: Partial<ICellColumnControlComponents>;
+export interface IColumnControlProps {
+    components?: Partial<IColumnControlComponents>;
 }
 
 /** Decides what the cell's column draws for its value, and draws it. */
-export const CellColumnControl = (props: ICellColumnControlProps) => {
+export const ColumnControl = (props: IColumnControlProps) => {
     const cell = useGridCell();
     const control = useMemo(() => cell.createControl(), [cell]);
-    const components = { ...CellColumnControlComponents, ...props.components };
+    const components = { ...ColumnControlComponents, ...props.components };
     const controlProps = control.getControlProps();
 
     const onRenderDefault = (renderProps: IGridValueRenderer) => {
         //a column that named a control of its own
         if (control.isCustomRendererEnabled()) {
-            return <CellLegacyNestedControl controlProps={renderProps} control={control} />;
+            return <LegacyNestedControl controlProps={renderProps} control={control} />;
         }
-        return <GridValueRenderer {...renderProps} />;
+        return <ValueRenderer {...renderProps} />;
     };
 
     return <GridControlContext.Provider value={control}>

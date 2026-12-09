@@ -3,15 +3,15 @@ import { DATASET_CONTROL_LABELS } from "../adapters/root/labels";
 import type { RuntimeStatus } from "@core";
 import type { IDatasetControl } from "./interfaces";
 
-export interface IDatasetControlUnsavedChangesGuardParameters {
+export interface IUnsavedChangesGuardParameters {
     runtime: IDatasetControl;
 }
 
 /** Asks before anything that reloads the provider throws its unsaved changes away. */
-export class DatasetControlUnsavedChangesGuard {
+export class UnsavedChangesGuard {
     private _runtime: IDatasetControl;
 
-    constructor(parameters: IDatasetControlUnsavedChangesGuardParameters) {
+    constructor(parameters: IUnsavedChangesGuardParameters) {
         this._runtime = parameters.runtime;
         this._runtime.lifecycle.events.addEventListener('onStatusChanged', this._onStatusChanged);
         this._runtime.lifecycle.events.addEventListener('onDestroyed', this._onDestroyed);

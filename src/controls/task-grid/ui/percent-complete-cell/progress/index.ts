@@ -1,2 +1,2 @@
-export * from './TaskGridUiPercentComplete';
+export * from './CellProgress';
 export * from './components';

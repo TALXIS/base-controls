@@ -1,29 +1,29 @@
 import { ServiceRegistry } from "@core";
-import type { IFormSection } from "./FormSection";
+import type { ISection } from "./Section";
 
 /** The form's sections, by name. */
-export interface IFormSections {
+export interface ISections {
     /** The sections drawn, by name. */
-    readonly parts: ServiceRegistry<{ [name: string]: IFormSection }>;
+    readonly parts: ServiceRegistry<{ [name: string]: ISection }>;
     /** @throws While no section of that name is drawn. */
-    get(name: string): IFormSection;
-    find(name: string): IFormSection | undefined;
+    get(name: string): ISection;
+    find(name: string): ISection | undefined;
     /** In the order they are drawn. */
-    getAll(): IFormSection[];
+    getAll(): ISection[];
 }
 
-export class FormSections implements IFormSections {
-    public readonly parts = new ServiceRegistry<{ [name: string]: IFormSection }>();
+export class Sections implements ISections {
+    public readonly parts = new ServiceRegistry<{ [name: string]: ISection }>();
 
-    public get(name: string): IFormSection {
+    public get(name: string): ISection {
         return this.parts.get(name);
     }
 
-    public find(name: string): IFormSection | undefined {
+    public find(name: string): ISection | undefined {
         return this.parts.find(name);
     }
 
-    public getAll(): IFormSection[] {
+    public getAll(): ISection[] {
         return this.parts.getAll();
     }
 

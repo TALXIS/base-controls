@@ -1,16 +1,21 @@
 import { useMemo } from "react";
-import { ITaskGridUiPercentCompleteComponents, TaskGridUiPercentCompleteComponents } from "./components";
-import { getTaskGridUiPercentCompleteStyles } from "./styles";
+import { ICellProgressComponents, CellProgressComponents } from "./components";
+import { getCellProgressStyles } from "./styles";
+import { ProgressBar } from "./bar";
 
-export interface ITaskGridUiPercentCompleteProps {
+export interface ICellProgressProps {
     /** From 0 to 100. */
     value: number;
-    components?: Partial<ITaskGridUiPercentCompleteComponents>;
+    components?: Partial<ICellProgressComponents>;
 }
 
-/** A bar filled to the value, with the value after it. */
-export const TaskGridUiPercentComplete = (props: ITaskGridUiPercentCompleteProps) => {
-    const components = { ...TaskGridUiPercentCompleteComponents, ...props.components };
-    const styles = useMemo(() => getTaskGridUiPercentCompleteStyles(), []);
+const CellProgressRoot = (props: ICellProgressProps) => {
+    const components = { ...CellProgressComponents, ...props.components };
+    const styles = useMemo(() => getCellProgressStyles(), []);
     return components.onRender({ className: styles.progress, percent: props.value });
 };
+
+/** A bar filled to the value, with the value after it. */
+export const CellProgress = Object.assign(CellProgressRoot, {
+    Bar: ProgressBar,
+});

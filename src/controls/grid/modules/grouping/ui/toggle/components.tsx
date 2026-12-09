@@ -1,7 +1,7 @@
-import { IconButton } from "@fluentui/react";
+import { ToggleButton } from "./button";
 
 /** What a group's chevron is handed. */
-export interface IGroupingUiToggleButtonRenderProps {
+export interface IToggleButtonRenderProps {
     className: string;
     isExpanded: boolean;
     /** The accessible name and tooltip. */
@@ -10,19 +10,14 @@ export interface IGroupingUiToggleButtonRenderProps {
 }
 
 /** The replaceable pieces of what opens and closes one group. */
-export interface IGroupingUiToggleComponents {
+export interface IToggleComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderButton: (props: IGroupingUiToggleButtonRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Grouping.Ui.Toggle.Button`. */
+    onRenderButton: (props: IToggleButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IGroupingUiToggleComponents}. */
-export const GroupingUiToggleComponents: IGroupingUiToggleComponents = {
+/** The defaults for {@link IToggleComponents}. */
+export const ToggleComponents: IToggleComponents = {
     onRender: props => <div {...props} />,
-    onRenderButton: props => <IconButton
-        className={props.className}
-        iconProps={{ iconName: props.isExpanded ? 'ChevronDown' : 'ChevronRight' }}
-        ariaLabel={props.text}
-        title={props.text}
-        aria-expanded={props.isExpanded}
-        onClick={() => props.onToggle()} />,
+    onRenderButton: props => <ToggleButton {...props} />,
 };

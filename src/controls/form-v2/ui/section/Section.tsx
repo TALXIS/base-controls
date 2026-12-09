@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 import { Card, ICardComponents } from "@ui";
-import { getFormV2UiSectionStyles } from "./styles";
+import { getSectionStyles } from "./styles";
+import { SectionBody } from "./body";
 
-export interface IFormV2UiSectionProps {
+export interface ISectionProps {
     /** Hides the section with CSS; what is inside stays mounted. */
     hidden?: boolean;
     /** Its header, body and footer. */
@@ -11,8 +12,13 @@ export interface IFormV2UiSectionProps {
     components?: Partial<ICardComponents>;
 }
 
-/** A section's box: a card that can be hidden. */
-export const FormV2UiSection = (props: IFormV2UiSectionProps) => {
-    const styles = useMemo(() => getFormV2UiSectionStyles(!!props.hidden), [props.hidden]);
+const SectionRoot = (props: ISectionProps) => {
+    const styles = useMemo(() => getSectionStyles(!!props.hidden), [props.hidden]);
     return <Card className={styles.section} components={props.components}>{props.children}</Card>;
 };
+
+/** A section's box: a card that can be hidden. */
+export const Section = Object.assign(SectionRoot, {
+    /** A section's cells laid out by its width, with the `Box` its slot draws. */
+    Body: SectionBody,
+});

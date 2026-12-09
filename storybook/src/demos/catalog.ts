@@ -30,7 +30,7 @@ export const APP_DEMOS = [
         tagline: 'Grid, form, map and Gantt',
         iconName: 'Shop',
         features: ['Views', 'Inline editing', 'Totals', 'Ribbon commands', 'Form in a panel', 'Gantt chart', 'Map view'],
-        builtWith: ['DatasetControl', 'ClientSideGrid', 'DatasetControl.Ribbon', 'LeafletMap', 'Form', 'TaskDatasetControl', 'TaskGrid', 'TaskGantt'],
+        builtWith: ['DatasetControl', 'Grid.ClientSide', 'DatasetControl.Ribbon', 'Map.Leaflet', 'Form', 'TaskGrid.DatasetControl', 'TaskGrid', 'TaskGantt'],
         files: loadFiles('store-openings'),
         demo: {
             highlights: [
@@ -67,7 +67,7 @@ export const APP_DEMOS = [
         tagline: 'Editable grid with modules',
         iconName: 'Financial',
         features: ['Auto-save', 'Grouping', 'Totals', 'Cell ranges', 'Colour rules', 'Row commands', 'Grid modules'],
-        builtWith: ['DatasetControl', 'ClientSideGrid', 'createEditingModule', 'createGroupingModule', 'createAggregationModule', 'IGridModule', 'cells.hooks', 'locks.hooks.row', 'Form'],
+        builtWith: ['DatasetControl', 'Grid.ClientSide', 'createEditingModule', 'createGroupingModule', 'createAggregationModule', 'IGridModule', 'cells.hooks', 'locks.hooks.row', 'Form'],
         files: loadFiles('sales-pipeline'),
         dataset: 'deals',
         appProps: { features: FEATURES.values },
@@ -106,7 +106,7 @@ export const APP_DEMOS = [
         tagline: 'Task tree beside a Gantt',
         iconName: 'Timeline',
         features: ['Task tree', 'Gantt chart', 'Drag bars', 'Dependencies', 'Milestones', 'People and tags', 'Checklists'],
-        builtWith: ['TaskDatasetControl', 'TaskGrid', 'TaskGantt', 'MemoryTaskStore', 'createMemoryLookupManyModule', 'createMemoryDependenciesModule', 'createMemoryMarkersModule', 'createMemoryNonWorkingDaysModule'],
+        builtWith: ['TaskGrid.DatasetControl', 'TaskGrid', 'TaskGantt', 'MemoryTaskStore', 'createMemoryLookupManyModule', 'createMemoryDependenciesModule', 'createMemoryMarkersModule', 'createMemoryNonWorkingDaysModule'],
         files: loadFiles('office-move'),
         demo: {
             highlights: [
@@ -140,7 +140,7 @@ export const APP_DEMOS = [
         tagline: 'Records as pins on a map',
         iconName: 'MapPin',
         features: ['Map', 'Pins in colour', 'Popups of your own', 'Ribbon command', 'Views', 'Search', 'Fly-to tour'],
-        builtWith: ['DatasetControl', 'LeafletMap', 'Map.Ui.MarkerPin', 'Map.Popup', 'useMapRecord', 'useMap', 'useMapModule', 'DatasetControl.Ribbon', 'DatasetControl.EmptyState'],
+        builtWith: ['DatasetControl', 'Map.Leaflet', 'Map.Ui.Marker.Pin', 'Map.Popup', 'useMapRecord', 'useMap', 'useMapModule', 'DatasetControl.Ribbon', 'DatasetControl.EmptyState'],
         files: loadFiles('trip-planner'),
         demo: {
             steps: [
@@ -170,7 +170,7 @@ export const APP_DEMOS = [
         tagline: 'Record form with validation',
         iconName: 'ContactCard',
         features: ['Tabs and sections', 'Field controls', 'Validation', 'Change tracking', 'Server errors', 'Messages'],
-        builtWith: ['Form.Root', 'Form.Tabs', 'Form.Section', 'Form.Field', 'Form.Ribbon', 'FormRibbonComponents', 'Form.Notifications', 'createMemoryRecord'],
+        builtWith: ['Form', 'Form.Tabs', 'Form.Section', 'Form.Field', 'Form.Ribbon', 'Form.Ui.Ribbon.CommandBar', 'Form.Notifications', 'createMemoryRecord'],
         files: loadFiles('account-form'),
         demo: {
             steps: [

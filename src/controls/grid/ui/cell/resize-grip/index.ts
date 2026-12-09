@@ -1,2 +1,2 @@
-export * from './CellUiResizeGrip';
+export * from './ResizeGrip';
 export * from './components';

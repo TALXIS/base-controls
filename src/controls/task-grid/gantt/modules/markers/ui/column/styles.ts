@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getMarkerUiColumnStyles = () => mergeStyleSets({
+export const getColumnStyles = () => mergeStyleSets({
     column: {
         position: 'absolute',
         top: 0,

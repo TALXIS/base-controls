@@ -1,30 +1,31 @@
 import { useEffect } from "react";
 import { useMap as useLeafletInstance } from "react-leaflet";
 import { useResizeObserver } from "@core";
-import { useMapModule } from "../../../../context";
-import type { ILeaflet } from "../../LeafletRuntime";
-import { LeafletUi, ILeafletUiComponents } from "../../ui";
-import { ILeafletMarkersComponents, LeafletMarkers } from "../markers";
+import { useMapModule } from "../../../../adapters/root/context";
+import type { ILeaflet } from "../../Leaflet";
+import { ILeafletMapComponents } from "../../ui/map";
+import { IMarkersComponents, Markers } from "../markers";
+import { LeafletUi } from "../../ui";
 
 //Czechia, shown until the map's viewport moves the view
 const DEFAULT_CENTER = { latitude: 49.8175, longitude: 15.4730 };
 const DEFAULT_ZOOM = 6;
 
 /** Replacements for the Leaflet map's slots and its pins' slots. */
-export interface ILeafletComponents extends Partial<ILeafletMarkersComponents> {
-    map?: Partial<ILeafletUiComponents>;
+export interface ILeafletComponents extends Partial<IMarkersComponents> {
+    map?: Partial<ILeafletMapComponents>;
 }
 
 /** Draws the map with Leaflet, a pin for each record, and its view. */
-export const Leaflet = () => {
+export const LeafletAdapter = () => {
     const leaflet = useMapModule('library') as ILeaflet;
     const { tileUrl, attribution } = leaflet.getTiles();
     const { map, ...markerComponents } = leaflet.getComponents();
 
-    return <LeafletUi tileUrl={tileUrl} attribution={attribution} defaultCenter={DEFAULT_CENTER} defaultZoom={DEFAULT_ZOOM} components={map}>
+    return <LeafletUi.Map tileUrl={tileUrl} attribution={attribution} defaultCenter={DEFAULT_CENTER} defaultZoom={DEFAULT_ZOOM} components={map}>
         <LeafletInstance leaflet={leaflet} />
-        <LeafletMarkers components={markerComponents} />
-    </LeafletUi>;
+        <Markers components={markerComponents} />
+    </LeafletUi.Map>;
 };
 
 //inside the Leaflet map, where react-leaflet hands out its instance

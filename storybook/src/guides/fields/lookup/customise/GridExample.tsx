@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack, useTheme } from '@fluentui/react'
-import { FormUi, Lookup, usePcfContext } from '@talxis/base-controls'
+import { Form, Lookup, usePcfContext } from '@talxis/base-controls'
 import { describeTables, IRecordReference, PRODUCTS, searchProducts } from './products'
 
 const GridExample = () => {
@@ -14,8 +14,8 @@ const GridExample = () => {
     describeTables()
     const [product, setProduct] = React.useState<IRecordReference[]>([{ entityType: 'product', id: 'pr-02', name: 'Wireless headset' }])
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Quote line'>
-            <FormUi.Cell label='Product'>
+        <Form.Ui.Section label='Quote line'>
+            <Form.Ui.Cell label='Product'>
                 <Lookup
                     context={context}
                     parameters={{
@@ -31,7 +31,7 @@ const GridExample = () => {
                         onEmptyResolveSuggestions: selected => withProducts(props.onEmptyResolveSuggestions?.(selected) ?? []),
                         selectedItems: props.selectedItems?.map(item => ({ ...withProduct(item), itemBackgroundColor: theme.palette.themeLighter })),
                     })} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

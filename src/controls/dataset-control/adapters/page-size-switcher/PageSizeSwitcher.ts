@@ -2,7 +2,7 @@ import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } fro
 import { IEventSubscriber } from "@core";
 
 /** What the page size switcher raises. */
-export interface IDatasetControlPageSizeSwitcherEvents {
+export interface IPageSizeSwitcherEvents {
     /** Fires when the user sets the page size. */
     onPageSizeChanged: (pageSize: number) => void;
 }
@@ -17,7 +17,7 @@ export interface IDatasetControlRecordRange {
     total?: string;
 }
 
-export interface IDatasetControlPageSizeSwitcherParameters {
+export interface IPageSizeSwitcherParameters {
     provider: IDataProvider;
     /** The sizes the menu offers; {@link DEFAULT_PAGE_SIZES} when left out. */
     pageSizes?: number[];
@@ -29,9 +29,9 @@ export const DEFAULT_PAGE_SIZES = [25, 50, 75, 100, 250];
 const TOTAL_OVER_LIMIT = -1;
 
 /** How many records a page holds, and which of them the page shows. */
-export interface IDatasetControlPageSizeSwitcher {
+export interface IPageSizeSwitcher {
     /** Subscribe to the switcher's events. */
-    readonly events: IEventSubscriber<IDatasetControlPageSizeSwitcherEvents>;
+    readonly events: IEventSubscriber<IPageSizeSwitcherEvents>;
     /** How many records a page holds. */
     getPageSize(): number;
     /** The sizes the menu offers. */
@@ -44,12 +44,12 @@ export interface IDatasetControlPageSizeSwitcher {
     getRecordRange(): IDatasetControlRecordRange;
 }
 
-export class DatasetControlPageSizeSwitcher implements IDatasetControlPageSizeSwitcher {
-    public readonly events: IEventEmitter<IDatasetControlPageSizeSwitcherEvents> = new EventEmitter<IDatasetControlPageSizeSwitcherEvents>();
+export class PageSizeSwitcher implements IPageSizeSwitcher {
+    public readonly events: IEventEmitter<IPageSizeSwitcherEvents> = new EventEmitter<IPageSizeSwitcherEvents>();
     private _provider: IInternalDataProvider;
     private _pageSizes: number[];
 
-    constructor(parameters: IDatasetControlPageSizeSwitcherParameters) {
+    constructor(parameters: IPageSizeSwitcherParameters) {
         this._provider = parameters.provider as IInternalDataProvider;
         this._pageSizes = parameters.pageSizes ?? DEFAULT_PAGE_SIZES;
     }

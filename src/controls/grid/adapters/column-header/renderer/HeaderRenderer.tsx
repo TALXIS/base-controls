@@ -1,40 +1,40 @@
-import { IColumnHeaderParams, ColumnHeaderRoot } from "./root/ColumnHeaderRoot";
-import { ColumnHeaderContainer } from "./container/ColumnHeaderContainer";
-import { IColumnHeaderRendererComponents } from "./components";
-import { ColumnHeaderContent } from "./content/ColumnHeaderContent";
-import { ColumnHeaderLabel } from "./label/ColumnHeaderLabel";
-import { ColumnHeaderMenu } from "./menu/ColumnHeaderMenu";
-import { ColumnHeaderRequiredMarker } from "./required-marker/ColumnHeaderRequiredMarker";
-import { ColumnHeaderPrefix } from "./prefix/ColumnHeaderPrefix";
-import { ColumnHeaderSuffix } from "./suffix/ColumnHeaderSuffix";
+import { IColumnHeaderParams, HeaderRoot } from "../root/HeaderRoot";
+import { HeaderContainer } from "../container/HeaderContainer";
+import { IHeaderRendererComponents } from "./components";
+import { HeaderContent } from "../content/HeaderContent";
+import { HeaderLabel } from "../label/HeaderLabel";
+import { HeaderMenu } from "../menu/HeaderMenu";
+import { RequiredMarker } from "../required-marker/RequiredMarker";
+import { HeaderPrefix } from "../prefix/HeaderPrefix";
+import { HeaderSuffix } from "../suffix/HeaderSuffix";
 import { ITheme } from "@theme";
-import { ColumnHeaderTheme } from "./theme/ColumnHeaderTheme";
+import { HeaderThemeAdapter } from "../theme/HeaderThemeAdapter";
 
 /** What a consumer sets through `colDef.headerComponentParams` to change a column's header. */
-export interface IColumnHeaderRendererParameters {
+export interface IHeaderRendererParameters {
     /** The seed the header's theme is generated from, in place of the grid's own. */
     theme?: ITheme;
-    components?: IColumnHeaderRendererComponents;
+    components?: IHeaderRendererComponents;
 }
 
-export interface IColumnHeaderRendererProps extends IColumnHeaderParams, IColumnHeaderRendererParameters { }
+export interface IHeaderRendererProps extends IColumnHeaderParams, IHeaderRendererParameters { }
 
 /** A column's header: its name, and what the modules add to it. */
-export const ColumnHeaderRenderer = (props: IColumnHeaderRendererProps) => {
+export const HeaderRenderer = (props: IHeaderRendererProps) => {
     const components = props.components ?? {};
 
-    return <ColumnHeaderRoot {...props}>
-        <ColumnHeaderTheme theme={props.theme}>
-            <ColumnHeaderContainer components={components.container}>
-                <ColumnHeaderPrefix components={components.prefix} />
-                <ColumnHeaderContent components={components.content}>
-                    <ColumnHeaderLabel components={components.label} />
-                    <ColumnHeaderRequiredMarker components={components.requiredMarker} />
-                </ColumnHeaderContent>
-                <ColumnHeaderSuffix components={components.suffix} />
-            </ColumnHeaderContainer>
+    return <HeaderRoot {...props}>
+        <HeaderThemeAdapter theme={props.theme}>
+            <HeaderContainer components={components.container}>
+                <HeaderPrefix components={components.prefix} />
+                <HeaderContent components={components.content}>
+                    <HeaderLabel components={components.label} />
+                    <RequiredMarker components={components.requiredMarker} />
+                </HeaderContent>
+                <HeaderSuffix components={components.suffix} />
+            </HeaderContainer>
             {/* outside the container: what it opens is drawn over the grid */}
-            <ColumnHeaderMenu components={components.menu} />
-        </ColumnHeaderTheme>
-    </ColumnHeaderRoot>;
+            <HeaderMenu components={components.menu} />
+        </HeaderThemeAdapter>
+    </HeaderRoot>;
 };

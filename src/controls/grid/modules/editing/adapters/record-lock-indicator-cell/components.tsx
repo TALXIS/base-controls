@@ -1,9 +1,10 @@
-import { ICellUiContainerComponents, ICellUiLockIconComponents } from "../../../../ui/cells";
+import { ICellContainerComponents } from "../../../../ui/cell/container";
+import { ILockIconComponents } from "../../../../ui/cell/lock-icon";
 
 /** The replaceable pieces of the lock cell, by the part they belong to. */
-export interface IRecordLockIndicatorCellComponents {
+export interface ILockIndicatorCellComponents {
     /** The element the lock is drawn in. */
-    container?: Partial<ICellUiContainerComponents>;
+    container?: Partial<ICellContainerComponents>;
     /** The lock itself. */
-    lockIcon?: Partial<ICellUiLockIconComponents>;
+    lockIcon?: Partial<ILockIconComponents>;
 }

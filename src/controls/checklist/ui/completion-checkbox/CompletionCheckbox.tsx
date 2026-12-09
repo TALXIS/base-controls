@@ -1,23 +1,24 @@
 import { useMemo, useState } from "react";
 import { css } from "@fluentui/react";
 import { useTheme } from "@theme";
-import { ChecklistUiCompletionCheckboxComponents, IChecklistUiCompletionCheckboxComponents } from "./components";
-import { CHECK_HOST_CLASS, getChecklistUiCompletionCheckboxStyles } from "./styles";
+import { CompletionCheckboxComponents, ICompletionCheckboxComponents } from "./components";
+import { CHECK_HOST_CLASS, getCompletionCheckboxStyles } from "./styles";
+import { CheckboxButton } from "./button";
+import { CheckboxCheck } from "./check";
 
-export interface IChecklistUiCompletionCheckboxProps {
+export interface ICompletionCheckboxProps {
     isChecked: boolean;
     /** Its accessible name and tooltip. */
     label: string;
     onToggle: () => void;
     disabled?: boolean;
-    components?: Partial<IChecklistUiCompletionCheckboxComponents>;
+    components?: Partial<ICompletionCheckboxComponents>;
 }
 
-/** The round check an item is ticked off with, as Fluent draws a selection check. */
-export const ChecklistUiCompletionCheckbox = (props: IChecklistUiCompletionCheckboxProps) => {
+const CompletionCheckboxRoot = (props: ICompletionCheckboxProps) => {
     const theme = useTheme();
-    const styles = useMemo(() => getChecklistUiCompletionCheckboxStyles(theme), [theme]);
-    const components = { ...ChecklistUiCompletionCheckboxComponents, ...props.components };
+    const styles = useMemo(() => getCompletionCheckboxStyles(theme), [theme]);
+    const components = { ...CompletionCheckboxComponents, ...props.components };
     //only a tick the user just made pops, not one a redrawn row already had
     const [isPopping, setIsPopping] = useState(false);
 
@@ -36,3 +37,11 @@ export const ChecklistUiCompletionCheckbox = (props: IChecklistUiCompletionCheck
         children: components.onRenderCheck({ className: css(props.isChecked && isPopping && styles.popped), checked: props.isChecked, isPopping: props.isChecked && isPopping }),
     });
 };
+
+/** The round check an item is ticked off with, as Fluent draws a selection check. */
+export const CompletionCheckbox = Object.assign(CompletionCheckboxRoot, {
+    /** The button with the checkbox role. */
+    Button: CheckboxButton,
+    /** The check inside it. */
+    Check: CheckboxCheck,
+});

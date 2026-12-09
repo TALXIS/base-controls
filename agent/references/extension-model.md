@@ -6,8 +6,8 @@ Every control in `@talxis/base-controls` is extended through the same ladder, fr
 
 ```tsx
 import {
-    //slots and plain UI defaults: <Area>Ui<Part>Components, e.g.
-    RibbonUiCommandBarComponents, LoadingBoundaryComponents, RuntimeMountErrorComponents,
+    //every adapter and plain UI part is reached through its widget's namespace
+    Ribbon, DatasetControl, Grid,
     //hooks, services, parts, events
     HookRegistry, IHookPoint, ServiceRegistry, IServiceRegistry, IServiceLocator, IEventSubscriber, useEventEmitter, useRerender,
     useProvidePart, useRuntime, Runtime, RuntimeHost, IRuntime, IRuntimePartMap, IRuntimeModule,
@@ -26,8 +26,8 @@ import { EventEmitter } from '@talxis/base-controls/data'
 |---|---|---|
 | Turn a built-in feature on/off, set a size, alignment, height | A prop (`enableZebra`, `align`, `height`, `disabled`) | 1 |
 | Change how one piece looks (icon, text, a wrapper, remove it) | `components.<piece>.onRender…` slot | 2 |
-| Restyle a default but keep its behaviour | Slot that calls the exported default with changed props | 2 |
-| Draw a part with no control behind it (own state) | Plain UI: `Ribbon.Ui.*`, `DatasetControl.Ui.*`, `FormV2Ui`, `GanttUi` | 2 |
+| Restyle a default but keep its behaviour | Slot that draws the default leaf with changed props: `props => <DatasetControl.Ui.Pagination.Button {...props} … />` | 2 |
+| Draw a part with no control behind it (own state) | Plain UI: `Ribbon.Ui.*`, `DatasetControl.Ui.*`, `FormV2.Ui`, `TaskGantt.Ui` | 2 |
 | Add/remove/disable commands, columns, menu items | `x.hooks.<thing>.add(hook, priority?)` (`ribbon.hooks.commands`, `grid.services.get('columns').hooks.columnDefinitions`) | 3 |
 | Validate a value, lock a row/cell, tint a cell, change a cell's control | Grid hooks: `validation.hooks.validation`, `editing.locks.hooks.row/cell`, `cells.hooks.theme/control/loading/commands` | 3 |
 | Open a record yourself instead of the provider | `grid.hooks.openRecord.add(request => { request.isHandled = true; … })` | 3 |
@@ -62,23 +62,26 @@ Props cover the switches a control was built with. Feature flags are `enable<Fea
 
 ```tsx
 <Ribbon onLoad={loadCommands} align='end' disabled={isReadOnly} onSetup={ribbon => { ribbonRef.current = ribbon }} />
-<ClientSideGrid enableZebra enableOptionSetColors rowHeight={40} modules={[createSortingModule()]} />
+<Grid.ClientSide enableZebra enableOptionSetColors rowHeight={40} modules={[createSortingModule()]} />
 ```
 
 ## 2. `components`: pieces and slots
 
 - A **slot** is a function `(props) => JSX.Element | null` named `onRender…`. `onRender` draws the part's own root element; `onRender<Piece>` draws a piece inside it (`onRenderSpinner`, `onRenderText`, `onRenderMessage`).
 - A **piece** is a key of a `components` map that holds another part's slots: `components.commandBar.onRender`, `components.shimmer.onRender`, `components.callout.columnList.onRenderColumn`. A widget nests a part's slots under its key; it is never `onRenderCommandBar` at the widget level.
-- **Render props** — what a slot is handed — are typed `I<Component>RenderProps` and exported beside the defaults (`IRibbonUiCommandBarRenderProps`, `IRuntimeMountErrorRenderProps`). They carry the look as one `className`, the data by name (`commands`, `level`, `descending`), the state (`text`, `disabled`, `isLoading`) and plain callbacks (`onRetry()`, `onDismiss()`, `onToggle()`, `onExecute()`); never a library event signature. A slot can redraw everything from its props alone.
-- **Defaults** are exported as `<Component>Components` objects (`RibbonUiCommandBarComponents`, `LoadingBoundaryComponents`, `NotificationMessageBarComponents`, `DatasetControlUiQuickFindComponents`, `GridSortingIconComponents`…).
+- **Render props** — what a slot is handed — are typed `I<Component>RenderProps` beside the defaults. Part-level types are not exported: type a part from the namespace, `React.ComponentProps<typeof DatasetControl.Ui.EditColumns.ColumnList.Column.Text>`, or a widget's slots as `React.ComponentProps<typeof DatasetControl.Pagination>['components']`; inside a `components` prop they are inferred. They carry the look as one `className`, the data by name (`commands`, `level`, `descending`), the state (`text`, `disabled`, `isLoading`) and plain callbacks (`onRetry()`, `onDismiss()`, `onToggle()`, `onExecute()`); never a library event signature. A slot can redraw everything from its props alone.
+- **Defaults are leaves.** A slot's default is one of three things, and its TSDoc names it:
+  - a box: `props => <div {...props} />` (typed `React.HTMLAttributes<…>`; write the element yourself);
+  - a shared component passed through unchanged: `props => <MenuButton {...props} />`;
+  - a **leaf**: a plain UI part whose props are exactly the slot's render props. `onRender<X>` on part `P` draws `<Widget>.Ui.P.X` (`onRenderButton` on the pagination → `DatasetControl.Ui.Pagination.Button`); a root `onRender` draws a leaf named after what it draws (`Ribbon.Ui.CommandBar.Commands`, `TaskGantt.Markers.Ui.Chip.Label`).
+- **The namespace is two mirrored trees.** Adapters read the control: `DatasetControl.Header.Start`. The same path with `.Ui` after the widget is the plain UI that takes props only: `DatasetControl.Ui.Header.Start`. A UI-only sub-part hangs off its parent (`DatasetControl.Ui.QuickFind.Callout.ColumnList`); a module hangs off its host (`Grid.Grouping.Cell`, `Grid.Grouping.Ui.Toggle`, `TaskGantt.Markers.Ui.Chip`, `Map.Leaflet`). Nothing is exported loose: no `<Part>Components` values, no `<Area>Ui<Part>` components.
+- **Source names are short; the namespace carries the path.** A part is named after its parent's last word and its own key, at most three words (`DatasetControl.Ui.EditColumns.ColumnList.Column.Text` is `ColumnText` in `…/column/text/ColumnText.tsx`), and attaches its own children: `ListColumn = Object.assign(ListColumnRoot, { Box: ColumnBox, Text: ColumnText })`. A part's class takes the plain name (`ViewSwitcher`, `IViewSwitcher`); `Runtime` is only for classes that extend `Runtime` (`GridRuntime`). An adapter sharing its class's name is `<Part>Adapter`.
 - **Merging**: every component does `const components = { ...Defaults, ...props.components }`. Within one piece, a slot you leave out keeps its default; a nested piece is merged by the child part that owns it. Types are `Partial<I…Components>`.
-- Box slots that only take `className`/`children` are typed `React.HTMLAttributes<HTMLDivElement>`: spread the props.
-- **A slot's default is `<Component>Components.onRender(props)`**, never the namespace's component: `DatasetControl.Ui.PageNumberField` is the whole UI part with its own `I…Props`, and spreading a slot's render props into it is a type error. Write `props => DatasetControlUiPageNumberFieldComponents.onRender({ ...props, className })`.
 
 | To | Write |
 |---|---|
-| Change one prop of the default | `props => RibbonUiCommandBarComponents.onRender({ ...props, align: 'end' })` |
-| Wrap the default | `props => <div title='Commands'>{RibbonUiCommandBarComponents.onRender(props)}</div>` |
+| Change one prop of the default | `props => <Ribbon.Ui.CommandBar.Commands {...props} align='end' />` |
+| Wrap the default | `props => <div title='Commands'><Ribbon.Ui.CommandBar.Commands {...props} /></div>` |
 | Replace it | `props => <MyBar commands={props.commands} className={props.className} />` |
 | Remove it | `() => null` |
 | Use React hooks in it | `props => <MyPiece {...props} />` (a slot is called during render, so it must not call `use…` itself) |
@@ -90,14 +93,14 @@ The grid's `columnControl` slot is the one handed its default as an argument. Ch
 columnControl: {
     onRender: (props, defaultRender) => defaultRender({
         ...props,
-        components: { ...props.components, onRenderText: text => CellUiValueRendererComponents.onRenderText({ ...text, text: text.isPlaceholder ? text.text : `${text.text} %` }) },
+        components: { ...props.components, onRenderText: text => <Grid.Ui.ValueRenderer.Text {...text} text={text.isPlaceholder ? text.text : `${text.text} %`} /> },
     }),
 }
 ```
 
 ### A new piece from the control's parts
 
-When the control has no slot for what you need, such as a column that is not in the provider, build the piece from the adapters the control is drawn from. Every widget is a namespace of them (`Grid.Cell.*`, `Grid.ColumnHeader.*`, `DatasetControl.Header/ViewSwitcher/QuickFind/Pagination/…`, `Checklist.NameCell`, `TaskGrid.TreeCell`, `FormV2.Tab/Section/Control`, `Map.Popup`). Composed, they keep the control's theme, state and behaviour; only your content is new. Draw that content with the widget's plain `Ui` parts too (`Grid.Cell.Ui.ValueRenderer` draws a value the way every cell does).
+When the control has no slot for what you need, such as a column that is not in the provider, build the piece from the adapters the control is drawn from. Every widget is a namespace of them (`Grid.Cell.*`, `Grid.ColumnHeader.*`, `DatasetControl.Header/ViewSwitcher/QuickFind/Pagination/…`, `Checklist.NameCell`, `TaskGrid.TreeCell`, `FormV2.Tab/Section/Control`, `Map.Popup`). Composed, they keep the control's theme, state and behaviour; only your content is new. Draw that content with the widget's plain `Ui` parts too (`Grid.Ui.ValueRenderer` draws a value the way every cell does).
 
 ```tsx
 const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
@@ -113,7 +116,7 @@ const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
 const WeightedValue = () => {
     const record = useGridCell().getRecord()
     const text = usePcfContext().formatting.formatCurrency(Number(record.getValue('value')) * Number(record.getValue('probability')) / 100, 2)
-    return <Grid.Cell.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />
+    return <Grid.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />
 }
 
 columns.hooks.columnDefinitions.add(columnDefs => {
@@ -121,22 +124,66 @@ columns.hooks.columnDefinitions.add(columnDefs => {
 })
 ```
 
-The library builds its own cells this way: `Checklist.NameCell` is `Grid.Cell.Field > Grid.Cell.Renderer` whose `columnControl` hands `GridValueRenderer` changed props. Never write a cell, header or pin from raw markup or from AG Grid's `ICellRendererParams`.
+The library builds its own cells this way: `Checklist.NameCell` is `Grid.Cell.Field > Grid.Cell.Renderer` whose `columnControl` hands `Grid.ValueRenderer` changed props. Never write a cell, header or pin from raw markup or from AG Grid's `ICellRendererParams`.
 
 Module factories take `components` for what the module draws: `createSortingModule({ components: { sortIcon: { onRenderIcon: props => … } } })`.
 
-Plain UI: every widget is a namespace exposing its UI parts that take props only: `Ribbon.Ui.CommandBar`, `DatasetControl.Ui.Container/Header/ViewSwitcher/…`, `FormV2Ui`, `Map.Ui.MarkerPin`, `GanttUi` (from `/gantt`). Use them to draw the same look from your own state.
+### Four ways to build with the namespace
+
+Composing from adapters, which read the live control:
+```tsx
+<DatasetControl onLoad={loadTickets} height='600px'>
+    <DatasetControl.Header>
+        <DatasetControl.Header.Start>
+            <DatasetControl.ViewSwitcher />
+            <DatasetControl.QuickFind />
+        </DatasetControl.Header.Start>
+        <DatasetControl.Header.End>
+            <DatasetControl.Ribbon />
+        </DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Body>
+        <Grid.ClientSide modules={[createGroupingModule()]} />
+    </DatasetControl.Body>
+    <DatasetControl.Footer>
+        <DatasetControl.Footer.End><DatasetControl.Pagination /></DatasetControl.Footer.End>
+    </DatasetControl.Footer>
+</DatasetControl>
+```
+
+Composing from plain UI, the same look driven by your own state:
+```tsx
+const [page, setPage] = useState(1)
+
+<DatasetControl.Ui.Footer>
+    <DatasetControl.Ui.Footer.End>
+        <DatasetControl.Ui.Pagination pageNumber={page} canMovePrevious={page > 1} canMoveNext={page < pageCount} canMoveLast={page < pageCount} labels={labels}
+            onMoveFirst={() => setPage(1)} onMovePrevious={() => setPage(page - 1)} onMoveNext={() => setPage(page + 1)} onMoveLast={() => setPage(pageCount)} onMoveTo={setPage} />
+    </DatasetControl.Ui.Footer.End>
+</DatasetControl.Ui.Footer>
+```
+
+Overriding a slot but keeping the default, with changed props (a nested piece's slots sit under its key):
+```tsx
+<DatasetControl.Pagination components={{
+    //drop the first and last page buttons, keep the others as they are
+    onRenderButton: props => props.target === 'first' || props.target === 'last' ? null : <DatasetControl.Ui.Pagination.Button {...props} />,
+}} />
+<DatasetControl.QuickFind components={{ onRenderTextField: props => <DatasetControl.Ui.QuickFind.TextField {...props} placeholder='Ticket or customer' /> }} />
+```
+
+Box and pass-through slots: write the element or the shared component yourself, `onRender: props => <div {...props} className={css(props.className, styles.mine)} />`, `onRender: props => <MenuButton {...props} iconName='Headset' />`.
 
 Worked example — icon-only commands, a narrower shimmer, a custom mount error:
 ```tsx
-import { ErrorMessageBar, IRibbonComponents, Ribbon, RibbonUiCommandBarComponents, RibbonUiShimmerComponents } from '@talxis/base-controls'
+import { ErrorMessageBar, IRibbonComponents, Ribbon } from '@talxis/base-controls'
 
 const components: IRibbonComponents = {
     commandBar: {
-        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true, title: command.title ?? command.text })) }),
+        onRender: props => <Ribbon.Ui.CommandBar.Commands {...props} commands={props.commands.map(command => ({ ...command, iconOnly: true, title: command.title ?? command.text }))} />,
     },
     shimmer: {
-        onRender: props => RibbonUiShimmerComponents.onRender({ ...props, width: 80 }),
+        onRender: props => <Ribbon.Ui.Shimmer.Bar {...props} width={80} />,
     },
     mountError: {
         onRender: props => <ErrorMessageBar title={`Commands unavailable: ${props.title}`} onRetry={props.onRetry} />,
@@ -185,7 +232,7 @@ Common hook points:
 
 Worked example — rules on a grid, added for every mount:
 ```tsx
-import { ClientSideGrid, createEditingModule, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, IGrid } from '@talxis/base-controls'
 
 const onSetup = (grid: IGrid) => {
     grid.hooks.openRecord.add(request => {
@@ -204,7 +251,7 @@ const onSetup = (grid: IGrid) => {
     }))
 }
 
-<ClientSideGrid onSetup={onSetup} modules={[createEditingModule()]} />
+<Grid.ClientSide onSetup={onSetup} modules={[createEditingModule()]} />
 ```
 
 A hook point of your own (for your own runtime or module) is a `HookRegistry`, exposed as `IHookPoint`:
@@ -235,9 +282,9 @@ A module is an optional feature a runtime loads on every mount, before its own i
 
 | Control | `modules` prop type | Module map to augment | Accessors |
 |---|---|---|---|
-| `ClientSideGrid` / `ServerSideGrid` / `Grid` | `IGridModule[]` | `IGridModuleMap` | `grid.modules.get/find/observe`, `useGridModule(name)` |
-| `DatasetControl` / `TaskDatasetControl` | `IDatasetControlModule[]` | `IDatasetControlModuleMap` | `control.modules`, `useDatasetControlModule(name)` |
-| `Map` (`LeafletMap`, …) | `IMapModule[]` (one named `library`) | `IMapModuleMap` | `map.modules`, `useMapModule(name)` |
+| `Grid.ClientSide` / `Grid.ServerSide` / `Grid` | `IGridModule[]` | `IGridModuleMap` | `grid.modules.get/find/observe`, `useGridModule(name)` |
+| `DatasetControl` / `TaskGrid.DatasetControl` | `IDatasetControlModule[]` | `IDatasetControlModuleMap` | `control.modules`, `useDatasetControlModule(name)` |
+| `Map` (`Map.Leaflet`, …) | `IMapModule[]` (one named `library`) | `IMapModuleMap` | `map.modules`, `useMapModule(name)` |
 | `FormV2` | `IFormModule[]` | `IFormModuleMap` | `form.modules` |
 | `TaskGantt` (`/gantt`) | `IGanttModule[]` | `IGanttModuleMap` | `gantt.modules`, `useGanttModule(name)` |
 | Your own `Runtime` | from `getModules()` | your `TModuleMap` | `runtime.modules` |
@@ -321,7 +368,7 @@ export const createUnsavedChangesModule = (): IGridModule<'unsavedChanges'> => (
     },
 })
 
-<ClientSideGrid modules={[createEditingModule(), createUnsavedChangesModule()]} />
+<Grid.ClientSide modules={[createEditingModule(), createUnsavedChangesModule()]} />
 ```
 
 DatasetControl module (instance read from anywhere inside the control):
@@ -389,7 +436,7 @@ A part is a named piece of a widget: its UI and, optionally, the runtime object 
 
 | Runtime | Part map | Keys |
 |---|---|---|
-| Every runtime | `IRuntimePartMap` | `notifications` (while a `RuntimeNotificationBar` is drawn) |
+| Every runtime | `IRuntimePartMap` | `notifications` (while a `RuntimeHost.NotificationBar` is drawn) |
 | `IDatasetControl` | `IDatasetControlPartMap` | `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns`, `grid` (while a Grid is in the body), `notifications` |
 | `IForm` (FormV2) | `IFormPartMap` | `notifications` (extend it for your own) |
 

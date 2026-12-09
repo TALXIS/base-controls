@@ -1,16 +1,17 @@
-import { Text } from "@fluentui/react";
+import { MarkerText } from "./text";
 
 /** What the required marker is handed. */
-export interface IColumnHeaderUiRequiredMarkerRenderProps {
+export interface IRequiredMarkerRenderProps {
     className: string;
 }
 
 /** The replaceable pieces of what says a column asks for a value. */
-export interface IColumnHeaderUiRequiredMarkerComponents {
-    onRender: (props: IColumnHeaderUiRequiredMarkerRenderProps) => JSX.Element | null;
+export interface IRequiredMarkerComponents {
+    /** Defaults to `Grid.Ui.ColumnHeader.RequiredMarker.Text`. */
+    onRender: (props: IRequiredMarkerRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IColumnHeaderUiRequiredMarkerComponents}. */
-export const ColumnHeaderUiRequiredMarkerComponents: IColumnHeaderUiRequiredMarkerComponents = {
-    onRender: props => <Text className={props.className}>*</Text>,
+/** The defaults for {@link IRequiredMarkerComponents}. */
+export const RequiredMarkerComponents: IRequiredMarkerComponents = {
+    onRender: props => <MarkerText {...props} />,
 };

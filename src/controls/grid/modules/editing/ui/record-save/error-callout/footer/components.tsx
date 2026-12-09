@@ -1,20 +1,21 @@
-import { DefaultButton } from "@fluentui/react";
+import { DismissButton } from "./dismiss-button";
 
 /** What the dismiss button is handed. */
-export interface IRecordSaveUiErrorCalloutDismissButtonRenderProps {
+export interface IDismissButtonRenderProps {
     text: string;
     /** Clears the failure. */
     onClear: () => void;
 }
 
 /** The replaceable pieces of the error callout's footer. */
-export interface IRecordSaveUiErrorCalloutFooterComponents {
+export interface ICalloutFooterComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderDismissButton: (props: IRecordSaveUiErrorCalloutDismissButtonRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Editing.Ui.RecordSave.ErrorCallout.Footer.DismissButton`. */
+    onRenderDismissButton: (props: IDismissButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IRecordSaveUiErrorCalloutFooterComponents}. */
-export const RecordSaveUiErrorCalloutFooterComponents: IRecordSaveUiErrorCalloutFooterComponents = {
+/** The defaults for {@link ICalloutFooterComponents}. */
+export const CalloutFooterComponents: ICalloutFooterComponents = {
     onRender: props => <div {...props} />,
-    onRenderDismissButton: props => <DefaultButton text={props.text} onClick={() => props.onClear()} />,
+    onRenderDismissButton: props => <DismissButton {...props} />,
 };

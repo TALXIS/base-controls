@@ -3,13 +3,13 @@ import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../surfaces";
 import type { IGanttSpan } from "../../schedule";
 import { runQuietly } from "../../../runtime/runQuietly";
-import { TaskDrawingLayer } from "./adapters/task-drawing-layer";
-import type { ITaskDrawingUiPreviewComponents } from "./ui/preview";
+import { Layer } from "./adapters/layer";
+import type { IPreviewComponents } from "./ui/preview";
 import { getTaskDrawingStyles } from "./styles";
 
 /** The replaceable pieces of drawing a task, by the part they belong to. */
 export interface ITaskDrawingComponents {
-    preview?: Partial<ITaskDrawingUiPreviewComponents>;
+    preview?: Partial<IPreviewComponents>;
 }
 
 export interface ITaskDrawingParameters {
@@ -74,7 +74,7 @@ export class TaskDrawing implements ITaskDrawing {
     }
 
     private _onSurfaces = (surfaces: IGanttSurface[]): void => {
-        surfaces.push({ key: 'taskDrawing', onRender: () => createElement(TaskDrawingLayer) });
+        surfaces.push({ key: 'taskDrawing', onRender: () => createElement(Layer) });
     };
 }
 

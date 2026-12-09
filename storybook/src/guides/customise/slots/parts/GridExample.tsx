@@ -1,12 +1,12 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, createRowSelectionModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell, usePcfContext } from '@talxis/base-controls'
+import { createEditingModule, createRowSelectionModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell, usePcfContext } from '@talxis/base-controls'
 import { loadDeals } from './deals'
 
 const WeightedValue = () => {
     const record = useGridCell().getRecord()
     const { formatting } = usePcfContext()
     const weighted = Number(record.getValue('value')) * Number(record.getValue('probability')) / 100
-    return <Grid.Cell.Ui.ValueRenderer value={{ type: 'text', text: formatting.formatCurrency(weighted, 2) }} alignment='right' />
+    return <Grid.Ui.ValueRenderer value={{ type: 'text', text: formatting.formatCurrency(weighted, 2) }} alignment='right' />
 }
 
 const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
@@ -35,6 +35,6 @@ const onSetup = (grid: IGrid) => {
 
 const GridExample = () => <DatasetControl onLoad={loadDeals} height='300px'>
     <DatasetControl.Body>
-        <ClientSideGrid onSetup={onSetup} enableZebra enableOptionSetColors modules={[createEditingModule(), createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide onSetup={onSetup} enableZebra enableOptionSetColors modules={[createEditingModule(), createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
 </DatasetControl>

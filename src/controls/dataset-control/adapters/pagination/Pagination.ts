@@ -2,12 +2,12 @@ import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } fro
 import { IEventSubscriber } from "@core";
 
 /** What the pagination raises. */
-export interface IDatasetControlPaginationEvents {
+export interface IPaginationEvents {
     /** The page changed, or a page started loading. */
     onPagingChanged: () => void;
 }
 
-export interface IDatasetControlPaginationParameters {
+export interface IPaginationParameters {
     provider: IDataProvider;
 }
 
@@ -16,9 +16,9 @@ const TOTAL_OVER_LIMIT = -1;
 const RECORD_COUNT_LIMIT = 5000;
 
 /** Moves the provider between its pages. */
-export interface IDatasetControlPagination {
+export interface IPagination {
     /** Subscribe to the pagination's events. */
-    readonly events: IEventSubscriber<IDatasetControlPaginationEvents>;
+    readonly events: IEventSubscriber<IPaginationEvents>;
     /** The current page, counted from 1. */
     getPageNumber(): number;
     /** How many pages there are; `undefined` when the provider does not count its records. */
@@ -45,12 +45,12 @@ export interface IDatasetControlPagination {
     moveTo(pageNumber: number): void;
 }
 
-export class DatasetControlPagination implements IDatasetControlPagination {
-    public readonly events: IEventEmitter<IDatasetControlPaginationEvents> = new EventEmitter<IDatasetControlPaginationEvents>();
+export class Pagination implements IPagination {
+    public readonly events: IEventEmitter<IPaginationEvents> = new EventEmitter<IPaginationEvents>();
     private _provider: IInternalDataProvider;
     private _providerUnsubscribes: (() => void)[];
 
-    constructor(parameters: IDatasetControlPaginationParameters) {
+    constructor(parameters: IPaginationParameters) {
         this._provider = parameters.provider as IInternalDataProvider;
         this._providerUnsubscribes = [
             this._provider.addEventListener('onNewDataLoaded', this._onPagingChanged),

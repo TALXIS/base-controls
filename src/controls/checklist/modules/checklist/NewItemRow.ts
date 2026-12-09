@@ -2,18 +2,18 @@ import { CellFocusedEvent, GridApi } from "ag-grid-community";
 import { IRecord, MemoryDataProvider } from "@talxis/client-libraries";
 import { StackRank } from "@core/stack-rank";
 import { IGridAgGridOptions, IGrid, GridControlHook, IGridEditedCell, GRID_MODULE_PRIORITY } from "@controls/grid";
-import { IGridChecklist } from "./GridChecklist";
+import { IChecklist } from "./Checklist";
 import { CHECKLIST_LABELS } from "../../labels";
 
-export interface IChecklistNewItemRowParameters {
+export interface INewItemRowParameters {
     grid: IGrid;
-    checklist: IGridChecklist;
+    checklist: IChecklist;
 }
 
 /** A row pinned below the list; naming an item in it appends that item and readies the row for the next. */
-export class ChecklistNewItemRow {
+export class NewItemRow {
     private _grid: IGrid;
-    private _checklist: IGridChecklist;
+    private _checklist: IChecklist;
     //its own provider, so typing into the row saves nothing until the item is committed
     private _draftProvider?: MemoryDataProvider;
     //the grid reads a last value out of a replaced draft while its editor is taken down
@@ -25,7 +25,7 @@ export class ChecklistNewItemRow {
     private _upstreamPinnedRows?: IRecord[];
     private _startEditingTimeout?: ReturnType<typeof setTimeout>;
 
-    constructor(parameters: IChecklistNewItemRowParameters) {
+    constructor(parameters: INewItemRowParameters) {
         this._grid = parameters.grid;
         this._checklist = parameters.checklist;
         //after the totals row, so the new-item row sits between the items and the totals

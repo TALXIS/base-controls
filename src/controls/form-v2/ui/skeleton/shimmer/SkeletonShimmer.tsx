@@ -2,18 +2,19 @@ import { useTheme } from '@theme';
 import React, { useMemo } from 'react';
 import { ShimmerElementType } from '@fluentui/react';
 import { Shimmer } from '@ui';
-import { getFormV2UiSkeletonStyles } from './styles';
+import { getSkeletonShimmerStyles } from './styles';
 
-export interface IFormV2UiSkeletonShimmerProps {
+export interface ISkeletonShimmerProps {
     sectionCount?: number;
     fieldsPerSection?: number;
     showNotifications?: boolean;
     showRibbon?: boolean;
 }
 
-export const FormV2UiSkeletonShimmer = (props: IFormV2UiSkeletonShimmerProps) => {
+/** A shimmer shaped like the form. */
+export const SkeletonShimmer = (props: ISkeletonShimmerProps) => {
     const theme = useTheme();
-    const styles = useMemo(() => getFormV2UiSkeletonStyles(theme), [theme]);
+    const styles = useMemo(() => getSkeletonShimmerStyles(theme), [theme]);
     const {
         sectionCount = 6,
         fieldsPerSection = 5,

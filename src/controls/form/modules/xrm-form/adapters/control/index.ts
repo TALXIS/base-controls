@@ -1,1 +1,1 @@
-export * from './XrmControl';
+export * from './Control';

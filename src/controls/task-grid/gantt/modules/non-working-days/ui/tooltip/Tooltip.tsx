@@ -1,21 +1,22 @@
 import { Fragment, useMemo } from "react";
 import { useAppTheme } from "@theme";
-import { INonWorkingDaysUiTooltipComponents, INonWorkingDaysUiTooltipDay, NonWorkingDaysUiTooltipComponents } from "./components";
-import { getNonWorkingDaysUiTooltipStyles } from "./styles";
+import { ITooltipComponents, ITooltipDay, TooltipComponents } from "./components";
+import { getTooltipStyles } from "./styles";
+import { TooltipPopup } from "./popup";
+import { TooltipDescription } from "./description";
 
-export interface INonWorkingDaysUiTooltipProps {
+export interface ITooltipProps {
     /** The element the tooltip is drawn under, such as a scale cell. */
     target: HTMLElement;
     /** The days covering the target, each shown by its description. */
-    days: INonWorkingDaysUiTooltipDay[];
-    components?: Partial<INonWorkingDaysUiTooltipComponents>;
+    days: ITooltipDay[];
+    components?: Partial<ITooltipComponents>;
 }
 
-/** The descriptions of the non-working days, one per line. */
-export const NonWorkingDaysUiTooltip = (props: INonWorkingDaysUiTooltipProps) => {
-    const components = { ...NonWorkingDaysUiTooltipComponents, ...props.components };
+const TooltipRoot = (props: ITooltipProps) => {
+    const components = { ...TooltipComponents, ...props.components };
     const appTheme = useAppTheme();
-    const styles = useMemo(() => getNonWorkingDaysUiTooltipStyles(appTheme), [appTheme]);
+    const styles = useMemo(() => getTooltipStyles(appTheme), [appTheme]);
 
     return components.onRender({
         anchor: props.target,
@@ -26,3 +27,11 @@ export const NonWorkingDaysUiTooltip = (props: INonWorkingDaysUiTooltipProps) =>
         }),
     });
 };
+
+/** The descriptions of the non-working days, one per line. */
+export const Tooltip = Object.assign(TooltipRoot, {
+    /** A Fluent callout centred below the target, without a beak. */
+    Popup: TooltipPopup,
+    /** The day's description as text. */
+    Description: TooltipDescription,
+});

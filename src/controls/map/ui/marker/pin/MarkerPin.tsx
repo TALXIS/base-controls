@@ -1,9 +1,9 @@
 import { ReactNode, useMemo } from "react";
 import { getClassNames } from "@core";
 import { useTheme } from "@theme";
-import { getMapUiMarkerPinStyles } from "./styles";
+import { getMarkerPinStyles } from "./styles";
 
-export interface IMapUiMarkerPinProps {
+export interface IMarkerPinProps {
     /** The fill; the theme's primary colour when left out. */
     color?: string;
     className?: string;
@@ -12,8 +12,8 @@ export interface IMapUiMarkerPinProps {
 }
 
 /** The teardrop of a pin, its tip at the bottom centre of the marker's box. */
-export const MapUiMarkerPin = (props: IMapUiMarkerPinProps) => {
+export const MarkerPin = (props: IMarkerPinProps) => {
     const theme = useTheme();
-    const styles = useMemo(() => getMapUiMarkerPinStyles(theme, props.color), [theme, props.color]);
+    const styles = useMemo(() => getMarkerPinStyles(theme, props.color), [theme, props.color]);
     return <div className={getClassNames([styles.pin, props.className])}>{props.children}</div>;
 };

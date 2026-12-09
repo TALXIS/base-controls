@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiBodyStyles = () => mergeStyleSets({
+export const getBodyStyles = () => mergeStyleSets({
     datasetControlBody: {
         flexGrow: 1,
         minHeight: 0,

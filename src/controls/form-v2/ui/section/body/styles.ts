@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getFormV2UiSectionBodyStyles = () => mergeStyleSets({
+export const getSectionBodyStyles = () => mergeStyleSets({
     grid: {
         containerType: 'inline-size',
         gap: 10,

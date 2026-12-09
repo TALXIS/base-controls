@@ -1,5 +1,5 @@
-import type { ICardHeaderStartComponents } from "../header-start";
-import type { ICardHeaderEndComponents } from "../header-end";
+import type { IHeaderStartComponents } from "./start";
+import type { IHeaderEndComponents } from "./end";
 import type { ICardTitleComponents } from "../title";
 
 /** The replaceable pieces of the card header. */
@@ -16,7 +16,7 @@ export const CardHeaderComponents: ICardHeaderComponents = {
 /** The replaceable pieces of a header composed of a title and what is beside it, by the part they belong to. */
 export interface ICardHeaderPartsComponents {
     header?: Partial<ICardHeaderComponents>;
-    headerStart?: Partial<ICardHeaderStartComponents>;
-    headerEnd?: Partial<ICardHeaderEndComponents>;
+    headerStart?: Partial<IHeaderStartComponents>;
+    headerEnd?: Partial<IHeaderEndComponents>;
     title?: Partial<ICardTitleComponents>;
 }

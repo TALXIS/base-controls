@@ -1,1 +1,1 @@
-export * from './LookupManyCell';
+export * from './Cell';

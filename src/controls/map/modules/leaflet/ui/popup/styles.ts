@@ -1,7 +1,7 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
 
 //Leaflet's own classes, styled to match the Gantt's tooltip callout
-export const getLeafletUiPopupStyles = (theme: ITheme) => mergeStyleSets({
+export const getPopupStyles = (theme: ITheme) => mergeStyleSets({
     popup: {
         selectors: {
             '& .leaflet-popup-content-wrapper': {

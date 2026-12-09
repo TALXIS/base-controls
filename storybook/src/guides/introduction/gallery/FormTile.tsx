@@ -20,8 +20,8 @@ const contact = createMemoryRecord({
 
 const FIELDS = ['fullname', 'email', 'birthday', 'level', 'newsletter', 'spend']
 
-export const FormTile = () => <Form.Root onLoad={async () => ({ record: contact })}>
+export const FormTile = () => <Form onLoad={async () => ({ record: contact })}>
     <Form.Section label='Contact' layout={{ lg: 2 }} cellLabelPosition='Top'>
         {FIELDS.map(name => <Form.Field key={name} name={name}><Form.Cell><Form.Control /></Form.Cell></Form.Field>)}
     </Form.Section>
-</Form.Root>
+</Form>

@@ -5,18 +5,18 @@ import { DataProvider, DataTypes, Grouping, IColumn, IGroupByMetadata, IDataProv
 import { ThemeBuilder } from "@theme";
 import { GRID_GROUPING_LABELS } from "./labels";
 import { GridGroupingIconComponents, IGridGroupingComponents } from "./components";
-import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
-import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
 import { IGridGroupingServiceRegistry } from "./interfaces";
-import { GroupExpansionHeader } from "./adapters/group-expansion-header/GroupExpansionHeader";
-import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
-import { GroupCell } from "./adapters/group-cell/GroupCell";
+import { ExpansionHeader } from "./adapters/expansion-header/ExpansionHeader";
+import { EmptyRenderer } from "../../adapters/cell/empty-renderer/EmptyRenderer";
+import { Cell } from "./adapters/cell/Cell";
 import { IGridRowModelGrouping } from "../../runtime/row-model";
 import type { GridSelectionStateHook, GridSelectRecordsHook } from "../row-selection";
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
-import { GridCellLockHook } from "../editing/GridLocks";
+import { GridCellLockHook } from "../editing/Locks";
 import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
-import type { GridControlHook, IGridCellRowResult } from "../../adapters/cells/root/GridCells";
+import type { GridControlHook, IGridCellRowResult } from "../../adapters/cell/root/Cells";
 
 declare module "../../interfaces" {
     interface IGridModuleMap {
@@ -416,7 +416,7 @@ export class GridGrouping implements IGridGrouping {
                 pinned: 'left',
                 suppressSizeToFit: true,
                 suppressMovable: true,
-                headerComponent: GroupExpansionHeader,
+                headerComponent: ExpansionHeader,
             }));
         }
     };
@@ -468,7 +468,7 @@ export class GridGrouping implements IGridGrouping {
     };
 
     /** The grouping icon on a column the rows are grouped by. */
-    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader): void => {
+    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IColumnHeader): void => {
         const column = header.getColumn();
         if (!column || !this.isColumnGrouped(column)) {
             return;
@@ -482,7 +482,7 @@ export class GridGrouping implements IGridGrouping {
     };
 
     /** What a column's menu offers: grouping by it, or ungrouping it. */
-    private _onMenuSection = (sections: IColumnMenuSection[], header: IGridColumnHeader): void => {
+    private _onMenuSection = (sections: IColumnMenuSection[], header: IColumnHeader): void => {
         const column = header.getColumn();
         if (!column || !this.canGroupColumn(column)) {
             return;
@@ -550,9 +550,9 @@ export class GridGrouping implements IGridGrouping {
         colDef.cellRendererSelector = params => {
             if (!params.data || !this.isGroupRow(params.node)) {
                 //a grouped column's value lives in the group rows above the record
-                return this.isColumnGrouped(column) ? { component: CellEmptyRenderer } : cellRendererSelector?.(params);
+                return this.isColumnGrouped(column) ? { component: EmptyRenderer } : cellRendererSelector?.(params);
             }
-            return this.isRowGroupedBy(params.data, column.name) ? { component: GroupCell } : { component: CellEmptyRenderer };
+            return this.isRowGroupedBy(params.data, column.name) ? { component: Cell } : { component: EmptyRenderer };
         };
     }
 

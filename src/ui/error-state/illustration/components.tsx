@@ -1,17 +1,17 @@
-import { Icon } from "@fluentui/react";
+import { IllustrationIcon } from "./icon";
 
 /** The error state's drawing. */
-export interface IErrorStateIllustrationRenderProps {
+export interface IStateIllustrationRenderProps {
     className: string;
 }
 
 /** The replaceable pieces of the error state's illustration. */
-export interface IErrorStateIllustrationComponents {
-    /** The drawing; an unplugged plug by default. */
-    onRender: (props: IErrorStateIllustrationRenderProps) => JSX.Element | null;
+export interface IStateIllustrationComponents {
+    /** The drawing; defaults to `ErrorState.Illustration.Icon`, an unplugged plug. */
+    onRender: (props: IStateIllustrationRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IErrorStateIllustrationComponents}. */
-export const ErrorStateIllustrationComponents: IErrorStateIllustrationComponents = {
-    onRender: props => <Icon className={props.className} iconName="PlugDisconnected" aria-hidden />,
+/** The defaults for {@link IStateIllustrationComponents}. */
+export const StateIllustrationComponents: IStateIllustrationComponents = {
+    onRender: props => <IllustrationIcon {...props} />,
 };

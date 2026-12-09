@@ -1,2 +1,2 @@
-export * from './GroupExpansionHeader';
+export * from './ExpansionHeader';
 export * from './components';

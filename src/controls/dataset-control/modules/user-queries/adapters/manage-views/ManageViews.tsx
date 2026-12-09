@@ -6,15 +6,21 @@ import { createFilteringModule } from "@controls/grid/modules/filtering/createFi
 import { createRowSelectionModule } from "@controls/grid/modules/row-selection/createRowSelectionModule";
 import { createSortingModule } from "@controls/grid/modules/sorting/createSortingModule";
 import type { IGridComponents } from "@controls/grid/components";
-import type { IRibbonComponents } from "@controls/ribbon/components";
-import type { IDatasetControlComponents } from "../../../../adapters/root/components";
-import type { IDatasetControlUiBodyComponents, IDatasetControlUiFooterComponents, IDatasetControlUiHeaderComponents, IDatasetControlUiPaginationComponents, IDatasetControlUiQuickFindComponents } from "../../../../ui";
-import { Root as DatasetControl } from "../../../../adapters/root/Root";
-import { Body } from "../../../../adapters/body/Body";
-import { Footer } from "../../../../adapters/footer/Footer";
-import { Header } from "../../../../adapters/header/Header";
-import { QuickFind } from "../../../../adapters/quick-find/QuickFind";
-import { Pagination } from "../../../../adapters/pagination/Pagination";
+import type { IRibbonComponents } from "@controls/ribbon";
+import type { IBodyComponents } from "../../../../ui/body";
+import type { IFooterComponents } from "../../../../ui/footer";
+import type { IHeaderComponents } from "../../../../ui/header";
+import type { IPaginationComponents } from "../../../../ui/pagination";
+import type { IQuickFindComponents } from "../../../../ui/quick-find";
+import { DatasetControlRoot, IDatasetControlComponents } from "../../../../DatasetControl";
+import { Body } from "../../../../adapters/body";
+import { Footer } from "../../../../adapters/footer";
+import { FooterEnd } from "../../../../adapters/footer/end";
+import { Header } from "../../../../adapters/header";
+import { HeaderStart } from "../../../../adapters/header/start";
+import { HeaderEnd } from "../../../../adapters/header/end";
+import { QuickFindAdapter } from "../../../../adapters/quick-find/QuickFindAdapter";
+import { PaginationAdapter } from "../../../../adapters/pagination/PaginationAdapter";
 import { useDatasetControlModule } from "../../../../adapters/root/useDatasetControlModule";
 import { ManageViewsRibbon } from "../manage-views-ribbon";
 import { getManageViewsStyles } from "./styles";
@@ -23,12 +29,12 @@ import { getManageViewsStyles } from "./styles";
 export interface IManageViewsComponents {
     /** The control the views are listed in, and its parts by name. */
     datasetControl?: IDatasetControlComponents & {
-        header?: Partial<IDatasetControlUiHeaderComponents>;
-        body?: Partial<IDatasetControlUiBodyComponents>;
-        footer?: Partial<IDatasetControlUiFooterComponents>;
+        header?: Partial<IHeaderComponents>;
+        body?: Partial<IBodyComponents>;
+        footer?: Partial<IFooterComponents>;
         ribbon?: IRibbonComponents;
-        quickFind?: Partial<IDatasetControlUiQuickFindComponents>;
-        pagination?: Partial<IDatasetControlUiPaginationComponents>;
+        quickFind?: Partial<IQuickFindComponents>;
+        pagination?: Partial<IPaginationComponents>;
     };
     /** The grid of the views. */
     grid?: IGridComponents;
@@ -54,22 +60,22 @@ export const ManageViews = (props: IManageViewsProps) => {
 
     const onLoad = async (): Promise<IDatasetControlStore> => ({ provider: userQueries.getManageProvider() });
 
-    return <DatasetControl onLoad={onLoad} destroyProviderOnUnmount={false} height='100%' className={styles.datasetControl} components={datasetControl}>
+    return <DatasetControlRoot onLoad={onLoad} destroyProviderOnUnmount={false} height='100%' className={styles.datasetControl} components={datasetControl}>
         <Header className={styles.header} components={header}>
-            <Header.Start>
+            <HeaderStart>
                 <ManageViewsRibbon userQueries={userQueries} components={ribbon} />
-            </Header.Start>
-            <Header.End>
-                <QuickFind components={quickFind} />
-            </Header.End>
+            </HeaderStart>
+            <HeaderEnd>
+                <QuickFindAdapter components={quickFind} />
+            </HeaderEnd>
         </Header>
         <Body components={body}>
             <ClientSideGrid modules={modules} components={props.components?.grid} />
         </Body>
         <Footer components={footer}>
-            <Footer.End>
-                <Pagination components={pagination} />
-            </Footer.End>
+            <FooterEnd>
+                <PaginationAdapter components={pagination} />
+            </FooterEnd>
         </Footer>
-    </DatasetControl>;
+    </DatasetControlRoot>;
 };

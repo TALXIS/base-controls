@@ -1,18 +1,18 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
 
-import { GanttUiOverlayComponents, IGanttUiOverlayComponents } from "./components";
-import { getGanttUiOverlayStyles } from "./styles";
+import { OverlayComponents, IOverlayComponents } from "./components";
+import { getOverlayStyles } from "./styles";
 
-export interface IGanttUiOverlayProps {
-    components?: Partial<IGanttUiOverlayComponents>;
+export interface IOverlayProps {
+    components?: Partial<IOverlayComponents>;
 }
 
 /** A translucent cover that blocks the chart beneath it. */
-export const GanttUiOverlay = (props: IGanttUiOverlayProps) => {
-    const components = { ...GanttUiOverlayComponents, ...props.components };
+export const Overlay = (props: IOverlayProps) => {
+    const components = { ...OverlayComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getGanttUiOverlayStyles(theme), [theme]);
+    const styles = useMemo(() => getOverlayStyles(theme), [theme]);
 
     return components.onRender({ className: styles.root });
 };

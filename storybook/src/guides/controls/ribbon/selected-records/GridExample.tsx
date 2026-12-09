@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IRibbon, IRibbonCommand, useDataProvider } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IRibbon, IRibbonCommand, useDataProvider } from '@talxis/base-controls'
 import { IRecord } from '@talxis/base-controls/data'
 import { createInvoicesProvider, DRAFT, PAID, SENT } from './invoices'
 
@@ -44,6 +44,6 @@ const GridExample = () => <DatasetControl onLoad={loadInvoices}>
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
 </DatasetControl>

@@ -1,2 +1,2 @@
-export * from './GoogleMapsUiPopup';
+export * from './Popup';
 export * from './components';

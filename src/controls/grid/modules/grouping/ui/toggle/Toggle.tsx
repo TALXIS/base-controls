@@ -1,25 +1,25 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
 
-import { GroupingUiToggleComponents, IGroupingUiToggleComponents } from "./components";
+import { ToggleComponents, IToggleComponents } from "./components";
 import { getClassNames } from "@core";
-import { getGroupingUiToggleStyles, GROUPING_TOGGLE_CLASS } from "./styles";
+import { getToggleStyles, GROUPING_TOGGLE_CLASS } from "./styles";
+import { ToggleButton } from "./button";
 
-export interface IGroupingUiToggleProps {
+export interface IToggleProps {
     isExpanded: boolean;
     /** Accessible name and tooltip while the row is closed. */
     expandText?: string;
     /** Accessible name and tooltip while the row is open. */
     collapseText?: string;
     onToggle: () => void;
-    components?: Partial<IGroupingUiToggleComponents>;
+    components?: Partial<IToggleComponents>;
 }
 
-/** The chevron that opens and closes one group. */
-export const GroupingUiToggle = (props: IGroupingUiToggleProps) => {
-    const components = { ...GroupingUiToggleComponents, ...props.components };
+const ToggleRoot = (props: IToggleProps) => {
+    const components = { ...ToggleComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getGroupingUiToggleStyles(theme), [theme]);
+    const styles = useMemo(() => getToggleStyles(theme), [theme]);
 
     return components.onRender({
         className: getClassNames([GROUPING_TOGGLE_CLASS, styles.container]),
@@ -31,3 +31,8 @@ export const GroupingUiToggle = (props: IGroupingUiToggleProps) => {
         }),
     });
 };
+
+/** The chevron that opens and closes one group. */
+export const Toggle = Object.assign(ToggleRoot, {
+    Button: ToggleButton,
+});

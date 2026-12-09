@@ -1,1 +1,1 @@
-export * from './LookupManyCellEditor';
+export * from './CellEditor';

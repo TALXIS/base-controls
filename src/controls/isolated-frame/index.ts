@@ -1,3 +1,4 @@
-export * from './adapters/createIsolatedComponent';
-export type { IIsolatedComponentParameters, IsolatedFrameScript } from './adapters/IsolatedFrame';
-export * from './ui';
+export * from './namespace';
+export * from './createIsolatedComponent';
+export type { IIsolatedComponentParameters, IIsolatedFrameParameters, IsolatedFrameScript } from './runtime/IsolatedFrame';
+export type { IIsolatedFrameUi } from './ui';

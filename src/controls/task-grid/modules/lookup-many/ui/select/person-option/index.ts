@@ -1,1 +1,1 @@
-export * from './LookupManyUiPersonOption';
+export * from './PersonOption';

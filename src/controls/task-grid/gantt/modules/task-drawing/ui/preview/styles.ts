@@ -1,6 +1,6 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
 
-export const getTaskDrawingUiPreviewStyles = (theme: ITheme, appTheme: ITheme) => mergeStyleSets({
+export const getPreviewStyles = (theme: ITheme, appTheme: ITheme) => mergeStyleSets({
     row: {
         position: 'absolute',
         left: 0,

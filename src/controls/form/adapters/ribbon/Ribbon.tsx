@@ -1,21 +1,23 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
-import { FormRibbonComponents, FormSaveState, IFormRibbonComponents } from "./components";
-import { getRibbonStyles } from "./styles";
+import { RibbonComponents, FormSaveState, IRibbonComponents } from "./components";
+import { getCommandBarStyles } from "../../ui/ribbon/command-bar/styles";
 import { useForm } from "../root/context";
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import React from "react";
 import { FORM_LABELS } from "../../labels";
 
-export interface IFormRibbonProps {
+/** Props for `Form.Ribbon`. */
+export interface IRibbonProps {
     onSave?: () => void;
-    components?: Partial<IFormRibbonComponents>;
+    components?: Partial<IRibbonComponents>;
 }
 
 const SUCCESS_STATE_TIMEOUT = 2000;
 
-export const Ribbon = (props: IFormRibbonProps) => {
+/** A save button that shows the save's progress, and a warning while there are unsaved changes. */
+export const Ribbon = (props: IRibbonProps) => {
     const { onSave } = props;
     const form = useForm();
     const record = form.getRecord();
@@ -29,12 +31,12 @@ export const Ribbon = (props: IFormRibbonProps) => {
     };
     const isDirty = form.isDirty();
     const theme = useTheme();
-    const components = { ...FormRibbonComponents, ...props.components };
+    const components = { ...RibbonComponents, ...props.components };
     const labels = useLabels(FORM_LABELS);
     const [saveButtonState, setSaveButtonState] = React.useState<FormSaveState>('save');
     const successStateTimeout = React.useRef<number | null>(null);
     const { rerender } = useRerender();
-    const styles = useMemo(() => getRibbonStyles(theme, saveButtonState), [theme, saveButtonState]);
+    const styles = useMemo(() => getCommandBarStyles(theme, saveButtonState), [theme, saveButtonState]);
 
     useEventEmitter(record, ['onFieldValueChanged'], rerender);
     useEventEmitter(form.events, 'onError', () => setSaveButtonState('save'));

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Icon, Image, ImageFit, Link } from "@fluentui/react";
 import { getFileIconName } from "./getFileIconName";
-import { getFieldFileStyles } from "./styles";
+import { getRendererFileStyles } from "./styles";
 
 /** A file or an image, as a record holds one. */
 export interface IFileValue {
@@ -17,16 +17,16 @@ export interface IFileValue {
     mimeType?: string;
 }
 
-export interface IFieldFileProps {
+export interface IRendererFileProps {
     file: IFileValue;
     /** Whether it is drawn as a picture of itself. */
     isImage: boolean;
 }
 
 /** A file: what it is, what it is called, and a link to its contents. */
-export const FieldFile = (props: IFieldFileProps) => {
+export const RendererFile = (props: IRendererFileProps) => {
     const { file, isImage } = props;
-    const styles = useMemo(() => getFieldFileStyles(), []);
+    const styles = useMemo(() => getRendererFileStyles(), []);
     //an image whose url fails to load falls back to the icon
     const [hasThumbnailFailed, setHasThumbnailFailed] = useState<boolean>(false);
     //the record's own bytes load without a request

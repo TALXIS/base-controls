@@ -1,27 +1,30 @@
-import { IconButton, Text } from "@fluentui/react";
+import { CloseButton } from "./close-button";
+import { HeaderTitle } from "./title";
 
 /** What the title is handed. */
-export interface IFilteringUiCalloutTitleRenderProps {
+export interface IHeaderTitleRenderProps {
     className: string;
     text: string;
 }
 
 /** What the close button is handed. */
-export interface IFilteringUiCalloutCloseButtonRenderProps {
+export interface ICloseButtonRenderProps {
     className: string;
     onClose: () => void;
 }
 
 /** The replaceable pieces of the filter callout's header. */
-export interface IFilteringUiCalloutHeaderComponents {
+export interface ICalloutHeaderComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderTitle: (props: IFilteringUiCalloutTitleRenderProps) => JSX.Element | null;
-    onRenderCloseButton: (props: IFilteringUiCalloutCloseButtonRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Filtering.Ui.Callout.Header.Title`. */
+    onRenderTitle: (props: IHeaderTitleRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Filtering.Ui.Callout.Header.CloseButton`. */
+    onRenderCloseButton: (props: ICloseButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IFilteringUiCalloutHeaderComponents}. */
-export const FilteringUiCalloutHeaderComponents: IFilteringUiCalloutHeaderComponents = {
+/** The defaults for {@link ICalloutHeaderComponents}. */
+export const CalloutHeaderComponents: ICalloutHeaderComponents = {
     onRender: props => <div {...props} />,
-    onRenderTitle: props => <Text className={props.className} variant="mediumPlus">{props.text}</Text>,
-    onRenderCloseButton: props => <IconButton className={props.className} iconProps={{ iconName: 'ChromeClose' }} onClick={() => props.onClose()} />,
+    onRenderTitle: props => <HeaderTitle {...props} />,
+    onRenderCloseButton: props => <CloseButton {...props} />,
 };

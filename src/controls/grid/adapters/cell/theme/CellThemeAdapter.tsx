@@ -3,14 +3,14 @@ import { useRerender } from "@core";
 import { ITheme, ThemeContext } from "@theme";
 import { useGridCell } from "../root/context";
 
-export interface ICellThemeProps {
+export interface ICellThemeAdapterProps {
     /** The seed the cell's theme is generated from, in place of the grid's striped one. */
     theme?: ITheme;
     children?: React.ReactNode;
 }
 
 /** What a cell and everything drawn in it is drawn in. */
-export const CellTheme = (props: ICellThemeProps) => {
+export const CellThemeAdapter = (props: ICellThemeAdapterProps) => {
     const cell = useGridCell();
     const { rerender } = useRerender();
     //set before it is asked for, here and anywhere else the cell's theme is read this render

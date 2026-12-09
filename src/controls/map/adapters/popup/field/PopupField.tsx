@@ -1,15 +1,16 @@
 import { getSelectedOptions } from "@data";
 import { IFieldValueComponents, Field } from "@ui";
-import { useMap, useMapRecord } from "../../context";
+import { useMap, useMapRecord } from "../../root/context";
 
-export interface IMapPopupFieldProps {
+/** Props for `Map.Popup.Field`. */
+export interface IPopupFieldProps {
     columnName: string;
     iconName?: string;
     components?: Partial<IFieldValueComponents>;
 }
 
 /** One column of the record under its display name, an option set's as tags; nothing while empty. */
-export const MapPopupField = (props: IMapPopupFieldProps) => {
+export const PopupField = (props: IPopupFieldProps) => {
     const record = useMapRecord();
     const provider = useMap().services.get('provider');
     const value = record.getFormattedValue(props.columnName);

@@ -1,11 +1,13 @@
 import { useMemo, useRef } from "react";
 import type { IUiCommand } from "@ui";
-import { DatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsPanelComponents } from "./components";
-import { getDatasetControlUiEditColumnsPanelStyles } from "./styles";
-import { DatasetControlUiEditColumnsPanelFooter } from "./footer";
+import { ColumnsPanelComponents, IColumnsPanelComponents } from "./components";
+import { getColumnsPanelStyles } from "./styles";
+import { PanelFooter } from "./footer";
+import { PanelDrawer } from "./drawer";
+import { PanelCommands } from "./commands";
 
 /** Props for the panel the column editor sits in, as plain UI. */
-export interface IDatasetControlUiEditColumnsPanelProps {
+export interface IColumnsPanelProps {
     /** The panel's header. */
     title: string;
     /** The save button's text. */
@@ -23,19 +25,18 @@ export interface IDatasetControlUiEditColumnsPanelProps {
     /** The selectors and the column list. */
     children?: React.ReactNode;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiEditColumnsPanelComponents>;
+    components?: Partial<IColumnsPanelComponents>;
 }
 
-/** The column editor's panel, with Save and Cancel under what it holds. */
-export const DatasetControlUiEditColumnsPanel = (props: IDatasetControlUiEditColumnsPanelProps) => {
-    const components = { ...DatasetControlUiEditColumnsPanelComponents, ...props.components };
-    const styles = useMemo(() => getDatasetControlUiEditColumnsPanelStyles(), []);
+const ColumnsPanelRoot = (props: IColumnsPanelProps) => {
+    const components = { ...ColumnsPanelComponents, ...props.components };
+    const styles = useMemo(() => getColumnsPanelStyles(), []);
     const contentRef = useRef<HTMLDivElement>(null);
     return components.onRender({
         title: props.title,
         contentRef,
         onDismiss: props.onDismiss,
-        footer: <DatasetControlUiEditColumnsPanelFooter
+        footer: <PanelFooter
             saveText={props.saveText}
             cancelText={props.cancelText}
             isSaveDisabled={props.isSaveDisabled}
@@ -52,3 +53,13 @@ export const DatasetControlUiEditColumnsPanel = (props: IDatasetControlUiEditCol
         }),
     });
 };
+
+/** The column editor's panel, with Save and Cancel under what it holds. */
+export const ColumnsPanel = Object.assign(ColumnsPanelRoot, {
+    /** The Fluent panel. */
+    Drawer: PanelDrawer,
+    /** The commands above the selectors. */
+    Commands: PanelCommands,
+    /** The save and cancel buttons. */
+    Footer: PanelFooter,
+});

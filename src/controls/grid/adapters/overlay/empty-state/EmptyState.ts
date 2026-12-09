@@ -4,16 +4,16 @@ import { IGridServiceRegistry } from "../../../runtime";
 import type { IGridAgGridOptions } from "../../../runtime/grid";
 import { listenToGridApi } from "../../../runtime/grid/listenToGridApi";
 
-export interface IGridEmptyStateParameters {
+export interface IEmptyStateParameters {
     services: IGridServiceRegistry;
 }
 
 /** Shows AG Grid's no-rows overlay while the provider has loaded no rows. */
-export class GridEmptyState {
+export class EmptyState {
     private _services: IGridServiceRegistry;
     private _isShown = false;
 
-    constructor(parameters: IGridEmptyStateParameters) {
+    constructor(parameters: IEmptyStateParameters) {
         this._services = parameters.services;
         const grid = this._services.get('grid');
         //AG Grid's own overlays would answer to its state, not the provider's

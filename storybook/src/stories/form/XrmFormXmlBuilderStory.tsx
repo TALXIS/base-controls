@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import Editor from '@monaco-editor/react'
 import { ComboBox, IComboBoxOption, MessageBar, MessageBarType, Pivot, PivotItem, Toggle, mergeStyleSets } from '@fluentui/react'
 import { parseFormXml } from '@talxis/client-metadata'
-import { XrmForm } from '@talxis/base-controls'
+import { Form } from '@talxis/base-controls'
 import type { IXrmFormLoadResult } from '@talxis/base-controls'
 import { createMemoryRecord } from '@talxis/base-controls'
 import { CommandBar, ICommandBarItemProps } from '@legacy';
@@ -465,7 +465,7 @@ export const XrmFormXmlBuilderStory = () => {
                     )}
 
                     {activeView === 'preview' && (
-                        <XrmForm
+                        <Form.Xrm
                             key={`${previewKey}:${selectedLanguageCode}`}
                             onLoad={loadBuilderForm}
                         />

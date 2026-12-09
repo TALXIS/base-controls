@@ -1,7 +1,7 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
-import { COMPACT, SPACIOUS } from "../styles";
+import { COMPACT, SPACIOUS } from "../error-state/styles";
 
-export const getErrorStateIllustrationStyles = (theme: ITheme) => mergeStyleSets({
+export const getStateIllustrationStyles = (theme: ITheme) => mergeStyleSets({
     illustration: {
         flexShrink: 0,
         fontSize: 48,

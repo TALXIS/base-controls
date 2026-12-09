@@ -1,23 +1,25 @@
 import { useTheme } from "@theme";
 import { ReactNode, useMemo } from "react";
 
-import { GridGanttUiSplitComponents, IGridGanttUiSplitComponents } from "./components";
-import { getGridGanttUiSplitStyles } from "./styles";
+import { SplitComponents, ISplitComponents } from "./components";
+import { getSplitStyles } from "./styles";
+import { SplitGroup } from "./group";
+import { SplitPane } from "./pane";
+import { SplitHandle } from "./handle";
 
-export interface IGridGanttUiSplitProps {
+export interface ISplitProps {
     grid: ReactNode;
     gantt: ReactNode;
     /** The Gantt's share of the width in percent, read once at mount. */
     ganttSize: number;
     onGanttSizeChanged: (size: number) => void;
-    components?: Partial<IGridGanttUiSplitComponents>;
+    components?: Partial<ISplitComponents>;
 }
 
-/** Two panes side by side, the grid's and the Gantt's, resizable between them. */
-export const GridGanttUiSplit = (props: IGridGanttUiSplitProps) => {
-    const components = { ...GridGanttUiSplitComponents, ...props.components };
+const SplitRoot = (props: ISplitProps) => {
+    const components = { ...SplitComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getGridGanttUiSplitStyles(theme), [theme]);
+    const styles = useMemo(() => getSplitStyles(theme), [theme]);
 
     return components.onRender({
         className: styles.root,
@@ -29,3 +31,13 @@ export const GridGanttUiSplit = (props: IGridGanttUiSplitProps) => {
         </>,
     });
 };
+
+/** Two panes side by side, the grid's and the Gantt's, resizable between them. */
+export const Split = Object.assign(SplitRoot, {
+    /** A horizontal react-resizable-panels group reporting the Gantt's share. */
+    Group: SplitGroup,
+    /** A react-resizable-panels panel that can shrink to nothing. */
+    Pane: SplitPane,
+    /** A react-resizable-panels resize handle. */
+    Handle: SplitHandle,
+});

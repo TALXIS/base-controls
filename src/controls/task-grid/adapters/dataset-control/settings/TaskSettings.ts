@@ -3,9 +3,9 @@ import type { LabelsOf } from "@labels";
 import { TASK_GRID_LABELS } from "../../../labels";
 import type { ITaskRuntime } from "../../../runtime";
 import { runQuietly } from "../../../runtime/runQuietly";
-import type { ISettingsProps } from "../../settings";
+import type { IControlSettingsProps } from "./ControlSettings";
 
-/** A toggle in `TaskDatasetControl.Settings`. */
+/** A toggle in `TaskGrid.DatasetControl.Settings`. */
 export interface ITaskGridSetting {
     key: string;
     label: string;
@@ -13,7 +13,7 @@ export interface ITaskGridSetting {
     onChange: (isChecked: boolean) => void;
 }
 
-/** A hook that adds to or changes the toggles `TaskDatasetControl.Settings` shows. */
+/** A hook that adds to or changes the toggles `TaskGrid.DatasetControl.Settings` shows. */
 export type TaskGridSettingsHook = (settings: ITaskGridSetting[]) => void;
 
 export interface ITaskSettingsHooks {
@@ -21,7 +21,7 @@ export interface ITaskSettingsHooks {
     readonly settings: IHookPoint<TaskGridSettingsHook>;
 }
 
-/** The toggles of `TaskDatasetControl.Settings`, the `taskSettings` part. */
+/** The toggles of `TaskGrid.DatasetControl.Settings`, the `taskSettings` part. */
 export interface ITaskSettings {
     readonly hooks: ITaskSettingsHooks;
     getSettings(): ITaskGridSetting[];
@@ -29,12 +29,12 @@ export interface ITaskSettings {
 
 export interface ITaskSettingsParameters {
     taskRuntime: ITaskRuntime;
-    getProps: () => ISettingsProps;
+    getProps: () => IControlSettingsProps;
 }
 
 export class TaskSettings implements ITaskSettings {
     private _taskRuntime: ITaskRuntime;
-    private _getProps: () => ISettingsProps;
+    private _getProps: () => IControlSettingsProps;
     public readonly hooks = {
         settings: new HookRegistry<TaskGridSettingsHook>(),
     };
@@ -75,7 +75,7 @@ export class TaskSettings implements ITaskSettings {
 
 declare module "@controls/dataset-control/runtime/interfaces" {
     interface IDatasetControlPartMap {
-        /** `TaskDatasetControl.Settings`. */
+        /** `TaskGrid.DatasetControl.Settings`. */
         taskSettings: ITaskSettings;
     }
 }

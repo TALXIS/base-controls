@@ -1,30 +1,32 @@
-import { Icon, Text } from "@fluentui/react";
+import { ProgressIcon } from "./icon";
+import { ProgressText } from "./text";
 
 /** What the icon is handed. */
-export interface ITaskChecklistUiProgressIconRenderProps {
+export interface IProgressIconRenderProps {
     className: string;
     /** Whether every item is done. */
     isCompleted: boolean;
 }
 
 /** What the text is handed. */
-export interface ITaskChecklistUiProgressTextRenderProps {
+export interface IProgressTextRenderProps {
     className: string;
     completedCount: number;
     totalCount: number;
 }
 
 /** The replaceable pieces of {@link ChecklistProgress}. */
-export interface ITaskChecklistUiProgressComponents {
+export interface IProgressComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderIcon: (props: ITaskChecklistUiProgressIconRenderProps) => JSX.Element | null;
-    /** Such as `2/5`. */
-    onRenderText: (props: ITaskChecklistUiProgressTextRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGrid.TaskChecklist.Ui.Progress.Icon`. */
+    onRenderIcon: (props: IProgressIconRenderProps) => JSX.Element | null;
+    /** Such as `2/5`; defaults to `TaskGrid.TaskChecklist.Ui.Progress.Text`. */
+    onRenderText: (props: IProgressTextRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ITaskChecklistUiProgressComponents}. */
-export const TaskChecklistUiProgressComponents: ITaskChecklistUiProgressComponents = {
+/** The defaults for {@link IProgressComponents}. */
+export const ProgressComponents: IProgressComponents = {
     onRender: props => <div {...props} />,
-    onRenderIcon: props => <Icon className={props.className} iconName="Completed" />,
-    onRenderText: props => <Text className={props.className}>{`${props.completedCount}/${props.totalCount}`}</Text>,
+    onRenderIcon: props => <ProgressIcon {...props} />,
+    onRenderText: props => <ProgressText {...props} />,
 };

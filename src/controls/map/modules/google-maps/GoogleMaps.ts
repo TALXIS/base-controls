@@ -2,8 +2,8 @@ import { EventEmitter } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
 import type { IMapLibrary } from "../../interfaces";
 import type { IMap } from "../../runtime/MapRuntime";
-import type { IMapViewRequest, MapViewport } from "../../runtime/MapViewport";
-import type { IGoogleMapsComponents } from "./adapters/google-maps";
+import type { IMapViewRequest, Viewport } from "../../runtime/Viewport";
+import type { IGoogleMapsComponents } from "./adapters/map";
 
 export interface IGoogleMapsParameters {
     /** A Google Maps JavaScript API key. */
@@ -41,9 +41,9 @@ export interface IGoogleMapsConstructorParameters {
     parameters: IGoogleMapsParameters;
 }
 
-export class GoogleMapsRuntime implements IGoogleMaps {
+export class GoogleMaps implements IGoogleMaps {
     public readonly events = new EventEmitter<IGoogleMapsEvents>();
-    private _viewport: MapViewport;
+    private _viewport: Viewport;
     private _parameters: IGoogleMapsParameters;
     private _instance?: google.maps.Map;
     private _openRecordId?: string;

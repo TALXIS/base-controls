@@ -1,12 +1,12 @@
 import { useMemo } from "react";
-import { getFieldLookupStyles } from "./styles";
+import { getRendererLookupStyles } from "./styles";
 
-export interface IFieldLookupProps {
+export interface IRendererLookupProps {
     children: JSX.Element[];
 }
 
 /** What holds a lookup's links, in a row that wraps. */
-export const FieldLookup = (props: IFieldLookupProps) => {
-    const styles = useMemo(() => getFieldLookupStyles(), []);
+export const RendererLookup = (props: IRendererLookupProps) => {
+    const styles = useMemo(() => getRendererLookupStyles(), []);
     return <div className={styles.lookupRoot}>{props.children}</div>;
 };

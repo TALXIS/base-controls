@@ -6,27 +6,23 @@
 
 ```ts
 import {
-    DatasetControl, ClientSideGrid, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule,
-    useDatasetControlRegion, useDatasetControlHeader, useProvidePart, useCompact, useControlStateStore,
-    createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule,
-    App, StateStore, LabelsProvider, WrapCompactProvider, Panel, LeafletMap,
+    Grid, DatasetControl, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule, useDatasetControlRegion, useDatasetControlHeader, useProvidePart, useCompact, useControlStateStore, createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule, App, StateStore, LabelsProvider, WrapCompactProvider, Panel, Map,
 } from '@talxis/base-controls'
 import type {
     IDatasetControl, IDatasetControlStore, IDatasetControlViewsStore, IDatasetControlView, IDatasetControlViewDefinition,
     IDatasetControlModule, IDatasetControlComponents, IUserQueriesStore, IUserQueryView, IStateDictionary, IRibbon, IRibbonCommand,
-    IDatasetControlUiQuickFindComponents,
 } from '@talxis/base-controls'
 import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/base-controls/data'
 ```
 
-`TaskDatasetControl` (a DatasetControl of tasks) is covered in `task-grid.md`.
+`TaskGrid.DatasetControl` (a DatasetControl of tasks) is covered in `task-grid.md`.
 
 ## Minimal usage
 
 ```tsx
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
-import { App, ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, App, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/base-controls/data'
 
 const COLUMNS: IColumn[] = [
@@ -71,7 +67,7 @@ const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
     </DatasetControl.Header>
     <DatasetControl.Notifications />
     <DatasetControl.Body>
-        <ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start><DatasetControl.PageSizeSwitcher /></DatasetControl.Footer.Start>
@@ -189,14 +185,38 @@ Regions: `DatasetControl.Header` (`.Start`, `.End`), `.Body`, `.Footer` (`.Start
 | `DatasetControl.PageSizeSwitcher` | `pageSizes?: number[]` (default `DEFAULT_PAGE_SIZES` = 25,50,75,100,250; read once) | `pageSizeSwitcher`: `getPageSize()`, `getPageSizes()`, `setPageSize(n)`, `getRecordRange()` → `{ first, last, total? }`, `isLoading()`, `events.onPageSizeChanged(pageSize)` |
 | `DatasetControl.Notifications` | – | `notifications`: `add({ text /*HTML*/, level: 'ERROR'\|'WARNING'\|'INFO'\|'SUCCESS', id?, onDismiss? }) => remove`, `remove(id)`, `getMessages()`, `events.onNotificationsChanged` |
 | `DatasetControl.EmptyState` | `children`: what draws the records | none; shows "No records found." when the provider has no records and is not loading |
-| `DatasetControl.UserQueries` | – (inside `ViewSwitcher`) | Manage views panel; throws without a user queries module |
-| `DatasetControl.Ui` (= `DatasetControlUi`) | plain UI, no runtime | `Container`, `Skeleton`, `Header` (+`.Button`), `HeaderStart/End`, `Body`, `Footer`, `FooterStart/End`, `ViewSwitcher`, `QuickFind`, `QuickFindCallout`, `QuickFindCompactButton`, `Pagination`, `PageNumberField`, `PageSizeSwitcher`, `EmptyState`, `EditColumns*` |
+| `DatasetControl.UserQueries` | – (inside `ViewSwitcher`) | Manage views panel; throws without a user queries module. Its parts: `.ManageViews` (the views as a DatasetControl), `.ManageViewsRibbon`, `.Ui.ManageViewsPanel` (+`.Drawer`, `.CloseButton`) |
+| `DatasetControl.Surfaces` | – | none; draws what modules add to `control.surfaces` (the control already draws it) |
+| `DatasetControl.Ui` | plain UI, no runtime | see the tree below |
+
+`DatasetControl` is a namespace of two mirrored trees: the adapters above, and the same parts as plain UI under `.Ui` right after the widget (`DatasetControl.Header.Start` → `DatasetControl.Ui.Header.Start`). The `Ui` tree, with the leaves the slots draw by default (leaf paths in the slots table are under `DatasetControl.Ui`):
+
+```
+DatasetControl.Ui
+  Container
+  Skeleton           .Shimmer
+  Header             .Start  .End  .Button (.CommandButton)  .Item  .Items
+  Body
+  Footer             .Start  .End
+  ViewSwitcher
+  QuickFind          .Box  .TextField  .CompactButton (.IconButton)
+    .Callout         .Popup  .ColumnList (.Description  .Column)  .LikeWarning (.Icon  .Text)
+  Pagination         .Button  .PageNumberField (.TextField)
+  PageSizeSwitcher
+  EmptyState         .Icon  .Text
+  EditColumns        (a group, no component of its own)
+    .Panel           .Drawer  .Commands  .Footer (.SaveButton  .CancelButton)
+    .Selector        .Label  .Option
+    .ScopeSelector
+    .ColumnSelector
+    .ColumnList      .Column (.Box  .Text  .Commands)
+```
 
 Ribbon specifics: built-in commands (ids in `DATASET_CONTROL_RIBBON_COMMAND_IDS`: `save`, `discard`, `refresh`) come first; Save/Discard only while `provider.isDirty()`. The ribbon re-runs `onLoad` (and hooks) on every selection change and whenever the dirty state flips. Commands are `IRibbonCommand`: `{ id, label, tooltip?, icon?: { name?, url?, only? }, disabled?, onExecute }` or a menu `{ id, label, commands: IRibbonCommand[] }`.
 
 Edit columns: offers `provider.getAvailableColumns()` (plus related entities from `getAvailableRelatedColumns()` as a "column source" picker). Save writes columns/linking to the provider, clears the selection and calls `control.reload()`; the next mount restores them from state, so each view keeps the user's columns.
 
-Body options: `ClientSideGrid` (part key `grid`), `Checklist` (`fieldMapping: { name, stackRank, completed }`; sort the provider with `sortChecklistProvider(provider, fieldMapping)` in `onLoad`), `LeafletMap` / `GoogleMap` (`fieldMapping: { latitude, longitude }`), a `TaskGrid` + `TaskGantt` inside `TaskDatasetControl` (see `task-grid.md`), or your own component reading `useDataProviderEvents(['onNewDataLoaded'])` wrapped in `DatasetControl.EmptyState` (grids have their own empty state).
+Body options: `Grid.ClientSide` (part key `grid`), `Checklist` (`fieldMapping: { name, stackRank, completed }`; sort the provider with `sortChecklistProvider(provider, fieldMapping)` in `onLoad`), `Map.Leaflet` / `Map.GoogleMaps` (`fieldMapping: { latitude, longitude }`), a `TaskGrid` + `TaskGantt` inside `TaskGrid.DatasetControl` (see `task-grid.md`), or your own component reading `useDataProviderEvents(['onNewDataLoaded'])` wrapped in `DatasetControl.EmptyState` (grids have their own empty state).
 
 ### A part of your own
 
@@ -225,7 +245,7 @@ A header button that goes compact with the header: `<DatasetControl.Ui.Header.Bu
 
 ### Slots (`components` keys → slots → render props)
 
-Pass a `Partial`; omitted slots keep their defaults (exported as `DatasetControlUi<Part>Components`). A slot draws from its props only and reports actions through its callbacks.
+Pass a `Partial`; omitted slots keep their defaults. A slot `onRender<X>` on part `P` defaults to the leaf `DatasetControl.Ui.P.X`; a root `onRender` with wiring defaults to the leaf named after what it draws (listed below); box slots default to `<div {...props} />`. To change the default a little, draw its leaf with changed props: `onRenderButton: props => <DatasetControl.Ui.Pagination.Button {...props} title='Go' />`. A slot draws from its props only and reports actions through its callbacks.
 
 | Where | Key | Slots and render props |
 |---|---|---|
@@ -236,22 +256,22 @@ Pass a `Partial`; omitted slots keep their defaults (exported as `DatasetControl
 | | `executeError` | `onRender({ failures: { title, error }[], onDismiss(failure) })`. |
 | `Header` | top | `onRender(HTMLAttributes<div>)`; default `<WrapCompactProvider {...props} />` (keep it). |
 | `Header.Start/End`, `Body`, `Footer`, `Footer.Start/End` | top | `onRender(HTMLAttributes<div>)`. |
-| `ViewSwitcher` | top | `onRender(IUiMenuButtonRenderProps)`: `{ className, text, title?, iconName?, groups: IUiCommandGroup[], selectedKey?, disabled?, isCompact?, menuClassName?, onMenuOpen? }`; groups = views by group, then commands (collected on `onMenuOpen`). |
+| `ViewSwitcher` | top | `onRender(IUiMenuButtonRenderProps)`, default `<MenuButton {...props} />`: `{ className, text, title?, iconName?, groups: IUiCommandGroup[], selectedKey?, disabled?, isCompact?, menuClassName?, onMenuOpen? }`; groups = views by group, then commands (collected on `onMenuOpen`). |
 | `Ribbon` | `commandBar` | `onRender({ className, commands: IUiCommand[], align, imageIconClassName })`. |
 | | `shimmer`, `container`, `mountError`, `loadingOverlay`, `executeError` | as for the control. |
-| `QuickFind` | top | `onRender({ className, rootRef?, children?, onFocusLeave? })`; `onRenderTextField({ className, text, placeholder, disabled, autoFocus, onTextChange(text), onSearch(), onClear?(), onClick(), onBlur() })`. |
-| | `compact` | `onRender({ className, text, hasValue, disabled?, onExpand() })`. |
-| | `callout` | `onRender(IUiCalloutRenderProps: { className, anchor, children?, onDismiss? })`; `likeWarning: { onRender, onRenderIcon({className}), onRenderText({className,text}) }`; `columnList: { onRender, onRenderDescription({ className, start, operator, end }), onRenderColumn({ className, text, columnName }) }`. |
-| `EditColumns` | `button` | `onRender({ className, text, iconName, isCompact, disabled?, onClick() })`. |
-| | `panel` | `onRender({ title, contentRef, children?, footer, onDismiss() })`, `onRenderContent({ className, contentRef, children? })`, `onRenderCommands({ className, commands })`, `footer: { onRender, onRenderSaveButton({ text, disabled?, onSave() }), onRenderCancelButton({ text, onCancel() }) }`. |
-| | `scopeSelector`, `columnSelector` | `onRender`, `onRenderLabel({ className, text })`, `onRenderSelector({ children })`, `onRenderOption({ className, option, text, tooltip })`. |
-| | `columnList` | `onRender({ className, rootRef, children })`; `column: { onRender({ className, columnName, rootRef, style, dragProps, children }), onRenderText({ className, text }), onRenderCommands({ className, commands }) }`. |
+| `QuickFind` | top | `onRender({ className, rootRef?, children?, onFocusLeave? })` → `QuickFind.Box`; `onRenderTextField({ className, text, placeholder, disabled, autoFocus, onTextChange(text), onSearch(), onClear?(), onClick(), onBlur() })` → `QuickFind.TextField`. |
+| | `compact` | `onRender({ className, text, hasValue, disabled?, onExpand() })` → `QuickFind.CompactButton.IconButton`. |
+| | `callout` | `onRender(IUiCalloutRenderProps: { className, anchor, children?, onDismiss? })` → `QuickFind.Callout.Popup`; `likeWarning: { onRender, onRenderIcon({className}), onRenderText({className,text}) }` → `.Callout.LikeWarning.Icon/.Text`; `columnList: { onRender, onRenderDescription({ className, start, operator, end }), onRenderColumn({ className, text, columnName }) }` → `.Callout.ColumnList.Description/.Column`. |
+| `EditColumns` | `button` | `onRender({ className, text, iconName, isCompact, disabled?, onClick() })` → `Header.Button.CommandButton`. |
+| | `panel` | `onRender({ title, contentRef, children?, footer, onDismiss() })`, `onRenderContent({ className, contentRef, children? })`, `onRenderCommands({ className, commands })`, `footer: { onRender, onRenderSaveButton({ text, disabled?, onSave() }), onRenderCancelButton({ text, onCancel() }) }`; defaults `EditColumns.Panel.Drawer`, `.Commands`, `.Footer.SaveButton/.CancelButton`. |
+| | `scopeSelector`, `columnSelector` | `onRender`, `onRenderLabel({ className, text })`, `onRenderSelector({ children })`, `onRenderOption({ className, option, text, tooltip })`; defaults `EditColumns.Selector.Label/.Option`. |
+| | `columnList` | `onRender({ className, rootRef, children })`; `column: { onRender({ className, columnName, rootRef, style, dragProps, children }), onRenderText({ className, text }), onRenderCommands({ className, commands }) }` → `EditColumns.ColumnList.Column.Box/.Text/.Commands`. |
 | | `errorMessage` | `IErrorMessageBarComponents`: `onRender`, `onRenderTitle`, `onRenderCommands`. |
 | `Notifications` | top | `onRenderGroup`, `onRenderMessageBar({ className, variant: 'single'\|'group'\|'child', level, children, actions?, onDismiss? })`, `onRenderMessage({ html })`, `onRenderToggleButton({ className, isUnfolded })`, `onRenderList(IUiCalloutRenderProps)`. |
-| `EmptyState` | top | `onRender(HTMLAttributes<div>)`, `onRenderIcon({ className })`, `onRenderText({ className, text })`. |
-| `Pagination` | top | `onRender`, `onRenderButton({ className, target: 'first'\|'previous'\|'next'\|'last', title, disabled, onMove() })`, `onRenderPageNumber`, `onRenderPageText`, `onRenderPageCount`; `pageNumberField: { onRender({ className, text, pageNumber, ariaLabel, disabled?, onTextChange(t), onCommit(), onCancel() }) }`. |
-| `PageSizeSwitcher` | top | `onRender(IUiMenuButtonRenderProps)` — one group holding the sizes. |
-| `UserQueries` | `manageViewsPanel` | `onRender({ className, title, children?, footer, onDismiss() })`, `onRenderCloseButton({ text, onClose() })`. |
+| `EmptyState` | top | `onRender(HTMLAttributes<div>)`, `onRenderIcon({ className })` → `EmptyState.Icon`, `onRenderText({ className, text })` → `EmptyState.Text`. |
+| `Pagination` | top | `onRender`, `onRenderButton({ className, target: 'first'\|'previous'\|'next'\|'last', title, disabled, onMove() })` → `Pagination.Button`, `onRenderPageNumber`, `onRenderPageText`, `onRenderPageCount`; `pageNumberField: { onRender({ className, text, pageNumber, ariaLabel, disabled?, onTextChange(t), onCommit(), onCancel() }) }` → `Pagination.PageNumberField.TextField`. |
+| `PageSizeSwitcher` | top | `onRender(IUiMenuButtonRenderProps)` — one group holding the sizes; default `<MenuButton {...props} />`. |
+| `UserQueries` | `manageViewsPanel` | `onRender({ className, title, children?, footer, onDismiss() })`, `onRenderCloseButton({ text, onClose() })`; defaults `DatasetControl.UserQueries.Ui.ManageViewsPanel.Drawer/.CloseButton`. |
 | | `manageViews` | `{ datasetControl?: IDatasetControlComponents & { header?, body?, footer?, ribbon?, quickFind?, pagination? }, grid?: IGridComponents }` |
 
 ### Hook points (`IHookPoint.add(hook, priority?)` returns its remover; higher priority runs later; hooks mutate in place)
@@ -310,7 +330,7 @@ const DealsRibbon = () => {
     return <DatasetControl.Ribbon onLoad={onLoad} enableRefresh={false} />
 }
 ```
-Editing needs grid modules: `<ClientSideGrid modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />`.
+Editing needs grid modules: `<Grid.ClientSide modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />`.
 
 **A message in the bar on every load**
 ```ts
@@ -326,7 +346,7 @@ interface IViewData { ui: 'map' }
 const Records = () => {
     const isMap = useDatasetControl<IViewData>().getView()?.data?.ui === 'map'
     return <DatasetControl.EmptyState>
-        {isMap ? <LeafletMap fieldMapping={{ latitude: 'lat', longitude: 'lng' }} /> : <ClientSideGrid />}
+        {isMap ? <Map.Leaflet fieldMapping={{ latitude: 'lat', longitude: 'lng' }} /> : <Grid.ClientSide />}
     </DatasetControl.EmptyState>
 }
 ```
@@ -378,7 +398,7 @@ const userViews = createUserQueriesModule({ createStore: () => new ApiViewsStore
 const saved: IStateDictionary = JSON.parse(localStorage.getItem('app.state') ?? '{}')
 const store = new StateStore({ state: saved }) //writes into `saved` in place
 const persist = () => localStorage.setItem('app.state', JSON.stringify(saved))
-//<App stateStore={store}><DatasetControl stateKey='deals' …><ClientSideGrid stateKey='grid' /></DatasetControl></App>
+//<App stateStore={store}><DatasetControl stateKey='deals' …><Grid.ClientSide stateKey='grid' /></DatasetControl></App>
 ```
 Kept per view: provider columns, linking, sorting, filtering, page, page size, search, selection, plus part state (grid scroll with its own `stateKey`). Call `persist()` after the control unmounts or on a timer (see Pitfalls). Reset: new view `id`, new `stateKey`, or `store.delete('deals')` before mount.
 
@@ -420,7 +440,7 @@ const helpModule: IDatasetControlModule<'help'> = {
 ```tsx
 <DatasetControl.EmptyState components={{ onRenderText: props => <Text className={props.className}>Nothing matches. Try another search.</Text> }} />
 <DatasetControl.QuickFind components={{ callout: { columnList: { onRenderColumn: props => <Text className={props.className}>{props.text} ({props.columnName})</Text> } } }} />
-<DatasetControl components={{ skeleton: { onRender: props => <DatasetControl.Ui.Skeleton {...props} columns={['2 1 0', '1 1 0']} showFooter={false} /> } }} onLoad={onLoad}>…</DatasetControl>
+<DatasetControl components={{ skeleton: { onRender: props => <DatasetControl.Ui.Skeleton.Shimmer {...props} columns={['2 1 0', '1 1 0']} showFooter={false} /> } }} onLoad={onLoad}>…</DatasetControl>
 ```
 
 **Fluent UI v9 parts**
@@ -430,7 +450,7 @@ const control: IDatasetControlComponents = {
     //v9 needs its provider around every part and popup
     container: { onRender: props => <FluentProvider theme={webLightTheme} style={{ display: 'contents' }}><div {...props} /></FluentProvider> },
 }
-const quickFind: Partial<IDatasetControlUiQuickFindComponents> = {
+const quickFind: React.ComponentProps<typeof DatasetControl.QuickFind>['components'] = {
     onRenderTextField: props => <Input className={props.className} value={props.text} placeholder={props.placeholder} disabled={props.disabled}
         onChange={(_, data) => props.onTextChange(data.value)} onKeyDown={e => e.key === 'Enter' && props.onSearch()}
         onClick={props.onClick} onBlur={props.onBlur} contentAfter={<Button size='small' appearance='transparent' onClick={props.onSearch}>Search</Button>} />,

@@ -5,11 +5,13 @@ import AsyncSelect from "react-select/async";
 import { AsyncProps } from "react-select/dist/declarations/src/useAsync";
 import { Callout } from "@ui";
 import { useAppTheme, useTheme } from "@theme";
-import { DatasetControlUiEditColumnsSelectorComponents, IDatasetControlUiEditColumnsSelectorComponents } from "./components";
-import { getDatasetControlUiEditColumnsSelectorStyles } from "./styles";
+import { ColumnsSelectorComponents, IColumnsSelectorComponents } from "./components";
+import { getColumnsSelectorStyles } from "./styles";
+import { SelectorLabel } from "./label";
+import { SelectorOption } from "./option";
 
 /** Props for the select the column editor's pickers are built on. */
-export interface IDatasetControlUiEditColumnsSelectorProps<TOption, IsMulti extends boolean = false> extends Omit<AsyncProps<TOption, IsMulti, GroupBase<TOption>>, 'components'> {
+export interface IColumnsSelectorProps<TOption, IsMulti extends boolean = false> extends Omit<AsyncProps<TOption, IsMulti, GroupBase<TOption>>, 'components'> {
     /** Drawn above the selector. */
     label?: string;
     /** Shown when no option matches. */
@@ -19,15 +21,15 @@ export interface IDatasetControlUiEditColumnsSelectorProps<TOption, IsMulti exte
     /** What an option's tooltip says; its label when left out. */
     getOptionTooltip?: (option: TOption) => string;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiEditColumnsSelectorComponents<TOption>>;
+    components?: Partial<IColumnsSelectorComponents<TOption>>;
 }
 
-const EditColumnsSelectorWithRef = <TOption, IsMulti extends boolean = false>(props: IDatasetControlUiEditColumnsSelectorProps<TOption, IsMulti>, ref: React.Ref<SelectInstance<TOption, IsMulti>>) => {
+const ColumnsSelectorWithRef = <TOption, IsMulti extends boolean = false>(props: IColumnsSelectorProps<TOption, IsMulti>, ref: React.Ref<SelectInstance<TOption, IsMulti>>) => {
     const { label, noResultsText, loadingText, getOptionTooltip, components: componentsProp, ...selectProps } = props;
-    const components = { ...DatasetControlUiEditColumnsSelectorComponents, ...componentsProp } as IDatasetControlUiEditColumnsSelectorComponents<TOption>;
+    const components = { ...ColumnsSelectorComponents, ...componentsProp } as IColumnsSelectorComponents<TOption>;
     const theme = useTheme();
     const appTheme = useAppTheme();
-    const styles = useMemo(() => getDatasetControlUiEditColumnsSelectorStyles(), []);
+    const styles = useMemo(() => getColumnsSelectorStyles(), []);
     const id = useMemo(() => `selector-${crypto.randomUUID()}`, []);
 
     //memoized so react-select keeps the menu mounted while its options load
@@ -87,7 +89,14 @@ const EditColumnsSelectorWithRef = <TOption, IsMulti extends boolean = false>(pr
     });
 };
 
-/** An async, searchable selector whose menu opens beside it. */
-export const DatasetControlUiEditColumnsSelector = forwardRef(EditColumnsSelectorWithRef) as <TOption, IsMulti extends boolean = false>(
-    props: IDatasetControlUiEditColumnsSelectorProps<TOption, IsMulti> & { ref?: React.Ref<SelectInstance<TOption, IsMulti>> }
+const ColumnsSelectorRoot = forwardRef(ColumnsSelectorWithRef) as <TOption, IsMulti extends boolean = false>(
+    props: IColumnsSelectorProps<TOption, IsMulti> & { ref?: React.Ref<SelectInstance<TOption, IsMulti>> }
 ) => JSX.Element | null;
+
+/** An async, searchable selector whose menu opens beside it. */
+export const ColumnsSelector = Object.assign(ColumnsSelectorRoot, {
+    /** The label above the select. */
+    Label: SelectorLabel,
+    /** One option. */
+    Option: SelectorOption,
+});

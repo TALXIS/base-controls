@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { useAppTheme } from "@theme";
-import { IDatasetControlUiPageSizeSwitcherComponents, DatasetControlUiPageSizeSwitcherComponents } from "./components";
-import { getDatasetControlUiPageSizeSwitcherStyles } from "./styles";
+import { IPageSizeSwitcherComponents, PageSizeSwitcherComponents } from "./components";
+import { getPageSizeSwitcherStyles } from "./styles";
 
 /** Props for the page size switcher, as plain UI. */
-export interface IDatasetControlUiPageSizeSwitcherProps {
+export interface IPageSizeSwitcherProps {
     /** Which records the page shows, e.g. "1 - 25 of 120". */
     text: string;
     /** The size drawn as the current one. */
@@ -18,14 +18,14 @@ export interface IDatasetControlUiPageSizeSwitcherProps {
     /** Called with the size the user picked. */
     onPageSizeChange: (pageSize: number) => void;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiPageSizeSwitcherComponents>;
+    components?: Partial<IPageSizeSwitcherComponents>;
 }
 
 /** The record range of the page, opening a menu of page sizes. */
-export const DatasetControlUiPageSizeSwitcher = (props: IDatasetControlUiPageSizeSwitcherProps) => {
-    const components = { ...DatasetControlUiPageSizeSwitcherComponents, ...props.components };
+export const PageSizeSwitcher = (props: IPageSizeSwitcherProps) => {
+    const components = { ...PageSizeSwitcherComponents, ...props.components };
     const appTheme = useAppTheme();
-    const styles = useMemo(() => getDatasetControlUiPageSizeSwitcherStyles(appTheme), [appTheme]);
+    const styles = useMemo(() => getPageSizeSwitcherStyles(appTheme), [appTheme]);
     return components.onRender({
         className: styles.datasetControlPageSizeSwitcher,
         menuClassName: styles.menu,

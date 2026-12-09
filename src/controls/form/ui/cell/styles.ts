@@ -49,7 +49,7 @@ const getCellLabelPosition = (section?: ISectionContext | null) => {
 }
 
 
-export const getFormUiCellStyles = (parameters: ICellStylesParameters) => {
+export const getCellStyles = (parameters: ICellStylesParameters) => {
     const { section, theme, rowspan = 1, requiredLevel } = parameters;
     const cellLabelPosition = getCellLabelPosition(section);
     const labelWidth = getLabelWidth({ section, cellLabelPosition, cellLabel: parameters.label });

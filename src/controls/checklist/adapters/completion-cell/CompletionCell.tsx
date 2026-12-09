@@ -2,15 +2,16 @@ import { ICellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { useLabels } from "@labels";
 import { Grid, IGridValueRenderer, useGridCell, useGridField, useGridModule } from "@controls/grid";
-import { CHECKLIST_LABELS } from "../../../../labels";
-import { ChecklistUiCompletionCheckbox, IChecklistUiCompletionCheckboxComponents } from "../../ui/completion-checkbox";
+import { CHECKLIST_LABELS } from "../../labels";
+import { ICompletionCheckboxComponents } from "../../ui/completion-checkbox";
 import { ICompletionCellComponents } from "./components";
+import { ChecklistUi } from "../../ui";
 
 export interface ICompletionCellProps extends ICellRendererParams<IRecord> {
     components?: ICompletionCellComponents;
 }
 
-const CompletionCheckbox = (props: { components?: Partial<IChecklistUiCompletionCheckboxComponents> }) => {
+const CompletionCheckbox = (props: { components?: Partial<ICompletionCheckboxComponents> }) => {
     const cell = useGridCell();
     const field = useGridField();
     const checkList = useGridModule('checklist');
@@ -22,7 +23,7 @@ const CompletionCheckbox = (props: { components?: Partial<IChecklistUiCompletion
     }
     const isCompleted = checkList.isCompleted(record);
 
-    return <ChecklistUiCompletionCheckbox
+    return <ChecklistUi.CompletionCheckbox
         isChecked={isCompleted}
         label={labels.get('checklist.markItemFinished')}
         disabled={cell.isLocked()}

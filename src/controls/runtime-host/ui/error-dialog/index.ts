@@ -1,1 +1,1 @@
-export * from './RuntimeHostUiErrorDialog';
+export * from './ErrorDialog';

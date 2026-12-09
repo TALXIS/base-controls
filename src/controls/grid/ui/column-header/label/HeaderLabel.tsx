@@ -1,17 +1,22 @@
 import { useMemo } from "react";
-import { ColumnHeaderUiLabelComponents, IColumnHeaderUiLabelComponents } from "./components";
-import { getColumnHeaderUiLabelStyles } from "./styles";
+import { HeaderLabelComponents, IHeaderLabelComponents } from "./components";
+import { getHeaderLabelStyles } from "./styles";
+import { LabelText } from "./text";
 
-export interface IColumnHeaderUiLabelProps {
+export interface IHeaderLabelProps {
     /** What the column is called. */
     name?: string;
-    components?: Partial<IColumnHeaderUiLabelComponents>;
+    components?: Partial<IHeaderLabelComponents>;
 }
 
-/** What a column is called. */
-export const ColumnHeaderUiLabel = (props: IColumnHeaderUiLabelProps) => {
-    const components = { ...ColumnHeaderUiLabelComponents, ...props.components };
-    const styles = useMemo(() => getColumnHeaderUiLabelStyles(), []);
+const HeaderLabelRoot = (props: IHeaderLabelProps) => {
+    const components = { ...HeaderLabelComponents, ...props.components };
+    const styles = useMemo(() => getHeaderLabelStyles(), []);
 
     return components.onRender({ className: styles.label, text: props.name });
 };
+
+/** What a column is called. */
+export const HeaderLabel = Object.assign(HeaderLabelRoot, {
+    Text: LabelText,
+});

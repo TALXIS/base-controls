@@ -1,2 +1,2 @@
-export * from './LookupManyUiPills';
+export * from './Pills';
 export * from './components';

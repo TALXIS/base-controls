@@ -1,7 +1,7 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
 import {
-    ClientSideGrid, createRowSelectionModule, DatasetControl, IRibbonCommand, PcfContextProvider,
+    Grid, createRowSelectionModule, DatasetControl, IRibbonCommand, PcfContextProvider,
 } from '@talxis/base-controls'
 import { loadDeals } from '../dealViews'
 
@@ -40,7 +40,7 @@ export const LayoutDatasetControl = (props: ILayoutDatasetControlProps) => {
                     {end.length > 0 && <DatasetControl.Header.End>{end}</DatasetControl.Header.End>}
                 </DatasetControl.Header>}
                 <DatasetControl.Body>
-                    <ClientSideGrid stateKey='grid' modules={modules} />
+                    <Grid.ClientSide stateKey='grid' modules={modules} />
                 </DatasetControl.Body>
                 {(footerStart.length > 0 || footerEnd.length > 0) && <DatasetControl.Footer>
                     {footerStart.length > 0 && <DatasetControl.Footer.Start>{footerStart}</DatasetControl.Footer.Start>}

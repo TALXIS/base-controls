@@ -1,10 +1,14 @@
-import { IFormUiCellProps } from "../../ui/cell";
 import { FormUi } from "../../ui";
+import type { ICellProps as IUiCellProps } from "../../ui/cell";
 import { useField } from "../field";
 import { FormRuntime } from "../../runtime/FormRuntime";
 import { useForm } from "../root/context";
 
-export const Cell = (props: IFormUiCellProps) => {
+/** Props for `Form.Cell`. */
+export interface ICellProps extends IUiCellProps { }
+
+/** A field's cell, labelled with its column's display name unless given a `label`. */
+export const Cell = (props: ICellProps) => {
     const field = useField();
     const form = useForm();
     const hasExplicitLabelProp = Object.prototype.hasOwnProperty.call(props, "label");

@@ -1,2 +1,2 @@
-export * from './DatasetControlUiQuickFindLikeWarning';
+export * from './LikeWarning';
 export * from './components';

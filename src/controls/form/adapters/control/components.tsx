@@ -1,6 +1,9 @@
-import { MessageBar, MessageBarType } from "@fluentui/react";
 import type { IField } from "@talxis/client-libraries";
-import { ControlRenderer } from "./control-renderer";
+import { ControlRenderer } from "./renderer";
+import { IControlErrorRenderProps } from "../../ui/control/error";
+import { FormUi } from "../../ui";
+
+export type { IControlErrorRenderProps } from "../../ui/control/error";
 
 /** What a form control is handed. */
 export interface IControlRenderProps {
@@ -10,17 +13,13 @@ export interface IControlRenderProps {
     disabled: boolean;
 }
 
-/** What a control's validation error is handed. */
-export interface IControlErrorRenderProps {
-    message: string;
-}
-
 /** The replaceable pieces of a form control. */
 export interface IControlComponents {
     /** What the control and its error are drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => React.ReactNode;
+    /** Defaults to `Form.Control.Renderer`. */
     onRenderControl: (props: IControlRenderProps) => React.ReactNode;
-    /** The field's validation error below the control. */
+    /** The field's validation error below the control; defaults to `Form.Ui.Control.Error`. */
     onRenderError: (props: IControlErrorRenderProps) => React.ReactNode;
 }
 
@@ -28,5 +27,5 @@ export interface IControlComponents {
 export const ControlComponents: IControlComponents = {
     onRender: props => <div {...props} />,
     onRenderControl: props => <ControlRenderer {...props} />,
-    onRenderError: props => <MessageBar messageBarType={MessageBarType.error}>{props.message}</MessageBar>,
+    onRenderError: props => <FormUi.Control.Error {...props} />,
 };

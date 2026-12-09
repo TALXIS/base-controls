@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton, Icon, Stack, Text, Toggle, useTheme } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/base-controls'
 import { createInvoicesProvider } from './invoices'
 
 //stands in for calls to your servers
@@ -67,7 +67,7 @@ const GridExample = () => {
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid onSetup={onGridSetup} onLoad={loadRates} />
+                <Grid.ClientSide onSetup={onGridSetup} onLoad={loadRates} />
             </DatasetControl.Body>
             <DatasetControl.Footer>
                 <DatasetControl.Footer.End>

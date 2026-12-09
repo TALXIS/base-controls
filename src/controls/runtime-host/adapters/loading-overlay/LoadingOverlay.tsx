@@ -1,15 +1,15 @@
 import { IRuntime, IRuntimeLoadingEvents, useEventEmitter, useRerender } from "@core";
-import { ILoadingOverlayComponents, LoadingOverlay } from "@ui/loading";
-import { useRuntime } from "../../context";
+import { ILoadingOverlayComponents, LoadingOverlay as SharedLoadingOverlay } from "@ui/loading";
+import { useRuntime } from "../root";
 
-export interface IRuntimeLoadingOverlayProps {
+export interface ILoadingOverlayProps {
     components?: Partial<ILoadingOverlayComponents>;
 }
 
 /** Covers the runtime's box while its loading is shown. */
-export const RuntimeLoadingOverlay = (props: IRuntimeLoadingOverlayProps) => {
+export const LoadingOverlay = (props: ILoadingOverlayProps) => {
     const { loading } = useRuntime<IRuntime>();
     const { rerender } = useRerender();
     useEventEmitter<IRuntimeLoadingEvents>(loading.events, 'onLoadingChanged', rerender);
-    return <LoadingOverlay isLoading={loading.isLoading()} message={loading.getMessage()} components={props.components} />;
+    return <SharedLoadingOverlay isLoading={loading.isLoading()} message={loading.getMessage()} components={props.components} />;
 };

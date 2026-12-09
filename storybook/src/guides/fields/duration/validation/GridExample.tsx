@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Duration, FormUi, TextField, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, TextField, usePcfContext } from '@talxis/base-controls'
 
 const MAX_MINUTES = 4 * 60
 
@@ -17,14 +17,14 @@ const GridExample = () => {
     const [minutes, setMinutes] = React.useState<number | string | null>(300)
     const error = getLengthError(minutes)
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label="New workshop">
-            <FormUi.Cell id="title" label="Title">
+        <Form.Ui.Section label="New workshop">
+            <Form.Ui.Cell id="title" label="Title">
                 <TextField
                     context={context}
                     parameters={{ value: { raw: title, type: 'SingleLine.Text' } }}
                     onNotifyOutputChanged={outputs => setTitle(outputs.value || null)} />
-            </FormUi.Cell>
-            <FormUi.Cell id="length" label="Length">
+            </Form.Ui.Cell>
+            <Form.Ui.Cell id="length" label="Length">
                 <Duration
                     context={context}
                     parameters={{
@@ -32,7 +32,7 @@ const GridExample = () => {
                         ShowErrorMessage: { raw: true },
                     }}
                     onNotifyOutputChanged={outputs => setMinutes(outputs.value ?? null)} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

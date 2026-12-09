@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Extend it',
     lead: 'Hooks and modules of your own colour the bars, build the tooltip and write on the chart.',
     iconName: 'Puzzle',
-    imports: "import { TaskDatasetControl, TaskGrid } from '@talxis/base-controls'\nimport { TaskGantt, TaskTooltip, createTaskTooltipModule, IGanttModule, useGantt, useGanttService } from '@talxis/base-controls/gantt'",
+    imports: "import { TaskGrid } from '@talxis/base-controls'\nimport { TaskGantt, createTaskTooltipModule, IGanttModule, useGantt, useGanttService } from '@talxis/base-controls/gantt'",
     knowledge: ['gantt', 'task-grid', 'extension-model'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [

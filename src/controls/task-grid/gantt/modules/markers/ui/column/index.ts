@@ -1,2 +1,2 @@
-export * from './MarkerUiColumn';
+export * from './Column';
 export * from './components';

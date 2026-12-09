@@ -1,13 +1,14 @@
 import { useGridColumnHeader } from "../root/context";
-import { ColumnHeaderUi, IColumnHeaderUiRequiredMarkerComponents } from "../../../ui/column-header";
+import { IRequiredMarkerComponents } from "../../../ui/column-header/required-marker";
+import { GridUi } from "../../../ui";
 
-export interface IColumnHeaderRequiredMarkerProps {
-    components?: Partial<IColumnHeaderUiRequiredMarkerComponents>;
+export interface IRequiredMarkerProps {
+    components?: Partial<IRequiredMarkerComponents>;
 }
 
 /** What says the column asks for a value. */
-export const ColumnHeaderRequiredMarker = (props: IColumnHeaderRequiredMarkerProps) => {
+export const RequiredMarker = (props: IRequiredMarkerProps) => {
     const header = useGridColumnHeader();
 
-    return <ColumnHeaderUi.RequiredMarker isRequired={header.isRequired()} components={props.components} />;
+    return <GridUi.ColumnHeader.RequiredMarker isRequired={header.isRequired()} components={props.components} />;
 };

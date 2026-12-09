@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiQuickFindCalloutStyles = () => mergeStyleSets({
+export const getFindCalloutStyles = () => mergeStyleSets({
     datasetControlQuickFindCallout: {
         selectors: {
             '.ms-Callout-main': {

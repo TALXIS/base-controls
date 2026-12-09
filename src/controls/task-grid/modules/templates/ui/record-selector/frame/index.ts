@@ -1,2 +1,2 @@
-export * from './TemplatesUiRecordSelectorFrame';
+export * from './SelectorFrame';
 export * from './components';

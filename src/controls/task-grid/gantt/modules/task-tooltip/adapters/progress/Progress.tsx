@@ -1,12 +1,12 @@
 import { IFieldProgressComponents, Field } from "@ui";
-import { useTaskTooltip } from "../task-tooltip-surface/context";
+import { useTaskTooltip } from "../surface/context";
 
-export interface ITaskTooltipProgressProps {
+export interface IProgressProps {
     components?: Partial<IFieldProgressComponents>;
 }
 
 /** The task's `percentComplete` as a bar, an empty value as 0 and nothing when unmapped. */
-export const TaskTooltipProgress = (props: ITaskTooltipProgressProps) => {
+export const Progress = (props: IProgressProps) => {
     const { gantt, record, color } = useTaskTooltip();
     const columnName = gantt.getTaskRuntime().getFieldMapping().percentComplete;
     if (!columnName) {

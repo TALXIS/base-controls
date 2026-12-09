@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Extend it',
     lead: 'Every piece starts from its default: wrap it, change it, or draw it your way.',
     iconName: 'Puzzle',
-    imports: "import { Form, FormRibbonComponents, FormUiTabComponents, useField } from '@talxis/base-controls'",
+    imports: "import { Form, useField } from '@talxis/base-controls'",
     knowledge: ['form', 'extension-model'],
     usedIn: ['Account form'],
     sections: [

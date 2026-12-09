@@ -1,12 +1,13 @@
+import { Column } from "../../../../adapters/column";
+import { Tab as FormTab } from "../../../../adapters/tab";
 import React from "react";
-import { Form } from "../../../../Form";
 import { IFormXmlTab } from "../../form-xml-form";
 import { getXrmTabGridTemplateColumns } from "./getXrmTabGridTemplateColumns";
-import { XrmSection } from "../xrm-section";
+import { Section } from "../section";
 import { useXrmTab } from "./useXrmTab";
 
 
-export const XrmTab = ({ tab, id, label }: { tab: IFormXmlTab, id: string, label?: string }) => {
+export const Tab = ({ tab, id, label }: { tab: IFormXmlTab, id: string, label?: string }) => {
     tab = useXrmTab(tab);
     const columns = tab.getColumns();
     const [gridTemplateColumnsOverride, setGridTemplateColumnsOverride] = React.useState<string>();
@@ -15,9 +16,9 @@ export const XrmTab = ({ tab, id, label }: { tab: IFormXmlTab, id: string, label
         setGridTemplateColumnsOverride(getXrmTabGridTemplateColumns(columns, newColumnsPerRow));
     }, [columns]);
 
-    return <Form.Tab onColumnsPerRowChanged={onColumnsPerRowChanged} style={{ gridTemplateColumns: gridTemplateColumnsOverride }} key={tab.id} id={tab.id} label={tab.getLabel() ?? undefined}>
-        {columns.map((col, i) => <Form.Column key={i} dataId={`column-${tab.id ?? id}-${i}`}>
-            {col.getVisibleSections().map((section, i) => <XrmSection key={section.id ?? i} section={section} />)}
-        </Form.Column>)}
-    </Form.Tab>
+    return <FormTab onColumnsPerRowChanged={onColumnsPerRowChanged} style={{ gridTemplateColumns: gridTemplateColumnsOverride }} key={tab.id} id={tab.id} label={tab.getLabel() ?? undefined}>
+        {columns.map((col, i) => <Column key={i} dataId={`column-${tab.id ?? id}-${i}`}>
+            {col.getVisibleSections().map((section, i) => <Section key={section.id ?? i} section={section} />)}
+        </Column>)}
+    </FormTab>
 }

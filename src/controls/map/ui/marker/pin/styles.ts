@@ -1,9 +1,9 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
-import { MAP_UI_MARKER_HEIGHT, MAP_UI_MARKER_WIDTH } from "../marker/styles";
+import { MAP_UI_MARKER_HEIGHT, MAP_UI_MARKER_WIDTH } from "../styles";
 
 const PIN_SIZE = 28;
 
-export const getMapUiMarkerPinStyles = (theme: ITheme, color?: string) => {
+export const getMarkerPinStyles = (theme: ITheme, color?: string) => {
     return mergeStyleSets({
         pin: {
             position: 'absolute',

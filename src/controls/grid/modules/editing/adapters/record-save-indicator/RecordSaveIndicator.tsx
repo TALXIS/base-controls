@@ -1,14 +1,15 @@
 import { useGridService } from "../../../../useGridService";
 import { useLabels } from "@labels";
 import { GRID_LABELS } from "../../../../labels";
-import { useGridCell } from "../../../../adapters/cells/root/context";
+import { useGridCell } from "../../../../adapters/cell/root/context";
 import { useRecordSaveStatus } from "./useRecordSaveStatus";
-import { IRecordSaveUiComponents, RecordSaveUi } from "./ui";
+import { IRecordSaveIndicatorComponents } from "./components";
+import { EditingUi } from "../../ui";
 
 export interface IRecordSaveIndicatorProps {
     /** What is drawn while there is no save to report. */
     children?: React.ReactNode;
-    components?: IRecordSaveUiComponents;
+    components?: IRecordSaveIndicatorComponents;
 }
 
 /** What happened to the cell's record the last time the grid saved it. */
@@ -21,14 +22,14 @@ export const RecordSaveIndicator = (props: IRecordSaveIndicatorProps) => {
     const saveResult = status.saveResult;
 
     if (status.isSaving) {
-        return <RecordSaveUi.Indicator state='saving' components={components.indicator} />;
+        return <EditingUi.RecordSave.Indicator state='saving' components={components.indicator} />;
     }
     if (!saveResult) {
         return <>{props.children}</>;
     }
     //the name the header shows, which the caller's colDefs may have changed
     const getFieldName = (fieldName: string) => gridApi?.getColumn(fieldName)?.getColDef().headerName ?? fieldName;
-    return <RecordSaveUi.Indicator
+    return <EditingUi.RecordSave.Indicator
         state={saveResult.success ? 'succeeded' : 'failed'}
         components={components.indicator}
         errorCallout={{

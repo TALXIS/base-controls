@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
 import { createShipmentsProvider } from './shipments'
 
 const VAN_LIMIT_KG = 50
@@ -22,7 +22,7 @@ const loadShipments = async (): Promise<IDatasetControlStore> => {
 
 const GridExample = () => <DatasetControl onLoad={loadShipments}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

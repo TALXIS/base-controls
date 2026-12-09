@@ -2,19 +2,19 @@ import { HookRegistry, IHookPoint } from "@core";
 import { unstable_batchedUpdates } from "react-dom";
 import { ColDef, GridApi, IRowNode, SelectionChangedEvent, SuppressMouseEventHandlingParams } from "ag-grid-community";
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
-import { SelectionCell } from "./adapters/selection-cell/SelectionCell";
-import { SelectionHeader } from "./adapters/selection-header/SelectionHeader";
+import { Cell } from "./adapters/cell/Cell";
+import { Header } from "./adapters/header/Header";
 import { SELECTION_COLUMN_KEY } from "./constants";
 import { IGridRowSelectionServiceRegistry } from "./interfaces";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridAgGridOptions } from "../../runtime/grid";
-import { CELL_COMMANDS_CLASS } from "../../ui/cells/commands/styles";
+import { CELL_COMMANDS_CLASS } from "../../ui/cell/commands/styles";
 import { GROUPING_TOGGLE_CLASS } from "../grouping/ui/toggle/styles";
 
 declare module "../../interfaces" {
     interface IGridModuleMap {
         /** Which records are selected. */
-        rowSelection: IGridRowSelection;
+        rowSelection: IRowSelection;
     }
 }
 
@@ -47,27 +47,27 @@ export interface IGridSelectionStateHookParameters {
 /** Adjusts how a row's checkbox reads, starting from whether the row is selected. */
 export type GridSelectionStateHook = (result: IGridSelectionStateResult, parameters: IGridSelectionStateHookParameters) => void;
 
-export interface IGridRowSelectionParameters {
+export interface IRowSelectionParameters {
     /** This module's own locator. */
     services: IGridRowSelectionServiceRegistry;
     /** How many rows may be selected at once. */
     mode: 'single' | 'multiple';
 }
 
-export interface IGridRowSelectionHooks {
+export interface IRowSelectionHooks {
     readonly selectRecords: IHookPoint<GridSelectRecordsHook>;
     readonly selectionState: IHookPoint<GridSelectionStateHook>;
 }
 
 /** Keeps the grid's and the providers' selection in sync. */
-export interface IGridRowSelection {
+export interface IRowSelection {
     /** How many rows may be selected at once. */
     getMode(): 'single' | 'multiple';
     /** Selects the records, through the `hooks.selectRecords` hooks. */
     selectRecords(provider: IDataProvider, recordIds: string[]): Promise<void>;
     /** Selects the record, or deselects it, through the `hooks.selectRecords` hooks. */
     toggleRecord(record: IRecord): Promise<void>;
-    readonly hooks: IGridRowSelectionHooks;
+    readonly hooks: IRowSelectionHooks;
     /** Whether the column carrying the checkboxes is this one. */
     isSelectionColumn(columnName: string | undefined): boolean;
     /** How a row's checkbox should read. */
@@ -76,7 +76,7 @@ export interface IGridRowSelection {
     isRecordSelectionDisabled(record: IRecord): boolean;
 }
 
-export class GridRowSelection implements IGridRowSelection {
+export class RowSelection implements IRowSelection {
     private _services: IGridRowSelectionServiceRegistry;
     private _mode: 'single' | 'multiple';
     /** The persisted selection waiting for its records to load. */
@@ -88,7 +88,7 @@ export class GridRowSelection implements IGridRowSelection {
         selectionState: new HookRegistry<GridSelectionStateHook>(),
     };
 
-    constructor(parameters: IGridRowSelectionParameters) {
+    constructor(parameters: IRowSelectionParameters) {
         this._services = parameters.services;
         this._mode = parameters.mode;
         this._services.get('gridServices').observe('gridApi', () => this._onGridApiAvailable());
@@ -171,10 +171,10 @@ export class GridRowSelection implements IGridRowSelection {
             lockPosition: 'left',
             resizable: false,
             pinned: 'left',
-            headerComponent: SelectionHeader,
+            headerComponent: Header,
             suppressSizeToFit: true,
             suppressMovable: true,
-            cellRenderer: SelectionCell,
+            cellRenderer: Cell,
         }));
     };
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import dayjs from 'dayjs'
-import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createLibraryModule, createTaskTooltipModule, IGantt, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
@@ -23,11 +23,11 @@ const colourBars = (gantt: IGantt) => {
     }))
 }
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing height='480px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='480px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={55}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             <TaskGantt modules={ganttModules} onSetup={colourBars} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

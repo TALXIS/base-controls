@@ -5,7 +5,7 @@ Cross-cutting plumbing every control relies on: the PCF context (`usePcfContext`
 ## Imports
 
 ```ts
-import { App, BreakpointCompactProvider, CompactContext, createIsolatedComponent, createIsolatedHost, DEFAULT_MAX_COMPACT_WIDTH, defineIsolatedContent, IIsolatedComponentParameters, IIsolatedComponentProps, IIsolatedFrameProps, IPcfContext, IsolatedFrameScript, IsolatedFrameUiFrame, IStateDictionary, IStateStore, PcfContextFactory, PcfContextProvider, StateContext, StateProvider, StateStore, useCompact, useCompactItem, useControlStateStore, useOpenErrorDialog, usePcfContext, useResizeEffect, useStateStore, WrapCompactProvider } from '@talxis/base-controls'
+import { App, BreakpointCompactProvider, CompactContext, createIsolatedComponent, createIsolatedHost, DEFAULT_MAX_COMPACT_WIDTH, defineIsolatedContent, IIsolatedComponentParameters, IIsolatedComponentProps, IIsolatedFrameProps, IPcfContext, IsolatedFrame, IsolatedFrameScript, IStateDictionary, IStateStore, PcfContextFactory, PcfContextProvider, StateContext, StateProvider, StateStore, useCompact, useCompactItem, useControlStateStore, useOpenErrorDialog, usePcfContext, useResizeEffect, useStateStore, WrapCompactProvider } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
@@ -127,7 +127,8 @@ Already compact-aware: base-controls' `CommandBar` (icons only when compact) and
 | `IIsolatedComponentParameters` | `{ scripts?: IsolatedFrameScript[]; prepareWindow?: (frameWindow: Window) => void }` | `scripts` default: the classic script the library was loaded from |
 | `IsolatedFrameScript` | `string \| { src: string; type: 'module' }` | |
 | `IIsolatedComponentProps.frame` | `{ className?, title?, height? }` | `height` (`'400px'`, `'100%'`) read at mount; without it the iframe follows its content's height. Every other prop goes to the content |
-| `IsolatedFrameUiFrame` | `{ className?, height?, title?, onLoad?(iframe) }` | The bare iframe UI part |
+| `IsolatedFrame.Host` | `{ parameters: IIsolatedFrameParameters, contentProps, className?, title?, height? }` | The adapter the factories draw: the iframe, and an error state with **Try again** if it fails to load |
+| `IsolatedFrame.Ui.Frame` | `{ className?, height?, title?, onLoad?(iframe) }` | The bare iframe UI part |
 
 The frame is same-origin (`srcdoc`): props and callbacks cross as live objects; the page's Fluent styles are mirrored in; `lang`/`dir` copied. If loading fails the host shows an error state with **Try again** (fresh iframe).
 
@@ -143,7 +144,7 @@ The frame is same-origin (`srcdoc`): props and callbacks cross as live objects; 
 ```tsx
 <App stateStore={store}>
     <DatasetControl stateKey='deals' onLoad={loadDeals}>
-        <DatasetControl.Body><ClientSideGrid stateKey='grid' /></DatasetControl.Body>
+        <DatasetControl.Body><Grid.ClientSide stateKey='grid' /></DatasetControl.Body>
     </DatasetControl>
 </App>
 ```

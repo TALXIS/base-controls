@@ -1,7 +1,7 @@
-import { Icon } from "@fluentui/react";
+import { RangeIcon } from "./icon";
 
 /** The calendar drawn before the range. */
-export interface IFieldDateRangeIconRenderProps {
+export interface IRangeIconRenderProps {
     className: string;
 }
 
@@ -9,7 +9,8 @@ export interface IFieldDateRangeIconRenderProps {
 export interface IFieldDateRangeComponents {
     /** Holds the icon, the range and the duration. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderIcon: (props: IFieldDateRangeIconRenderProps) => JSX.Element | null;
+    /** Defaults to `Field.DateRange.Icon`. */
+    onRenderIcon: (props: IRangeIconRenderProps) => JSX.Element | null;
     onRenderRange: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
     /** A badge with the duration, drawn only when there is one. */
     onRenderDuration: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
@@ -18,7 +19,7 @@ export interface IFieldDateRangeComponents {
 /** The defaults for {@link IFieldDateRangeComponents}. */
 export const FieldDateRangeComponents: IFieldDateRangeComponents = {
     onRender: props => <div {...props} />,
-    onRenderIcon: props => <Icon className={props.className} iconName="Calendar" />,
+    onRenderIcon: props => <RangeIcon {...props} />,
     onRenderRange: props => <span {...props} />,
     onRenderDuration: props => <span {...props} />,
 };

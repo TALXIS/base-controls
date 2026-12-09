@@ -1,6 +1,7 @@
-import { Text } from "@fluentui/react";
-import { IErrorStateActionsComponents } from "./actions";
-import { IErrorStateIllustrationComponents } from "./illustration";
+import { IErrorActionsComponents } from "../actions";
+import { IStateIllustrationComponents } from "../illustration";
+import { StateHeading } from "../heading";
+import { StateMessage } from "../message";
 
 /** A line of the error state's text. */
 export interface IErrorStateTextRenderProps {
@@ -14,20 +15,20 @@ export interface IErrorStateComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     /** The centered column; its `children` are the illustration, the heading, the message and the buttons. */
     onRenderBody: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** The heading above the message. */
+    /** The heading above the message; defaults to `ErrorState.Heading`. */
     onRenderHeading: (props: IErrorStateTextRenderProps) => JSX.Element | null;
-    /** What went wrong. */
+    /** What went wrong; defaults to `ErrorState.Message`. */
     onRenderMessage: (props: IErrorStateTextRenderProps) => JSX.Element | null;
     /** Replacements for the illustration's slots. */
-    illustration?: Partial<IErrorStateIllustrationComponents>;
+    illustration?: Partial<IStateIllustrationComponents>;
     /** Replacements for the buttons' slots. */
-    actions?: Partial<IErrorStateActionsComponents>;
+    actions?: Partial<IErrorActionsComponents>;
 }
 
 /** The defaults for {@link IErrorStateComponents}. */
 export const ErrorStateComponents: IErrorStateComponents = {
     onRender: props => <div {...props} />,
     onRenderBody: props => <div {...props} />,
-    onRenderHeading: props => <Text as="h2" className={props.className}>{props.text}</Text>,
-    onRenderMessage: props => <Text as="p" className={props.className} title={props.text}>{props.text}</Text>,
+    onRenderHeading: props => <StateHeading {...props} />,
+    onRenderMessage: props => <StateMessage {...props} />,
 };

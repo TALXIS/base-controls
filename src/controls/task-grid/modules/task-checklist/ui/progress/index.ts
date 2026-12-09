@@ -1,2 +1,2 @@
-export * from './TaskChecklistUiProgress';
+export * from './Progress';
 export * from './components';

@@ -1,22 +1,25 @@
-import {
-    IColumnHeaderUiContainerComponents, IColumnHeaderUiContentComponents, IColumnHeaderUiLabelComponents, IColumnHeaderUiMenuComponents,
-    IColumnHeaderUiPrefixComponents, IColumnHeaderUiRequiredMarkerComponents, IColumnHeaderUiSuffixComponents,
-} from "../../ui/column-header";
+import { IHeaderContainerComponents } from "../../../ui/column-header/container";
+import { IHeaderContentComponents } from "../../../ui/column-header/content";
+import { IHeaderLabelComponents } from "../../../ui/column-header/label";
+import { IHeaderMenuComponents } from "../../../ui/column-header/menu";
+import { IHeaderPrefixComponents } from "../../../ui/column-header/prefix";
+import { IRequiredMarkerComponents } from "../../../ui/column-header/required-marker";
+import { IHeaderSuffixComponents } from "../../../ui/column-header/suffix";
 
 /** The replaceable pieces of a column header, by the part they belong to. */
-export interface IColumnHeaderRendererComponents {
+export interface IHeaderRendererComponents {
     /** What the header is drawn in. */
-    container?: Partial<IColumnHeaderUiContainerComponents>;
+    container?: Partial<IHeaderContainerComponents>;
     /** What the modules draw before the name. */
-    prefix?: Partial<IColumnHeaderUiPrefixComponents>;
+    prefix?: Partial<IHeaderPrefixComponents>;
     /** What the header says the column is, drawn in. */
-    content?: Partial<IColumnHeaderUiContentComponents>;
+    content?: Partial<IHeaderContentComponents>;
     /** What the column is called. */
-    label?: Partial<IColumnHeaderUiLabelComponents>;
+    label?: Partial<IHeaderLabelComponents>;
     /** What says the column asks for a value. */
-    requiredMarker?: Partial<IColumnHeaderUiRequiredMarkerComponents>;
+    requiredMarker?: Partial<IRequiredMarkerComponents>;
     /** What is drawn after the name. */
-    suffix?: Partial<IColumnHeaderUiSuffixComponents>;
+    suffix?: Partial<IHeaderSuffixComponents>;
     /** The menu the header opens. */
-    menu?: Partial<IColumnHeaderUiMenuComponents>;
+    menu?: Partial<IHeaderMenuComponents>;
 }

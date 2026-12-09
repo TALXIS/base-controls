@@ -20,7 +20,7 @@ export interface IErrorMessageBarProps {
 }
 
 /** An error on one line with optional details and retry commands. */
-export const ErrorMessageBar = (props: IErrorMessageBarProps) => {
+export const ErrorMessageBarRoot = (props: IErrorMessageBarProps) => {
     const components = { ...ErrorMessageBarComponents, ...props.components };
     const labels = useLabels(ERROR_MESSAGE_BAR_LABELS);
     const theme = useTheme();

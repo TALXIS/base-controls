@@ -1,20 +1,21 @@
 import { IGridValueRenderer, Grid, useGridField } from "@controls/grid";
 import { ICellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { ITaskGridUiPercentCompleteComponents, TaskGridUiPercentComplete } from "../../ui";
+import { ICellProgressComponents } from "../../ui/percent-complete-cell/progress";
 import { IPercentCompleteCellComponents } from "./components";
+import { TaskGridUi } from "../../ui";
 
 export interface IPercentCompleteCellProps extends ICellRendererParams<IRecord> {
     components?: IPercentCompleteCellComponents;
 }
 
 interface IPercentCompleteProgressProps {
-    components?: Partial<ITaskGridUiPercentCompleteComponents>;
+    components?: Partial<ICellProgressComponents>;
 }
 
 const PercentCompleteProgress = (props: IPercentCompleteProgressProps) => {
     const field = useGridField();
-    return <TaskGridUiPercentComplete value={field?.getValue() ?? 0} components={props.components} />;
+    return <TaskGridUi.PercentCompleteCell.Progress value={field?.getValue() ?? 0} components={props.components} />;
 };
 
 /** The percent complete cell, a progress bar edited as a number. */

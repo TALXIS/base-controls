@@ -1,8 +1,9 @@
 import { useLabels } from "@labels";
 import { useDatasetControlModule } from "@controls/dataset-control";
-import { TemplatesUiRecordListComponents } from "../../ui/record-selector/record-list/components";
+import type { IListRecordRenderProps } from "../../ui/record-selector/list";
 import { RecordSelector } from "../record-selector/RecordSelector";
 import { TEMPLATES_LABELS } from "../../labels";
+import { TemplatesUi } from "../../ui";
 
 export interface ITemplateSelectorProps {
     onTemplateSelected: (templateId: string) => void;
@@ -12,7 +13,7 @@ export interface ITemplateSelectorProps {
 export const TemplateSelector = (props: ITemplateSelectorProps) => {
     const templates = useDatasetControlModule('templates');
     const labels = useLabels(TEMPLATES_LABELS);
-    const onRenderRecord = templates.components.list?.onRenderRecord ?? TemplatesUiRecordListComponents.onRenderRecord;
+    const onRenderRecord = templates.components.list?.onRenderRecord ?? ((recordProps: IListRecordRenderProps) => <TemplatesUi.RecordSelector.List.Record {...recordProps} />);
     return <RecordSelector
         createProvider={() => templates.createTemplatesProvider()}
         labels={{ searchPlaceholder: labels.get('templates.searchTemplates'), noRecordsFound: labels.get('templates.noTemplates') }}

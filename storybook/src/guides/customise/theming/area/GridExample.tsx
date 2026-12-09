@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { Grid, DatasetControl, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'
 import { DefaultButton, Icon, PrimaryButton, Stack, Text } from '@fluentui/react'
 import { loadShipments } from './shipments'
 
@@ -22,7 +22,7 @@ const GridExample = () => {
         </ThemeProvider>
         <DatasetControl onLoad={loadShipments} height='260px'>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors />
+                <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl>
     </Stack>

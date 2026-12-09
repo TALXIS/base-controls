@@ -1,2 +1,2 @@
-export * from './AggregationUiTotalValue';
+export * from './TotalValue';
 export * from './components';

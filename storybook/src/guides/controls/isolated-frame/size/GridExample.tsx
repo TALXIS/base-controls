@@ -1,6 +1,6 @@
 import React from 'react'
 import { ITheme, mergeStyles, Stack, Text, Toggle } from '@fluentui/react'
-import { App, ClientSideGrid, createIsolatedComponent, DatasetControl, useAppTheme, useDataProvider } from '@talxis/base-controls'
+import { Grid, App, createIsolatedComponent, DatasetControl, useAppTheme, useDataProvider } from '@talxis/base-controls'
 import { Operators, Type } from '@talxis/base-controls/data'
 import { loadDeals, WON } from './deals'
 import { FRAME_SCRIPTS } from './frameScripts'
@@ -31,7 +31,7 @@ const FramedDeals = (props: IFramedDealsProps) => <App appTheme={props.theme} cl
     <DatasetControl onLoad={loadDeals} height={props.height}>
         <WonDealsFilter isWonShown={props.isWonShown} />
         <DatasetControl.Body>
-            <ClientSideGrid enableOptionSetColors />
+            <Grid.ClientSide enableOptionSetColors />
         </DatasetControl.Body>
     </DatasetControl>
 </App>

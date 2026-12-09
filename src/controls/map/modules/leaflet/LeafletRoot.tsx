@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { useLatest } from "@core";
-import { MapRoot } from "../../Map";
-import type { IMapComponents } from "../../components";
+import { IMapComponents, MapRoot } from "../../Map";
 import type { IMapModule, IMapProps } from "../../interfaces";
-import { Leaflet, ILeafletComponents } from "./adapters/leaflet";
+import { ILeafletComponents, LeafletAdapter } from "./adapters/map";
 import { createLeafletModule } from "./createLeafletModule";
 
-export interface ILeafletMapProps extends Omit<IMapProps, 'modules' | 'components' | 'children'> {
+/** Props for `Map.Leaflet`. */
+export interface ILeafletProps extends Omit<IMapProps, 'modules' | 'components' | 'children'> {
     /** The tile URL template; OpenStreetMap's by default. */
     tileUrl?: string;
     /** The attribution the tiles require; OpenStreetMap's by default. */
@@ -20,14 +20,14 @@ export interface ILeafletMapProps extends Omit<IMapProps, 'modules' | 'component
 }
 
 /** A `Map` drawn with Leaflet, over OpenStreetMap tiles unless told otherwise; import Leaflet's CSS in your app. */
-export const LeafletMap = (props: ILeafletMapProps) => {
+export const LeafletRoot = (props: ILeafletProps) => {
     const { tileUrl, attribution, modules, components, children, ...mapProps } = props;
     const { map, marker, ...mapComponents } = components ?? {};
     const libraryComponents = useLatest({ map, marker });
     const library = createLeafletModule({ tileUrl, attribution, getComponents: () => libraryComponents.current });
     //the library is set up as the map mounts, so new library props mount it again
     return <MapRoot key={`${tileUrl ?? ''}|${attribution ?? ''}`} {...mapProps} components={mapComponents} modules={[library, ...modules ?? []]}>
-        <Leaflet />
+        <LeafletAdapter />
         {children}
     </MapRoot>;
 };

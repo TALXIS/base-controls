@@ -1,8 +1,7 @@
-import { CommandBarButton } from "@fluentui/react";
-import { TooltipHost } from "@ui";
+import { CommandButton } from "./command-button";
 
 /** What a header button is handed. */
-export interface IDatasetControlUiHeaderButtonRenderProps {
+export interface IHeaderButtonRenderProps {
     className: string;
     text: string;
     iconName: string;
@@ -13,19 +12,12 @@ export interface IDatasetControlUiHeaderButtonRenderProps {
 }
 
 /** The replaceable pieces of a header button. */
-export interface IDatasetControlUiHeaderButtonComponents {
-    onRender: (props: IDatasetControlUiHeaderButtonRenderProps) => JSX.Element | null;
+export interface IHeaderButtonComponents {
+    /** The button; defaults to `DatasetControl.Ui.Header.Button.CommandButton`. */
+    onRender: (props: IHeaderButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IDatasetControlUiHeaderButtonComponents}. */
-export const DatasetControlUiHeaderButtonComponents: IDatasetControlUiHeaderButtonComponents = {
-    //always wrapped, so the button is not remounted when it turns compact
-    onRender: props => <TooltipHost content={props.isCompact ? props.text : undefined} setAriaDescribedBy={false} hostClassName={props.className}>
-        <CommandBarButton
-            text={props.isCompact ? undefined : props.text}
-            ariaLabel={props.text}
-            iconProps={{ iconName: props.iconName }}
-            disabled={props.disabled}
-            onClick={() => props.onClick()} />
-    </TooltipHost>,
+/** The defaults for {@link IHeaderButtonComponents}. */
+export const HeaderButtonComponents: IHeaderButtonComponents = {
+    onRender: props => <CommandButton {...props} />,
 };

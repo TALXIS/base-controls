@@ -1,1 +1,1 @@
-export * from './LookupManyColumnHeader';
+export * from './ColumnHeader';

@@ -1,3 +1,4 @@
 export * from './createTaskDrawingModule';
-export * from './ui/preview';
+export type { ITaskDrawingNamespace } from './namespace';
+export type { ITaskDrawingUi } from './ui';
 export type { ITaskDrawing, ITaskDrawingComponents, ITaskDrawingParameters } from './TaskDrawing';

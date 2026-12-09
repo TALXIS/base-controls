@@ -1,7 +1,7 @@
-import { IconButton } from "@fluentui/react";
+import { IconButton } from "./icon-button";
 
 /** What the quick find's compact button is handed. */
-export interface IDatasetControlUiQuickFindCompactButtonRenderProps {
+export interface ICompactButtonRenderProps {
     className: string;
     /** The tooltip and accessible name. */
     text: string;
@@ -12,11 +12,12 @@ export interface IDatasetControlUiQuickFindCompactButtonRenderProps {
 }
 
 /** The replaceable pieces of the quick find's compact button. */
-export interface IDatasetControlUiQuickFindCompactButtonComponents {
-    onRender: (props: IDatasetControlUiQuickFindCompactButtonRenderProps) => JSX.Element | null;
+export interface ICompactButtonComponents {
+    /** The button; defaults to `DatasetControl.Ui.QuickFind.CompactButton.IconButton`. */
+    onRender: (props: ICompactButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IDatasetControlUiQuickFindCompactButtonComponents}. */
-export const DatasetControlUiQuickFindCompactButtonComponents: IDatasetControlUiQuickFindCompactButtonComponents = {
-    onRender: props => <IconButton className={props.className} iconProps={{ iconName: 'Search' }} title={props.text} ariaLabel={props.text} disabled={props.disabled} onClick={() => props.onExpand()} />,
+/** The defaults for {@link ICompactButtonComponents}. */
+export const CompactButtonComponents: ICompactButtonComponents = {
+    onRender: props => <IconButton {...props} />,
 };

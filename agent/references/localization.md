@@ -14,7 +14,7 @@ import { GANTT_LABELS } from '@talxis/base-controls/gantt'
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { App, ClientSideGrid, createSortingModule, CZECH_LABELS, DatasetControl, usePcfContext } from '@talxis/base-controls'
+import { Grid, App, createSortingModule, CZECH_LABELS, DatasetControl, usePcfContext } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 //module level: a new object every render rebuilds the labels service
@@ -43,7 +43,7 @@ const Deals = () => {
         <DatasetControl.Header>
             <DatasetControl.Header.End><DatasetControl.QuickFind /></DatasetControl.Header.End>
         </DatasetControl.Header>
-        <DatasetControl.Body><ClientSideGrid modules={[createSortingModule()]} /></DatasetControl.Body>
+        <DatasetControl.Body><Grid.ClientSide modules={[createSortingModule()]} /></DatasetControl.Body>
     </DatasetControl>
 }
 

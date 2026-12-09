@@ -1,1 +1,2 @@
-export * from './DatasetControlUiHeaderItems';
+export * from './HeaderItem';
+export * from './HeaderItems';

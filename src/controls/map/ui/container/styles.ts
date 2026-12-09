@@ -2,7 +2,7 @@ import { mergeStyleSets } from "@fluentui/react";
 
 const MIN_HEIGHT = 200;
 
-export const getMapUiContainerStyles = (height?: string) => {
+export const getContainerStyles = (height?: string) => {
     return mergeStyleSets({
         container: {
             //the loading overlay covers the nearest positioned element

@@ -4,7 +4,7 @@
 
 It provides:
 
-- a declarative component model: `Form.Root`, `Form.Tabs`, `Form.Tab`, `Form.Section`, `Form.Field`, `Form.Control`, ...
+- a declarative component model: `Form`, `Form.Tabs`, `Form.Tab`, `Form.Section`, `Form.Field`, `Form.Control`, ...
 - built-in record binding through `Form.Field`
 - built-in save flow, notifications, validation summary, and dirty tracking
 - public events and an imperative `IFormApi` for external React orchestration
@@ -25,7 +25,7 @@ const record = createMemoryRecord({
 
 export const AccountForm = () => {
   return (
-    <Form.Root onLoad={async () => ({ record })}>
+    <Form onLoad={async () => ({ record })}>
       <Form.Notifications />
       <Form.Ribbon />
       <Form.Tabs>
@@ -46,7 +46,7 @@ export const AccountForm = () => {
           </Form.Column>
         </Form.Tab>
       </Form.Tabs>
-    </Form.Root>
+    </Form>
   );
 };
 ```
@@ -235,9 +235,9 @@ Lookup fields currently only work in environments where `window.Xrm` is availabl
 
 ## Public runtime API
 
-### `Form.Root`
+### `Form`
 
-`Form.Root` owns the runtime:
+`Form` owns the runtime:
 
 - loads the record through `onLoad()`
 - binds fields to the record model
@@ -321,7 +321,7 @@ const Example = () => {
   const formApiRef = React.useRef<IFormApi | null>(null);
 
   return (
-    <Form.Root
+    <Form
       onLoad={async () => ({ record })}
       onFormReady={(api) => {
         formApiRef.current = api;
@@ -334,7 +334,7 @@ const Example = () => {
       }}
     >
       {/* layout */}
-    </Form.Root>
+    </Form>
   );
 };
 ```
@@ -351,7 +351,7 @@ const Example = () => {
   });
 
   return (
-    <Form.Root
+    <Form
       onLoad={async () => ({ record })}
       onFieldValueChanged={(fieldName, newValue) => {
         if (fieldName !== "phone") {
@@ -371,7 +371,7 @@ const Example = () => {
           <Form.Control />
         </Form.Cell>
       </Form.Field>
-    </Form.Root>
+    </Form>
   );
 };
 ```
@@ -380,10 +380,10 @@ const Example = () => {
 
 The main workflow is the composed `Form` runtime above.
 
-If you intentionally want the presentational layout pieces without binding to the form model, import them from the UI subtree instead of from the composed `Form` entry point:
+If you intentionally want the presentational layout pieces without binding to the form model, use `Form.Ui` instead of the composed `Form` parts:
 
 ```tsx
-import { FormUi } from "@talxis/base-controls";
+<Form.Ui.Section label="Details">…</Form.Ui.Section>
 ```
 
 This is useful for:
@@ -392,4 +392,4 @@ This is useful for:
 - rendering placeholders or skeleton structures
 - composing custom screens that should not depend on the form model
 
-The UI layer is presentational. Form binding, save behavior, validation orchestration, and runtime events come from `Form.Root` and the adapter components.
+The UI layer is presentational. Form binding, save behavior, validation orchestration, and runtime events come from `Form` and the adapter components.

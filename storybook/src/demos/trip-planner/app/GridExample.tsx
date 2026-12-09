@@ -1,4 +1,4 @@
-import { DatasetControl, DatasetControlUiEmptyStateComponents, ILeaflet, IRibbonCommand, LeafletMap, Map, useDataProvider, useDatasetControl, useEventEmitter, useMap, useMapModule, useMapRecords, useTheme } from '@talxis/base-controls'
+import { DatasetControl, ILeaflet, IRibbonCommand, Map, useDataProvider, useDatasetControl, useEventEmitter, useMap, useMapModule, useMapRecords, useTheme } from '@talxis/base-controls'
 import type { IDataProviderEventListeners } from '@talxis/base-controls/data'
 import React from 'react'
 import { DefaultButton, PrimaryButton, Stack, Text } from '@fluentui/react'
@@ -75,14 +75,14 @@ const DARK_TILES = {
     attribution: 'Tiles &copy; <a href="https://www.esri.com">Esri</a>',
 }
 
-const TripMap = () => <LeafletMap fieldMapping={FIELD_MAPPING} components={TRIP_COMPONENTS} {...(useTheme().isInverted ? DARK_TILES : {})}>
+const TripMap = () => <Map.Leaflet fieldMapping={FIELD_MAPPING} components={TRIP_COMPONENTS} {...(useTheme().isInverted ? DARK_TILES : {})}>
     <LoadingCover />
     {/* children draw under the map */}
     <Stack horizontal wrap horizontalAlign='space-between' verticalAlign='center' tokens={{ childrenGap: 8, padding: '8px 0 0' }}>
         <Tour />
         <PinLegend />
     </Stack>
-</LeafletMap>
+</Map.Leaflet>
 
 //the map draws the provider loadTrip returns
 export const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px' components={{ skeleton: { onRender: props => <Map.Ui.Skeleton {...props} /> } }}>
@@ -97,7 +97,7 @@ export const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px
     </DatasetControl.Header>
     <DatasetControl.Body>
         {/* in place of the map while nothing matches */}
-        <DatasetControl.EmptyState components={{ onRenderText: props => DatasetControlUiEmptyStateComponents.onRenderText({ ...props, text: 'No capital matches. Clear the search or pick another view.' }) }}>
+        <DatasetControl.EmptyState components={{ onRenderText: props => <DatasetControl.Ui.EmptyState.Text {...props} text='No capital matches. Clear the search or pick another view.' /> }}>
             <TripMap />
         </DatasetControl.EmptyState>
     </DatasetControl.Body>

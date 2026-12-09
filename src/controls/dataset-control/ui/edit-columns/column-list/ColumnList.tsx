@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { DndContext, PointerSensor, useSensor } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { DatasetControlUiEditColumnsColumn } from "./column";
-import { DatasetControlUiEditColumnsColumnListComponents, IDatasetControlUiEditColumnsColumnListComponents, IEditColumnsListColumn } from "./components";
-import { getDatasetControlUiEditColumnsColumnListStyles } from "./styles";
+import { ListColumn } from "./column";
+import { ColumnListComponents, IColumnListComponents, IEditColumnsListColumn } from "./components";
+import { getColumnListStyles } from "./styles";
 
 /** Props for the list of chosen columns, as plain UI. */
-export interface IDatasetControlUiEditColumnsColumnListProps {
+export interface IColumnListProps {
     /** The chosen columns, in order. */
     columns: IEditColumnsListColumn[];
     /** The column scrolled into view, e.g. the one just added. */
@@ -15,13 +15,12 @@ export interface IDatasetControlUiEditColumnsColumnListProps {
     /** Puts the column where `targetName` is. */
     onMove: (name: string, targetName: string) => void;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiEditColumnsColumnListComponents>;
+    components?: Partial<IColumnListComponents>;
 }
 
-/** The chosen columns, dragged to reorder. */
-export const DatasetControlUiEditColumnsColumnList = (props: IDatasetControlUiEditColumnsColumnListProps) => {
-    const components = { ...DatasetControlUiEditColumnsColumnListComponents, ...props.components };
-    const styles = useMemo(() => getDatasetControlUiEditColumnsColumnListStyles(), []);
+const ColumnListRoot = (props: IColumnListProps) => {
+    const components = { ...ColumnListComponents, ...props.components };
+    const styles = useMemo(() => getColumnListStyles(), []);
     const sensor = useSensor(PointerSensor);
     const rootRef = useRef<HTMLDivElement>(null);
 
@@ -36,9 +35,14 @@ export const DatasetControlUiEditColumnsColumnList = (props: IDatasetControlUiEd
             {components.onRender({
                 className: styles.editColumnsColumnList,
                 rootRef,
-                children: props.columns.map(item => <DatasetControlUiEditColumnsColumn key={item.column.name} {...item} components={components.column} />),
+                children: props.columns.map(item => <ListColumn key={item.column.name} {...item} components={components.column} />),
             })}
         </SortableContext>
     </DndContext>;
 };
 
+/** The chosen columns, dragged to reorder. */
+export const ColumnList = Object.assign(ColumnListRoot, {
+    /** One chosen column, with the pieces its slots draw. */
+    Column: ListColumn,
+});

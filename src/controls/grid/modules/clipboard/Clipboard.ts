@@ -3,17 +3,17 @@ import { IGridAgGridOptions } from "../../runtime/grid";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridClipboardOptions } from "./createClipboardModule";
 
-export interface IGridClipboardParameters {
+export interface IClipboardParameters {
     services: IGridServiceRegistry;
     options?: IGridClipboardOptions;
 }
 
 /** Copying out of the grid. */
-export class GridClipboard {
+export class Clipboard {
     private _services: IGridServiceRegistry;
     private _options?: IGridClipboardOptions;
 
-    constructor(parameters: IGridClipboardParameters) {
+    constructor(parameters: IClipboardParameters) {
         this._services = parameters.services;
         this._options = parameters.options;
         this._addHooks();

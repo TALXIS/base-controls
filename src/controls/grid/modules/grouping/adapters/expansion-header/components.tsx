@@ -1,6 +1,6 @@
-import { IGroupingUiExpandCollapseComponents } from "../../ui";
+import { IExpandCollapseComponents } from "../../ui/expand-collapse";
 
 /** The replaceable pieces of the expansion column's header, by the part they belong to. */
-export interface IGroupExpansionHeaderComponents {
-    expandCollapse?: Partial<IGroupingUiExpandCollapseComponents>;
+export interface IExpansionHeaderComponents {
+    expandCollapse?: Partial<IExpandCollapseComponents>;
 }

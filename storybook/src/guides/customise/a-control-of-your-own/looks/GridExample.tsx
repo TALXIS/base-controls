@@ -1,13 +1,13 @@
 import React from 'react'
 import dayjs from 'dayjs'
-import { Card, ErrorHelper, ErrorMessageBar, IRuntimeHostComponents, LoadingBoundaryComponents, NotificationMessageBar, RuntimeHost, usePcfContext, useRerender, useRuntime } from '@talxis/base-controls'
+import { Card, ErrorHelper, ErrorMessageBar, IRuntimeHostComponents, LoadingBoundary, NotificationMessageBar, RuntimeHost, usePcfContext, useRerender, useRuntime } from '@talxis/base-controls'
 import { DefaultButton, PrimaryButton, Stack, Toggle } from '@fluentui/react'
 import { calendarService, ISlot } from './calendar'
 import { RoomRuntime } from './RoomRuntime'
 
 const COMPONENTS: Partial<IRuntimeHostComponents> = {
     placeholder: {
-        onRenderText: props => LoadingBoundaryComponents.onRenderText({ ...props, text: 'Asking the room calendar…' }),
+        onRenderText: props => <LoadingBoundary.Text {...props} text='Asking the room calendar…' />,
     },
     mountError: {
         onRender: props => <ErrorMessageBar title={props.title} onRetry={props.onRetry} />,

@@ -3,30 +3,30 @@ import { DeepPartial } from "@talxis/client-libraries";
 import { createThemeBuilder, ITheme } from "@theme";
 import { getJustifyContent, IAlignment } from "@core";
 import { IGridServiceRegistry } from "../../../runtime";
-import type { IGridCell } from "../root/GridCell";
+import type { ICell } from "../root/Cell";
 
 //the component styles depend only on the column alignment
 const componentStylesByAlignment = new Map<IAlignment, DeepPartial<ITheme>['components']>();
 
-export interface IGridCellThemeParameters {
+export interface ICellThemeParameters {
     services: IGridServiceRegistry;
     /** The cell this is the theme of. */
-    cell: IGridCell;
+    cell: ICell;
 }
 
 /** The theme a cell and everything drawn in it takes. */
-export interface IGridCellTheme {
+export interface ICellTheme {
     /** Sets the theme the cell's theme is worked out from in place of the grid's. */
     setSeed(seed: ITheme | undefined): void;
     get(): ITheme;
 }
 
-export class GridCellTheme implements IGridCellTheme {
+export class CellTheme implements ICellTheme {
     private _services: IGridServiceRegistry;
-    private _cell: IGridCell;
+    private _cell: ICell;
     private _seed?: ITheme;
 
-    constructor(parameters: IGridCellThemeParameters) {
+    constructor(parameters: ICellThemeParameters) {
         this._services = parameters.services;
         this._cell = parameters.cell;
     }

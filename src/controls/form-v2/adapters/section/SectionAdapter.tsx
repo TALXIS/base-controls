@@ -1,13 +1,17 @@
 import { useEventEmitter, useRerender } from "@core";
 import type { ICardComponents } from "@ui";
-import { FormSection, IFormSectionEvents } from "./FormSection";
-import { FormV2Ui } from "../../../ui";
-import { useFormV2, useProvideFormSection } from "../../root";
-import { useOptionalFormTab } from "../../tab";
-import { FormSectionContext } from "../context";
+import { Section, ISectionEvents } from "./Section";
+import { FormV2Ui } from "../../ui";
+import { useFormV2, useProvideFormSection } from "../root";
+import { useOptionalFormTab } from "../tab";
+import { FormSectionContext } from "./context";
+import { SectionHeader } from "./header";
+import { SectionTitle } from "./title";
+import { SectionBody } from "./body";
+import { SectionFooter } from "./footer";
 
 /** Props for `FormV2.Section`. */
-export interface ISectionProps {
+export interface ISectionAdapterProps {
     /** Unique among the form's sections; `form.sections.get(name)` finds it. */
     name: string;
     /** Initial value; `Section.Title` shows it. */
@@ -20,15 +24,14 @@ export interface ISectionProps {
     components?: Partial<ICardComponents>;
 }
 
-/** A group of controls in a card, composed of `Section.Header`, `Section.Body` and `Section.Footer`. */
-export const SectionRoot = (props: ISectionProps) => {
+const SectionAdapterRoot = (props: ISectionAdapterProps) => {
     const { name, label, visible } = props;
     const form = useFormV2();
     const tab = useOptionalFormTab();
-    const section = useProvideFormSection(name, () => new FormSection({ name, form, tab, label, visible }));
+    const section = useProvideFormSection(name, () => new Section({ name, form, tab, label, visible }));
     const { rerender } = useRerender();
 
-    useEventEmitter<IFormSectionEvents>(section.events, 'onVisibleChanged', rerender);
+    useEventEmitter<ISectionEvents>(section.events, 'onVisibleChanged', rerender);
 
     return <FormSectionContext.Provider value={section}>
         <FormV2Ui.Section hidden={!section.isVisible()} components={props.components}>
@@ -36,3 +39,15 @@ export const SectionRoot = (props: ISectionProps) => {
         </FormV2Ui.Section>
     </FormSectionContext.Provider>;
 };
+
+/** A group of controls in a card, composed of `Section.Header`, `Section.Body` and `Section.Footer`. */
+export const SectionAdapter = Object.assign(SectionAdapterRoot, {
+    /** The header row; `Header.Start` and `Header.End` are its two sides. */
+    Header: SectionHeader,
+    /** The section's label. */
+    Title: SectionTitle,
+    /** The controls, laid out by the section's width. */
+    Body: SectionBody,
+    /** The bottom band; `Footer.Start` and `Footer.End` are its two sides. */
+    Footer: SectionFooter,
+});

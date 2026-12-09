@@ -5,25 +5,25 @@ import { EventEmitter, IDataProvider, IEventEmitter, IRecord, IRecordDeleteOpera
 import { ITheme } from "@theme";
 import { HookRegistry, IStateStore, IRuntimePartMap, Runtime, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
-import { RowLoading } from "../../adapters/rows/loading";
-import { EmptyStateOverlay } from "../../adapters/overlays/empty-state";
+import { RowLoading } from "../../adapters/row/loading";
+import { EmptyStateAdapter } from "../../adapters/overlay/empty-state";
 import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
 import { IGridProps, IGridModule, IGridModuleMap, IGridOpenRecordParameters } from "../../interfaces";
 import { IGridServiceRegistry, IGridServiceMap } from "../interfaces";
 import { IGrid, IGridEvents } from "./interfaces";
-import { GridSettings } from "../settings";
-import { GridRows } from "../../adapters/rows/GridRows";
+import { Settings } from "../settings";
+import { Rows } from "../../adapters/row/Rows";
 import { GridValidation } from "../validation";
-import { GridColumns } from "../columns";
-import { GridCells } from "../../adapters/cells/root/GridCells";
-import { GridFields } from "../fields";
-import { GridKeyboard } from "../keyboard";
-import { GridColumnLayout } from "../column-layout";
-import { GridEmptyState } from "../../adapters/overlays/empty-state/GridEmptyState";
-import { GridProviderLoading } from "../provider-loading";
-import { GridSurfaces } from "../../adapters/surfaces/GridSurfaces";
+import { Columns } from "../columns";
+import { Cells } from "../../adapters/cell/root/Cells";
+import { Fields } from "../fields";
+import { Keyboard } from "../keyboard";
+import { ColumnLayout } from "../column-layout";
+import { EmptyState } from "../../adapters/overlay/empty-state/EmptyState";
+import { ProviderLoading } from "../provider-loading";
+import { Surfaces } from "../../adapters/surfaces/Surfaces";
 import { GridTheme } from "../theme";
-import { GridViewport } from "../viewport";
+import { Viewport } from "../viewport";
 
 /** The AG Grid modules every grid needs, whichever modules it runs. */
 const RUNTIME_AG_GRID_MODULES = [EventApiModule, RowApiModule, ColumnApiModule, ScrollApiModule, RenderApiModule, GridStateModule, ColumnAutoSizeModule, RowAutoHeightModule, RowStyleModule];
@@ -92,7 +92,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         this._services.observe('gridApi', () => this.refreshAgGridOptions());
 
         //everything below reads the props and the provider through these
-        const settings = new GridSettings({ getProps, datasetControl });
+        const settings = new Settings({ getProps, datasetControl });
         this._services.provide('labels', { getLabels: set => getLabelsService().getLabels(set) });
         this._services.provide('settings', settings);
         this._services.provide('state', state);
@@ -102,17 +102,17 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         const gridTheme = new GridTheme({ theme, rowHeight: settings.getDefaultRowHeight() });
         this._services.provide('gridTheme', gridTheme);
         //constructed once since a resolver runs on every lookup
-        const columns = new GridColumns({ services: this._services });
-        const cells = new GridCells({ services: this._services });
-        const rows = new GridRows({ services: this._services });
+        const columns = new Columns({ services: this._services });
+        const cells = new Cells({ services: this._services });
+        const rows = new Rows({ services: this._services });
         const validation = new GridValidation({ services: this._services });
-        const keyboard = new GridKeyboard({ services: this._services });
-        const surfaces = new GridSurfaces();
-        const fields = new GridFields({ services: this._services });
+        const keyboard = new Keyboard({ services: this._services });
+        const surfaces = new Surfaces();
+        const fields = new Fields({ services: this._services });
         //all three wire themselves to the api and the provider
-        new GridColumnLayout({ services: this._services });
-        new GridEmptyState({ services: this._services });
-        const viewport = new GridViewport({ services: this._services });
+        new ColumnLayout({ services: this._services });
+        new EmptyState({ services: this._services });
+        const viewport = new Viewport({ services: this._services });
         this._services.provide('columns', columns);
         this._services.provide('cells', cells);
         this._services.provide('rows', rows);
@@ -122,7 +122,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         this._services.provide('fields', fields);
         this._services.provide('viewport', viewport);
         this._services.provide('datasetControl', datasetControl);
-        new GridProviderLoading({ services: this._services });
+        new ProviderLoading({ services: this._services });
     }
 
     public get services(): IGridServiceRegistry {
@@ -199,7 +199,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
                 getRowId: this._getRowId,
                 onGridReady: this._onGridReady,
                 onGridPreDestroyed: this._onGridPreDestroyed,
-                noRowsOverlayComponent: EmptyStateOverlay,
+                noRowsOverlayComponent: EmptyStateAdapter,
             },
         };
         this.hooks.agGridInitialOptions.apply(result);

@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getEmptyStateOverlayStyles = () => mergeStyleSets({
+export const getEmptyStateStyles = () => mergeStyleSets({
     emptyStateOverlay: {
         position: 'relative',
         top: 18,

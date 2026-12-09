@@ -1,12 +1,13 @@
 import { useMemo } from "react";
 import { css } from "@fluentui/react";
-import type { ICellUiCommandBarRenderProps } from "@controls/grid";
+import type { ComponentProps } from "react";
+import type { Grid } from "@controls/grid";
 import type { IUiCommand } from "@ui";
-import { ITaskGridUiCommandBarComponents, TaskGridUiCommandBarComponents } from "./components";
-import { getTaskGridUiCommandBarStyles } from "./styles";
+import { ICommandBarComponents, CommandBarComponents } from "./components";
+import { getCommandBarStyles } from "./styles";
 
-export interface ITaskGridUiCommandBarProps extends ICellUiCommandBarRenderProps {
-    components?: Partial<ITaskGridUiCommandBarComponents>;
+export interface ICommandBarProps extends ComponentProps<typeof Grid.Ui.Cell.Commands.CommandBar> {
+    components?: Partial<ICommandBarComponents>;
 }
 
 const toMenuCommand = (first: IUiCommand, others: IUiCommand[]): IUiCommand => ({
@@ -17,10 +18,10 @@ const toMenuCommand = (first: IUiCommand, others: IUiCommand[]): IUiCommand => (
 });
 
 /** The first command on the bar and the others in its menu. */
-export const TaskGridUiCommandBar = (props: ITaskGridUiCommandBarProps) => {
+export const CommandBar = (props: ICommandBarProps) => {
     const { components: _, ...renderProps } = props;
-    const components = { ...TaskGridUiCommandBarComponents, ...props.components };
-    const styles = useMemo(() => getTaskGridUiCommandBarStyles(), []);
+    const components = { ...CommandBarComponents, ...props.components };
+    const styles = useMemo(() => getCommandBarStyles(), []);
     const [first, ...rest] = props.commands;
     const others = [...rest, ...props.overflowCommands];
     if (!first || others.length === 0) {

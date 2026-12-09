@@ -1,5 +1,5 @@
 /** What the popup is handed. */
-export interface ILookupManyUiEditorPopupRenderProps {
+export interface IEditorPopupRenderProps {
     className: string;
     /** What the popup is sized and moved by. */
     rootRef: React.RefObject<HTMLDivElement>;
@@ -7,11 +7,11 @@ export interface ILookupManyUiEditorPopupRenderProps {
 }
 
 /** The replaceable pieces of {@link LookupManyEditorPopup}. */
-export interface ILookupManyUiEditorPopupComponents {
-    onRender: (props: ILookupManyUiEditorPopupRenderProps) => JSX.Element | null;
+export interface IEditorPopupComponents {
+    onRender: (props: IEditorPopupRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ILookupManyUiEditorPopupComponents}. */
-export const LookupManyUiEditorPopupComponents: ILookupManyUiEditorPopupComponents = {
+/** The defaults for {@link IEditorPopupComponents}. */
+export const EditorPopupComponents: IEditorPopupComponents = {
     onRender: props => <div ref={props.rootRef} className={props.className}>{props.children}</div>,
 };

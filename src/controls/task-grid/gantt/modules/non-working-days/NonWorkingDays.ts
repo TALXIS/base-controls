@@ -4,7 +4,7 @@ import type { GanttStatic } from "dhtmlx-gantt";
 import { EventEmitter } from "@talxis/client-libraries";
 import type { LabelsOf } from "@labels";
 import type { ITaskRuntime } from "../../../runtime";
-import type { ITaskGridSetting } from "../../../adapters/root/settings";
+import type { ITaskGridSetting } from "../../../adapters/dataset-control/settings/TaskSettings";
 import type { IGantt } from "../../interfaces";
 import type { IGanttSurface } from "../../surfaces";
 import type { GanttCellClassHook, IGanttTimeline } from "../../timeline";
@@ -14,8 +14,8 @@ import { NON_WORKING_DAYS_LABELS } from "./labels";
 import { NON_WORKING_DAY_CLASS } from "./classNames";
 import { getNonWorkingDaysStyles } from "./styles";
 import { NonWorkingDayCalendar } from "./NonWorkingDayCalendar";
-import { NonWorkingDayScaleTooltip } from "./adapters/scale-tooltip";
-import type { INonWorkingDaysUiTooltipComponents } from "./ui/tooltip";
+import { ScaleTooltip } from "./adapters/scale-tooltip";
+import type { ITooltipComponents } from "./ui/tooltip";
 import type { IEventSubscriber } from "@core";
 
 const SHOW_NON_WORKING_DAYS_STATE_KEY = 'showNonWorkingDays';
@@ -50,7 +50,7 @@ export interface INonWorkingDaysStore<TData = { [key: string]: unknown }> {
 
 /** The replaceable pieces of the non-working days, by the part they belong to. */
 export interface INonWorkingDaysComponents {
-    tooltip?: Partial<INonWorkingDaysUiTooltipComponents>;
+    tooltip?: Partial<ITooltipComponents>;
 }
 
 export interface INonWorkingDaysParameters<TData = { [key: string]: unknown }> {
@@ -272,7 +272,7 @@ export class NonWorkingDays<TData = { [key: string]: unknown }> implements INonW
     }
 
     private _onSurfaces = (surfaces: IGanttSurface[]): void => {
-        surfaces.push({ key: 'nonWorkingDays', onRender: () => createElement(NonWorkingDayScaleTooltip) });
+        surfaces.push({ key: 'nonWorkingDays', onRender: () => createElement(ScaleTooltip) });
     };
 
     private _addSettings = (settings: ITaskGridSetting[]): void => {

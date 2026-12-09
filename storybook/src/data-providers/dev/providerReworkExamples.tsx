@@ -16,7 +16,7 @@ const loadDeals = async () => {
 
 const GridExample = () => <DatasetControl onLoad={loadDeals} height='360px'>
     <DatasetControl.Body>
-        <ClientSideGrid />
+        <Grid.ClientSide />
     </DatasetControl.Body>
 </DatasetControl>
 `

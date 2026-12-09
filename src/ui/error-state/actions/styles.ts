@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
-import { COMPACT } from "../styles";
+import { COMPACT } from "../error-state/styles";
 
-export const getErrorStateActionsStyles = () => mergeStyleSets({
+export const getErrorActionsStyles = () => mergeStyleSets({
     errorStateActions: {
         marginTop: 24,
         display: 'flex',

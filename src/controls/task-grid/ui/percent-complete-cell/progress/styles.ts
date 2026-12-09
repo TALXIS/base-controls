@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getTaskGridUiPercentCompleteStyles = () => mergeStyleSets({
+export const getCellProgressStyles = () => mergeStyleSets({
     progress: {
         flex: 1,
         minWidth: 0,

@@ -6,11 +6,9 @@ A *runtime* is one object per mount of a control: it loads what the control need
 
 ```tsx
 import {
-    Runtime, RuntimeHost, useRuntime, useProvidePart, RuntimeNotificationBar,
+    Runtime, RuntimeHost, useRuntime, useProvidePart,
     IRuntime, IRuntimePartMap, IRuntimeModule, IRuntimeEvents, RuntimeStatus, INotificationMessage, IRuntimeNotifications,
     IRuntimeHostComponents, IRuntimeMountErrorRenderProps, IRuntimeExecuteFailure, IHostedRuntime,
-    RuntimeHostUiContainerComponents, LoadingBoundaryComponents, LoadingOverlayComponents, RuntimeMountErrorComponents,
-    RuntimeExecuteErrorComponents, NotificationMessageBarComponents,
     LoadingBoundary, LoadingOverlay, ErrorMessageBar, ErrorState, NotificationMessageBar, ErrorBoundary, useErrorBoundary,
     useEventEmitter, useRerender, useControlStateStore, IStateStore, ErrorHelper,
     App,
@@ -80,6 +78,8 @@ ReactDOM.render(<App><DealSummaryCard /></App>, document.getElementById('root'))
 
 `IHostedRuntime` = `IRuntime` + `lifecycle: RuntimeLifecycle` + optional `getStateStore?(): IStateStore` (the store controls inside the host keep state in; without it they use the store around the host).
 
+`RuntimeHost` is a namespace. Adapters, which read the nearest runtime: `RuntimeHost.LoadingOverlay`, `RuntimeHost.ExecuteError`, `RuntimeHost.NotificationBar`. Plain UI: `RuntimeHost.Ui.Container`, `RuntimeHost.Ui.ErrorDialog`, `RuntimeHost.Ui.MountError`.
+
 ### `Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMap, TModuleMap extends object = {}, THost = IRuntime>` (abstract class)
 
 | Member | Type | Notes |
@@ -92,7 +92,7 @@ ReactDOM.render(<App><DealSummaryCard /></App>, document.getElementById('root'))
 | `loading` | `IRuntimeLoading` | See below. |
 | `executor` / `execute` | `IRuntimeExecutor` / `execute(operation, parameters?)` | See below. |
 | `parts` | `IRuntimeParts<TPartMap>` | `get/find/has/observe/provide` of parts drawn inside. |
-| `notifications` | `IRuntimeNotifications` | `parts.get('notifications')`: throws while no `RuntimeNotificationBar` is drawn. |
+| `notifications` | `IRuntimeNotifications` | `parts.get('notifications')`: throws while no `RuntimeHost.NotificationBar` is drawn. |
 | `modules` | `IServiceLocator<TModuleMap>` | What each module's `onLoad` returned, by name: `get/find/has/observe`. |
 
 ### `IRuntimeLifecycle` (`runtime.lifecycle`)
@@ -157,7 +157,7 @@ A failing module fails the mount (status `failed`); modules already loaded are d
 
 ### Notifications
 
-`<RuntimeNotificationBar components? />` provides the `notifications` part on the nearest runtime and draws its messages (`NotificationMessageBar`). Each bar owns its messages: a bar drawn anew starts empty.
+`<RuntimeHost.NotificationBar components? />` provides the `notifications` part on the nearest runtime and draws its messages (`NotificationMessageBar`). Each bar owns its messages: a bar drawn anew starts empty.
 
 `IRuntimeNotifications`: `add(message) => remove`, `remove(id)`, `getMessages()` (in order added), `events.onNotificationsChanged()`.
 
@@ -184,11 +184,11 @@ Two or more messages fold under one summary bar (label `notificationMessageBar.g
 
 | Component | Key props |
 |---|---|
-| `LoadingBoundary` | `isLoading`, `children`, `components: { onRender, onRenderSpinner, onRenderText }` |
-| `LoadingOverlay` | `isLoading`, `message?`, `components: { onRender, onRenderSpinner, onRenderText }`; needs a `position: relative` parent |
-| `ErrorState` | `title`, `details?`, `onRetry?`, `onOpenDetails?`, `components: { onRender, onRenderBody, onRenderHeading, onRenderMessage, illustration, actions }`; also `ErrorState.Illustration`, `ErrorState.Actions` |
-| `ErrorMessageBar` | `title`, `details?`, `onRetry?`, `onOpenDetails?(error)`, `components: { onRender, onRenderTitle, onRenderCommands }` |
-| `NotificationMessageBar` | `messages?: INotificationMessage[]`, `components` (see below) |
+| `LoadingBoundary` | `isLoading`, `children`, `components: { onRender, onRenderSpinner, onRenderText }`; also `LoadingBoundary.Spinner`, `LoadingBoundary.Text` |
+| `LoadingOverlay` | `isLoading`, `message?`, `components: { onRender, onRenderSpinner, onRenderText }`; needs a `position: relative` parent; also `LoadingOverlay.Spinner`, `LoadingOverlay.Text` |
+| `ErrorState` | `title`, `details?`, `onRetry?`, `onOpenDetails?`, `components: { onRender, onRenderBody, onRenderHeading, onRenderMessage, illustration, actions }`; also `ErrorState.Illustration` (`.Icon`), `ErrorState.Heading`, `ErrorState.Message`, `ErrorState.Actions` (`.Action`) |
+| `ErrorMessageBar` | `title`, `details?`, `onRetry?`, `onOpenDetails?(error)`, `components: { onRender, onRenderTitle, onRenderCommands }`; also `ErrorMessageBar.Bar`, `ErrorMessageBar.Title`, `ErrorMessageBar.Commands` |
+| `NotificationMessageBar` | `messages?: INotificationMessage[]`, `components` (see below); also `NotificationMessageBar.Group`, `.MessageBar`, `.Message`, `.ToggleButton`, `.List` |
 | `ErrorBoundary` | `fallback(error: IBoundaryError)`, `error?`, `onRetry?`; `useErrorBoundary().showError(e)` throws an async error into it |
 
 ## Extension points
@@ -197,25 +197,23 @@ Two or more messages fold under one summary bar (label `notificationMessageBar.g
 
 | Piece | Slots | Default | Draws |
 |---|---|---|---|
-| `container` | `onRender(props: HTMLAttributes<HTMLDivElement>)` | `RuntimeHostUiContainerComponents` | The host's box; spread `props` (className makes it `position: relative`). |
-| `placeholder` | `onRender(props: HTMLAttributes)`, `onRenderSpinner()`, `onRenderText({ text })` | `LoadingBoundaryComponents` | While `initializing`. |
-| `mountError` | `onRender(props: IRuntimeMountErrorRenderProps)` | `RuntimeMountErrorComponents` (an `ErrorState`) | Failed init, or an error the children threw while rendering. |
-| `loadingOverlay` | `onRender(props: HTMLAttributes)`, `onRenderSpinner()`, `onRenderText({ className, text })` | `LoadingOverlayComponents` | While `runtime.loading` is shown (and during `rendering`). |
-| `executeError` | `onRender({ failures: IRuntimeExecuteFailure[], onDismiss(failure) })` | `RuntimeExecuteErrorComponents` (PCF error dialog) | Failures of `execute`, oldest first. |
+| `container` | `onRender(props: HTMLAttributes<HTMLDivElement>)` | `<div {...props} />` | The host's box; spread `props` (className makes it `position: relative`). |
+| `placeholder` | `onRender(props: HTMLAttributes)`, `onRenderSpinner()`, `onRenderText({ text })` | `<div {...props} />`, `<LoadingBoundary.Spinner />`, `<LoadingBoundary.Text {...props} />` | While `initializing`. |
+| `mountError` | `onRender(props: IRuntimeMountErrorRenderProps)` | `<RuntimeHost.Ui.MountError {...props} />` (an `ErrorState`) | Failed init, or an error the children threw while rendering. |
+| `loadingOverlay` | `onRender(props: HTMLAttributes)`, `onRenderSpinner()`, `onRenderText({ className, text })` | `<Overlay {...props} />`, `<LoadingOverlay.Spinner />`, `<LoadingOverlay.Text {...props} />` | While `runtime.loading` is shown (and during `rendering`). |
+| `executeError` | `onRender({ failures: IRuntimeExecuteFailure[], onDismiss(failure) })` | `<RuntimeHost.Ui.ErrorDialog {...props} />` (PCF error dialog) | Failures of `execute`, oldest first. |
 
 `IRuntimeMountErrorRenderProps`: `{ title: string; details?: string; onOpenDetails?: () => void; onRetry?: () => void }`. `IRuntimeExecuteFailure`: `{ title: string; error: unknown }`.
 
-### `RuntimeNotificationBar` / `NotificationMessageBar` `components`
+### `RuntimeHost.NotificationBar` / `NotificationMessageBar` `components`
 
-| Slot | Render props |
-|---|---|
-| `onRenderMessageBar` | `{ className, variant: 'single' \| 'group' \| 'child', level, children, actions?, onDismiss? }` |
-| `onRenderMessage` | `{ html: string }` |
-| `onRenderToggleButton` | `{ className, isUnfolded }` |
-| `onRenderGroup` | `{ className, rootRef, children, onToggle }` |
-| `onRenderList` | `IUiCalloutRenderProps` `{ className, anchor, children?, onDismiss? }` |
-
-Defaults: `NotificationMessageBarComponents`.
+| Slot | Render props | Default |
+|---|---|---|
+| `onRenderMessageBar` | `{ className, variant: 'single' \| 'group' \| 'child', level, children, actions?, onDismiss? }` | `<NotificationMessageBar.MessageBar {...props} />` |
+| `onRenderMessage` | `{ html: string }` | `<NotificationMessageBar.Message {...props} />` |
+| `onRenderToggleButton` | `{ className, isUnfolded }` | `<NotificationMessageBar.ToggleButton {...props} />` |
+| `onRenderGroup` | `{ className, rootRef, children, onToggle }` | `<NotificationMessageBar.Group {...props} />` |
+| `onRenderList` | `IUiCalloutRenderProps` `{ className, anchor, children?, onDismiss? }` | `<NotificationMessageBar.List {...props} />` |
 
 ### Events
 
@@ -250,7 +248,7 @@ const hide = runtime.loading.show('Uploading...')
 try { await upload() } finally { hide() }
 ```
 
-To show a message that a second send replaces and the user can close (inside the host: `<RuntimeNotificationBar />`):
+To show a message that a second send replaces and the user can close (inside the host: `<RuntimeHost.NotificationBar />`):
 ```tsx
 runtime.notifications.add({ id: 'sent', text: 'Sent to finance.', level: 'SUCCESS', onDismiss: () => runtime.notifications.remove('sent') })
 ```
@@ -334,7 +332,7 @@ const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '
 
 <RuntimeHost createRuntime={() => new DealSummaryRuntime()} components={{
     container: { onRender: props => <div {...props} style={{ padding: 16, border: '1px solid #ddd' }} /> },
-    placeholder: { onRenderText: props => LoadingBoundaryComponents.onRenderText({ ...props, text: 'Loading deals...' }) },
+    placeholder: { onRenderText: props => <LoadingBoundary.Text {...props} text='Loading deals...' /> },
     mountError: { onRender: props => <ErrorMessageBar title={props.title} details={props.details} onRetry={props.onRetry}
         onOpenDetails={props.onOpenDetails && (() => props.onOpenDetails!())} /> },
     loadingOverlay: { onRenderSpinner: () => <ProgressIndicator /> },
@@ -372,7 +370,7 @@ const [control, setControl] = React.useState<IDatasetControl>()
 - **No event for the first status.** A runtime starts `initializing` without `onStatusChanged`; in `onSetup` read `runtime.lifecycle.getStatus()` once, then listen.
 
 - **No `App` above it.** `RuntimeHost` reads the PCF context (error dialog) and the theme, and throws without them. Wrap the app once in `App` (without a `context` it makes a sample context outside Power Apps).
-- **`runtime.notifications` throws** until a `RuntimeNotificationBar` is drawn in that host. Read it from `onReady` on, from code that runs after render, or use `runtime.parts.observe('notifications', …)`.
+- **`runtime.notifications` throws** until a `RuntimeHost.NotificationBar` is drawn in that host. Read it from `onReady` on, from code that runs after render, or use `runtime.parts.observe('notifications', …)`.
 - **Stale runtime refs.** `remount()` and **Try again** create a new runtime and call `onSetup` again. Keep refs and subscriptions in `onSetup`, not in a one-time effect.
 - **State on the runtime is lost on remount.** Keep it in an `IStateStore` from `useControlStateStore(key)` held outside the host and passed to `createRuntime`.
 - **Props are not read again.** `createRuntime` is called once per mount; changing what you pass it does nothing until `runtime.lifecycle.remount()`.
@@ -381,6 +379,6 @@ const [control, setControl] = React.useState<IDatasetControl>()
 - **A render error is retried with the same runtime.** **Try again** after a failed init remounts (new runtime); after an error thrown while drawing, it only redraws the children.
 - **Notification `text` is HTML.** Escape anything you did not write.
 - **Nested hosts.** `useRuntime()` returns the *nearest* host's runtime; inside a Grid inside a DatasetControl you get the grid. Use the control's own accessor (`useDatasetControl()`) to reach an outer one. A child host mounting while its parent is `rendering` holds the parent's `ready` until the child is ready, failed or gone; a failing child shows its own error and the parent still gets ready.
-- **One bar per runtime.** A second `RuntimeNotificationBar` in the same host replaces the first's `notifications` part.
+- **One bar per runtime.** A second `RuntimeHost.NotificationBar` in the same host replaces the first's `notifications` part.
 - **Synchronous `onInit`** is ready before the first paint, so the placeholder never shows; that is intended.
 - **Module names are unique per runtime.** Listing the same `name` twice fails the mount.

@@ -1,10 +1,10 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
 
-import { getGanttUiSkeletonShimmerStyles } from "./styles";
+import { getSkeletonShimmerStyles } from "./styles";
 
 /** What the placeholder is shaped like. */
-export interface IGanttUiSkeletonShimmerProps {
+export interface ISkeletonShimmerProps {
     /** The height of the time scale (default `42`). */
     scaleHeight?: number;
     /** The height of a row (default `42`). */
@@ -49,12 +49,12 @@ const BAR_PATTERNS: IBarPattern[] = [
 const PATTERN_SHIFT = 18;
 
 /** A shimmering placeholder shaped like a time scale over rows of bars. */
-export const GanttUiSkeletonShimmer = (props: IGanttUiSkeletonShimmerProps) => {
+export const SkeletonShimmer = (props: ISkeletonShimmerProps) => {
     const theme = useTheme();
     const scaleHeight = props.scaleHeight ?? DEFAULT_SCALE_HEIGHT;
     const rowHeight = props.rowHeight ?? DEFAULT_ROW_HEIGHT;
     const rowCount = props.rowCount ?? DEFAULT_ROW_COUNT;
-    const styles = useMemo(() => getGanttUiSkeletonShimmerStyles(theme, { scaleHeight, rowHeight, columnWidth: COLUMN_WIDTH, columnsPerSpan: COLUMNS_PER_SPAN, spanLabelWidths: SPAN_LABEL_WIDTHS }), [theme, scaleHeight, rowHeight]);
+    const styles = useMemo(() => getSkeletonShimmerStyles(theme, { scaleHeight, rowHeight, columnWidth: COLUMN_WIDTH, columnsPerSpan: COLUMNS_PER_SPAN, spanLabelWidths: SPAN_LABEL_WIDTHS }), [theme, scaleHeight, rowHeight]);
 
     const renderBar = (pattern: IBarPattern, shift: number) => {
         const left = (pattern.start + shift) * COLUMN_WIDTH;

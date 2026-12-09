@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, Lookup, TwoOptions, usePcfContext } from '@talxis/base-controls'
+import { Form, Lookup, TwoOptions, usePcfContext } from '@talxis/base-controls'
 import { describeTables, IRecordReference, MANAGERS, searchManagers } from './people'
 
 const GridExample = () => {
@@ -10,8 +10,8 @@ const GridExample = () => {
     const [isApproved, setIsApproved] = React.useState(true)
     const lockedContext = { ...context, mode: { ...context.mode, isControlDisabled: isApproved } }
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Expense claim EX-412' layout={{ lg: 1 }}>
-            <FormUi.Cell label='Approved by'>
+        <Form.Ui.Section label='Expense claim EX-412' layout={{ lg: 1 }}>
+            <Form.Ui.Cell label='Approved by'>
                 <Lookup
                     context={lockedContext}
                     parameters={{
@@ -21,13 +21,13 @@ const GridExample = () => {
                     }}
                     onSearch={searchManagers}
                     onNotifyOutputChanged={outputs => setApprover(outputs.value ?? [])} />
-            </FormUi.Cell>
-            <FormUi.Cell label='Approved'>
+            </Form.Ui.Cell>
+            <Form.Ui.Cell label='Approved'>
                 <TwoOptions
                     context={context}
                     parameters={{ value: { raw: isApproved, attributes: { Options: [{ Value: 0, Label: 'Open', Color: '' }, { Value: 1, Label: 'Approved', Color: '' }] } } }}
                     onNotifyOutputChanged={outputs => setIsApproved(!!outputs.value)} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

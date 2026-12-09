@@ -1,6 +1,6 @@
 import React from 'react'
 import { Persona, PersonaSize } from '@fluentui/react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 
 const EmployeeCard = () => {
@@ -25,7 +25,7 @@ const loadEmployees = async (): Promise<IDatasetControlStore> => {
 
 const GridExample = () => <DatasetControl onLoad={loadEmployees}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'single' })]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'single' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>

@@ -1,21 +1,21 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useResizeEffect } from "@ui";
-import { ILookupManyUiPillsComponents, LookupManyUiPillsComponents } from "./components";
-import { getLookupManyUiPillsStyles, LOOKUP_MANY_PILLS_GAP, LOOKUP_MANY_PILLS_PADDING } from "./styles";
+import { IPillsComponents, PillsComponents } from "./components";
+import { getPillsStyles, LOOKUP_MANY_PILLS_GAP, LOOKUP_MANY_PILLS_PADDING } from "./styles";
+import { PillsOverflow } from "./overflow";
 
-/** Props for {@link LookupManyUiPills}. */
-export interface ILookupManyUiPillsProps {
+/** Props for {@link Pills}. */
+export interface IPillsProps {
     value: ComponentFramework.EntityReference[];
     /** Opens a pill's record, plain text without it. */
     onOpen?: (reference: ComponentFramework.EntityReference) => void;
-    components?: Partial<ILookupManyUiPillsComponents>;
+    components?: Partial<IPillsComponents>;
 }
 
-/** A lookup-many value on one line, the records that do not fit counted in a hoverable `+N`. */
-export const LookupManyUiPills = (props: ILookupManyUiPillsProps) => {
+const PillsRoot = (props: IPillsProps) => {
     const { value, onOpen } = props;
-    const components = { ...LookupManyUiPillsComponents, ...props.components };
-    const styles = useMemo(() => getLookupManyUiPillsStyles(), []);
+    const components = { ...PillsComponents, ...props.components };
+    const styles = useMemo(() => getPillsStyles(), []);
     const rootRef = useRef<HTMLDivElement>(null);
     const measurerRef = useRef<HTMLDivElement>(null);
     const [visibleCount, setVisibleCount] = useState(value.length);
@@ -66,3 +66,9 @@ export const LookupManyUiPills = (props: ILookupManyUiPillsProps) => {
         </>,
     });
 };
+
+/** A lookup-many value on one line, the records that do not fit counted in a hoverable `+N`. */
+export const Pills = Object.assign(PillsRoot, {
+    /** A `+N` tag that lists the records it stands for when pointed at. */
+    Overflow: PillsOverflow,
+});

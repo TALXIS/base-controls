@@ -1,6 +1,6 @@
 import type { IDatasetControl } from "../../runtime/interfaces";
 import type { IUserQueriesModule, IUserQueriesStore } from "./interfaces";
-import { DatasetControlUserQueries, IUserQueriesCommands } from "./DatasetControlUserQueries";
+import { UserQueries, IUserQueriesCommands } from "./UserQueries";
 
 export interface IUserQueriesModuleParameters<TData> extends IUserQueriesCommands {
     /** Makes the store the user's views are kept in. */
@@ -12,7 +12,7 @@ export const createUserQueriesModule = <TData,>(parameters: IUserQueriesModulePa
     name: 'userQueries',
     onLoad: async datasetControl => {
         const { createStore, ...commands } = parameters;
-        const userQueries = new DatasetControlUserQueries({ ...commands, datasetControl, store: createStore(datasetControl as IDatasetControl<TData>) as IUserQueriesStore });
+        const userQueries = new UserQueries({ ...commands, datasetControl, store: createStore(datasetControl as IDatasetControl<TData>) as IUserQueriesStore });
         await userQueries.load();
         return userQueries;
     },

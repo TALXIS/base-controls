@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getColumnHeaderUiLabelStyles = () => mergeStyleSets({
+export const getHeaderLabelStyles = () => mergeStyleSets({
     label: {
         fontWeight: 600,
         textOverflow: 'ellipsis',

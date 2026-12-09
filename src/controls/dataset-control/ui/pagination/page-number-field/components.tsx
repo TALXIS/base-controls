@@ -1,7 +1,7 @@
-import { TextField } from "@fluentui/react";
+import { TextField } from "./text-field";
 
 /** Everything the page number field's `onRender` needs to draw it. */
-export interface IDatasetControlUiPageNumberFieldRenderProps {
+export interface IPageNumberFieldRenderProps {
     /** The field's look. */
     className: string;
     /** What the field shows: the current page, or what the user is typing. */
@@ -20,21 +20,12 @@ export interface IDatasetControlUiPageNumberFieldRenderProps {
 }
 
 /** The replaceable pieces of the page number field. */
-export interface IDatasetControlUiPageNumberFieldComponents {
-    /** The field. */
-    onRender: (props: IDatasetControlUiPageNumberFieldRenderProps) => JSX.Element | null;
+export interface IPageNumberFieldComponents {
+    /** The field; defaults to `DatasetControl.Ui.Pagination.PageNumberField.TextField`. */
+    onRender: (props: IPageNumberFieldRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IDatasetControlUiPageNumberFieldComponents}. */
-export const DatasetControlUiPageNumberFieldComponents: IDatasetControlUiPageNumberFieldComponents = {
-    onRender: props => <TextField
-        className={props.className}
-        value={props.text}
-        ariaLabel={props.ariaLabel}
-        disabled={props.disabled}
-        inputMode="numeric"
-        autoComplete="off"
-        onChange={(_, value) => props.onTextChange(value ?? '')}
-        onKeyDown={event => event.key === 'Enter' ? props.onCommit() : event.key === 'Escape' && props.onCancel()}
-        onBlur={props.onCommit} />,
+/** The defaults for {@link IPageNumberFieldComponents}. */
+export const PageNumberFieldComponents: IPageNumberFieldComponents = {
+    onRender: props => <TextField {...props} />,
 };

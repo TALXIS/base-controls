@@ -1,2 +1,2 @@
-export * from './DatasetControlUiQuickFindColumnList';
+export * from './ColumnList';
 export * from './components';

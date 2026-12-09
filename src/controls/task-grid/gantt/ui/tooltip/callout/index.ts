@@ -1,2 +1,2 @@
-export * from './TooltipUiCallout';
+export * from './TooltipCallout';
 export * from './components';

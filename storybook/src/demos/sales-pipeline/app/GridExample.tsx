@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl } from '@talxis/base-controls'
+import { Grid, DatasetControl } from '@talxis/base-controls'
 import { dealColumns, deals, DealsProvider, metadata } from './deals'
 import { FeatureFrame, IFeatureSwitches, useFeatures } from './features'
 import './types'
@@ -17,7 +17,7 @@ export const GridExample = (props: IGridExampleProps) => {
     return <FeatureFrame {...frame}>
         <DatasetControl onLoad={async () => ({ provider })} height='520px'>
             <DatasetControl.Body>
-                <ClientSideGrid
+                <Grid.ClientSide
                     //modules are read at mount
                     key={JSON.stringify(props.features)} modules={modules}
                     {...featureProps} />

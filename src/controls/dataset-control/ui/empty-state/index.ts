@@ -1,2 +1,2 @@
-export * from './DatasetControlUiEmptyState';
+export * from './EmptyState';
 export * from './components';

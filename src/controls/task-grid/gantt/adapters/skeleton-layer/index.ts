@@ -1,1 +1,1 @@
-export * from './GanttSkeletonLayer';
+export * from './SkeletonLayer';

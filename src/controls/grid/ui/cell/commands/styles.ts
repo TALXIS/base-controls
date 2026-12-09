@@ -11,7 +11,7 @@ const OVERFLOW_BUTTON_WIDTH = 40;
 //Fluent's icon font size in a command bar
 const ICON_SIZE = 16;
 
-export const getCellUiCommandsStyles = (alignment: IAlignment, theme: ITheme) => mergeStyleSets({
+export const getCellCommandsStyles = (alignment: IAlignment, theme: ITheme) => mergeStyleSets({
     commandsRoot: {
         //after the value, or before it where the column reads from the right
         order: alignment === 'right' ? 1 : 2,

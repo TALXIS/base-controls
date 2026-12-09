@@ -1,6 +1,6 @@
 import { DatasetConstants, IAvailableColumnOptions, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
-import type { DatasetControlEditColumnsSession, IDatasetControlEditColumns } from "@controls/dataset-control/adapters/edit-columns";
+import type { EditColumnsSession, IEditColumns } from "@controls/dataset-control/adapters/edit-columns";
 import { type LabelsOf } from "@labels";
 import type { ITaskDataProvider } from "../../runtime/provider";
 import type { ITaskRuntime } from "../../runtime";
@@ -131,18 +131,18 @@ export class CustomColumns implements ICustomColumns {
         }
     };
 
-    private _onEditColumnsAvailable = (editColumns: IDatasetControlEditColumns): void => {
+    private _onEditColumnsAvailable = (editColumns: IEditColumns): void => {
         editColumns.hooks.commands.add(this._addCommands);
         editColumns.hooks.columnCommands.add(this._addColumnCommands);
     };
 
-    private _addCommands = (commands: IUiCommand[], session: DatasetControlEditColumnsSession): void => {
+    private _addCommands = (commands: IUiCommand[], session: EditColumnsSession): void => {
         if (this._parameters.enableCreation) {
             commands.push({ key: 'addCustomColumn', text: this._labels.get('customColumns.addCustomColumn'), iconName: 'Add', onExecute: () => { this._createColumn(session); } });
         }
     };
 
-    private _addColumnCommands = (commands: IUiCommand[], column: IColumn, session: DatasetControlEditColumnsSession): void => {
+    private _addColumnCommands = (commands: IUiCommand[], column: IColumn, session: EditColumnsSession): void => {
         if (!this.isCustomColumn(column.name)) {
             return;
         }
@@ -154,7 +154,7 @@ export class CustomColumns implements ICustomColumns {
         }
     };
 
-    private async _createColumn(session: DatasetControlEditColumnsSession): Promise<void> {
+    private async _createColumn(session: EditColumnsSession): Promise<void> {
         await this._run(async () => {
             const columnName = await this._store.createColumn();
             if (!columnName) {
@@ -168,7 +168,7 @@ export class CustomColumns implements ICustomColumns {
         });
     }
 
-    private async _updateColumn(columnName: string, session: DatasetControlEditColumnsSession): Promise<void> {
+    private async _updateColumn(columnName: string, session: EditColumnsSession): Promise<void> {
         await this._run(async () => {
             if (!await this._store.updateColumn(columnName)) {
                 return;
@@ -178,7 +178,7 @@ export class CustomColumns implements ICustomColumns {
         });
     }
 
-    private async _deleteColumn(columnName: string, session: DatasetControlEditColumnsSession): Promise<void> {
+    private async _deleteColumn(columnName: string, session: EditColumnsSession): Promise<void> {
         const navigation = this._taskRuntime.services.get('pcfContext').navigation;
         const confirmation = await navigation.openConfirmDialog({ text: this._labels.get('customColumns.confirmColumnDelete') });
         if (!confirmation.confirmed) {

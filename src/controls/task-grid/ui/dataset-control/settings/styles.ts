@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getTaskGridUiSettingsMenuStyles = () => mergeStyleSets({
+export const getControlSettingsStyles = () => mergeStyleSets({
     settingsMenu: {
         display: 'inline-flex',
         flexShrink: 0,

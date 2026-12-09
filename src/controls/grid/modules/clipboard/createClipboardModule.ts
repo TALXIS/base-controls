@@ -2,7 +2,7 @@ import { ClipboardModule } from "ag-grid-enterprise";
 import { AgGridReactProps } from "ag-grid-react";
 import { IRecord } from "@talxis/client-libraries";
 import { IGridModule } from "../../interfaces";
-import { GridClipboard } from "./GridClipboard";
+import { Clipboard } from "./Clipboard";
 
 /** The clipboard options AG Grid takes, as a caller may set them. */
 export type IGridClipboardOptions = Pick<AgGridReactProps<IRecord>,
@@ -25,7 +25,7 @@ export interface IClipboardModule extends IGridModule<'clipboard'> { }
 declare module "../../interfaces" {
     interface IGridModuleMap {
         /** Copying and pasting cells. */
-        clipboard: GridClipboard;
+        clipboard: Clipboard;
     }
 }
 
@@ -33,5 +33,5 @@ declare module "../../interfaces" {
 export const createClipboardModule = (options?: IGridClipboardOptions): IClipboardModule => ({
     name: 'clipboard',
     agGridModules: [ClipboardModule],
-    onLoad: ({ services }) => new GridClipboard({ services, options }),
+    onLoad: ({ services }) => new Clipboard({ services, options }),
 });

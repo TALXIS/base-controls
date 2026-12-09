@@ -1,1 +1,1 @@
-export * from './LookupManyUiPersonPill';
+export * from './PillPerson';

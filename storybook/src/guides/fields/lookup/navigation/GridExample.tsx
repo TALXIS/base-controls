@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, Lookup, usePcfContext } from '@talxis/base-controls'
+import { Form, Lookup, usePcfContext } from '@talxis/base-controls'
 import { describeTables, ISupplier, searchSuppliers, SUPPLIERS } from './suppliers'
 import { SupplierDialog } from './SupplierDialog'
 
@@ -31,8 +31,8 @@ const GridExample = () => {
         close([supplier])
     }
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label='Tender: office fit-out'>
-            <FormUi.Cell label='Invited suppliers'>
+        <Form.Ui.Section label='Tender: office fit-out'>
+            <Form.Ui.Cell label='Invited suppliers'>
                 <Lookup
                     context={{ ...context, navigation }}
                     parameters={{
@@ -41,8 +41,8 @@ const GridExample = () => {
                     }}
                     onSearch={searchSuppliers}
                     onNotifyOutputChanged={outputs => setSuppliers(outputs.value ?? [])} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
         {form && <SupplierDialog supplier={form.supplier} onSave={create} onClose={() => close()} />}
     </Stack>
 }

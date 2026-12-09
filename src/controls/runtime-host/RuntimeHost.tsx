@@ -1,12 +1,13 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ErrorBoundary, IRuntime, IRuntimeEvents, IStateStore, RuntimeLifecycle, StateContext, useEventEmitter, useLatest, useRerender, useStateStore } from "@core";
 import { useOpenErrorDialog } from "@pcf";
-import { LoadingBoundary } from "@ui/loading-boundary";
-import { RuntimeContext, RuntimeStatusContext } from "./context";
-import { IRuntimeHostComponents, RuntimeMountErrorComponents } from "./components";
-import { RuntimeHostUiContainer } from "./ui";
-import { RuntimeLoadingOverlay } from "./adapters/loading-overlay";
-import { RuntimeExecuteError } from "./adapters/execute-error";
+import { ILoadingBoundaryComponents, LoadingBoundary } from "@ui/loading-boundary";
+import type { ILoadingOverlayComponents } from "@ui/loading";
+import { RuntimeContext, RuntimeStatusContext } from "./adapters/root";
+import { IContainerComponents } from "./ui/container";
+import { LoadingOverlay } from "./adapters/loading-overlay";
+import { IExecuteErrorComponents, ExecuteError } from "./adapters/execute-error";
+import { RuntimeHostUi } from "./ui";
 
 /** What the host runs: a runtime that owns a lifecycle. */
 export interface IHostedRuntime extends IRuntime {
@@ -15,6 +16,41 @@ export interface IHostedRuntime extends IRuntime {
     /** Where the controls inside this runtime keep their state. */
     getStateStore?(): IStateStore;
 }
+
+/** Replacements for what the host draws itself. */
+export interface IRuntimeHostComponents {
+    /** The box the host draws everything in. */
+    container: Partial<IContainerComponents>;
+    /** What stands in for the runtime until it is ready. */
+    placeholder: Partial<ILoadingBoundaryComponents>;
+    /** What stands in for the runtime when its init failed or its UI threw. */
+    mountError: Partial<IRuntimeMountErrorComponents>;
+    /** What covers the ready runtime while its loading is shown. */
+    loadingOverlay: Partial<ILoadingOverlayComponents>;
+    /** How a failure of `execute` is shown. */
+    executeError: Partial<IExecuteErrorComponents>;
+}
+
+/** What the failure drawn in place of the runtime is handed. */
+export interface IRuntimeMountErrorRenderProps {
+    /** What went wrong. */
+    title: string;
+    details?: string;
+    /** Set when there are details to open. */
+    onOpenDetails?: () => void;
+    /** Set when the runtime can be mounted again. */
+    onRetry?: () => void;
+}
+
+/** The replaceable failure drawn in place of the runtime. */
+export interface IRuntimeMountErrorComponents {
+    /** Draws the failure; defaults to `RuntimeHost.Ui.MountError`, an `ErrorState`. */
+    onRender: (props: IRuntimeMountErrorRenderProps) => JSX.Element | null;
+}
+
+const MOUNT_ERROR_COMPONENTS: IRuntimeMountErrorComponents = {
+    onRender: props => <RuntimeHostUi.MountError {...props} />,
+};
 
 export interface IRuntimeHostProps<TRuntime extends IHostedRuntime> {
     /** Creates the runtime of one mount; called again on every remount. */
@@ -32,7 +68,7 @@ export interface IRuntimeHostProps<TRuntime extends IHostedRuntime> {
 }
 
 /** One runtime per mount: creates it, drives its lifecycle, shows a failed init with a retry, and makes a new one on remount. */
-export const RuntimeHost = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<TRuntime>) => {
+export const RuntimeHostRoot = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<TRuntime>) => {
     const [mountKey, setMountKey] = useState(0);
     return <RuntimeMount key={mountKey} {...props} onRemount={() => setMountKey(key => key + 1)} />;
 };
@@ -47,7 +83,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
     const { lifecycle } = runtime;
     const { rerender } = useRerender();
     const openErrorDialog = useOpenErrorDialog();
-    const mountError = { ...RuntimeMountErrorComponents, ...props.components?.mountError };
+    const mountError = { ...MOUNT_ERROR_COMPONENTS, ...props.components?.mountError };
 
     //subscribed in the commit, before the init below starts
     useEventEmitter<IRuntimeEvents>(lifecycle.events, 'onStatusChanged', rerender);
@@ -77,7 +113,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
 
     return <RuntimeContext.Provider value={runtime}>
         <RuntimeStatusContext.Provider value={status}>
-            <RuntimeHostUiContainer className={props.className} components={props.components?.container}>
+            <RuntimeHostUi.Container className={props.className} components={props.components?.container}>
                 <ErrorBoundary
                     error={status === 'failed' ? lifecycle.getError() : undefined}
                     onRetry={() => lifecycle.remount()}
@@ -86,9 +122,9 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
                         <RuntimeStateProvider runtime={runtime}>{props.children}</RuntimeStateProvider>
                     </LoadingBoundary>
                 </ErrorBoundary>
-                <RuntimeLoadingOverlay components={props.components?.loadingOverlay} />
-                <RuntimeExecuteError components={props.components?.executeError} />
-            </RuntimeHostUiContainer>
+                <LoadingOverlay components={props.components?.loadingOverlay} />
+                <ExecuteError components={props.components?.executeError} />
+            </RuntimeHostUi.Container>
         </RuntimeStatusContext.Provider>
     </RuntimeContext.Provider>;
 };

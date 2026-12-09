@@ -1,5 +1,5 @@
 import React from 'react'
-import { IXrmFormContext, XrmForm } from '@talxis/base-controls'
+import { Form, IXrmFormContext } from '@talxis/base-controls'
 import { account } from './account'
 import { FORM_XML } from './formXml'
 
@@ -15,4 +15,4 @@ const onFormReady = ({ formContext }: { formContext: IXrmFormContext }) => {
     })
 }
 
-const GridExample = () => <XrmForm onLoad={async () => ({ record: account, formXml: FORM_XML })} onFormReady={onFormReady} />
+const GridExample = () => <Form.Xrm onLoad={async () => ({ record: account, formXml: FORM_XML })} onFormReady={onFormReady} />

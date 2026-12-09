@@ -1,12 +1,11 @@
 import { Checkbox, ContextualMenu, Dialog, DialogFooter, DialogType, IContextualMenuItem, PrimaryButton, SearchBox, Stack, Text, TextField, DefaultButton, IconButton, Pivot as FluentPivot, PivotItem } from "@fluentui/react"
 import { DndContext, DragEndEvent, DragMoveEvent, DragOverlay, DragOverEvent, DragStartEvent, PointerSensor, useSensor } from "@dnd-kit/core"
 import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable"
-import { XrmForm, FormUiPivot } from "@talxis/base-controls"
-import type { IXrmFormContext, IFormUiTabsRenderProps } from "@talxis/base-controls"
+import { Form } from "@talxis/base-controls"
+import type { IXrmFormContext } from "@talxis/base-controls"
 import { serializeFormXml } from "@talxis/client-metadata"
 import type { FormXml, FormXmlCell, FormXmlSection } from "@talxis/client-metadata"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { FormUiTabComponents } from '@talxis/base-controls';
 import { DEFAULT_LANGUAGE_CODE, getClassIdForColumn } from "../constants"
 import {
     addColumnToFormXml,
@@ -217,7 +216,7 @@ export const FormXmlBuilderPanel = ({
     }, [fieldOptions, fieldSearchTerm, showOnlyUnusedFields, usedFieldNames])
     const memoizedForm = useMemo(
         () => (
-            <XrmForm
+            <Form.Xrm
                 key={formXmlText}
                 onLoad={onLoad}
                 components={{
@@ -225,8 +224,8 @@ export const FormXmlBuilderPanel = ({
                         // The builder measures every tab header's real DOM position to draw its
                         // drag/edit overlay; Fluent's overflow menu would collapse overflowing tabs
                         // out of the layout entirely, so disable it here (builder-only override).
-                        onRender: (tabsProps: IFormUiTabsRenderProps) => (
-                            <FormUiPivot
+                        onRender: (tabsProps) => (
+                            <Form.Ui.Tabs.Pivot
                                 {...tabsProps}
                                 components={{
                                     onRenderHeaders: (headersProps) => (

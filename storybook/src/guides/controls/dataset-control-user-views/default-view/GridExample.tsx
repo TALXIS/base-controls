@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { createStoresProvider } from './stores'
 import { getView, VIEWS } from './views'
 
@@ -27,7 +27,7 @@ const GridExample = () => {
                 </DatasetControl.Header.Start>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid />
+                <Grid.ClientSide />
             </DatasetControl.Body>
         </DatasetControl>
     </>

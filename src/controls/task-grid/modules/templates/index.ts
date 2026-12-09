@@ -1,7 +1,6 @@
 export * from './createTemplatesModule';
 export * from './labels';
-export * from './adapters';
+export type { ITemplatesNamespace } from './namespace';
 export * from './memory';
-export { TemplatesUiRecordSelectorFrameComponents, TemplatesUiRecordListComponents } from './ui/record-selector';
-export type { ITemplatesUiRecordSelectorFrameComponents, ITemplatesUiRecordListComponents } from './ui/record-selector';
+export type { ITemplatesUi } from './ui';
 export type { ITemplate, ITemplates, ITemplatesComponents, ITemplatesStore, ITemplatesParameters, ITemplateTasksCreateParameters } from './Templates';

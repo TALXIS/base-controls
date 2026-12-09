@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getColumnHeaderUiSuffixStyles = () => mergeStyleSets({
+export const getHeaderSuffixStyles = () => mergeStyleSets({
     suffixContainer: {
         display: 'flex',
         alignItems: 'center',

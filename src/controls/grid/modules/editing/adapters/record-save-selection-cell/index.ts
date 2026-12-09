@@ -1,1 +1,1 @@
-export * from './RecordSaveSelectionCell';
+export * from './SaveSelectionCell';

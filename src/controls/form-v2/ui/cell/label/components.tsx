@@ -1,39 +1,40 @@
-import { Icon, Label } from "@fluentui/react";
-import { TooltipHost } from "@ui";
-import type { FormV2UiCellRequiredLevel } from "../components";
+import { LabelLock } from "./lock";
+import { RequiredMark } from "./required-mark";
+import { LabelText } from "./text";
+import type { CellRequiredLevel } from "../components";
 
 /** What the label's text is handed. */
-export interface IFormV2UiCellLabelTextRenderProps {
+export interface ILabelTextRenderProps {
     className: string;
     text: string;
 }
 
 /** What the required mark is handed. */
-export interface IFormV2UiCellRequiredMarkRenderProps {
+export interface IRequiredMarkRenderProps {
     className: string;
-    requiredLevel: Exclude<FormV2UiCellRequiredLevel, 'none'>;
+    requiredLevel: Exclude<CellRequiredLevel, 'none'>;
 }
 
 /** What the lock is handed. */
-export interface IFormV2UiCellLockRenderProps {
+export interface ILabelLockRenderProps {
     className: string;
 }
 
 /** The replaceable pieces of a cell's label. */
-export interface IFormV2UiCellLabelComponents {
+export interface ICellLabelComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderText: (props: IFormV2UiCellLabelTextRenderProps) => JSX.Element | null;
-    onRenderRequiredMark: (props: IFormV2UiCellRequiredMarkRenderProps) => JSX.Element | null;
-    /** Shown while the field cannot be changed. */
-    onRenderLock: (props: IFormV2UiCellLockRenderProps) => JSX.Element | null;
+    /** Defaults to `FormV2.Ui.Cell.Label.Text`. */
+    onRenderText: (props: ILabelTextRenderProps) => JSX.Element | null;
+    /** Defaults to `FormV2.Ui.Cell.Label.RequiredMark`. */
+    onRenderRequiredMark: (props: IRequiredMarkRenderProps) => JSX.Element | null;
+    /** Shown while the field cannot be changed; defaults to `FormV2.Ui.Cell.Label.Lock`. */
+    onRenderLock: (props: ILabelLockRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IFormV2UiCellLabelComponents}. */
-export const FormV2UiCellLabelComponents: IFormV2UiCellLabelComponents = {
+/** The defaults for {@link ICellLabelComponents}. */
+export const CellLabelComponents: ICellLabelComponents = {
     onRender: props => <div {...props} />,
-    onRenderText: props => <Label className={props.className}><TooltipHost content={props.text}>{props.text}</TooltipHost></Label>,
-    onRenderRequiredMark: props => props.requiredLevel === 'required'
-        ? <span className={props.className}>*</span>
-        : <Icon className={props.className} iconName='Add' />,
-    onRenderLock: props => <Icon className={props.className} iconName='Lock' />,
+    onRenderText: props => <LabelText {...props} />,
+    onRenderRequiredMark: props => <RequiredMark {...props} />,
+    onRenderLock: props => <LabelLock {...props} />,
 };

@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Slots',
     lead: 'Every piece a control draws is a slot you can tweak, wrap, leave out or replace.',
     iconName: 'Edit',
-    imports: "import { Grid, RibbonUiCommandBarComponents, useGridCell } from '@talxis/base-controls'",
+    imports: "import { Grid, Ribbon, useGridCell } from '@talxis/base-controls'",
     knowledge: ['extension-model', 'dataset-control', 'grid', 'map'],
     usedIn: ['Trip planner', 'Sales pipeline'],
     sections: [

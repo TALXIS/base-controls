@@ -1,31 +1,31 @@
 import { ColDef } from "ag-grid-community";
 import type { IUiCommand } from "@ui/slots";
-import { DataTypes, IColumn, IInternalDataProvider, IRecord, Sorting } from "@talxis/client-libraries";
+import { DataTypes, IColumn, IInternalDataProvider, IRecord, Sorting as ProviderSorting } from "@talxis/client-libraries";
 import { LabelsOf } from "@labels";
 import { GRID_SORTING_LABELS } from "./labels";
 import { GridSortingIconComponents, IGridSortingComponents } from "./components";
-import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
-import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
 import { IGridSortingServiceRegistry } from "./interfaces";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 
 declare module "../../interfaces" {
     interface IGridModuleMap {
         /** Sorting the grid by a column. */
-        sorting: IGridSorting;
+        sorting: ISorting;
     }
 }
 
 
-export interface IGridSortingParameters {
+export interface ISortingParameters {
     /** This module's own locator. */
     services: IGridSortingServiceRegistry;
 }
 
 /** Sorting the grid by a column. */
-export interface IGridSorting {
+export interface ISorting {
     /** The columns the grid is sorted by, in order. */
-    getSorting(): Sorting;
+    getSorting(): ProviderSorting;
     /** Whether the user may sort by the column. */
     isColumnSortable(column: IColumn): boolean;
     /** Whether the grid is sorted by the column. */
@@ -45,13 +45,13 @@ export interface IGridSorting {
     readonly components: IGridSortingComponents;
 }
 
-export class GridSorting implements IGridSorting {
+export class Sorting implements ISorting {
     private _services: IGridSortingServiceRegistry;
-    private _sorting: Sorting;
+    private _sorting: ProviderSorting;
 
-    constructor(parameters: IGridSortingParameters) {
+    constructor(parameters: ISortingParameters) {
         this._services = parameters.services;
-        this._sorting = new Sorting(this._provider);
+        this._sorting = new ProviderSorting(this._provider);
         this._addHooks();
     }
 
@@ -62,7 +62,7 @@ export class GridSorting implements IGridSorting {
         gridServices.get('columns').headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.sorting);
     }
 
-    public getSorting(): Sorting {
+    public getSorting(): ProviderSorting {
         return this._sorting;
     }
 
@@ -104,7 +104,7 @@ export class GridSorting implements IGridSorting {
     };
 
     /** What a column's menu offers: the two directions, and clearing them. */
-    private _onMenuSection = (sections: IColumnMenuSection[], header: IGridColumnHeader): void => {
+    private _onMenuSection = (sections: IColumnMenuSection[], header: IColumnHeader): void => {
         const column = header.getColumn();
         //the definition's word, which the caller's colDefs have the last of
         if (!column || !header.getColDef().sortable) {
@@ -135,7 +135,7 @@ export class GridSorting implements IGridSorting {
     };
 
     /** The sort direction, as the header shows it. */
-    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader): void => {
+    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IColumnHeader): void => {
         const column = header.getColumn();
         if (!column || !this.isSorted(column)) {
             return;

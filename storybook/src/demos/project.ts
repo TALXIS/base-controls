@@ -17,7 +17,7 @@ export interface IProjectFile extends IGridExampleFile {
     language: 'json' | 'typescript' | 'html'
 }
 
-const usesMap = (files: IGridExampleFile[]) => files.some(file => /LeafletMap/.test(file.code))
+const usesMap = (files: IGridExampleFile[]) => files.some(file => /Map.Leaflet/.test(file.code))
 
 const usesPackage = (files: IGridExampleFile[], name: string) => files.some(file => file.code.includes(`from '${name}'`))
 

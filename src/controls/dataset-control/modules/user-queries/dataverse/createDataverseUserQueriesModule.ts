@@ -1,6 +1,6 @@
 import type { IUserQueriesModule } from "../interfaces";
 import { createUserQueriesModule } from "../createUserQueriesModule";
-import type { IUserQueriesCommands } from "../DatasetControlUserQueries";
+import type { IUserQueriesCommands } from "../UserQueries";
 import type { IDataverseUserQueriesProviderParameters } from "./DataverseUserQueriesProvider";
 import { DataverseUserQueriesStore } from "./DataverseUserQueriesStore";
 

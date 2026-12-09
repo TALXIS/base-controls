@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
 import { isDelivered, loadShipments } from './shipments'
 
 const onSetup = (grid: IGrid) => {
@@ -20,6 +20,6 @@ const onSetup = (grid: IGrid) => {
 
 const GridExample = () => <DatasetControl onLoad={loadShipments} height='260px'>
     <DatasetControl.Body>
-        <ClientSideGrid onSetup={onSetup} enableOptionSetColors modules={[createEditingModule()]} />
+        <Grid.ClientSide onSetup={onSetup} enableOptionSetColors modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

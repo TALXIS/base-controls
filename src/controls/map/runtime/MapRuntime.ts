@@ -1,11 +1,11 @@
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import { IRuntime, IRuntimePartMap, IServiceRegistry, Runtime, ServiceRegistry } from "@core";
 import type { IMapModule, IMapModuleLocator, IMapModuleMap, IMapPoint, IMapProps } from "../interfaces";
-import { MapViewport } from "./MapViewport";
+import { Viewport } from "./Viewport";
 
 export interface IMapServiceMap {
     provider: IDataProvider;
-    viewport: MapViewport;
+    viewport: Viewport;
 }
 
 export type IMapServiceRegistry = IServiceRegistry<IMapServiceMap>;
@@ -32,7 +32,7 @@ export class MapRuntime extends Runtime<IRuntimePartMap, IMapModuleMap, IMap> im
         super();
         this._getProps = parameters.getProps;
         this.services.provide('provider', parameters.provider);
-        const viewport = new MapViewport({ map: this });
+        const viewport = new Viewport({ map: this });
         this.services.provide('viewport', viewport, { onDestroy: () => viewport.destroy() });
     }
 

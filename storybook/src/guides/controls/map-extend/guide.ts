@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Extend it',
     lead: 'Add to a pin, steer the map from your own buttons and draw layers of your own inside it.',
     iconName: 'Puzzle',
-    imports: "import { DatasetControl, LeafletMap, LeafletUiComponents, MapUiMarkerComponents, useMap, useMapModule, useMapRecord, useMapRecords } from '@talxis/base-controls'",
+    imports: "import { DatasetControl, Map, useMap, useMapModule, useMapRecord, useMapRecords } from '@talxis/base-controls'",
     knowledge: ['map', 'extension-model'],
     usedIn: ['Trip planner', 'Store openings'],
     sections: [

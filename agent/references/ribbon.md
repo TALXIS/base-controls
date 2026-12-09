@@ -8,10 +8,8 @@
 import {
     Ribbon, IRibbonProps, IRibbon, IRibbonCommand, IRibbonActionCommand, IRibbonMenuCommand, IRibbonCommandIcon,
     IRibbonEvents, IRibbonHooks, RibbonCommandsHook, IRibbonComponents, RibbonRuntime,
-    RibbonUi, RibbonUiCommandBar, RibbonUiShimmer, RibbonUiCommandBarComponents, RibbonUiShimmerComponents,
-    IRibbonUiCommandBarRenderProps, IRibbonUiShimmerRenderProps,
     CommandBar, ICommandBarProps, IUiCommand, toCommandBarItem, WrapCompactProvider,
-    DatasetControl, IDatasetControlRibbonProps, DATASET_CONTROL_RIBBON_COMMAND_IDS,
+    DatasetControl, IRibbonProps, DATASET_CONTROL_RIBBON_COMMAND_IDS,
     App,
 } from '@talxis/base-controls'
 ```
@@ -56,7 +54,7 @@ ReactDOM.render(<App><Toolbar /></App>, document.getElementById('root'))
 | `onReady` | `(ribbon: IRibbon) => void` | – | Once per mount, after the first load is drawn. |
 | `components` | `IRibbonComponents` | defaults | See *Extension points*. |
 
-`Ribbon` is a namespace: `Ribbon.Ui.CommandBar` (`RibbonUiCommandBar`) and `Ribbon.Ui.Shimmer` (`RibbonUiShimmer`) are the plain UI (also as `RibbonUi`).
+`Ribbon` is a namespace: `Ribbon.Ui.CommandBar` and `Ribbon.Ui.Shimmer` are the plain UI. `Ribbon.Ui.CommandBar.Commands` and `Ribbon.Ui.Shimmer.Bar` are the leaves their slots draw by default.
 
 ### Commands (`IRibbonCommand = IRibbonActionCommand | IRibbonMenuCommand`)
 
@@ -102,7 +100,7 @@ Mount events (`onStatusChanged`, `onDestroyed`, …) are on `ribbon.lifecycle.ev
 - `onExecute` throws: error dialog (`components.executeError`), commands stay, button re-enabled, `onAfterExecute` still fires.
 - Hooks run on every load, after `onLoad`, on a shallow copy of the returned array.
 
-### `DatasetControl.Ribbon` (`IDatasetControlRibbonProps`)
+### `DatasetControl.Ribbon` (`IRibbonProps`)
 
 `IRibbonProps` without `onSetup`/`align`, plus:
 
@@ -118,8 +116,8 @@ It reloads on every selection change and when the dirty state flips, is disabled
 
 | Component | Props |
 |---|---|
-| `RibbonUiCommandBar` / `Ribbon.Ui.CommandBar` | `commands: IUiCommand[]`, `align?`, `className?`, `components?: Partial<IRibbonUiCommandBarComponents>` |
-| `RibbonUiShimmer` / `Ribbon.Ui.Shimmer` | `align?`, `className?`, `components?: Partial<IRibbonUiShimmerComponents>` |
+| `Ribbon.Ui.CommandBar` | `commands: IUiCommand[]`, `align?`, `className?`, `components?: IRibbonComponents['commandBar']` |
+| `Ribbon.Ui.Shimmer` | `align?`, `className?`, `components?: IRibbonComponents['shimmer']` |
 | `CommandBar` | Fluent v8 `ICommandBarProps` + `align?: 'start' \| 'end'`. Menus/tooltips in the app theme, refits when its own box resizes, icon-only inside a compact provider (`WrapCompactProvider`, `BreakpointCompactProvider`). |
 
 `IUiCommand`: `key`, `text`, `secondaryText?`, `iconName?`, `iconUrl?`, `iconOnly?`, `title?`, `disabled?`, `checked?`, `destructive?`, `commands?`, `onRenderMenu?({ onDismiss })`, `onExecute?({ shiftKey })`. `toCommandBarItem(command, imageIconClassName?)` converts one to a Fluent `ICommandBarItemProps`. `destructive: true` draws the command in the error colour: text and icon in the ribbon and its overflow menu, the icon in grid row commands. It puts the class `DESTRUCTIVE_COMMAND_CLASS` on the Fluent item.
@@ -130,12 +128,12 @@ It reloads on every selection change and when the dirty state flips, is disabled
 
 | Piece | Slots | Default | Draws |
 |---|---|---|---|
-| `commandBar` | `onRender(props: IRibbonUiCommandBarRenderProps)` | `RibbonUiCommandBarComponents` | The bar. Props: `{ className, commands: IUiCommand[], align, imageIconClassName }`. |
-| `shimmer` | `onRender(props: IRibbonUiShimmerRenderProps)` | `RibbonUiShimmerComponents` | Before the first load. Props: `{ className, width, isLoading, children? }`. |
+| `commandBar` | `onRender(props: ComponentProps<typeof Ribbon.Ui.CommandBar.Commands>)` | `<Ribbon.Ui.CommandBar.Commands {...props} />` | The bar. Props: `{ className, commands: IUiCommand[], align, imageIconClassName }`. |
+| `shimmer` | `onRender(props: ComponentProps<typeof Ribbon.Ui.Shimmer.Bar>)` | `<Ribbon.Ui.Shimmer.Bar {...props} />` | Before the first load. Props: `{ className, width, isLoading, children? }`. |
 | `mountError` | `onRender(props: IRuntimeMountErrorRenderProps)` | an `ErrorMessageBar` | Failed first load. Props: `{ title, details?, onOpenDetails?, onRetry? }`. |
-| `executeError` | `onRender({ failures, onDismiss })` | `RuntimeExecuteErrorComponents` (error dialog) | Failed reloads and commands. |
-| `container` | `onRender(props: HTMLAttributes<HTMLDivElement>)` | `RuntimeHostUiContainerComponents` | The ribbon's box. |
-| `loadingOverlay` | `onRender`, `onRenderSpinner`, `onRenderText` | `LoadingOverlayComponents` | While `ribbon.loading` is shown (your own `execute`/`loading.show`; the ribbon's own reloads and commands run without it). |
+| `executeError` | `onRender({ failures, onDismiss })` | `<RuntimeHost.Ui.ErrorDialog {...props} />` | Failed reloads and commands. |
+| `container` | `onRender(props: HTMLAttributes<HTMLDivElement>)` | `<div {...props} />` | The ribbon's box. |
+| `loadingOverlay` | `onRender`, `onRenderSpinner`, `onRenderText` | `<Overlay {...props} />`, `<LoadingOverlay.Spinner />`, `<LoadingOverlay.Text {...props} />` | While `ribbon.loading` is shown (your own `execute`/`loading.show`; the ribbon's own reloads and commands run without it). |
 
 The commands reaching `commandBar.onRender` are already `IUiCommand`s: `key` = `id`, `text` = `label`, `title` = tooltip, `disabled` includes `disabled` prop and running state, `onExecute` runs the command through the runtime.
 
@@ -212,10 +210,10 @@ To draw every command icon-only by wrapping the default render:
 ```tsx
 const components: IRibbonComponents = {
     commandBar: {
-        onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: props.commands.map(command => ({ ...command, iconOnly: true, title: command.title ?? command.text })) }),
+        onRender: props => <Ribbon.Ui.CommandBar.Commands {...props} commands={props.commands.map(command => ({ ...command, iconOnly: true, title: command.title ?? command.text }))} />,
     },
     shimmer: {
-        onRender: props => RibbonUiShimmerComponents.onRender({ ...props, width: 80 }),
+        onRender: props => <Ribbon.Ui.Shimmer.Bar {...props} width={80} />,
     },
 }
 <Ribbon onLoad={loadCommands} components={components} />

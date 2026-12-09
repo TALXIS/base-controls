@@ -1,2 +1,2 @@
-export * from './GroupCell';
+export * from './Cell';
 export * from './components';

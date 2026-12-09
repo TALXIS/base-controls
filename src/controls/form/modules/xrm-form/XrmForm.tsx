@@ -1,22 +1,22 @@
-import { FormXmlForm } from '../../form-xml-form';
-import { Form } from "../../../../Form";
+import { FormRoot } from "../../Form";
+import { FormXmlForm } from './form-xml-form';
 import { useEventEmitter, useRerender } from "@core";
 import { usePcfContext } from "@pcf";
 import React from "react";
-import type { IXrmFormComponents, IXrmFormContext, IXrmFormProps } from '../../interfaces';
-import type { IXrmFormContextInternal } from '../../xrm-context/XrmFormContext';
-import { createXrmFormContext } from '../../xrm-context/XrmFormContext';
-import { XrmNotifications } from '../xrm-notifications';
-import { FormXmlContext, XrmFormContext } from '../context';
-import { XrmTabs } from '../xrm-tabs';
-import { XrmRibbon } from '../xrm-ribbon';
-import { IFormApi } from '../../../../interfaces';
-import { IFormApiInternal } from '../../../../runtime/FormApi';
-import { XrmFormComponentsContext } from './context';
-import { XrmFormComponents } from "./components";
+import type { IXrmFormComponents, IXrmFormContext, IXrmFormProps } from './interfaces';
+import type { IXrmFormContextInternal } from './xrm-context/XrmFormContext';
+import { createXrmFormContext } from './xrm-context/XrmFormContext';
+import { Notifications } from './adapters/notifications';
+import { FormXmlContext, XrmFormContext } from './adapters/root/context';
+import { Tabs } from './adapters/tabs';
+import { Ribbon } from './adapters/ribbon';
+import { IFormApi } from '../../interfaces';
+import { IFormApiInternal } from '../../runtime/FormApi';
+import { XrmFormComponentsContext } from './adapters/root/context';
+import { XrmFormComponents } from "./adapters/root/components";
 
-
-export const XrmForm = (props: IXrmFormProps) => {
+/** A `Form` laid out from a Dataverse FormXml, with a Microsoft-compatible form context. */
+export const XrmFormRoot = (props: IXrmFormProps) => {
     const components = {...XrmFormComponents, ...props.components};
     const [form, setForm] = React.useState<{ xmlModel: FormXmlForm, xrmFormContext: IXrmFormContextInternal } | null>(null);
     const pcfContext = usePcfContext();
@@ -38,7 +38,7 @@ export const XrmForm = (props: IXrmFormProps) => {
         props.onFormReady?.({ formContext, api });
     }
 
-    return <Form.Root
+    return <FormRoot
         onLoad={onLoad}
         enableAutoSave={props.enableAutoSave}
         onAfterSave={props.onAfterSave}
@@ -50,7 +50,7 @@ export const XrmForm = (props: IXrmFormProps) => {
         onValidationSummaryChanged={props.onValidationSummaryChanged}
     >
         {form && <XrmFormInternal formXmlModel={form.xmlModel} xrmFormContext={form.xrmFormContext} components={components} />}
-    </Form.Root>
+    </FormRoot>
 }
 
 const XrmFormInternal = ({
@@ -73,9 +73,9 @@ const XrmFormInternal = ({
     return <FormXmlContext.Provider value={formXmlModel}>
         <XrmFormContext.Provider value={xrmFormContext}>
             <XrmFormComponentsContext.Provider value={components}>
-                <XrmRibbon />
-                <XrmNotifications />
-                <XrmTabs />
+                <Ribbon />
+                <Notifications />
+                <Tabs />
             </XrmFormComponentsContext.Provider>
         </XrmFormContext.Provider>
     </FormXmlContext.Provider>

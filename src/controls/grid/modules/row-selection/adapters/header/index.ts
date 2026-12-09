@@ -1,2 +1,2 @@
-export * from './SelectionHeader';
+export * from './Header';
 export * from './components';

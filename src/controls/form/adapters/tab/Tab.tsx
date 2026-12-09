@@ -1,7 +1,10 @@
-import { FormUi, IFormUiTabProps } from "../../ui";
+import { FormUi } from "../../ui";
+import type { ITabProps as IUiTabProps } from "../../ui/tab";
 
-export type { IFormUiTabProps } from "../../ui";
+/** Props for `Form.Tab`. */
+export interface ITabProps extends IUiTabProps { }
 
-export const Tab = (props: IFormUiTabProps) => {
+/** One tab's columns, laid out by its width. */
+export const Tab = (props: ITabProps) => {
     return <FormUi.Tab {...props} />;
 };

@@ -1,14 +1,14 @@
 import React from 'react'
 import { Stack, Text, useTheme } from '@fluentui/react'
-import { Duration, FormUi, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, usePcfContext } from '@talxis/base-controls'
 
 const GridExample = () => {
     const context = usePcfContext()
     const theme = useTheme()
     const [minutes, setMinutes] = React.useState<number | null>(null)
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label="Sourdough loaf">
-            <FormUi.Cell id="baking" label="Baking time">
+        <Form.Ui.Section label="Sourdough loaf">
+            <Form.Ui.Cell id="baking" label="Baking time">
                 <Duration
                     context={context}
                     parameters={{
@@ -24,7 +24,7 @@ const GridExample = () => {
                             <Text variant="small" styles={{ root: { color: theme.semanticColors.bodySubtext } }}>{option?.key} min</Text>
                         </Stack>,
                     })} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

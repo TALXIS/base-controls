@@ -1,14 +1,14 @@
-# XrmForm
+# Form.Xrm
 
-`XrmForm` builds on top of the base `Form` runtime, exposes a Microsoft form-context-compatible `formContext`, and is meant to be manipulated in the same fashion as an MDA form while using FormXml-driven layout.
+`Form.Xrm` builds on top of the base `Form` runtime, exposes a Microsoft form-context-compatible `formContext`, and is meant to be manipulated in the same fashion as an MDA form while using FormXml-driven layout.
 
-## What `XrmForm` adds
+## What `Form.Xrm` adds
 
 The layout is driven from FormXml. `onLoad` resolves the record to edit and the FormXml; saving calls `record.save()`.
 
 ## Host note
 
-`XrmForm` also relies on the shared PCF-context abstraction.
+`Form.Xrm` also relies on the shared PCF-context abstraction.
 
 - In **non-PCF hosts**, wrap usage in `PcfContextProvider`.
 - In **PCF hosts**, pass the host `context` into `PcfContextProvider`.
@@ -17,7 +17,7 @@ The layout is driven from FormXml. `onLoad` resolves the record to edit and the 
 import { PcfContextProvider } from "@talxis/base-controls";
 
 <PcfContextProvider context={context}>
-  <XrmForm onLoad={onLoad} />
+  <Form.Xrm onLoad={onLoad} />
 </PcfContextProvider>
 ```
 
@@ -26,7 +26,7 @@ Lookup fields currently only work in environments where `window.Xrm` is availabl
 ## Basic usage
 
 ```tsx
-import { XrmForm, createMemoryRecord } from "@talxis/base-controls";
+import { Form, createMemoryRecord } from "@talxis/base-controls";
 
 //runs on mount and on `reload()`; remount with a `key` to load another record
 const onLoad = async () => ({
@@ -40,7 +40,7 @@ const onLoad = async () => ({
 
 export const AccountXrmForm = () => {
   return (
-    <XrmForm
+    <Form.Xrm
       onLoad={onLoad}
       onFormReady={({ formContext, api }) => {
         console.log(formContext.data.entity.getId());
@@ -167,7 +167,7 @@ Execution-context support is currently very limited. In most handlers it is effe
 
 ## Public React events
 
-`XrmForm` forwards the same public React events as the base `Form` runtime:
+`Form.Xrm` forwards the same public React events as the base `Form` runtime:
 
 - `onBeforeSave`
 - `onAfterSave`

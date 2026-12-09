@@ -2,26 +2,26 @@ import { IEventSubscriber, HookRegistry, IHookPoint } from "@core";
 import { LabelsOf } from "@labels";
 import { createElement } from "react";
 import type { IUiCommand } from "@ui/slots";
-import { ColumnFilter, DataTypes, FieldValue, Filtering, IColumn, IInternalDataProvider, IRecord, Type as FilterType, EventEmitter, IEventEmitter } from "@talxis/client-libraries";
+import { ColumnFilter, DataTypes, FieldValue, Filtering as ProviderFiltering, IColumn, IInternalDataProvider, IRecord, Type as FilterType, EventEmitter, IEventEmitter } from "@talxis/client-libraries";
 import { IParameters } from "@pcf/interfaces";
 import { GRID_FILTERING_LABELS } from "./labels";
 import { GridFilteringIconComponents, IGridFilteringComponents } from "./components";
-import { FilterCalloutHost } from "./adapters/filter-callout-host/FilterCalloutHost";
-import { IGridColumnHeader } from "../../adapters/column-header/root/GridColumnHeader";
-import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/GridColumnHeaders";
+import { CalloutHost } from "./adapters/callout-host/CalloutHost";
+import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
+import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
 import { IGridFilteringServiceRegistry } from "./interfaces";
-import { IGridSurface } from "../../adapters/surfaces/GridSurfaces";
+import { IGridSurface } from "../../adapters/surfaces/Surfaces";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 
 declare module "../../interfaces" {
     interface IGridModuleMap {
         /** Filtering the grid by a column. */
-        filtering: IGridFiltering;
+        filtering: IFiltering;
     }
 }
 
 /** What changed about the filter a column header has open. */
-export interface IGridFilteringEvents {
+export interface IFilteringEvents {
     /** A column's filter was opened. */
     onFilterOpened: (columnName: string) => void;
     /** Whatever was open was closed. */
@@ -44,22 +44,22 @@ export interface IGridFilterControlHookParameters {
 /** A hook over the parameters a filter control is handed. */
 export type GridFilterControlParametersHook = (result: { parameters: IParameters }, parameters: IGridFilterControlHookParameters) => void;
 
-export interface IGridFilteringParameters {
+export interface IFilteringParameters {
     /** This module's own locator. */
     services: IGridFilteringServiceRegistry;
 }
 
-export interface IGridFilteringHooks {
+export interface IFilteringHooks {
     /** The parameters the filter callout's controls are handed. */
     readonly filterControlParameters: IHookPoint<GridFilterControlParametersHook>;
 }
 
 /** Filtering the grid by a column. */
-export interface IGridFiltering {
+export interface IFiltering {
     /** Subscribe to the filter callout's events. */
-    readonly events: IEventSubscriber<IGridFilteringEvents>;
+    readonly events: IEventSubscriber<IFilteringEvents>;
     /** The filters applied, column by column. */
-    getFiltering(): Filtering;
+    getFiltering(): ProviderFiltering;
     /** Whether the user may filter by the column. */
     isColumnFilterable(column: IColumn): boolean;
     /** Whether the grid is filtered by the column. */
@@ -72,7 +72,7 @@ export interface IGridFiltering {
     openFilter(columnName: string, target?: HTMLElement): void;
     /** Closes the filter callout. */
     closeFilter(): void;
-    readonly hooks: IGridFilteringHooks;
+    readonly hooks: IFilteringHooks;
     /** Which column's filter callout is open, if any. */
     getOpenColumnName(): string | undefined;
     /** What the open filter is drawn against: the header it was opened from. */
@@ -83,19 +83,19 @@ export interface IGridFiltering {
     readonly components: IGridFilteringComponents;
 }
 
-export class GridFiltering implements IGridFiltering {
+export class Filtering implements IFiltering {
     private _services: IGridFilteringServiceRegistry;
-    private _filtering: Filtering;
-    public readonly events: IEventEmitter<IGridFilteringEvents> = new EventEmitter<IGridFilteringEvents>();
+    private _filtering: ProviderFiltering;
+    public readonly events: IEventEmitter<IFilteringEvents> = new EventEmitter<IFilteringEvents>();
     private _openColumnName?: string;
     private _openTarget?: HTMLElement;
     public readonly hooks = {
         filterControlParameters: new HookRegistry<GridFilterControlParametersHook>(),
     };
 
-    constructor(parameters: IGridFilteringParameters) {
+    constructor(parameters: IFilteringParameters) {
         this._services = parameters.services;
-        this._filtering = new Filtering(this._provider, FieldValue);
+        this._filtering = new ProviderFiltering(this._provider, FieldValue);
         this._addHooks();
     }
 
@@ -130,10 +130,10 @@ export class GridFiltering implements IGridFiltering {
     }
 
     private _onSurfaces = (surfaces: IGridSurface[]): void => {
-        surfaces.push({ key: 'filterCallout', onRender: () => createElement(FilterCalloutHost) });
+        surfaces.push({ key: 'filterCallout', onRender: () => createElement(CalloutHost) });
     };
 
-    public getFiltering(): Filtering {
+    public getFiltering(): ProviderFiltering {
         return this._filtering;
     }
 
@@ -185,7 +185,7 @@ export class GridFiltering implements IGridFiltering {
     }
 
     /** What a column's menu offers: opening the filter, and clearing it. */
-    private _onMenuSection = (sections: IColumnMenuSection[], header: IGridColumnHeader): void => {
+    private _onMenuSection = (sections: IColumnMenuSection[], header: IColumnHeader): void => {
         const column = header.getColumn();
         if (!column || !this.isColumnFilterable(column)) {
             return;
@@ -209,7 +209,7 @@ export class GridFiltering implements IGridFiltering {
     };
 
     /** The funnel, while a filter is applied to the dataset. */
-    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader): void => {
+    private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IColumnHeader): void => {
         const column = header.getColumn();
         if (!column || !this.isFiltered(column)) {
             return;

@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, DatasetControl, IGrid } from '@talxis/base-controls'
 import { createSalesProvider } from './sales'
 
 const onSetup = (grid: IGrid) => {
@@ -11,6 +11,6 @@ const onSetup = (grid: IGrid) => {
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createSalesProvider() })}>
     <DatasetControl.Body>
-        <ClientSideGrid onSetup={onSetup} />
+        <Grid.ClientSide onSetup={onSetup} />
     </DatasetControl.Body>
 </DatasetControl>

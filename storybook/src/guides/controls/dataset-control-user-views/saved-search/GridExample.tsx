@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createLocalStorageUserQueriesModule, createSortingModule, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, createLocalStorageUserQueriesModule, createSortingModule, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 import { getView, VIEWS } from './views'
 
@@ -42,6 +42,6 @@ const GridExample = () => <DatasetControl onLoad={loadEmployees} modules={[userV
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createSortingModule()]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createSortingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

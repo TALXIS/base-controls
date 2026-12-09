@@ -3,20 +3,20 @@ import { ITheme } from "@theme";
 import { CellCommands } from "../commands/CellCommands";
 import { CellContainer } from "../container/CellContainer";
 import { CellControl } from "../control/CellControl";
-import { CellColumnControl } from "../column-control/CellColumnControl";
-import { CellFieldError } from "../field-error/CellFieldError";
+import { ColumnControl } from "../column-control/ColumnControl";
+import { FieldError } from "../field-error/FieldError";
 import { CellLoading } from "../loading/CellLoading";
-import { CellLockIcon } from "../lock-icon/CellLockIcon";
+import { LockIcon } from "../lock-icon/LockIcon";
 import { CellRoot } from "../root/CellRoot";
-import { CellTheme } from "../theme/CellTheme";
-import { CellResizeGrip } from "../resize-grip/CellResizeGrip";
+import { CellThemeAdapter } from "../theme/CellThemeAdapter";
+import { ResizeGrip } from "../resize-grip/ResizeGrip";
 import { hasResizeGrip } from "../resize-grip/hasResizeGrip";
-import { ICellRendererComponents } from "./components";
+import { IGridCellRendererComponents } from "./components";
 
 export interface ICellRendererProps extends ICellRendererParams {
     /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
     theme?: ITheme;
-    components?: ICellRendererComponents;
+    components?: IGridCellRendererComponents;
 }
 
 /** A cell of the grid: what it draws, what it says about it, and what it offers to do. */
@@ -24,20 +24,20 @@ export const CellRenderer = (props: ICellRendererProps) => {
     const components = props.components ?? {};
     const content = <CellContainer components={components.container}>
         <CellLoading components={components.loading}>
-            <CellLockIcon components={components.lockIcon} />
+            <LockIcon components={components.lockIcon} />
             <CellControl components={components.control}>
-                <CellColumnControl components={components.columnControl} />
+                <ColumnControl components={components.columnControl} />
             </CellControl>
             <CellCommands components={components.commands} />
-            <CellFieldError components={components.fieldError} />
+            <FieldError components={components.fieldError} />
         </CellLoading>
     </CellContainer>;
 
     return <CellRoot {...props}>
-        <CellTheme theme={props.theme}>
+        <CellThemeAdapter theme={props.theme}>
             {hasResizeGrip(props.colDef)
-                ? <CellResizeGrip components={components.resizeGrip}>{content}</CellResizeGrip>
+                ? <ResizeGrip components={components.resizeGrip}>{content}</ResizeGrip>
                 : content}
-        </CellTheme>
+        </CellThemeAdapter>
     </CellRoot>;
 };

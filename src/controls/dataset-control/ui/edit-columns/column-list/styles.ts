@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiEditColumnsColumnListStyles = () => mergeStyleSets({
+export const getColumnListStyles = () => mergeStyleSets({
     editColumnsColumnList: {
         display: 'flex',
         flexDirection: 'column',

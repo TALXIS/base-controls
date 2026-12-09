@@ -1,5 +1,5 @@
 import React from 'react'
-import { createMemoryTaskChecklistModule, DatasetControl, IMemoryTaskChecklistItem, ITaskGridLoadResult, ITaskRuntime, MemoryTable, Panel, TASK_CHECKLIST_COLUMN_NAME, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createMemoryTaskChecklistModule, DatasetControl, IMemoryTaskChecklistItem, ITaskGridLoadResult, ITaskRuntime, MemoryTable, Panel, TASK_CHECKLIST_COLUMN_NAME, TaskGrid } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { ITEMS } from './items'
@@ -36,11 +36,11 @@ const GridExample = () => {
     }
 
     return <>
-        <TaskDatasetControl onLoad={loadTasks} modules={taskModules} height='360px'>
+        <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} height='360px'>
             <DatasetControl.Body>
                 <TaskGrid defaultExpandedLevel={0} />
             </DatasetControl.Body>
-        </TaskDatasetControl>
+        </TaskGrid.DatasetControl>
         <Panel isOpen={!!opened} headerText={opened && tasks.getRow(opened.taskId)?.subject} isLightDismiss onDismiss={closeChecklist}>
             {opened && <TaskChecklist taskId={opened.taskId} items={items} />}
         </Panel>

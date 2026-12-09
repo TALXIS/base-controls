@@ -1,6 +1,6 @@
 import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
-import { GridFiltering } from "./GridFiltering";
+import { Filtering } from "./Filtering";
 import { IGridFilteringServiceMap } from "./interfaces";
 import { IGridFilteringComponents } from "./components";
 
@@ -18,6 +18,6 @@ export const createFilteringModule = (parameters?: IFilteringModuleParameters): 
         const services = new ServiceRegistry<IGridFilteringServiceMap>();
         services.provide('gridServices', gridServices);
         services.provide('components', parameters?.components ?? {});
-        return new GridFiltering({ services });
+        return new Filtering({ services });
     },
 });

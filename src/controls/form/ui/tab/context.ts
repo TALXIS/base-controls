@@ -1,7 +1,7 @@
 import * as React from "react";
-import type { IFormUiTabProps } from "./Tab";
+import type { ITabProps } from "./Tab";
 
-export interface ITabContext extends IFormUiTabProps {
+export interface ITabContext extends ITabProps {
     columnsPerRow: number;
 }
 

@@ -7,7 +7,7 @@ const GRID_ROW_ID_ATTRIBUTE = 'row-id';
 const getGridRowSelector = (taskId?: string): string => `.ag-row[${GRID_ROW_ID_ATTRIBUTE}${taskId === undefined ? '' : `="${CSS.escape(taskId)}"`}]`;
 
 /** Hovering a task on either side highlights its row on both. */
-export class GridGanttHoverSync {
+export class HoverSync {
     private _gridRoot: HTMLElement;
     private _chartArea: HTMLElement;
     //a rule survives the chart redrawing its rows

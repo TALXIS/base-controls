@@ -1,25 +1,15 @@
-import { ICellUiContainerComponents } from '../../../../../ui/cells';
-import { IRecordSaveUiIndicatorComponents, RecordSaveUiIndicator } from './indicator';
-import { IRecordSaveUiErrorCalloutComponents, RecordSaveUiErrorCallout } from './error-callout';
+import { SaveIndicator } from './record-save/indicator';
+import { ErrorCallout } from './record-save/error-callout';
 
-export * from './indicator';
-export * from './error-callout';
-
-/** What draws a record's save status, and nothing that knows which record. */
-export interface IRecordSaveUi {
-    Indicator: typeof RecordSaveUiIndicator;
-    ErrorCallout: typeof RecordSaveUiErrorCallout;
-}
-
-export const RecordSaveUi: IRecordSaveUi = {
-    Indicator: RecordSaveUiIndicator,
-    ErrorCallout: RecordSaveUiErrorCallout,
+export const EditingUi = {
+    /** What draws a record's save status, and nothing that knows which record. */
+    RecordSave: {
+        /** What says the record is saving or how its save went, with the pieces its slots draw. */
+        Indicator: SaveIndicator,
+        /** What a row says when its record refused to save, with the pieces its slots draw. */
+        ErrorCallout,
+    },
 };
 
-/** The replaceable pieces a record's save status is drawn with, by the part they belong to. */
-export interface IRecordSaveUiComponents {
-    /** The element the indicator is drawn in, where it is drawn in a cell of its own. */
-    container?: Partial<ICellUiContainerComponents>;
-    indicator?: Partial<IRecordSaveUiIndicatorComponents>;
-    errorCallout?: Partial<IRecordSaveUiErrorCalloutComponents>;
-}
+/** The editing module's parts as plain UI, with no grid behind them. */
+export type IEditingUi = typeof EditingUi;

@@ -1,1 +1,1 @@
-export * from './TaskTooltipEndDate';
+export * from './EndDate';

@@ -1,21 +1,22 @@
 import { useEffect, useState } from "react";
 import type { IUiCommandGroup } from "@ui/slots";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
-import { IGridColumnHeaderEvents } from "../root/GridColumnHeader";
+import { IColumnHeaderEvents } from "../root/ColumnHeader";
 import { useGridColumnHeader } from "../root/context";
-import { ColumnHeaderUi, IColumnHeaderUiMenuComponents } from "../../../ui/column-header";
+import { IHeaderMenuComponents } from "../../../ui/column-header/menu";
+import { GridUi } from "../../../ui";
 
-export interface IColumnHeaderMenuProps {
-    components?: Partial<IColumnHeaderUiMenuComponents>;
+export interface IHeaderMenuProps {
+    components?: Partial<IHeaderMenuComponents>;
 }
 
 /** What a column header opens over the grid: everything the modules offer for its column. */
-export const ColumnHeaderMenu = (props: IColumnHeaderMenuProps) => {
+export const HeaderMenu = (props: IHeaderMenuProps) => {
     const header = useGridColumnHeader();
     //worked out when the menu opens, not for every header the grid draws
     const [groups, setGroups] = useState<IUiCommandGroup[]>();
 
-    useEventEmitter<IGridColumnHeaderEvents>(header.events, 'onMenuVisibilityChanged', isOpen => {
+    useEventEmitter<IColumnHeaderEvents>(header.events, 'onMenuVisibilityChanged', isOpen => {
         setGroups(isOpen ? header.getMenuSections() : undefined);
     });
 
@@ -35,5 +36,5 @@ export const ColumnHeaderMenu = (props: IColumnHeaderMenuProps) => {
     }, [header]);
 
     //the menu belongs to the whole element AG Grid draws the header in
-    return <ColumnHeaderUi.Menu groups={groups} anchor={header.getElement()} onDismiss={() => header.closeMenu()} components={props.components} />;
+    return <GridUi.ColumnHeader.Menu groups={groups} anchor={header.getElement()} onDismiss={() => header.closeMenu()} components={props.components} />;
 };

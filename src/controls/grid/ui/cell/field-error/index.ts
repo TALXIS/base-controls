@@ -1,2 +1,2 @@
-export * from './CellUiFieldError';
+export * from './FieldError';
 export * from './components';

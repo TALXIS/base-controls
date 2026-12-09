@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getGroupingUiExpandCollapseStyles = () => mergeStyleSets({
+export const getExpandCollapseStyles = () => mergeStyleSets({
     root: {
         display: 'flex',
         justifyContent: 'center',

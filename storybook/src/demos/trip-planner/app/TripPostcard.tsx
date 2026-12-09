@@ -11,7 +11,7 @@ const TripPostcard = () => {
 
     return <>
         <Map.Popup.Header statusColumnName='status' />
-        <Map.Popup.Body>
+        <Map.Ui.Popup.Body>
             <Map.Popup.FieldList>
                 <Map.Popup.Field columnName='country' iconName='Flag' />
                 {/* Field.Value: Map.Popup.Field would format 1958 as 1,958 */}
@@ -19,12 +19,12 @@ const TripPostcard = () => {
                 <Map.Popup.Field columnName='population' iconName='People' />
                 <Field.Progress percent={share} text={`${formatting.formatPercent(share / 100, 0)} of ${largest.getFormattedValue('name')}`} />
             </Map.Popup.FieldList>
-        </Map.Popup.Body>
-        <Map.Popup.Footer>
-            <Map.Popup.Footer.End>
+        </Map.Ui.Popup.Body>
+        <Map.Ui.Popup.Footer>
+            <Map.Ui.Popup.Footer.End>
                 <Link onClick={toggle}>{isSelected ? 'Deselect' : 'Select'}</Link>
-            </Map.Popup.Footer.End>
-        </Map.Popup.Footer>
+            </Map.Ui.Popup.Footer.End>
+        </Map.Ui.Popup.Footer>
     </>
 }
 

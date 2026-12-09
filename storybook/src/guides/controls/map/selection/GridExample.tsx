@@ -1,5 +1,5 @@
 import React from 'react'
-import { DatasetControl, LeafletMap, useDataProviderEvents } from '@talxis/base-controls'
+import { Map, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
 import { DefaultButton, Stack, Text } from '@fluentui/react'
 import { loadVenues } from './venues'
 import { VenuePin, VenuePopup } from './VenueMarker'
@@ -16,10 +16,10 @@ const Roadshow = () => {
 }
 
 const GridExample = () => <DatasetControl onLoad={loadVenues}>
-    <LeafletMap
+    <Map.Leaflet
         fieldMapping={FIELD_MAPPING}
         height='480px'
         components={{ marker: { pin: { onRenderPin: props => <VenuePin {...props} /> }, popup: { onRender: () => <VenuePopup /> } } }}>
         <Roadshow />
-    </LeafletMap>
+    </Map.Leaflet>
 </DatasetControl>

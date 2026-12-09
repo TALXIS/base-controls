@@ -2,13 +2,13 @@ import type { ITheme } from "@fluentui/react";
 import type { IColumn, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
 import type { IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator, IServiceRegistry, IStateStore } from "@core";
 import type { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
-import type { IDatasetControlViewSwitcher } from "../adapters/view-switcher/DatasetControlViewSwitcher";
-import type { IDatasetControlQuickFind } from "../adapters/quick-find/DatasetControlQuickFind";
-import type { IDatasetControlPagination } from "../adapters/pagination/DatasetControlPagination";
-import type { IDatasetControlPageSizeSwitcher } from "../adapters/page-size-switcher/DatasetControlPageSizeSwitcher";
-import type { IDatasetControlEditColumns } from "../adapters/edit-columns/DatasetControlEditColumns";
+import type { IViewSwitcher } from "../adapters/view-switcher/ViewSwitcher";
+import type { IQuickFind } from "../adapters/quick-find/QuickFind";
+import type { IPagination } from "../adapters/pagination/Pagination";
+import type { IPageSizeSwitcher } from "../adapters/page-size-switcher/PageSizeSwitcher";
+import type { IEditColumns } from "../adapters/edit-columns/EditColumns";
 import type { IRibbon } from "@controls/ribbon";
-import type { DatasetControlSurfaces, IDatasetControlSurfaces } from "../adapters/surfaces/DatasetControlSurfaces";
+import type { Surfaces, IDatasetControlSurfaces } from "../adapters/surfaces/Surfaces";
 import type { IDatasetControlStore } from "./DatasetControlStore";
 
 /** A header views are listed under in the view switcher. */
@@ -66,17 +66,17 @@ export type IDatasetControlResolvedView<TData = unknown> = IDatasetControlView &
 /** The parts rendered inside the control, each there only while it is rendered. */
 export interface IDatasetControlPartMap extends IRuntimePartMap {
     /** `DatasetControl.ViewSwitcher`. */
-    viewSwitcher: IDatasetControlViewSwitcher;
+    viewSwitcher: IViewSwitcher;
     /** `DatasetControl.Ribbon`. */
     ribbon: IRibbon;
     /** `DatasetControl.QuickFind`. */
-    quickFind: IDatasetControlQuickFind;
+    quickFind: IQuickFind;
     /** `DatasetControl.Pagination`. */
-    pagination: IDatasetControlPagination;
+    pagination: IPagination;
     /** `DatasetControl.PageSizeSwitcher`. */
-    pageSizeSwitcher: IDatasetControlPageSizeSwitcher;
+    pageSizeSwitcher: IPageSizeSwitcher;
     /** `DatasetControl.EditColumns`. */
-    editColumns: IDatasetControlEditColumns;
+    editColumns: IEditColumns;
 }
 
 /** The modules a DatasetControl loaded, by name; each module adds its own entry. */
@@ -93,17 +93,17 @@ export interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The parts rendered inside the control. */
     readonly parts: IRuntimeParts<IDatasetControlPartMap>;
     /** `DatasetControl.ViewSwitcher`; throws while it is not drawn, so read it from `onReady` on. */
-    readonly viewSwitcher: IDatasetControlViewSwitcher;
+    readonly viewSwitcher: IViewSwitcher;
     /** `DatasetControl.Ribbon`; throws while it is not drawn, so read it from `onReady` on. */
     readonly ribbon: IRibbon;
     /** `DatasetControl.QuickFind`; throws while it is not drawn, so read it from `onReady` on. */
-    readonly quickFind: IDatasetControlQuickFind;
+    readonly quickFind: IQuickFind;
     /** `DatasetControl.Pagination`; throws while it is not drawn, so read it from `onReady` on. */
-    readonly pagination: IDatasetControlPagination;
+    readonly pagination: IPagination;
     /** `DatasetControl.PageSizeSwitcher`; throws while it is not drawn, so read it from `onReady` on. */
-    readonly pageSizeSwitcher: IDatasetControlPageSizeSwitcher;
+    readonly pageSizeSwitcher: IPageSizeSwitcher;
     /** `DatasetControl.EditColumns`; throws while it is not drawn, so read it from `onReady` on. */
-    readonly editColumns: IDatasetControlEditColumns;
+    readonly editColumns: IEditColumns;
     /** The modules the control loaded, by name. */
     readonly modules: IDatasetControlModuleLocator;
     /** What modules draw in the control. */
@@ -139,7 +139,7 @@ export interface IDatasetControlServiceMap {
     /** The store `onLoad` returned. */
     store: IDatasetControlStore;
     labels: Pick<LabelsService, 'getLabels'>;
-    surfaces: DatasetControlSurfaces;
+    surfaces: Surfaces;
 }
 
 export type IDatasetControlServiceRegistry = IServiceRegistry<IDatasetControlServiceMap>;

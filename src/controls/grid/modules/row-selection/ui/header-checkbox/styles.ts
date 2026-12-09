@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getRowSelectionUiHeaderCheckboxStyles = () => mergeStyleSets({
+export const getHeaderCheckboxStyles = () => mergeStyleSets({
     container: {
         flexGrow: 1,
         display: 'flex',

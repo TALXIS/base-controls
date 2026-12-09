@@ -1,7 +1,7 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
 import { IAlignment } from "@core";
 
-export const getCellUiLockIconStyles = (theme: ITheme, alignment: IAlignment) => mergeStyleSets({
+export const getLockIconStyles = (theme: ITheme, alignment: IAlignment) => mergeStyleSets({
     root: {
         display: 'flex',
         alignItems: 'center',

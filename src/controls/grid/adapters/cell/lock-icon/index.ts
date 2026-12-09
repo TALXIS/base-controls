@@ -1,1 +1,1 @@
-export * from './CellLockIcon';
+export * from './LockIcon';

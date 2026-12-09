@@ -1,2 +1,2 @@
-export * from './LookupManyUiEditorPopup';
+export * from './EditorPopup';
 export * from './components';

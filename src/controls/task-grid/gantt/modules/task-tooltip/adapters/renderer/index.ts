@@ -1,2 +1,2 @@
-export * from './TaskTooltipRenderer';
+export * from './Renderer';
 export * from './components';

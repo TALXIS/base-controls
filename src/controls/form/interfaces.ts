@@ -97,7 +97,7 @@ export interface IFormLoadResult {
 }
 
 /**
- * Props for the React-composed `Form.Root` runtime.
+ * Props for the React-composed `Form` runtime.
  */
 export interface IFormProps extends Partial<IFormEventProps> {
     /** Runs on mount and on `reload()`; remount with a `key` to load another record. */

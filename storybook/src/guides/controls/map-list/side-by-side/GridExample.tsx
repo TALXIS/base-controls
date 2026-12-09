@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, IGrid, ILeaflet, IMap, LeafletMap } from '@talxis/base-controls'
+import { Map, Grid, createRowSelectionModule, DatasetControl, IGrid, ILeaflet, IMap } from '@talxis/base-controls'
 import { Stack } from '@fluentui/react'
 import { loadStores } from './stores'
 import { SelectedPin } from './SelectedPin'
@@ -29,10 +29,10 @@ const GridExample = () => {
         <DatasetControl.Body>
             <Stack horizontal wrap tokens={{ childrenGap: 12 }}>
                 <Stack.Item grow styles={{ root: { flexBasis: 340 } }}>
-                    <ClientSideGrid onSetup={onGridSetup} modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+                    <Grid.ClientSide onSetup={onGridSetup} modules={[createRowSelectionModule({ mode: 'multiple' })]} />
                 </Stack.Item>
                 <Stack.Item grow styles={{ root: { flexBasis: 340 } }}>
-                    <LeafletMap
+                    <Map.Leaflet
                         fieldMapping={FIELD_MAPPING}
                         height='360px'
                         onReady={map => mapRef.current = map}

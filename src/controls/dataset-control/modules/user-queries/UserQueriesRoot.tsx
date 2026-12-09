@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useEventEmitter } from "@core";
 import { useLabels } from "@labels";
-import { useDatasetControl } from "../../../../adapters/root/context";
-import type { IDatasetControlUserQueriesEvents } from "../../DatasetControlUserQueries";
-import { USER_QUERIES_LABELS } from "../../labels";
-import { IUserQueriesUiManageViewsPanelComponents, UserQueriesUiManageViewsPanel } from "../../ui";
-import { IManageViewsComponents, ManageViews } from "../manage-views";
+import { useDatasetControl } from "../../adapters/root/context";
+import type { IUserQueriesEvents } from "./UserQueries";
+import { USER_QUERIES_LABELS } from "./labels";
+import { IManageViewsPanelComponents } from "./ui/manage-views-panel";
+import { IManageViewsComponents, ManageViews } from "./adapters/manage-views";
+import { UserQueriesUi } from "./ui";
 
 /** Replacements for the user queries' UI. */
 export interface IUserQueriesComponents {
-    manageViewsPanel?: Partial<IUserQueriesUiManageViewsPanelComponents>;
+    manageViewsPanel?: Partial<IManageViewsPanelComponents>;
     /** What the panel holds: the control the views are listed in, and its grid. */
     manageViews?: IManageViewsComponents;
 }
@@ -20,7 +21,7 @@ export interface IUserQueriesProps {
 }
 
 /** The Manage views panel the module's command opens; goes inside `DatasetControl.ViewSwitcher`. */
-export const UserQueries = (props: IUserQueriesProps) => {
+export const UserQueriesRoot = (props: IUserQueriesProps) => {
     const runtime = useDatasetControl();
     const userQueries = runtime.modules.find('userQueries');
     if (!userQueries) {
@@ -29,7 +30,7 @@ export const UserQueries = (props: IUserQueriesProps) => {
     const [isManaging, setIsManaging] = useState(false);
     const labels = useLabels(USER_QUERIES_LABELS);
 
-    useEventEmitter<IDatasetControlUserQueriesEvents>(userQueries.events, 'onManageRequested', () => setIsManaging(true));
+    useEventEmitter<IUserQueriesEvents>(userQueries.events, 'onManageRequested', () => setIsManaging(true));
 
     //the switcher lists the views as they were when the control loaded
     const close = async () => {
@@ -40,11 +41,11 @@ export const UserQueries = (props: IUserQueriesProps) => {
     if (!isManaging) {
         return null;
     }
-    return <UserQueriesUiManageViewsPanel
+    return <UserQueriesUi.ManageViewsPanel
         title={labels.get('userQueries.manageViews')}
         closeText={labels.get('userQueries.close')}
         onDismiss={close}
         components={props.components?.manageViewsPanel}>
         <ManageViews components={props.components?.manageViews} />
-    </UserQueriesUiManageViewsPanel>;
+    </UserQueriesUi.ManageViewsPanel>;
 };

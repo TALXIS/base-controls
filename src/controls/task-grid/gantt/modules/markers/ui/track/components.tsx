@@ -1,5 +1,6 @@
+import { TrackBox } from "./box";
 /** What the marker's track is handed. */
-export interface IMarkerUiTrackRenderProps {
+export interface ITrackRenderProps {
     className: string;
     /** The height of the time scale it starts under. */
     scaleHeight: number;
@@ -7,12 +8,12 @@ export interface IMarkerUiTrackRenderProps {
 }
 
 /** The replaceable pieces of the track a marker's line runs in. */
-export interface IMarkerUiTrackComponents {
-    /** Runs from the scale's bottom edge to the bottom of the timeline. */
-    onRender: (props: IMarkerUiTrackRenderProps) => JSX.Element | null;
+export interface ITrackComponents {
+    /** Runs from the scale's bottom edge to the bottom of the timeline; defaults to `TaskGantt.Markers.Ui.Track.Box`. */
+    onRender: (props: ITrackRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IMarkerUiTrackComponents}. */
-export const MarkerUiTrackComponents: IMarkerUiTrackComponents = {
-    onRender: props => <div className={props.className} style={{ top: props.scaleHeight }}>{props.children}</div>,
+/** The defaults for {@link ITrackComponents}. */
+export const TrackComponents: ITrackComponents = {
+    onRender: props => <TrackBox {...props} />,
 };

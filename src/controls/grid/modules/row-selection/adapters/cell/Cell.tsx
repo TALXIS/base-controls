@@ -1,32 +1,32 @@
 import { ICellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { ITheme } from "@theme";
-import { CellRoot } from "../../../../adapters/cells/root/CellRoot";
-import { CellTheme } from "../../../../adapters/cells/theme/CellTheme";
-import { CellContainer } from "../../../../adapters/cells/container/CellContainer";
-import { CellEmptyRenderer } from "../../../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
-import { SelectionCheckbox } from "../selection-checkbox/SelectionCheckbox";
-import { ISelectionCellComponents } from "./components";
+import { CellRoot } from "../../../../adapters/cell/root/CellRoot";
+import { CellThemeAdapter } from "../../../../adapters/cell/theme/CellThemeAdapter";
+import { CellContainer } from "../../../../adapters/cell/container/CellContainer";
+import { EmptyRenderer } from "../../../../adapters/cell/empty-renderer/EmptyRenderer";
+import { Checkbox } from "../checkbox/Checkbox";
+import { ICellComponents } from "./components";
 
-export interface ISelectionCellProps extends ICellRendererParams<IRecord> {
+export interface ICellProps extends ICellRendererParams<IRecord> {
     /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
     theme?: ITheme;
-    components?: ISelectionCellComponents;
+    components?: ICellComponents;
 }
 
 /** The row's checkbox. */
-export const SelectionCell = (props: ISelectionCellProps) => {
+export const Cell = (props: ICellProps) => {
     const components = props.components ?? {};
 
     //a pinned row is no record to select
     if (props.node.rowPinned) {
-        return <CellEmptyRenderer {...props} />;
+        return <EmptyRenderer {...props} />;
     }
     return <CellRoot {...props}>
-        <CellTheme theme={props.theme}>
+        <CellThemeAdapter theme={props.theme}>
             <CellContainer components={components.container}>
-                <SelectionCheckbox components={components.checkbox} />
+                <Checkbox components={components.checkbox} />
             </CellContainer>
-        </CellTheme>
+        </CellThemeAdapter>
     </CellRoot>;
 };

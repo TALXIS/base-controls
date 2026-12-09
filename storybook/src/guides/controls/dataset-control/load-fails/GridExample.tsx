@@ -1,6 +1,6 @@
 import React from 'react'
 import { Toggle } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { createInvoicesProvider } from './invoices'
 
 const GridExample = () => {
@@ -21,7 +21,7 @@ const GridExample = () => {
         <Toggle label='Invoice service' inlineLabel onText='Up' offText='Down' checked={isServiceUp} onChange={(_, checked) => setIsServiceUp(!!checked)} />
         <DatasetControl onLoad={loadInvoices}>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors />
+                <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl>
     </>

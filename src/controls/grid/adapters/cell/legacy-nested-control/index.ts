@@ -1,1 +1,1 @@
-export * from './CellLegacyNestedControl';
+export * from './LegacyNestedControl';

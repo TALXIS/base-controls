@@ -1,15 +1,20 @@
 import { useMemo } from "react";
-import { IRowUiLoadingComponents, RowUiLoadingComponents } from "./components";
-import { getRowUiLoadingStyles } from "./styles";
+import { IRowLoadingComponents, RowLoadingComponents } from "./components";
+import { getRowLoadingStyles } from "./styles";
+import { LoadingShimmer } from "./shimmer";
 
-export interface IRowUiLoadingProps {
-    components?: Partial<IRowUiLoadingComponents>;
+export interface IRowLoadingProps {
+    components?: Partial<IRowLoadingComponents>;
 }
 
-/** A placeholder the width of the row. */
-export const RowUiLoading = (props: IRowUiLoadingProps) => {
-    const components = { ...RowUiLoadingComponents, ...props.components };
-    const styles = useMemo(() => getRowUiLoadingStyles(), []);
+const RowLoadingRoot = (props: IRowLoadingProps) => {
+    const components = { ...RowLoadingComponents, ...props.components };
+    const styles = useMemo(() => getRowLoadingStyles(), []);
 
     return components.onRender({ className: styles.root, isLoading: true });
 };
+
+/** A placeholder the width of the row. */
+export const RowLoading = Object.assign(RowLoadingRoot, {
+    Shimmer: LoadingShimmer,
+});

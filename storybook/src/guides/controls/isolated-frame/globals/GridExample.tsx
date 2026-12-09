@@ -1,6 +1,6 @@
 import React from 'react'
 import { ChoiceGroup, ITheme, Stack, Text } from '@fluentui/react'
-import { App, ClientSideGrid, createIsolatedComponent, DatasetControl, useAppTheme } from '@talxis/base-controls'
+import { Grid, App, createIsolatedComponent, DatasetControl, useAppTheme } from '@talxis/base-controls'
 import { loadDealsOf } from './deals'
 import { FRAME_SCRIPTS } from './frameScripts'
 import { getPortal, signIn } from './portal'
@@ -17,7 +17,7 @@ const MyDeals = () => {
             </DatasetControl.Header.Start>
         </DatasetControl.Header>
         <DatasetControl.Body>
-            <ClientSideGrid />
+            <Grid.ClientSide />
         </DatasetControl.Body>
     </DatasetControl>
 }

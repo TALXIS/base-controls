@@ -1,1 +1,1 @@
-export * from './GridProviderLoading';
+export * from './ProviderLoading';

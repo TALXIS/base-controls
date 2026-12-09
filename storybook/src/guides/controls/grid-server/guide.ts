@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Big data on the server',
     lead: 'A provider over your API keeps the records on your server, and the grid asks it for each page.',
     iconName: 'Database',
-    imports: "import { ClientSideGrid, ServerSideGrid, createGroupingModule, createAggregationModule } from '@talxis/base-controls'",
+    imports: "import { Grid, createGroupingModule, createAggregationModule } from '@talxis/base-controls'",
     knowledge: ['grid', 'data-providers', 'dataset-control'],
     sections: [
         {

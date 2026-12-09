@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { GANTT_LAYERS } from "../layers";
 
-export const getGanttUiSkeletonStyles = () => mergeStyleSets({
+export const getSkeletonStyles = () => mergeStyleSets({
     root: {
         position: 'absolute',
         inset: 0,

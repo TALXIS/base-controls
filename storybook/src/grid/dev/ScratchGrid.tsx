@@ -1,7 +1,7 @@
 import React from 'react'
 import { CommandBarButton, Icon, keyframes, mergeStyleSets, PrimaryButton, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
-import { getTextColorForBackground, GRID_MODULE_PRIORITY, IGridModule, createCellSelectionModule, ClientSideGrid, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, ServerSideGrid, Callout, Grid, GridValidationHook, IColumnHeaderRendererProps, IGridColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
+import { getTextColorForBackground, GRID_MODULE_PRIORITY, IGridModule, createCellSelectionModule, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, Callout, Grid, GridValidationHook, IColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, IAddControlNotificationOptions, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { COLUMNS, DEFAULT_ROW_COUNT, getDataSource, PRIMARY_ID } from './scratchGridData'
 
@@ -321,7 +321,7 @@ const payloadHeaderStyles = mergeStyleSets({
 })
 
 /** The payload column's header, laid out its own way from the grid's parts, so its icons and menu still work. */
-const PayloadHeader = (props: IColumnHeaderRendererProps) => <Grid.ColumnHeader.Root {...props}>
+const PayloadHeader = (props: React.ComponentProps<typeof Grid.ColumnHeader.Renderer>) => <Grid.ColumnHeader.Root {...props}>
     <Grid.ColumnHeader.Theme>
         <Grid.ColumnHeader.Container components={{
             onRender: buttonProps => <CommandBarButton {...buttonProps} className={payloadHeaderStyles.container} />,
@@ -340,7 +340,7 @@ const PayloadHeader = (props: IColumnHeaderRendererProps) => <Grid.ColumnHeader.
 </Grid.ColumnHeader.Root>
 
 /** The summary column's header: its name, marked as what a model writes. */
-const SummaryHeader = (props: IColumnHeaderRendererProps) => <Grid.ColumnHeader.Renderer {...props} components={{
+const SummaryHeader = (props: React.ComponentProps<typeof Grid.ColumnHeader.Renderer>) => <Grid.ColumnHeader.Renderer {...props} components={{
     label: {
         onRender: textProps => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
             <Icon iconName='Sparkle' style={{ color: '#8764b8' }} />
@@ -364,7 +364,7 @@ const validateEstimate: GridValidationHook = (result, { record, columnName }) =>
 }
 
 /** The columns the story adds or changes, beyond what the provider holds. */
-const changeScratchColumns = (columnDefs: ColDef<IRecord>[], columns: IGridColumns) => {
+const changeScratchColumns = (columnDefs: ColDef<IRecord>[], columns: IColumns) => {
     for (const colDef of columnDefs) {
         switch (colDef.colId) {
             case 'status':
@@ -488,7 +488,7 @@ export const ScratchGrid = (props: IScratchGridProps) => {
         ...(props.heatmap ? [heatmapModule] : []),
     ], [key])
 
-    const RowModelGrid = props.rowModel === 'clientSide' ? ClientSideGrid : ServerSideGrid
+    const RowModelGrid = props.rowModel === 'clientSide' ? Grid.ClientSide : Grid.ServerSide
 
     return <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <CommandBarButton iconProps={{ iconName: 'Refresh' }} text='Remount' styles={{ root: { alignSelf: 'flex-start', height: 32 } }} onClick={() => setMountCount(count => count + 1)} />

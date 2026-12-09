@@ -1,13 +1,14 @@
 import { useRef } from "react";
 import { useRerender } from "@core";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
-import { IGridRowsEvents } from "../../rows/GridRows";
+import { IRowsEvents } from "../../row/Rows";
 import { useGridService } from "../../../useGridService";
 import { useGridCell } from "../root/context";
-import { CellUi, ICellUiCommandsComponents } from "../../../ui/cells";
+import { ICellCommandsComponents } from "../../../ui/cell/commands";
+import { GridUi } from "../../../ui";
 
 export interface ICellCommandsProps {
-    components?: Partial<ICellUiCommandsComponents>;
+    components?: Partial<ICellCommandsComponents>;
 }
 
 /** A cell's commands, drawn while its row is highlighted. */
@@ -20,7 +21,7 @@ export const CellCommands = (props: ICellCommandsProps) => {
     const wasHighlighted = useRef(isHighlighted);
     wasHighlighted.current = isHighlighted;
 
-    useEventEmitter<IGridRowsEvents>(rows.events, 'onHighlightedRowsChanged', () => {
+    useEventEmitter<IRowsEvents>(rows.events, 'onHighlightedRowsChanged', () => {
         if (rows.isHighlighted(cell.getRecord()) !== wasHighlighted.current) {
             rerender();
         }
@@ -32,5 +33,5 @@ export const CellCommands = (props: ICellCommandsProps) => {
 
     const { commands, overflowCommands } = cell.getCommands();
 
-    return <CellUi.Commands commands={commands} overflowCommands={overflowCommands} alignment={cell.getAlignment()} components={props.components} />;
+    return <GridUi.Cell.Commands commands={commands} overflowCommands={overflowCommands} alignment={cell.getAlignment()} components={props.components} />;
 };

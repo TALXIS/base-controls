@@ -1,13 +1,14 @@
 import { useGridColumnHeader } from "../root/context";
-import { ColumnHeaderUi, IColumnHeaderUiLabelComponents } from "../../../ui/column-header";
+import { IHeaderLabelComponents } from "../../../ui/column-header/label";
+import { GridUi } from "../../../ui";
 
-export interface IColumnHeaderLabelProps {
-    components?: Partial<IColumnHeaderUiLabelComponents>;
+export interface IHeaderLabelProps {
+    components?: Partial<IHeaderLabelComponents>;
 }
 
 /** What the column is called. */
-export const ColumnHeaderLabel = (props: IColumnHeaderLabelProps) => {
+export const HeaderLabel = (props: IHeaderLabelProps) => {
     const header = useGridColumnHeader();
 
-    return <ColumnHeaderUi.Label name={header.getName()} components={props.components} />;
+    return <GridUi.ColumnHeader.Label name={header.getName()} components={props.components} />;
 };

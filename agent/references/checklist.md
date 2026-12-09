@@ -1,14 +1,12 @@
 # Checklist
 
-`Checklist` is a `ClientSideGrid` that draws an ordinary `IDataProvider` as a to-do list: tick items off, rename them, drag to reorder, add from a row pinned at the bottom, delete with a confirm. It goes in a `DatasetControl.Body`, reads three columns named by `fieldMapping` (name, rank, completed), and saves through the provider (auto-save by default). It is a different control from the task-grid's task checklist module (`createTaskChecklistModule`, see `task-grid.md`), which only counts items per task.
+`Checklist` is a `Grid.ClientSide` that draws an ordinary `IDataProvider` as a to-do list: tick items off, rename them, drag to reorder, add from a row pinned at the bottom, delete with a confirm. It goes in a `DatasetControl.Body`, reads three columns named by `fieldMapping` (name, rank, completed), and saves through the provider (auto-save by default). It is a different control from the task-grid's task checklist module (`createTaskChecklistModule`, see `task-grid.md`), which only counts items per task.
 
 ## Imports
 
 ```ts
-import { Checklist, DatasetControl, sortChecklistProvider, StackRank, createEditingModule, CHECKLIST_LABELS,
-    ChecklistUiCompletionCheckboxComponents, ChecklistUiNameCellComponents, LabelsProvider } from '@talxis/base-controls'
-import type { IChecklistProps, IChecklistFieldMapping, IChecklistGridModule, IGridChecklist, ICompletionCellComponents,
-    INameCellComponents, IGrid } from '@talxis/base-controls'
+import { Checklist, DatasetControl, sortChecklistProvider, StackRank, createEditingModule, CHECKLIST_LABELS, LabelsProvider } from '@talxis/base-controls'
+import type { IChecklistProps, IChecklistFieldMapping, IChecklistGridModule, IChecklist, IGrid } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 import type { IRecord, IRecordSaveOperationResult } from '@talxis/base-controls/data'
 import { css, Icon, mergeStyles } from '@fluentui/react'
@@ -64,9 +62,9 @@ The checklist always draws with `enableZebra={false}` and `enableOptionSetColors
 
 | Key | Column | Drawn as |
 |---|---|---|
-| `name` | Text label | Name cell (`NameCell`), struck through when done |
+| `name` | Text label | Name cell (`Checklist.NameCell`), struck through when done |
 | `stackRank` | Text rank (`'0\|100000:'`) | Hidden; the order |
-| `completed` | Two options (boolean) | Round check pinned left (`CompletionCell`) |
+| `completed` | Two options (boolean) | Round check pinned left (`Checklist.CompletionCell`) |
 
 All three must exist in the provider's columns (else it throws). Other provider columns show as ordinary grid columns.
 
@@ -81,7 +79,7 @@ All three must exist in the provider's columns (else it throws). Other provider 
 
 Calls `provider.setSorting([{ name: stackRank, sortDirection: 0 }])` and returns the provider. Call it before the provider loads (in `onLoad`). Without it the checklist logs a console warning and items show out of order.
 
-### `IGridChecklist` (grid module `'checklist'`)
+### `IChecklist` (grid module `'checklist'`)
 
 | Member | Notes |
 |---|---|
@@ -95,8 +93,8 @@ Reach it with `useGridModule('checklist')` inside a cell, or `grid.modules.find(
 
 | Part | Notes |
 |---|---|
-| `Checklist.CompletionCell` | AG Grid cell renderer of the completed column; `components: ICompletionCellComponents` |
-| `Checklist.NameCell` | Cell renderer of the name column; `components: INameCellComponents` |
+| `Checklist.CompletionCell` | AG Grid cell renderer of the completed column; `components: React.ComponentProps<typeof Checklist.CompletionCell>['components']` |
+| `Checklist.NameCell` | Cell renderer of the name column; `components: React.ComponentProps<typeof Checklist.NameCell>['components']` |
 | `Checklist.Ui.CompletionCheckbox` | Plain UI: `{ isChecked, label, onToggle, disabled?, components? }` |
 | `Checklist.Ui.NameCell` | Plain UI: `{ isCompleted, className?, children?, components? }` |
 
@@ -129,22 +127,22 @@ Leave out sorting, filtering and grouping modules: the list order is the rank. C
 
 ### Slots
 
-Set through the column definitions in `onSetup`; each cell keeps every `ICellRendererComponents` slot of the grid too.
+Set through the column definitions in `onSetup`; each cell keeps every `IGridCellRendererComponents` slot of the grid too.
 
-`ICompletionCellComponents.checkbox: Partial<IChecklistUiCompletionCheckboxComponents>`:
+`checkbox` of `React.ComponentProps<typeof Checklist.CompletionCell>['components']`, the slots of `Checklist.Ui.CompletionCheckbox`:
 
 | Slot | Render props |
 |---|---|
 | `onRender` | `IUiCheckboxRenderProps & { title, children }`: `{ className, checked, indeterminate?, disabled?, ariaLabel?, onToggle(), title, children }`. Default: a `<button role="checkbox">` |
 | `onRenderCheck` | `{ className, checked, isPopping }`. Default: Fluent `Check`. `className` animates a fresh tick |
 
-`INameCellComponents.name: Partial<IChecklistUiNameCellComponents>`:
+`name` of `React.ComponentProps<typeof Checklist.NameCell>['components']`, the slots of `Checklist.Ui.NameCell`:
 
 | Slot | Render props |
 |---|---|
 | `onRender` | `{ className, isCompleted, children? }`. `className` carries the strike-through |
 
-Defaults: `ChecklistUiCompletionCheckboxComponents`, `ChecklistUiNameCellComponents`.
+Defaults: `Checklist.Ui.CompletionCheckbox.Button`, `Checklist.Ui.CompletionCheckbox.Check`, `Checklist.Ui.NameCell.Box`.
 
 ### Hooks (from the grid, in `onSetup`)
 
@@ -221,7 +219,7 @@ To replace the check with a star:
 const onSetup = (grid: IGrid) => {
     grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
         const completed = colDefs.find(colDef => colDef.colId === FIELD_MAPPING.completed)!
-        const components: ICompletionCellComponents = {
+        const components: React.ComponentProps<typeof Checklist.CompletionCell>['components'] = {
             checkbox: { onRenderCheck: props => <Icon iconName={props.checked ? 'FavoriteStarFill' : 'FavoriteStar'} className={props.className} /> },
         }
         completed.cellRendererParams = { ...completed.cellRendererParams, components }
@@ -234,8 +232,8 @@ To style finished names:
 
 ```tsx
 const faded = mergeStyles({ opacity: 0.5 })
-const components: INameCellComponents = {
-    name: { onRender: props => ChecklistUiNameCellComponents.onRender({ ...props, className: css(props.className, props.isCompleted && faded) }) },
+const components: React.ComponentProps<typeof Checklist.NameCell>['components'] = {
+    name: { onRender: props => <Checklist.Ui.NameCell.Box {...props} className={css(props.className, props.isCompleted && faded)} /> },
 }
 //assign to the name column's cellRendererParams.components as above
 ```

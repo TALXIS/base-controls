@@ -1,1 +1,1 @@
-export * from './DependenciesCell';
+export * from './Cell';

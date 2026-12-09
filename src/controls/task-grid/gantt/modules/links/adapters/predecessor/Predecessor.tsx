@@ -1,13 +1,13 @@
 import type { IFieldValueComponents } from "@ui";
-import { LinkTooltipTask } from "../task";
+import { Task } from "../task";
 
-export interface ILinkTooltipPredecessorProps {
+export interface IPredecessorProps {
     /** Defaults to `Previous`. */
     iconName?: string;
     components?: Partial<IFieldValueComponents>;
 }
 
 /** The name of the dependency's predecessor. */
-export const LinkTooltipPredecessor = (props: ILinkTooltipPredecessorProps) => {
-    return <LinkTooltipTask end="predecessor" iconName={props.iconName ?? 'Previous'} components={props.components} />;
+export const Predecessor = (props: IPredecessorProps) => {
+    return <Task end="predecessor" iconName={props.iconName ?? 'Previous'} components={props.components} />;
 };

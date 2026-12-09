@@ -1,2 +1,2 @@
-export * from './MarkerUiScale';
+export * from './Scale';
 export * from './components';

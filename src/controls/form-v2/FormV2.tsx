@@ -1,10 +1,17 @@
 import type { ILoadingBoundaryComponents } from "@ui/loading-boundary";
 import { useLatest } from "@core";
-import { RuntimeHost } from "@controls/runtime-host";
+import { IRuntimeHostComponents, RuntimeHost } from "@controls/runtime-host";
 import { FormRuntime } from "./runtime/FormRuntime";
 import type { IForm, IFormLoadResult, IFormModule } from "./runtime/interfaces";
-import { FormV2Mount, IFormV2Components } from "./adapters/root";
+import { FormV2Mount } from "./adapters/root";
 import { FormV2Ui } from "./ui";
+import type { ISkeletonComponents } from "./ui/skeleton";
+
+/** Replacements for what the host and the root draw. */
+export interface IFormV2Components extends Partial<Omit<IRuntimeHostComponents, 'placeholder'>> {
+    /** What stands in for the parts while the record loads. */
+    skeleton?: Partial<ISkeletonComponents>;
+}
 
 /** Props for `FormV2`. */
 export interface IFormV2Props {

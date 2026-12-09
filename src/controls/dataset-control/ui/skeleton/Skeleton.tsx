@@ -1,15 +1,20 @@
-import { IDatasetControlUiSkeletonComponents, DatasetControlUiSkeletonComponents } from "./components";
-import { IDatasetControlUiSkeletonShimmerProps } from "./DatasetControlUiSkeletonShimmer";
+import { ISkeletonComponents, SkeletonComponents } from "./components";
+import { ISkeletonShimmerProps } from "./shimmer";
+import { SkeletonShimmer } from "./shimmer";
 
 /** Props for the placeholder shown while the control loads. */
-export interface IDatasetControlUiSkeletonProps extends IDatasetControlUiSkeletonShimmerProps {
+export interface ISkeletonProps extends ISkeletonShimmerProps {
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiSkeletonComponents>;
+    components?: Partial<ISkeletonComponents>;
 }
 
-/** What stands in for the control while it loads. */
-export const DatasetControlUiSkeleton = (props: IDatasetControlUiSkeletonProps) => {
+const SkeletonRoot = (props: ISkeletonProps) => {
     const { components: componentsProp, ...shimmerProps } = props;
-    const components = { ...DatasetControlUiSkeletonComponents, ...componentsProp };
+    const components = { ...SkeletonComponents, ...componentsProp };
     return components.onRender(shimmerProps);
 };
+
+/** What stands in for the control while it loads. */
+export const Skeleton = Object.assign(SkeletonRoot, {
+    Shimmer: SkeletonShimmer,
+});

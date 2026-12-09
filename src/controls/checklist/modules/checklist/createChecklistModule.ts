@@ -1,6 +1,6 @@
 import { PinnedRowModule, RowDragModule } from "ag-grid-community";
 import { IGridModule } from "@controls/grid";
-import { GridChecklist, IChecklistFieldMapping } from "./GridChecklist";
+import { Checklist, IChecklistFieldMapping } from "./Checklist";
 
 export interface IChecklistModuleParameters {
     fieldMapping: IChecklistFieldMapping;
@@ -14,6 +14,6 @@ export const createChecklistModule = (parameters: IChecklistModuleParameters): I
     //after the grid's other modules: it checks for editing as it loads
     priority: 100,
     agGridModules: [RowDragModule, PinnedRowModule],
-    onLoad: grid => new GridChecklist({ grid, fieldMapping: parameters.fieldMapping }),
+    onLoad: grid => new Checklist({ grid, fieldMapping: parameters.fieldMapping }),
     onDestroy: checkList => checkList.destroy(),
 });

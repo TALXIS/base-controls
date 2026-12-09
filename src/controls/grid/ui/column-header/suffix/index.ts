@@ -1,2 +1,2 @@
-export * from './ColumnHeaderUiSuffix';
+export * from './HeaderSuffix';
 export * from './components';

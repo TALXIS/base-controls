@@ -1,23 +1,24 @@
 import { useLabels } from "@labels";
-import { DatasetControlUi, IDatasetControlUiPageSizeSwitcherComponents } from "../../ui";
+import { IPageSizeSwitcherComponents } from "../../ui/page-size-switcher";
 import { useDataProviderEvents } from "../root";
 import { useProvidePart, useRuntime } from "@controls/runtime-host";
 import type { IDatasetControl } from "../../runtime";
 import { PAGE_SIZE_SWITCHER_LABELS } from "./labels";
-import { DatasetControlPageSizeSwitcher } from "./DatasetControlPageSizeSwitcher";
+import { PageSizeSwitcher } from "./PageSizeSwitcher";
+import { DatasetControlUi } from "../../ui";
 
 /** Props for `DatasetControl.PageSizeSwitcher`. */
-export interface IPageSizeSwitcherProps {
+export interface IPageSizeSwitcherAdapterProps {
     /** The sizes the menu offers; read once, at mount. */
     pageSizes?: number[];
     /** Replacements for the switcher's slots. */
-    components?: Partial<IDatasetControlUiPageSizeSwitcherComponents>;
+    components?: Partial<IPageSizeSwitcherComponents>;
 }
 
 /** Which records the page shows, and how many a page holds. */
-export const PageSizeSwitcher = (props: IPageSizeSwitcherProps) => {
+export const PageSizeSwitcherAdapter = (props: IPageSizeSwitcherAdapterProps) => {
     const provider = useDataProviderEvents(['onNewDataLoaded', 'onLoading']);
-    const pageSizeSwitcher = useProvidePart(useRuntime<IDatasetControl>(), 'pageSizeSwitcher', () => new DatasetControlPageSizeSwitcher({ provider, pageSizes: props.pageSizes }));
+    const pageSizeSwitcher = useProvidePart(useRuntime<IDatasetControl>(), 'pageSizeSwitcher', () => new PageSizeSwitcher({ provider, pageSizes: props.pageSizes }));
     const labels = useLabels(PAGE_SIZE_SWITCHER_LABELS);
     const range = pageSizeSwitcher.getRecordRange();
 

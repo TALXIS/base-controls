@@ -62,11 +62,11 @@ const GridExample = () => {
             </Stack>
         </Stack>
         <Stack.Item grow styles={{ root: { minHeight: 0 } }}>
-            <TaskDatasetControl enableCreation enableEditing enableDeletion stateKey='devFlakyGantt' height='100%' onLoad={onLoad}
+            <TaskGrid.DatasetControl enableCreation enableEditing enableDeletion stateKey='devFlakyGantt' height='100%' onLoad={onLoad}
                 onReady={() => write('Dataset control onReady: the grid and the Gantt are settled')}>
                 <DatasetControl.Header>
                     <DatasetControl.Header.End>
-                        <TaskDatasetControl.Ribbon />
+                        <TaskGrid.DatasetControl.Ribbon />
                     </DatasetControl.Header.End>
                 </DatasetControl.Header>
                 <DatasetControl.Body>
@@ -77,7 +77,7 @@ const GridExample = () => {
                         </TaskGantt.Split>
                         : <TaskGrid stateKey='taskGrid' modules={modules} />}
                 </DatasetControl.Body>
-            </TaskDatasetControl>
+            </TaskGrid.DatasetControl>
         </Stack.Item>
     </Stack>
 }

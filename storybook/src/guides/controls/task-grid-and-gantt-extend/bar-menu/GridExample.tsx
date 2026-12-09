@@ -1,5 +1,5 @@
 import React from 'react'
-import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
@@ -15,11 +15,11 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 const gridModules = [createTaskEditingModule()]
 const ganttModules = [createLibraryModule(), createBarDraggingModule(), taskMenuModule]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableCreation enableEditing enableDeletion height='480px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableCreation enableEditing enableDeletion height='480px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={55}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

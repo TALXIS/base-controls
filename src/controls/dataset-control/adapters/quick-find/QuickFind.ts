@@ -2,19 +2,19 @@ import { EventEmitter, IDataProvider, IColumn, IEventEmitter, IInternalDataProvi
 import { IEventSubscriber } from "@core";
 
 /** What the quick find raises. */
-export interface IDatasetControlQuickFindEvents {
+export interface IQuickFindEvents {
     /** The query was edited. */
     onQueryChanged: () => void;
 }
 
-export interface IDatasetControlQuickFindParameters {
+export interface IQuickFindParameters {
     provider: IDataProvider;
 }
 
 /** What the user searches the provider for. */
-export interface IDatasetControlQuickFind {
+export interface IQuickFind {
     /** Subscribe to the quick find's events. */
-    readonly events: IEventSubscriber<IDatasetControlQuickFindEvents>;
+    readonly events: IEventSubscriber<IQuickFindEvents>;
     /** The query in the box, searched or not. */
     getQuery(): string;
     /** Edits the query without searching. */
@@ -29,12 +29,12 @@ export interface IDatasetControlQuickFind {
     clear(): void;
 }
 
-export class DatasetControlQuickFind implements IDatasetControlQuickFind {
-    public readonly events: IEventEmitter<IDatasetControlQuickFindEvents> = new EventEmitter<IDatasetControlQuickFindEvents>();
+export class QuickFind implements IQuickFind {
+    public readonly events: IEventEmitter<IQuickFindEvents> = new EventEmitter<IQuickFindEvents>();
     private _provider: IInternalDataProvider;
     private _query: string;
 
-    constructor(parameters: IDatasetControlQuickFindParameters) {
+    constructor(parameters: IQuickFindParameters) {
         this._provider = parameters.provider as IInternalDataProvider;
         this._query = this._provider.getSearchQuery() ?? '';
     }

@@ -2,7 +2,7 @@ import { ITheme, mergeStyleSets } from "@fluentui/react";
 
 const DEFAULT_MAP_HEIGHT = 400;
 
-export const getMapUiSkeletonStyles = (theme: ITheme, hasFixedHeight: boolean) => {
+export const getSkeletonStyles = (theme: ITheme, hasFixedHeight: boolean) => {
     return mergeStyleSets({
         map: {
             position: 'relative',

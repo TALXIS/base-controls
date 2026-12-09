@@ -1,1 +1,1 @@
-export * from './XrmSection';
+export * from './Section';

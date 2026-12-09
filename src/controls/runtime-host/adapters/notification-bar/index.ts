@@ -1,1 +1,1 @@
-export * from './RuntimeNotificationBar';
+export * from './NotificationBar';

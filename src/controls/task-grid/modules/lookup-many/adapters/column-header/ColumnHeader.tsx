@@ -1,11 +1,12 @@
 import { useEventEmitter, useRerender } from "@core";
 import { useDatasetControlModule } from "@controls/dataset-control";
-import { Grid, IColumnHeaderRendererProps } from "@controls/grid";
+import type { ComponentProps } from "react";
+import { Grid } from "@controls/grid";
 import type { ILookupManyEvents } from "../../LookupMany";
-import { LookupManyFilterCallout } from "../lookup-many-filter-callout";
+import { FilterCallout } from "../filter-callout";
 
 /** A lookup-many column's header with the module's filter callout. */
-export const LookupManyColumnHeader = (props: IColumnHeaderRendererProps) => {
+export const ColumnHeader = (props: ComponentProps<typeof Grid.ColumnHeader.Renderer>) => {
     const { rerender } = useRerender();
     const lookupMany = useDatasetControlModule('lookupMany');
     const components = props.components ?? {};
@@ -23,7 +24,7 @@ export const LookupManyColumnHeader = (props: IColumnHeaderRendererProps) => {
                 <Grid.ColumnHeader.Suffix components={components.suffix} />
             </Grid.ColumnHeader.Container>
             <Grid.ColumnHeader.Menu components={components.menu} />
-            {lookupMany.getOpenFilter() === props.column.getColId() && <LookupManyFilterCallout />}
+            {lookupMany.getOpenFilter() === props.column.getColId() && <FilterCallout />}
         </Grid.ColumnHeader.Theme>
     </Grid.ColumnHeader.Root>;
 };

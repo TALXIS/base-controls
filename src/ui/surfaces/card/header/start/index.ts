@@ -1,2 +1,2 @@
-export * from './CardHeaderStart';
+export * from './HeaderStart';
 export * from './components';

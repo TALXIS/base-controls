@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getMarkerUiLineStyles = () => mergeStyleSets({
+export const getLineStyles = () => mergeStyleSets({
     line: {
         position: 'absolute',
         top: 0,

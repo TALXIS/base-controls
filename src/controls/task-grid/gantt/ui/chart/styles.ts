@@ -67,7 +67,7 @@ const DERIVED_GANTT_VARIABLES = {
 //a task's `color` tints the track and fills the done part
 const getTrackColor = (theme: ITheme) => `color-mix(in srgb, var(--dhx-gantt-task-background) 24%, ${theme.semanticColors.bodyBackground})`;
 
-export const getGanttUiChartStyles = (theme: ITheme, moduleStyles: IStyle[]) => mergeStyleSets({
+export const getChartStyles = (theme: ITheme, moduleStyles: IStyle[]) => mergeStyleSets({
     root: {
         position: 'relative',
         width: '100%',

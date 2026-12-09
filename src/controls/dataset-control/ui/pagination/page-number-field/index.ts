@@ -1,2 +1,2 @@
-export * from './DatasetControlUiPageNumberField';
+export * from './PageNumberField';
 export * from './components';

@@ -1,2 +1,2 @@
-export * from './GroupingUiExpandCollapse';
+export * from './ExpandCollapse';
 export * from './components';

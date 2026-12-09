@@ -1,1 +1,1 @@
-export * from './DatasetControlUiEditColumnsColumnSelector';
+export * from './ColumnSelector';

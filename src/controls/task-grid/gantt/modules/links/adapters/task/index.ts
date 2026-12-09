@@ -1,1 +1,1 @@
-export * from './LinkTooltipTask';
+export * from './Task';

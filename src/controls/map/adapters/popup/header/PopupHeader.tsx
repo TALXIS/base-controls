@@ -1,19 +1,20 @@
 import { Card, ICardHeaderPartsComponents, IFieldOptionSetComponents, Field } from "@ui";
-import { useMap, useMapRecord } from "../../context";
+import { useMap, useMapRecord } from "../../root/context";
 
 /** The replaceable pieces of the popup's header, by the part they belong to. */
-export interface IMapPopupHeaderComponents extends ICardHeaderPartsComponents {
+export interface IPopupHeaderComponents extends ICardHeaderPartsComponents {
     status?: Partial<IFieldOptionSetComponents>;
 }
 
-export interface IMapPopupHeaderProps {
+/** Props for `Map.Popup.Header`. */
+export interface IPopupHeaderProps {
     /** An option set column shown beside the name as a tag in its option's colour. */
     statusColumnName?: string;
-    components?: IMapPopupHeaderComponents;
+    components?: IPopupHeaderComponents;
 }
 
 /** The record's name, with its status beside it. */
-export const MapPopupHeader = (props: IMapPopupHeaderProps) => {
+export const PopupHeader = (props: IPopupHeaderProps) => {
     const record = useMapRecord();
     const provider = useMap().services.get('provider');
     const getStatus = () => {

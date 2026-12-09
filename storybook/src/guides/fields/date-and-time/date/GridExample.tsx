@@ -1,5 +1,5 @@
 import React from 'react'
-import { DateTime, FormUi, PcfContextProvider, usePcfContext } from '@talxis/base-controls'
+import { Form, DateTime, PcfContextProvider, usePcfContext } from '@talxis/base-controls'
 
 const CULTURES = [
     { name: 'Manager in London', culture: 'en-GB', lcid: 2057 },
@@ -22,11 +22,11 @@ const OpeningField = (props: IOpeningFieldProps) => {
 
 const GridExample = () => {
     const [opening, setOpening] = React.useState<Date | null>(new Date(2026, 2, 16))
-    return <FormUi.Section label="Store opening" cellLabelPosition="Top">
-        {CULTURES.map(culture => <FormUi.Cell key={culture.culture} id={culture.culture} label={culture.name}>
+    return <Form.Ui.Section label="Store opening" cellLabelPosition="Top">
+        {CULTURES.map(culture => <Form.Ui.Cell key={culture.culture} id={culture.culture} label={culture.name}>
             <PcfContextProvider userSettings={{ lcid: culture.lcid, formatInfoCultureName: culture.culture }}>
                 <OpeningField opening={opening} onChange={setOpening} />
             </PcfContextProvider>
-        </FormUi.Cell>)}
-    </FormUi.Section>
+        </Form.Ui.Cell>)}
+    </Form.Ui.Section>
 }

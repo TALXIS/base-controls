@@ -1,7 +1,7 @@
 import { Field } from "@ui";
-import { IOptionSetRendererOptionRenderProps } from "../OptionSetRenderer";
+import type { IOptionSetOptionRenderProps } from "../OptionSet";
 
 /** One option of a cell's set, as the tag every option is drawn as. */
-export const Option = (props: IOptionSetRendererOptionRenderProps) => {
+export const OptionSetOption = (props: IOptionSetOptionRenderProps) => {
     return <Field.OptionSet label={props.option.label} color={props.option.color} />;
 };

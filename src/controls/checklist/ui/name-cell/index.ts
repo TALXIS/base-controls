@@ -1,2 +1,2 @@
-export * from './ChecklistUiNameCell';
+export * from './NameCell';
 export * from './components';

@@ -4,7 +4,7 @@ import type { IUiCommand } from "@ui/slots";
 import { ThemeBuilder } from "@theme";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IGridServiceRegistry } from "../../../runtime";
-import { GridColumnHeader, IGridColumnHeader } from "./GridColumnHeader";
+import { ColumnHeader, IColumnHeader } from "./ColumnHeader";
 
 /** Something a module draws in a column header beside its name. */
 export interface IColumnHeaderAdornment {
@@ -26,25 +26,25 @@ export interface IColumnMenuSection {
 }
 
 /** A hook over what a column's menu offers. */
-export type GridColumnMenuSectionsHook = (sections: IColumnMenuSection[], header: IGridColumnHeader) => void;
+export type GridColumnMenuSectionsHook = (sections: IColumnMenuSection[], header: IColumnHeader) => void;
 
 /** A hook over the theme a column header is drawn in. */
-export type GridColumnHeaderThemeHook = (builder: ThemeBuilder, header: IGridColumnHeader) => void;
+export type GridColumnHeaderThemeHook = (builder: ThemeBuilder, header: IColumnHeader) => void;
 
 /** A hook over what a column header draws. */
-export type GridColumnHeaderAdornmentsHook = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader) => void;
+export type GridColumnHeaderAdornmentsHook = (adornments: IColumnHeaderAdornment[], header: IColumnHeader) => void;
 
-export interface IGridColumnHeadersParameters {
+export interface IColumnHeadersParameters {
     services: IGridServiceRegistry;
 }
 
 /** What a column header offers and what it draws. */
-export interface IGridColumnHeadersEvents {
+export interface IColumnHeadersEvents {
     /** Every header on screen is to be drawn again. */
     onRenderRequested: () => void;
 }
 
-export interface IGridColumnHeadersHooks {
+export interface IColumnHeadersHooks {
     /** What a column's menu offers, under a heading of its own. */
     readonly menuSections: IHookPoint<GridColumnMenuSectionsHook>;
     /** What a column header draws beside its name. */
@@ -53,56 +53,56 @@ export interface IGridColumnHeadersHooks {
     readonly theme: IHookPoint<GridColumnHeaderThemeHook>;
 }
 
-export interface IGridColumnHeaders {
+export interface IColumnHeaders {
     /** Draws every header on screen again, for a change their columns do not carry. */
     render(): void;
-    readonly hooks: IGridColumnHeadersHooks;
+    readonly hooks: IColumnHeadersHooks;
     /** The header of one column, as the parts drawing it read it. */
     createHeader(parameters: {
         column: Column;
         element?: HTMLElement;
-    }): IGridColumnHeader;
-    readonly events: IEventSubscriber<IGridColumnHeadersEvents>;
+    }): IColumnHeader;
+    readonly events: IEventSubscriber<IColumnHeadersEvents>;
     /** The sections the modules offer for a column that hold anything, in order. */
-    getMenuSections(header: IGridColumnHeader): IColumnMenuSection[];
+    getMenuSections(header: IColumnHeader): IColumnMenuSection[];
     /** Run by the header in question. */
-    applyColumnHeaderThemeHooks(builder: ThemeBuilder, header: IGridColumnHeader): void;
+    applyColumnHeaderThemeHooks(builder: ThemeBuilder, header: IColumnHeader): void;
     /** Everything the modules draw for a column, in order. */
-    getAdornments(header: IGridColumnHeader): IColumnHeaderAdornment[];
+    getAdornments(header: IColumnHeader): IColumnHeaderAdornment[];
 }
 
-export class GridColumnHeaders implements IGridColumnHeaders {
+export class ColumnHeaders implements IColumnHeaders {
     private _services: IGridServiceRegistry;
-    public readonly events: IEventEmitter<IGridColumnHeadersEvents> = new EventEmitter<IGridColumnHeadersEvents>();
+    public readonly events: IEventEmitter<IColumnHeadersEvents> = new EventEmitter<IColumnHeadersEvents>();
     public readonly hooks = {
         menuSections: new HookRegistry<GridColumnMenuSectionsHook>(),
         adornments: new HookRegistry<GridColumnHeaderAdornmentsHook>(),
         theme: new HookRegistry<GridColumnHeaderThemeHook>(),
     };
 
-    constructor(parameters: IGridColumnHeadersParameters) {
+    constructor(parameters: IColumnHeadersParameters) {
         this._services = parameters.services;
     }
 
-    public createHeader(parameters: { column: Column; element?: HTMLElement }): IGridColumnHeader {
-        return new GridColumnHeader({ services: this._services, ...parameters });
+    public createHeader(parameters: { column: Column; element?: HTMLElement }): IColumnHeader {
+        return new ColumnHeader({ services: this._services, ...parameters });
     }
 
     public render(): void {
         this.events.dispatchEvent('onRenderRequested');
     }
 
-    public getMenuSections(header: IGridColumnHeader): IColumnMenuSection[] {
+    public getMenuSections(header: IColumnHeader): IColumnMenuSection[] {
         const sections: IColumnMenuSection[] = [];
         this.hooks.menuSections.apply(sections, header);
         return sections.filter(section => section.commands.length > 0);
     }
 
-    public applyColumnHeaderThemeHooks(builder: ThemeBuilder, header: IGridColumnHeader): void {
+    public applyColumnHeaderThemeHooks(builder: ThemeBuilder, header: IColumnHeader): void {
         this.hooks.theme.apply(builder, header);
     }
 
-    public getAdornments(header: IGridColumnHeader): IColumnHeaderAdornment[] {
+    public getAdornments(header: IColumnHeader): IColumnHeaderAdornment[] {
         const adornments: IColumnHeaderAdornment[] = [];
         this.hooks.adornments.apply(adornments, header);
         return adornments;

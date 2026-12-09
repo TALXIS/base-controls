@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { createMemoryDependenciesModule, DatasetControl, ITaskDependency, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createMemoryDependenciesModule, DatasetControl, ITaskDependency, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/base-controls/controls/task-grid/gantt'
 import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
 
@@ -64,11 +64,11 @@ const ganttModules = [
     createMemoryNonWorkingDaysModule({ nonWorkingDays: daysOff }),
 ]
 
-export const PlanTile = () => <TaskDatasetControl onLoad={loadPlan} modules={taskModules} enableEditing height='480px'>
+export const PlanTile = () => <TaskGrid.DatasetControl onLoad={loadPlan} modules={taskModules} enableEditing height='480px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={52}>
             <TaskGrid defaultExpandedLevel={0} />
             <TaskGantt modules={ganttModules} onReady={showThePlan} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

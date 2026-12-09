@@ -1,18 +1,18 @@
 import { useGanttModule } from "../../../../context";
 import { Card, ICardHeaderPartsComponents, IFieldOptionSetComponents, Field } from "@ui";
-import { useTaskTooltip } from "../task-tooltip-surface/context";
+import { useTaskTooltip } from "../surface/context";
 
 /** The replaceable pieces of the task tooltip's header, by the part they belong to. */
-export interface ITaskTooltipHeaderComponents extends ICardHeaderPartsComponents {
+export interface IHeaderComponents extends ICardHeaderPartsComponents {
     status?: Partial<IFieldOptionSetComponents>;
 }
 
-export interface ITaskTooltipHeaderProps {
-    components?: ITaskTooltipHeaderComponents;
+export interface IHeaderProps {
+    components?: IHeaderComponents;
 }
 
 /** The task's name, with the status from the module's `statusColumnName` beside it. */
-export const TaskTooltipHeader = (props: ITaskTooltipHeaderProps) => {
+export const Header = (props: IHeaderProps) => {
     const { gantt, record, task } = useTaskTooltip();
     const statusColumnName = useGanttModule('taskTooltip').getStatusColumnName();
     const getStatus = () => {

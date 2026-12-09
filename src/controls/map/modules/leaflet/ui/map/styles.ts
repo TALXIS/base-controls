@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getLeafletUiStyles = () => {
+export const getLeafletMapStyles = () => {
     return mergeStyleSets({
         map: {
             width: '100%',

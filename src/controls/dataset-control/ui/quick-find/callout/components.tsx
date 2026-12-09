@@ -1,18 +1,19 @@
-import { Callout, IUiCalloutRenderProps, toCalloutTarget } from "@ui";
-import type { IDatasetControlUiQuickFindColumnListComponents } from "./column-list";
-import type { IDatasetControlUiQuickFindLikeWarningComponents } from "./like-warning";
+import type { IUiCalloutRenderProps } from "@ui";
+import type { IColumnListComponents } from "./column-list";
+import type { ILikeWarningComponents } from "./like-warning";
+import { CalloutPopup } from "./popup";
 
 /** The replaceable pieces of the quick find callout. */
-export interface IDatasetControlUiQuickFindCalloutComponents {
-    /** The callout itself. */
+export interface IFindCalloutComponents {
+    /** The callout itself; defaults to `DatasetControl.Ui.QuickFind.Callout.Popup`. */
     onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
     /** Shown instead of the columns while the query starts with a wildcard. */
-    likeWarning?: Partial<IDatasetControlUiQuickFindLikeWarningComponents>;
+    likeWarning?: Partial<ILikeWarningComponents>;
     /** Replacements for the columns' slots. */
-    columnList?: Partial<IDatasetControlUiQuickFindColumnListComponents>;
+    columnList?: Partial<IColumnListComponents>;
 }
 
-/** The defaults for {@link IDatasetControlUiQuickFindCalloutComponents}. */
-export const DatasetControlUiQuickFindCalloutComponents: IDatasetControlUiQuickFindCalloutComponents = {
-    onRender: props => <Callout target={toCalloutTarget(props.anchor)} className={props.className} onDismiss={() => props.onDismiss?.()}>{props.children}</Callout>,
+/** The defaults for {@link IFindCalloutComponents}. */
+export const FindCalloutComponents: IFindCalloutComponents = {
+    onRender: props => <CalloutPopup {...props} />,
 };

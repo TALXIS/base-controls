@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getLookupManyUiColorfulOptionStyles = (color: string) => mergeStyleSets({
+export const getColorfulOptionStyles = (color: string) => mergeStyleSets({
     option: {
         display: 'flex',
         alignItems: 'center',

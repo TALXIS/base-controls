@@ -4,31 +4,35 @@ import { ErrorBoundary, useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import { useOpenErrorDialog } from "@pcf";
 import { ErrorMessageBar, IErrorMessageBarComponents } from "@ui/error-message-bar";
-import { DatasetControlUi, IDatasetControlUiHeaderButtonComponents, IDatasetControlUiEditColumnsColumnListComponents, IDatasetControlUiEditColumnsPanelComponents, IDatasetControlUiEditColumnsSelectorComponents } from "../../ui";
+import { IHeaderButtonComponents } from "../../ui/header/button";
+import { IColumnsPanelComponents } from "../../ui/edit-columns/panel";
+import { IColumnListComponents } from "../../ui/edit-columns/column-list";
+import type { IColumnsSelectorComponents } from "../../ui/edit-columns/selector";
 import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useProvidePart } from "@controls/runtime-host";
 import { EDIT_COLUMNS_LABELS } from "./labels";
-import { DatasetControlEditColumns, IDatasetControlEditColumnsEvents } from "./DatasetControlEditColumns";
-import { IDatasetControlEditColumnsSessionEvents } from "./DatasetControlEditColumnsSession";
+import { EditColumns, IEditColumnsEvents } from "./EditColumns";
+import { IEditColumnsSessionEvents } from "./EditColumnsSession";
+import { DatasetControlUi } from "../../ui";
 
 /** Replacements for the pieces of the column editor. */
 export interface IEditColumnsComponents {
     /** The button that opens the editor. */
-    button?: Partial<IDatasetControlUiHeaderButtonComponents>;
+    button?: Partial<IHeaderButtonComponents>;
     /** The panel the editor sits in. */
-    panel?: Partial<IDatasetControlUiEditColumnsPanelComponents>;
+    panel?: Partial<IColumnsPanelComponents>;
     /** The picker of the entity columns are added from. */
-    scopeSelector?: Partial<IDatasetControlUiEditColumnsSelectorComponents<IAvailableRelatedColumn>>;
+    scopeSelector?: Partial<IColumnsSelectorComponents<IAvailableRelatedColumn>>;
     /** The picker of the column to add. */
-    columnSelector?: Partial<IDatasetControlUiEditColumnsSelectorComponents<IColumn>>;
+    columnSelector?: Partial<IColumnsSelectorComponents<IColumn>>;
     /** The list of the chosen columns. */
-    columnList?: Partial<IDatasetControlUiEditColumnsColumnListComponents>;
+    columnList?: Partial<IColumnListComponents>;
     /** How a failed column or scope load looks. */
     errorMessage?: Partial<IErrorMessageBarComponents>;
 }
 
 /** Props for `DatasetControl.EditColumns`; the columns and related entities it offers come from the provider. */
-export interface IEditColumnsProps {
+export interface IEditColumnsAdapterProps {
     /** Replacements for the editor's pieces. */
     components?: IEditColumnsComponents;
 }
@@ -36,10 +40,10 @@ export interface IEditColumnsProps {
 const NO_COMPONENTS: IEditColumnsComponents = {};
 
 /** The button that opens the column editor, and the editor while it is open. */
-export const EditColumns = (props: IEditColumnsProps) => {
+export const EditColumnsAdapter = (props: IEditColumnsAdapterProps) => {
     const runtime = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
-    const editColumns = useProvidePart(runtime, 'editColumns', () => new DatasetControlEditColumns({ services: runtime.services, provider }));
+    const editColumns = useProvidePart(runtime, 'editColumns', () => new EditColumns({ services: runtime.services, provider }));
     const labels = useLabels(EDIT_COLUMNS_LABELS);
     const openErrorDialog = useOpenErrorDialog();
     const components = props.components ?? NO_COMPONENTS;
@@ -50,12 +54,12 @@ export const EditColumns = (props: IEditColumnsProps) => {
     const [addedColumn, setAddedColumn] = useState<IColumn>();
     const session = editColumns.getSession();
 
-    useEventEmitter<IDatasetControlEditColumnsEvents>(editColumns.events, 'onOpenChanged', rerender);
-    useEventEmitter<IDatasetControlEditColumnsSessionEvents>(session?.events, 'onColumnsChanged', rerender);
-    useEventEmitter<IDatasetControlEditColumnsSessionEvents>(session?.events, 'onColumnAdded', setAddedColumn);
-    useEventEmitter<IDatasetControlEditColumnsSessionEvents>(session?.events, 'onScopeChanged', () => setScopeVersion(version => version + 1));
-    useEventEmitter<IDatasetControlEditColumnsSessionEvents>(session?.events, 'onLoadFailed', rerender);
-    useEventEmitter<IDatasetControlEditColumnsSessionEvents>(session?.events, 'onScopesLoaded', rerender);
+    useEventEmitter<IEditColumnsEvents>(editColumns.events, 'onOpenChanged', rerender);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onColumnsChanged', rerender);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onColumnAdded', setAddedColumn);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onScopeChanged', () => setScopeVersion(version => version + 1));
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onLoadFailed', rerender);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onScopesLoaded', rerender);
 
     const retry = () => {
         session?.clearError();
@@ -79,7 +83,7 @@ export const EditColumns = (props: IEditColumnsProps) => {
             onClick={() => editColumns.open()}
             disabled={provider.isLoading()}
             components={components.button} />
-        {session && <DatasetControlUi.EditColumnsPanel
+        {session && <DatasetControlUi.EditColumns.Panel
             title={getTitle()}
             saveText={labels.get('editColumns.save')}
             cancelText={labels.get('editColumns.cancel')}
@@ -89,7 +93,7 @@ export const EditColumns = (props: IEditColumnsProps) => {
             commands={editColumns.getCommands(session)}
             components={components.panel}>
             <ErrorBoundary error={session.getError()} onRetry={retry} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} components={components.errorMessage} />}>
-                {session.hasScopes() && <DatasetControlUi.EditColumnsScopeSelector
+                {session.hasScopes() && <DatasetControlUi.EditColumns.ScopeSelector
                     key={retryCount}
                     label={labels.get('editColumns.scopeSelectorLabel')}
                     defaultValue={session.getMainScope()}
@@ -99,7 +103,7 @@ export const EditColumns = (props: IEditColumnsProps) => {
                     loadOptions={query => session.getScopes(query)}
                     onChange={scope => session.setScope(scope)}
                     components={components.scopeSelector} />}
-                <DatasetControlUi.EditColumnsColumnSelector
+                <DatasetControlUi.EditColumns.ColumnSelector
                     key={`${scopeVersion}-${retryCount}`}
                     openMenuOnMount={scopeVersion > 0}
                     value={session.getColumns()}
@@ -112,7 +116,7 @@ export const EditColumns = (props: IEditColumnsProps) => {
                     onAdd={column => session.addColumn(column)}
                     components={components.columnSelector} />
             </ErrorBoundary>
-            <DatasetControlUi.EditColumnsColumnList
+            <DatasetControlUi.EditColumns.ColumnList
                 columns={session.getColumns().map(column => ({
                     column,
                     text: column.displayName ?? labels.get('editColumns.unnamed'),
@@ -121,6 +125,6 @@ export const EditColumns = (props: IEditColumnsProps) => {
                 scrollToName={addedColumn?.name}
                 onMove={(name, targetName) => session.moveColumn(name, targetName)}
                 components={components.columnList} />
-        </DatasetControlUi.EditColumnsPanel>}
+        </DatasetControlUi.EditColumns.Panel>}
     </>;
 };

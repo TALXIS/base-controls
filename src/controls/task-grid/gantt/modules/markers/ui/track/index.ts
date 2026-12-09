@@ -1,2 +1,2 @@
-export * from './MarkerUiTrack';
+export * from './Track';
 export * from './components';

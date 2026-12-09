@@ -1,21 +1,22 @@
 import { Fragment, useMemo } from "react";
 import { IColumn } from "@talxis/client-libraries";
-import type { IDatasetControlUiQuickFindLabels } from "../../components";
-import { DatasetControlUiQuickFindColumnListComponents, IDatasetControlUiQuickFindColumnListComponents } from "./components";
-import { getDatasetControlUiQuickFindColumnListStyles } from "./styles";
+import type { IQuickFindLabels } from "../../components";
+import { ColumnListComponents, IColumnListComponents } from "./components";
+import { getColumnListStyles } from "./styles";
+import { ListDescription } from "./description";
+import { ListColumn } from "./column";
 
-export interface IDatasetControlUiQuickFindColumnListProps {
+export interface IColumnListProps {
     /** The columns a search matches on. */
     columns: IColumn[];
-    labels: IDatasetControlUiQuickFindLabels;
+    labels: IQuickFindLabels;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiQuickFindColumnListComponents>;
+    components?: Partial<IColumnListComponents>;
 }
 
-/** The sentence and the columns a search matches on. */
-export const DatasetControlUiQuickFindColumnList = (props: IDatasetControlUiQuickFindColumnListProps) => {
-    const components = { ...DatasetControlUiQuickFindColumnListComponents, ...props.components };
-    const styles = useMemo(() => getDatasetControlUiQuickFindColumnListStyles(), []);
+const ColumnListRoot = (props: IColumnListProps) => {
+    const components = { ...ColumnListComponents, ...props.components };
+    const styles = useMemo(() => getColumnListStyles(), []);
     const { labels } = props;
     return components.onRender({
         className: styles.datasetControlQuickFindColumnList,
@@ -25,3 +26,11 @@ export const DatasetControlUiQuickFindColumnList = (props: IDatasetControlUiQuic
         </>,
     });
 };
+
+/** The sentence and the columns a search matches on. */
+export const ColumnList = Object.assign(ColumnListRoot, {
+    /** The sentence above the columns. */
+    Description: ListDescription,
+    /** One column. */
+    Column: ListColumn,
+});

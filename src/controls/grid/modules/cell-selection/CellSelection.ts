@@ -3,17 +3,17 @@ import { IGridAgGridOptions } from "../../runtime/grid";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridCellSelectionOptions } from "./createCellSelectionModule";
 
-export interface IGridCellSelectionParameters {
+export interface ICellSelectionParameters {
     services: IGridServiceRegistry;
     options?: IGridCellSelectionOptions;
 }
 
 /** Cells highlighted by dragging across them. */
-export class GridCellSelection {
+export class CellSelection {
     private _services: IGridServiceRegistry;
     private _options?: IGridCellSelectionOptions;
 
-    constructor(parameters: IGridCellSelectionParameters) {
+    constructor(parameters: ICellSelectionParameters) {
         this._services = parameters.services;
         this._options = parameters.options;
         this._addHooks();

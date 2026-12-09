@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { ITheme } from "@theme";
 
-export const getRecordSaveUiErrorCalloutErrorStyles = (theme: ITheme) => mergeStyleSets({
+export const getCalloutErrorStyles = (theme: ITheme) => mergeStyleSets({
     error: {
         display: 'flex',
         flexDirection: 'column',

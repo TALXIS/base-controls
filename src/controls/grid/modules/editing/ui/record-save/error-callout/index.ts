@@ -1,5 +1,2 @@
-export * from './RecordSaveUiErrorCallout';
+export * from './ErrorCallout';
 export * from './components';
-export * from './header';
-export * from './error';
-export * from './footer';

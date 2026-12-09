@@ -1,1 +1,1 @@
-export * from './DatasetControlUiEditColumnsScopeSelector';
+export * from './ScopeSelector';

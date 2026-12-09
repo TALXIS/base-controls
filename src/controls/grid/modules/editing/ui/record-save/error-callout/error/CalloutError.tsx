@@ -1,20 +1,21 @@
 import { useMemo } from "react";
 import { useAppTheme } from "@theme";
-import { IRecordSaveUiErrorCalloutErrorComponents, RecordSaveUiErrorCalloutErrorComponents } from "./components";
-import { getRecordSaveUiErrorCalloutErrorStyles } from "./styles";
+import { ICalloutErrorComponents, CalloutErrorComponents } from "./components";
+import { getCalloutErrorStyles } from "./styles";
+import { FieldName } from "./field-name";
+import { ErrorMessage } from "./message";
 
-export interface IRecordSaveUiErrorCalloutErrorProps {
+export interface ICalloutErrorProps {
     /** The display name of the field it is about, if it is about one. */
     fieldName?: string;
     message: string;
-    components?: Partial<IRecordSaveUiErrorCalloutErrorComponents>;
+    components?: Partial<ICalloutErrorComponents>;
 }
 
-/** One reason a record refused to save. */
-export const RecordSaveUiErrorCalloutError = (props: IRecordSaveUiErrorCalloutErrorProps) => {
+const CalloutErrorRoot = (props: ICalloutErrorProps) => {
     const theme = useAppTheme();
-    const styles = useMemo(() => getRecordSaveUiErrorCalloutErrorStyles(theme), [theme]);
-    const components = { ...RecordSaveUiErrorCalloutErrorComponents, ...props.components };
+    const styles = useMemo(() => getCalloutErrorStyles(theme), [theme]);
+    const components = { ...CalloutErrorComponents, ...props.components };
     return components.onRender({
         className: styles.error,
         children: <>
@@ -23,3 +24,11 @@ export const RecordSaveUiErrorCalloutError = (props: IRecordSaveUiErrorCalloutEr
         </>,
     });
 };
+
+/** One reason a record refused to save. */
+export const CalloutError = Object.assign(CalloutErrorRoot, {
+    /** The field's name. */
+    FieldName,
+    /** The message. */
+    Message: ErrorMessage,
+});

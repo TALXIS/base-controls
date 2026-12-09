@@ -1,2 +1,2 @@
-export * from './ErrorStateIllustration';
+export * from './StateIllustration';
 export * from './components';

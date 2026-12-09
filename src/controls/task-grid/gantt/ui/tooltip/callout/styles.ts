@@ -1,6 +1,6 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
 
-export const getTooltipUiCalloutStyles = (theme: ITheme) => mergeStyleSets({
+export const getTooltipCalloutStyles = (theme: ITheme) => mergeStyleSets({
     callout: {
         //Fluent's entrance animation ends on pointer-events: auto
         pointerEvents: 'none !important',

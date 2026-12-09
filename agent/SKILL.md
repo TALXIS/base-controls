@@ -28,12 +28,12 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | To build | Use | Read |
 |---|---|---|
 | A list of records with views, search, paging, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` |
-| An editable table: sorting, filtering, grouping, totals, selection, copy | `ClientSideGrid` (or `ServerSideGrid`) inside `DatasetControl.Body`, with grid modules | `grid.md` |
-| Tasks as a tree, optionally beside a Gantt chart | `TaskDatasetControl` + `TaskGrid` + `TaskGantt` (from `@talxis/base-controls/gantt`) | `task-grid.md`, `gantt.md` |
+| An editable table: sorting, filtering, grouping, totals, selection, copy | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules | `grid.md` |
+| Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid` + `TaskGantt` (from `@talxis/base-controls/gantt`) | `task-grid.md`, `gantt.md` |
 | A to-do list | `Checklist` inside a `DatasetControl` | `checklist.md` |
-| One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
-| A Dataverse form from FormXml | `XrmForm` | `form.md` |
-| Records with a latitude and longitude as pins | `LeafletMap` or `GoogleMap` inside a `DatasetControl` | `map.md` |
+| One record in tabs and sections, validated and saved | `Form` (`Form`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
+| A Dataverse form from FormXml | `Form.Xrm` | `form.md` |
+| Records with a latitude and longitude as pins | `Map.Leaflet` or `Map.GoogleMaps` inside a `DatasetControl` | `map.md` |
 | A bar of commands | `Ribbon`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
 | Records from memory, Dataverse or your own API | `MemoryDataProvider`, `FetchXmlDataProvider`, or a `DataProvider` subclass | `data-providers.md` |
 | An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parsing`), `record.getFormattedValue` | `client-libraries.md` |
@@ -51,12 +51,12 @@ Use a control for every piece of UI it covers, also inside screens, panels and d
 | The UI needs | Use, not |
 |---|---|
 | One record to view or edit, anywhere: a page, a side panel, a dialog, a wizard step | `Form` over `createMemoryRecord` (or the list's record); not Fluent `TextField`s and a save button |
-| A list or table, even of five rows, or a pick-from-list | `DatasetControl` + `ClientSideGrid`; not a `DetailsList` or a `<table>` |
+| A list or table, even of five rows, or a pick-from-list | `DatasetControl` + `Grid.ClientSide`; not a `DetailsList` or a `<table>` |
 | Things to tick off | `Checklist` |
 | Tasks, phases, a schedule or a timeline | `TaskGrid`, with `TaskGantt` for the timeline |
-| Places | `LeafletMap` / `GoogleMap`, which can sit beside the list as another view |
+| Places | `Map.Leaflet` / `Map.GoogleMaps`, which can sit beside the list as another view |
 | Buttons that act on records | the ribbon: `DatasetControl.Ribbon`, `Form.Ribbon`, `Ribbon` |
-| One value outside a form (a date filter, an amount) | the field controls: `TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `TwoOptions` (`form.md`, the fields layer), laid out in `FormUi.Section` + `FormUi.Cell` |
+| One value outside a form (a date filter, an amount) | the field controls: `TextField`, `Decimal`, `DateTime`, `Duration`, `Lookup`, `OptionSet`, `TwoOptions` (`form.md`, the fields layer), laid out in `Form.Ui.Section` + `Form.Ui.Cell` |
 | A value shown read-only: a progress bar, a coloured status, a date range, a labelled value, a card | the shared pieces `Field.Progress` (`percent` 0–100, `text`, `color?`), `Field.OptionSet` (`label`, `color`), `Field.DateRange`, `Field.Value` (`label`, the value as children), `Field.List`, `Card`; not Fluent's `ProgressIndicator` |
 | A message, an error, a validation result | `DatasetControl.Notifications`, `Form.Notifications`, a field's `error`/`errorMessage` |
 | A cell, header, pin or command that looks different | that control's slot or part (below), never raw markup |
@@ -67,7 +67,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 
 1. **Props.** `enable*` flags, `height`, `stateKey`, `fieldMapping`, view definitions. Check the control's reference for what each prop does and whether it is read live or only at mount.
 2. **Slots and parts.** Start from what the control already draws, in this order:
-   - **Call the default with changed props.** Every slot in a `components` prop has its default exported beside it as `<Part>Components`: `onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, align: 'end' })`. The grid's `columnControl.onRender(props, defaultRender)` is the one slot handed its default as an argument. A field control (all but `TwoOptions`) takes `onOverrideComponentProps` to change the props of the Fluent component it draws.
+   - **Draw the default with changed props.** Everything is reached through its widget's namespace: adapters as `Widget.Part.Sub` (`DatasetControl.Header.Start`), plain UI as the same path with `.Ui` after the widget (`DatasetControl.Ui.Header.Start`), modules under their host (`Grid.Grouping.Ui.Toggle`). A slot `onRender<X>` on part `P` defaults to the leaf `Widget.Ui.P.X`, which takes exactly the slot's props: `onRenderButton: props => <DatasetControl.Ui.Pagination.Button {...props} title='Next' />`, `onRender: props => <Ribbon.Ui.CommandBar.Commands {...props} align='end' />`. Box slots (`<div {...props} />`) have no leaf; write the element. Type a part with `React.ComponentProps<typeof DatasetControl.Ui.Pagination.Button>`; part-level types are not exported. The grid's `columnControl.onRender(props, defaultRender)` is the one slot handed its default as an argument. A field control (all but `TwoOptions`) takes `onOverrideComponentProps` to change the props of the Fluent component it draws.
    - **Wrap the default**, or return `null` to leave the piece out.
    - **Replace the slot** with your own component, drawn from the render props alone. A slot that needs React hooks returns a component of yours.
    - **Build a new piece from the control's parts.** Each widget is a namespace of the adapters it is drawn from: a new grid cell is `Grid.Cell.Root > Theme > Container > Loading > Control > your content`, so it keeps the row's theme, selection and focus. Never draw a cell, header or pin from raw markup or AG Grid params.
@@ -87,7 +87,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 - The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/base-controls/data`, never from the root `@talxis/base-controls`, which does not export them: `import type { IRecord } from '@talxis/base-controls/data'`.
 - Columns are `IColumn` from `@talxis/base-controls/data`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
 - Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
-- `LeafletMap` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
+- `Map.Leaflet` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
 - Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls; v9 works too but the controls draw v8.
 - Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, and its plain `Ui`; a *service* is an object a runtime provides by key; a *runtime* is a control's state and logic.
 
@@ -100,12 +100,12 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 | `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports |
 | `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |
 | `references/dataset-control.md` | `DatasetControl`: `onLoad`, views, parts and layout, personal views, state, every slot |
-| `references/grid.md` | `Grid`, `ClientSideGrid`, `ServerSideGrid`: props, modules, editing and saving, hooks, services, slots, modules of your own |
-| `references/task-grid.md` | `TaskGrid`, `TaskDatasetControl`, task stores and backends, task modules |
+| `references/grid.md` | `Grid`, `Grid.ClientSide`, `Grid.ServerSide`: props, modules, editing and saving, hooks, services, slots, modules of your own |
+| `references/task-grid.md` | `TaskGrid`, `TaskGrid.DatasetControl`, task stores and backends, task modules |
 | `references/gantt.md` | `TaskGantt` and its modules: links, markers, non-working days, dragging, tooltips |
 | `references/checklist.md` | `Checklist` |
-| `references/form.md` | `Form`, `XrmForm`, field controls, validation, saving |
-| `references/map.md` | `Map`, `LeafletMap`, `GoogleMap`: pins, popups, viewport, slots, a map library of your own |
+| `references/form.md` | `Form`, `Form.Xrm`, field controls, validation, saving |
+| `references/map.md` | `Map`, `Map.Leaflet`, `Map.GoogleMaps`: pins, popups, viewport, slots, a map library of your own |
 | `references/ribbon.md` | `Ribbon`, commands, `hooks.commands` |
 | `references/runtime.md` | `RuntimeHost`, `RuntimeLifecycle`, parts, notifications, a control of your own |
 | `references/theming.md` | Themes, the theme builder, colour helpers |

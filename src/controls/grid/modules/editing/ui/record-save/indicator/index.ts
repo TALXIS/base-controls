@@ -1,2 +1,2 @@
-export * from './RecordSaveUiIndicator';
+export * from './SaveIndicator';
 export * from './components';

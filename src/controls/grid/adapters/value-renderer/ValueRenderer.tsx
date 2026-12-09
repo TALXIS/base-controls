@@ -1,15 +1,16 @@
 import { IIconProps } from "@fluentui/react";
 import { DataTypes } from "@talxis/client-libraries";
 import { getSelectedOptions } from "@data";
-import { IFileValue } from "../../ui/value-renderer/field-file";
-import { ICellUiAffixIcon } from "../../ui/value-renderer/affix-icon";
-import { ICellUiValueRendererValue, CellUiValueRenderer } from "../../ui/value-renderer/CellUiValueRenderer";
+import { IFileValue } from "../../ui/value-renderer/file";
+import { IAffixIcon } from "../../ui/value-renderer/affix-icon";
+import { IValueRendererValue } from "../../ui/value-renderer/ValueRenderer";
+import { GridUi } from "../../ui";
 import { IGridValueRenderer } from "./interfaces";
 
 const DEFAULT_PLACEHOLDER = '---';
 
 /** A record's value in a cell, drawn by its column's data type. */
-export const GridValueRenderer = (props: IGridValueRenderer) => {
+export const ValueRenderer = (props: IGridValueRenderer) => {
     const { ColumnAlignment, Placeholder, PrefixIcon, SuffixIcon, EnableNavigation, IsPrimaryColumn, IsMultiline, Column, Record, Runtime } = props.parameters;
     const record = Record.raw;
     const column = Column.raw;
@@ -20,7 +21,7 @@ export const GridValueRenderer = (props: IGridValueRenderer) => {
 
     const openRecord = (reference: ComponentFramework.EntityReference) => () => Runtime.raw.openRecord({ record, reference, columnName: column?.name });
 
-    const getValue = (): ICellUiValueRendererValue => {
+    const getValue = (): IValueRendererValue => {
         if (!formattedValue) {
             return { type: 'placeholder', text: Placeholder?.raw ?? DEFAULT_PLACEHOLDER };
         }
@@ -72,7 +73,7 @@ export const GridValueRenderer = (props: IGridValueRenderer) => {
             : { type: 'text', text: formattedValue };
     };
 
-    return <CellUiValueRenderer
+    return <GridUi.ValueRenderer
         value={getValue()}
         alignment={ColumnAlignment.raw ?? 'left'}
         isMultiline={!!IsMultiline?.raw}
@@ -82,7 +83,7 @@ export const GridValueRenderer = (props: IGridValueRenderer) => {
         components={props.components} />;
 };
 
-const toAffixIcon = (icon: IIconProps | null | undefined): ICellUiAffixIcon | undefined => icon ? { iconName: icon.iconName, iconUrl: icon.imageProps?.src, title: icon.title } : undefined;
+const toAffixIcon = (icon: IIconProps | null | undefined): IAffixIcon | undefined => icon ? { iconName: icon.iconName, iconUrl: icon.imageProps?.src, title: icon.title } : undefined;
 
 const getHref = (dataType: string, value: any): string => {
     switch (dataType) {

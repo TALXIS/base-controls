@@ -7,6 +7,9 @@ import type { ITaskViewData, TaskCreatePosition } from "../../runtime/provider";
 import { TaskRuntime } from "../../runtime/TaskRuntime";
 import type { ITaskRuntime } from "../../runtime/interfaces";
 import { TaskRuntimeContext } from "./context";
+import { ControlSettings } from "./settings";
+import { PageSizeSwitcher } from "./page-size-switcher";
+import { ControlRibbon } from "./ribbon";
 
 export interface ITaskDatasetControlProps extends Omit<IDatasetControlProps<ITaskViewData>, 'onLoad' | 'modules'> {
     /** The New command and the add-subtask buttons. */
@@ -23,8 +26,7 @@ export interface ITaskDatasetControlProps extends Omit<IDatasetControlProps<ITas
     onLoad: (taskRuntime: ITaskRuntime) => ITaskGridLoadResult | Promise<ITaskGridLoadResult>;
 }
 
-/** A DatasetControl of tasks with a `TaskGrid` in its body. */
-export const TaskDatasetControlRoot = (props: ITaskDatasetControlProps) => {
+const TaskDatasetControlRoot = (props: ITaskDatasetControlProps) => {
     const propsRef = useLatest(props);
     const pcfContext = usePcfContext();
 
@@ -50,3 +52,13 @@ const TaskRuntimeProvider = (props: { children: React.ReactNode }) => {
     const taskRuntime = useDatasetControl().modules.get('taskRuntime');
     return <TaskRuntimeContext.Provider value={taskRuntime}>{props.children}</TaskRuntimeContext.Provider>;
 };
+
+/** A DatasetControl of tasks with a `TaskGrid` in its body. */
+export const TaskDatasetControl = Object.assign(TaskDatasetControlRoot, {
+    /** A menu of the task grid's toggles, such as Show hierarchy. */
+    Settings: ControlSettings,
+    /** `DatasetControl.PageSizeSwitcher` showing the task count, always disabled. */
+    PageSizeSwitcher,
+    /** `DatasetControl.Ribbon`, its items passed through `hooks.ribbonCommandUi`. */
+    Ribbon: ControlRibbon,
+});

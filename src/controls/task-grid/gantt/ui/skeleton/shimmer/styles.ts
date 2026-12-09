@@ -1,6 +1,6 @@
 import { ITheme, keyframes, mergeStyleSets } from "@fluentui/react";
 
-export interface IGanttUiSkeletonShimmerLayout {
+export interface ISkeletonShimmerLayout {
     scaleHeight: number;
     rowHeight: number;
     columnWidth: number;
@@ -9,7 +9,7 @@ export interface IGanttUiSkeletonShimmerLayout {
     spanLabelWidths: number[];
 }
 
-export const getGanttUiSkeletonShimmerStyles = (theme: ITheme, layout: IGanttUiSkeletonShimmerLayout) => {
+export const getSkeletonShimmerStyles = (theme: ITheme, layout: ISkeletonShimmerLayout) => {
     const { scaleHeight, rowHeight, columnWidth, spanLabelWidths } = layout;
     const divider = `1px solid ${theme.semanticColors.bodyDivider}`;
     const shimmerKeyframe = keyframes({

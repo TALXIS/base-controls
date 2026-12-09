@@ -1,16 +1,17 @@
-import { renderAdornments } from "../adornments";
+import { renderAdornments } from "../renderer/adornments";
 import { useGridColumnHeader } from "../root/context";
-import { ColumnHeaderUi, IColumnHeaderUiSuffixComponents } from "../../../ui/column-header";
+import { IHeaderSuffixComponents } from "../../../ui/column-header/suffix";
+import { GridUi } from "../../../ui";
 
-export interface IColumnHeaderSuffixProps {
-    components?: Partial<IColumnHeaderUiSuffixComponents>;
+export interface IHeaderSuffixProps {
+    components?: Partial<IHeaderSuffixComponents>;
 }
 
 /** What the modules draw after the column's name. */
-export const ColumnHeaderSuffix = (props: IColumnHeaderSuffixProps) => {
+export const HeaderSuffix = (props: IHeaderSuffixProps) => {
     const header = useGridColumnHeader();
 
-    return <ColumnHeaderUi.Suffix components={props.components}>
+    return <GridUi.ColumnHeader.Suffix components={props.components}>
         {renderAdornments(header.getAdornments('suffix'))}
-    </ColumnHeaderUi.Suffix>;
+    </GridUi.ColumnHeader.Suffix>;
 };

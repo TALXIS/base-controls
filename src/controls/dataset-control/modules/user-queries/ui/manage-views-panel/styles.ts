@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getUserQueriesUiManageViewsPanelStyles = () => mergeStyleSets({
+export const getManageViewsPanelStyles = () => mergeStyleSets({
     //the views' grid runs to the panel's edges
     userQueriesManageViewsPanel: {
         selectors: {

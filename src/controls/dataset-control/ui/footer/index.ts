@@ -1,2 +1,2 @@
-export * from './DatasetControlUiFooter';
+export * from './Footer';
 export * from './components';

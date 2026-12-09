@@ -1,28 +1,31 @@
-import { DefaultButton, PrimaryButton } from "@fluentui/react";
+import { ApplyButton } from "./apply-button";
+import { ClearButton } from "./clear-button";
 
 /** What the apply button is handed. */
-export interface ILookupManyUiFilterApplyButtonRenderProps {
+export interface IFilterApplyButtonRenderProps {
     text: string;
     onApply: () => void;
 }
 
 /** What the clear button is handed. */
-export interface ILookupManyUiFilterClearButtonRenderProps {
+export interface IFilterClearButtonRenderProps {
     text: string;
     disabled: boolean;
     onClear: () => void;
 }
 
 /** The replaceable pieces of the filter's buttons. */
-export interface ILookupManyUiFilterButtonsComponents {
+export interface IFilterButtonsComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderApplyButton: (props: ILookupManyUiFilterApplyButtonRenderProps) => JSX.Element | null;
-    onRenderClearButton: (props: ILookupManyUiFilterClearButtonRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGrid.LookupMany.Ui.Filter.Buttons.ApplyButton`. */
+    onRenderApplyButton: (props: IFilterApplyButtonRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGrid.LookupMany.Ui.Filter.Buttons.ClearButton`. */
+    onRenderClearButton: (props: IFilterClearButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ILookupManyUiFilterButtonsComponents}. */
-export const LookupManyUiFilterButtonsComponents: ILookupManyUiFilterButtonsComponents = {
+/** The defaults for {@link IFilterButtonsComponents}. */
+export const FilterButtonsComponents: IFilterButtonsComponents = {
     onRender: props => <div {...props} />,
-    onRenderApplyButton: props => <PrimaryButton text={props.text} onClick={() => props.onApply()} />,
-    onRenderClearButton: props => <DefaultButton text={props.text} disabled={props.disabled} onClick={() => props.onClear()} />,
+    onRenderApplyButton: props => <ApplyButton {...props} />,
+    onRenderClearButton: props => <ClearButton {...props} />,
 };

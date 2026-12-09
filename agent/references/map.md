@@ -1,31 +1,26 @@
 # Map
 
-Shows the records of the `DatasetControl` around it as pins, each at the latitude and longitude two of its columns hold; a click on a pin opens a popup about that record. `LeafletMap` (Leaflet over map tiles, no key) and `GoogleMap` (Google Maps JavaScript API, needs a key) are `Map` with a map library built in; use `Map` itself only to draw with a library of your own.
+Shows the records of the `DatasetControl` around it as pins, each at the latitude and longitude two of its columns hold; a click on a pin opens a popup about that record. `Map.Leaflet` (Leaflet over map tiles, no key) and `Map.GoogleMaps` (Google Maps JavaScript API, needs a key) are `Map` with a map library built in; use `Map` itself only to draw with a library of your own.
 
 ## Imports
 
 ```ts
 import {
-  LeafletMap, GoogleMap, Map,                                  // components
-  useMap, useMapModule, useMapRecords, useMapRecord, MapRecordContext, // React hooks / context
-  MapUi, LeafletUi, GoogleMapsUi,                              // plain UI (also Map.Ui)
-  MapUiContainerComponents, MapUiMarkerComponents, LeafletUiComponents, LeafletUiPopupComponents,
-  GoogleMapsUiComponents, GoogleMapsUiPopupComponents,         // slot defaults
+  Map,                                                         // Map.Leaflet, Map.GoogleMaps, Map.Popup, Map.Markers, Map.Ui
+  useMap, useMapModule, useMapRecords, useMapRecord,           // React hooks
   Card, Field,                                                 // shared pieces popups are drawn from
   DatasetControl, useDataProvider, useDataProviderEvents, useDatasetControl,
 } from '@talxis/base-controls';
 import type {
-  IMap, IMapProps, ILeafletMapProps, IGoogleMapProps, IMapFieldMapping, IMapPoint, IMapBounds,
-  IMapModule, IMapModuleMap, IMapLibrary, IMapViewRequest, MapViewport, IMapViewportEvents,
+  IMap, IMapProps, ILeafletProps, IGoogleMapsProps, IMapFieldMapping, IMapPoint, IMapBounds,
+  IMapModule, IMapModuleMap, IMapLibrary, IMapViewRequest, Viewport, IViewportEvents,
   ILeaflet, ILeafletEvents, IGoogleMaps, IGoogleMapsEvents,
-  IMapComponents, ILeafletComponents, IGoogleMapsComponents, ILeafletMarkerComponents, IGoogleMapsMarkerComponents,
-  IMapPopupComponents, IMapPopupRenderProps, IMapPopupRendererComponents, IMapPopupHeaderComponents,
-  IMapUiMarkerComponents, IMapUiMarkerPinProps, IMapUiContainerComponents,
-  ILeafletUiComponents, ILeafletUiRenderProps, ILeafletUiTileLayerRenderProps, ILeafletUiPopupComponents,
-  IGoogleMapsUiComponents, IGoogleMapsUiRenderProps, IGoogleMapsUiPopupComponents, IGoogleMapsUiPopupRenderProps,
+  IMapComponents, ILeafletComponents, IGoogleMapsComponents,
 } from '@talxis/base-controls';
-import 'leaflet/dist/leaflet.css'; // once per app, for LeafletMap
+import 'leaflet/dist/leaflet.css'; // once per app, for Map.Leaflet
 ```
+
+A part's own props are typed from its namespace path: `React.ComponentProps<typeof Map.Ui.Marker.Pin>`, `React.ComponentProps<typeof Map.Ui.Marker>['components']`.
 
 `Map` shadows the global `Map` constructor in a module that imports it; import it as `Map as BcMap` if that module also needs `new Map()`.
 
@@ -34,7 +29,7 @@ import 'leaflet/dist/leaflet.css'; // once per app, for LeafletMap
 ```tsx
 import 'leaflet/dist/leaflet.css';
 import ReactDOM from 'react-dom';
-import { App, DatasetControl, LeafletMap } from '@talxis/base-controls';
+import { App, DatasetControl, Map } from '@talxis/base-controls';
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data';
 
 const CAPITALS = [
@@ -60,7 +55,7 @@ const loadCities = async () => ({
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' };
 
 const Capitals = () => <DatasetControl onLoad={loadCities}>
-  <LeafletMap fieldMapping={FIELD_MAPPING} height='440px' />
+  <Map.Leaflet fieldMapping={FIELD_MAPPING} height='440px' />
 </DatasetControl>;
 
 ReactDOM.render(<App><Capitals /></App>, document.getElementById('root'));
@@ -88,7 +83,7 @@ ReactDOM.render(<App><Capitals /></App>, document.getElementById('root'));
 | `components` | `IMapComponents` | defaults | `container`, `loading`, `errorMessage` (see Slots). |
 | `children` | `ReactNode` | – | Drawn in the map's box once the modules loaded, under the library's map; `useMap()` works there. |
 
-### `LeafletMap` props (`ILeafletMapProps`)
+### `Map.Leaflet` props (`ILeafletProps`)
 
 All `Map` props except: `modules` optional (further modules, loaded after Leaflet), `components: IMapComponents & ILeafletComponents`, and:
 
@@ -99,7 +94,7 @@ All `Map` props except: `modules` optional (further modules, loaded after Leafle
 
 Starts at Czechia (49.8175, 15.4730) zoom 6 until the viewport moves it. Leaflet's stylesheet is the app's to import. Tiles do not follow a dark theme; pick dark tiles.
 
-### `GoogleMap` props (`IGoogleMapProps`)
+### `Map.GoogleMaps` props (`IGoogleMapsProps`)
 
 All `Map` props except: `modules` optional (loaded after Google Maps), `components: IMapComponents & IGoogleMapsComponents`, and:
 
@@ -118,19 +113,19 @@ A new `IMap` per mount. `Map` runs on the shared runtime host, so `IMap extends 
 |---|---|---|
 | `getPoint(record)` | `(record: IRecord) => IMapPoint \| undefined` | `{ latitude, longitude }`; `undefined` when either is not a number. |
 | `modules` | `IServiceLocator<IMapModuleMap>` | `get(name)` (throws if missing), `find`, `has`, `observe(name, effect)`. `library` is always there. |
-| `services` | `IServiceRegistry<{ provider: IDataProvider; viewport: MapViewport }>` | `services.get('provider')`, `services.get('viewport')`. |
+| `services` | `IServiceRegistry<{ provider: IDataProvider; viewport: Viewport }>` | `services.get('provider')`, `services.get('viewport')`. |
 | `lifecycle` | `IRuntimeLifecycle` | `getStatus()`, `getError()`, `isDestroyed()`, `remount()`, `waitUntil(promise)`, `events`. |
 | `loading` | `IRuntimeLoading` | `show(message?)` covers the map's box; returns the hide function. |
 | `execute(operation, parameters?)`, `executor` | | Runs an action under the cover; a throw opens the error dialog. |
-| `parts`, `notifications` | | `notifications` throws unless a `RuntimeNotificationBar` (`DatasetControl.Notifications`) is drawn among the map's children. |
+| `parts`, `notifications` | | `notifications` throws unless a `RuntimeHost.NotificationBar` (`DatasetControl.Notifications`) is drawn among the map's children. |
 
-### The viewport: `map.services.get('viewport')` (`MapViewport`)
+### The viewport: `map.services.get('viewport')` (`Viewport`)
 
 | Member | Signature | Notes |
 |---|---|---|
-| `fit()` | `() => void` | Asks for the view of the current pins; with none, guesses the user's location unless pins were shown before. Called on every `onNewDataLoaded`, and by `LeafletMap`/`GoogleMap` once their map is drawn. |
+| `fit()` | `() => void` | Asks for the view of the current pins; with none, guesses the user's location unless pins were shown before. Called on every `onNewDataLoaded`, and by `Map.Leaflet`/`Map.GoogleMaps` once their map is drawn. |
 | `getView()` | `() => IMapViewRequest \| undefined` | Without moving; `undefined` while no record has a position. |
-| `events` | `EventEmitter<IMapViewportEvents>` | `onViewRequested(request: IMapViewRequest)`: the library moves its map. `addEventListener` returns the remover. |
+| `events` | `EventEmitter<IViewportEvents>` | `onViewRequested(request: IMapViewRequest)`: the library moves its map. `addEventListener` returns the remover. |
 
 | Pins | View requested (`IMapViewRequest`) |
 |---|---|
@@ -181,17 +176,13 @@ const openPopup = (map: IMap, record: IRecord) => {
 | `useMapModule(name)` | `IMapModuleMap[name]` | Throws when that module is not loaded. |
 | `useMapRecords()` | `IRecord[]` | Records with a position; re-renders on `onNewDataLoaded` only. |
 | `useMapRecord()` | `IRecord` | The record of the pin being drawn; throws outside a pin or its popup. |
-| `MapRecordContext` | `React.Context<IRecord \| null>` | What `useMapRecord()` reads; provide it per pin in a library of your own. |
-| `MapContext` | `React.Context<IMap \| null>` | What `useMap()` reads. |
 
 ### Popup parts: `Map.Popup` (each reads the pin's record; `Header`/`FieldList`/`Field` throw outside a pin)
 
 | Part | Props | Draws |
 |---|---|---|
-| `Map.Popup.Renderer` | `components?: IMapPopupRendererComponents` | The default popup: `Header`, then a `Body` with a `Field` for each column that is not `isHidden`, not `isPrimary`, and has a formatted value. |
-| `Map.Popup.Header` | `statusColumnName?: string`, `components?: IMapPopupHeaderComponents` | The record's name (`getNamedReference().name`, else its id); `statusColumnName` adds an option set tag in the option's `Color`. |
-| `Map.Popup.Body` | `Card.Body` props: `children`, `components` | Below the header. |
-| `Map.Popup.Footer` | `Card.Footer` props; `Map.Popup.Footer.Start` / `.End` | A band at the bottom, below a divider. |
+| `Map.Popup.Renderer` | `components?` | The default popup: `Header`, then a `Body` with a `Field` for each column that is not `isHidden`, not `isPrimary`, and has a formatted value. |
+| `Map.Popup.Header` | `statusColumnName?: string`, `components?` | The record's name (`getNamedReference().name`, else its id); `statusColumnName` adds an option set tag in the option's `Color`. |
 | `Map.Popup.FieldList` | `children`, `components?: Partial<IFieldListComponents>` | Fields one under another. |
 | `Map.Popup.Field` | `columnName: string`, `iconName?: string`, `components?: Partial<IFieldValueComponents>` | The column's formatted value under its display name; option sets as tags; nothing when empty. |
 
@@ -201,36 +192,38 @@ Shared read-only pieces from the root: `Field.Value` (`label`, `iconName?`, chil
 
 | Name | Props |
 |---|---|
-| `MapUi.Container` (`Map.Ui.Container`) | `height?`, `className?`, `children?`, `components?: Partial<IMapUiContainerComponents>` |
-| `MapUi.Marker` | `className?`, `components?: Partial<IMapUiMarkerComponents>`; a 32×40 box whose bottom centre is the tip |
-| `MapUi.MarkerPin` | `IMapUiMarkerPinProps`: `color?` (theme primary by default), `className?`, `children?` |
-| `MapUi.Skeleton` | `height?`, `showHeader?` (default `true`); fits `DatasetControl`'s `components.skeleton.onRender` |
-| `LeafletUi` | `tileUrl`, `attribution`, `defaultCenter: IMapPoint`, `defaultZoom`, `children?` (react-leaflet children), `className?`, `components?` |
-| `LeafletUi.Popup` | `children?`, `className?`, `components?`; goes inside a react-leaflet `Marker` |
-| `GoogleMapsUi` | `defaultCenter`, `defaultZoom`, `mapId`, `children?`, `className?`, `components?`; inside vis.gl's `APIProvider` |
-| `GoogleMapsUi.Popup` | `anchor?: google.maps.marker.AdvancedMarkerElement \| null`, `onClose?`, `children?`, `className?`, `components?` |
+| `Map.Ui.Container` | `height?`, `className?`, `children?`, `components?` |
+| `Map.Ui.Marker` | `className?`, `components?`; a 32×40 box whose bottom centre is the tip |
+| `Map.Ui.Marker.Pin` | `color?` (theme primary by default), `className?`, `children?` |
+| `Map.Ui.Popup.Body` | `Card.Body` props: `children`, `components`; below a popup's header |
+| `Map.Ui.Popup.Footer` | `Card.Footer` props; `Map.Ui.Popup.Footer.Start` / `.End`; a band at the bottom, below a divider |
+| `Map.Ui.Skeleton` | `height?`, `showHeader?` (default `true`); fits `DatasetControl`'s `components.skeleton.onRender` |
+| `Map.Leaflet.Ui.Map` | `tileUrl`, `attribution`, `defaultCenter: IMapPoint`, `defaultZoom`, `children?` (react-leaflet children), `className?`, `components?` |
+| `Map.Leaflet.Ui.Popup` | `children?`, `className?`, `components?`; goes inside a react-leaflet `Marker` |
+| `Map.GoogleMaps.Ui.Map` | `defaultCenter`, `defaultZoom`, `mapId`, `children?`, `className?`, `components?`; inside vis.gl's `APIProvider` |
+| `Map.GoogleMaps.Ui.Popup` | `anchor?: google.maps.marker.AdvancedMarkerElement \| null`, `onClose?`, `children?`, `className?`, `components?` |
 
 ## Extension points
 
 ### Slots (all live)
 
-`LeafletMap`/`GoogleMap` take one `components` object; `Map` takes only `container`, `loading`, `errorMessage`.
+`Map.Leaflet`/`Map.GoogleMaps` take one `components` object; `Map` takes only `container`, `loading`, `errorMessage`.
 
 | Key | Slots (exact signature) | Default | Draws |
 |---|---|---|---|
-| `container` | `onRender(props: { className?: string; children: ReactNode })` | `MapUiContainerComponents` | The map's box |
+| `container` | `onRender(props: { className?: string; children: ReactNode })` | a `div` | The map's box |
 | `loading` | `onRender(props: HTMLAttributes<HTMLDivElement>)`, `onRenderSpinner()`, `onRenderText(props: { text: string })` | loading boundary defaults (not exported) | Until the map has loaded |
-| `errorMessage` | `onRender(props: { title: string; details?: string; onOpenDetails?: () => void; onRetry?: () => void })` | `RuntimeMountErrorComponents` | A failed load |
-| `map` (Leaflet) | `onRender(props: ILeafletUiRenderProps /* className, center, zoom, children */)`, `onRenderTileLayer(props: { url: string; attribution: string })` | `LeafletUiComponents` | react-leaflet `MapContainer` and `TileLayer` |
-| `map` (Google) | `onRender(props: IGoogleMapsUiRenderProps /* className, center, zoom, mapId, colorScheme, children */)` | `GoogleMapsUiComponents` | vis.gl `Map` |
-| `marker.pin` | `onRender(props: HTMLAttributes<HTMLDivElement>)`, `onRenderPin(props: IMapUiMarkerPinProps)`, `onRenderDot(props: HTMLAttributes<HTMLDivElement>)` | `MapUiMarkerComponents` | Each pin: 32×40 box, teardrop (rotated −45°), white dot |
-| `marker.popup.onRender` | `(props: IMapPopupRenderProps /* { record: IRecord } */) => JSX.Element \| null` | `Map.Popup.Renderer` | The whole popup content; the other `marker.popup` keys are then ignored |
-| `marker.popup.header` | `header`, `headerStart`, `headerEnd`, `title`: `{ onRender }`; `status`: `{ onRender, onRenderLabel }` | Card header defaults, `FieldOptionSetComponents` | Default popup's header |
-| `marker.popup.body` / `fieldList` / `field` | `body`: `Partial<ICardBodyComponents>`; `fieldList`: `Partial<IFieldListComponents>`; `field`: `Partial<IFieldValueComponents>` (`onRender`, `onRenderIcon`, `onRenderLabel`) | `FieldListComponents`, `FieldValueComponents` | Default popup's body and every field |
-| `marker.popup.container` (Leaflet) | `onRender(props: { className: string; children?: ReactNode })` | `LeafletUiPopupComponents` (react-leaflet `Popup`, `closeButton={false}`) | The bubble |
-| `marker.popup.container` (Google) | `onRender(props: IGoogleMapsUiPopupRenderProps /* className, anchor, children, onClose */)` | `GoogleMapsUiPopupComponents` (vis.gl `InfoWindow`, `headerDisabled`) | The bubble |
+| `errorMessage` | `onRender(props: { title: string; details?: string; onOpenDetails?: () => void; onRetry?: () => void })` | `<RuntimeHost.Ui.MountError {...props} />` | A failed load |
+| `map` (Leaflet) | `onRender(props /* className, center, zoom, children */)`, `onRenderTileLayer(props: { url: string; attribution: string })` | `Map.Leaflet.Ui.Map.Container`, `Map.Leaflet.Ui.Map.TileLayer` | react-leaflet `MapContainer` and `TileLayer` |
+| `map` (Google) | `onRender(props /* className, center, zoom, mapId, colorScheme, children */)` | `Map.GoogleMaps.Ui.Map.Container` | vis.gl `Map` |
+| `marker.pin` | `onRender(props: HTMLAttributes<HTMLDivElement>)`, `onRenderPin(props /* color?, className?, children? */)`, `onRenderDot(props: HTMLAttributes<HTMLDivElement>)` | `onRenderPin`: `Map.Ui.Marker.Pin`; the rest a `div` | Each pin: 32×40 box, teardrop (rotated −45°), white dot |
+| `marker.popup.onRender` | `(props /* { record: IRecord } */) => JSX.Element \| null` | `Map.Popup.Renderer` | The whole popup content; the other `marker.popup` keys are then ignored |
+| `marker.popup.header` | `header`, `headerStart`, `headerEnd`, `title`: `{ onRender }`; `status`: `{ onRender, onRenderLabel }` | Card header defaults, `<Field.OptionSet.Tag {...props} />` and a `span` | Default popup's header |
+| `marker.popup.body` / `fieldList` / `field` | `body`: `Partial<ICardBodyComponents>`; `fieldList`: `Partial<IFieldListComponents>`; `field`: `Partial<IFieldValueComponents>` (`onRender`, `onRenderIcon`, `onRenderLabel`) | boxes, `<Field.Value.Icon {...props} />` | Default popup's body and every field |
+| `marker.popup.container` (Leaflet) | `onRender(props: { className: string; children?: ReactNode })` | `Map.Leaflet.Ui.Popup.Window` (react-leaflet `Popup`, `closeButton={false}`) | The bubble |
+| `marker.popup.container` (Google) | `onRender(props /* className, anchor, children, onClose */)` | `Map.GoogleMaps.Ui.Popup.Window` (vis.gl `InfoWindow`, `headerDisabled`) | The bubble |
 
-Every slot under `marker` renders inside its pin, so `useMapRecord()`, `useMap()` and `useDataProviderEvents()` work in components drawn there. To keep a default and add to it, call it: `props => LeafletUiComponents.onRender({ ...props, children: <>{props.children}<Extra /></> })`.
+Every slot under `marker` renders inside its pin, so `useMapRecord()`, `useMap()` and `useDataProviderEvents()` work in components drawn there. To keep a default and add to it, draw it: `props => <Map.Leaflet.Ui.Map.Container {...props}>{props.children}<Extra /></Map.Leaflet.Ui.Map.Container>`.
 
 ### Events
 
@@ -251,15 +244,15 @@ declare module '@talxis/base-controls' {
   interface IMapModuleMap { visits: { count(): number } }
 }
 const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ count: () => map.services.get('provider').getRecords().length }) };
-// <LeafletMap modules={[visitsModule]} … />; then useMapModule('visits').count()
+// <Map.Leaflet modules={[visitsModule]} … />; then useMapModule('visits').count()
 ```
 
 ### A map library of your own
 
-`createLeafletModule`, `createGoogleMapsModule` and the internal `MapMarkers` are not exported. Use `Map` with a module named `library` whose `onLoad` returns an `IMapLibrary`, and draw the library's map as a child:
+`createLeafletModule` and `createGoogleMapsModule` are not exported. Use `Map` with a module named `library` whose `onLoad` returns an `IMapLibrary`, and draw the library's map as a child:
 
 1. `onLoad` returns an object with `getInstance()`; it may be async (the map waits).
-2. A child component reads `useMapRecords()`, puts each pin at `map.getPoint(record)!`, inside `<MapRecordContext.Provider value={record}>` so `useMapRecord()` and `Map.Popup` parts work.
+2. A child component wraps one pin in `<Map.Markers>`, which draws it once per record with a position inside that record's context, so `useMapRecord()` and `Map.Popup` parts work; the pin sits at `map.getPoint(useMapRecord())!`.
 3. Subscribe to `map.services.get('viewport').events` `onViewRequested` and move your map; call `viewport.fit()` once your map is drawn for its first view.
 4. Optionally hold the mount back with `map.lifecycle.waitUntil(promise)` in `onLoad` until your map is drawn (the built-in libraries do this); the child must still render meanwhile.
 
@@ -269,37 +262,37 @@ const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ c
 ```tsx
 <div style={{ display: 'flex', flexDirection: 'column', height: 600 }}>
   <DatasetControl onLoad={loadCities} height='100%'>
-    <LeafletMap fieldMapping={FIELD_MAPPING} />
+    <Map.Leaflet fieldMapping={FIELD_MAPPING} />
   </DatasetControl>
 </div>
 ```
 
 **To use other tiles** (a change remounts the map):
 ```tsx
-<LeafletMap fieldMapping={FIELD_MAPPING}
+<Map.Leaflet fieldMapping={FIELD_MAPPING}
   tileUrl='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
   attribution='Tiles &copy; <a href="https://www.esri.com">Esri</a>' />
 ```
 
 **To use Google Maps**:
 ```tsx
-<GoogleMap fieldMapping={FIELD_MAPPING} apiKey={process.env.GOOGLE_MAPS_KEY!} mapId='your-map-id' height='440px' />
+<Map.GoogleMaps fieldMapping={FIELD_MAPPING} apiKey={process.env.GOOGLE_MAPS_KEY!} mapId='your-map-id' height='440px' />
 ```
 
 **To colour pins by a record value** (option set values come back as strings):
 ```tsx
 const REGION_COLORS: Record<number, string> = { 1: '#4f6bed', 2: '#038387' };
-const RegionPin = (props: IMapUiMarkerPinProps) => {
+const RegionPin = (props: React.ComponentProps<typeof Map.Ui.Marker.Pin>) => {
   const record = useMapRecord();
-  return <Map.Ui.MarkerPin {...props} color={REGION_COLORS[Number(record.getValue('region'))]} />;
+  return <Map.Ui.Marker.Pin {...props} color={REGION_COLORS[Number(record.getValue('region'))]} />;
 };
 // the teardrop is turned -45deg, so turn content in the dot back
 const StarDot = (props: React.HTMLAttributes<HTMLDivElement>) =>
   Number(useMapRecord().getValue('population')) >= 2000000
     ? <Icon iconName='FavoriteStarFill' style={{ color: 'white', fontSize: 12, transform: 'rotate(45deg)' }} />
     : <div {...props} />;
-const PINS: Partial<IMapUiMarkerComponents> = { onRenderPin: props => <RegionPin {...props} />, onRenderDot: props => <StarDot {...props} /> };
-<LeafletMap fieldMapping={FIELD_MAPPING} components={{ marker: { pin: PINS } }} />
+const PINS: React.ComponentProps<typeof Map.Ui.Marker>['components'] = { onRenderPin: props => <RegionPin {...props} />, onRenderDot: props => <StarDot {...props} /> };
+<Map.Leaflet fieldMapping={FIELD_MAPPING} components={{ marker: { pin: PINS } }} />
 ```
 
 **To compose a popup from the parts**:
@@ -310,17 +303,17 @@ const Postcard = () => {
   const share = Number(capital.getValue('population')) / Number(largest.getValue('population')) * 100;
   return <>
     <Map.Popup.Header statusColumnName='region' />
-    <Map.Popup.Body>
+    <Map.Ui.Popup.Body>
       <Map.Popup.FieldList>
         <Map.Popup.Field columnName='country' iconName='Flag' />
         {/* Field.Value: Map.Popup.Field would format 1958 as 1,958 */}
         <Field.Value label='In the EU since' iconName='Calendar'>{capital.getValue('euSince')}</Field.Value>
         <Field.Progress percent={share} text={`${Math.round(share)}% of ${largest.getFormattedValue('name')}`} />
       </Map.Popup.FieldList>
-    </Map.Popup.Body>
+    </Map.Ui.Popup.Body>
   </>;
 };
-<LeafletMap fieldMapping={FIELD_MAPPING} components={{ marker: { popup: { onRender: () => <Postcard /> } } }} />
+<Map.Leaflet fieldMapping={FIELD_MAPPING} components={{ marker: { popup: { onRender: () => <Postcard /> } } }} />
 ```
 
 **To draw a popup all your own** (the bubble keeps its look; `useTheme()` keeps your content in the app's theme):
@@ -366,7 +359,7 @@ const YearSlider = () => {
 **To draw something in the map's box** (re-renders on every load):
 ```tsx
 const MemberCount = () => <Text>{useMapRecords().length} member states</Text>;
-<LeafletMap fieldMapping={FIELD_MAPPING}><MemberCount /></LeafletMap>
+<Map.Leaflet fieldMapping={FIELD_MAPPING}><MemberCount /></Map.Leaflet>
 ```
 
 **To fly to a pin, and back to all pins**:
@@ -396,12 +389,12 @@ const Route = () => {
   const points = useMapRecords().map(record => map.getPoint(record)!).map(p => [p.latitude, p.longitude] as [number, number]);
   return <Polyline positions={points} />;
 };
-components={{ map: { onRender: props => LeafletUiComponents.onRender({ ...props, children: <>{props.children}<Route /></> }) } }}
+components={{ map: { onRender: props => <Map.Leaflet.Ui.Map.Container {...props}>{props.children}<Route /></Map.Leaflet.Ui.Map.Container> } }}
 ```
 
 **To reach the library's map from outside** (`onReady` fires once it is drawn):
 ```tsx
-<GoogleMap fieldMapping={FIELD_MAPPING} apiKey={key} onReady={map => {
+<Map.GoogleMaps fieldMapping={FIELD_MAPPING} apiKey={key} onReady={map => {
   const googleMaps = map.modules.get('library') as IGoogleMaps;
   googleMaps.getInstance()?.setMapTypeId('satellite');
   googleMaps.events.addEventListener('onPopupChanged', id => console.log('open popup', id));
@@ -418,8 +411,8 @@ const useCapital = () => {
   const toggle = () => provider.setSelectedRecordIds(isSelected ? ids.filter(id => id !== capital.getRecordId()) : [...ids, capital.getRecordId()]);
   return { capital, isSelected, toggle };
 };
-const TripPin = (props: IMapUiMarkerPinProps) => <Map.Ui.MarkerPin {...props} color={useCapital().isSelected ? '#323130' : undefined} />;
-const Popup = () => { const { isSelected, toggle } = useCapital(); return <><Map.Popup.Header /><Map.Popup.Body><Link onClick={toggle}>{isSelected ? 'Deselect' : 'Select'}</Link></Map.Popup.Body></>; };
+const TripPin = (props: React.ComponentProps<typeof Map.Ui.Marker.Pin>) => <Map.Ui.Marker.Pin {...props} color={useCapital().isSelected ? '#323130' : undefined} />;
+const Popup = () => { const { isSelected, toggle } = useCapital(); return <><Map.Popup.Header /><Map.Ui.Popup.Body><Link onClick={toggle}>{isSelected ? 'Deselect' : 'Select'}</Link></Map.Ui.Popup.Body></>; };
 // DatasetControl.Ribbon's onLoad runs again on every selection change
 ```
 
@@ -440,7 +433,7 @@ const LoadingCover = () => {
     <DatasetControl.Header.End><DatasetControl.Ribbon /><DatasetControl.QuickFind /></DatasetControl.Header.End>
   </DatasetControl.Header>
   <DatasetControl.Body>
-    <LeafletMap fieldMapping={FIELD_MAPPING}><LoadingCover /></LeafletMap>
+    <Map.Leaflet fieldMapping={FIELD_MAPPING}><LoadingCover /></Map.Leaflet>
   </DatasetControl.Body>
 </DatasetControl>
 // each view's getView returns the position columns with isHidden: true, so they load without showing
@@ -471,7 +464,7 @@ const RouteMapView = () => {
     return stop;
   }, []);
   return <svg ref={svg => { routeMap.svg = svg; }} viewBox={viewBox} style={{ flex: 1 }}>
-    {useMapRecords().map(record => <MapRecordContext.Provider key={record.getRecordId()} value={record}><Stop /></MapRecordContext.Provider>)}
+    <Map.Markers><Stop /></Map.Markers>
   </svg>;
 };
 <DatasetControl onLoad={loadCities}>
@@ -499,7 +492,7 @@ const RouteMapView = () => {
 - **`getInstance()` is `undefined`** before the library draws. Fix: use it from `onReady`, from `events.onInstanceReady`, or from event handlers in children.
 - **New Google key ignored** → the Maps API loads once per page under the first key. Fix: reload the page. **Pins missing on Google** with a custom style → Advanced Markers need a Map ID (`mapId`).
 - **Changing `tileUrl`, `attribution`, `apiKey` or `mapId` remounts the map** (new `IMap`, view fits again); changing `modules` alone does nothing until the next mount.
-- **`Map` without children draws only an empty box** → it draws no pins itself; only `LeafletMap`/`GoogleMap` include a library adapter.
+- **`Map` without children draws only an empty box** → it draws no pins itself; only `Map.Leaflet`/`Map.GoogleMaps` include a library adapter.
 - **No loading state while the provider reloads** after the first draw. Fix: cover with `useDatasetControl().loading.show()` on the provider's `onLoading` (see recipe).
 - **`DatasetControl` remounts its body on every load** (view switch, Edit columns save) → the map is a new `IMap` each time; keep state outside, re-subscribe in `onSetup`/`onReady`.
 - **Dark theme with Leaflet** → OSM tiles stay light. Fix: pass dark tiles via `tileUrl`. Google turns dark by itself.

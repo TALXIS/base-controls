@@ -1,7 +1,8 @@
-import type { MarkerChipDirection } from "./MarkerUiScale";
+import { ScaleBox } from "./box";
+import type { MarkerChipDirection } from "./Scale";
 
 /** What the marker's scale is handed. */
-export interface IMarkerUiScaleRenderProps {
+export interface IScaleRenderProps {
     className: string;
     /** The height of the time scale. */
     scaleHeight: number;
@@ -14,12 +15,12 @@ export interface IMarkerUiScaleRenderProps {
 }
 
 /** The replaceable pieces of the part of a column on the scale. */
-export interface IMarkerUiScaleComponents {
-    /** As tall as the scale, holding the chip in its row. */
-    onRender: (props: IMarkerUiScaleRenderProps) => JSX.Element | null;
+export interface IScaleComponents {
+    /** As tall as the scale, holding the chip in its row; defaults to `TaskGantt.Markers.Ui.Scale.Box`. */
+    onRender: (props: IScaleRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IMarkerUiScaleComponents}. */
-export const MarkerUiScaleComponents: IMarkerUiScaleComponents = {
-    onRender: props => <div className={props.className} style={{ height: props.scaleHeight, paddingBottom: props.row * props.rowHeight }}>{props.children}</div>,
+/** The defaults for {@link IScaleComponents}. */
+export const ScaleComponents: IScaleComponents = {
+    onRender: props => <ScaleBox {...props} />,
 };

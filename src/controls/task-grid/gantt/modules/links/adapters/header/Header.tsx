@@ -1,14 +1,14 @@
 import { useLabels } from "@labels";
 import { LINKS_LABELS } from "../../labels";
 import { Card, ICardHeaderPartsComponents } from "@ui";
-import { useLinkTooltip } from "../link-tooltip-surface/context";
+import { useLinkTooltip } from "../surface/context";
 
-export interface ILinkTooltipHeaderProps {
+export interface IHeaderProps {
     components?: ICardHeaderPartsComponents;
 }
 
 /** The dependency's type. */
-export const LinkTooltipHeader = (props: ILinkTooltipHeaderProps) => {
+export const Header = (props: IHeaderProps) => {
     const { dependency } = useLinkTooltip();
     const labels = useLabels(LINKS_LABELS);
     const components = props.components ?? {};

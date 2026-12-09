@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl } from '@talxis/base-controls'
 import { createInvoicesProvider } from './invoices'
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })}>
@@ -9,6 +9,6 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createEditingModule()]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

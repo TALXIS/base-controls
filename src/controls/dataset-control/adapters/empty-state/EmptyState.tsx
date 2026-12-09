@@ -1,15 +1,15 @@
 import { useLabels } from "@labels";
 import { useDataProviderEvents } from "../root";
-import { DatasetControlUi } from "../../ui";
-import { IDatasetControlUiEmptyStateComponents } from "../../ui/empty-state";
+import { IEmptyStateComponents } from "../../ui/empty-state";
 import { EMPTY_STATE_LABELS } from "./labels";
+import { DatasetControlUi } from "../../ui";
 
 /** Props for `DatasetControl.EmptyState`. */
 export interface IEmptyStateProps {
     /** What shows the records while there are some. */
     children?: React.ReactNode;
     /** Replacements for the empty state's slots. */
-    components?: Partial<IDatasetControlUiEmptyStateComponents>;
+    components?: Partial<IEmptyStateComponents>;
 }
 
 /** The empty state in place of its children while the provider has no records. */

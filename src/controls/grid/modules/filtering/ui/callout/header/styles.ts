@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getFilteringUiCalloutHeaderStyles = () => mergeStyleSets({
+export const getCalloutHeaderStyles = () => mergeStyleSets({
     header: {
         display: 'flex',
     },

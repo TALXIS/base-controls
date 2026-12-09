@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
 import { IDataProvider, Operators, Type } from '@talxis/base-controls/data'
 import { createTicketsProvider, HIGH, RESOLVED } from './tickets'
 
@@ -36,6 +36,6 @@ const GridExample = () => <DatasetControl onLoad={loadTickets}>
         </DatasetControl.Header.Start>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
 </DatasetControl>

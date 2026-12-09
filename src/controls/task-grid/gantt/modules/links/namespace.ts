@@ -1,40 +1,37 @@
-import { Card } from "@ui";
-import { LinkTooltipRenderer } from "./adapters/renderer";
-import { LinkTooltipCallout } from "./adapters/callout";
-import { LinkTooltipHeader } from "./adapters/header";
-import { LinkTooltipFieldList } from "./adapters/field-list";
-import { LinkTooltipPredecessor } from "./adapters/predecessor";
-import { LinkTooltipSuccessor } from "./adapters/successor";
-import { LinkTooltipDateRange } from "./adapters/date-range";
+import { LinkTooltipSurface } from "./adapters/surface";
+import { Renderer } from "./adapters/renderer";
+import { Callout } from "./adapters/callout";
+import { Header } from "./adapters/header";
+import { FieldList } from "./adapters/field-list";
+import { Task } from "./adapters/task";
+import { Predecessor } from "./adapters/predecessor";
+import { Successor } from "./adapters/successor";
+import { DateRange } from "./adapters/date-range";
+import { LinksUi } from "./ui";
+
+export const LinksNamespace = Object.assign(LinkTooltipSurface, {
+    /** The default tooltip, built from the parts below. */
+    Renderer,
+    /** The callout next to the pointer. */
+    Callout,
+    /** The dependency's type. */
+    Header,
+    /** Holds the fields, one under another. */
+    FieldList,
+    /** The name of the task at one end of the dependency. */
+    Task,
+    /** The name of the dependency's predecessor. */
+    Predecessor,
+    /** The name of the dependency's successor. */
+    Successor,
+    /** The dates the dependency links. */
+    DateRange,
+    /** The pieces a dependency tooltip is built from besides its adapters. */
+    Ui: LinksUi,
+});
 
 /** The parts a dependency tooltip is composed of; the module draws them for the hovered line. */
-export interface ILinkTooltipParts {
-    /** The default tooltip, built from the parts below. */
-    Renderer: typeof LinkTooltipRenderer;
-    /** The callout next to the pointer. */
-    Callout: typeof LinkTooltipCallout;
-    /** The dependency's type. */
-    Header: typeof LinkTooltipHeader;
-    /** Holds the fields below the header. */
-    Body: typeof Card.Body;
-    /** The band at the bottom, below a divider. */
-    Footer: typeof Card.Footer;
-    /** Holds the fields, one under another. */
-    FieldList: typeof LinkTooltipFieldList;
-    Predecessor: typeof LinkTooltipPredecessor;
-    Successor: typeof LinkTooltipSuccessor;
-    /** The dates the dependency links. */
-    DateRange: typeof LinkTooltipDateRange;
-}
+export type ILinksParts = Omit<typeof LinksNamespace, keyof typeof LinkTooltipSurface>;
 
-export const LinkTooltip: ILinkTooltipParts = {
-    Renderer: LinkTooltipRenderer,
-    Callout: LinkTooltipCallout,
-    Header: LinkTooltipHeader,
-    Body: Card.Body,
-    Footer: Card.Footer,
-    FieldList: LinkTooltipFieldList,
-    Predecessor: LinkTooltipPredecessor,
-    Successor: LinkTooltipSuccessor,
-    DateRange: LinkTooltipDateRange,
-};
+/** Finds the dependency line under the pointer and draws its tooltip, with the parts it is composed of. */
+export type ILinksNamespace = typeof LinksNamespace;

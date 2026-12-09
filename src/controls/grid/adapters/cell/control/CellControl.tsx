@@ -1,8 +1,9 @@
 import { useGridCell } from "../root/context";
-import { CellUi, ICellUiControlComponents } from "../../../ui/cells";
+import { ICellControlComponents } from "../../../ui/cell/control";
+import { GridUi } from "../../../ui";
 
 export interface ICellControlProps {
-    components?: Partial<ICellUiControlComponents>;
+    components?: Partial<ICellControlComponents>;
     children?: React.ReactNode;
 }
 
@@ -10,5 +11,5 @@ export interface ICellControlProps {
 export const CellControl = (props: ICellControlProps) => {
     const cell = useGridCell();
 
-    return <CellUi.Control alignment={cell.getAlignment()} components={props.components}>{props.children}</CellUi.Control>;
+    return <GridUi.Cell.Control alignment={cell.getAlignment()} components={props.components}>{props.children}</GridUi.Cell.Control>;
 };

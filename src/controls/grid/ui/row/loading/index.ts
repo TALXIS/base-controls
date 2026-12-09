@@ -1,2 +1,2 @@
-export * from './RowUiLoading';
+export * from './RowLoading';
 export * from './components';

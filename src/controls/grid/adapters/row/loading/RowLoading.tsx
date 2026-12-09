@@ -2,7 +2,7 @@ import { ILoadingCellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { useGridService } from "../../../useGridService";
 import { useGridComponents } from "../../../context";
-import { RowUi } from "../../../ui/rows";
+import { GridUi } from "../../../ui";
 
 export interface IRowLoadingProps extends ILoadingCellRendererParams<IRecord> { }
 
@@ -13,8 +13,8 @@ export const RowLoading = (props: IRowLoadingProps) => {
     const parentRecord: IRecord | undefined = props.node.parent?.data;
 
     if (!props.node.failedLoad) {
-        return <RowUi.Loading components={components.rows?.loading} />;
+        return <GridUi.Row.Loading components={components.rows?.loading} />;
     }
     const failedProvider = parentRecord ? parentRecord.getDataProvider().getGroupedRecordDataProvider(parentRecord.getRecordId())! : provider;
-    return <RowUi.Error message={failedProvider.getErrorMessage()} components={components.rows?.error} />;
+    return <GridUi.Row.Error message={failedProvider.getErrorMessage()} components={components.rows?.error} />;
 };

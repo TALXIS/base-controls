@@ -5,7 +5,7 @@ import { GANTT_TASK_LINE_CLASS } from "../../../../chart";
 import { useGantt, useGanttModule, useGanttService } from "../../../../context";
 import type { IGanttDraggingEvents } from "../../../../dragging";
 import { isChartPointerBusy, useHoverIntent } from "../../../../hover";
-import { TaskTooltipRenderer } from "../renderer/TaskTooltipRenderer";
+import { Renderer } from "../renderer/Renderer";
 import { TaskTooltipContext } from "./context";
 
 interface IHoveredTask {
@@ -69,7 +69,7 @@ export const TaskTooltipSurface = () => {
     const duration = !span || draggedTaskIdRef.current === hovered.taskId ? calculatedDuration : schedule.getDuration(record) ?? calculatedDuration;
     const context = { gantt, record, task, span, milestone, target: hovered.target, duration, color: getBarColor(chart.getTaskNode(hovered.taskId)) };
     return <TaskTooltipContext.Provider value={context}>
-        {onRender ? onRender() : <TaskTooltipRenderer components={parts} />}
+        {onRender ? onRender() : <Renderer components={parts} />}
     </TaskTooltipContext.Provider>;
 };
 

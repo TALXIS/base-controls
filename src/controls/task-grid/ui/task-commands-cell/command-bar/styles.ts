@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getTaskGridUiCommandBarStyles = () => mergeStyleSets({
+export const getCommandBarStyles = () => mergeStyleSets({
     //the cell only has room for the icon
     singleCommand: {
         selectors: {

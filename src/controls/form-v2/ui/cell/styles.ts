@@ -1,5 +1,5 @@
 import { mergeStyleSets } from "@fluentui/react";
-import { IFormV2UiSectionBodyContext } from "../section";
+import { ISectionBodyContext } from "../section";
 
 
 export const CELL_LABEL_DEFAULT_WIDTH = 115;
@@ -9,11 +9,11 @@ const CELL_DEFAULT_LABEL_COLLAPSE_BREAKPOINT = 371;
 interface ICellStylesParameters {
     label?: string | null
     rowspan?: number;
-    section?: IFormV2UiSectionBodyContext | null,
+    section?: ISectionBodyContext | null,
     hidden?: boolean;
 }
 
-const getLabelWidth = (parameters: { section?: IFormV2UiSectionBodyContext | null, cellLabelPosition: "Top" | "Left", cellLabel?: string | null }): string | undefined => {
+const getLabelWidth = (parameters: { section?: ISectionBodyContext | null, cellLabelPosition: "Top" | "Left", cellLabel?: string | null }): string | undefined => {
     const { section, cellLabelPosition, cellLabel } = parameters;
 
     if (!cellLabel || cellLabelPosition === 'Top') return undefined;
@@ -21,7 +21,7 @@ const getLabelWidth = (parameters: { section?: IFormV2UiSectionBodyContext | nul
 }
 
 
-export const getCellLabelPosition = (section?: IFormV2UiSectionBodyContext | null) => {
+export const getCellLabelPosition = (section?: ISectionBodyContext | null) => {
     const { cellLabelPosition = 'Left', containerWidth, cellLabelCollapseBreakpoint = CELL_DEFAULT_LABEL_COLLAPSE_BREAKPOINT } = section ?? {};
 
     if (cellLabelPosition !== 'Left') {
@@ -32,7 +32,7 @@ export const getCellLabelPosition = (section?: IFormV2UiSectionBodyContext | nul
 }
 
 
-export const getFormV2UiCellStyles = (parameters: ICellStylesParameters) => {
+export const getCellStyles = (parameters: ICellStylesParameters) => {
     const { section, rowspan = 1 } = parameters;
     const cellLabelPosition = getCellLabelPosition(section);
     const labelWidth = getLabelWidth({ section, cellLabelPosition, cellLabel: parameters.label });

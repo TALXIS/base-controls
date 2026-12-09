@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
-import { IGridCell } from "./GridCell";
+import { ICell } from "./Cell";
 
-export const GridCellContext = createContext<IGridCell | undefined>(undefined);
+export const GridCellContext = createContext<ICell | undefined>(undefined);
 GridCellContext.displayName = 'GridCell';
 
 /** A new symbol each time `CellRoot` is asked to draw the cell again, and nothing more. */
@@ -9,7 +9,7 @@ export const GridCellRevisionContext = createContext<symbol>(Symbol('cellRevisio
 GridCellRevisionContext.displayName = 'GridCellRevision';
 
 /** The cell this component is drawing. */
-export const useGridCell = (): IGridCell => {
+export const useGridCell = (): ICell => {
     const cell = useContext(GridCellContext);
     useContext(GridCellRevisionContext);
     if (!cell) {

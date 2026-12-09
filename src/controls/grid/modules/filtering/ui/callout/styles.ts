@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getFilteringUiCalloutStyles = () => mergeStyleSets({
+export const getCalloutStyles = () => mergeStyleSets({
     root: {
         minHeight: 200,
         padding: 16,

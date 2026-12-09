@@ -6,7 +6,7 @@ const FLEX_STYLES = {
     flexGrow: 1,
 };
 
-export const getFormUiPivotStyles = (theme: ITheme) => {
+export const getTabsPivotStyles = (theme: ITheme) => {
     return mergeStyleSets({
         pivot: {
             height: 48,

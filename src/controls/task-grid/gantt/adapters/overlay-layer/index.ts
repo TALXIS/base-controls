@@ -1,1 +1,1 @@
-export * from './GanttOverlayLayer';
+export * from './OverlayLayer';

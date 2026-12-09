@@ -1,2 +1,2 @@
-export * from './GroupingUiToggle';
+export * from './Toggle';
 export * from './components';

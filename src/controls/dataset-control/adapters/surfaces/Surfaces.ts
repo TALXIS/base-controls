@@ -22,7 +22,7 @@ export interface IDatasetControlSurfaces {
     getSurfaces(): IDatasetControlSurface[];
 }
 
-export class DatasetControlSurfaces implements IDatasetControlSurfaces {
+export class Surfaces implements IDatasetControlSurfaces {
     public readonly hooks = {
         surfaces: new HookRegistry<DatasetControlSurfacesHook>(),
     };

@@ -17,7 +17,7 @@ export interface INotificationCardProps {
 }
 
 /** A notification read in full: its title, its message and what can be done about it. */
-export const NotificationCard = (props: INotificationCardProps) => {
+export const NotificationCardRoot = (props: INotificationCardProps) => {
     const { title, message, actions = [] } = props;
     const components = { ...NotificationCardComponents, ...props.components };
     const styles = useMemo(() => getNotificationCardStyles(), []);

@@ -2,9 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useContextWithNullCheck } from "@core";
 import { useProvidePart } from "@controls/runtime-host";
 import type { IForm } from "../../runtime/interfaces";
-import type { FormTab } from "../tab/FormTab";
-import type { FormSection } from "../section/section/FormSection";
-import type { FormControl } from "../control/FormControl";
+import type { Tab } from "../tab/Tab";
+import type { Section } from "../section/Section";
+import type { Control } from "../control/Control";
 
 export const FormV2Context = React.createContext<IForm | null>(null);
 
@@ -16,7 +16,7 @@ export const useFormV2 = (): IForm => {
 };
 
 //from effects: the strip may not re-render while a tab renders
-export const useProvideFormTab = (name: string, create: () => FormTab): FormTab => {
+export const useProvideFormTab = (name: string, create: () => Tab): Tab => {
     const form = useFormV2();
     const tab = useProvidePart(form.tabs, name, create);
     const detachRef = useRef<() => void>();
@@ -28,10 +28,10 @@ export const useProvideFormTab = (name: string, create: () => FormTab): FormTab 
     return tab;
 };
 
-export const useProvideFormSection = (name: string, create: () => FormSection): FormSection => {
+export const useProvideFormSection = (name: string, create: () => Section): Section => {
     return useProvidePart(useFormV2().sections, name, create);
 };
 
-export const useProvideFormControl = (name: string, create: () => FormControl): FormControl => {
+export const useProvideFormControl = (name: string, create: () => Control): Control => {
     return useProvidePart(useFormV2().controls, name, create);
 };

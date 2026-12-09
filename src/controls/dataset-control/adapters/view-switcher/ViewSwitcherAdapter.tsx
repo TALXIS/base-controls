@@ -3,15 +3,15 @@ import { useRerender } from "@core";
 import { useLabels } from "@labels";
 import { IUiCommandGroup } from "@ui/slots";
 import { IDatasetControlView, IDatasetControlViewGroup } from "../../runtime";
-import { DatasetControlUi } from "../../ui";
 import { useDatasetControl, useDataProviderEvents } from "../root";
 import { useProvidePart } from "@controls/runtime-host";
 import { VIEW_SWITCHER_LABELS } from "./labels";
-import { DatasetControlViewSwitcher } from "./DatasetControlViewSwitcher";
+import { ViewSwitcher } from "./ViewSwitcher";
 import { IViewSwitcherComponents } from "./components";
+import { DatasetControlUi } from "../../ui";
 
 /** Props for `DatasetControl.ViewSwitcher`. */
-export interface IViewSwitcherProps {
+export interface IViewSwitcherAdapterProps {
     /** Replacements for the switcher's pieces. */
     components?: IViewSwitcherComponents;
     /** What adds to the switcher, such as `DatasetControl.UserQueries`. */
@@ -21,10 +21,10 @@ export interface IViewSwitcherProps {
 }
 
 /** Switches the control between the views its `onLoad` returns, listed by their group. */
-export const ViewSwitcher = (props: IViewSwitcherProps) => {
+export const ViewSwitcherAdapter = (props: IViewSwitcherAdapterProps) => {
     const runtime = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
-    const viewSwitcher = useProvidePart(runtime, 'viewSwitcher', () => new DatasetControlViewSwitcher({ services: runtime.services, enableSetDefault: props.enableSetDefault }));
+    const viewSwitcher = useProvidePart(runtime, 'viewSwitcher', () => new ViewSwitcher({ services: runtime.services, enableSetDefault: props.enableSetDefault }));
     const labels = useLabels(VIEW_SWITCHER_LABELS);
     const views = viewSwitcher.getViews();
     const currentView = viewSwitcher.getView();

@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createGroupingModule, createRowSelectionModule, createSortingModule, DatasetControl, IGridModule } from '@talxis/base-controls'
+import { Grid, createAggregationModule, createEditingModule, createFilteringModule, createGroupingModule, createRowSelectionModule, createSortingModule, DatasetControl, IGridModule } from '@talxis/base-controls'
 import { DefaultButton, Stack } from '@fluentui/react'
 import { loadOrders } from './orders'
 
@@ -38,7 +38,7 @@ const GridExample = () => {
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <ClientSideGrid enableOptionSetColors modules={modules} />
+                <Grid.ClientSide enableOptionSetColors modules={modules} />
             </DatasetControl.Body>
         </DatasetControl>
     </Stack>

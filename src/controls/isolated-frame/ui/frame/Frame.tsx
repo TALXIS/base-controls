@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { getIsolatedFrameUiFrameStyles } from "./styles";
+import { getFrameStyles } from "./styles";
 import { useIframeHeight } from "./useIframeHeight";
 
-export interface IIsolatedFrameUiFrameProps {
+export interface IFrameProps {
     /** Put on the iframe, which is as wide as its parent and as tall as what it draws. */
     className?: string;
     /** A fixed height, such as `400px` or `100%`, which the content fills instead of sizing the iframe. */
@@ -14,8 +14,8 @@ export interface IIsolatedFrameUiFrameProps {
 }
 
 /** The iframe an isolated component is drawn in. */
-export const IsolatedFrameUiFrame = (props: IIsolatedFrameUiFrameProps) => {
-    const styles = useMemo(() => getIsolatedFrameUiFrameStyles(props.height), [props.height]);
+export const Frame = (props: IFrameProps) => {
+    const styles = useMemo(() => getFrameStyles(props.height), [props.height]);
     const [iframe, setIframe] = useState<HTMLIFrameElement | null>(null);
     useIframeHeight(iframe, props.height);
 

@@ -14,7 +14,7 @@ const DealGrid = () => {
         createSortingModule(),
         createFilteringModule(),
     ], [])
-    return <ClientSideGrid stateKey='grid' modules={modules} />
+    return <Grid.ClientSide stateKey='grid' modules={modules} />
 }
 
 const LAYOUTS: { [layout in DealLayout]: () => JSX.Element } = {

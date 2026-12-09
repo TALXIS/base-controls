@@ -5,19 +5,19 @@ import { IDatasetControlServiceRegistry, IDatasetControlView } from "../../runti
 /** A hook over the actions under the views, which it adds to or changes in place. */
 export type ViewSwitcherCommandsHook = (commands: IUiCommand[]) => void;
 
-export interface IDatasetControlViewSwitcherParameters {
+export interface IViewSwitcherParameters {
     services: IDatasetControlServiceRegistry;
     /** Offers Set as default for the views `onLoad`'s store listed. */
     enableSetDefault?: boolean;
 }
 
-export interface IDatasetControlViewSwitcherHooks {
+export interface IViewSwitcherHooks {
     /** The actions under the views. */
     readonly commands: IHookPoint<ViewSwitcherCommandsHook>;
 }
 
 /** The control's views, and switching between them. */
-export interface IDatasetControlViewSwitcher {
+export interface IViewSwitcher {
     /** The views of this mount, from the control's `onLoad`. */
     getViews(): IDatasetControlView[];
     /** `undefined` when the loaded view is not among the views. */
@@ -29,17 +29,17 @@ export interface IDatasetControlViewSwitcher {
     canSetDefault(viewId: string): boolean;
     /** Makes the view the user's default through the store. */
     setDefault(viewId: string): Promise<void>;
-    readonly hooks: IDatasetControlViewSwitcherHooks;
+    readonly hooks: IViewSwitcherHooks;
 }
 
-export class DatasetControlViewSwitcher implements IDatasetControlViewSwitcher {
+export class ViewSwitcher implements IViewSwitcher {
     private _services: IDatasetControlServiceRegistry;
     private _enableSetDefault: boolean;
     public readonly hooks = {
         commands: new HookRegistry<ViewSwitcherCommandsHook>(),
     };
 
-    constructor(parameters: IDatasetControlViewSwitcherParameters) {
+    constructor(parameters: IViewSwitcherParameters) {
         this._services = parameters.services;
         this._enableSetDefault = parameters.enableSetDefault ?? false;
     }

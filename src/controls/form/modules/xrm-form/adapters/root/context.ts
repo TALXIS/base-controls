@@ -1,6 +1,7 @@
 import React from "react";
-import { IFormXmlModel } from "../form-xml-form";
-import type { IXrmFormContext } from "../interfaces";
+import { IFormXmlModel } from "../../form-xml-form";
+import type { IXrmFormComponents, IXrmFormContext } from "../../interfaces";
+import { XrmFormComponents } from "./components";
 
 export const FormXmlContext = React.createContext<IFormXmlModel | null>(null);
 export const XrmFormContext = React.createContext<IXrmFormContext | null>(null);
@@ -23,3 +24,9 @@ export const useXrmFormContext = () => {
     }
     return context;
 }
+
+export const XrmFormComponentsContext = React.createContext<IXrmFormComponents>(XrmFormComponents);
+
+export const useXrmFormComponents = (): IXrmFormComponents => {
+    return React.useContext(XrmFormComponentsContext);
+};

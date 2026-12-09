@@ -1,5 +1,6 @@
-import { DatasetControlUi, IDatasetControlUiHeaderStartComponents } from "../../ui";
-import { DatasetControlRegionContext } from "../region";
+import { IHeaderStartComponents } from "../../../ui/header/start";
+import { DatasetControlRegionContext } from "../../region";
+import { DatasetControlUi } from "../../../ui";
 
 /** Props for `DatasetControl.Header.Start`. */
 export interface IHeaderStartProps {
@@ -8,10 +9,10 @@ export interface IHeaderStartProps {
     /** Added to the region's box. */
     className?: string;
     /** Replacements for the region's slots. */
-    components?: Partial<IDatasetControlUiHeaderStartComponents>;
+    components?: Partial<IHeaderStartComponents>;
 }
 
 /** The header's left region, such as for the view switcher. */
 export const HeaderStart = (props: IHeaderStartProps) => <DatasetControlRegionContext.Provider value="start">
-    <DatasetControlUi.HeaderStart {...props} />
+    <DatasetControlUi.Header.Start {...props} />
 </DatasetControlRegionContext.Provider>;

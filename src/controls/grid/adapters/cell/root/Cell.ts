@@ -4,12 +4,12 @@ import { IAlignment, IEventSubscriber } from "@core";
 import { IControlHostCell } from "@pcf";
 import { IGridServiceRegistry } from "../../../runtime";
 import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
-import { IGridCellCommands, IGridCellLoading } from "./GridCells";
-import { GridCellTheme, IGridCellTheme } from "../theme/GridCellTheme";
+import { IGridCellCommands, IGridCellLoading } from "./Cells";
+import { CellTheme, ICellTheme } from "../theme/CellTheme";
 import { IGridField } from "../../../runtime/fields";
 import { GridControl, IGridControl } from "../control/GridControl";
 
-export interface IGridCellParameters {
+export interface ICellParameters {
     services: IGridServiceRegistry;
     record: IRecord;
     /** The column AG Grid is drawing. */
@@ -26,14 +26,14 @@ export interface IGridCellParameters {
 //enough to tell two cells apart in the registry, a renderer and its editor included
 let instanceCount = 0;
 
-export interface IGridCellEvents {
+export interface ICellEvents {
     /** The cell is to be drawn again. */
     onRenderRequested: () => void;
 }
 
 /** One cell of the grid, for as long as it is on screen. */
-export interface IGridCell extends IControlHostCell {
-    readonly events: IEventSubscriber<IGridCellEvents>;
+export interface ICell extends IControlHostCell {
+    readonly events: IEventSubscriber<ICellEvents>;
     /** Draws the cell again, for a change its record does not carry. */
     render(): void;
     /** What tells this cell apart from every other one, this render of it included. */
@@ -47,7 +47,7 @@ export interface IGridCell extends IControlHostCell {
     /** The row AG Grid is drawing this cell in. */
     getNode(): IRowNode<IRecord> | undefined;
     /** What this cell is drawn in. */
-    getTheme(): IGridCellTheme;
+    getTheme(): ICellTheme;
     /** Whether this cell is waiting on something. */
     isLoading(): boolean;
     /** Whether the cell's control takes input instead of showing the value. */
@@ -70,19 +70,19 @@ export interface IGridCell extends IControlHostCell {
     getCommands(): IGridCellCommands;
 }
 
-export class GridCell implements IGridCell {
-    public readonly events: IEventEmitter<IGridCellEvents> = new EventEmitter<IGridCellEvents>();
+export class Cell implements ICell {
+    public readonly events: IEventEmitter<ICellEvents> = new EventEmitter<ICellEvents>();
     private _services: IGridServiceRegistry;
     private _record: IRecord;
     private _colDef: ColDef<IRecord>;
     private _node?: IRowNode<IRecord>;
     private _id: string;
-    private _theme: IGridCellTheme;
+    private _theme: ICellTheme;
     private _takesInput: boolean;
     private _element?: HTMLElement;
     private _field?: IGridField;
 
-    constructor(parameters: IGridCellParameters) {
+    constructor(parameters: ICellParameters) {
         this._services = parameters.services;
         this._record = parameters.record;
         this._colDef = parameters.colDef;
@@ -91,7 +91,7 @@ export class GridCell implements IGridCell {
         this._element = parameters.element;
         this._field = parameters.field;
         this._id = `${parameters.record.getRecordId()}_${this.getColumnName()}_${++instanceCount}`;
-        this._theme = new GridCellTheme({ services: parameters.services, cell: this });
+        this._theme = new CellTheme({ services: parameters.services, cell: this });
     }
 
     public render(): void {
@@ -122,7 +122,7 @@ export class GridCell implements IGridCell {
         return this._node;
     }
 
-    public getTheme(): IGridCellTheme {
+    public getTheme(): ICellTheme {
         return this._theme;
     }
 

@@ -1,19 +1,19 @@
 import { useMemo } from "react";
-import { IGridRowSelectionState } from "../../GridRowSelection";
-import { IRowSelectionUiCheckboxComponents, RowSelectionUiCheckboxComponents } from "./components";
-import { getRowSelectionUiCheckboxStyles } from "./styles";
+import type { IGridRowSelectionState } from "../../RowSelection";
+import { ICheckboxComponents, CheckboxComponents } from "./components";
+import { getCheckboxStyles } from "./styles";
+import { CheckboxInput } from "./checkbox/CheckboxInput";
 
-export interface IRowSelectionUiCheckboxProps {
+export interface ICheckboxProps {
     state: IGridRowSelectionState;
     disabled?: boolean;
     onToggle: () => void;
-    components?: Partial<IRowSelectionUiCheckboxComponents>;
+    components?: Partial<ICheckboxComponents>;
 }
 
-/** A row's checkbox. */
-export const RowSelectionUiCheckbox = (props: IRowSelectionUiCheckboxProps) => {
-    const styles = useMemo(() => getRowSelectionUiCheckboxStyles(), []);
-    const components = { ...RowSelectionUiCheckboxComponents, ...props.components };
+const CheckboxRoot = (props: ICheckboxProps) => {
+    const styles = useMemo(() => getCheckboxStyles(), []);
+    const components = { ...CheckboxComponents, ...props.components };
 
     return components.onRender({
         className: styles.container,
@@ -26,3 +26,8 @@ export const RowSelectionUiCheckbox = (props: IRowSelectionUiCheckboxProps) => {
         }),
     });
 };
+
+/** A row's checkbox. */
+export const Checkbox = Object.assign(CheckboxRoot, {
+    Checkbox: CheckboxInput,
+});

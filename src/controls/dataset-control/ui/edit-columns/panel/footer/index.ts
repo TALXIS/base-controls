@@ -1,2 +1,2 @@
-export * from './DatasetControlUiEditColumnsPanelFooter';
+export * from './PanelFooter';
 export * from './components';

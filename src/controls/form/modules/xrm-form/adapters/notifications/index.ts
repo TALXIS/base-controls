@@ -1,1 +1,1 @@
-export * from './XrmNotifications';
+export * from './Notifications';

@@ -1,4 +1,4 @@
-import { createMemoryCustomColumnsModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createMemoryCustomColumnsModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRecord } from '@talxis/base-controls/data'
 import dayjs from 'dayjs'
@@ -18,7 +18,7 @@ interface IOpeningPlanProps {
 
 const toMarkers = (openingDay: string): IMemoryMarker[] => openingDay ? [{ id: 'opening', text: 'Opening', date: openingDay, color: '#107c10' }] : []
 
-//the store's own TaskDatasetControl, with a Gantt beside its task grid
+//the store's own TaskGrid.DatasetControl, with a Gantt beside its task grid
 export const OpeningPlan = (props: IOpeningPlanProps) => {
     const tasks = PLANS[props.store.getRecordId()]
     const openingDay = props.openingDate ? dayjs(props.openingDate).format('YYYY-MM-DD') : ''
@@ -71,14 +71,14 @@ export const OpeningPlan = (props: IOpeningPlanProps) => {
         createLinksModule(),
     ]
 
-    return <TaskDatasetControl modules={planModules} enableCreation enableEditing enableDeletion onLoad={loadPlan} height='500px'>
+    return <TaskGrid.DatasetControl modules={planModules} enableCreation enableEditing enableDeletion onLoad={loadPlan} height='500px'>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <TaskGantt.ZoomSlider />
             </DatasetControl.Header.Start>
             <DatasetControl.Header.End>
                 {/* New, From template, Edit, Delete, Zoom to fit and Go to today */}
-                <TaskDatasetControl.Ribbon />
+                <TaskGrid.DatasetControl.Ribbon />
                 <DatasetControl.EditColumns />
             </DatasetControl.Header.End>
         </DatasetControl.Header>
@@ -88,5 +88,5 @@ export const OpeningPlan = (props: IOpeningPlanProps) => {
                 <TaskGantt modules={ganttModules} onSetup={setGantt} />
             </TaskGantt.Split>
         </DatasetControl.Body>
-    </TaskDatasetControl>
+    </TaskGrid.DatasetControl>
 }

@@ -1,2 +1,2 @@
-export * from './DatasetControlUiViewSwitcher';
+export * from './ViewSwitcher';
 export * from './components';

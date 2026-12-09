@@ -1,9 +1,6 @@
 import React from 'react'
 import { css, Icon, mergeStyleSets } from '@fluentui/react'
-import {
-    Checklist, ChecklistUiNameCellComponents, DatasetControl, IChecklistFieldMapping, ICompletionCellComponents, IGrid,
-    INameCellComponents, sortChecklistProvider,
-} from '@talxis/base-controls'
+import { Checklist, DatasetControl, IChecklistFieldMapping, IGrid, sortChecklistProvider } from '@talxis/base-controls'
 import { createItemsProvider } from './items'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }
@@ -17,15 +14,15 @@ const styles = mergeStyleSets({
 })
 
 //a star looks like nothing the default draws, so the check is replaced
-const completed: ICompletionCellComponents = {
+const completed: React.ComponentProps<typeof Checklist.CompletionCell>['components'] = {
     checkbox: {
         onRenderCheck: props => <Icon iconName={props.checked ? 'FavoriteStarFill' : 'FavoriteStar'} className={css(props.className, props.checked ? styles.filledStar : styles.star)} />,
     },
 }
 
-const name: INameCellComponents = {
+const name: React.ComponentProps<typeof Checklist.NameCell>['components'] = {
     name: {
-        onRender: props => ChecklistUiNameCellComponents.onRender({ ...props, className: css(props.className, props.isCompleted && styles.finished) }),
+        onRender: props => <Checklist.Ui.NameCell.Box {...props} className={css(props.className, props.isCompleted && styles.finished)} />,
     },
 }
 

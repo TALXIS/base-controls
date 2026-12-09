@@ -1,8 +1,8 @@
-import { CommandBar } from "@ui/command-bar";
-import { IUiCommand, toCommandBarItem } from "@ui/slots";
+import { IUiCommand } from "@ui/slots";
+import { BarCommands } from "./commands";
 
 /** What the ribbon's command bar is handed. */
-export interface IRibbonUiCommandBarRenderProps {
+export interface ICommandBarRenderProps {
     className: string;
     commands: IUiCommand[];
     /** Which side the commands are drawn against. */
@@ -12,11 +12,12 @@ export interface IRibbonUiCommandBarRenderProps {
 }
 
 /** The replaceable pieces of the ribbon's command bar. */
-export interface IRibbonUiCommandBarComponents {
-    onRender: (props: IRibbonUiCommandBarRenderProps) => JSX.Element | null;
+export interface ICommandBarComponents {
+    /** The commands; defaults to `Ribbon.Ui.CommandBar.Commands`. */
+    onRender: (props: ICommandBarRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IRibbonUiCommandBarComponents}. */
-export const RibbonUiCommandBarComponents: IRibbonUiCommandBarComponents = {
-    onRender: props => <CommandBar className={props.className} align={props.align} items={props.commands.map(command => toCommandBarItem(command, props.imageIconClassName))} />,
+/** The defaults for {@link ICommandBarComponents}. */
+export const CommandBarComponents: ICommandBarComponents = {
+    onRender: props => <BarCommands {...props} />,
 };

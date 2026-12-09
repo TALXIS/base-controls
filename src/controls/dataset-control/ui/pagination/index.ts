@@ -1,3 +1,2 @@
-export * from './DatasetControlUiPagination';
+export * from './Pagination';
 export * from './components';
-export * from './page-number-field';

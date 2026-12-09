@@ -1,20 +1,25 @@
 import { useMemo } from "react";
 import { IAlignment } from "@core";
-import { GroupingUiCountComponents, IGroupingUiCountComponents } from "./components";
-import { getGroupingUiCountStyles } from "./styles";
+import { CountComponents, ICountComponents } from "./components";
+import { getCountStyles } from "./styles";
+import { CountText } from "./text";
 
-export interface IGroupingUiCountProps {
+export interface ICountProps {
     count: number;
     /** Which edge the cell's value reads from. */
     alignment?: IAlignment;
-    components?: Partial<IGroupingUiCountComponents>;
+    components?: Partial<ICountComponents>;
 }
 
-/** How many records a group holds. */
-export const GroupingUiCount = (props: IGroupingUiCountProps) => {
+const CountRoot = (props: ICountProps) => {
     const { alignment = 'left' } = props;
-    const styles = useMemo(() => getGroupingUiCountStyles(alignment), [alignment]);
-    const components = { ...GroupingUiCountComponents, ...props.components };
+    const styles = useMemo(() => getCountStyles(alignment), [alignment]);
+    const components = { ...CountComponents, ...props.components };
 
     return components.onRender({ className: styles.count, count: props.count });
 };
+
+/** How many records a group holds. */
+export const Count = Object.assign(CountRoot, {
+    Text: CountText,
+});

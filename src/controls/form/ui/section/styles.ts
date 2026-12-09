@@ -1,15 +1,15 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
-import { IFormUiSectionProps } from "./Section";
+import { ISectionProps } from "./Section";
 
 interface ISectionStyleParameters {
-    section: IFormUiSectionProps;
+    section: ISectionProps;
     theme: ITheme;
 }
 
 const SECTION_LAYOUT_GAP = 10;
 const SECTION_DEFAULT_ROW_HEIGHT = 10;
 
-export const getFormUiSectionStyles = ({ section, theme }: ISectionStyleParameters) => {
+export const getSectionStyles = ({ section, theme }: ISectionStyleParameters) => {
     return mergeStyleSets({
         section: {
             borderRadius: 8,

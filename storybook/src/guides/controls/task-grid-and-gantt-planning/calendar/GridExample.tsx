@@ -1,5 +1,5 @@
 import React from 'react'
-import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
@@ -26,13 +26,13 @@ const showTheFitOut = (gantt: IGantt) => {
     gantt.services.get('zooming').zoomToRange(FIT_OUT_DAYS)
 }
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing height='520px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='520px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <TaskGantt.ZoomSlider />
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
-            <TaskDatasetControl.Settings />
+            <TaskGrid.DatasetControl.Settings />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
@@ -41,4 +41,4 @@ const GridExample = () => <TaskDatasetControl onLoad={loadTasks} enableEditing h
             <TaskGantt modules={ganttModules} onReady={showTheFitOut} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

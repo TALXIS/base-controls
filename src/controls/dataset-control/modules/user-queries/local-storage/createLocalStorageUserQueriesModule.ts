@@ -1,7 +1,7 @@
 import { USER_QUERIES_LABELS } from "../labels";
 import type { IUserQueriesModule } from "../interfaces";
 import { createUserQueriesModule } from "../createUserQueriesModule";
-import type { IUserQueriesCommands } from "../DatasetControlUserQueries";
+import type { IUserQueriesCommands } from "../UserQueries";
 import type { ILocalStorageUserQueriesProviderParameters } from "./LocalStorageUserQueriesProvider";
 import { LocalStorageUserQueriesStore } from "./LocalStorageUserQueriesStore";
 

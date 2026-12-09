@@ -7,7 +7,7 @@ export interface IMemoryDependenciesModuleParameters extends Omit<IDependenciesP
     dependencies: MemoryTable<ITaskDependency>;
 }
 
-/** Dependencies kept in the `dependencies` table you pass. */
+/** DependenciesNamespace kept in the `dependencies` table you pass. */
 export const createMemoryDependenciesModule = (parameters: IMemoryDependenciesModuleParameters): IDependenciesModule => {
     const { dependencies, ...moduleParameters } = parameters;
     return createDependenciesModule({ ...moduleParameters, createStore: taskRuntime => new MemoryDependenciesStore({ taskRuntime, dependencies }) });

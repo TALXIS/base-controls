@@ -4,8 +4,9 @@ import { useEventEmitter, useRerender } from "@core";
 import { useGanttModule, useGanttService } from "../../../../context";
 import { MARKERS_MOUNT_POINT_CLASS } from "../../classNames";
 import type { IMarker, IMarkersEvents } from "../../Markers";
-import { MarkerChipDirection, MarkerUiLayer } from "../../ui";
+import type { MarkerChipDirection } from "../../ui/scale";
 import { IMarkerChipPlacement, Marker } from "../marker";
+import { MarkersUi } from "../../ui";
 
 interface IChipSizes {
     widths: Map<string, number>;
@@ -24,7 +25,7 @@ interface IChipRow {
 }
 
 /** The markers over the timeline, inside the chart so they scroll with it. */
-export const MarkerLayer = () => {
+export const Layer = () => {
     const markers = useGanttModule('markers');
     const chart = useGanttService('chart');
     const [mountPoint] = useState(createMountPoint);
@@ -72,7 +73,7 @@ export const MarkerLayer = () => {
     if (chipSizes.height) {
         previousPlacements.current = placements;
     }
-    return createPortal(<MarkerUiLayer components={markers.getComponents().layer}>
+    return createPortal(<MarkersUi.Layer components={markers.getComponents().layer}>
         {placed.map(({ marker, left }) => <Marker
             key={marker.id}
             marker={marker}
@@ -81,7 +82,7 @@ export const MarkerLayer = () => {
             chip={placements.get(marker.id)!}
             rowHeight={rowHeight}
             measureRef={getMeasureRef(marker.id)} />)}
-    </MarkerUiLayer>, mountPoint);
+    </MarkersUi.Layer>, mountPoint);
 };
 
 const CHIP_GAP = 2;

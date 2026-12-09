@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getLookupManyUiPersonOptionStyles = () => mergeStyleSets({
+export const getPersonOptionStyles = () => mergeStyleSets({
     persona: {
         margin: 0,
         '.ms-Persona-primaryText': {

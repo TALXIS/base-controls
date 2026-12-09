@@ -1,19 +1,21 @@
 import { useForm } from '../root/context';
 import type { INotificationMessage } from '@core';
 import { useValidationSummary } from '../root';
-import { FormNotificationsComponents, IFormNotificationsComponents } from './components';
+import { NotificationsComponents, INotificationsComponents } from './components';
 
-export interface IFormNotificationsProps {
+/** Props for `Form.Notifications`. */
+export interface INotificationsProps {
 	messages?: INotificationMessage[];
-	components?: Partial<IFormNotificationsComponents>;
+	components?: Partial<INotificationsComponents>;
 }
 
-export const Notifications = (props: IFormNotificationsProps) => {
+/** The messages passed in, then the record's validation messages. */
+export const Notifications = (props: INotificationsProps) => {
 	const form = useForm();
 	const record = form.getRecord();
 	const { messages = [], components: componentsProp } = props;
 	const validationSummary = useValidationSummary();
-	const components = { ...FormNotificationsComponents, ...componentsProp };
+	const components = { ...NotificationsComponents, ...componentsProp };
 
 	const getValidationNotifications = () => {
 		return validationSummary.map((validation) => {

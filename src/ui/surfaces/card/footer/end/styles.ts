@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getCardFooterEndStyles = () => mergeStyleSets({
+export const getFooterEndStyles = () => mergeStyleSets({
     cardFooterEnd: {
         display: 'flex',
         alignItems: 'center',

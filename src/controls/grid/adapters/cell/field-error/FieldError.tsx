@@ -1,16 +1,17 @@
-import { CellUi, ICellUiFieldErrorComponents } from "../../../ui/cells";
+import { IFieldErrorComponents } from "../../../ui/cell/field-error";
 import { useGridField } from "../field/context";
 import { useGridCell } from "../root/context";
+import { GridUi } from "../../../ui";
 
-export interface ICellFieldErrorProps {
-    components?: Partial<ICellUiFieldErrorComponents>;
+export interface IFieldErrorProps {
+    components?: Partial<IFieldErrorComponents>;
 }
 
 /** What a cell says about a value its record refuses. */
-export const CellFieldError = (props: ICellFieldErrorProps) => {
+export const FieldError = (props: IFieldErrorProps) => {
     const field = useGridField();
     const cell = useGridCell();
 
     const { error, errorMessage } = field?.isValid() ?? { error: false, errorMessage: '' };
-    return <CellUi.FieldError message={error ? errorMessage : undefined} alignment={cell.getAlignment()} components={props.components} />;
+    return <GridUi.Cell.FieldError message={error ? errorMessage : undefined} alignment={cell.getAlignment()} components={props.components} />;
 };

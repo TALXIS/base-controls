@@ -2,13 +2,13 @@ import { useTheme } from "@theme";
 import * as React from "react";
 import { Icon, Label, TextField } from "@fluentui/react";
 import { TooltipHost } from "@ui";
-import { getFormUiCellStyles } from "./styles";
+import { getCellStyles } from "./styles";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
 import { DisabledContext } from "./context";
 import { useSectionContext } from "../section";
-import { Layout } from "../layout";
+import { Layout } from "../../layout";
 
-export interface IFormUiCellProps {
+export interface ICellProps {
     id?: string;
     label?: string;
     colspan?: number;
@@ -17,7 +17,7 @@ export interface IFormUiCellProps {
     children?: React.ReactNode;
 }
 
-export const FormUiCell = (props: IFormUiCellProps) => {
+export const Cell = (props: ICellProps) => {
     const containerRef = React.useRef<HTMLDivElement>(null);
     const section = useSectionContext();
     const theme = useTheme();
@@ -32,7 +32,7 @@ export const FormUiCell = (props: IFormUiCellProps) => {
     const shouldRenderLabelWrapper = label || disabled
     const layoutStyle = Layout.getColumnStyles(props.colspan, section?.columnsPerRow);
 
-    const styles = getFormUiCellStyles({
+    const styles = getCellStyles({
         requiredLevel: requiredLevel,
         section,
         theme,

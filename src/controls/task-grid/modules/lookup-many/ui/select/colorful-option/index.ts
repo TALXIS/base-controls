@@ -1,1 +1,1 @@
-export * from './LookupManyUiColorfulOption';
+export * from './ColorfulOption';

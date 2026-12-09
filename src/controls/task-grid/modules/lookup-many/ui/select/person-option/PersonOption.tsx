@@ -1,17 +1,17 @@
 import { useMemo } from "react";
 import { Persona, PersonaSize } from "@fluentui/react";
-import type { ILookupManyUiSelectOptionRenderProps } from "../lookup-many-select";
-import { getReferenceDataValue } from "../lookup-many-pill/getReferenceDataValue";
-import { getLookupManyUiPersonOptionStyles } from "./styles";
+import type { ISelectOptionRenderProps } from "..";
+import { getReferenceDataValue } from "../../../getReferenceDataValue";
+import { getPersonOptionStyles } from "./styles";
 
-/** Props for {@link LookupManyUiPersonOption}. */
-export interface ILookupManyUiPersonOptionProps extends ILookupManyUiSelectOptionRenderProps {
+/** Props for {@link PersonOption}. */
+export interface IPersonOptionProps extends ISelectOptionRenderProps {
     /** The record field holding the person's picture, `imageurl` by default. */
     imageUrlPropertyName?: string;
 }
 
 /** A person offered with their avatar. */
-export const LookupManyUiPersonOption = (props: ILookupManyUiPersonOptionProps) => {
-    const styles = useMemo(() => getLookupManyUiPersonOptionStyles(), []);
+export const PersonOption = (props: IPersonOptionProps) => {
+    const styles = useMemo(() => getPersonOptionStyles(), []);
     return <Persona className={styles.persona} text={props.text} imageUrl={getReferenceDataValue(props.reference, props.imageUrlPropertyName ?? 'imageurl')} size={PersonaSize.size24} />;
 };

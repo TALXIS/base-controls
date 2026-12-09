@@ -1,16 +1,17 @@
-import { renderAdornments } from "../adornments";
+import { renderAdornments } from "../renderer/adornments";
 import { useGridColumnHeader } from "../root/context";
-import { ColumnHeaderUi, IColumnHeaderUiPrefixComponents } from "../../../ui/column-header";
+import { IHeaderPrefixComponents } from "../../../ui/column-header/prefix";
+import { GridUi } from "../../../ui";
 
-export interface IColumnHeaderPrefixProps {
-    components?: Partial<IColumnHeaderUiPrefixComponents>;
+export interface IHeaderPrefixProps {
+    components?: Partial<IHeaderPrefixComponents>;
 }
 
 /** What the modules draw before what names the column. */
-export const ColumnHeaderPrefix = (props: IColumnHeaderPrefixProps) => {
+export const HeaderPrefix = (props: IHeaderPrefixProps) => {
     const header = useGridColumnHeader();
 
-    return <ColumnHeaderUi.Prefix alignment={header.getAlignment()} components={props.components}>
+    return <GridUi.ColumnHeader.Prefix alignment={header.getAlignment()} components={props.components}>
         {renderAdornments(header.getAdornments('prefix'))}
-    </ColumnHeaderUi.Prefix>;
+    </GridUi.ColumnHeader.Prefix>;
 };

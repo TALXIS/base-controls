@@ -1,1 +1,1 @@
-export * from './GridSettings';
+export * from './Settings';

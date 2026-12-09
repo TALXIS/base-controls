@@ -1,9 +1,9 @@
 import React from 'react'
-import { ClientSideGrid, createFilteringModule, createSortingModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createFilteringModule, createSortingModule, DatasetControl } from '@talxis/base-controls'
 import { createDealsProvider } from './deals'
 
 const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createSortingModule(), createFilteringModule()]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createSortingModule(), createFilteringModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

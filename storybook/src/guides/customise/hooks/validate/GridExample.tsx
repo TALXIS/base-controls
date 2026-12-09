@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
 import { loadInvoices } from './invoices'
 
 const MAX_DISCOUNT = 15
@@ -20,6 +20,6 @@ const GridExample = () => <DatasetControl onLoad={loadInvoices} height='300px'>
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid onSetup={onSetup} modules={[createEditingModule()]} />
+        <Grid.ClientSide onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

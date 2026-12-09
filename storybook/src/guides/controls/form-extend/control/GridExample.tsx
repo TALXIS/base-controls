@@ -8,7 +8,7 @@ const GridExample = () => {
     const [satisfaction, setSatisfaction] = React.useState(String(account.getValue('satisfaction')))
 
     return <div>
-        <Form.Root
+        <Form
             onLoad={async () => ({ record: account })}
             onFieldValueChanged={(name, value) => name === 'satisfaction' && setSatisfaction(String(value))}>
             <Form.Ribbon />
@@ -19,7 +19,7 @@ const GridExample = () => {
                 </Form.Field>
                 <Form.Field name='feedback'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             </Form.Section>
-        </Form.Root>
+        </Form>
         <Text block styles={{ root: { marginTop: 12 } }}>Satisfaction in the record: {satisfaction}</Text>
     </div>
 }

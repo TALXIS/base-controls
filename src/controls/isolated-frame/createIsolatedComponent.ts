@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import ReactDOM from "react-dom";
-import { IIsolatedComponentParameters } from "./IsolatedFrame";
-import { IsolatedFrameChannel } from "./IsolatedFrameChannel";
-import { IsolatedFrameHost } from "./IsolatedFrameHost";
+import { IIsolatedComponentParameters } from "./runtime/IsolatedFrame";
+import { IsolatedFrameChannel } from "./runtime/IsolatedFrameChannel";
+import { Host } from "./adapters/host";
 
 /** How one frame is drawn, given as its `frame` prop. */
 export interface IIsolatedFrameProps {
@@ -27,7 +27,7 @@ export interface IIsolatedComponentProps {
  */
 export const createIsolatedHost = <TProps extends object>(key: string, options?: IIsolatedComponentParameters): React.ComponentType<TProps & IIsolatedComponentProps> => {
     const parameters = { key, ...options };
-    return ({ frame, ...contentProps }: TProps & IIsolatedComponentProps) => createElement(IsolatedFrameHost, {
+    return ({ frame, ...contentProps }: TProps & IIsolatedComponentProps) => createElement(Host, {
         parameters,
         contentProps,
         className: frame?.className,

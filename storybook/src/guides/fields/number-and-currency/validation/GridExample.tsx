@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Decimal, FormUi, usePcfContext } from '@talxis/base-controls'
+import { Form, Decimal, usePcfContext } from '@talxis/base-controls'
 
 const UNIT_PRICE = 1200
 const MAX_DISCOUNT = 50
@@ -23,14 +23,14 @@ const GridExample = () => {
     const error = getDiscountError(discount)
     const total = typeof discount === 'number' && !error ? (quantity ?? 0) * UNIT_PRICE * (1 - discount / 100) : null
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label={`Espresso machine, ${context.formatting.formatCurrency(UNIT_PRICE, 0)} each`}>
-            <FormUi.Cell id="quantity" label="Quantity">
+        <Form.Ui.Section label={`Espresso machine, ${context.formatting.formatCurrency(UNIT_PRICE, 0)} each`}>
+            <Form.Ui.Cell id="quantity" label="Quantity">
                 <Decimal
                     context={context}
                     parameters={{ value: { raw: quantity, type: 'Whole.None' } }}
                     onNotifyOutputChanged={outputs => setQuantity(typeof outputs.value === 'number' ? outputs.value : null)} />
-            </FormUi.Cell>
-            <FormUi.Cell id="discount" label="Discount (%)">
+            </Form.Ui.Cell>
+            <Form.Ui.Cell id="discount" label="Discount (%)">
                 <Decimal
                     context={context}
                     parameters={{
@@ -38,12 +38,12 @@ const GridExample = () => {
                         ShowErrorMessage: { raw: true },
                     }}
                     onNotifyOutputChanged={outputs => setDiscount(outputs.value ?? null)} />
-            </FormUi.Cell>
-            <FormUi.Cell id="total" label="Line total">
+            </Form.Ui.Cell>
+            <Form.Ui.Cell id="total" label="Line total">
                 <Decimal
                     context={readOnlyContext}
                     parameters={{ value: { raw: total, type: 'Currency', formatted: total === null ? undefined : context.formatting.formatCurrency(total, 2), attributes: { Precision: 2 } } }} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

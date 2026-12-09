@@ -1,5 +1,5 @@
 import React from 'react'
-import { IMapUiMarkerComponents, MapUiMarkerComponents, useMapRecord } from '@talxis/base-controls'
+import { Map, useMapRecord } from '@talxis/base-controls'
 import { useTheme } from '@fluentui/react'
 
 const SalesBubble = () => {
@@ -21,6 +21,6 @@ const SalesBubble = () => {
     }} />
 }
 
-export const BUBBLE_PINS: Partial<IMapUiMarkerComponents> = {
-    onRender: props => MapUiMarkerComponents.onRender({ ...props, children: <><SalesBubble />{props.children}</> }),
+export const BUBBLE_PINS: React.ComponentProps<typeof Map.Ui.Marker>['components'] = {
+    onRender: props => <div {...props}><SalesBubble />{props.children}</div>,
 }

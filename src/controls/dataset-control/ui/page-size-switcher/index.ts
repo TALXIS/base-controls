@@ -1,2 +1,2 @@
-export * from './DatasetControlUiPageSizeSwitcher';
+export * from './PageSizeSwitcher';
 export * from './components';

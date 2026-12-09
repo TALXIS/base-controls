@@ -1,7 +1,7 @@
 import { GridApi, IRowNode } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { IGridServiceRegistry } from "../interfaces";
-import { getRowNode } from "../../adapters/rows/getRowNode";
+import { getRowNode } from "../../adapters/row/getRowNode";
 import { listenToGridApi } from "../grid/listenToGridApi";
 import { COLUMNS_HIDDEN_LEFT_ATTRIBUTE, COLUMNS_HIDDEN_RIGHT_ATTRIBUTE } from "../../styles";
 
@@ -14,7 +14,7 @@ interface IGridViewportState {
 }
 
 /** The grid's vertical scroll and header, for a view drawn beside the grid's rows. */
-export interface IGridViewport {
+export interface IViewport {
     /** `0` until the grid is mounted. */
     getScrollTop(): number;
     setScrollTop(top: number): void;
@@ -24,17 +24,17 @@ export interface IGridViewport {
     getHeaderHeight(): number;
 }
 
-export interface IGridViewportParameters {
+export interface IViewportParameters {
     services: IGridServiceRegistry;
 }
 
 /** Where the user is scrolled and focused, kept in the grid's state. */
-export class GridViewport implements IGridViewport {
+export class Viewport implements IViewport {
     private _services: IGridServiceRegistry;
     private _pending?: IGridViewportState;
     private _hasLoaded = false;
 
-    constructor(parameters: IGridViewportParameters) {
+    constructor(parameters: IViewportParameters) {
         this._services = parameters.services;
         this._pending = this._services.get('state').get<IGridViewportState>(VIEWPORT_STATE_KEY);
         this._services.get('grid').events.addEventListener('onDataLoaded', this._onDataLoaded);

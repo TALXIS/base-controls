@@ -1,1 +1,1 @@
-export * from './GanttUiSkeletonShimmer';
+export * from './SkeletonShimmer';

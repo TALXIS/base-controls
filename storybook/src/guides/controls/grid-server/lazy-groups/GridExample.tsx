@@ -1,5 +1,5 @@
 import React from 'react'
-import { createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore, ServerSideGrid } from '@talxis/base-controls'
+import { Grid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { createOrdersProvider } from './orders'
 
 const loadOrders = async (): Promise<IDatasetControlStore> => {
@@ -11,6 +11,6 @@ const loadOrders = async (): Promise<IDatasetControlStore> => {
 
 const GridExample = () => <DatasetControl onLoad={loadOrders}>
     <DatasetControl.Body>
-        <ServerSideGrid enableOptionSetColors modules={[createGroupingModule(), createAggregationModule()]} />
+        <Grid.ServerSide enableOptionSetColors modules={[createGroupingModule(), createAggregationModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

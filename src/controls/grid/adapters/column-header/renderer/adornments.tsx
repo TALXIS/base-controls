@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { IColumnHeaderAdornment } from "./root/GridColumnHeaders";
+import { IColumnHeaderAdornment } from "../root/ColumnHeaders";
 
 /** What the modules drew, in the order they were asked. */
 export const renderAdornments = (adornments: IColumnHeaderAdornment[]): JSX.Element => {

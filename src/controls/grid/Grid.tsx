@@ -15,11 +15,11 @@ import { getGridHeight } from "./runtime/settings";
 import { getGridRootStyles, getGridStyles } from "./styles";
 import { GridComponentsContext, GridServicesContext } from "./context";
 import { IGridComponents } from "./components";
-import { Surfaces } from "./adapters/surfaces";
-import { GridValueRenderer } from "./adapters/value-renderer";
+import { SurfacesAdapter } from "./adapters/surfaces";
+import { ValueRenderer } from "./adapters/value-renderer";
 
 //NestedControlRenderer finds the grid's own controls by name
-defineBaseControl(BaseControls.GridValueRenderer, GridValueRenderer);
+defineBaseControl(BaseControls.GridValueRenderer, ValueRenderer);
 
 const GRID_CLASS = 'talxis__baseControl__Grid';
 
@@ -78,7 +78,7 @@ const GridMount = (props: IGridProps) => {
         <GridComponentsContext.Provider value={components}>
             <div ref={onGridRootRef} className={getClassNames([GRID_CLASS, props.className, styles.gridRoot])}>
                 <AgGridReact<IRecord> theme={runtime.services.get('gridTheme').getAgTheme()} {...runtime.getAgGridProps()} />
-                <Surfaces />
+                <SurfacesAdapter />
             </div>
         </GridComponentsContext.Provider>
     </GridServicesContext.Provider>;

@@ -2,18 +2,18 @@ import { useState } from "react";
 import { IRuntime, IRuntimeExecutorEvents, useEventEmitter } from "@core";
 import { useLabels } from "@labels";
 import { IRuntimeExecuteFailure } from "../../ui/error-dialog";
-import { IRuntimeExecuteErrorComponents, RuntimeExecuteErrorComponents } from "./components";
+import { IExecuteErrorComponents, ExecuteErrorComponents } from "./components";
 import { RUNTIME_EXECUTE_ERROR_LABELS } from "./labels";
-import { useRuntime } from "../../context";
+import { useRuntime } from "../root";
 
-export interface IRuntimeExecuteErrorProps {
-    components?: Partial<IRuntimeExecuteErrorComponents>;
+export interface IExecuteErrorProps {
+    components?: Partial<IExecuteErrorComponents>;
 }
 
 /** Keeps the failures of `execute` until they are dismissed. */
-export const RuntimeExecuteError = (props: IRuntimeExecuteErrorProps) => {
+export const ExecuteError = (props: IExecuteErrorProps) => {
     const { executor } = useRuntime<IRuntime>();
-    const components = { ...RuntimeExecuteErrorComponents, ...props.components };
+    const components = { ...ExecuteErrorComponents, ...props.components };
     const labels = useLabels(RUNTIME_EXECUTE_ERROR_LABELS);
     const [failures, setFailures] = useState<IRuntimeExecuteFailure[]>([]);
 

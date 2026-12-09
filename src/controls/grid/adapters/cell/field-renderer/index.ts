@@ -1,2 +1,1 @@
-//published through the namespace.
-export type { ICellFieldRendererProps } from './CellFieldRenderer';
+export * from './FieldRenderer';

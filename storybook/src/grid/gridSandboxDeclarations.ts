@@ -1463,11 +1463,11 @@ interface IGridColDef {
     /** Defaults to Grid.ColumnHeader.Renderer. */
     headerComponent?: (props: IColumnHeaderParams) => JSX.Element | null;
     /** Grid.ColumnHeader.Renderer reads theme and components from it. */
-    headerComponentParams?: IColumnHeaderRendererParameters & { [param: string]: any };
+    headerComponentParams?: IGridColumnHeaderRendererParameters & { [param: string]: any };
     /** Defaults to the grid's cell bound to the column, or Grid.Cell.EmptyRenderer for an added column. */
     cellRenderer?: (props: IGridCellParams) => JSX.Element | null;
     /** The grid's cell renderers read theme and components from it. */
-    cellRendererParams?: { theme?: ITheme; components?: ICellRendererComponents | ICompletionCellComponents | INameCellComponents | ITreeCellComponents | IPercentCompleteCellComponents } & { [param: string]: any };
+    cellRendererParams?: { theme?: ITheme; components?: IGridCellRendererComponents | IChecklistCompletionCellComponents | IChecklistNameCellComponents | ITaskGridTreeCellComponents | ITaskGridPercentCompleteCellComponents } & { [param: string]: any };
     cellRendererSelector?: (params: ICellRendererParams<IRecord>) => CellRendererSelectorResult | undefined;
     cellEditor?: any;
     cellEditorParams?: any;
@@ -1599,20 +1599,20 @@ interface IColumnMenuSection {
     commands: IUiCommand[];
 }
 
-interface IGridColumnHeaderEvents {
+interface IColumnHeaderEvents {
     onMenuVisibilityChanged: (isOpen: boolean) => void;
 }
 
-interface IGridColumnHeaderTheme {
+interface IHeaderTheme {
     /** Sets the seed the header's theme is worked out from. */
     setSeed(seed: ITheme | undefined): void;
     get(): ITheme;
 }
 
 /** The column a header is drawn for. */
-interface IGridColumnHeader {
-    readonly events: IEventEmitter<IGridColumnHeaderEvents>;
-    getTheme(): IGridColumnHeaderTheme;
+interface IColumnHeader {
+    readonly events: IEventEmitter<IColumnHeaderEvents>;
+    getTheme(): IHeaderTheme;
     openMenu(): void;
     closeMenu(): void;
     getColDef(): IGridColDef;
@@ -1630,15 +1630,12 @@ interface IGridColumnHeader {
     getElement(): HTMLElement | undefined;
 }
 
-type GridColumnMenuSectionsHook = (sections: IColumnMenuSection[], header: IGridColumnHeader) => void;
-type GridColumnHeaderThemeHook = (builder: ThemeBuilder, header: IGridColumnHeader) => void;
-type GridColumnHeaderAdornmentsHook = (adornments: IColumnHeaderAdornment[], header: IGridColumnHeader) => void;
+type GridColumnMenuSectionsHook = (sections: IColumnMenuSection[], header: IColumnHeader) => void;
+type GridColumnHeaderThemeHook = (builder: ThemeBuilder, header: IColumnHeader) => void;
+type GridColumnHeaderAdornmentsHook = (adornments: IColumnHeaderAdornment[], header: IColumnHeader) => void;
 
-interface IGridColumnHeadersEvents {
-    onRenderRequested: () => void;
-}
 
-interface IGridColumnHeaders {
+interface IColumnHeaders {
     /** Redraws every header, for state their columns do not hold. */
     render(): void;
     readonly hooks: {
@@ -1651,16 +1648,16 @@ interface IGridColumnHeaders {
 
 type GridColumnDefinitionsHook = (columnDefs: IGridColDef[]) => void;
 
-interface IGridColumnsEvents {
+interface IColumnsEvents {
     /** Fired whether or not the record then opens. */
     onCellDoubleClicked: (record: IRecord, columnName: string) => void;
     /** Fired when the user resizes or moves a column. */
     onColumnsChanged: (columns: IColumn[]) => void;
 }
 
-interface IGridColumns {
-    readonly events: IEventSubscriber<IGridColumnsEvents>;
-    readonly headers: IGridColumnHeaders;
+interface IColumns {
+    readonly events: IEventSubscriber<IColumnsEvents>;
+    readonly headers: IColumnHeaders;
     readonly hooks: {
         /** Runs on every column build and on every load of the provider. */
         readonly columnDefinitions: IHookPoint<GridColumnDefinitionsHook>;
@@ -1699,7 +1696,7 @@ type GridCellThemeHook = (builder: ThemeBuilder, params: IGridCellHookParameters
 type GridCellCommandsHook = (result: IGridCellCommands, params: IGridCellHookParameters) => void;
 type GridCellLoadingHook = (result: IGridCellLoading, params: IGridCellHookParameters) => void;
 
-interface IGridCellsEvents {
+interface ICellsEvents {
     onFocusedCellChanged: (record: IRecord | undefined, columnName: string | undefined) => void;
 }
 
@@ -1708,38 +1705,38 @@ interface IGridEditedCell {
     columnName: string;
 }
 
-interface IGridEditingEvents {
+interface IEditingEvents {
     onEditedCellChanged: (previous: IGridEditedCell | undefined, next: IGridEditedCell | undefined) => void;
 }
 
 /** Which cell the user is editing. */
-interface IGridEditing {
-    readonly events: IEventEmitter<IGridEditingEvents>;
+interface IEditing {
+    readonly events: IEventEmitter<IEditingEvents>;
     /** Whether a column, a row or a cell is locked. */
-    readonly locks: IGridLocks;
+    readonly locks: ILocks;
     isEditing(record: IRecord, columnName: string): boolean;
     /** Counts an editor from the moment it is drawn. */
-    isBeingEdited(cell: IGridCell): boolean;
+    isBeingEdited(cell: ICell): boolean;
     isEditorAvailable(record: IRecord | undefined, colDef: IGridColDef): boolean;
-    start(cell: IGridCell): void;
+    start(cell: ICell): void;
     /** Ends the edit, giving the focus back to the cell. */
-    finish(cell: IGridCell): void;
+    finish(cell: ICell): void;
     /** Whether an edit saves its record straight away. */
     isAutoSaveEnabled(): boolean;
 }
 
-interface IGridCellEvents {
+interface ICellEvents {
     onRenderRequested: () => void;
 }
 
-interface IGridCellTheme {
+interface ICellTheme {
     /** Sets the seed the cell's theme is worked out from. */
     setSeed(seed: ITheme | undefined): void;
     get(): ITheme;
 }
 
 /** Hands out the fields of the grid's records. */
-interface IGridFields {
+interface IFields {
     /** The same instance for as long as the record lives. */
     get(record: IRecord, columnName: string): IGridField;
 }
@@ -1756,7 +1753,7 @@ interface IGridField {
     isValid(): IFieldValidationResult;
 }
 
-interface IGridFieldControl {
+interface IFieldControl {
     getField(): IGridField;
     getColumn(): IColumn;
     getControlName(): string;
@@ -1764,7 +1761,7 @@ interface IGridFieldControl {
 }
 
 interface IGridControl {
-    getFieldControl(): IGridFieldControl | undefined;
+    getFieldControl(): IFieldControl | undefined;
     isCustomRendererEnabled(): boolean;
     getControlProps(): IGridValueRenderer;
     getContext(): ComponentFramework.Context<any, any>;
@@ -1772,8 +1769,8 @@ interface IGridControl {
 }
 
 /** A cell on screen. */
-interface IGridCell {
-    readonly events: IEventEmitter<IGridCellEvents>;
+interface ICell {
+    readonly events: IEventEmitter<ICellEvents>;
     /** Redraws the cell, for state its record does not hold. */
     render(): void;
     getId(): string;
@@ -1782,7 +1779,7 @@ interface IGridCell {
     getColumnName(): string;
     getElement(): HTMLElement | undefined;
     getNode(): IRowNode<IRecord> | undefined;
-    getTheme(): IGridCellTheme;
+    getTheme(): ICellTheme;
     isLoading(): boolean;
     /** Whether the cell's control takes input instead of showing the value. */
     takesInput(): boolean;
@@ -1800,13 +1797,13 @@ interface IGridCell {
     getCommands(): IGridCellCommands;
 }
 
-interface IGridCells {
-    readonly events: IEventSubscriber<IGridCellsEvents>;
+interface ICells {
+    readonly events: IEventSubscriber<ICellsEvents>;
     /** Redraws every cell, or only those in columnNames, for state their records do not hold. */
     render(parameters?: { columnNames?: string[]; recordIds?: string[] }): void;
-    getCells(): IGridCell[];
+    getCells(): ICell[];
     /** The cell drawing this field, where one is on screen. */
-    getCell(record: IRecord, columnName: string): IGridCell | undefined;
+    getCell(record: IRecord, columnName: string): ICell | undefined;
     readonly hooks: {
         /** Which control draws or edits a cell, and the parameters it is handed. */
         readonly control: IHookPoint<GridControlHook>;
@@ -1818,22 +1815,8 @@ interface IGridCells {
     };
 }
 
-interface IGridCellParameters {
-    services: IGridServiceRegistry;
-    record: IRecord;
-    /** The column AG Grid is drawing. */
-    colDef: IGridColDef;
-    /** The row AG Grid is drawing. */
-    node?: IRowNode<IRecord>;
-    /** Whether the cell draws a control the user types in. */
-    takesInput?: boolean;
-    /** The element AG Grid draws the cell in. */
-    element?: HTMLElement;
-    /** The field the cell draws, where it draws one. */
-    field?: IGridField;
-}
 
-interface IGridRowsEvents {
+interface IRowsEvents {
     onHighlightedRowsChanged: () => void;
     onRowClicked: (record: IRecord) => void;
 }
@@ -1845,8 +1828,8 @@ interface IGridRowHeight {
 
 type GridRowHeightHook = (result: IGridRowHeight, params: { record: IRecord; node: IRowNode<IRecord> }) => void;
 
-interface IGridRows {
-    readonly events: IEventSubscriber<IGridRowsEvents>;
+interface IRows {
+    readonly events: IEventSubscriber<IRowsEvents>;
     readonly hooks: {
         readonly height: IHookPoint<GridRowHeightHook>;
     };
@@ -1860,7 +1843,7 @@ type GridColumnLockHook = (result: IGridLock, parameters: IGridColumnLockParamet
 type GridRowLockHook = (result: IGridLock, parameters: IGridRowLockParameters) => void;
 type GridCellLockHook = (result: IGridLock, parameters: IGridCellLockParameters) => void;
 
-interface IGridLocks {
+interface ILocks {
     readonly hooks: {
         /** Locks or opens a column; it starts locked when not valid for update. */
         readonly column: IHookPoint<GridColumnLockHook>;
@@ -1886,7 +1869,7 @@ interface IGridValidation {
     };
 }
 
-interface IGridSettings {
+interface ISettings {
     isNavigationEnabled(): boolean;
     isZebraEnabled(): boolean;
     isOptionSetColorsEnabled(): boolean;
@@ -1896,7 +1879,7 @@ interface IGridSettings {
     getHeight(): string | undefined;
 }
 
-interface IGridKeyboard {
+interface IKeyboard {
     getKeyBeingPressed(): KeyboardEvent | undefined;
     /** Runs for every key pressed inside the grid. */
     onKeyDown(handler: (event: KeyboardEvent) => void): () => void;
@@ -1910,7 +1893,7 @@ interface IGridSurface {
 
 type GridSurfacesHook = (surfaces: IGridSurface[]) => void;
 
-interface IGridSurfaces {
+interface ISurfaces {
     readonly hooks: {
         readonly surfaces: IHookPoint<GridSurfacesHook>;
     };
@@ -2040,7 +2023,7 @@ type GridSelectRecordsHook = (selection: IGridRecordsSelection, context: { provi
 /** Adjusts how a row's checkbox reads, starting from whether the row is selected. */
 type GridSelectionStateHook = (result: { state: IGridRowSelectionState }, context: { node: IRowNode<IRecord>; record: IRecord }) => void;
 
-interface IGridRowSelection {
+interface IRowSelection {
     getMode(): 'single' | 'multiple';
     readonly hooks: {
         readonly selectRecords: IHookPoint<GridSelectRecordsHook>;
@@ -2054,7 +2037,7 @@ interface IGridRowSelection {
     isRecordSelectionDisabled(record: IRecord): boolean;
 }
 
-interface IGridSorting {
+interface ISorting {
     getSorting(): Sorting;
     /** Whether the column does not set disableSorting. */
     isColumnSortable(column: IColumn): boolean;
@@ -2067,7 +2050,7 @@ interface IGridSorting {
     readonly components: IGridSortingComponents;
 }
 
-interface IGridFilteringEvents {
+interface IFilteringEvents {
     onFilterOpened: (columnName: string) => void;
     onFilterClosed: () => void;
 }
@@ -2083,8 +2066,8 @@ interface IGridFilterControlHookParameters {
 
 type GridFilterControlParametersHook = (result: { parameters: IParameters }, parameters: IGridFilterControlHookParameters) => void;
 
-interface IGridFiltering {
-    readonly events: IEventEmitter<IGridFilteringEvents>;
+interface IFiltering {
+    readonly events: IEventEmitter<IFilteringEvents>;
     getFiltering(): Filtering;
     /** Whether the column lists SupportedFilterConditionOperators. */
     isColumnFilterable(column: IColumn): boolean;
@@ -2153,10 +2136,10 @@ interface IGridServiceMap {
     /** AG Grid's own api, there once the grid is ready. */
     gridApi: GridApi;
     /** What the caller asked the grid to be, with its defaults applied. */
-    settings: IGridSettings;
+    settings: ISettings;
     /** What the grid's parts keep for the next mount. */
     state: IStateStore;
-    rows: IGridRows;
+    rows: IRows;
     validation: IGridValidation;
     provider: IDataProvider;
     pcfContext: IPcfContext;
@@ -2168,12 +2151,12 @@ interface IGridServiceMap {
     theme: ITheme;
     /** The AG Grid theme made from it, and the root element's styles. */
     gridTheme: IGridTheme;
-    columns: IGridColumns;
-    cells: IGridCells;
-    keyboard: IGridKeyboard;
-    surfaces: IGridSurfaces;
+    columns: IColumns;
+    cells: ICells;
+    keyboard: IKeyboard;
+    surfaces: ISurfaces;
     /** The fields of the grid's records, saved as the grid saves. */
-    fields: IGridFields;
+    fields: IFields;
     grid: IGrid;
 }
 
@@ -2188,13 +2171,13 @@ declare function useGridService<TKey extends keyof IGridServiceMap>(key: TKey): 
 declare function useGridModule(name: string): any;
 
 /** Throws outside Grid.Cell.Root. */
-declare function useGridCell(): IGridCell;
+declare function useGridCell(): ICell;
 
 /** Undefined outside Grid.Cell.Field. */
 declare function useGridField(): IGridField | undefined;
 
 /** Throws outside Grid.ColumnHeader.Root. */
-declare function useGridColumnHeader(): IGridColumnHeader;
+declare function useGridColumnHeader(): IColumnHeader;
 
 /** Formats values in the user's own formatting. */
 interface IFormatting {
@@ -2251,23 +2234,15 @@ declare function useStateStore(): IStateStore;
 /** The store a control keeps its state in, per view inside a DatasetControl; stateKey is read once, at mount. */
 declare function useControlStateStore(stateKey: string | undefined): IStateStore;
 
-/** The record form: Form.Root, Form.Section, Form.Field, Form.Cell, Form.Control and the rest. */
-declare const Form: typeof import('@talxis/base-controls').Form;
-/** The form's layout as plain UI, with no record behind it. */
-declare const FormUi: typeof import('@talxis/base-controls').FormUi;
 /** The form field the component sits in, or the one named. */
 declare const useField: typeof import('@talxis/base-controls').useField;
 /** Draws the Base Controls field for a data type, from PCF-style bindings. */
 declare const NestedControlRenderer: (props: Omit<React.ComponentProps<typeof import('@talxis/base-controls').NestedControlRenderer>, 'context'> & { context: IPcfContext }) => JSX.Element;
 /** Picks the Base Controls field for a column's data type. */
 declare const BaseControls: typeof import('@talxis/base-controls').BaseControls;
-/** The form on the runtime: FormV2, FormV2.Tabs, FormV2.Tab, FormV2.Section, FormV2.Control and the rest. */
-declare const FormV2: typeof import('@talxis/base-controls').FormV2;
 /** The FormV2 the component is inside of. */
 declare const useFormV2: typeof import('@talxis/base-controls').useFormV2;
 type IForm = import('@talxis/base-controls').IForm;
-/** A box with the look of a form section; compose it from Card.Header, Card.Body and Card.Footer. */
-declare const Card: typeof import('@talxis/base-controls').Card;
 /** A record held in memory, for a form that has no data provider of its own. */
 declare const createMemoryRecord: typeof import('@talxis/base-controls').createMemoryRecord;
 
@@ -2353,16 +2328,16 @@ declare const GRID_FILTERING_LABELS: ILabelSet;
 declare const GRID_GROUPING_LABELS: ILabelSet;
 declare const GRID_AGGREGATION_LABELS: ILabelSet;
 
-interface ICellUiContainerComponents {
+interface IGridUiCellContainerComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
-interface ICellUiControlComponents {
+interface IGridUiCellControlComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
 /** The replaceable pieces of what a cell shows while it waits. */
-interface ICellUiLoadingComponents {
+interface IGridUiCellLoadingComponents {
     onRender: (props: ICellUiLoadingRenderProps) => JSX.Element | null;
 }
 /** What a waiting cell's placeholder is handed. */
@@ -2376,7 +2351,7 @@ interface IUiShimmerRenderProps {
 }
 
 /** The replaceable pieces of the commands a cell offers. */
-interface ICellUiCommandsComponents {
+interface IGridUiCellCommandsComponents {
     /** What the bar is drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     onRenderCommandBar: (props: ICellUiCommandBarRenderProps) => JSX.Element | null;
@@ -2426,7 +2401,7 @@ interface IUiCommandExecuteParameters {
 }
 
 /** The replaceable pieces of what says a cell's value cannot be changed. */
-interface ICellUiLockIconComponents {
+interface IGridUiCellLockIconComponents {
     /** The icon carrying the message. */
     onRender: (props: ICellUiLockIconRenderProps) => JSX.Element | null;
 }
@@ -2438,7 +2413,7 @@ interface ICellUiLockIconRenderProps {
 }
 
 /** The replaceable pieces of what a cell says about an invalid value. */
-interface ICellUiFieldErrorComponents {
+interface IGridUiCellFieldErrorComponents {
     /** What marks the cell's edges. */
     onRenderOutline: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     /** The icon carrying the message. */
@@ -2452,7 +2427,7 @@ interface ICellUiFieldErrorIconRenderProps {
 }
 
 /** The replaceable pieces of what a row is dragged taller by. */
-interface ICellUiResizeGripComponents {
+interface IGridUiCellResizeGripComponents {
     /** What the cell's content and the grip are drawn in. */
     onRender: (props: ICellUiResizeGripRenderProps) => JSX.Element | null;
     /** What the drag is started from. */
@@ -2472,97 +2447,17 @@ interface ICellUiResizeGripGripRenderProps {
     gripRef: React.RefObject<HTMLDivElement>;
 }
 
-type ICellUiContainerProps = React.HTMLAttributes<HTMLDivElement> & {
-    components?: Partial<ICellUiContainerComponents>;
-};
 
-type ICellUiControlProps = React.HTMLAttributes<HTMLDivElement> & {
-    alignment?: IAlignment;
-    components?: Partial<ICellUiControlComponents>;
-};
 
-interface ICellUiLoadingProps {
-    isLoading?: boolean;
-    className?: string;
-    children?: React.ReactNode;
-    components?: Partial<ICellUiLoadingComponents>;
-}
 
-type ICellUiCommandsProps = ICommandBarProps & {
-    alignment?: IAlignment;
-    components?: Partial<ICellUiCommandsComponents>;
-};
 
-interface ICellUiLockIconProps {
-    /** Why the value cannot be changed, shown in the tooltip. */
-    message?: string;
-    alignment?: IAlignment;
-    className?: string;
-    components?: Partial<ICellUiLockIconComponents>;
-}
 
-interface ICellUiFieldErrorProps {
-    /** Nothing is drawn without one. */
-    message?: string;
-    alignment?: IAlignment;
-    components?: Partial<ICellUiFieldErrorComponents>;
-}
 
-interface ICellUiResizeGripProps {
-    /** The row's height a drag starts from. */
-    height?: number;
-    onResize: (height: number) => void;
-    className?: string;
-    children?: React.ReactNode;
-    components?: Partial<ICellUiResizeGripComponents>;
-}
 
-/** Draws a cell without knowing about the grid. */
-interface ICellUi {
-    Container: (props: ICellUiContainerProps) => JSX.Element | null;
-    FieldError: (props: ICellUiFieldErrorProps) => JSX.Element | null;
-    ResizeGrip: (props: ICellUiResizeGripProps) => JSX.Element | null;
-    Commands: (props: ICellUiCommandsProps) => JSX.Element | null;
-    Control: (props: ICellUiControlProps) => JSX.Element | null;
-    Loading: (props: ICellUiLoadingProps) => JSX.Element | null;
-    LockIcon: (props: ICellUiLockIconProps) => JSX.Element | null;
-    ValueRenderer: (props: ICellUiValueRendererProps) => JSX.Element;
-}
 
-interface ICellUiAffixIcon {
-    iconName?: string;
-    /** An image drawn in place of a named icon. */
-    iconUrl?: string;
-    title?: string;
-}
 
-/** One link of a value: an address it navigates to, a click it runs, or neither. */
-interface ICellUiValueRendererLink {
-    text: string;
-    href?: string;
-    onClick?: () => void;
-}
 
-/** What a value is drawn as. */
-type ICellUiValueRendererValue =
-    | { type: 'placeholder'; text: string }
-    | { type: 'text'; text: string }
-    | { type: 'link'; link: ICellUiValueRendererLink }
-    | { type: 'lookup'; links: (ICellUiValueRendererLink & { key: string })[] }
-    | { type: 'file'; file: IFileValue; isImage: boolean }
-    | { type: 'options'; options: IOptionSetRendererOption[] };
 
-interface ICellUiValueRendererProps {
-    value: ICellUiValueRendererValue;
-    /** Which edge the value reads from; defaults to 'left'. */
-    alignment?: IAlignment;
-    /** Whether the value wraps onto as many lines as it needs. */
-    isMultiline?: boolean;
-    prefixIcon?: ICellUiAffixIcon;
-    suffixIcon?: ICellUiAffixIcon;
-    className?: string;
-    components?: Partial<ICellUiValueRendererComponents>;
-}
 
 interface IFileValue {
     fileName: string;
@@ -2572,13 +2467,13 @@ interface IFileValue {
     mimeType?: string;
 }
 
-interface IFieldTextProps {
+interface IGridUiValueRendererTextProps {
     text: string | null;
     isMultiline?: boolean;
     isPlaceholder?: boolean;
 }
 
-interface IFieldLinkProps {
+interface IGridUiValueRendererLinkProps {
     text: string | null;
     /** Without one, the link only calls onClick. */
     href?: string;
@@ -2586,16 +2481,16 @@ interface IFieldLinkProps {
     isMultiline?: boolean;
 }
 
-interface IFieldLookupProps {
+interface IGridUiValueRendererLookupProps {
     children: JSX.Element[];
 }
 
-interface IFieldFileProps {
+interface IGridUiValueRendererFileProps {
     file: IFileValue;
     isImage: boolean;
 }
 
-interface IOptionSetRendererOption {
+interface IGridUiValueRendererOptionSetOption {
     label: string;
     value?: string | number;
     color?: string;
@@ -2603,7 +2498,7 @@ interface IOptionSetRendererOption {
 
 
 /** The replaceable pieces of an option set. */
-interface IOptionSetRendererComponents {
+interface IGridUiValueRendererOptionSetComponents {
     /** What the options are drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     /** One option. */
@@ -2611,28 +2506,23 @@ interface IOptionSetRendererComponents {
 }
 /** What an option renderer is handed. */
 interface IOptionSetRendererOptionRenderProps {
-    option: IOptionSetRendererOption;
+    option: IGridUiValueRendererOptionSetOption;
 }
 
-interface IOptionSetRendererProps {
-    options: IOptionSetRendererOption[];
-    alignment?: IAlignment;
-    components?: Partial<IOptionSetRendererComponents>;
-}
 
 /** The replaceable pieces of a value. */
-interface ICellUiValueRendererComponents {
+interface IGridUiValueRendererComponents {
     /** The box the value sits in; its \`children\` are the icons and the value. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     /** A text value, or with \`isPlaceholder\` what an empty value shows in place of itself. */
-    onRenderText: (props: IFieldTextProps) => JSX.Element;
+    onRenderText: (props: IGridUiValueRendererTextProps) => JSX.Element;
     /** One link: an address it navigates to, a record it opens, or neither. */
-    onRenderLink: (props: IFieldLinkProps) => JSX.Element;
+    onRenderLink: (props: IGridUiValueRendererLinkProps) => JSX.Element;
     /** What holds a lookup's links, however many records it names. */
-    onRenderLookup: (props: IFieldLookupProps) => JSX.Element;
-    onRenderFile: (props: IFieldFileProps) => JSX.Element;
+    onRenderLookup: (props: IGridUiValueRendererLookupProps) => JSX.Element;
+    onRenderFile: (props: IGridUiValueRendererFileProps) => JSX.Element;
     /** The options of an option set value drawn as tags. */
-    options?: Partial<IOptionSetRendererComponents>;
+    options?: Partial<IGridUiValueRendererOptionSetComponents>;
     /** The icons before and after the value. */
     affixIcon?: Partial<ICellUiAffixIconComponents>;
 }
@@ -2667,7 +2557,7 @@ interface IGridValueRendererParameters extends IParameters {
     IsPrimaryColumn?: { raw: boolean; type?: string };
     IsMultiline?: { raw: boolean; type?: string };
     Column: { raw: IColumn | undefined };
-    Cell: { raw: IGridCell | undefined };
+    Cell: { raw: ICell | undefined };
     /** Always the grid's own provider, also in a group row. */
     Provider: { raw: IDataProvider };
     /** The grid the value is drawn in, which opens records. */
@@ -2685,35 +2575,32 @@ interface IGridValueRenderer {
     parameters: IGridValueRendererParameters;
     /** Put on the element the value is drawn in, alongside its own class. */
     className?: string;
-    components?: Partial<ICellUiValueRendererComponents>;
+    components?: Partial<IGridUiValueRendererComponents>;
     onNotifyOutputChanged?: (outputs: { [key: string]: any }) => void;
 }
 
-/** Draws a value the way a cell does outside editing. */
-declare const GridValueRenderer: (props: IGridValueRenderer) => JSX.Element;
 
-declare const OptionSetRenderer: (props: IOptionSetRendererProps) => JSX.Element;
 
-interface ICellColumnControlComponents {
+interface IGridCellColumnControlComponents {
     /** What draws the value, handed the default as defaultRender. */
     onRender: (props: IGridValueRenderer, defaultRender: (props: IGridValueRenderer) => JSX.Element | null) => JSX.Element | null;
 }
 
 /** The replaceable pieces of a cell, drawn whether it is being edited or not. */
 interface ICellComponents {
-    resizeGrip?: Partial<ICellUiResizeGripComponents>;
-    container?: Partial<ICellUiContainerComponents>;
-    loading?: Partial<ICellUiLoadingComponents>;
-    control?: Partial<ICellUiControlComponents>;
-    columnControl?: Partial<ICellColumnControlComponents>;
+    resizeGrip?: Partial<IGridUiCellResizeGripComponents>;
+    container?: Partial<IGridUiCellContainerComponents>;
+    loading?: Partial<IGridUiCellLoadingComponents>;
+    control?: Partial<IGridUiCellControlComponents>;
+    columnControl?: Partial<IGridCellColumnControlComponents>;
 }
 
 /** The replaceable pieces of a cell, by the part they belong to. */
-interface ICellRendererComponents extends ICellComponents {
-    fieldError?: Partial<ICellUiFieldErrorComponents>;
-    commands?: Partial<ICellUiCommandsComponents>;
+interface IGridCellRendererComponents extends ICellComponents {
+    fieldError?: Partial<IGridUiCellFieldErrorComponents>;
+    commands?: Partial<IGridUiCellCommandsComponents>;
     /** What says the cell is locked for its record; drawn only with the editing module. */
-    lockIcon?: Partial<ICellUiLockIconComponents>;
+    lockIcon?: Partial<IGridUiCellLockIconComponents>;
 }
 
 /** What AG Grid hands whatever renders a cell. */
@@ -2721,126 +2608,28 @@ interface IGridCellParams extends ICellRendererParams<IRecord> {
     data: IRecord;
 }
 
-interface ICellRendererProps extends ICellRendererParams {
-    /** The seed the cell's theme is generated from. */
-    theme?: ITheme;
-    components?: ICellRendererComponents;
-}
 
 
-/** The replaceable pieces of the editing module's editor. */
-interface IEditingCellEditorComponents extends ICellComponents {}
-
-interface IEditingCellEditorProps extends ICellRendererParams {
-    theme?: ITheme;
-    components?: IEditingCellEditorComponents;
-}
 
 
-interface ICellEmptyRendererProps extends ICellRendererParams {
-    theme?: ITheme;
-    components?: Pick<ICellRendererComponents, 'resizeGrip' | 'container' | 'loading' | 'commands'>;
-}
 
-interface ICellRootProps extends ICellRendererParams {
-    /** Whether the cell's control takes input instead of showing the value. */
-    takesInput?: boolean;
-    children?: React.ReactNode;
-}
 
-interface ICellThemeProps {
-    theme?: ITheme;
-    children?: React.ReactNode;
-}
 
-interface ICellContainerProps {
-    children?: React.ReactNode;
-    components?: Partial<ICellUiContainerComponents>;
-}
 
-interface ICellLoadingProps {
-    children?: React.ReactNode;
-    components?: Partial<ICellUiLoadingComponents>;
-}
 
-interface ICellFieldErrorProps {
-    components?: Partial<ICellUiFieldErrorComponents>;
-}
 
-interface ICellControlProps {
-    components?: Partial<ICellUiControlComponents>;
-    children?: React.ReactNode;
-}
 
-interface ICellColumnControlProps {
-    components?: Partial<ICellColumnControlComponents>;
-}
 
-interface ICellCommandsProps {
-    components?: Partial<ICellUiCommandsComponents>;
-}
 
-interface ICellLockIconProps {
-    components?: Partial<ICellUiLockIconComponents>;
-}
 
-interface ICellResizeGripProps {
-    children?: React.ReactNode;
-    components?: Partial<ICellUiResizeGripComponents>;
-}
 
-interface ICellFieldProps {
-    record: IRecord;
-    /** The column to bind to, by name. */
-    name: string;
-    children?: React.ReactNode;
-}
 
-interface ICellNestedRootProps {
-    children?: React.ReactNode;
-}
 
-interface ICellLegacyNestedControlProps {
-    controlProps: IGridValueRenderer;
-    control: IGridControl;
-}
 
-/** Everything a cell is drawn from. */
-interface IGridCellNamespace {
-    /** The grid's cell; wrap it in Grid.Cell.Field to bind it to a record's column. */
-    Renderer: (props: ICellRendererProps) => JSX.Element;
-    /** A cell with no value in it, for a column that holds none. */
-    EmptyRenderer: (props: ICellEmptyRendererProps) => JSX.Element;
-    /** useGridCell reads the cell it creates. */
-    Root: (props: ICellRootProps) => JSX.Element;
-    Theme: (props: ICellThemeProps) => JSX.Element;
-    /** Grid.Cell.Loading has to be drawn inside it. */
-    Container: (props: ICellContainerProps) => JSX.Element;
-    /** What stands in for the content it wraps while the cell waits. */
-    Loading: (props: ICellLoadingProps) => JSX.Element;
-    /** What the cell says when the record refuses the value. */
-    FieldError: (props: ICellFieldErrorProps) => JSX.Element;
-    /** What says the cell is locked for its record; nothing without the editing module. */
-    LockIcon: (props: ICellLockIconProps) => JSX.Element | null;
-    /** The room the value is drawn in; whatever is inside it keeps the cell's layout. */
-    Control: (props: ICellControlProps) => JSX.Element | null;
-    /** Decides what the column draws for the cell's value: its control, a PCF control or its onRender slot. */
-    ColumnControl: (props: ICellColumnControlProps) => JSX.Element;
-    /** Shown while the row is hovered, focused or selected. */
-    Commands: (props: ICellCommandsProps) => JSX.Element | null;
-    /** Has to be drawn around Grid.Cell.Container. */
-    ResizeGrip: (props: ICellResizeGripProps) => JSX.Element;
-    /** Binds what is inside it to one record's column, for useGridField. */
-    Field: (props: ICellFieldProps) => JSX.Element;
-    /** Runs its children's handlers before the grid's, in a React root of its own. */
-    NestedRoot: (props: ICellNestedRootProps) => JSX.Element;
-    /** What draws a column that named a control of its own. */
-    LegacyNestedControl: (props: ICellLegacyNestedControlProps) => JSX.Element;
-    Ui: ICellUi;
-}
+
 
 /** The replaceable pieces of what a column header is drawn in. */
-interface IColumnHeaderUiContainerComponents {
+interface IGridUiColumnHeaderContainerComponents {
     /** What the header is drawn in, and what opens its menu. */
     onRender: (props: IColumnHeaderUiContainerRenderProps) => JSX.Element | null;
 }
@@ -2852,12 +2641,12 @@ interface IColumnHeaderUiContainerRenderProps {
     onOpenMenu: () => void;
 }
 
-interface IColumnHeaderUiContentComponents {
+interface IGridUiColumnHeaderContentComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
 /** The replaceable pieces of what a column is called. */
-interface IColumnHeaderUiLabelComponents {
+interface IGridUiColumnHeaderLabelComponents {
     onRender: (props: IColumnHeaderUiLabelRenderProps) => JSX.Element | null;
 }
 /** What a column's name is handed. */
@@ -2867,7 +2656,7 @@ interface IColumnHeaderUiLabelRenderProps {
 }
 
 /** The replaceable pieces of what says a column asks for a value. */
-interface IColumnHeaderUiRequiredMarkerComponents {
+interface IGridUiColumnHeaderRequiredMarkerComponents {
     onRender: (props: IColumnHeaderUiRequiredMarkerRenderProps) => JSX.Element | null;
 }
 /** What the required marker is handed. */
@@ -2875,16 +2664,16 @@ interface IColumnHeaderUiRequiredMarkerRenderProps {
     className: string;
 }
 
-interface IColumnHeaderUiPrefixComponents {
+interface IGridUiColumnHeaderPrefixComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
-interface IColumnHeaderUiSuffixComponents {
+interface IGridUiColumnHeaderSuffixComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
 /** The replaceable pieces of the menu a column header opens. */
-interface IColumnHeaderUiMenuComponents {
+interface IGridUiColumnHeaderMenuComponents {
     onRender: (props: IColumnHeaderUiMenuRenderProps) => JSX.Element | null;
 }
 /** What the menu a column header opens is handed. */
@@ -2906,64 +2695,23 @@ interface IUiCommandGroup {
     commands: IUiCommand[];
 }
 
-type IColumnHeaderUiContainerProps = IButtonProps & {
-    components?: Partial<IColumnHeaderUiContainerComponents>;
-};
 
-type IColumnHeaderUiContentProps = React.HTMLAttributes<HTMLDivElement> & {
-    alignment?: IAlignment;
-    components?: Partial<IColumnHeaderUiContentComponents>;
-};
 
-type IColumnHeaderUiLabelProps = ITextProps & {
-    name?: string;
-    components?: Partial<IColumnHeaderUiLabelComponents>;
-};
 
-type IColumnHeaderUiRequiredMarkerProps = ITextProps & {
-    /** Nothing is drawn unless it is true. */
-    isRequired?: boolean;
-    components?: Partial<IColumnHeaderUiRequiredMarkerComponents>;
-};
 
-interface IColumnHeaderUiPrefixProps {
-    alignment?: IAlignment;
-    className?: string;
-    children?: React.ReactNode;
-    components?: Partial<IColumnHeaderUiPrefixComponents>;
-}
 
-interface IColumnHeaderUiSuffixProps {
-    children?: React.ReactNode;
-    components?: Partial<IColumnHeaderUiSuffixComponents>;
-}
 
-type IColumnHeaderUiMenuProps = Omit<IContextualMenuProps, 'items'> & {
-    /** Nothing to offer is nothing to draw. */
-    items?: IContextualMenuItem[];
-    components?: Partial<IColumnHeaderUiMenuComponents>;
-};
 
-/** Draws a column header without knowing about the grid. */
-interface IColumnHeaderUi {
-    Container: (props: IColumnHeaderUiContainerProps) => JSX.Element | null;
-    Content: (props: IColumnHeaderUiContentProps) => JSX.Element | null;
-    Label: (props: IColumnHeaderUiLabelProps) => JSX.Element | null;
-    RequiredMarker: (props: IColumnHeaderUiRequiredMarkerProps) => JSX.Element | null;
-    Prefix: (props: IColumnHeaderUiPrefixProps) => JSX.Element | null;
-    Suffix: (props: IColumnHeaderUiSuffixProps) => JSX.Element | null;
-    Menu: (props: IColumnHeaderUiMenuProps) => JSX.Element | null;
-}
 
 /** The replaceable pieces of a column header, by the part they belong to. */
-interface IColumnHeaderRendererComponents {
-    container?: Partial<IColumnHeaderUiContainerComponents>;
-    prefix?: Partial<IColumnHeaderUiPrefixComponents>;
-    content?: Partial<IColumnHeaderUiContentComponents>;
-    label?: Partial<IColumnHeaderUiLabelComponents>;
-    requiredMarker?: Partial<IColumnHeaderUiRequiredMarkerComponents>;
-    suffix?: Partial<IColumnHeaderUiSuffixComponents>;
-    menu?: Partial<IColumnHeaderUiMenuComponents>;
+interface IGridColumnHeaderRendererComponents {
+    container?: Partial<IGridUiColumnHeaderContainerComponents>;
+    prefix?: Partial<IGridUiColumnHeaderPrefixComponents>;
+    content?: Partial<IGridUiColumnHeaderContentComponents>;
+    label?: Partial<IGridUiColumnHeaderLabelComponents>;
+    requiredMarker?: Partial<IGridUiColumnHeaderRequiredMarkerComponents>;
+    suffix?: Partial<IGridUiColumnHeaderSuffixComponents>;
+    menu?: Partial<IGridUiColumnHeaderMenuComponents>;
 }
 
 /** What AG Grid hands a header component that the grid reads. */
@@ -2974,73 +2722,22 @@ interface IColumnHeaderParams {
 }
 
 /** What colDef.headerComponentParams sets to change a column's header. */
-interface IColumnHeaderRendererParameters {
+interface IGridColumnHeaderRendererParameters {
     /** The seed the header's theme is generated from. */
     theme?: ITheme;
-    components?: IColumnHeaderRendererComponents;
+    components?: IGridColumnHeaderRendererComponents;
 }
 
-interface IColumnHeaderRendererProps extends IColumnHeaderParams, IColumnHeaderRendererParameters {}
 
-interface IColumnHeaderRootProps extends IColumnHeaderParams {
-    children?: React.ReactNode;
-}
 
-interface IColumnHeaderThemeProps {
-    theme?: ITheme;
-    children?: React.ReactNode;
-}
 
-interface IColumnHeaderContainerProps {
-    children?: React.ReactNode;
-    components?: Partial<IColumnHeaderUiContainerComponents>;
-}
 
-interface IColumnHeaderPrefixProps {
-    components?: Partial<IColumnHeaderUiPrefixComponents>;
-}
 
-interface IColumnHeaderContentProps {
-    children?: React.ReactNode;
-    components?: Partial<IColumnHeaderUiContentComponents>;
-}
 
-interface IColumnHeaderLabelProps {
-    components?: Partial<IColumnHeaderUiLabelComponents>;
-}
 
-interface IColumnHeaderRequiredMarkerProps {
-    components?: Partial<IColumnHeaderUiRequiredMarkerComponents>;
-}
 
-interface IColumnHeaderSuffixProps {
-    components?: Partial<IColumnHeaderUiSuffixComponents>;
-}
 
-interface IColumnHeaderMenuProps {
-    components?: Partial<IColumnHeaderUiMenuComponents>;
-}
 
-/** Everything a column header is drawn from. */
-interface IGridColumnHeaderNamespace {
-    /** A column's header, with what the modules add to it. */
-    Renderer: (props: IColumnHeaderRendererProps) => JSX.Element;
-    /** useGridColumnHeader reads the header it creates. */
-    Root: (props: IColumnHeaderRootProps) => JSX.Element;
-    Theme: (props: IColumnHeaderThemeProps) => JSX.Element;
-    /** Opens the menu on click. */
-    Container: (props: IColumnHeaderContainerProps) => JSX.Element;
-    /** What the modules draw before the name. */
-    Prefix: (props: IColumnHeaderPrefixProps) => JSX.Element;
-    Content: (props: IColumnHeaderContentProps) => JSX.Element;
-    Label: (props: IColumnHeaderLabelProps) => JSX.Element;
-    RequiredMarker: (props: IColumnHeaderRequiredMarkerProps) => JSX.Element;
-    /** What the modules draw after the name, with the lock icon. */
-    Suffix: (props: IColumnHeaderSuffixProps) => JSX.Element;
-    /** The menu the header opens over the grid. */
-    Menu: (props: IColumnHeaderMenuProps) => JSX.Element;
-    Ui: IColumnHeaderUi;
-}
 
 /** The replaceable pieces of the empty state. */
 interface IDatasetControlUiEmptyStateComponents {
@@ -3061,24 +2758,10 @@ interface IDatasetControlUiEmptyStateTextRenderProps {
     text: string;
 }
 
-/** Props for the empty state, as plain UI. */
-interface IDatasetControlUiEmptyStateProps {
-    /** What is said about there being nothing to show. */
-    message: string;
-    /** Added to its box. */
-    className?: string;
-    /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiEmptyStateComponents>;
-}
 
-/** What the grid draws over its rows. */
-interface IGridOverlayNamespace {
-    /** Its parts are replaced through components.overlays.emptyState. */
-    EmptyState: () => JSX.Element;
-}
 
 /** The replaceable pieces of a row that is loading. */
-interface IRowUiLoadingComponents {
+interface IGridUiRowLoadingComponents {
     /** What stands in for the row until its records arrive. */
     onRender: (props: IRowUiLoadingRenderProps) => JSX.Element | null;
 }
@@ -3086,7 +2769,7 @@ interface IRowUiLoadingComponents {
 type IRowUiLoadingRenderProps = IUiShimmerRenderProps;
 
 /** The replaceable pieces of a row that failed. */
-interface IRowUiErrorComponents {
+interface IGridUiRowErrorComponents {
     /** What says what went wrong. */
     onRender: (props: IRowUiErrorRenderProps) => JSX.Element | null;
 }
@@ -3097,188 +2780,27 @@ interface IRowUiErrorRenderProps {
     message: string;
 }
 
-interface IRowUiLoadingProps {
-    components?: Partial<IRowUiLoadingComponents>;
-}
-
-interface IRowUiErrorProps {
-    message: string;
-    components?: Partial<IRowUiErrorComponents>;
-}
-
-interface IRowUi {
-    Loading: (props: IRowUiLoadingProps) => JSX.Element | null;
-    Error: (props: IRowUiErrorProps) => JSX.Element | null;
-}
-
-interface IRowErrorProps extends ICellRendererParams<IRecord> {
-    errorMessage: string;
-}
-
-/** What the grid draws across a whole row. */
-interface IGridRowNamespace {
-    /** Its parts are replaced through components.rows.loading. */
-    Loading: (props: ILoadingCellRendererParams<IRecord>) => JSX.Element;
-    /** Its parts are replaced through components.rows.error. */
-    Error: (props: IRowErrorProps) => JSX.Element;
-    Ui: IRowUi;
-}
-
-interface IRecordSaveUiError {
-    /** The display name of the field it is about, if it is about one. */
-    fieldName?: string;
-    message: string;
-}
-
-/** The replaceable pieces of what a row says when its record refused to save. */
-interface IRecordSaveUiErrorCalloutComponents {
-    /** What everything is drawn in, pointed at the indicator. */
-    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
-    /** What the list of errors is drawn in. */
-    onRenderErrors: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    header?: Partial<IRecordSaveUiErrorCalloutHeaderComponents>;
-    /** Each reason the record refused to save. */
-    error?: Partial<IRecordSaveUiErrorCalloutErrorComponents>;
-    footer?: Partial<IRecordSaveUiErrorCalloutFooterComponents>;
-}
-/** The replaceable pieces of the error callout's header. */
-interface IRecordSaveUiErrorCalloutHeaderComponents {
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderIcon: (props: IRecordSaveUiErrorCalloutHeaderIconRenderProps) => JSX.Element | null;
-    onRenderTitle: (props: IRecordSaveUiErrorCalloutHeaderTitleRenderProps) => JSX.Element | null;
-}
-/** The replaceable pieces of one reason a record refused to save. */
-interface IRecordSaveUiErrorCalloutErrorComponents {
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** The display name of the field the error is about, where it is about one. */
-    onRenderFieldName: (props: IRecordSaveUiErrorCalloutErrorTextRenderProps) => JSX.Element | null;
-    onRenderMessage: (props: IRecordSaveUiErrorCalloutErrorTextRenderProps) => JSX.Element | null;
-}
-/** The replaceable pieces of the error callout's footer. */
-interface IRecordSaveUiErrorCalloutFooterComponents {
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderDismissButton: (props: IRecordSaveUiErrorCalloutDismissButtonRenderProps) => JSX.Element | null;
-}
-/** What the header's icon is handed. */
-interface IRecordSaveUiErrorCalloutHeaderIconRenderProps {
-    className: string;
-}
-/** What the header's title is handed. */
-interface IRecordSaveUiErrorCalloutHeaderTitleRenderProps {
-    className: string;
-    text: string;
-}
-/** What the field name or the message is handed. */
-interface IRecordSaveUiErrorCalloutErrorTextRenderProps {
-    className: string;
-    text: string;
-}
-/** What the dismiss button is handed. */
-interface IRecordSaveUiErrorCalloutDismissButtonRenderProps {
-    text: string;
-    /** Clears the failure. */
-    onClear: () => void;
-}
-
-interface IRecordSaveUiErrorCalloutProps {
-    /** What the callout points at. */
-    anchor: React.RefObject<HTMLElement>;
-    title: string;
-    dismissText: string;
-    errors: IRecordSaveUiError[];
-    onDismiss: () => void;
-    /** Called by the dismiss button, to clear the failure. */
-    onClear: () => void;
-    components?: Partial<IRecordSaveUiErrorCalloutComponents>;
-}
-
-type IRecordSaveUiIndicatorState = 'saving' | 'succeeded' | 'failed';
 
 
-/** The replaceable pieces of what a row says about its last save. */
-interface IRecordSaveUiIndicatorComponents {
-    onRender: (props: IRecordSaveUiIndicatorRenderProps) => JSX.Element | null;
-    /** What says the record is saving, or how its save went. */
-    onRenderStatus: (props: IRecordSaveUiIndicatorStatusRenderProps) => JSX.Element | null;
-}
-/** What the indicator's root slot is handed. */
-interface IRecordSaveUiIndicatorRenderProps {
-    className: string;
-    /** The element the error callout points at. */
-    rootRef: React.RefObject<HTMLDivElement>;
-    children?: React.ReactNode;
-}
-/** What the status slot is handed. */
-interface IRecordSaveUiIndicatorStatusRenderProps {
-    className: string;
-    state: IRecordSaveUiIndicatorState;
-    /** Opens or closes the errors of a failed save. */
-    onToggleErrors: () => void;
-}
 
-interface IRecordSaveUiIndicatorProps {
-    state: IRecordSaveUiIndicatorState;
-    /** What the callout says when the save failed. */
-    errorCallout?: Omit<IRecordSaveUiErrorCalloutProps, 'anchor' | 'onDismiss'>;
-    components?: Partial<IRecordSaveUiIndicatorComponents>;
-}
 
-/** The replaceable pieces a record's save status is drawn with, by the part they belong to. */
-interface IRecordSaveUiComponents {
-    /** Used where the indicator has a cell of its own. */
-    container?: Partial<ICellUiContainerComponents>;
-    indicator?: Partial<IRecordSaveUiIndicatorComponents>;
-    /** The callout a failed save opens. */
-    errorCallout?: Partial<IRecordSaveUiErrorCalloutComponents>;
-}
 
-interface IRecordSaveUi {
-    Indicator: (props: IRecordSaveUiIndicatorProps) => JSX.Element | null;
-    ErrorCallout: (props: IRecordSaveUiErrorCalloutProps) => JSX.Element | null;
-}
 
-interface IRecordSaveIndicatorProps {
-    /** What is drawn while there is no save to report. */
-    children?: React.ReactNode;
-    components?: IRecordSaveUiComponents;
-}
 
-interface IRecordSaveIndicatorCellProps extends ICellRendererParams {
-    theme?: ITheme;
-    components?: IRecordSaveUiComponents;
-}
 
-/** The save status of the cell's record, or its children while there is none; from the editing module. */
-declare const RecordSaveIndicator: (props: IRecordSaveIndicatorProps) => JSX.Element;
-/** The cell a row reports its save in, on a grid with no checkbox column; from the editing module. */
-declare const RecordSaveIndicatorCell: (props: IRecordSaveIndicatorCellProps) => JSX.Element;
-/** What draws a save status without knowing which record; from the editing module. */
-declare const RecordSaveUi: IRecordSaveUi;
 
-/** The replaceable pieces of the lock cell, by the part they belong to. */
-interface IRecordLockIndicatorCellComponents {
-    container?: Partial<ICellUiContainerComponents>;
-    lockIcon?: Partial<ICellUiLockIconComponents>;
-}
 
-interface IRecordLockIconProps {
-    components?: Partial<ICellUiLockIconComponents>;
-}
 
-interface IRecordLockIndicatorCellProps extends ICellRendererParams {
-    theme?: ITheme;
-    components?: IRecordLockIndicatorCellComponents;
-}
 
-/** A row's checkbox cell that also reports its save. */
-interface IRecordSaveSelectionCellComponents extends IRecordSaveUiComponents {
-    checkbox?: Partial<IRowSelectionUiCheckboxComponents>;
-}
 
-interface IRecordSaveSelectionCellProps extends ICellRendererParams<IRecord> {
-    theme?: ITheme;
-    components?: IRecordSaveSelectionCellComponents;
-}
+
+
+
+
+
+
+
+
 
 /** Replaces parts of what the grid draws over its rows. */
 interface IGridOverlayComponents {
@@ -3287,8 +2809,8 @@ interface IGridOverlayComponents {
 
 /** Replaces parts of the rows the grid draws in place of records. */
 interface IGridRowComponents {
-    loading?: Partial<IRowUiLoadingComponents>;
-    error?: Partial<IRowUiErrorComponents>;
+    loading?: Partial<IGridUiRowLoadingComponents>;
+    error?: Partial<IGridUiRowErrorComponents>;
 }
 
 /** Replaces parts of what the grid draws itself. */
@@ -3324,52 +2846,13 @@ interface IGridProps {
     onLoad?: (grid: IGrid) => void | Promise<void>;
 }
 
-/** The parts a grid is drawn from, attached to the grid itself. */
-interface IGridParts {
-    Cell: IGridCellNamespace;
-    ColumnHeader: IGridColumnHeaderNamespace;
-    Overlay: IGridOverlayNamespace;
-    Row: IGridRowNamespace;
-}
 
-declare const Grid: ((props: IGridProps) => JSX.Element) & IGridParts;
 
-/** The replaceable pieces of a row's checkbox. */
-interface IRowSelectionUiCheckboxComponents {
-    /** What the checkbox is drawn in. */
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderCheckbox: (props: IRowSelectionUiCheckboxRenderProps) => JSX.Element | null;
-}
-/** What the checkbox is handed. */
-type IRowSelectionUiCheckboxRenderProps = IUiCheckboxRenderProps;
 
-/** The replaceable pieces of the checkbox that selects every row. */
-interface IRowSelectionUiHeaderCheckboxComponents {
-    /** What the checkbox is drawn in, drawn even while the checkbox is not. */
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderCheckbox: (props: IRowSelectionUiHeaderCheckboxRenderProps) => JSX.Element | null;
-}
-/** What the checkbox is handed. */
-type IRowSelectionUiHeaderCheckboxRenderProps = IUiCheckboxRenderProps;
 
-/** The checkbox cell, also showing a row's save status. */
-interface ISelectionCellComponents {
-    container?: Partial<ICellUiContainerComponents>;
-    checkbox?: Partial<IRowSelectionUiCheckboxComponents>;
-}
 
-interface ISelectionHeaderComponents {
-    headerCheckbox?: Partial<IRowSelectionUiHeaderCheckboxComponents>;
-}
 
-interface ISelectionCellProps extends ICellRendererParams<IRecord> {
-    theme?: ITheme;
-    components?: ISelectionCellComponents;
-}
 
-interface ISelectionHeaderProps extends IColumnHeaderParams {
-    components?: ISelectionHeaderComponents;
-}
 
 interface IRowSelectionModuleParameters {
     mode: 'single' | 'multiple';
@@ -3487,43 +2970,22 @@ interface IGroupingUiCountRenderProps {
     count: number;
 }
 
-/** The replaceable pieces of what opens and closes the groups a level at a time. */
-interface IGroupingUiExpandCollapseComponents {
-    /** What both buttons are drawn in. */
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderButton: (props: IGroupingUiExpandCollapseButtonRenderProps) => JSX.Element | null;
-}
-/** What an expand or collapse button is handed. */
-interface IGroupingUiExpandCollapseButtonRenderProps {
-    className: string;
-    /** Whether the button opens or closes a level of groups. */
-    action: 'expand' | 'collapse';
-    title: string;
-    disabled: boolean;
-    onClick: () => void;
-}
 
 /** What a group row draws in the column it is grouped by. */
-interface IGroupCellComponents extends Pick<ICellRendererComponents, 'container' | 'loading' | 'control' | 'columnControl' | 'commands'> {
+interface IGroupingCellComponents extends Pick<IGridCellRendererComponents, 'container' | 'loading' | 'control' | 'columnControl' | 'commands'> {
     /** The chevron that opens and closes the group. */
     toggle?: Partial<IGroupingUiToggleComponents>;
     /** How many records the group holds. */
     count?: Partial<IGroupingUiCountComponents>;
 }
 
-interface IGroupExpansionHeaderComponents {
-    expandCollapse?: Partial<IGroupingUiExpandCollapseComponents>;
-}
 
 interface IGridGroupingComponents {
     /** What a grouped column shows in its header, before the name. */
     groupingIcon?: Partial<IGridGroupingIconComponents>;
-    groupCell?: IGroupCellComponents;
+    groupCell?: IGroupingCellComponents;
 }
 
-interface IGroupExpansionHeaderProps extends IColumnHeaderParams {
-    components?: IGroupExpansionHeaderComponents;
-}
 
 interface IGroupingModuleParameters {
     components?: IGridGroupingComponents;
@@ -3554,16 +3016,16 @@ interface IAggregationUiTotalValueTextRenderProps {
 }
 
 /** What a column that totals something draws in the totals row. */
-interface ITotalCellComponents extends Pick<ICellRendererComponents, 'container' | 'loading' | 'commands'> {
+interface IAggregationTotalCellComponents extends Pick<IGridCellRendererComponents, 'container' | 'loading' | 'commands'> {
     totalValue?: Partial<IAggregationUiTotalValueComponents>;
 }
 
 /** What a column that totals something draws in a group's row. */
-interface IAggregateCellComponents extends Pick<ICellRendererComponents, 'container' | 'loading' | 'control' | 'columnControl' | 'commands'> {}
+interface IAggregationAggregateCellComponents extends Pick<IGridCellRendererComponents, 'container' | 'loading' | 'control' | 'columnControl' | 'commands'> {}
 
 interface IGridAggregationComponents {
-    totalCell?: ITotalCellComponents;
-    aggregateCell?: IAggregateCellComponents;
+    totalCell?: IAggregationTotalCellComponents;
+    aggregateCell?: IAggregationAggregateCellComponents;
 }
 
 interface IAggregationModuleParameters {
@@ -3577,125 +3039,25 @@ interface ILicenseModuleParameters {
     key: string;
 }
 
-interface IRowSelectionUiCheckboxProps {
-    state: IGridRowSelectionState;
-    disabled?: boolean;
-    onToggle: () => void;
-    components?: Partial<IRowSelectionUiCheckboxComponents>;
-}
 
-interface IRowSelectionUiHeaderCheckboxProps {
-    state: IGridRowSelectionState;
-    isCheckboxVisible: boolean;
-    onChange: (checked: boolean) => void;
-    components?: Partial<IRowSelectionUiHeaderCheckboxComponents>;
-}
 
-/** Draws row selection without knowing about the grid. */
-interface IRowSelectionUi {
-    Checkbox: (props: IRowSelectionUiCheckboxProps) => JSX.Element | null;
-    HeaderCheckbox: (props: IRowSelectionUiHeaderCheckboxProps) => JSX.Element | null;
-}
 
-declare const RowSelectionUi: IRowSelectionUi;
 
-interface IFilteringUiCalloutProps {
-    /** What the callout points at. */
-    anchor?: HTMLElement;
-    title: string;
-    onDismiss: () => void;
-    /** What the filter is set with, drawn under the header. */
-    children?: React.ReactNode;
-    components?: Partial<IFilteringUiCalloutComponents>;
-}
 
-/** Draws filtering without knowing about the grid. */
-interface IFilteringUi {
-    Callout: (props: IFilteringUiCalloutProps) => JSX.Element | null;
-}
 
-declare const FilteringUi: IFilteringUi;
 
-interface IGroupingUiExpandCollapseProps {
-    expandTitle: string;
-    collapseTitle: string;
-    canExpand: boolean;
-    canCollapse: boolean;
-    onExpand: () => void;
-    onCollapse: () => void;
-    components?: Partial<IGroupingUiExpandCollapseComponents>;
-}
 
-interface IGroupingUiToggleProps {
-    isExpanded: boolean;
-    /** Accessible name and tooltip while the row is closed. */
-    expandText?: string;
-    /** Accessible name and tooltip while the row is open. */
-    collapseText?: string;
-    onToggle: () => void;
-    components?: Partial<IGroupingUiToggleComponents>;
-}
 
-interface IGroupingUiCountProps {
-    count: number;
-    alignment?: IAlignment;
-    components?: Partial<IGroupingUiCountComponents>;
-}
 
-/** Draws grouping without knowing about the grid. */
-interface IGroupingUi {
-    ExpandCollapse: (props: IGroupingUiExpandCollapseProps) => JSX.Element | null;
-    Toggle: (props: IGroupingUiToggleProps) => JSX.Element | null;
-    Count: (props: IGroupingUiCountProps) => JSX.Element | null;
-}
 
-declare const GroupingUi: IGroupingUi;
 
-interface IAggregationUiTotalValueProps {
-    /** What the total is of. */
-    label?: string;
-    /** The total, formatted. */
-    value?: string;
-    components?: Partial<IAggregationUiTotalValueComponents>;
-}
 
-/** Draws the totals without knowing about the grid. */
-interface IAggregationUi {
-    TotalValue: (props: IAggregationUiTotalValueProps) => JSX.Element | null;
-}
 
-declare const AggregationUi: IAggregationUi;
 
-declare const GridSortingIconComponents: IGridSortingIconComponents;
-declare const GridFilteringIconComponents: IGridFilteringIconComponents;
-declare const GridGroupingIconComponents: IGridGroupingIconComponents;
 
-interface IGroupCellProps extends ICellRendererParams<IRecord> {
-    theme?: ITheme;
-    /** Merged over the module's groupCell. */
-    components?: IGroupCellComponents;
-}
 
-interface ITotalCellProps extends ICellRendererParams<IRecord> {
-    theme?: ITheme;
-    /** Merged over the module's totalCell. */
-    components?: ITotalCellComponents;
-}
 
-interface IAggregateCellProps extends ICellRendererParams<IRecord> {
-    theme?: ITheme;
-    /** Merged over the module's aggregateCell. */
-    components?: IAggregateCellComponents;
-}
 
-/** What a group row draws in the column it is grouped by. */
-declare const GroupCell: (props: IGroupCellProps) => JSX.Element;
-/** What a column that totals something draws in the totals row. */
-declare const TotalCell: (props: ITotalCellProps) => JSX.Element;
-/** What a column that totals something draws in a group's row. */
-declare const AggregateCell: (props: IAggregateCellProps) => JSX.Element;
-/** The header of the column that opens and closes the groups a level at a time. */
-declare const GroupExpansionHeader: (props: IGroupExpansionHeaderProps) => JSX.Element;
 
 interface INotificationCardAction {
     key: string;
@@ -3745,10 +3107,6 @@ interface INotificationCardProps {
     components?: Partial<INotificationCardComponents>;
 }
 
-/** A notification read in full, as a cell's notification callout shows it. */
-declare const NotificationCard: (props: INotificationCardProps) => JSX.Element;
-/** The defaults for the card's pieces. */
-declare const NotificationCardComponents: INotificationCardComponents;
 
 /** A bar the notification bar draws. */
 interface INotificationMessageBarRenderProps {
@@ -3802,9 +3160,6 @@ interface INotificationMessageBarProps {
     components?: Partial<INotificationMessageBarComponents>;
 }
 
-declare const NotificationMessageBar: (props: INotificationMessageBarProps) => JSX.Element;
-/** The defaults for the bar's pieces. */
-declare const NotificationMessageBarComponents: INotificationMessageBarComponents;
 
 /** Holds every row at once. */
 declare function createClientSideRowModelModule(): IGridModule;
@@ -3814,14 +3169,10 @@ interface IClientSideGridProps extends Omit<IGridProps, 'modules'> {
     /** Further modules, loaded with the row model; read once, at mount. */
     modules?: IGridModule[];
 }
-/** A Grid that holds every row at once. */
-declare const ClientSideGrid: (props: IClientSideGridProps) => JSX.Element;
 interface IServerSideGridProps extends Omit<IGridProps, 'modules'> {
     /** Further modules, loaded with the row model; read once, at mount. */
     modules?: IGridModule[];
 }
-/** A Grid that reads a level at a time, through AG Grid Enterprise's server-side row model. */
-declare const ServerSideGrid: (props: IServerSideGridProps) => JSX.Element;
 /** Licenses AG Grid Enterprise. */
 declare function createLicenseModule(options: ILicenseModuleParameters): IGridModule;
 /** Lets rows be selected from a checkbox column. */
@@ -3830,23 +3181,6 @@ declare function createRowSelectionModule(options: IRowSelectionModuleParameters
 declare function createCellSelectionModule(options?: IGridCellSelectionOptions): IGridModule;
 /** AG Grid Enterprise copying, with no paste into records. */
 declare function createClipboardModule(options?: IGridClipboardOptions): IGridModule;
-/** The cells the editing module draws its columns with. */
-declare const EditingCell: {
-    /** The cell while it is being edited. */
-    Editor: (props: IEditingCellEditorProps) => JSX.Element;
-};
-/** The checkbox that selects the cell's record; from the row selection module. */
-declare const SelectionCheckbox: (props: { components?: Partial<IRowSelectionUiCheckboxComponents> }) => JSX.Element;
-/** A row's checkbox cell; from the row selection module. */
-declare const SelectionCell: (props: ISelectionCellProps) => JSX.Element;
-/** The checkbox column's header, which selects every record; from the row selection module. */
-declare const SelectionHeader: (props: ISelectionHeaderProps) => JSX.Element;
-/** The checkbox cell with the row's save status; from the editing module. */
-declare const RecordSaveSelectionCell: (props: IRecordSaveSelectionCellProps) => JSX.Element;
-/** The lock drawn for a record locked as a whole, or nothing; from the editing module. */
-declare const RecordLockIcon: (props: IRecordLockIconProps) => JSX.Element | null;
-/** The cell a locked record's row shows its lock in; from the editing module. */
-declare const RecordLockIndicatorCell: (props: IRecordLockIndicatorCellProps) => JSX.Element;
 /** Lets the cells be edited, and saves each edit with enableAutoSave. */
 declare function createEditingModule(options?: { enableAutoSave?: boolean }): IGridModule;
 /** Lets a column be sorted from its menu, unless it sets disableSorting. */
@@ -3859,7 +3193,7 @@ declare function createGroupingModule(options?: IGroupingModuleParameters): IGri
 declare function createAggregationModule(options?: IAggregationModuleParameters): IGridModule;
 /** Which of the provider's columns carry the label, the order and the completion state. */
 /** What makes the grid a checklist: grid.modules.find('checklist'). */
-interface IGridChecklist {
+interface IChecklist {
     /** The columns the checklist works with. */
     getFieldMapping(): IChecklistFieldMapping;
     /** Whether the record is one of the list's items, not the row that adds one. */
@@ -3921,11 +3255,10 @@ interface IChecklistProps extends Omit<IGridProps, 'modules'> {
 
 /** The cell an item is ticked off in; put it on a column through the grid's column hooks. */
 /** The completion cell's pieces: the cell's own, and the checkbox under \`checkbox\`. */
-interface ICompletionCellComponents extends ICellRendererComponents {
+interface IChecklistCompletionCellComponents extends IGridCellRendererComponents {
     checkbox?: Partial<IChecklistUiCompletionCheckboxComponents>;
 }
 
-declare const CompletionCell: (props: ICellRendererParams & { components?: ICompletionCellComponents }) => JSX.Element;
 
 /** The replaceable pieces of an item's name. */
 interface IChecklistUiNameCellComponents {
@@ -3941,19 +3274,11 @@ interface IChecklistUiNameCellRenderProps {
 }
 
 /** The name cell's pieces: the cell's own, and the struck-through name under \`name\`. */
-interface INameCellComponents extends ICellRendererComponents {
+interface IChecklistNameCellComponents extends IGridCellRendererComponents {
     name?: Partial<IChecklistUiNameCellComponents>;
 }
 
-/** The cell of an item's name, struck through once finished; put it on a column through the grid's column hooks. */
-declare const NameCell: (props: ICellRendererParams & { components?: INameCellComponents }) => JSX.Element;
-/** The defaults for IChecklistUiNameCellComponents. */
-declare const ChecklistUiNameCellComponents: IChecklistUiNameCellComponents;
-/** The defaults for IChecklistUiCompletionCheckboxComponents. */
-declare const ChecklistUiCompletionCheckboxComponents: IChecklistUiCompletionCheckboxComponents;
 
-/** A grid over the provider's records as a checklist. */
-declare const Checklist: (props: IChecklistProps) => JSX.Element;
 /** Sorts the provider by the checklist's stackRank column; call it before the provider loads. */
 declare const sortChecklistProvider: <TProvider extends IDataProvider>(provider: TProvider, fieldMapping: Pick<IChecklistFieldMapping, 'stackRank'>) => TProvider;
 
@@ -4013,7 +3338,7 @@ type IDatasetControlStore<TData = unknown> = IDatasetControlSingleViewStore | ID
 
 
 /** The views the switcher's onLoad returns, and switching between them. */
-interface IDatasetControlViewSwitcher {
+interface IViewSwitcher {
     /** The views of this mount, from the control's onLoad. */
     getViews(): IDatasetControlView[];
     /** undefined when the loaded view is not among the views. */
@@ -4031,13 +3356,6 @@ interface IDatasetControlViewSwitcher {
     };
 }
 
-interface IViewSwitcherProps {
-    components?: Partial<IDatasetControlUiViewSwitcherComponents>;
-    /** What adds to the switcher, such as DatasetControl.UserQueries. */
-    children?: React.ReactNode;
-    /** Offers Set as default for the views onLoad's store listed; read once, at mount. */
-    enableSetDefault?: boolean;
-}
 
 /** A feature of the control, loaded on every mount; TName is its name in IDatasetControlModuleMap. */
 interface IDatasetControlModule<TName extends string = string> {
@@ -4103,16 +3421,6 @@ interface IUserQuerySavedValueMap {
     [key: string]: unknown;
 }
 
-/** The userQueries module, as datasetControl.modules.get('userQueries') returns it. */
-interface IDatasetControlUserQueries {
-    readonly events: IEventSubscriber<{ onManageRequested: () => void; onOperationFailed: (error: unknown) => void }>;
-    /** The provider the Manage views panel lists the user views from. */
-    getManageProvider(): IDataProvider;
-    /** Deletes the user views with these ids. */
-    deleteViews(viewIds: string[]): Promise<void>;
-    /** Saves what getValue returns with every user view; applyValue puts it back as a user view opens. */
-    saveWithView<TKey extends keyof IUserQuerySavedValueMap & string>(key: TKey, getValue: () => IUserQuerySavedValueMap[TKey] | undefined, applyValue?: (value: IUserQuerySavedValueMap[TKey], provider: IDataProvider) => void): () => void;
-}
 
 /** A Dataverse table the user's views are kept in. */
 interface IDataverseUserQueriesTable {
@@ -4360,13 +3668,6 @@ interface IRibbonProps {
 /** Replacements for the ribbon's slots, and for the pieces inside it by name. */
 type IRibbonComponents = NonNullable<IRibbonProps['components']>;
 
-/** A command bar of the commands onLoad returns, each run when clicked. */
-declare const Ribbon: ((props: IRibbonProps) => JSX.Element) & {
-    /** The ribbon as plain UI, with no runtime behind it. */
-    Ui: { CommandBar: typeof RibbonUiCommandBar; Shimmer: (props: { align?: 'start' | 'end'; className?: string; components?: Partial<IRibbonUiShimmerComponents> }) => JSX.Element };
-};
-/** One runtime per mount: creates it, drives its lifecycle, shows a failed init with a retry, and makes a new one on remount. */
-declare const RuntimeHost: typeof import('@talxis/base-controls').RuntimeHost;
 /** One mount's status, error and events; a runtime owns one, and the host drives it. */
 declare const RuntimeLifecycle: typeof import('@talxis/base-controls').RuntimeLifecycle;
 /** What a runtime is built on: its lifecycle, loading, executor, parts and modules. */
@@ -4386,11 +3687,6 @@ declare abstract class Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMa
     /** Releases what the runtime holds, after onDestroyed and its modules have gone. */
     protected abstract onDestroy(): void;
 }
-/** Provides the runtime's notifications part and draws its messages. */
-declare const RuntimeNotificationBar: (props: IRuntimeNotificationBarProps) => JSX.Element;
-interface IRuntimeNotificationBarProps {
-    components?: Partial<INotificationMessageBarComponents>;
-}
 interface IProvidePartParameters {
     /** Provides the part after the commit, so React components observing it may set state. */
     afterCommit?: boolean;
@@ -4401,18 +3697,6 @@ declare function useProvidePart<TName extends keyof IRuntimePartMap, TPart exten
 declare function useProvidePart<TMap extends object, TName extends keyof TMap, TPart extends TMap[TName]>(runtime: { readonly parts: IRuntimeParts<TMap> } | undefined, name: TName, create: () => TPart, parameters?: IProvidePartParameters): TPart;
 /** The runtime of the nearest RuntimeHost; for the control's own mount component only. */
 declare const useRuntime: typeof import('@talxis/base-controls').useRuntime;
-/** The ribbon's commands as plain UI, with no runtime behind them. */
-declare const RibbonUiCommandBar: (props: { commands: IUiCommand[]; align?: 'start' | 'end'; className?: string; components?: Partial<IRibbonUiCommandBarComponents> }) => JSX.Element;
-/** The ribbon's default slot: the command bar. */
-declare const RibbonUiCommandBarComponents: IRibbonUiCommandBarComponents;
-/** The loading boundary's default slots: a spinner with a text beside it. */
-declare const LoadingBoundaryComponents: {
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderSpinner: (props: import('@fluentui/react').ISpinnerProps) => JSX.Element | null;
-    onRenderText: (props: import('@fluentui/react').ITextProps) => JSX.Element | null;
-};
-/** The ribbon shimmer's default slot. */
-declare const RibbonUiShimmerComponents: IRibbonUiShimmerComponents;
 
 /** Subscribing to an emitter's events, without dispatching them. */
 type IEventSubscriber<T> = {
@@ -4421,7 +3705,7 @@ type IEventSubscriber<T> = {
 };
 
 /** What the quick find part offers. */
-interface IDatasetControlQuickFind {
+interface IQuickFind {
     readonly events: IEventSubscriber<{ onQueryChanged: () => void }>;
     getQuery(): string;
     /** Edits the query without searching. */
@@ -4435,7 +3719,7 @@ interface IDatasetControlQuickFind {
 }
 
 /** Opens and closes the column editor. */
-interface IDatasetControlEditColumns {
+interface IEditColumns {
     readonly events: IEventSubscriber<{ onOpenChanged: () => void }>;
     isOpen(): boolean;
     /** Opens the editor over a copy of the provider's columns. */
@@ -4445,17 +3729,17 @@ interface IDatasetControlEditColumns {
     /** Asks about unsaved changes first, then writes the edit, closes the editor and remounts the control. */
     save(): Promise<void>;
     /** The edit in progress; there only while the editor is open. */
-    getSession(): DatasetControlEditColumnsSession | undefined;
+    getSession(): EditColumnsSession | undefined;
     readonly hooks: {
         /** Registers a hook over the commands at the top of the editor. */
-        readonly commands: IHookPoint<(commands: ICommandBarItemProps[], session: DatasetControlEditColumnsSession) => void>;
+        readonly commands: IHookPoint<(commands: ICommandBarItemProps[], session: EditColumnsSession) => void>;
         /** Registers a hook over each chosen column's commands, Remove first. */
-        readonly columnCommands: IHookPoint<(commands: ICommandBarItemProps[], column: IColumn, session: DatasetControlEditColumnsSession) => void>;
+        readonly columnCommands: IHookPoint<(commands: ICommandBarItemProps[], column: IColumn, session: EditColumnsSession) => void>;
     };
 }
 
 /** The edit the column editor holds while it is open. */
-interface DatasetControlEditColumnsSession {
+interface EditColumnsSession {
     readonly events: IEventSubscriber<{ onColumnsChanged: () => void }>;
     /** The chosen columns, in order. */
     getColumns(): IColumn[];
@@ -4473,7 +3757,7 @@ interface DatasetControlEditColumnsSession {
 }
 
 /** Moves the provider between its pages. */
-interface IDatasetControlPagination {
+interface IPagination {
     readonly events: IEventSubscriber<{ onPagingChanged: () => void }>;
     getPageNumber(): number;
     /** How many pages there are; undefined when the provider does not count its records. */
@@ -4493,7 +3777,7 @@ interface IDatasetControlPagination {
 }
 
 /** How many records a page holds, and which of them the page shows. */
-interface IDatasetControlPageSizeSwitcher {
+interface IPageSizeSwitcher {
     readonly events: IEventSubscriber<{ onChanged: () => void }>;
     getPageSize(): number;
     getPageSizes(): number[];
@@ -4504,12 +3788,12 @@ interface IDatasetControlPageSizeSwitcher {
 
 /** The parts rendered inside the control, each there only while it is rendered. */
 interface IDatasetControlPartMap extends IRuntimePartMap {
-    viewSwitcher: IDatasetControlViewSwitcher;
+    viewSwitcher: IViewSwitcher;
     ribbon: IRibbon;
-    quickFind: IDatasetControlQuickFind;
-    pagination: IDatasetControlPagination;
-    pageSizeSwitcher: IDatasetControlPageSizeSwitcher;
-    editColumns: IDatasetControlEditColumns;
+    quickFind: IQuickFind;
+    pagination: IPagination;
+    pageSizeSwitcher: IPageSizeSwitcher;
+    editColumns: IEditColumns;
     /** The grid in the body, while it is rendered. */
     grid: IGrid;
 }
@@ -4550,17 +3834,17 @@ interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The parts rendered inside the control. */
     readonly parts: IRuntimeParts<IDatasetControlPartMap>;
     /** DatasetControl.ViewSwitcher; throws while it is not drawn, so read it from onReady on. */
-    readonly viewSwitcher: IDatasetControlViewSwitcher;
+    readonly viewSwitcher: IViewSwitcher;
     /** DatasetControl.Ribbon; throws while it is not drawn, so read it from onReady on. */
     readonly ribbon: IRibbon;
     /** DatasetControl.QuickFind; throws while it is not drawn, so read it from onReady on. */
-    readonly quickFind: IDatasetControlQuickFind;
+    readonly quickFind: IQuickFind;
     /** DatasetControl.Pagination; throws while it is not drawn, so read it from onReady on. */
-    readonly pagination: IDatasetControlPagination;
+    readonly pagination: IPagination;
     /** DatasetControl.PageSizeSwitcher; throws while it is not drawn, so read it from onReady on. */
-    readonly pageSizeSwitcher: IDatasetControlPageSizeSwitcher;
+    readonly pageSizeSwitcher: IPageSizeSwitcher;
     /** DatasetControl.EditColumns; throws while it is not drawn, so read it from onReady on. */
-    readonly editColumns: IDatasetControlEditColumns;
+    readonly editColumns: IEditColumns;
     /** The modules the control loaded, by name. */
     readonly modules: { get(name: string): any; find(name: string): any; observe(name: string, callback: (module: any) => void | (() => void)): () => void };
     /** What modules draw in the control. */
@@ -4620,7 +3904,7 @@ interface IRuntimeHostComponents {
     /** What covers the ready runtime while its loading is shown. */
     loadingOverlay: Partial<ILoadingOverlayComponents>;
     /** How a failure of \`execute\` is shown. */
-    executeError: Partial<IRuntimeExecuteErrorComponents>;
+    executeError: Partial<IRuntimeHostExecuteErrorComponents>;
 }
 /** The replaceable pieces of the runtime's box. */
 interface IRuntimeHostUiContainerComponents {
@@ -4647,7 +3931,7 @@ interface ILoadingOverlayComponents {
     /** Drawn only when there is a message. */
     onRenderText: (props: ILoadingOverlayTextRenderProps) => JSX.Element | null;
 }
-interface IRuntimeExecuteErrorComponents {
+interface IRuntimeHostExecuteErrorComponents {
     /** How the failures of \`execute\` are shown. */
     onRender: (props: IRuntimeHostUiErrorDialogProps) => JSX.Element | null;
 }
@@ -4702,63 +3986,6 @@ interface IErrorMessageBarCommandsRenderProps {
     commands: IUiCommand[];
 }
 
-/** The replaceable pieces of the quick find. */
-interface IDatasetControlUiQuickFindComponents {
-    /** The box around the field, which the callout points at. */
-    onRender: (props: IDatasetControlUiQuickFindRenderProps) => JSX.Element | null;
-    /** The search field. */
-    onRenderTextField: (props: IDatasetControlUiQuickFindTextFieldRenderProps) => JSX.Element | null;
-    /** The search button drawn in place of the field while the quick find is compact. */
-    compact?: Partial<IDatasetControlUiQuickFindCompactButtonComponents>;
-    /** What explains how the search matches, under the field. */
-    callout?: Partial<IDatasetControlUiQuickFindCalloutComponents>;
-}
-/** What the box around the quick find is handed. */
-interface IDatasetControlUiQuickFindRenderProps {
-    className: string;
-    /** The box the callout points at. */
-    rootRef?: React.RefObject<HTMLDivElement>;
-    children?: React.ReactNode;
-    /** Set when focus leaving the box folds the field away. */
-    onFocusLeave?: () => void;
-}
-/** What the search field is handed. */
-interface IDatasetControlUiQuickFindTextFieldRenderProps {
-    className: string;
-    text: string;
-    placeholder: string;
-    disabled: boolean;
-    autoFocus: boolean;
-    onTextChange: (text: string) => void;
-    onSearch: () => void;
-    /** Set while there is a query to clear. */
-    onClear?: () => void;
-    onClick: () => void;
-    onBlur: () => void;
-}
-/** The replaceable pieces of the quick find's compact button. */
-interface IDatasetControlUiQuickFindCompactButtonComponents {
-    onRender: (props: IDatasetControlUiQuickFindCompactButtonRenderProps) => JSX.Element | null;
-}
-/** The replaceable pieces of the quick find callout. */
-interface IDatasetControlUiQuickFindCalloutComponents {
-    /** The callout itself. */
-    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
-    /** Shown instead of the columns while the query starts with a wildcard. */
-    likeWarning?: Partial<IDatasetControlUiQuickFindLikeWarningComponents>;
-    /** Replacements for the columns' slots. */
-    columnList?: Partial<IDatasetControlUiQuickFindColumnListComponents>;
-}
-/** What the quick find's compact button is handed. */
-interface IDatasetControlUiQuickFindCompactButtonRenderProps {
-    className: string;
-    /** The tooltip and accessible name. */
-    text: string;
-    /** Whether the folded field holds a query. */
-    hasValue: boolean;
-    disabled?: boolean;
-    onExpand: () => void;
-}
 /** A surface drawn next to an element or a point. */
 interface IUiCalloutRenderProps {
     className: string;
@@ -4766,223 +3993,16 @@ interface IUiCalloutRenderProps {
     children?: React.ReactNode;
     onDismiss?: () => void;
 }
-/** The replaceable pieces of the wildcard warning. */
-interface IDatasetControlUiQuickFindLikeWarningComponents {
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderIcon: (props: IDatasetControlUiQuickFindLikeWarningIconRenderProps) => JSX.Element | null;
-    onRenderText: (props: IDatasetControlUiQuickFindLikeWarningTextRenderProps) => JSX.Element | null;
-}
-/** The replaceable pieces of the columns the quick find searches. */
-interface IDatasetControlUiQuickFindColumnListComponents {
-    /** The box holding the sentence and the columns. */
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** The sentence above the columns. */
-    onRenderDescription: (props: IDatasetControlUiQuickFindColumnListDescriptionRenderProps) => JSX.Element | null;
-    /** One column a search matches on. */
-    onRenderColumn: (props: IDatasetControlUiQuickFindColumnRenderProps) => JSX.Element | null;
-}
 /** A point in the viewport. */
 interface IUiPoint {
     left: number;
     top: number;
 }
-/** What the warning's icon is handed. */
-interface IDatasetControlUiQuickFindLikeWarningIconRenderProps {
-    className: string;
-}
-/** What the warning's text is handed. */
-interface IDatasetControlUiQuickFindLikeWarningTextRenderProps {
-    className: string;
-    text: string;
-}
-/** What the sentence above the columns is handed. */
-interface IDatasetControlUiQuickFindColumnListDescriptionRenderProps {
-    className: string;
-    start: string;
-    /** The operator between the columns, drawn bold. */
-    operator: string;
-    end: string;
-}
-/** What one column a search matches on is handed. */
-interface IDatasetControlUiQuickFindColumnRenderProps {
-    className: string;
-    /** The column's display name. */
-    text: string;
-    columnName: string;
-}
 
 
 interface IDatasetControlContainerComponents { onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null }
-/** The replaceable pieces of a header button. */
-interface IDatasetControlUiHeaderButtonComponents {
-    onRender: (props: IDatasetControlUiHeaderButtonRenderProps) => JSX.Element | null;
-}
-/** The replaceable pieces of the column editor's panel. */
-interface IDatasetControlUiEditColumnsPanelComponents {
-    /** The panel. */
-    onRender: (props: IDatasetControlUiEditColumnsPanelRenderProps) => JSX.Element | null;
-    onRenderContent: (props: IDatasetControlUiEditColumnsPanelContentRenderProps) => JSX.Element | null;
-    /** Above the selectors; not drawn without commands. */
-    onRenderCommands: (props: IDatasetControlUiEditColumnsPanelCommandsRenderProps) => JSX.Element | null;
-    /** The save and cancel buttons. */
-    footer?: Partial<IDatasetControlUiEditColumnsPanelFooterComponents>;
-}
-/** The replaceable pieces of a column editor's selector. */
-interface IDatasetControlUiEditColumnsSelectorComponents<TOption> {
-    /** What the label and the select are drawn in. */
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderLabel: (props: IDatasetControlUiEditColumnsSelectorLabelRenderProps) => JSX.Element | null;
-    /** Wraps the select itself, e.g. to draw something next to it. */
-    onRenderSelector: (props: { children: React.ReactNode }) => JSX.Element | null;
-    /** One option, e.g. with commands after its text. */
-    onRenderOption: (props: IDatasetControlUiEditColumnsSelectorOptionRenderProps<TOption>) => JSX.Element | null;
-}
-/** The replaceable pieces of the column list. */
-interface IDatasetControlUiEditColumnsColumnListComponents {
-    /** What the columns are drawn in, and what is scrolled to a column. */
-    onRender: (props: IDatasetControlUiEditColumnsColumnListRenderProps) => JSX.Element | null;
-    /** Each draggable column. */
-    column?: Partial<IDatasetControlUiEditColumnsColumnComponents>;
-}
-/** What a header button is handed. */
-interface IDatasetControlUiHeaderButtonRenderProps {
-    className: string;
-    text: string;
-    iconName: string;
-    /** Whether only the icon is drawn, with the text as a tooltip. */
-    isCompact: boolean;
-    disabled?: boolean;
-    onClick: () => void;
-}
-/** What the column editor's panel is handed. */
-interface IDatasetControlUiEditColumnsPanelRenderProps {
-    title: string;
-    /** What a click outside the panel is told apart from a layer opened over it by. */
-    contentRef: React.RefObject<HTMLDivElement>;
-    /** The content. */
-    children?: React.ReactNode;
-    /** The save and cancel buttons. */
-    footer: React.ReactNode;
-    /** Closes the panel without saving. */
-    onDismiss: () => void;
-}
-/** What the panel's content is handed. */
-interface IDatasetControlUiEditColumnsPanelContentRenderProps {
-    className: string;
-    contentRef: React.RefObject<HTMLDivElement>;
-    /** The commands, the selectors and the column list. */
-    children?: React.ReactNode;
-}
-/** What the commands above the selectors are handed. */
-interface IDatasetControlUiEditColumnsPanelCommandsRenderProps {
-    className: string;
-    commands: IUiCommand[];
-}
-/** The replaceable pieces of the panel's footer. */
-interface IDatasetControlUiEditColumnsPanelFooterComponents {
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderSaveButton: (props: IDatasetControlUiEditColumnsPanelSaveButtonRenderProps) => JSX.Element | null;
-    onRenderCancelButton: (props: IDatasetControlUiEditColumnsPanelCancelButtonRenderProps) => JSX.Element | null;
-}
-/** What the label above the selector is handed. */
-interface IDatasetControlUiEditColumnsSelectorLabelRenderProps {
-    className: string;
-    text: string;
-}
-/** What one option of a picker is handed. */
-interface IDatasetControlUiEditColumnsSelectorOptionRenderProps<TOption> {
-    className: string;
-    /** The option itself. */
-    option: TOption;
-    /** What the option shows. */
-    text: string;
-    /** What the option says when pointed at. */
-    tooltip: string;
-}
-/** What the column list is handed. */
-interface IDatasetControlUiEditColumnsColumnListRenderProps {
-    className: string;
-    rootRef: React.RefObject<HTMLDivElement>;
-    children: React.ReactNode;
-}
-/** The replaceable pieces of a column in the list. */
-interface IDatasetControlUiEditColumnsColumnComponents {
-    onRender: (props: IDatasetControlUiEditColumnsColumnRenderProps) => JSX.Element | null;
-    onRenderText: (props: IDatasetControlUiEditColumnsColumnTextRenderProps) => JSX.Element | null;
-    onRenderCommands: (props: IDatasetControlUiEditColumnsColumnCommandsRenderProps) => JSX.Element | null;
-}
-/** What the save button is handed. */
-interface IDatasetControlUiEditColumnsPanelSaveButtonRenderProps {
-    text: string;
-    disabled?: boolean;
-    onSave: () => void;
-}
-/** What the cancel button is handed. */
-interface IDatasetControlUiEditColumnsPanelCancelButtonRenderProps {
-    text: string;
-    onCancel: () => void;
-}
-/** What a draggable column is handed. */
-interface IDatasetControlUiEditColumnsColumnRenderProps {
-    className: string;
-    columnName: string;
-    /** The element dragged. */
-    rootRef: (element: HTMLElement | null) => void;
-    /** Where the drag has moved it. */
-    style: React.CSSProperties;
-    /** What makes the element draggable, spread onto it. */
-    dragProps: React.HTMLAttributes<HTMLElement>;
-    children: React.ReactNode;
-}
-/** What a column's name is handed. */
-interface IDatasetControlUiEditColumnsColumnTextRenderProps {
-    className: string;
-    text: string;
-}
-/** What a column's commands are handed. */
-interface IDatasetControlUiEditColumnsColumnCommandsRenderProps {
-    className: string;
-    commands: IUiCommand[];
-}
 
-/** Loads the provider through onLoad and holds every part inside it; the parts are attached to it. */
-interface IDatasetControlNamespace {
-    <TData = unknown>(props: IDatasetControlProps<TData>): JSX.Element;
-    /** The row above the records; Start and End are its left and right regions. */
-    Header: ((props: { children?: React.ReactNode; className?: string; components?: Partial<IDatasetControlContainerComponents> }) => JSX.Element) & {
-        Start: (props: { children?: React.ReactNode; className?: string; components?: Partial<IDatasetControlContainerComponents> }) => JSX.Element;
-        End: (props: { children?: React.ReactNode; className?: string; components?: Partial<IDatasetControlContainerComponents> }) => JSX.Element;
-    };
-    /** Fills the height the header and footer leave, usually with the grid. */
-    Body: (props: { children?: React.ReactNode; className?: string; components?: Partial<IDatasetControlContainerComponents> }) => JSX.Element;
-    /** The row below the records; Start and End are its left and right regions. */
-    Footer: ((props: { children?: React.ReactNode; className?: string; components?: Partial<IDatasetControlContainerComponents> }) => JSX.Element) & {
-        Start: (props: { children?: React.ReactNode; className?: string; components?: Partial<IDatasetControlContainerComponents> }) => JSX.Element;
-        End: (props: { children?: React.ReactNode; className?: string; components?: Partial<IDatasetControlContainerComponents> }) => JSX.Element;
-    };
-    ViewSwitcher: (props: IViewSwitcherProps) => JSX.Element;
-    /** The shared Ribbon, loaded again whenever the selected records change. */
-    /** Reach it through control.parts.get('ribbon'). */
-    Ribbon: (props: Omit<IRibbonProps, 'onSetup' | 'align'> & { enableRefresh?: boolean; enableSave?: boolean; enableDiscard?: boolean }) => JSX.Element;
-    QuickFind: (props: {
-        components?: Partial<IDatasetControlUiQuickFindComponents>;
-    }) => JSX.Element;
-    /** Provides the control's notifications part and draws its messages, such as the provider's load error. */
-    Notifications: (props: IRuntimeNotificationBarProps) => JSX.Element;
-    Pagination: (props: { components?: Partial<IDatasetControlUiPaginationComponents> }) => JSX.Element;
-    PageSizeSwitcher: (props: { pageSizes?: number[]; components?: Partial<IDatasetControlUiPageSizeSwitcherComponents> }) => JSX.Element;
-    /** The empty state in place of its children while the provider has no records. */
-    EmptyState: (props: { children?: React.ReactNode; components?: Partial<IDatasetControlUiEmptyStateComponents> }) => JSX.Element;
-    /** The button that opens the column editor, and the editor itself. */
-    EditColumns: (props: {
-        components?: IEditColumnsComponents;
-    }) => JSX.Element;
-    /** Saving and managing the user's own views; goes inside ViewSwitcher, with the user queries module. */
-    UserQueries: (props: { components?: any }) => JSX.Element;
-    Ui: { EditColumnsColumn: (props: IDatasetControlUiEditColumnsColumnProps) => JSX.Element; EmptyState: (props: IDatasetControlUiEmptyStateProps) => JSX.Element | null; [part: string]: any };
-}
 
-declare const DatasetControl: IDatasetControlNamespace;
 /** Whether the nearest compact provider, such as the DatasetControl header, asks for compact parts; false outside one. */
 declare const useCompact: () => boolean;
 /** Marks the component as an item of the nearest WrapCompactProvider; removing one lets the rest try full size again. */
@@ -5002,12 +4022,6 @@ declare const useDatasetControlHeader: () => {
 } | undefined;
 /** The DatasetControl the component is inside of; throws outside one. */
 declare const useDatasetControl: <TData = unknown>() => IDatasetControl<TData>;
-declare const ErrorMessageBarComponents: IErrorMessageBarComponents;
-/** A failure on one line, with Details and Try again commands when it offers them. */
-declare const ErrorMessageBar: typeof import('@talxis/base-controls').ErrorMessageBar;
-declare const FormRibbonComponents: typeof import('@talxis/base-controls').FormRibbonComponents;
-/** The view switcher's default slots, to render the default button with your own items. */
-declare const DatasetControlUiViewSwitcherComponents: IDatasetControlUiViewSwitcherComponents;
 
 
 /** Which columns of a task record hold what the task grid works with. */
@@ -5303,20 +4317,6 @@ interface IMemoryProject<TData = { [key: string]: unknown }> extends Omit<IProje
 /** The project module for a project kept in the \`projects\` table you pass. */
 declare const createMemoryProjectModule: <TData>(parameters: { projects: MemoryTable<IMemoryProject<TData>>; projectId: string }) => IProjectModule;
 
-interface ITaskDatasetControlProps extends Omit<IDatasetControlProps<ITaskViewData>, 'onLoad' | 'scope' | 'modules'> {
-    /** The control's modules; read on every mount. */
-    modules?: IDatasetControlModule[];
-    /** Returns the store, field mapping and views on every mount. */
-    onLoad: (taskRuntime: ITaskRuntime) => ITaskGridLoadResult | Promise<ITaskGridLoadResult>;
-    /** The New command and the add-subtask buttons. */
-    enableCreation?: boolean;
-    /** Where among its parent's children a new task goes; first when left out. */
-    defaultCreatePosition?: TaskCreatePosition;
-    /** The Edit command, and editing tasks in the grid and in their forms. */
-    enableEditing?: boolean;
-    /** The Delete command. */
-    enableDeletion?: boolean;
-}
 
 /** A toggle in TaskDatasetControl.Settings. */
 interface ITaskGridSetting {
@@ -5347,7 +4347,7 @@ interface ITaskGridProps extends Omit<IGridProps, 'modules'> {
 }
 
 /** The replaceable pieces of the subject cell, by the part they belong to. */
-interface ITreeCellComponents extends ICellRendererComponents {
+interface ITaskGridTreeCellComponents extends IGridCellRendererComponents {
     /** The room that shows how deep in the tree the task is. */
     indent?: Partial<ITaskGridUiTreeCellIndentComponents>;
     /** The chevron that opens and closes the task. */
@@ -5367,12 +4367,12 @@ interface ITaskGridUiTreeCellIndentRenderProps {
 }
 
 /** The replaceable pieces of the percent complete cell, by the part they belong to. */
-interface IPercentCompleteCellComponents extends ICellRendererComponents {
+interface ITaskGridPercentCompleteCellComponents extends IGridCellRendererComponents {
     /** The bar drawn while the cell is not being edited. */
-    progress?: Partial<ITaskGridUiPercentCompleteComponents>;
+    progress?: Partial<ITaskGridUiPercentCompleteCellProgressComponents>;
 }
 /** The replaceable pieces of the percent complete bar. */
-interface ITaskGridUiPercentCompleteComponents {
+interface ITaskGridUiPercentCompleteCellProgressComponents {
     onRender: (props: ITaskGridUiPercentCompleteRenderProps) => JSX.Element | null;
 }
 /** What the percent complete bar is handed. */
@@ -5402,12 +4402,6 @@ declare class LocalStorageUserQueriesStore<TData = unknown> implements IUserQuer
     setDefaultView(viewId: string | undefined): Promise<void>;
     createManageProvider(): IDataProvider;
 }
-/** The quick find's default slots. */
-declare const DatasetControlUiQuickFindComponents: IDatasetControlUiQuickFindComponents;
-/** The pagination's default slots. */
-declare const DatasetControlUiPaginationComponents: IDatasetControlUiPaginationComponents;
-/** The empty state part's default slots. */
-declare const DatasetControlUiEmptyStateComponents: IDatasetControlUiEmptyStateComponents;
 
 /** The task runtime of the TaskDatasetControl around the component. */
 declare const useTaskRuntime: () => ITaskRuntime;
@@ -5420,8 +4414,6 @@ declare const App: (props: { userSettings?: { lcid?: number; formatInfoCultureNa
 /** The Czech translation of every label. */
 declare const CZECH_LABELS: { [key: string]: string };
 
-/** The tasks of a TaskDatasetControl, drawn as a tree; goes in its body and throws anywhere else. */
-declare const TaskGrid: (props: ITaskGridProps) => JSX.Element;
 /** Lets the task grid's cells be edited, saving each edit straight away. */
 declare function createTaskEditingModule(): IGridModule;
 /** Moves tasks by dragging their rows: between rows, sideways between levels, or onto another task; not in a flat list. */
@@ -5757,8 +4749,6 @@ interface IFieldOptionSetRenderProps {
     /** The label. */
     children: React.ReactNode;
 }
-/** The default slots of the records in a lookup-many cell. */
-declare const LookupManyUiPillsComponents: ILookupManyUiPillsComponents;
 /** The replaceable parts of what the lookup-many columns draw, by the piece they belong to. */
 interface ILookupManyComponents {
     /** The records in a cell. */
@@ -5887,21 +4877,19 @@ interface ILookupManyUiFilterClearButtonRenderProps {
     disabled: boolean;
     onClear: () => void;
 }
-/** The default slots of the template picker's list. */
-declare const TemplatesUiRecordListComponents: ITemplatesUiRecordListComponents;
 /** The replaceable parts of what the templates draw, by the piece they belong to. */
 interface ITemplatesComponents {
     /** The box the selector is drawn in, in the New and row add menus. */
     selector?: Partial<ITemplatesUiRecordSelectorFrameComponents>;
     /** The templates offered in the selector. */
-    list?: Partial<ITemplatesUiRecordListComponents>;
+    list?: Partial<ITemplatesUiRecordSelectorListComponents>;
 }
 /** The replaceable pieces of {@link RecordSelectorFrame}. */
 interface ITemplatesUiRecordSelectorFrameComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 /** The replaceable pieces of {@link RecordList}. */
-interface ITemplatesUiRecordListComponents {
+interface ITemplatesUiRecordSelectorListComponents {
     onRender: (props: ITemplatesUiRecordListRenderProps) => JSX.Element | null;
     /** What picks one record. */
     onRenderRecord: (props: ITemplatesUiRecordListRecordRenderProps) => JSX.Element | null;
@@ -5977,21 +4965,6 @@ interface IDependenciesUiCountCountRenderProps {
     count: number;
 }
 
-/** A DatasetControl of tasks, drawn as a tree in its body. */
-declare const TaskDatasetControl: ((props: ITaskDatasetControlProps) => JSX.Element) & {
-    /** A menu of the task grid's toggles, such as Show hierarchy. */
-    Settings: (props: {
-        /** The Show hierarchy toggle; on unless set to \`false\`. */
-        enableShowHierarchy?: boolean;
-        /** The Hide inactive tasks toggle; on unless set to \`false\`. */
-        enableHideInactiveTasks?: boolean;
-        components?: { onRender?: (props: import('@fluentui/react').ITooltipHostProps) => JSX.Element | null; onRenderButton?: (props: import('@fluentui/react').IButtonProps) => JSX.Element | null };
-    }) => JSX.Element;
-    /** DatasetControl.PageSizeSwitcher showing the task count, always disabled. */
-    PageSizeSwitcher: (props: {}) => JSX.Element;
-    /** DatasetControl.Ribbon, its items passed through hooks.ribbonCommandUi. */
-    Ribbon: (props: { className?: string; disabled?: boolean; components?: { commandBar?: { onRender?: (props: { items: ICommandBarItemProps[] }) => JSX.Element | null } } }) => JSX.Element;
-};
 
 /** Where the tasks come from and how changing them is persisted. */
 interface ITaskStore {
@@ -6107,15 +5080,13 @@ interface IMarkersOptions {
         column?: Partial<{ onRender: MarkerSlot }>;
         track?: Partial<{ onRender: MarkerSlot }>;
         scale?: Partial<{ onRender: MarkerSlot }>;
-        line?: Partial<IMarkerUiLineComponents>;
-        chip?: Partial<IMarkerUiChipComponents>;
+        line?: Partial<IMarkersUiLineComponents>;
+        chip?: Partial<IMarkersUiChipComponents>;
     };
 }
 
 /** The marker a slot is drawn for, inside a Gantt marker. */
 declare const useMarker: () => { marker: IMarker; left: number };
-declare const MarkerUiChipComponents: IMarkerUiChipComponents;
-declare const MarkerUiLineComponents: IMarkerUiLineComponents;
 /** Where the markers of your own come from: loadMarkers runs on every mount and on reload. */
 interface IMarkersStore {
     loadMarkers(): Promise<IMarker[]>;
@@ -6149,50 +5120,11 @@ declare const useTaskTooltip: () => {
 };
 /** The dependency a link tooltip part is drawn for. */
 declare const useLinkTooltip: () => { gantt: IGantt; dependency: ITaskDependency; predecessor?: IRecord; successor?: IRecord; target: { x: number; y: number } };
-/** The parts a link tooltip is composed of; the links module draws them for the hovered link. */
-declare const LinkTooltip: {
-    /** The default tooltip: the type, the two tasks and the dates the link joins. */
-    Renderer: (props: { components?: { [part: string]: unknown } }) => JSX.Element;
-    /** The callout next to the pointer: onRender, onRenderContainer. */
-    Callout: (props: { children?: React.ReactNode; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The dependency's type, slots by part: header, headerStart, title. */
-    Header: (props: { components?: { [part: string]: TaskTooltipSlots } }) => JSX.Element | null;
-    /** Holds the fields below the header. */
-    Body: typeof Card.Body;
-    /** The band at the bottom, below a divider. */
-    Footer: typeof Card.Footer;
-    /** Holds the rows: onRender. */
-    FieldList: (props: { children?: React.ReactNode; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The predecessor's name: onRender, onRenderIcon, onRenderLabel. */
-    Predecessor: (props: { iconName?: string; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The successor's name: onRender, onRenderIcon, onRenderLabel. */
-    Successor: (props: { iconName?: string; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The dates the link joins: onRender, onRenderIcon, onRenderRange, onRenderDuration. */
-    DateRange: (props: { components?: TaskTooltipSlots }) => JSX.Element | null;
-};
 interface IDatasetControlPartMap {
     /** The TaskGantt in the body, while one is drawn. */
     gantt: IGantt;
 }
 
-/** The tasks on a timeline, row for row with the TaskGrid beside it; needs startDate and endDate in the field mapping. */
-declare const TaskGantt: ((props: {
-    modules: IGanttModule[];
-    stateKey?: string;
-    /** How far the timeline scrolls, today ± 25 years by default, widened to fit the tasks. */
-    timelineLimits?: { start?: Dayjs; end?: Dayjs };
-    /** chart: onRender, onRenderChart; overlay: onRender; skeleton: onRender, onRenderSkeleton. */
-    components?: { [piece: string]: { [slot: string]: (props: any) => JSX.Element | null } };
-    /** Called with the runtime of each mount, before its init; add hooks and subscribe here. */
-    onSetup?: (gantt: IGantt) => void;
-    /** Called once per mount when the control has loaded and is drawn. */
-    onReady?: (gantt: IGantt) => void;
-}) => JSX.Element) & {
-    /** The Gantt's zoom; goes in the header. */
-    ZoomSlider: (props: { components?: { [slot: string]: unknown } }) => JSX.Element;
-    /** The grid and the Gantt side by side; goes in the body. */
-    Split: (props: { children: [React.ReactNode, React.ReactNode]; stateKey?: string; defaultGanttSize?: number }) => JSX.Element;
-};
 
 /** The free MIT build of DHTMLX Gantt; every TaskGantt needs a library module. */
 declare const createLibraryModule: () => IGanttModule;
@@ -6259,35 +5191,7 @@ declare const createBarDraggingModule: (parameters?: { enableMove?: boolean; ena
 declare const createTaskDrawingModule: (parameters?: { components?: { preview?: { [slot: string]: unknown } } }) => IGanttModule;
 /** Selects tasks from the chart; Shift+drag selects the bars under a band. */
 declare const createTaskSelectionModule: (parameters?: { enableSelectionBox?: boolean }) => IGanttModule;
-type TaskTooltipSlots = Partial<{ [slot: string]: (props: any) => JSX.Element | null }>;
 
-/** The parts a task tooltip is composed of; the module draws them for the hovered bar. */
-declare const TaskTooltip: {
-    /** The default tooltip: the name and status, the progress, and when it runs. */
-    Renderer: (props: { components?: { callout?: TaskTooltipSlots; header?: { [part: string]: TaskTooltipSlots }; body?: TaskTooltipSlots; footer?: TaskTooltipSlots; fieldList?: TaskTooltipSlots; progress?: TaskTooltipSlots; dateRange?: TaskTooltipSlots } }) => JSX.Element;
-    /** The callout next to the pointer: onRender, onRenderContainer. */
-    Callout: (props: { children?: React.ReactNode; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The task's name and status pill, slots by part: header, headerStart, headerEnd, title, status. */
-    Header: (props: { components?: { [part: string]: TaskTooltipSlots } }) => JSX.Element | null;
-    /** Holds the fields below the header. */
-    Body: typeof Card.Body;
-    /** The band at the bottom, below a divider. */
-    Footer: typeof Card.Footer;
-    /** Holds the field rows: onRender. */
-    FieldList: (props: { children?: React.ReactNode; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** Any column: onRender, onRenderIcon, onRenderLabel. */
-    Field: (props: { columnName: string; iconName?: string; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The start from the timeline, not the record. */
-    StartDate: (props: { iconName?: string; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The end from the timeline, not the record. */
-    EndDate: (props: { iconName?: string; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The duration from the timeline's start and end. */
-    Duration: (props: { iconName?: string; components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The start, end and duration from the timeline, on one line. */
-    DateRange: (props: { components?: TaskTooltipSlots }) => JSX.Element | null;
-    /** The mapped percentComplete as a bar. */
-    Progress: (props: { components?: TaskTooltipSlots }) => JSX.Element | null;
-};
 
 /** What a bar says when the pointer is on it, composed from TaskTooltip's parts. */
 declare const createTaskTooltipModule: (parameters?: { components?: { onRender?: () => JSX.Element | null; [part: string]: unknown }; statusColumnName?: string }) => IGanttModule;
@@ -6312,7 +5216,7 @@ declare namespace ComponentFramework {
 }
 declare module 'react-dom';
 declare module 'dhtmlx-gantt-pro';
-declare module '@talxis/base-controls/gantt' { export { TaskGantt, TaskTooltip, useMarker, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, IGanttModule, IMarker, INonWorkingDay, IMemoryMarker, IMemoryNonWorkingDay, IGantt, IGanttSpan, IMarkersStore, INonWorkingDaysStore, useGantt, useGanttService, useGanttModule, useTaskTooltip, LinkTooltip, useLinkTooltip } from '@talxis/base-controls'; export interface IGanttModuleMap {} }
+declare module '@talxis/base-controls/gantt' { export { TaskGantt, useMarker, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, IGanttModule, IMarker, INonWorkingDay, IMemoryMarker, IMemoryNonWorkingDay, IGantt, IGanttSpan, IMarkersStore, INonWorkingDaysStore, useGantt, useGanttService, useGanttModule, useTaskTooltip, useLinkTooltip } from '@talxis/base-controls'; export interface IGanttModuleMap {} }
 
 /** The instances DatasetControl modules provide, by name; extend it for a module of your own. */
 interface IDatasetControlModuleMap {}
@@ -6339,34 +5243,18 @@ declare const createTalxisCustomColumnsModule: (parameters: { entityName: string
 /** The project module for a project record in Dataverse. */
 declare const createDataverseProjectModule: (parameters: { entityName: string; id: string; startDateColumn?: string; endDateColumn?: string; columns?: string[] }) => IProjectModule;
 
-declare const CellUiValueRendererComponents: typeof import('@talxis/base-controls').CellUiValueRendererComponents;
-declare const CellColumnControlComponents: typeof import('@talxis/base-controls').CellColumnControlComponents;
-declare const CellUiCommandsComponents: typeof import('@talxis/base-controls').CellUiCommandsComponents;
-declare const RecordSaveUiIndicatorComponents: typeof import('@talxis/base-controls').RecordSaveUiIndicatorComponents;
-declare const RecordSaveUiErrorCalloutComponents: typeof import('@talxis/base-controls').RecordSaveUiErrorCalloutComponents;
-declare const RowSelectionUiCheckboxComponents: typeof import('@talxis/base-controls').RowSelectionUiCheckboxComponents;
-declare const RowSelectionUiHeaderCheckboxComponents: typeof import('@talxis/base-controls').RowSelectionUiHeaderCheckboxComponents;
-declare const GroupingUiToggleComponents: typeof import('@talxis/base-controls').GroupingUiToggleComponents;
-declare const GroupingUiCountComponents: typeof import('@talxis/base-controls').GroupingUiCountComponents;
-declare const AggregationUiTotalValueComponents: typeof import('@talxis/base-controls').AggregationUiTotalValueComponents;
-declare const GroupingUiExpandCollapseComponents: typeof import('@talxis/base-controls').GroupingUiExpandCollapseComponents;
-declare const FilteringUiCalloutComponents: typeof import('@talxis/base-controls').FilteringUiCalloutComponents;
 declare const ThemeContext: typeof import('@talxis/base-controls').ThemeContext;
 declare const Dialog: typeof import('@talxis/base-controls').Dialog;
-declare const XrmForm: typeof import('@talxis/base-controls').XrmForm;
 declare module '@fluentui/react';
 declare const Dataset: typeof import('@talxis/client-libraries').Dataset;
 type IMapViewRequest = import('@talxis/base-controls').IMapViewRequest;
-type IMapViewportEvents = import('@talxis/base-controls').IMapViewportEvents;
+type IViewportEvents = import('@talxis/base-controls').IViewportEvents;
 declare const useMap: typeof import('@talxis/base-controls').useMap;
 declare const useMapModule: typeof import('@talxis/base-controls').useMapModule;
 declare const useMapRecords: typeof import('@talxis/base-controls').useMapRecords;
 declare const useMapRecord: typeof import('@talxis/base-controls').useMapRecord;
-declare const MapRecordContext: typeof import('@talxis/base-controls').MapRecordContext;
-declare const GoogleMap: typeof import('@talxis/base-controls').GoogleMap;
-type IGoogleMapProps = import('@talxis/base-controls').IGoogleMapProps;
-declare const LeafletMap: typeof import('@talxis/base-controls').LeafletMap;
-type ILeafletMapProps = import('@talxis/base-controls').ILeafletMapProps;
+type IGoogleMapsProps = import('@talxis/base-controls').IGoogleMapsProps;
+type ILeafletProps = import('@talxis/base-controls').ILeafletProps;
 type IMapModule<TName extends keyof import('@talxis/base-controls').IMapModuleMap = keyof import('@talxis/base-controls').IMapModuleMap> = import('@talxis/base-controls').IMapModule<TName>;
 type IMapProps = import('@talxis/base-controls').IMapProps;
 type IMapLibrary = import('@talxis/base-controls').IMapLibrary;
@@ -6379,97 +5267,15 @@ type ILeafletComponents = import('@talxis/base-controls').ILeafletComponents;
 type IGoogleMapsComponents = import('@talxis/base-controls').IGoogleMapsComponents;
 type ILeaflet = import('@talxis/base-controls').ILeaflet;
 type IGoogleMaps = import('@talxis/base-controls').IGoogleMaps;
-type ILeafletUiComponents = import('@talxis/base-controls').ILeafletUiComponents;
-type ILeafletMarkersComponents = import('@talxis/base-controls').ILeafletMarkersComponents;
-type ILeafletMarkerComponents = import('@talxis/base-controls').ILeafletMarkerComponents;
-type ILeafletMarkerPopupComponents = import('@talxis/base-controls').ILeafletMarkerPopupComponents;
-type IMapPopupRendererComponents = import('@talxis/base-controls').IMapPopupRendererComponents;
 type ICardHeaderPartsComponents = import('@talxis/base-controls').ICardHeaderPartsComponents;
 type IFieldValueComponents = import('@talxis/base-controls').IFieldValueComponents;
-type ILeafletUiPopupComponents = import('@talxis/base-controls').ILeafletUiPopupComponents;
-type IGoogleMapsUiComponents = import('@talxis/base-controls').IGoogleMapsUiComponents;
-type IGoogleMapsUiPopupComponents = import('@talxis/base-controls').IGoogleMapsUiPopupComponents;
-type IGoogleMapsMarkerComponents = import('@talxis/base-controls').IGoogleMapsMarkerComponents;
-type IMapPopupComponents = import('@talxis/base-controls').IMapPopupComponents;
-declare const MapUi: typeof import('@talxis/base-controls').MapUi;
-declare const MapUiContainerComponents: typeof import('@talxis/base-controls').MapUiContainerComponents;
-declare const MapUiMarkerComponents: typeof import('@talxis/base-controls').MapUiMarkerComponents;
-declare const MapUiMarkerPin: typeof import('@talxis/base-controls').MapUiMarkerPin;
-type IMapUiMarkerPinProps = import('@talxis/base-controls').IMapUiMarkerPinProps;
-type IMapUiMarkerProps = import('@talxis/base-controls').IMapUiMarkerProps;
-type IMapUiMarkerComponents = import('@talxis/base-controls').IMapUiMarkerComponents;
-declare const LeafletUi: typeof import('@talxis/base-controls').LeafletUi;
-declare const LeafletUiComponents: typeof import('@talxis/base-controls').LeafletUiComponents;
-declare const MapPopup: typeof import('@talxis/base-controls').MapPopup;
-/** A record's fields as read-only values: Field.List, Field.Value, Field.OptionSet, Field.DateRange and Field.Progress. */
-declare const Field: typeof import('@talxis/base-controls').Field;
-declare const LeafletUiPopupComponents: typeof import('@talxis/base-controls').LeafletUiPopupComponents;
-declare const GoogleMapsUi: typeof import('@talxis/base-controls').GoogleMapsUi;
-declare const GoogleMapsUiComponents: typeof import('@talxis/base-controls').GoogleMapsUiComponents;
-declare const GoogleMapsUiPopupComponents: typeof import('@talxis/base-controls').GoogleMapsUiPopupComponents;
 declare module 'react-leaflet';
 declare module 'dayjs';
-declare const ControlComponents: typeof import('@talxis/base-controls').ControlComponents;
 type IXrmFormContext = import('@talxis/base-controls').IXrmFormContext;
 declare const useForm: typeof import('@talxis/base-controls').useForm;
 declare const useValidationSummary: typeof import('@talxis/base-controls').useValidationSummary;
 type IFormApi = import('@talxis/base-controls').IFormApi;
-type IFormUiTabsRenderProps = import('@talxis/base-controls').IFormUiTabsRenderProps;
-declare const FormUiTabComponents: typeof import('@talxis/base-controls').FormUiTabComponents;
 type IControlRenderProps = import('@talxis/base-controls').IControlRenderProps;
-/** One record of a lookup-many value, drawn as a pill with the option tag's slots. */
-declare const LookupManyUiPill: (props: ILookupManyUiPillProps & { components?: { onRender?: (props: any) => JSX.Element | null; onRenderLabel?: (props: any) => JSX.Element | null } }) => JSX.Element;
-/** The replaceable pieces of the pagination. */
-interface IDatasetControlUiPaginationComponents {
-    /** The box holding the buttons and the page number. */
-    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** One of the first, previous, next and last page buttons. */
-    onRenderButton: (props: IDatasetControlUiPaginationButtonRenderProps) => JSX.Element | null;
-    /** The box holding the page text, the page number field and the page count. */
-    onRenderPageNumber: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** The text before the page number field. */
-    onRenderPageText: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
-    /** The text after the page number field; not drawn when the count is unknown. */
-    onRenderPageCount: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
-    /** The slots of the page number field. */
-    pageNumberField?: Partial<IDatasetControlUiPageNumberFieldComponents>;
-}
-/** What a paging button is handed. */
-interface IDatasetControlUiPaginationButtonRenderProps {
-    className: string;
-    target: DatasetControlUiPaginationTarget;
-    title: string;
-    disabled: boolean;
-    onMove: () => void;
-}
-/** The replaceable pieces of the page number field. */
-interface IDatasetControlUiPageNumberFieldComponents {
-    /** The field. */
-    onRender: (props: IDatasetControlUiPageNumberFieldRenderProps) => JSX.Element | null;
-}
-/** The page a paging button moves to. */
-type DatasetControlUiPaginationTarget = 'first' | 'previous' | 'next' | 'last';
-/** Everything the page number field's \`onRender\` needs to draw it. */
-interface IDatasetControlUiPageNumberFieldRenderProps {
-    /** The field's look. */
-    className: string;
-    /** What the field shows: the current page, or what the user is typing. */
-    text: string;
-    /** The current page, counted from 1. */
-    pageNumber: number;
-    /** Names the field for screen readers. */
-    ariaLabel: string;
-    disabled?: boolean;
-    /** Call with every edit of the text. */
-    onTextChange: (text: string) => void;
-    /** Call when the user confirms, such as on Enter or blur; goes to the typed page. */
-    onCommit: () => void;
-    /** Call when the user backs out, such as on Escape; restores the current page. */
-    onCancel: () => void;
-}
-interface IDatasetControlUiEditColumnsColumnProps extends IEditColumnsListColumn {
-    components?: Partial<IDatasetControlUiEditColumnsColumnComponents>;
-}
 /** A column in the list, with what it offers to do. */
 interface IEditColumnsListColumn {
     /** The column itself. */
@@ -6479,13 +5285,6 @@ interface IEditColumnsListColumn {
     /** Remove, by default; an override adds its own next to it. */
     commands: IUiCommand[];
 }
-/** The replaceable pieces of the view switcher. */
-interface IDatasetControlUiViewSwitcherComponents {
-    /** The menu button; its \`groups\` are the views, then the commands. */
-    onRender: (props: IDatasetControlUiViewSwitcherRenderProps) => JSX.Element | null;
-}
-/** What the view switcher is handed. */
-type IDatasetControlUiViewSwitcherRenderProps = IUiMenuButtonRenderProps;
 /** A button that opens a menu of commands. */
 interface IUiMenuButtonRenderProps {
     className: string;
@@ -6503,13 +5302,6 @@ interface IUiMenuButtonRenderProps {
     menuClassName?: string;
     onMenuOpen?: () => void;
 }
-/** The replaceable pieces of the page size switcher. */
-interface IDatasetControlUiPageSizeSwitcherComponents {
-    /** The menu button; its one group holds the page sizes. */
-    onRender: (props: IDatasetControlUiPageSizeSwitcherRenderProps) => JSX.Element | null;
-}
-/** What the page size switcher is handed. */
-type IDatasetControlUiPageSizeSwitcherRenderProps = IUiMenuButtonRenderProps;
 /** The replaceable pieces of the ribbon's command bar. */
 interface IRibbonUiCommandBarComponents {
     onRender: (props: IRibbonUiCommandBarRenderProps) => JSX.Element | null;
@@ -6533,23 +5325,8 @@ interface IRibbonUiShimmerRenderProps extends IUiShimmerRenderProps {
     /** In pixels. */
     width: number;
 }
-/** Replacements for the pieces of the column editor. */
-interface IEditColumnsComponents {
-    /** The button that opens the editor. */
-    button?: Partial<IDatasetControlUiHeaderButtonComponents>;
-    /** The panel the editor sits in. */
-    panel?: Partial<IDatasetControlUiEditColumnsPanelComponents>;
-    /** The picker of the entity columns are added from. */
-    scopeSelector?: Partial<IDatasetControlUiEditColumnsSelectorComponents<IAvailableRelatedColumn>>;
-    /** The picker of the column to add. */
-    columnSelector?: Partial<IDatasetControlUiEditColumnsSelectorComponents<IColumn>>;
-    /** The list of the chosen columns. */
-    columnList?: Partial<IDatasetControlUiEditColumnsColumnListComponents>;
-    /** How a failed column or scope load looks. */
-    errorMessage?: Partial<IErrorMessageBarComponents>;
-}
 /** The replaceable pieces of a marker's chip on the scale. */
-interface IMarkerUiChipComponents {
+interface IMarkersUiChipComponents {
     onRender: (props: IMarkerUiChipRenderProps) => JSX.Element | null;
 }
 /** What a marker's chip is handed. */
@@ -6563,7 +5340,7 @@ interface IMarkerUiChipRenderProps {
     maxWidth?: number;
 }
 /** The replaceable pieces of a marker's line. */
-interface IMarkerUiLineComponents {
+interface IMarkersUiLineComponents {
     /** The line itself, down the whole timeline. */
     onRender: (props: IMarkerUiLineRenderProps) => JSX.Element | null;
 }
@@ -6574,7 +5351,6769 @@ interface IMarkerUiLineRenderProps {
     color: string;
     lineStyle: 'solid' | 'dotted';
 }
+
+/** A command bar button opening a menu of grouped commands. */
+declare const MenuButton: (props: IUiMenuButtonRenderProps) => JSX.Element;
+
+interface IGridCellRendererProps extends ICellRendererParams {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridCellRendererComponents;
+}
+
+interface IGridCellEmptyRendererProps extends ICellRendererParams {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: Pick<IGridCellRendererComponents, 'resizeGrip' | 'container' | 'loading' | 'commands'>;
+}
+
+interface IGridCellFieldRendererProps extends IGridCellRendererProps {}
+
+interface IGridCellRootProps extends ICellRendererParams {
+    /** Whether the cell's control takes input instead of showing the value. */
+    takesInput?: boolean;
+    children?: React.ReactNode;
+}
+
+interface IGridCellThemeAdapterProps {
+    /** The seed the cell's theme is generated from, in place of the grid's striped one. */
+    theme?: ITheme;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of the element a cell's content is drawn in. */
+interface IGridCellContainerComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface IGridCellContainerProps {
+    children?: React.ReactNode;
+    components?: Partial<IGridCellContainerComponents>;
+}
+
+/** What a waiting cell's placeholder is handed. */
+type IGridCellLoadingRenderProps = IUiShimmerRenderProps;
+
+/** The replaceable pieces of what a cell shows while it waits. */
+interface IGridCellLoadingComponents {
+    /** Defaults to \`Grid.Ui.Cell.Loading.Shimmer\`. */
+    onRender: (props: IGridCellLoadingRenderProps) => JSX.Element | null;
+}
+
+interface IGridCellLoadingProps {
+    children?: React.ReactNode;
+    components?: Partial<IGridCellLoadingComponents>;
+}
+
+/** What the icon of an invalid cell is handed. */
+interface IGridCellFieldErrorIconRenderProps {
+    className: string;
+    /** What is wrong with the value. */
+    message: string;
+}
+
+/** The replaceable pieces of what a cell says about an invalid value. */
+interface IGridCellFieldErrorComponents {
+    /** What marks the cell's edges. */
+    onRenderOutline: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The icon carrying the message; defaults to \`Grid.Ui.Cell.FieldError.Icon\`. */
+    onRenderIcon: (props: IGridCellFieldErrorIconRenderProps) => JSX.Element | null;
+}
+
+interface IGridCellFieldErrorProps {
+    components?: Partial<IGridCellFieldErrorComponents>;
+}
+
+/** What the lock is handed. */
+interface IGridCellLockIconRenderProps {
+    className: string;
+    /** Why the value cannot be changed. */
+    message?: string;
+}
+
+/** The replaceable pieces of what says a cell's value cannot be changed. */
+interface IGridCellLockIconComponents {
+    /** The icon carrying the message; defaults to \`Grid.Ui.Cell.LockIcon.Icon\`. */
+    onRender: (props: IGridCellLockIconRenderProps) => JSX.Element | null;
+}
+
+interface IGridCellLockIconProps {
+    components?: Partial<IGridCellLockIconComponents>;
+}
+
+/** The replaceable pieces of the room a cell's value is drawn in. */
+interface IGridCellControlComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface IGridCellControlProps {
+    components?: Partial<IGridCellControlComponents>;
+    children?: React.ReactNode;
+}
+
+/** The replaceable piece of what a column draws for a cell's value. */
+interface IGridCellColumnControlComponents2 {
+    /** What draws the cell's value, the only slot handed a \`defaultRender\`. */
+    onRender: (props: IGridValueRenderer, defaultRender: (props: IGridValueRenderer) => JSX.Element | null) => JSX.Element | null;
+}
+
+interface IGridCellColumnControlProps {
+    components?: Partial<IGridCellColumnControlComponents2>;
+}
+
+/** What a cell's command bar is handed. */
+interface IGridCellCommandsCommandBarRenderProps {
+    className: string;
+    commands: IUiCommand[];
+    /** The ones that live in the overflow menu however much room the cell has. */
+    overflowCommands: IUiCommand[];
+    /** Put on the icon of a command drawn from an \`iconUrl\`. */
+    imageIconClassName: string;
+}
+
+/** The replaceable pieces of the commands a cell offers. */
+interface IGridCellCommandsComponents {
+    /** What the bar is drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.Ui.Cell.Commands.CommandBar\`. */
+    onRenderCommandBar: (props: IGridCellCommandsCommandBarRenderProps) => JSX.Element | null;
+}
+
+interface IGridCellCommandsProps {
+    components?: Partial<IGridCellCommandsComponents>;
+}
+
+/** What the box a row is resized from is handed. */
+interface IGridCellResizeGripRenderProps {
+    className: string;
+    /** Measured as the drag starts. */
+    rootRef: React.RefObject<HTMLDivElement>;
+    children?: React.ReactNode;
+}
+
+/** What the grip is handed. */
+interface IGridCellResizeGripHandleRenderProps {
+    className: string;
+    /** Listened on for the drag. */
+    gripRef: React.RefObject<HTMLDivElement>;
+}
+
+/** The replaceable pieces of what a row is dragged taller by. */
+interface IGridCellResizeGripComponents {
+    /** The content and the grip's box; defaults to \`Grid.Ui.Cell.ResizeGrip.Box\`. */
+    onRender: (props: IGridCellResizeGripRenderProps) => JSX.Element | null;
+    /** What the drag is started from; defaults to \`Grid.Ui.Cell.ResizeGrip.Grip\`. */
+    onRenderGrip: (props: IGridCellResizeGripHandleRenderProps) => JSX.Element | null;
+}
+
+interface IGridCellResizeGripProps {
+    children?: React.ReactNode;
+    components?: Partial<IGridCellResizeGripComponents>;
+}
+
+interface IGridCellFieldProps {
+    record: IRecord;
+    /** The column to bind to, by name. */
+    name: string;
+    children?: React.ReactNode;
+}
+
+interface IGridCellNestedRootProps {
+    children?: React.ReactNode;
+}
+
+interface IGridCellLegacyNestedControlProps {
+    /** What the cell renderer would have been given. */
+    controlProps: IGridValueRenderer;
+    /** The cell this is drawing. */
+    control: IGridControl;
+}
+
+/** What a column header's box is handed. */
+interface IGridColumnHeaderRendererHeaderContainerRenderProps {
+    className: string;
+    title?: string;
+    children?: React.ReactNode;
+    onOpenMenu: () => void;
+}
+
+/** The replaceable pieces of what a column header is drawn in. */
+interface IGridColumnHeaderRendererHeaderContainerComponents {
+    /** What opens the menu; defaults to \`Grid.Ui.ColumnHeader.Container.Button\`. */
+    onRender: (props: IGridColumnHeaderRendererHeaderContainerRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of what a column header draws before what names it. */
+interface IGridColumnHeaderRendererHeaderPrefixComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** The replaceable pieces of what a column header says it is, drawn in. */
+interface IGridColumnHeaderRendererHeaderContentComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** What a column's name is handed. */
+interface IGridColumnHeaderRendererHeaderLabelRenderProps {
+    className: string;
+    text?: string;
+}
+
+/** The replaceable pieces of what a column is called. */
+interface IGridColumnHeaderRendererHeaderLabelComponents {
+    /** Defaults to \`Grid.Ui.ColumnHeader.Label.Text\`. */
+    onRender: (props: IGridColumnHeaderRendererHeaderLabelRenderProps) => JSX.Element | null;
+}
+
+/** What the required marker is handed. */
+interface IGridColumnHeaderRendererRequiredMarkerRenderProps {
+    className: string;
+}
+
+/** The replaceable pieces of what says a column asks for a value. */
+interface IGridColumnHeaderRendererRequiredMarkerComponents {
+    /** Defaults to \`Grid.Ui.ColumnHeader.RequiredMarker.Text\`. */
+    onRender: (props: IGridColumnHeaderRendererRequiredMarkerRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of what a column header draws after the name. */
+interface IGridColumnHeaderRendererHeaderSuffixComponents {
+    /** What they are drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** What the menu a column header opens is handed. */
+interface IGridColumnHeaderRendererHeaderMenuRenderProps {
+    /** Put on the menu, which is drawn outside the header. */
+    className: string;
+    /** One group a section, under the section's title. */
+    groups: IUiCommandGroup[];
+    /** The element the menu is drawn against. */
+    anchor?: HTMLElement;
+    onDismiss: () => void;
+}
+
+/** The replaceable pieces of the menu a column header opens. */
+interface IGridColumnHeaderRendererHeaderMenuComponents {
+    /** Defaults to \`Grid.Ui.ColumnHeader.Menu.Popup\`. */
+    onRender: (props: IGridColumnHeaderRendererHeaderMenuRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of a column header, by the part they belong to. */
+interface IGridColumnHeaderRendererComponents2 {
+    /** What the header is drawn in. */
+    container?: Partial<IGridColumnHeaderRendererHeaderContainerComponents>;
+    /** What the modules draw before the name. */
+    prefix?: Partial<IGridColumnHeaderRendererHeaderPrefixComponents>;
+    /** What the header says the column is, drawn in. */
+    content?: Partial<IGridColumnHeaderRendererHeaderContentComponents>;
+    /** What the column is called. */
+    label?: Partial<IGridColumnHeaderRendererHeaderLabelComponents>;
+    /** What says the column asks for a value. */
+    requiredMarker?: Partial<IGridColumnHeaderRendererRequiredMarkerComponents>;
+    /** What is drawn after the name. */
+    suffix?: Partial<IGridColumnHeaderRendererHeaderSuffixComponents>;
+    /** The menu the header opens. */
+    menu?: Partial<IGridColumnHeaderRendererHeaderMenuComponents>;
+}
+
+/** What a consumer sets through \`colDef.headerComponentParams\` to change a column's header. */
+interface IHeaderRendererParameters {
+    /** The seed the header's theme is generated from, in place of the grid's own. */
+    theme?: ITheme;
+    components?: IGridColumnHeaderRendererComponents2;
+}
+
+interface IGridColumnHeaderRendererProps extends IColumnHeaderParams, IHeaderRendererParameters {}
+
+interface IGridColumnHeaderRootProps extends IColumnHeaderParams {
+    children?: React.ReactNode;
+}
+
+interface IGridColumnHeaderThemeAdapterProps {
+    /** The seed the header's theme is generated from, in place of the grid's own. */
+    theme?: ITheme;
+    children?: React.ReactNode;
+}
+
+interface IGridColumnHeaderContainerProps {
+    children?: React.ReactNode;
+    components?: Partial<IGridColumnHeaderRendererHeaderContainerComponents>;
+}
+
+interface IGridColumnHeaderPrefixProps {
+    components?: Partial<IGridColumnHeaderRendererHeaderPrefixComponents>;
+}
+
+interface IGridColumnHeaderContentProps {
+    children?: React.ReactNode;
+    components?: Partial<IGridColumnHeaderRendererHeaderContentComponents>;
+}
+
+interface IGridColumnHeaderLabelProps {
+    components?: Partial<IGridColumnHeaderRendererHeaderLabelComponents>;
+}
+
+interface IGridColumnHeaderRequiredMarkerProps {
+    components?: Partial<IGridColumnHeaderRendererRequiredMarkerComponents>;
+}
+
+interface IGridColumnHeaderSuffixProps {
+    components?: Partial<IGridColumnHeaderRendererHeaderSuffixComponents>;
+}
+
+interface IGridColumnHeaderMenuProps {
+    components?: Partial<IGridColumnHeaderRendererHeaderMenuComponents>;
+}
+
+interface IGridRowLoadingProps extends ILoadingCellRendererParams<IRecord> {}
+
+interface IGridRowErrorProps extends ICellRendererParams<IRecord> {
+    /** What went wrong. */
+    errorMessage: string;
+}
+
+/** The replaceable pieces of a column's cell in a group's row, by the part they belong to. */
+interface IGridAggregationAggregateCellComponents extends Pick<IGridCellRendererComponents, 'container' | 'loading' | 'control' | 'columnControl' | 'commands'> {}
+
+interface IGridAggregationAggregateCellProps extends ICellRendererParams<IRecord> {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridAggregationAggregateCellComponents;
+}
+
+/** What a piece of a total is handed. */
+interface IGridAggregationTotalCellTotalValueTextRenderProps {
+    className: string;
+    text?: string;
+}
+
+/** The replaceable pieces of what a total reads as. */
+interface IGridAggregationTotalCellTotalValueComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Drawn only with a label; defaults to \`Grid.Aggregation.Ui.TotalValue.Label\`. */
+    onRenderLabel: (props: IGridAggregationTotalCellTotalValueTextRenderProps) => JSX.Element | null;
+    /** The total, formatted; defaults to \`Grid.Aggregation.Ui.TotalValue.Value\`. */
+    onRenderValue: (props: IGridAggregationTotalCellTotalValueTextRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of a column's cell in the total row, by the part they belong to. */
+interface IGridAggregationTotalCellComponents extends Pick<IGridCellRendererComponents, 'container' | 'loading' | 'commands'> {
+    /** What the total reads as. */
+    totalValue?: Partial<IGridAggregationTotalCellTotalValueComponents>;
+}
+
+interface IGridAggregationTotalCellProps extends ICellRendererParams<IRecord> {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridAggregationTotalCellComponents;
+}
+
+interface IGridAggregationTotalValueProps {
+    components?: Partial<IGridAggregationTotalCellTotalValueComponents>;
+}
+
+interface IGridAggregationUiTotalValueProps {
+    /** What the total is of. */
+    label?: string;
+    /** The total, formatted. */
+    value?: string;
+    components?: Partial<IGridAggregationTotalCellTotalValueComponents>;
+}
+
+/** The pieces every cell is built from, drawn whether it is being edited or not. */
+interface IGridCellComponents {
+    /** What a row is dragged taller by. */
+    resizeGrip?: Partial<IGridCellResizeGripComponents>;
+    /** The element the cell's content is drawn in. */
+    container?: Partial<IGridCellContainerComponents>;
+    /** What is drawn while the cell waits. */
+    loading?: Partial<IGridCellLoadingComponents>;
+    /** The room the cell's value is drawn in. */
+    control?: Partial<IGridCellControlComponents>;
+    /** What the column draws for the cell's value, or the input while it is being edited. */
+    columnControl?: Partial<IGridCellColumnControlComponents2>;
+}
+
+/** The replaceable pieces of a cell being edited, by the part they belong to. */
+interface IGridEditingCellEditorComponents extends IGridCellComponents {}
+
+interface IGridEditingCellEditorProps extends ICellRendererParams {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridEditingCellEditorComponents;
+}
+
+interface IGridEditingCellFieldEditorProps extends IGridEditingCellEditorProps {}
+
+interface IGridEditingRecordLockIconProps {
+    components?: Partial<IGridCellLockIconComponents>;
+}
+
+/** The replaceable pieces of the lock cell, by the part they belong to. */
+interface IGridEditingRecordLockIndicatorCellComponents {
+    /** The element the lock is drawn in. */
+    container?: Partial<IGridCellContainerComponents>;
+    /** The lock itself. */
+    lockIcon?: Partial<IGridCellLockIconComponents>;
+}
+
+interface IGridEditingRecordLockIndicatorCellProps extends ICellRendererParams {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridEditingRecordLockIndicatorCellComponents;
+}
+
+/** What the indicator's root slot is handed. */
+interface IGridEditingRecordSaveIndicatorRenderProps {
+    className: string;
+    /** The element the error callout points at. */
+    rootRef: React.RefObject<HTMLDivElement>;
+    children?: React.ReactNode;
+}
+
+type IGridEditingRecordSaveIndicatorState = 'saving' | 'succeeded' | 'failed';
+
+/** What the status slot is handed. */
+interface IGridEditingRecordSaveIndicatorStatusRenderProps {
+    className: string;
+    state: IGridEditingRecordSaveIndicatorState;
+    /** Opens or closes the errors of a failed save. */
+    onToggleErrors: () => void;
+}
+
+/** The replaceable pieces of what a row says about its last save. */
+interface IGridEditingRecordSaveIndicatorComponents2 {
+    /** Defaults to \`Grid.Editing.Ui.RecordSave.Indicator.Box\`. */
+    onRender: (props: IGridEditingRecordSaveIndicatorRenderProps) => JSX.Element | null;
+    /** The save's state; defaults to \`Grid.Editing.Ui.RecordSave.Indicator.Status\`. */
+    onRenderStatus: (props: IGridEditingRecordSaveIndicatorStatusRenderProps) => JSX.Element | null;
+}
+
+/** What the header's icon is handed. */
+interface IGridEditingRecordSaveIndicatorHeaderIconRenderProps {
+    className: string;
+}
+
+/** What the header's title is handed. */
+interface IGridEditingRecordSaveIndicatorHeaderTitleRenderProps {
+    className: string;
+    text: string;
+}
+
+/** The replaceable pieces of the error callout's header. */
+interface IGridEditingRecordSaveIndicatorCalloutHeaderComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.Editing.Ui.RecordSave.ErrorCallout.Header.Icon\`. */
+    onRenderIcon: (props: IGridEditingRecordSaveIndicatorHeaderIconRenderProps) => JSX.Element | null;
+    /** Defaults to \`Grid.Editing.Ui.RecordSave.ErrorCallout.Header.Title\`. */
+    onRenderTitle: (props: IGridEditingRecordSaveIndicatorHeaderTitleRenderProps) => JSX.Element | null;
+}
+
+/** What the field name or the message is handed. */
+interface IGridEditingRecordSaveIndicatorCalloutErrorTextRenderProps {
+    className: string;
+    text: string;
+}
+
+/** The replaceable pieces of one reason a record refused to save. */
+interface IGridEditingRecordSaveIndicatorCalloutErrorComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.Editing.Ui.RecordSave.ErrorCallout.Error.FieldName\`. */
+    onRenderFieldName: (props: IGridEditingRecordSaveIndicatorCalloutErrorTextRenderProps) => JSX.Element | null;
+    /** Defaults to \`Grid.Editing.Ui.RecordSave.ErrorCallout.Error.Message\`. */
+    onRenderMessage: (props: IGridEditingRecordSaveIndicatorCalloutErrorTextRenderProps) => JSX.Element | null;
+}
+
+/** What the dismiss button is handed. */
+interface IGridEditingRecordSaveIndicatorDismissButtonRenderProps {
+    text: string;
+    /** Clears the failure. */
+    onClear: () => void;
+}
+
+/** The replaceable pieces of the error callout's footer. */
+interface IGridEditingRecordSaveIndicatorCalloutFooterComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.Editing.Ui.RecordSave.ErrorCallout.Footer.DismissButton\`. */
+    onRenderDismissButton: (props: IGridEditingRecordSaveIndicatorDismissButtonRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of what a row says when its record refused to save. */
+interface IGridEditingRecordSaveIndicatorErrorCalloutComponents {
+    /** What it is drawn in; defaults to \`Grid.Editing.Ui.RecordSave.ErrorCallout.Popup\`. */
+    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** What the list of errors is drawn in. */
+    onRenderErrors: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    header?: Partial<IGridEditingRecordSaveIndicatorCalloutHeaderComponents>;
+    /** Each reason the record refused to save. */
+    error?: Partial<IGridEditingRecordSaveIndicatorCalloutErrorComponents>;
+    footer?: Partial<IGridEditingRecordSaveIndicatorCalloutFooterComponents>;
+}
+
+/** The replaceable pieces a record's save status is drawn with, by the part they belong to. */
+interface IGridEditingRecordSaveIndicatorComponents {
+    /** The element the indicator is drawn in, where it is drawn in a cell of its own. */
+    container?: Partial<IGridCellContainerComponents>;
+    indicator?: Partial<IGridEditingRecordSaveIndicatorComponents2>;
+    errorCallout?: Partial<IGridEditingRecordSaveIndicatorErrorCalloutComponents>;
+}
+
+interface IGridEditingRecordSaveIndicatorProps {
+    /** What is drawn while there is no save to report. */
+    children?: React.ReactNode;
+    components?: IGridEditingRecordSaveIndicatorComponents;
+}
+
+interface IGridEditingRecordSaveIndicatorCellProps extends ICellRendererParams {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridEditingRecordSaveIndicatorComponents;
+}
+
+/** What the checkbox is handed. */
+type IGridEditingRecordSaveSelectionCellCheckboxRenderProps = IUiCheckboxRenderProps;
+
+/** The replaceable pieces of a row's checkbox. */
+interface IGridEditingRecordSaveSelectionCellCheckboxComponents {
+    /** What the checkbox is drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.RowSelection.Ui.Checkbox.Checkbox\`. */
+    onRenderCheckbox: (props: IGridEditingRecordSaveSelectionCellCheckboxRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of a row's checkbox cell that also reports its save. */
+interface IGridEditingRecordSaveSelectionCellComponents extends IGridEditingRecordSaveIndicatorComponents {
+    checkbox?: Partial<IGridEditingRecordSaveSelectionCellCheckboxComponents>;
+}
+
+interface IGridEditingRecordSaveSelectionCellProps extends ICellRendererParams<IRecord> {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridEditingRecordSaveSelectionCellComponents;
+}
+
+/** One reason a record refused to save. */
+interface IGridEditingUiRecordSaveIndicatorRecordSaveError {
+    /** The display name of the field it is about, if it is about one. */
+    fieldName?: string;
+    message: string;
+}
+
+interface IGridEditingUiRecordSaveIndicatorErrorCalloutProps {
+    /** What the callout points at. */
+    anchor: React.RefObject<HTMLElement>;
+    title: string;
+    dismissText: string;
+    errors: IGridEditingUiRecordSaveIndicatorRecordSaveError[];
+    onDismiss: () => void;
+    /** Called by the dismiss button, to clear the failure. */
+    onClear: () => void;
+    components?: Partial<IGridEditingRecordSaveIndicatorErrorCalloutComponents>;
+}
+
+interface IGridEditingUiRecordSaveIndicatorProps {
+    state: IGridEditingRecordSaveIndicatorState;
+    /** What the callout says when the save failed. */
+    errorCallout?: Omit<IGridEditingUiRecordSaveIndicatorErrorCalloutProps, 'anchor' | 'onDismiss'>;
+    components?: Partial<IGridEditingRecordSaveIndicatorComponents2>;
+}
+
+interface IGridEditingUiRecordSaveErrorCalloutHeaderProps {
+    title: string;
+    components?: Partial<IGridEditingRecordSaveIndicatorCalloutHeaderComponents>;
+}
+
+interface IGridEditingUiRecordSaveErrorCalloutErrorProps {
+    /** The display name of the field it is about, if it is about one. */
+    fieldName?: string;
+    message: string;
+    components?: Partial<IGridEditingRecordSaveIndicatorCalloutErrorComponents>;
+}
+
+interface IGridEditingUiRecordSaveErrorCalloutFooterProps {
+    dismissText: string;
+    /** Clears the failure. */
+    onClear: () => void;
+    components?: Partial<IGridEditingRecordSaveIndicatorCalloutFooterComponents>;
+}
+
+/** What the title is handed. */
+interface IGridFilteringCalloutHeaderTitleRenderProps {
+    className: string;
+    text: string;
+}
+
+/** What the close button is handed. */
+interface IGridFilteringCalloutCloseButtonRenderProps {
+    className: string;
+    onClose: () => void;
+}
+
+/** The replaceable pieces of the filter callout's header. */
+interface IGridFilteringCalloutHeaderComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.Filtering.Ui.Callout.Header.Title\`. */
+    onRenderTitle: (props: IGridFilteringCalloutHeaderTitleRenderProps) => JSX.Element | null;
+    /** Defaults to \`Grid.Filtering.Ui.Callout.Header.CloseButton\`. */
+    onRenderCloseButton: (props: IGridFilteringCalloutCloseButtonRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the callout a column's filter is set in. */
+interface IGridFilteringCalloutComponents {
+    /** What everything is drawn in; defaults to \`Grid.Filtering.Ui.Callout.Popup\`. */
+    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** The title and the close button. */
+    header?: Partial<IGridFilteringCalloutHeaderComponents>;
+}
+
+interface IGridFilteringCalloutProps {
+    column: IColumn;
+    /** What the callout points at. */
+    target?: HTMLElement;
+    onDismiss: () => void;
+    components?: Partial<IGridFilteringCalloutComponents>;
+}
+
+interface IControl<TParameters extends IParameters, TOutputs, TComponentProps> {
+    context: IPcfContext;
+    parameters: TParameters;
+    state?: any;
+    /** Fires when the component changes the parameter value. It is usually fired directly after the change occurs in the value. */
+    onNotifyOutputChanged?: (outputs: TOutputs) => void;
+    /** Allows you to override the props of the internal component that the control uses for UI rendering. Might not work on every control. ONLY USE WHEN ABSOLUTELY NECESSARY AND CONSULT YOUR INTENTIONS WITH BRY! */
+    onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
+}
+
+type IGridFilteringDatasetColumnFilteringExcludedProps = Pick<any, 'formatted'>;
+
+interface IProperty extends Omit<Partial<any>, keyof IGridFilteringDatasetColumnFilteringExcludedProps | 'attributes'> {}
+
+interface IStringProperty extends IProperty, Partial<any> {
+    raw: string | null;
+}
+
+interface IDatasetColumnFilteringParameters extends IParameters {
+    ColumnName: IStringProperty;
+    Filtering: Filtering;
+}
+
+interface IInputParameters {
+    value: IProperty;
+    /** Tells the control to trigger \`notifyOutputChanged\` on it's unmount changes occured in bound parameter value. */
+    NotifyOutputChangedOnUnmount?: Omit<any, 'attributes'>;
+    EnableCopyButton?: Omit<any, 'attributes'>;
+    EnableDeleteButton?: Omit<any, 'attributes'>;
+    /** Shows the error message within the control. By default, the error is represented only by red outline. */
+    ShowErrorMessage?: Omit<any, 'attributes'>;
+}
+
+interface IOptionSetProperty extends IProperty, Omit<Partial<any>, 'attributes'> {
+    raw: number | null;
+    attributes: Omit<Partial<any>, 'DefaultValue'> & {
+        Options: any[];
+    };
+}
+
+interface ITwoOptionsProperty extends IProperty, Omit<Partial<any>, 'attributes'> {
+    raw: boolean;
+    attributes: Omit<Partial<any>, 'DefaultValue'> & {
+        Options: [
+            any,
+            any
+        ];
+    };
+}
+
+interface IOptionSetParameters extends IInputParameters {
+    value: IOptionSetProperty;
+    EnableOptionSetColors?: Omit<ITwoOptionsProperty, 'attributes'>;
+}
+
+interface IOutputs {
+    [key: string]: any;
+}
+
+interface IOptionSetOutputs extends IOutputs {
+    value?: number;
+}
+
+/** For components that have a read only variant. The read only mode should disable any attempts to change the component's value, but any action buttons present (apart for buttons that change the component's value) should be enabled. */
+interface IGridFilteringDatasetColumnFilteringReadOnly {
+    /** Will disable any inputs that are part of the component. */
+    readOnly?: boolean;
+}
+
+/** For components that can show an error message. You can you the predefined \`\`<ErrorMessage>\`\` component to make this implementation easier. The component should also have a red border around it if possible (even in disabled state). */
+interface IGridFilteringDatasetColumnFilteringErrorMessage {
+    /** Will appear below the component if specified. */
+    errorMessage?: string;
+    /** Will hide the error message while keeping the error outline. */
+    hideErrorMessage?: boolean;
+}
+
+/** For components that have a delete button. The delete button should not be visible when the component's value is empty (eg, if there is nothing to delete) or the component is in the read only mode. The button should also appear disabled while the component is in disabled state. If used along with the \`ISuffix\` interface, the delete button should be a part of the suffix items. It should also be the last item. Remember that all buttons (this includes \`IPrefix\`, \`ISuffix\`, \`ICopyButton\` and \`IDeleteButton\`) should have a fade in animation if the \`showOnlyOnHover\` prop is set to true! */
+interface IGridFilteringDatasetColumnFilteringDeleteButton {
+    /** Adds button to suffix that clears the component's value. If the component is controlled, you still need to clear the value manually by using the \`onClick\` function */
+    deleteButtonProps?: any;
+}
+
+/** For components that can be disabled, meaning that they can't be interacted with. */
+interface IGridFilteringDatasetColumnFilteringDisabled {
+    /** Puts the component into disabled mode, meaning that the component will not be interactive. */
+    disabled?: boolean;
+}
+
+/** For components, that can have an N number of action buttons before component's main content. These buttons should be active by default in read only mode and disabled while the component is in disabled state. Please refer to the TextField component for guidance on how to implement this interface. */
+interface IGridFilteringDatasetColumnFilteringPrefix {
+    /** Array of buttons displayed in component's prefix. */
+    prefixItems?: any[];
+}
+
+/** For components, that can have an N number of action buttons after component's main content. These buttons should be active by default in read only mode and disabled while the component is in disabled state Please refer to the TextField component for guidance on how to implement this interface. */
+interface IGridFilteringDatasetColumnFilteringSuffix {
+    /** Array of buttons displayed in component's suffix. */
+    suffixItems?: any[];
+}
+
+/** For components that have a copy button. The copy button should be active by default in read only mode and disabled while the component is in disabled state. Also, the copy button should only be visible when the component's value is not empty (eg, if there is something to copy). If used along with the \`ISuffix\` interface, the copy button should be a part of the suffix items. */
+interface IGridFilteringDatasetColumnFilteringCopyButton {
+    /** Adds button to suffix that copies the component's value to clipboard. */
+    clickToCopyProps?: any & {
+        successText?: string;
+        getValueToCopy?: () => string | undefined;
+    };
+}
+
+/** For components that can be drawn at whatever height their container gives them, rather than at the height they size themselves to. Everything between the component's root and the element carrying its border has to stretch for this to reach the input, which is what the class \`useClassNames\` adds does. */
+interface IGridFilteringDatasetColumnFilteringFillAvailableSpace {
+    /** Draws the component at the height of its container, filling what room there is and shrinking below its usual height where there is none. */
+    fillAvailableSpace?: boolean;
+}
+
+interface IGridFilteringDatasetColumnFilteringComboBoxProps extends Omit<any, 'errorMessage' | 'caretDownButtonStyles'>, IGridFilteringDatasetColumnFilteringReadOnly, IGridFilteringDatasetColumnFilteringErrorMessage, IGridFilteringDatasetColumnFilteringDeleteButton, IGridFilteringDatasetColumnFilteringDisabled, IGridFilteringDatasetColumnFilteringPrefix, IGridFilteringDatasetColumnFilteringSuffix, IGridFilteringDatasetColumnFilteringDeleteButton, IGridFilteringDatasetColumnFilteringCopyButton, IGridFilteringDatasetColumnFilteringFillAvailableSpace {}
+
+interface IOptionSet extends IControl<IOptionSetParameters, IOptionSetOutputs, IGridFilteringDatasetColumnFilteringComboBoxProps> {}
+
+type IGridFilteringDatasetColumnFilteringNestedControlName = 'TextField' | 'OptionSet' | 'MultiSelectOptionSet' | 'Lookup' | 'Decimal' | 'Duration' | 'DateTime' | (string & {});
+
+interface IBinding {
+    /** The data type of the binding. */
+    type: DataType;
+    /** Indicates whether the binding is static or bound. */
+    isStatic: boolean;
+    /** The value of the binding. */
+    value: any;
+    /** Formatted value of the binding */
+    formattedValue?: string | null;
+    /** Indicates whether the binding has an error. */
+    error?: boolean;
+    /** The error message associated with the binding, if any. */
+    errorMessage?: string;
+    /** Optional metadata for the binding. */
+    metadata?: {
+        entityName?: string;
+        attributeName?: string;
+        onOverrideMetadata?: (metadata: any) => any;
+    };
+    /** Callback function to notify when the binding's output value changes. */
+    onNotifyOutputChanged?: (newValue: any) => void;
+}
+
+interface IControlStates {
+    /** Indicates whether the control is disabled. */
+    isControlDisabled?: boolean;
+}
+
+interface INestedControlRendererParameters extends IParameters {
+    /** Specifies the name of the control to be rendered. This can be either a custom PCF control or a base control. */
+    ControlName: IGridFilteringDatasetColumnFilteringNestedControlName;
+    /** Optional bindings that will be passed to the control. These bindings provide data and metadata to the control. */
+    Bindings?: {
+        [key: string]: IBinding;
+    };
+    /** Specifies the type of loading indicator to display before the control is fully loaded. */
+    LoadingType?: 'spinner' | 'shimmer' | 'none';
+    /** Optional configuration to set the control's state, such as enabling or disabling the control. */
+    ControlStates?: IControlStates;
+}
+
+interface INestedControlRendererComponentProps {
+    /** Props for the loading indicator that appears before the control is fully loaded. */
+    loadingProps: {
+        spinnerProps: ISpinnerProps;
+        shimmerProps: IShimmerProps;
+        containerProps: React.HTMLAttributes<HTMLDivElement>;
+    };
+    /** Props for the message bar that displays error messages. */
+    messageBarProps: any & {
+        buttonProps: IButtonProps;
+    };
+    /** Props for the top-level container that wraps the control and other elements like the loading indicator. */
+    rootContainerProps: React.HTMLAttributes<HTMLDivElement>;
+    /** Props for the container used to render the control. */
+    controlContainerProps: React.HTMLAttributes<HTMLDivElement>;
+    /** Callback function that allows you to override the generated control props. */
+    onOverrideControlProps: (props: IControl<any, any, any>) => IControl<any, any, any>;
+    /** Callback function that allows you to override the default control render. */
+    onOverrideRender: (control: any, isCustomPcfComponent: boolean, defaultRender: () => void) => void;
+    /** Callback function that allows you to override the default control unmount behavior. */
+    onOverrideUnmount: (control: any, defaultUnmount: () => void) => void;
+    /** Can be used to override the loading state of the control. */
+    onOverrideIsLoading: () => boolean;
+}
+
+interface INestedControlRenderer extends IControl<INestedControlRendererParameters, IOutputs, INestedControlRendererComponentProps> {}
+
+interface IGridFilteringDatasetColumnFilteringButtonsProps {
+    container: React.HTMLAttributes<HTMLDivElement>;
+    onRenderApplyButton: (props: IButtonProps, defaultRender: (props: IButtonProps) => React.ReactElement) => React.ReactElement;
+    onRenderClearButton: (props: IButtonProps, defaultRender: (props: IButtonProps) => React.ReactElement) => React.ReactElement;
+}
+
+interface IGridFilteringDatasetColumnFilteringComponentProps2 {
+    container: React.HTMLAttributes<HTMLDivElement>;
+    valueControlsContainer: React.HTMLAttributes<HTMLDivElement>;
+    onRenderConditionOperatorControl: (props: IOptionSet, defaultRender: (props: IOptionSet) => React.ReactElement) => React.ReactElement;
+    onRenderConditionValueControl: (props: INestedControlRenderer, defaultRender: (props: INestedControlRenderer) => React.ReactElement) => React.ReactElement;
+    onRenderButtons: (props: IGridFilteringDatasetColumnFilteringButtonsProps, defaultRender: (props: IGridFilteringDatasetColumnFilteringButtonsProps) => React.ReactElement) => React.ReactElement;
+}
+
+interface IGridFilteringDatasetColumnFilteringComponentProps {
+    onRender: (props: IGridFilteringDatasetColumnFilteringComponentProps2, defaultRender: (props: IGridFilteringDatasetColumnFilteringComponentProps2) => React.ReactElement) => React.ReactElement;
+}
+
+interface IDatasetColumnFiltering extends IControl<IDatasetColumnFilteringParameters, ComponentFramework.PropertyHelper.DataSetApi.FilterExpression, IGridFilteringDatasetColumnFilteringComponentProps> {}
+
+interface IGridFilteringUiCalloutProps {
+    /** What the callout points at. */
+    anchor?: HTMLElement;
+    title: string;
+    onDismiss: () => void;
+    /** What the filter is set with, drawn under the header. */
+    children?: React.ReactNode;
+    components?: Partial<IGridFilteringCalloutComponents>;
+}
+
+interface IGridFilteringUiCalloutHeaderProps {
+    title: string;
+    onClose: () => void;
+    components?: Partial<IGridFilteringCalloutHeaderComponents>;
+}
+
+/** What a group's chevron is handed. */
+interface IGridGroupingCellToggleButtonRenderProps {
+    className: string;
+    isExpanded: boolean;
+    /** The accessible name and tooltip. */
+    text?: string;
+    onToggle: () => void;
+}
+
+/** The replaceable pieces of what opens and closes one group. */
+interface IGridGroupingCellToggleComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.Grouping.Ui.Toggle.Button\`. */
+    onRenderButton: (props: IGridGroupingCellToggleButtonRenderProps) => JSX.Element | null;
+}
+
+/** What a group's count is handed. */
+interface IGridGroupingCellCountRenderProps {
+    className: string;
+    count: number;
+}
+
+/** The replaceable pieces of how many records a group holds. */
+interface IGridGroupingCellCountComponents {
+    /** Defaults to \`Grid.Grouping.Ui.Count.Text\`. */
+    onRender: (props: IGridGroupingCellCountRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of a group row's grouped cell, by the part they belong to. */
+interface IGridGroupingCellComponents extends Pick<IGridCellRendererComponents, 'container' | 'loading' | 'control' | 'columnControl' | 'commands'> {
+    /** The chevron that opens and closes the group. */
+    toggle?: Partial<IGridGroupingCellToggleComponents>;
+    /** How many records the group holds. */
+    count?: Partial<IGridGroupingCellCountComponents>;
+}
+
+interface IGridGroupingCellProps extends ICellRendererParams<IRecord> {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridGroupingCellComponents;
+}
+
+interface IGridGroupingCountProps {
+    components?: Partial<IGridGroupingCellCountComponents>;
+}
+
+/** What an expand or collapse button is handed. */
+interface IGridGroupingExpansionHeaderCollapseButtonRenderProps {
+    className: string;
+    /** Whether the button opens or closes a level of groups. */
+    action: 'expand' | 'collapse';
+    title: string;
+    disabled: boolean;
+    onClick: () => void;
+}
+
+/** The replaceable pieces of what opens and closes the groups a level at a time. */
+interface IGridGroupingExpansionHeaderExpandCollapseComponents {
+    /** What both buttons are drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.Grouping.Ui.ExpandCollapse.Button\`. */
+    onRenderButton: (props: IGridGroupingExpansionHeaderCollapseButtonRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the expansion column's header, by the part they belong to. */
+interface IGridGroupingExpansionHeaderComponents {
+    expandCollapse?: Partial<IGridGroupingExpansionHeaderExpandCollapseComponents>;
+}
+
+interface IGridGroupingExpansionHeaderProps extends IColumnHeaderParams {
+    components?: IGridGroupingExpansionHeaderComponents;
+}
+
+interface IGridGroupingUiExpandCollapseProps {
+    expandTitle: string;
+    collapseTitle: string;
+    canExpand: boolean;
+    canCollapse: boolean;
+    onExpand: () => void;
+    onCollapse: () => void;
+    components?: Partial<IGridGroupingExpansionHeaderExpandCollapseComponents>;
+}
+
+interface IGridGroupingUiToggleProps {
+    isExpanded: boolean;
+    /** Accessible name and tooltip while the row is closed. */
+    expandText?: string;
+    /** Accessible name and tooltip while the row is open. */
+    collapseText?: string;
+    onToggle: () => void;
+    components?: Partial<IGridGroupingCellToggleComponents>;
+}
+
+interface IGridGroupingUiCountProps {
+    count: number;
+    /** Which edge the cell's value reads from. */
+    alignment?: IAlignment;
+    components?: Partial<IGridGroupingCellCountComponents>;
+}
+
+/** The replaceable pieces of a row's checkbox cell, by the part they belong to. */
+interface IGridRowSelectionCellComponents {
+    /** The element the checkbox is drawn in. */
+    container?: Partial<IGridCellContainerComponents>;
+    checkbox?: Partial<IGridEditingRecordSaveSelectionCellCheckboxComponents>;
+}
+
+interface IGridRowSelectionCellProps extends ICellRendererParams<IRecord> {
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
+    theme?: ITheme;
+    components?: IGridRowSelectionCellComponents;
+}
+
+interface IGridRowSelectionCheckboxProps {
+    components?: Partial<IGridEditingRecordSaveSelectionCellCheckboxComponents>;
+}
+
+/** What the checkbox is handed. */
+type IGridRowSelectionHeaderCheckboxRenderProps = IUiCheckboxRenderProps;
+
+/** The replaceable pieces of the checkbox that selects every row. */
+interface IGridRowSelectionHeaderCheckboxComponents {
+    /** What the checkbox is drawn in, drawn even while the checkbox is not. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Grid.RowSelection.Ui.HeaderCheckbox.Checkbox\`. */
+    onRenderCheckbox: (props: IGridRowSelectionHeaderCheckboxRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the checkbox column's header, by the part they belong to. */
+interface IGridRowSelectionHeaderComponents {
+    headerCheckbox?: Partial<IGridRowSelectionHeaderCheckboxComponents>;
+}
+
+interface IGridRowSelectionHeaderProps extends IColumnHeaderParams {
+    components?: IGridRowSelectionHeaderComponents;
+}
+
+interface IGridRowSelectionUiCheckboxProps {
+    state: IGridRowSelectionState;
+    disabled?: boolean;
+    onToggle: () => void;
+    components?: Partial<IGridEditingRecordSaveSelectionCellCheckboxComponents>;
+}
+
+interface IGridRowSelectionUiHeaderCheckboxProps {
+    state: IGridRowSelectionState;
+    isCheckboxVisible: boolean;
+    onChange: (checked: boolean) => void;
+    components?: Partial<IGridRowSelectionHeaderCheckboxComponents>;
+}
+
+interface IGridUiCellContainerProps extends React.HTMLAttributes<HTMLDivElement> {
+    components?: Partial<IGridCellContainerComponents>;
+}
+
+interface IGridUiCellControlProps extends React.HTMLAttributes<HTMLDivElement> {
+    /** Which edge the value reads from. */
+    alignment?: IAlignment;
+    components?: Partial<IGridCellControlComponents>;
+}
+
+interface IGridUiCellFieldErrorProps {
+    /** What is wrong with the value, in the record's words. */
+    message?: string;
+    /** Which edge the cell's value reads from. */
+    alignment?: IAlignment;
+    components?: Partial<IGridCellFieldErrorComponents>;
+}
+
+interface IGridUiCellResizeGripProps {
+    /** The row's height a drag starts from. */
+    height?: number;
+    /** The height the drag has reached, as it reaches it. */
+    onResize: (height: number) => void;
+    /** Put on the container, alongside its own class. */
+    className?: string;
+    children?: React.ReactNode;
+    components?: Partial<IGridCellResizeGripComponents>;
+}
+
+interface IGridUiCellCommandsProps {
+    commands: IUiCommand[];
+    /** The ones that live in the overflow menu however much room the cell has. */
+    overflowCommands?: IUiCommand[];
+    /** Where the buttons sit in the width the bar takes. */
+    alignment?: IAlignment;
+    className?: string;
+    components?: Partial<IGridCellCommandsComponents>;
+}
+
+interface IGridUiCellLoadingProps {
+    /** Whether the cell is waiting on something. */
+    isLoading?: boolean;
+    /** Put on the shimmer's root, alongside its own class. */
+    className?: string;
+    children?: React.ReactNode;
+    components?: Partial<IGridCellLoadingComponents>;
+}
+
+interface IGridUiCellLockIconProps {
+    /** Why the value cannot be changed, shown in the tooltip. */
+    message?: string;
+    /** Which edge the cell's value reads from. */
+    alignment?: IAlignment;
+    /** Put on the icon's root, alongside its own class. */
+    className?: string;
+    components?: Partial<IGridCellLockIconComponents>;
+}
+
+interface IGridUiColumnHeaderContainerProps {
+    title?: string;
+    children?: React.ReactNode;
+    onOpenMenu: () => void;
+    components?: Partial<IGridColumnHeaderRendererHeaderContainerComponents>;
+}
+
+interface IGridUiColumnHeaderContentProps extends React.HTMLAttributes<HTMLDivElement> {
+    /** Which edge the column reads from. */
+    alignment?: IAlignment;
+    components?: Partial<IGridColumnHeaderRendererHeaderContentComponents>;
+}
+
+interface IGridUiColumnHeaderLabelProps {
+    /** What the column is called. */
+    name?: string;
+    components?: Partial<IGridColumnHeaderRendererHeaderLabelComponents>;
+}
+
+interface IGridUiColumnHeaderRequiredMarkerProps {
+    /** Whether the column asks for a value. Without one there is nothing to say. */
+    isRequired?: boolean;
+    className?: string;
+    components?: Partial<IGridColumnHeaderRendererRequiredMarkerComponents>;
+}
+
+interface IGridUiColumnHeaderPrefixProps {
+    /** Which edge the column reads from. */
+    alignment?: IAlignment;
+    /** Put on the container, alongside its own class. */
+    className?: string;
+    children?: React.ReactNode;
+    components?: Partial<IGridColumnHeaderRendererHeaderPrefixComponents>;
+}
+
+interface IGridUiColumnHeaderSuffixProps {
+    children?: React.ReactNode;
+    components?: Partial<IGridColumnHeaderRendererHeaderSuffixComponents>;
+}
+
+interface IGridUiColumnHeaderMenuProps {
+    /** What the menu offers. Nothing to offer is nothing to draw. */
+    groups?: IUiCommandGroup[];
+    /** The element the menu is drawn against. */
+    anchor?: HTMLElement;
+    onDismiss: () => void;
+    components?: Partial<IGridColumnHeaderRendererHeaderMenuComponents>;
+}
+
+/** What a loading row's placeholder is handed. */
+type IGridUiRowLoadingRenderProps = IUiShimmerRenderProps;
+
+/** The replaceable pieces of a row that is loading. */
+interface IGridUiRowLoadingComponents2 {
+    /** The row's stand-in; defaults to \`Grid.Ui.Row.Loading.Shimmer\`. */
+    onRender: (props: IGridUiRowLoadingRenderProps) => JSX.Element | null;
+}
+
+interface IGridUiRowLoadingProps {
+    components?: Partial<IGridUiRowLoadingComponents2>;
+}
+
+/** What a failed row is handed. */
+interface IGridUiRowErrorRenderProps {
+    className: string;
+    /** What went wrong. */
+    message: string;
+}
+
+/** The replaceable pieces of a row that failed. */
+interface IGridUiRowErrorComponents2 {
+    /** What says what went wrong; defaults to \`Grid.Ui.Row.Error.MessageBar\`. */
+    onRender: (props: IGridUiRowErrorRenderProps) => JSX.Element | null;
+}
+
+interface IGridUiRowErrorProps {
+    /** What went wrong. */
+    message: string;
+    components?: Partial<IGridUiRowErrorComponents2>;
+}
+
+/** One link of a value: an address it navigates to, a click it runs, or neither. */
+interface IGridUiValueRendererLink {
+    text: string;
+    href?: string;
+    onClick?: () => void;
+}
+
+/** One option, as this component needs it. */
+interface IGridUiValueRendererOptionSetOption2 {
+    /** What it reads as. */
+    label: string;
+    /** What identifies it, and what tells it apart from the others across renders. */
+    value?: string | number;
+    /** The colour it is drawn in. Without one it is drawn in the colour of whatever holds it. */
+    color?: string;
+}
+
+/** What a value is drawn as. */
+type IGridUiValueRendererValue = {
+    type: 'placeholder';
+    text: string;
+} | {
+    type: 'text';
+    text: string;
+} | {
+    type: 'link';
+    link: IGridUiValueRendererLink;
+} | {
+    type: 'lookup';
+    links: (IGridUiValueRendererLink & {
+        key: string;
+    })[];
+} | {
+    type: 'file';
+    file: IFileValue;
+    isImage: boolean;
+} | {
+    type: 'options';
+    options: IGridUiValueRendererOptionSetOption2[];
+};
+
+/** An icon drawn before or after a value. */
+interface IGridUiValueRendererAffixIcon {
+    iconName?: string;
+    /** An image drawn in place of a named icon. */
+    iconUrl?: string;
+    title?: string;
+}
+
+interface IGridUiValueRendererTextProps2 {
+    text: string | null;
+    isMultiline?: boolean;
+    /** Whether this is a placeholder for an empty value. */
+    isPlaceholder?: boolean;
+}
+
+interface IGridUiValueRendererLinkProps2 {
+    text: string | null;
+    /** Where it navigates to. Without one it is a link that only calls back. */
+    href?: string;
+    onClick?: () => void;
+    isMultiline?: boolean;
+}
+
+interface IGridUiValueRendererLookupProps2 {
+    children: JSX.Element[];
+}
+
+interface IGridUiValueRendererFileProps2 {
+    file: IFileValue;
+    /** Whether it is drawn as a picture of itself. */
+    isImage: boolean;
+}
+
+/** What an option renderer is handed. */
+interface IGridUiValueRendererOptionSetOptionRenderProps {
+    option: IGridUiValueRendererOptionSetOption2;
+}
+
+/** The replaceable pieces of an option set. */
+interface IGridUiValueRendererOptionSetComponents2 {
+    /** What the options are drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** One option; defaults to \`Grid.Ui.ValueRenderer.OptionSet.Option\`. */
+    onRenderOption: (props: IGridUiValueRendererOptionSetOptionRenderProps) => JSX.Element;
+}
+
+/** What the affix icon slot is handed. */
+interface IGridUiValueRendererAffixIconRenderProps {
+    className: string;
+    /** Which side of the value it sits on. */
+    position: 'prefix' | 'suffix';
+    iconName?: string;
+    /** An image drawn in place of a named icon. */
+    iconUrl?: string;
+    title?: string;
+}
+
+/** The replaceable pieces of an icon beside a value. */
+interface IGridUiValueRendererAffixIconComponents {
+    /** Defaults to \`Grid.Ui.ValueRenderer.AffixIcon.Icon\`. */
+    onRender: (props: IGridUiValueRendererAffixIconRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of a value. */
+interface IGridUiValueRendererComponents2 {
+    /** The box the value sits in; its \`children\` are the icons and the value. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** A text value, or an empty value's stand-in; defaults to \`Grid.Ui.ValueRenderer.Text\`. */
+    onRenderText: (props: IGridUiValueRendererTextProps2) => JSX.Element;
+    /** One link to an address, a record or nothing; defaults to \`Grid.Ui.ValueRenderer.Link\`. */
+    onRenderLink: (props: IGridUiValueRendererLinkProps2) => JSX.Element;
+    /** What holds a lookup's links; defaults to \`Grid.Ui.ValueRenderer.Lookup\`. */
+    onRenderLookup: (props: IGridUiValueRendererLookupProps2) => JSX.Element;
+    /** Defaults to \`Grid.Ui.ValueRenderer.File\`. */
+    onRenderFile: (props: IGridUiValueRendererFileProps2) => JSX.Element;
+    /** The options of an option set value drawn as tags. */
+    options?: Partial<IGridUiValueRendererOptionSetComponents2>;
+    /** The icons before and after the value. */
+    affixIcon?: Partial<IGridUiValueRendererAffixIconComponents>;
+}
+
+interface IGridUiValueRendererProps {
+    value: IGridUiValueRendererValue;
+    /** Which edge the value reads from; defaults to \`'left'\`. */
+    alignment?: IAlignment;
+    /** Whether the value wraps onto as many lines as it needs. */
+    isMultiline?: boolean;
+    prefixIcon?: IGridUiValueRendererAffixIcon;
+    suffixIcon?: IGridUiValueRendererAffixIcon;
+    className?: string;
+    components?: Partial<IGridUiValueRendererComponents2>;
+}
+
+interface IGridUiValueRendererAffixIconProps extends IGridUiValueRendererAffixIcon {
+    position: 'prefix' | 'suffix';
+    components?: Partial<IGridUiValueRendererAffixIconComponents>;
+}
+
+interface IGridUiValueRendererOptionSetProps {
+    /** The options to draw, in the order they should read. */
+    options: IGridUiValueRendererOptionSetOption2[];
+    /** How they sit in the space they are given. Left, unless told otherwise. */
+    alignment?: IAlignment;
+    components?: Partial<IGridUiValueRendererOptionSetComponents2>;
+}
+
+type IWrapCompactProviderProps = React.HTMLAttributes<HTMLDivElement>;
+
+/** The replaceable pieces of the header. */
+interface IDatasetControlHeaderComponents {
+    /** The box of the header, which turns its parts compact once they no longer fit on one line. */
+    onRender: (props: IWrapCompactProviderProps) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.Header\`. */
+interface IDatasetControlHeaderProps {
+    /** \`Header.Start\` and \`Header.End\`. */
+    children?: React.ReactNode;
+    /** Added to the header's box. */
+    className?: string;
+    /** Replacements for the header's slots. */
+    components?: Partial<IDatasetControlHeaderComponents>;
+}
+
+/** The replaceable pieces of the header's start region. */
+interface IDatasetControlHeaderStartComponents {
+    /** The box of the header's start region. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.Header.Start\`. */
+interface IDatasetControlHeaderStartProps {
+    /** The parts drawn against the left. */
+    children?: React.ReactNode;
+    /** Added to the region's box. */
+    className?: string;
+    /** Replacements for the region's slots. */
+    components?: Partial<IDatasetControlHeaderStartComponents>;
+}
+
+/** The replaceable pieces of the header's end region. */
+interface IDatasetControlHeaderEndComponents {
+    /** The box of the header's end region. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.Header.End\`. */
+interface IDatasetControlHeaderEndProps {
+    /** The parts drawn against the right. */
+    children?: React.ReactNode;
+    /** Added to the region's box. */
+    className?: string;
+    /** Replacements for the region's slots. */
+    components?: Partial<IDatasetControlHeaderEndComponents>;
+}
+
+/** The replaceable pieces of the body. */
+interface IDatasetControlBodyComponents {
+    /** The box of the body. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.Body\`. */
+interface IDatasetControlBodyProps {
+    /** What shows the records, such as a grid. */
+    children?: React.ReactNode;
+    /** Added to the body's box. */
+    className?: string;
+    /** Replacements for the body's slots. */
+    components?: Partial<IDatasetControlBodyComponents>;
+}
+
+/** The replaceable pieces of the footer. */
+interface IDatasetControlFooterComponents {
+    /** The box of the footer. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.Footer\`. */
+interface IDatasetControlFooterProps {
+    /** \`Footer.Start\` and \`Footer.End\`. */
+    children?: React.ReactNode;
+    /** Added to the footer's box. */
+    className?: string;
+    /** Replacements for the footer's slots. */
+    components?: Partial<IDatasetControlFooterComponents>;
+}
+
+/** The replaceable pieces of the footer's start region. */
+interface IDatasetControlFooterStartComponents {
+    /** The box of the footer's start region. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.Footer.Start\`. */
+interface IDatasetControlFooterStartProps {
+    /** The parts drawn against the left. */
+    children?: React.ReactNode;
+    /** Added to the region's box. */
+    className?: string;
+    /** Replacements for the region's slots. */
+    components?: Partial<IDatasetControlFooterStartComponents>;
+}
+
+/** The replaceable pieces of the footer's end region. */
+interface IDatasetControlFooterEndComponents {
+    /** The box of the footer's end region. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.Footer.End\`. */
+interface IDatasetControlFooterEndProps {
+    /** The parts drawn against the right. */
+    children?: React.ReactNode;
+    /** Added to the region's box. */
+    className?: string;
+    /** Replacements for the region's slots. */
+    components?: Partial<IDatasetControlFooterEndComponents>;
+}
+
+/** What the view switcher is handed. */
+type IDatasetControlViewSwitcherRenderProps = IUiMenuButtonRenderProps;
+
+/** The replaceable pieces of the view switcher. */
+interface IDatasetControlViewSwitcherComponents2 {
+    /** The menu button; its \`groups\` are the views, then the commands. */
+    onRender: (props: IDatasetControlViewSwitcherRenderProps) => JSX.Element | null;
+}
+
+/** Replacements for the view switcher's slots, and for the pieces inside it by name. */
+type IDatasetControlViewSwitcherComponents = Partial<IDatasetControlViewSwitcherComponents2>;
+
+/** Props for \`DatasetControl.ViewSwitcher\`. */
+interface IDatasetControlViewSwitcherAdapterProps {
+    /** Replacements for the switcher's pieces. */
+    components?: IDatasetControlViewSwitcherComponents;
+    /** What adds to the switcher, such as \`DatasetControl.UserQueries\`. */
+    children?: React.ReactNode;
+    /** Offers Set as default for the views \`onLoad\`'s store listed; read once, at mount. */
+    enableSetDefault?: boolean;
+}
+
+/** Props for \`DatasetControl.Ribbon\`; reach the ribbon through \`control.parts.get('ribbon')\`. */
+interface IDatasetControlRibbonProps extends Omit<IRibbonProps, 'onSetup' | 'align'> {
+    /** Adds Refresh, which asks first when there are unsaved changes; defaults to \`true\`. */
+    enableRefresh?: boolean;
+    /** Adds Save while there are unsaved changes; defaults to \`true\`. */
+    enableSave?: boolean;
+    /** Adds Discard changes while there are unsaved changes; defaults to \`true\`. */
+    enableDiscard?: boolean;
+}
+
+/** What the box around the quick find is handed. */
+interface IDatasetControlQuickFindRenderProps {
+    className: string;
+    /** The box the callout points at. */
+    rootRef?: React.RefObject<HTMLDivElement>;
+    children?: React.ReactNode;
+    /** Set when focus leaving the box folds the field away. */
+    onFocusLeave?: () => void;
+}
+
+/** What the search field is handed. */
+interface IDatasetControlQuickFindTextFieldRenderProps {
+    className: string;
+    text: string;
+    placeholder: string;
+    disabled: boolean;
+    autoFocus: boolean;
+    onTextChange: (text: string) => void;
+    onSearch: () => void;
+    /** Set while there is a query to clear. */
+    onClear?: () => void;
+    onClick: () => void;
+    onBlur: () => void;
+}
+
+/** What the quick find's compact button is handed. */
+interface IDatasetControlQuickFindCompactButtonRenderProps {
+    className: string;
+    /** The tooltip and accessible name. */
+    text: string;
+    /** Whether the folded field holds a query. */
+    hasValue: boolean;
+    disabled?: boolean;
+    onExpand: () => void;
+}
+
+/** The replaceable pieces of the quick find's compact button. */
+interface IDatasetControlQuickFindCompactButtonComponents {
+    /** The button; defaults to \`DatasetControl.Ui.QuickFind.CompactButton.IconButton\`. */
+    onRender: (props: IDatasetControlQuickFindCompactButtonRenderProps) => JSX.Element | null;
+}
+
+/** What the warning's icon is handed. */
+interface IDatasetControlQuickFindWarningIconRenderProps {
+    className: string;
+}
+
+/** What the warning's text is handed. */
+interface IDatasetControlQuickFindWarningTextRenderProps {
+    className: string;
+    text: string;
+}
+
+/** The replaceable pieces of the wildcard warning. */
+interface IDatasetControlQuickFindLikeWarningComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.Ui.QuickFind.Callout.LikeWarning.Icon\`. */
+    onRenderIcon: (props: IDatasetControlQuickFindWarningIconRenderProps) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.Ui.QuickFind.Callout.LikeWarning.Text\`. */
+    onRenderText: (props: IDatasetControlQuickFindWarningTextRenderProps) => JSX.Element | null;
+}
+
+/** What the sentence above the columns is handed. */
+interface IDatasetControlQuickFindListDescriptionRenderProps {
+    className: string;
+    start: string;
+    /** The operator between the columns, drawn bold. */
+    operator: string;
+    end: string;
+}
+
+/** What one column a search matches on is handed. */
+interface IDatasetControlQuickFindListColumnRenderProps {
+    className: string;
+    /** The column's display name. */
+    text: string;
+    columnName: string;
+}
+
+/** The replaceable pieces of the columns the quick find searches. */
+interface IDatasetControlQuickFindColumnListComponents {
+    /** The box holding the sentence and the columns. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The sentence; defaults to \`DatasetControl.Ui.QuickFind.Callout.ColumnList.Description\`. */
+    onRenderDescription: (props: IDatasetControlQuickFindListDescriptionRenderProps) => JSX.Element | null;
+    /** One column; defaults to \`DatasetControl.Ui.QuickFind.Callout.ColumnList.Column\`. */
+    onRenderColumn: (props: IDatasetControlQuickFindListColumnRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the quick find callout. */
+interface IDatasetControlQuickFindCalloutComponents {
+    /** The callout itself; defaults to \`DatasetControl.Ui.QuickFind.Callout.Popup\`. */
+    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** Shown instead of the columns while the query starts with a wildcard. */
+    likeWarning?: Partial<IDatasetControlQuickFindLikeWarningComponents>;
+    /** Replacements for the columns' slots. */
+    columnList?: Partial<IDatasetControlQuickFindColumnListComponents>;
+}
+
+/** The replaceable pieces of the quick find. */
+interface IDatasetControlQuickFindComponents {
+    /** The box the callout points at; defaults to \`DatasetControl.Ui.QuickFind.Box\`. */
+    onRender: (props: IDatasetControlQuickFindRenderProps) => JSX.Element | null;
+    /** The search field; defaults to \`DatasetControl.Ui.QuickFind.TextField\`. */
+    onRenderTextField: (props: IDatasetControlQuickFindTextFieldRenderProps) => JSX.Element | null;
+    /** The search button drawn in place of the field while the quick find is compact. */
+    compact?: Partial<IDatasetControlQuickFindCompactButtonComponents>;
+    /** What explains how the search matches, under the field. */
+    callout?: Partial<IDatasetControlQuickFindCalloutComponents>;
+}
+
+/** Props for \`DatasetControl.QuickFind\`. */
+interface IDatasetControlQuickFindAdapterProps {
+    /** Replacements for the quick find's slots. */
+    components?: Partial<IDatasetControlQuickFindComponents>;
+}
+
+interface IDatasetControlNotificationsNotificationBarProps {
+    components?: Partial<INotificationMessageBarComponents>;
+}
+
+/** The page a paging button moves to. */
+type IDatasetControlPaginationTarget = 'first' | 'previous' | 'next' | 'last';
+
+/** What a paging button is handed. */
+interface IDatasetControlPaginationButtonRenderProps {
+    className: string;
+    target: IDatasetControlPaginationTarget;
+    title: string;
+    disabled: boolean;
+    onMove: () => void;
+}
+
+/** Everything the page number field's \`onRender\` needs to draw it. */
+interface IDatasetControlPaginationPageNumberFieldRenderProps {
+    /** The field's look. */
+    className: string;
+    /** What the field shows: the current page, or what the user is typing. */
+    text: string;
+    /** The current page, counted from 1. */
+    pageNumber: number;
+    /** Names the field for screen readers. */
+    ariaLabel: string;
+    disabled?: boolean;
+    /** Call with every edit of the text. */
+    onTextChange: (text: string) => void;
+    /** Call when the user confirms, such as on Enter or blur; goes to the typed page. */
+    onCommit: () => void;
+    /** Call when the user backs out, such as on Escape; restores the current page. */
+    onCancel: () => void;
+}
+
+/** The replaceable pieces of the page number field. */
+interface IDatasetControlPaginationPageNumberFieldComponents {
+    /** The field; defaults to \`DatasetControl.Ui.Pagination.PageNumberField.TextField\`. */
+    onRender: (props: IDatasetControlPaginationPageNumberFieldRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the pagination. */
+interface IDatasetControlPaginationComponents {
+    /** The box holding the buttons and the page number. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** First, previous, next or last; defaults to \`DatasetControl.Ui.Pagination.Button\`. */
+    onRenderButton: (props: IDatasetControlPaginationButtonRenderProps) => JSX.Element | null;
+    /** The box holding the page text, the page number field and the page count. */
+    onRenderPageNumber: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The text before the page number field. */
+    onRenderPageText: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
+    /** The text after the page number field; not drawn when the count is unknown. */
+    onRenderPageCount: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
+    /** The slots of the page number field. */
+    pageNumberField?: Partial<IDatasetControlPaginationPageNumberFieldComponents>;
+}
+
+/** Props for \`DatasetControl.Pagination\`. */
+interface IDatasetControlPaginationAdapterProps {
+    /** Replacements for the pagination's slots. */
+    components?: Partial<IDatasetControlPaginationComponents>;
+}
+
+/** What the page size switcher is handed. */
+type IDatasetControlPageSizeSwitcherRenderProps = IUiMenuButtonRenderProps;
+
+/** The replaceable pieces of the page size switcher. */
+interface IDatasetControlPageSizeSwitcherComponents {
+    /** The menu button; its one group holds the page sizes. */
+    onRender: (props: IDatasetControlPageSizeSwitcherRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.PageSizeSwitcher\`. */
+interface IDatasetControlPageSizeSwitcherAdapterProps {
+    /** The sizes the menu offers; read once, at mount. */
+    pageSizes?: number[];
+    /** Replacements for the switcher's slots. */
+    components?: Partial<IDatasetControlPageSizeSwitcherComponents>;
+}
+
+/** What the empty state's icon is handed. */
+interface IDatasetControlEmptyStateIconRenderProps {
+    className: string;
+}
+
+/** What the empty state's message is handed. */
+interface IDatasetControlEmptyStateTextRenderProps {
+    className: string;
+    text: string;
+}
+
+/** The replaceable pieces of the empty state. */
+interface IDatasetControlEmptyStateComponents {
+    /** What the icon and the message are drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** What is drawn above the message; defaults to \`DatasetControl.Ui.EmptyState.Icon\`. */
+    onRenderIcon: (props: IDatasetControlEmptyStateIconRenderProps) => JSX.Element | null;
+    /** What says there is nothing to show; defaults to \`DatasetControl.Ui.EmptyState.Text\`. */
+    onRenderText: (props: IDatasetControlEmptyStateTextRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`DatasetControl.EmptyState\`. */
+interface IDatasetControlEmptyStateProps {
+    /** What shows the records while there are some. */
+    children?: React.ReactNode;
+    /** Replacements for the empty state's slots. */
+    components?: Partial<IDatasetControlEmptyStateComponents>;
+}
+
+/** What a header button is handed. */
+interface IDatasetControlEditColumnsHeaderButtonRenderProps {
+    className: string;
+    text: string;
+    iconName: string;
+    /** Whether only the icon is drawn, with the text as a tooltip. */
+    isCompact: boolean;
+    disabled?: boolean;
+    onClick: () => void;
+}
+
+/** The replaceable pieces of a header button. */
+interface IDatasetControlEditColumnsHeaderButtonComponents {
+    /** The button; defaults to \`DatasetControl.Ui.Header.Button.CommandButton\`. */
+    onRender: (props: IDatasetControlEditColumnsHeaderButtonRenderProps) => JSX.Element | null;
+}
+
+/** What the column editor's panel is handed. */
+interface IDatasetControlEditColumnsPanelRenderProps {
+    title: string;
+    /** What a click outside the panel is told apart from a layer opened over it by. */
+    contentRef: React.RefObject<HTMLDivElement>;
+    /** The content. */
+    children?: React.ReactNode;
+    /** The save and cancel buttons. */
+    footer: React.ReactNode;
+    /** Closes the panel without saving. */
+    onDismiss: () => void;
+}
+
+/** What the panel's content is handed. */
+interface IDatasetControlEditColumnsPanelContentRenderProps {
+    className: string;
+    contentRef: React.RefObject<HTMLDivElement>;
+    /** The commands, the selectors and the column list. */
+    children?: React.ReactNode;
+}
+
+/** What the commands above the selectors are handed. */
+interface IDatasetControlEditColumnsPanelCommandsRenderProps {
+    className: string;
+    commands: IUiCommand[];
+}
+
+/** What the save button is handed. */
+interface IDatasetControlEditColumnsSaveButtonRenderProps {
+    text: string;
+    disabled?: boolean;
+    onSave: () => void;
+}
+
+/** What the cancel button is handed. */
+interface IDatasetControlEditColumnsCancelButtonRenderProps {
+    text: string;
+    onCancel: () => void;
+}
+
+/** The replaceable pieces of the panel's footer. */
+interface IDatasetControlEditColumnsPanelFooterComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.Ui.EditColumns.Panel.Footer.SaveButton\`. */
+    onRenderSaveButton: (props: IDatasetControlEditColumnsSaveButtonRenderProps) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.Ui.EditColumns.Panel.Footer.CancelButton\`. */
+    onRenderCancelButton: (props: IDatasetControlEditColumnsCancelButtonRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the column editor's panel. */
+interface IDatasetControlEditColumnsPanelComponents {
+    /** The panel; defaults to \`DatasetControl.Ui.EditColumns.Panel.Drawer\`. */
+    onRender: (props: IDatasetControlEditColumnsPanelRenderProps) => JSX.Element | null;
+    onRenderContent: (props: IDatasetControlEditColumnsPanelContentRenderProps) => JSX.Element | null;
+    /** Above the selectors; defaults to \`DatasetControl.Ui.EditColumns.Panel.Commands\`. */
+    onRenderCommands: (props: IDatasetControlEditColumnsPanelCommandsRenderProps) => JSX.Element | null;
+    /** The save and cancel buttons. */
+    footer?: Partial<IDatasetControlEditColumnsPanelFooterComponents>;
+}
+
+/** What the label above the selector is handed. */
+interface IDatasetControlEditColumnsSelectorLabelRenderProps {
+    className: string;
+    text: string;
+}
+
+/** What one option of a picker is handed. */
+interface IDatasetControlEditColumnsSelectorOptionRenderProps<TOption> {
+    className: string;
+    /** The option itself. */
+    option: TOption;
+    /** What the option shows. */
+    text: string;
+    /** What the option says when pointed at. */
+    tooltip: string;
+}
+
+/** The replaceable pieces of a column editor's selector. */
+interface IDatasetControlEditColumnsSelectorComponents<TOption> {
+    /** What the label and the select are drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.Ui.EditColumns.Selector.Label\`. */
+    onRenderLabel: (props: IDatasetControlEditColumnsSelectorLabelRenderProps) => JSX.Element | null;
+    /** Wraps the select itself, e.g. to draw something next to it. */
+    onRenderSelector: (props: {
+        children: React.ReactNode;
+    }) => JSX.Element | null;
+    /** One option; defaults to \`DatasetControl.Ui.EditColumns.Selector.Option\`. */
+    onRenderOption: (props: IDatasetControlEditColumnsSelectorOptionRenderProps<TOption>) => JSX.Element | null;
+}
+
+/** What the column list is handed. */
+interface IDatasetControlEditColumnsColumnListRenderProps {
+    className: string;
+    rootRef: React.RefObject<HTMLDivElement>;
+    children: React.ReactNode;
+}
+
+/** What a draggable column is handed. */
+interface IDatasetControlEditColumnsListColumnRenderProps {
+    className: string;
+    columnName: string;
+    /** The element dragged. */
+    rootRef: (element: HTMLElement | null) => void;
+    /** Where the drag has moved it. */
+    style: React.CSSProperties;
+    /** What makes the element draggable, spread onto it. */
+    dragProps: React.HTMLAttributes<HTMLElement>;
+    children: React.ReactNode;
+}
+
+/** What a column's name is handed. */
+interface IDatasetControlEditColumnsColumnTextRenderProps {
+    className: string;
+    text: string;
+}
+
+/** What a column's commands are handed. */
+interface IDatasetControlEditColumnsColumnCommandsRenderProps {
+    className: string;
+    commands: IUiCommand[];
+}
+
+/** The replaceable pieces of a column in the list. */
+interface IDatasetControlEditColumnsListColumnComponents {
+    /** Defaults to \`DatasetControl.Ui.EditColumns.ColumnList.Column.Box\`. */
+    onRender: (props: IDatasetControlEditColumnsListColumnRenderProps) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.Ui.EditColumns.ColumnList.Column.Text\`. */
+    onRenderText: (props: IDatasetControlEditColumnsColumnTextRenderProps) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.Ui.EditColumns.ColumnList.Column.Commands\`. */
+    onRenderCommands: (props: IDatasetControlEditColumnsColumnCommandsRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the column list. */
+interface IDatasetControlEditColumnsColumnListComponents {
+    /** What the columns are drawn in, and what is scrolled to a column. */
+    onRender: (props: IDatasetControlEditColumnsColumnListRenderProps) => JSX.Element | null;
+    /** Each draggable column. */
+    column?: Partial<IDatasetControlEditColumnsListColumnComponents>;
+}
+
+/** Replacements for the pieces of the column editor. */
+interface IDatasetControlEditColumnsComponents {
+    /** The button that opens the editor. */
+    button?: Partial<IDatasetControlEditColumnsHeaderButtonComponents>;
+    /** The panel the editor sits in. */
+    panel?: Partial<IDatasetControlEditColumnsPanelComponents>;
+    /** The picker of the entity columns are added from. */
+    scopeSelector?: Partial<IDatasetControlEditColumnsSelectorComponents<IAvailableRelatedColumn>>;
+    /** The picker of the column to add. */
+    columnSelector?: Partial<IDatasetControlEditColumnsSelectorComponents<IColumn>>;
+    /** The list of the chosen columns. */
+    columnList?: Partial<IDatasetControlEditColumnsColumnListComponents>;
+    /** How a failed column or scope load looks. */
+    errorMessage?: Partial<IErrorMessageBarComponents>;
+}
+
+/** Props for \`DatasetControl.EditColumns\`; the columns and related entities it offers come from the provider. */
+interface IDatasetControlEditColumnsAdapterProps {
+    /** Replacements for the editor's pieces. */
+    components?: IDatasetControlEditColumnsComponents;
+}
+
+/** What the manage views panel is handed. */
+interface IDatasetControlUserQueriesManageViewsPanelRenderProps {
+    className: string;
+    title: string;
+    /** What lists the views. */
+    children?: React.ReactNode;
+    /** The close button. */
+    footer: React.ReactNode;
+    onDismiss: () => void;
+}
+
+/** What the panel's close button is handed. */
+interface IDatasetControlUserQueriesCloseButtonRenderProps {
+    text: string;
+    onClose: () => void;
+}
+
+/** The replaceable pieces of the panel the user's views are managed in. */
+interface IDatasetControlUserQueriesManageViewsPanelComponents {
+    /** The panel; defaults to \`DatasetControl.UserQueries.Ui.ManageViewsPanel.Drawer\`. */
+    onRender: (props: IDatasetControlUserQueriesManageViewsPanelRenderProps) => JSX.Element | null;
+    /** Defaults to \`DatasetControl.UserQueries.Ui.ManageViewsPanel.CloseButton\`. */
+    onRenderCloseButton: (props: IDatasetControlUserQueriesCloseButtonRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the container. */
+interface IDatasetControlUserQueriesContainerComponents {
+    /** The control's outer box. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** What the placeholder is shaped like. */
+interface IDatasetControlUserQueriesSkeletonShimmerProps {
+    /** Container height. Left unset, the placeholder is as tall as its rows. */
+    height?: string;
+    /** Flex spec per column, the first of which is drawn as a control column. Defaults to the six columns */
+    columns?: string[];
+    /** How many rows the placeholder draws. */
+    rowCount?: number;
+    /** The ribbon above the columns. */
+    showHeader?: boolean;
+    /** The bar below the rows, where a record count and the pagination sit. */
+    showFooter?: boolean;
+}
+
+/** The replaceable pieces of the skeleton. */
+interface IDatasetControlUserQueriesSkeletonComponents {
+    /** The placeholder itself; defaults to \`DatasetControl.Ui.Skeleton.Shimmer\`. */
+    onRender: (props: IDatasetControlUserQueriesSkeletonShimmerProps) => JSX.Element | null;
+}
+
+/** Replacements for what the host and the root draw. */
+interface IDatasetControlComponents extends Partial<Omit<IRuntimeHostComponents, 'container' | 'placeholder'>> {
+    /** The control's box, which the runtime is drawn in. */
+    container?: Partial<IDatasetControlUserQueriesContainerComponents>;
+    /** What stands in for the parts while the provider loads. */
+    skeleton?: Partial<IDatasetControlUserQueriesSkeletonComponents>;
+}
+
+/** Replacements for what the Manage views panel draws. */
+interface IDatasetControlUserQueriesManageViewsComponents {
+    /** The control the views are listed in, and its parts by name. */
+    datasetControl?: IDatasetControlComponents & {
+        header?: Partial<IDatasetControlHeaderComponents>;
+        body?: Partial<IDatasetControlBodyComponents>;
+        footer?: Partial<IDatasetControlFooterComponents>;
+        ribbon?: IRibbonComponents;
+        quickFind?: Partial<IDatasetControlQuickFindComponents>;
+        pagination?: Partial<IDatasetControlPaginationComponents>;
+    };
+    /** The grid of the views. */
+    grid?: IGridComponents;
+}
+
+/** Replacements for the user queries' UI. */
+interface IUserQueriesComponents {
+    manageViewsPanel?: Partial<IDatasetControlUserQueriesManageViewsPanelComponents>;
+    /** What the panel holds: the control the views are listed in, and its grid. */
+    manageViews?: IDatasetControlUserQueriesManageViewsComponents;
+}
+
+/** Props for \`DatasetControl.UserQueries\`. */
+interface IUserQueriesProps {
+    components?: IUserQueriesComponents;
+}
+
+interface IDatasetControlUserQueriesManageViewsProps {
+    components?: IDatasetControlUserQueriesManageViewsComponents;
+}
+
+interface IDatasetControlUserQueriesManageViewsRibbonProps {
+    userQueries: any;
+    components?: IRibbonComponents;
+}
+
+/** Props for the panel the user's views are managed in, as plain UI. */
+interface IDatasetControlUserQueriesUiManageViewsPanelProps {
+    title: string;
+    closeText: string;
+    /** What lists the views. */
+    children?: React.ReactNode;
+    /** Called by the close button and on closing the panel. */
+    onDismiss: () => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlUserQueriesManageViewsPanelComponents>;
+}
+
+/** Props for the control's outer box, as plain UI. */
+interface IDatasetControlUiContainerProps {
+    /** The skeleton, the error or the parts. */
+    children?: React.ReactNode;
+    /** \`'100%'\` fills the parent; the content's height when left out. */
+    height?: string;
+    /** Added to the box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlUserQueriesContainerComponents>;
+}
+
+/** Props for the placeholder shown while the control loads. */
+interface IDatasetControlUiSkeletonProps extends IDatasetControlUserQueriesSkeletonShimmerProps {
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlUserQueriesSkeletonComponents>;
+}
+
+/** Props for the header, as plain UI. */
+interface IDatasetControlUiHeaderProps {
+    /** The start and end regions. */
+    children?: React.ReactNode;
+    /** Insets the row from the edges, for a control that fills its parent. */
+    isPadded?: boolean;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlHeaderComponents>;
+}
+
+/** Props for the header's start region, as plain UI. */
+interface IDatasetControlUiHeaderStartProps {
+    /** The parts drawn against the left. */
+    children?: React.ReactNode;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlHeaderStartComponents>;
+}
+
+/** Props for the header's end region, as plain UI. */
+interface IDatasetControlUiHeaderEndProps {
+    /** The parts drawn against the right. */
+    children?: React.ReactNode;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlHeaderEndComponents>;
+}
+
+/** Props for a button in the header. */
+interface IDatasetControlUiHeaderButtonProps {
+    /** The button's text. */
+    text: string;
+    /** The Fluent icon's name. */
+    iconName: string;
+    onClick: () => void;
+    disabled?: boolean;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlEditColumnsHeaderButtonComponents>;
+}
+
+/** Props for the body, as plain UI. */
+interface IDatasetControlUiBodyProps {
+    /** What shows the records. */
+    children?: React.ReactNode;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlBodyComponents>;
+}
+
+/** Props for the footer, as plain UI. */
+interface IDatasetControlUiFooterProps {
+    /** The start and end regions. */
+    children?: React.ReactNode;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlFooterComponents>;
+}
+
+/** Props for the footer's start region, as plain UI. */
+interface IDatasetControlUiFooterStartProps {
+    /** The parts drawn against the left. */
+    children?: React.ReactNode;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlFooterStartComponents>;
+}
+
+/** Props for the footer's end region, as plain UI. */
+interface IDatasetControlUiFooterEndProps {
+    /** The parts drawn against the right. */
+    children?: React.ReactNode;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlFooterEndComponents>;
+}
+
+/** Props for the view switcher, as plain UI. */
+interface IDatasetControlUiViewSwitcherProps {
+    /** The current view's name. */
+    text: string;
+    /** The views under their group titles, then the commands under no title. */
+    groups: IUiCommandGroup[];
+    /** The view drawn as the current one. */
+    selectedKey?: string;
+    /** Called as the menu opens. */
+    onMenuOpen?: () => void;
+    disabled?: boolean;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlViewSwitcherComponents2>;
+}
+
+/** The strings of the quick find's callout. */
+interface IDatasetControlUiQuickFindLabels {
+    /** Shown when the query starts with \`*\`. */
+    leadingWildcardWarning: string;
+    /** The start of the sentence above the columns. */
+    columnsHintStart: string;
+    /** The bold operator between the columns. */
+    columnsHintOperator: string;
+    /** The end of the sentence above the columns. */
+    columnsHintEnd: string;
+}
+
+/** Props for the quick find, as plain UI. */
+interface IDatasetControlUiQuickFindProps {
+    /** The query in the field. */
+    value: string;
+    /** Shown while the field is empty. */
+    placeholder: string;
+    /** The columns a search matches on; the field is disabled without any. */
+    columns: IColumn[];
+    /** Whether the query starts with a wildcard, which the callout warns about. */
+    isLikeQuery: boolean;
+    /** Disables the field. */
+    disabled?: boolean;
+    /** The callout's strings. */
+    labels: IDatasetControlUiQuickFindLabels;
+    /** Called with what the user typed. */
+    onChange: (value: string) => void;
+    /** Called on Enter and by the search button. */
+    onSearch: () => void;
+    /** Called by the clear button. */
+    onClear: () => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlQuickFindComponents>;
+}
+
+/** Props for the callout that explains how the search matches. */
+interface IDatasetControlUiQuickFindCalloutProps {
+    /** The element the callout points at. */
+    anchor: React.RefObject<HTMLElement>;
+    /** The columns a search matches on. */
+    columns: IColumn[];
+    /** Whether to show the wildcard warning instead of the columns. */
+    isLikeQuery: boolean;
+    /** The callout's strings. */
+    labels: IDatasetControlUiQuickFindLabels;
+    /** Called when the callout closes. */
+    onDismiss: () => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlQuickFindCalloutComponents>;
+}
+
+interface IDatasetControlUiQuickFindCalloutColumnListProps {
+    /** The columns a search matches on. */
+    columns: IColumn[];
+    labels: IDatasetControlUiQuickFindLabels;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlQuickFindColumnListComponents>;
+}
+
+interface IDatasetControlUiQuickFindCalloutLikeWarningProps {
+    text: string;
+    components?: Partial<IDatasetControlQuickFindLikeWarningComponents>;
+}
+
+/** Props for the button the quick find draws while it is compact. */
+interface IDatasetControlUiQuickFindCompactButtonProps {
+    /** The button's tooltip and accessible name. */
+    text: string;
+    /** Whether the field holds a query, which the button marks with a dot. */
+    hasValue?: boolean;
+    /** Disables the button. */
+    disabled?: boolean;
+    /** Expands the search field. */
+    onClick: () => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlQuickFindCompactButtonComponents>;
+}
+
+/** The strings of the pagination, as plain UI. */
+interface IDatasetControlUiPaginationLabels {
+    /** The first page button's tooltip. */
+    firstPageTooltip: string;
+    /** The previous page button's tooltip. */
+    previousPageTooltip: string;
+    /** The next page button's tooltip. */
+    nextPageTooltip: string;
+    /** The last page button's tooltip. */
+    lastPageTooltip: string;
+    /** The text before the page number field. */
+    page: string;
+    /** The text after the page number field, e.g. "of 52". */
+    pageCount?: string;
+    /** The page number field's accessible name. */
+    pageNumber: string;
+}
+
+/** Props for the pagination, as plain UI. */
+interface IDatasetControlUiPaginationProps {
+    /** Which side the buttons are drawn against; defaults to \`'end'\`. */
+    align?: 'start' | 'end';
+    /** The page drawn as the current one, counted from 1. */
+    pageNumber: number;
+    /** Disables the page number field. */
+    pageNumberDisabled?: boolean;
+    /** Enables the first and previous page buttons. */
+    canMovePrevious: boolean;
+    /** Enables the next page button. */
+    canMoveNext: boolean;
+    /** Enables the last page button. */
+    canMoveLast: boolean;
+    /** The pagination's strings. */
+    labels: IDatasetControlUiPaginationLabels;
+    /** Called by the first page button. */
+    onMoveFirst: () => void;
+    /** Called by the previous page button. */
+    onMovePrevious: () => void;
+    /** Called by the next page button. */
+    onMoveNext: () => void;
+    /** Called by the last page button. */
+    onMoveLast: () => void;
+    /** Called with the page the user typed into the page number field. */
+    onMoveTo: (pageNumber: number) => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlPaginationComponents>;
+}
+
+/** Props for the page number field, as plain UI. */
+interface IDatasetControlUiPaginationPageNumberFieldProps {
+    /** The page drawn as the current one. */
+    pageNumber: number;
+    /** Names the field for screen readers. */
+    ariaLabel: string;
+    /** Disables the field. */
+    disabled?: boolean;
+    /** Called with the page the user typed, on Enter or when the field loses focus. */
+    onMoveTo: (pageNumber: number) => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlPaginationPageNumberFieldComponents>;
+}
+
+/** Props for the page size switcher, as plain UI. */
+interface IDatasetControlUiPageSizeSwitcherProps {
+    /** Which records the page shows, e.g. "1 - 25 of 120". */
+    text: string;
+    /** The size drawn as the current one. */
+    pageSize: number;
+    /** The sizes the menu offers. */
+    pageSizes: number[];
+    /** The menu's header. */
+    title: string;
+    /** Disables the button. */
+    disabled?: boolean;
+    /** Called with the size the user picked. */
+    onPageSizeChange: (pageSize: number) => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlPageSizeSwitcherComponents>;
+}
+
+/** Props for the empty state, as plain UI. */
+interface IDatasetControlUiEmptyStateProps {
+    /** What is said about there being nothing to show. */
+    message: string;
+    /** Added to its box. */
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlEmptyStateComponents>;
+}
+
+/** Props for the panel the column editor sits in, as plain UI. */
+interface IDatasetControlUiEditColumnsPanelProps {
+    /** The panel's header. */
+    title: string;
+    /** The save button's text. */
+    saveText: string;
+    /** The cancel button's text. */
+    cancelText: string;
+    /** Disables the save button. */
+    isSaveDisabled?: boolean;
+    /** Called by the save button. */
+    onSave: () => void;
+    /** Called by the cancel button and on closing the panel. */
+    onDismiss: () => void;
+    /** Drawn above the selectors. */
+    commands?: IUiCommand[];
+    /** The selectors and the column list. */
+    children?: React.ReactNode;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlEditColumnsPanelComponents>;
+}
+
+interface IDatasetControlUiEditColumnsPanelFooterProps {
+    saveText: string;
+    cancelText: string;
+    /** Disables the save button. */
+    isSaveDisabled?: boolean;
+    onSave: () => void;
+    onCancel: () => void;
+    components?: Partial<IDatasetControlEditColumnsPanelFooterComponents>;
+}
+
+/** Props for the select the column editor's pickers are built on. */
+interface IDatasetControlUiEditColumnsSelectorProps<TOption, IsMulti extends boolean = false> extends Omit<any, 'components'> {
+    /** Drawn above the selector. */
+    label?: string;
+    /** Shown when no option matches. */
+    noResultsText: string;
+    /** Shown in the menu while the options load. */
+    loadingText: string;
+    /** What an option's tooltip says; its label when left out. */
+    getOptionTooltip?: (option: TOption) => string;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlEditColumnsSelectorComponents<TOption>>;
+}
+
+/** Props for the picker of the entity columns are added from, as plain UI. */
+interface IDatasetControlUiEditColumnsScopeSelectorProps {
+    /** Drawn above the picker. */
+    label: string;
+    /** The entity picked at first. */
+    defaultValue: IAvailableRelatedColumn;
+    /** Shown when no entity matches. */
+    noResultsText: string;
+    /** Shown while the options load. */
+    loadingText: string;
+    /** What an option shows. */
+    getOptionLabel: (scope: IAvailableRelatedColumn) => string;
+    /** Loads the entities matching what is typed. */
+    loadOptions: (query?: string) => Promise<IAvailableRelatedColumn[]>;
+    /** Called with the entity the user picked. */
+    onChange: (scope: IAvailableRelatedColumn) => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlEditColumnsSelectorComponents<IAvailableRelatedColumn>>;
+}
+
+/** Props for the picker of the column to add, as plain UI. */
+interface IDatasetControlUiEditColumnsColumnSelectorProps {
+    /** The columns already chosen, hidden from the options. */
+    value: IColumn[];
+    /** Shown while nothing is typed. */
+    placeholder: string;
+    /** Shown when no column matches. */
+    noResultsText: string;
+    /** Shown while the options load. */
+    loadingText: string;
+    /** Stands in for a column without a name. */
+    noNameText: string;
+    /** What an option's tooltip says. */
+    getOptionTooltip: (column: IColumn) => string;
+    /** Whether the menu opens as soon as the picker mounts. */
+    openMenuOnMount?: boolean;
+    /** Loads the columns matching what is typed. */
+    loadOptions: (query?: string) => Promise<IColumn[]>;
+    /** Called with the column the user picked. */
+    onAdd: (column: IColumn) => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlEditColumnsSelectorComponents<IColumn>>;
+}
+
+/** Props for the list of chosen columns, as plain UI. */
+interface IDatasetControlUiEditColumnsColumnListProps {
+    /** The chosen columns, in order. */
+    columns: IEditColumnsListColumn[];
+    /** The column scrolled into view, e.g. the one just added. */
+    scrollToName?: string;
+    /** Puts the column where \`targetName\` is. */
+    onMove: (name: string, targetName: string) => void;
+    /** Replacements for its slots. */
+    components?: Partial<IDatasetControlEditColumnsColumnListComponents>;
+}
+
+interface IDatasetControlUiEditColumnsColumnListColumnProps extends IEditColumnsListColumn {
+    components?: Partial<IDatasetControlEditColumnsListColumnComponents>;
+}
+
+/** What the ribbon's command bar is handed. */
+interface IRibbonUiCommandBarRenderProps2 {
+    className: string;
+    commands: IUiCommand[];
+    /** Which side the commands are drawn against. */
+    align: 'start' | 'end';
+    /** Put on the icon of a command drawn from an \`iconUrl\`. */
+    imageIconClassName: string;
+}
+
+/** The replaceable pieces of the ribbon's command bar. */
+interface IRibbonUiCommandBarComponents2 {
+    /** The commands; defaults to \`Ribbon.Ui.CommandBar.Commands\`. */
+    onRender: (props: IRibbonUiCommandBarRenderProps2) => JSX.Element | null;
+}
+
+interface IRibbonUiCommandBarProps {
+    commands: IUiCommand[];
+    /** Which side the commands are drawn against; defaults to \`'start'\`. */
+    align?: 'start' | 'end';
+    className?: string;
+    components?: Partial<IRibbonUiCommandBarComponents2>;
+}
+
+/** What the ribbon's shimmer is handed. */
+interface IRibbonUiShimmerRenderProps2 extends IUiShimmerRenderProps {
+    /** In pixels. */
+    width: number;
+}
+
+/** The replaceable pieces of the ribbon's shimmer. */
+interface IRibbonUiShimmerComponents2 {
+    /** The placeholder drawn in place of the commands; defaults to \`Ribbon.Ui.Shimmer.Bar\`. */
+    onRender: (props: IRibbonUiShimmerRenderProps2) => JSX.Element | null;
+}
+
+interface IRibbonUiShimmerProps {
+    /** Which side the shimmer is drawn against; defaults to \`'start'\`. */
+    align?: 'start' | 'end';
+    className?: string;
+    components?: Partial<IRibbonUiShimmerComponents2>;
+}
+
+/** What the completion checkbox's button is handed. */
+interface IChecklistCompletionCellCompletionCheckboxRenderProps extends IUiCheckboxRenderProps {
+    /** Its tooltip. */
+    title: string;
+    children: React.ReactNode;
+}
+
+/** What the check is handed. */
+interface IChecklistCompletionCellCheckboxCheckRenderProps {
+    className: string;
+    checked: boolean;
+    /** Whether the user just ticked it, so it pops. */
+    isPopping: boolean;
+}
+
+/** The replaceable pieces of the completion checkbox. */
+interface IChecklistCompletionCellCompletionCheckboxComponents {
+    /** Defaults to \`Checklist.Ui.CompletionCheckbox.Button\`. */
+    onRender: (props: IChecklistCompletionCellCompletionCheckboxRenderProps) => JSX.Element | null;
+    /** Defaults to \`Checklist.Ui.CompletionCheckbox.Check\`. */
+    onRenderCheck: (props: IChecklistCompletionCellCheckboxCheckRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the completion cell, by the part they belong to. */
+interface IChecklistCompletionCellComponents2 extends IGridCellRendererComponents {
+    /** The check an item is ticked off with. */
+    checkbox?: Partial<IChecklistCompletionCellCompletionCheckboxComponents>;
+}
+
+interface IChecklistCompletionCellProps extends ICellRendererParams<IRecord> {
+    components?: IChecklistCompletionCellComponents2;
+}
+
+/** What an item's name is handed. */
+interface IChecklistNameCellRenderProps {
+    /** Carries the strike-through once the item is finished. */
+    className: string;
+    isCompleted: boolean;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of an item's name. */
+interface IChecklistNameCellComponents3 {
+    /** The box the name is drawn in; defaults to \`Checklist.Ui.NameCell.Box\`. */
+    onRender: (props: IChecklistNameCellRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the name cell, by the part they belong to. */
+interface IChecklistNameCellComponents2 extends IGridCellRendererComponents {
+    /** The struck-through name. */
+    name?: Partial<IChecklistNameCellComponents3>;
+}
+
+interface IChecklistNameCellProps extends ICellRendererParams<IRecord> {
+    components?: IChecklistNameCellComponents2;
+}
+
+interface IChecklistUiCompletionCheckboxProps {
+    isChecked: boolean;
+    /** Its accessible name and tooltip. */
+    label: string;
+    onToggle: () => void;
+    disabled?: boolean;
+    components?: Partial<IChecklistCompletionCellCompletionCheckboxComponents>;
+}
+
+interface IChecklistUiNameCellProps {
+    className?: string;
+    children?: React.ReactNode;
+    /** Strikes the name through. */
+    isCompleted: boolean;
+    components?: Partial<IChecklistNameCellComponents3>;
+}
+
+interface ITaskGridDatasetControlTaskDatasetControlProps extends Omit<IDatasetControlProps<ITaskViewData>, 'onLoad' | 'modules'> {
+    /** The New command and the add-subtask buttons. */
+    enableCreation?: boolean;
+    /** Where among its parent's children a new task goes, \`first\` by default. */
+    defaultCreatePosition?: TaskCreatePosition;
+    /** The Edit command, and editing tasks in the grid and in their forms. */
+    enableEditing?: boolean;
+    /** The Delete command. */
+    enableDeletion?: boolean;
+    /** The control's modules, read on every mount. */
+    modules?: IDatasetControlModule[];
+    /** Returns the store, field mapping and views on every mount. */
+    onLoad: (taskRuntime: ITaskRuntime) => ITaskGridLoadResult | Promise<ITaskGridLoadResult>;
+}
+
+/** What the settings menu is handed. */
+interface ITaskGridDatasetControlSettingsRenderProps {
+    className: string;
+    text: string;
+    /** Whether only the icon is drawn, with the text as a tooltip. */
+    isCompact: boolean;
+    /** The toggles, each \`checked\` while it is on. */
+    commands: IUiCommand[];
+    disabled?: boolean;
+    onMenuOpen?: () => void;
+}
+
+/** The replaceable pieces of the settings menu. */
+interface ITaskGridDatasetControlSettingsComponents {
+    /** Defaults to \`TaskGrid.Ui.DatasetControl.Settings.Button\`. */
+    onRender: (props: ITaskGridDatasetControlSettingsRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`TaskGrid.DatasetControl.Settings\`. */
+interface ITaskGridDatasetControlSettingsProps {
+    /** The Show hierarchy toggle, on unless set to \`false\`. */
+    enableShowHierarchy?: boolean;
+    /** The Hide inactive tasks toggle, on unless set to \`false\`. */
+    enableHideInactiveTasks?: boolean;
+    components?: Partial<ITaskGridDatasetControlSettingsComponents>;
+}
+
+/** Props for \`TaskGrid.DatasetControl.PageSizeSwitcher\`. */
+interface ITaskGridDatasetControlPageSizeSwitcherProps extends Omit<React.ComponentProps<typeof DatasetControl.PageSizeSwitcher>, 'pageSizes'> {}
+
+/** Props for \`TaskGrid.DatasetControl.Ribbon\`. */
+type ITaskGridDatasetControlRibbonProps = React.ComponentProps<typeof DatasetControl.Ribbon>;
+
+/** What a tree cell's indent is handed. */
+interface ITaskGridTreeCellIndentRenderProps {
+    className: string;
+    /** How deep in the tree the task is. */
+    level: number;
+    /** Whether the chevron follows the indent. */
+    hasToggle: boolean;
+}
+
+/** The replaceable pieces of a tree cell's indent. */
+interface ITaskGridTreeCellIndentComponents {
+    onRender: (props: ITaskGridTreeCellIndentRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the subject cell, by the part they belong to. */
+interface ITaskGridTreeCellComponents2 extends IGridCellRendererComponents {
+    /** The room that shows how deep in the tree the task is. */
+    indent?: Partial<ITaskGridTreeCellIndentComponents>;
+    /** The chevron that opens and closes the task. */
+    toggle?: React.ComponentProps<typeof Grid.Grouping.Ui.Toggle>['components'];
+}
+
+interface ITaskGridTreeCellProps extends ICellRendererParams<IRecord> {
+    components?: ITaskGridTreeCellComponents2;
+}
+
+/** The replaceable pieces of the expand and collapse all header, by the part they belong to. */
+interface ITaskGridExpansionHeaderComponents {
+    expandCollapse?: React.ComponentProps<typeof Grid.Grouping.Ui.ExpandCollapse>['components'];
+}
+
+interface ITaskGridExpansionHeaderProps extends IColumnHeaderParams {
+    components?: ITaskGridExpansionHeaderComponents;
+}
+
+/** Props for . */
+interface ITaskGridTaskCommandsCellProps extends React.ComponentProps<typeof Grid.Cell.EmptyRenderer> {}
+
+/** What the percent complete bar is handed. */
+interface ITaskGridPercentCompleteCellProgressRenderProps {
+    className: string;
+    /** From 0 to 100. */
+    percent: number;
+}
+
+/** The replaceable pieces of the percent complete bar. */
+interface ITaskGridPercentCompleteCellProgressComponents {
+    /** Defaults to \`TaskGrid.Ui.PercentCompleteCell.Progress.Bar\`. */
+    onRender: (props: ITaskGridPercentCompleteCellProgressRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the percent complete cell, by the part they belong to. */
+interface ITaskGridPercentCompleteCellComponents2 extends IGridCellRendererComponents {
+    /** The bar drawn while the cell is not being edited. */
+    progress?: Partial<ITaskGridPercentCompleteCellProgressComponents>;
+}
+
+interface ITaskGridPercentCompleteCellProps extends ICellRendererParams<IRecord> {
+    components?: ITaskGridPercentCompleteCellComponents2;
+}
+
+/** What the link icon is handed. */
+interface ITaskGridDependenciesUiCountIconRenderProps {
+    className: string;
+}
+
+/** What the arrow is handed. */
+interface ITaskGridDependenciesUiCountArrowRenderProps {
+    className: string;
+    direction: 'predecessors' | 'successors';
+}
+
+/** What the number is handed. */
+interface ITaskGridDependenciesUiCountTextRenderProps {
+    className: string;
+    count: number;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridDependenciesUiCountComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`TaskGrid.Dependencies.Ui.Count.Icon\`. */
+    onRenderIcon: (props: ITaskGridDependenciesUiCountIconRenderProps) => JSX.Element | null;
+    /** Points down for predecessors and up for successors; defaults to \`TaskGrid.Dependencies.Ui.Count.Arrow\`. */
+    onRenderArrow: (props: ITaskGridDependenciesUiCountArrowRenderProps) => JSX.Element | null;
+    /** Defaults to \`TaskGrid.Dependencies.Ui.Count.Count\`. */
+    onRenderCount: (props: ITaskGridDependenciesUiCountTextRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGridDependenciesUiCountProps {
+    direction: 'predecessors' | 'successors';
+    count: number;
+    components?: Partial<ITaskGridDependenciesUiCountComponents>;
+}
+
+/** What the icon is handed. */
+interface ITaskGridTaskChecklistUiProgressIconRenderProps {
+    className: string;
+    /** Whether every item is done. */
+    isCompleted: boolean;
+}
+
+/** What the text is handed. */
+interface ITaskGridTaskChecklistUiProgressTextRenderProps {
+    className: string;
+    completedCount: number;
+    totalCount: number;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridTaskChecklistUiProgressComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`TaskGrid.TaskChecklist.Ui.Progress.Icon\`. */
+    onRenderIcon: (props: ITaskGridTaskChecklistUiProgressIconRenderProps) => JSX.Element | null;
+    /** Such as \`2/5\`; defaults to \`TaskGrid.TaskChecklist.Ui.Progress.Text\`. */
+    onRenderText: (props: ITaskGridTaskChecklistUiProgressTextRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGridTaskChecklistUiProgressProps {
+    completedCount: number;
+    totalCount: number;
+    components?: Partial<ITaskGridTaskChecklistUiProgressComponents>;
+}
+
+/** Props for . */
+interface ITaskGridLookupManyUiPillProps {
+    reference: ComponentFramework.EntityReference;
+    /** Opens the record, plain text without it. */
+    onOpen?: (reference: ComponentFramework.EntityReference) => void;
+    /** Removes the record, no remove button without it. */
+    onRemove?: (reference: ComponentFramework.EntityReference) => void;
+    /** The remove button's accessible name. */
+    removeText?: string;
+    /** The colour it is tinted with, the theme's neutral one by default. */
+    color?: string;
+    className?: string;
+    /** The pieces of the option tag it is drawn as. */
+    components?: Partial<IFieldOptionSetComponents>;
+}
+
+/** Props for . */
+interface ITaskGridLookupManyUiPillColorfulProps extends ITaskGridLookupManyUiPillProps {
+    /** The record field holding the pill's colour, \`color\` by default. */
+    colorPropertyName?: string;
+}
+
+/** Props for . */
+interface ITaskGridLookupManyUiPillPersonProps extends ITaskGridLookupManyUiPillProps {
+    /** The record field holding the person's picture, \`imageurl\` by default. */
+    imageUrlPropertyName?: string;
+}
+
+/** What the pills' root is handed. */
+interface ITaskGridLookupManyUiPillsRenderProps {
+    className: string;
+    /** The element measured for how many pills fit. */
+    rootRef: React.RefObject<HTMLDivElement>;
+    children: React.ReactNode;
+}
+
+/** What the \`+N\` of the records that do not fit is handed. */
+interface ITaskGridLookupManyUiPillsOverflowRenderProps {
+    className: string;
+    count: number;
+    /** The records it stands for, shown when pointed at; absent while it is measured. */
+    list?: JSX.Element | null;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridLookupManyUiPillsComponents {
+    onRender: (props: ITaskGridLookupManyUiPillsRenderProps) => JSX.Element | null;
+    /** One record, also the ones listed under the overflow; defaults to \`TaskGrid.LookupMany.Ui.Pill\`. */
+    onRenderPill: (props: ITaskGridLookupManyUiPillProps) => JSX.Element;
+    /** Defaults to \`TaskGrid.LookupMany.Ui.Pills.Overflow\`. */
+    onRenderOverflow: (props: ITaskGridLookupManyUiPillsOverflowRenderProps) => JSX.Element | null;
+    /** What the records under the overflow are listed in. */
+    onRenderOverflowList: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for . */
+interface ITaskGridLookupManyUiPillsProps {
+    value: ComponentFramework.EntityReference[];
+    /** Opens a pill's record, plain text without it. */
+    onOpen?: (reference: ComponentFramework.EntityReference) => void;
+    components?: Partial<ITaskGridLookupManyUiPillsComponents>;
+}
+
+type ITaskGridLookupManyUiSelectReference = ComponentFramework.EntityReference;
+
+type ITaskGridLookupManyUiSelectReference2 = ComponentFramework.EntityReference;
+
+/** What the picker is handed. */
+interface ITaskGridLookupManyUiSelectRenderProps {
+    value: ITaskGridLookupManyUiSelectReference2[];
+    disabled?: boolean;
+    autoFocus?: boolean;
+    placeholder: string;
+    /** What the search starts with. */
+    defaultSearchQuery?: string;
+    noRecordsFoundText: string;
+    loadingText: string;
+    /** Draws as a field whose records open in a popup over the page. */
+    isMenuPopup: boolean;
+    /** Returns the records matching what the user typed. */
+    search: (query: string) => Promise<ITaskGridLookupManyUiSelectReference2[]>;
+    /** Gives the record's id, the same for a picked and an offered record. */
+    getId: (reference: ITaskGridLookupManyUiSelectReference2) => string;
+    onChange: (value: ITaskGridLookupManyUiSelectReference2[]) => void;
+    /** Draws a picked record. */
+    renderPill: (reference: ITaskGridLookupManyUiSelectReference2, disabled: boolean) => React.ReactNode;
+    /** Draws an offered record's content. */
+    renderOption: (reference: ITaskGridLookupManyUiSelectReference2) => React.ReactNode;
+}
+
+/** What an offered record's content is handed. */
+interface ITaskGridLookupManyUiSelectOptionRenderProps {
+    reference: ITaskGridLookupManyUiSelectReference2;
+    text: string;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridLookupManyUiSelectComponents {
+    /** Defaults to \`TaskGrid.LookupMany.Ui.Select.Picker\`. */
+    onRender: (props: ITaskGridLookupManyUiSelectRenderProps) => JSX.Element | null;
+    /** One picked record, handed \`onRemove\`; defaults to \`TaskGrid.LookupMany.Ui.Pill\`. */
+    onRenderPill: (props: ITaskGridLookupManyUiPillProps) => JSX.Element;
+    /** One offered record's content; defaults to \`TaskGrid.LookupMany.Ui.Select.Option\`. */
+    onRenderOption: (props: ITaskGridLookupManyUiSelectOptionRenderProps) => JSX.Element;
+}
+
+/** Props for . */
+interface ITaskGridLookupManyUiSelectProps {
+    /** Searched as the user types, for the records that can be picked. */
+    dataProvider?: IDataProvider;
+    value?: ITaskGridLookupManyUiSelectReference[];
+    disabled?: boolean;
+    autoFocus?: boolean;
+    /** What the search starts with, such as the key that opened the picker. */
+    defaultSearchQuery?: string;
+    noRecordsFoundText: string;
+    loadingText: string;
+    /** The accessible name of a pick's remove button. */
+    getRemoveText: (reference: ITaskGridLookupManyUiSelectReference) => string;
+    components?: Partial<ITaskGridLookupManyUiSelectComponents>;
+    placeholder?: string;
+    /** Draws as a field whose records open in a popup over the page. */
+    isMenuPopup?: boolean;
+    onChange?: (value: ITaskGridLookupManyUiSelectReference[]) => void;
+}
+
+/** Props for . */
+interface ITaskGridLookupManyUiSelectColorfulOptionProps extends ITaskGridLookupManyUiSelectOptionRenderProps {
+    /** The record field holding its colour, \`color\` by default. */
+    colorPropertyName?: string;
+}
+
+/** Props for . */
+interface ITaskGridLookupManyUiSelectPersonOptionProps extends ITaskGridLookupManyUiSelectOptionRenderProps {
+    /** The record field holding the person's picture, \`imageurl\` by default. */
+    imageUrlPropertyName?: string;
+}
+
+/** What the popup is handed. */
+interface ITaskGridLookupManyUiEditorPopupRenderProps {
+    className: string;
+    /** What the popup is sized and moved by. */
+    rootRef: React.RefObject<HTMLDivElement>;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridLookupManyUiEditorPopupComponents {
+    onRender: (props: ITaskGridLookupManyUiEditorPopupRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGridLookupManyUiEditorPopupProps {
+    /** The width of the cell it pops out over. */
+    cellWidth: number;
+    children?: React.ReactNode;
+    components?: Partial<ITaskGridLookupManyUiEditorPopupComponents>;
+}
+
+/** What the chosen operator compares with. */
+type LookupManyFilterValueKind = 'records' | 'text' | 'none';
+
+type ITaskGridLookupManyUiFilterReference = ComponentFramework.EntityReference;
+
+/** What the operator picker is handed. */
+interface ITaskGridLookupManyUiFilterOperatorRenderProps {
+    /** What the default field control is drawn with. */
+    context: IOptionSet['context'];
+    operators: {
+        value: number;
+        label: string;
+    }[];
+    operator: number;
+    onChange: (operator: number) => void;
+}
+
+/** What the text the operator compares with is handed. */
+interface ITaskGridLookupManyUiFilterTextRenderProps {
+    /** What the default field control is drawn with. */
+    context: IOptionSet['context'];
+    text: string;
+    onChange: (text: string) => void;
+}
+
+/** What the apply button is handed. */
+interface ITaskGridLookupManyUiFilterApplyButtonRenderProps {
+    text: string;
+    onApply: () => void;
+}
+
+/** What the clear button is handed. */
+interface ITaskGridLookupManyUiFilterClearButtonRenderProps {
+    text: string;
+    disabled: boolean;
+    onClear: () => void;
+}
+
+/** The replaceable pieces of the filter's buttons. */
+interface ITaskGridLookupManyUiFilterButtonsComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`TaskGrid.LookupMany.Ui.Filter.Buttons.ApplyButton\`. */
+    onRenderApplyButton: (props: ITaskGridLookupManyUiFilterApplyButtonRenderProps) => JSX.Element | null;
+    /** Defaults to \`TaskGrid.LookupMany.Ui.Filter.Buttons.ClearButton\`. */
+    onRenderClearButton: (props: ITaskGridLookupManyUiFilterClearButtonRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridLookupManyUiFilterComponents {
+    /** Holds the operator, the value and the buttons. */
+    onRenderContainer: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`TaskGrid.LookupMany.Ui.Filter.Operator\`. */
+    onRenderOperator: (props: ITaskGridLookupManyUiFilterOperatorRenderProps) => JSX.Element | null;
+    /** Holds what the operator compares with. */
+    onRenderValue: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The text compared with, for operators that compare with text; defaults to \`TaskGrid.LookupMany.Ui.Filter.Text\`. */
+    onRenderText: (props: ITaskGridLookupManyUiFilterTextRenderProps) => JSX.Element | null;
+    /** The callout the filter is drawn in. */
+    callout?: React.ComponentProps<typeof Grid.Filtering.Ui.Callout>['components'];
+    /** The picker of the records compared with. */
+    select?: Partial<ITaskGridLookupManyUiSelectComponents>;
+    /** Apply and Clear. */
+    buttons?: Partial<ITaskGridLookupManyUiFilterButtonsComponents>;
+}
+
+interface ITaskGridLookupManyUiFilterProps {
+    target?: HTMLElement;
+    title: string;
+    /** What the operator and text controls are drawn with. */
+    context: IOptionSet['context'];
+    operators: {
+        value: number;
+        label: string;
+    }[];
+    operator: number;
+    valueKind: LookupManyFilterValueKind;
+    /** Searched as the user types, for the records that can be picked. */
+    dataProvider?: IDataProvider;
+    records: ITaskGridLookupManyUiFilterReference[];
+    text: string;
+    applyText: string;
+    clearText: string;
+    noRecordsFoundText: string;
+    loadingText: string;
+    /** The accessible name of a picked record's remove button. */
+    getRemoveText: (reference: ITaskGridLookupManyUiFilterReference) => string;
+    isClearDisabled: boolean;
+    components?: Partial<ITaskGridLookupManyUiFilterComponents>;
+    onOperatorChange: (operator: number) => void;
+    onRecordsChange: (records: ITaskGridLookupManyUiFilterReference[]) => void;
+    onTextChange: (text: string) => void;
+    onApply: () => void;
+    onClear: () => void;
+    onDismiss: () => void;
+}
+
+interface ITaskGridLookupManyUiFilterButtonsProps {
+    applyText: string;
+    clearText: string;
+    isClearDisabled: boolean;
+    onApply: () => void;
+    onClear: () => void;
+    components?: Partial<ITaskGridLookupManyUiFilterButtonsComponents>;
+}
+
+interface ITaskGridTemplatesTemplateSelectorProps {
+    onTemplateSelected: (templateId: string) => void;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridTemplatesRecordSelectorFrameComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** What the list is handed. */
+interface ITaskGridTemplatesRecordSelectorListRenderProps {
+    className: string;
+    recordCount: number;
+    recordHeight: number;
+    height: number;
+    width: number;
+    /** Draws the record at \`index\`, placed by \`style\` in the virtualized list. */
+    renderRecord: (index: number, style: React.CSSProperties) => React.ReactNode;
+}
+
+/** What one record is handed. */
+interface ITaskGridTemplatesRecordSelectorListRecordRenderProps {
+    className: string;
+    /** Where the virtualized list places it. */
+    style: React.CSSProperties;
+    text?: string;
+    iconName?: string;
+    onSelect: () => void;
+}
+
+/** The replaceable pieces of . */
+interface ITaskGridTemplatesRecordSelectorListComponents {
+    /** Defaults to \`TaskGrid.Templates.Ui.RecordSelector.List.Window\`. */
+    onRender: (props: ITaskGridTemplatesRecordSelectorListRenderProps) => JSX.Element | null;
+    /** What picks one record; defaults to \`TaskGrid.Templates.Ui.RecordSelector.List.Record\`. */
+    onRenderRecord: (props: ITaskGridTemplatesRecordSelectorListRecordRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of , by the part they belong to. */
+interface ITaskGridTemplatesRecordSelectorComponents {
+    frame?: Partial<ITaskGridTemplatesRecordSelectorFrameComponents>;
+    list?: Partial<ITaskGridTemplatesRecordSelectorListComponents>;
+}
+
+interface ITaskGridTemplatesRecordSelectorProps {
+    /** The records to offer, searched and paged through the provider itself. */
+    createProvider: () => IDataProvider;
+    /** Called with the chosen record's id. */
+    onRecordSelected: (recordId: string) => void;
+    labels?: {
+        searchPlaceholder?: string;
+        noRecordsFound?: string;
+    };
+    components?: ITaskGridTemplatesRecordSelectorComponents;
+}
+
+/** The slots that fit a dataset control's parts into the frame. */
+interface ITaskGridTemplatesUiRecordSelectorFrameParts {
+    header: NonNullable<React.ComponentProps<typeof DatasetControl.Ui.Header>['components']>;
+    quickFind: NonNullable<React.ComponentProps<typeof DatasetControl.Ui.QuickFind>['components']>;
+}
+
+interface ITaskGridTemplatesUiRecordSelectorFrameProps {
+    /** Handed the slots the dataset control's parts take. */
+    children: (parts: ITaskGridTemplatesUiRecordSelectorFrameParts) => React.ReactNode;
+    components?: Partial<ITaskGridTemplatesRecordSelectorFrameComponents>;
+}
+
+interface ITaskGridTemplatesUiRecordSelectorListRecordListItem {
+    id: string;
+    name?: string;
+}
+
+interface ITaskGridTemplatesUiRecordSelectorListProps {
+    records: ITaskGridTemplatesUiRecordSelectorListRecordListItem[];
+    onRecordSelected: (recordId: string) => void;
+    components?: Partial<ITaskGridTemplatesRecordSelectorListComponents>;
+}
+
+interface ITaskGridUiDatasetControlSettingsProps {
+    /** The button's text, only its tooltip while the header is compact. */
+    text: string;
+    /** The toggles. */
+    commands: IUiCommand[];
+    disabled?: boolean;
+    /** Called as the menu opens. */
+    onMenuOpen?: () => void;
+    components?: Partial<ITaskGridDatasetControlSettingsComponents>;
+}
+
+interface ITaskGridUiTreeCellIndentProps {
+    /** How deep in the tree the task is. */
+    level: number;
+    /** Whether the chevron follows the indent. */
+    hasToggle: boolean;
+    components?: Partial<ITaskGridTreeCellIndentComponents>;
+}
+
+interface ITaskGridUiPercentCompleteCellProgressProps {
+    /** From 0 to 100. */
+    value: number;
+    components?: Partial<ITaskGridPercentCompleteCellProgressComponents>;
+}
+
+/** The replaceable pieces of the element a task's row commands are drawn in. */
+type ITaskGridUiTaskCommandsCellContainerComponents = Pick<Required<NonNullable<React.ComponentProps<typeof Grid.Ui.Cell.Commands>['components']>>, 'onRender'>;
+
+interface ITaskGridUiTaskCommandsCellContainerProps extends React.HTMLAttributes<HTMLDivElement> {
+    components?: Partial<ITaskGridUiTaskCommandsCellContainerComponents>;
+}
+
+/** The replaceable pieces of a task's row commands bar. */
+type ITaskGridUiTaskCommandsCellCommandBarComponents = Pick<Required<NonNullable<React.ComponentProps<typeof Grid.Ui.Cell.Commands>['components']>>, 'onRenderCommandBar'>;
+
+interface ITaskGridUiTaskCommandsCellCommandBarProps extends React.ComponentProps<typeof Grid.Ui.Cell.Commands.CommandBar> {
+    components?: Partial<ITaskGridUiTaskCommandsCellCommandBarComponents>;
+}
+
+/** What the chart is drawn into is handed. */
+interface ITaskGanttChartElementRenderProps {
+    className: string;
+    /** The element the chart library draws into. */
+    chartRef: any;
+}
+
+/** The replaceable pieces of the Gantt's chart area. */
+interface ITaskGanttChartComponents {
+    /** Holds the chart and what is laid over it. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    onRenderChart: (props: ITaskGanttChartElementRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the cover over the Gantt. */
+interface ITaskGanttOverlayComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** What the placeholder is shaped like. */
+interface ITaskGanttSkeletonShimmerProps {
+    /** The height of the time scale (default \`42\`). */
+    scaleHeight?: number;
+    /** The height of a row (default \`42\`). */
+    rowHeight?: number;
+    /** How many rows the placeholder draws. */
+    rowCount?: number;
+}
+
+/** The replaceable pieces of the Gantt's skeleton. */
+interface ITaskGanttSkeletonComponents {
+    /** Holds the placeholder, laid over the chart. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The placeholder itself; defaults to \`TaskGantt.Ui.Skeleton.Shimmer\`. */
+    onRenderSkeleton: (props: ITaskGanttSkeletonShimmerProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the Gantt, by the part they belong to. */
+interface ITaskGanttComponents {
+    /** The area the chart is drawn into. */
+    chart?: Partial<ITaskGanttChartComponents>;
+    /** The cover the \`overlay\` service shows over the chart. */
+    overlay?: Partial<ITaskGanttOverlayComponents>;
+    /** What covers the chart until it is drawn. */
+    skeleton?: Partial<ITaskGanttSkeletonComponents>;
+}
+
+interface ITaskGanttProps {
+    /** Read once, at mount; must include a library module. */
+    modules: IGanttModule[];
+    /** Where the zoom is kept per view, read once at mount. */
+    stateKey?: string;
+    /** How far the timeline scrolls (default today ± 25 years), widened to fit the tasks. */
+    timelineLimits?: {
+        start?: Dayjs;
+        end?: Dayjs;
+    };
+    components?: ITaskGanttComponents;
+    /** Called with the runtime of each mount, before its init; add hooks and subscribe here. */
+    onSetup?: (gantt: IGantt) => void;
+    /** Called once per mount when the control has loaded and is drawn. */
+    onReady?: (gantt: IGantt) => void;
+}
+
+/** What the slider is handed. */
+interface ITaskGanttZoomSliderInputRenderProps {
+    className: string;
+    value: number;
+    min: number;
+    max: number;
+    step: number;
+    disabled?: boolean;
+    ariaLabel?: string;
+    onChange: (value: number) => void;
+}
+
+/** What a zoom button is handed. */
+interface ITaskGanttZoomSliderZoomButtonRenderProps {
+    className: string;
+    /** Which way it zooms. */
+    direction: 'out' | 'in';
+    /** Its accessible name and tooltip. */
+    title?: string;
+    disabled?: boolean;
+    /** Zooms by one step, unless a hold has already zoomed. */
+    onStep: () => void;
+    /** Starts zooming repeatedly while held. */
+    onHoldStart: () => void;
+    onHoldEnd: () => void;
+}
+
+/** The replaceable pieces of the zoom slider. */
+interface ITaskGanttZoomSliderComponents {
+    /** Holds the buttons and the slider between them. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`TaskGantt.Ui.ZoomSlider.Slider\`. */
+    onRenderSlider: (props: ITaskGanttZoomSliderInputRenderProps) => JSX.Element | null;
+    /** The buttons that zoom out and in by a step; defaults to \`TaskGantt.Ui.ZoomSlider.ZoomButton\`. */
+    onRenderZoomButton: (props: ITaskGanttZoomSliderZoomButtonRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttZoomSliderProps {
+    components?: Partial<ITaskGanttZoomSliderComponents>;
+}
+
+/** What holds both panes is handed. */
+interface ITaskGanttSplitRenderProps {
+    className: string;
+    children: React.ReactNode;
+    /** Reports the Gantt's share of the width in percent as the user drags. */
+    onResize: (ganttSize: number) => void;
+}
+
+/** What a pane is handed. */
+interface ITaskGanttSplitPaneRenderProps {
+    className: string;
+    pane: 'grid' | 'gantt';
+    /** Its share of the width in percent at mount. */
+    defaultSize: number;
+    children: React.ReactNode;
+}
+
+/** What the handle between the panes is handed. */
+interface ITaskGanttSplitHandleRenderProps {
+    className: string;
+}
+
+/** The replaceable pieces of the split between the grid and the Gantt. */
+interface ITaskGanttSplitComponents {
+    /** Holds both panes and the handle between them; defaults to \`TaskGantt.Ui.Split.Group\`. */
+    onRender: (props: ITaskGanttSplitRenderProps) => JSX.Element | null;
+    /** The grid's pane, then the Gantt's; defaults to \`TaskGantt.Ui.Split.Pane\`. */
+    onRenderPane: (props: ITaskGanttSplitPaneRenderProps) => JSX.Element | null;
+    /** Defaults to \`TaskGantt.Ui.Split.Handle\`. */
+    onRenderHandle: (props: ITaskGanttSplitHandleRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttSplitProps {
+    /** The grid first, then the Gantt. */
+    children: [
+        React.ReactNode,
+        React.ReactNode
+    ];
+    /** Where the Gantt's share of the width is kept per view, read once at mount. */
+    stateKey?: string;
+    /** The Gantt's share of the width, in percent, until the user resizes it. */
+    defaultGanttSize?: number;
+    components?: Partial<ITaskGanttSplitComponents>;
+}
+
+interface ITaskGanttOverlayLayerProps {
+    components?: Partial<ITaskGanttOverlayComponents>;
+}
+
+interface ITaskGanttSkeletonLayerProps {
+    components?: Partial<ITaskGanttSkeletonComponents>;
+}
+
+/** Which side of its line a chip runs to. */
+type MarkerChipDirection = 'right' | 'left';
+
+/** Where a marker's chip sits on the scale. */
+interface ITaskGanttMarkersMarkerChipPlacement {
+    row: number;
+    direction: MarkerChipDirection;
+    /** Set only when the scale has no room for the whole chip. */
+    maxWidth?: number;
+}
+
+interface ITaskGanttMarkersMarkerProps {
+    marker: IMarker;
+    chart: any;
+    /** Where the marker's date is on the timeline. */
+    left: number;
+    chip: ITaskGanttMarkersMarkerChipPlacement;
+    /** The height of one row of chips. */
+    rowHeight: number;
+    measureRef: any;
+}
+
+/** The replaceable pieces of the layer the markers are drawn in. */
+interface ITaskGanttMarkersUiLayerComponents {
+    /** Covers the timeline and holds every marker. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface ITaskGanttMarkersUiLayerProps {
+    /** The markers. */
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttMarkersUiLayerComponents>;
+}
+
+/** What the marker's column is handed. */
+interface ITaskGanttMarkersUiColumnRenderProps {
+    className: string;
+    /** Its offset at the marker's date. */
+    left: number;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of the column that places one marker. */
+interface ITaskGanttMarkersUiColumnComponents {
+    /** Sits at the marker's date and holds its track and scale; defaults to \`TaskGantt.Markers.Ui.Column.Box\`. */
+    onRender: (props: ITaskGanttMarkersUiColumnRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttMarkersUiColumnProps {
+    /** Where the marker's date is on the timeline, in pixels. */
+    left: number;
+    /** The track and the scale. */
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttMarkersUiColumnComponents>;
+}
+
+/** What the marker's track is handed. */
+interface ITaskGanttMarkersUiTrackRenderProps {
+    className: string;
+    /** The height of the time scale it starts under. */
+    scaleHeight: number;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of the track a marker's line runs in. */
+interface ITaskGanttMarkersUiTrackComponents {
+    /** Runs from the scale's bottom edge to the bottom of the timeline; defaults to \`TaskGantt.Markers.Ui.Track.Box\`. */
+    onRender: (props: ITaskGanttMarkersUiTrackRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttMarkersUiTrackProps {
+    scaleHeight: number;
+    /** The line. */
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttMarkersUiTrackComponents>;
+}
+
+/** What the marker's scale is handed. */
+interface ITaskGanttMarkersUiScaleRenderProps {
+    className: string;
+    /** The height of the time scale. */
+    scaleHeight: number;
+    /** The row the chip sits in, counted up from the scale's bottom. */
+    row: number;
+    /** The height of one row of chips. */
+    rowHeight: number;
+    direction: MarkerChipDirection;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of the part of a column on the scale. */
+interface ITaskGanttMarkersUiScaleComponents {
+    /** As tall as the scale, holding the chip in its row; defaults to \`TaskGantt.Markers.Ui.Scale.Box\`. */
+    onRender: (props: ITaskGanttMarkersUiScaleRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttMarkersUiScaleProps {
+    scaleHeight: number;
+    /** The row the chip sits in, counted up from the scale's bottom. */
+    row?: number;
+    /** The height of one row of chips. */
+    rowHeight?: number;
+    direction?: MarkerChipDirection;
+    /** The chip. */
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttMarkersUiScaleComponents>;
+}
+
+type MarkerLineStyle = 'solid' | 'dotted';
+
+/** What a marker's line is handed. */
+interface ITaskGanttMarkersUiLineRenderProps {
+    className: string;
+    /** The colour its chip is filled with. */
+    color: string;
+    lineStyle: MarkerLineStyle;
+}
+
+/** The replaceable pieces of a marker's line. */
+interface ITaskGanttMarkersUiLineComponents {
+    /** The line itself, down the whole timeline; defaults to \`TaskGantt.Markers.Ui.Line.Stroke\`. */
+    onRender: (props: ITaskGanttMarkersUiLineRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttMarkersUiLineProps {
+    color: string;
+    /** Solid by default. */
+    lineStyle?: MarkerLineStyle;
+    components?: Partial<ITaskGanttMarkersUiLineComponents>;
+}
+
+/** What a marker's chip is handed. */
+interface ITaskGanttMarkersUiChipRenderProps {
+    className: string;
+    text: string;
+    /** What the chip says when pointed at, such as the date. */
+    title: string;
+    color: string;
+    /** Cuts the text off with an ellipsis past this width. */
+    maxWidth?: number;
+    /** Goes on the element that holds the text, so the layer can measure its full width. */
+    measureRef?: any;
+}
+
+/** The replaceable pieces of a marker's chip on the scale. */
+interface ITaskGanttMarkersUiChipComponents {
+    /** Defaults to \`TaskGantt.Markers.Ui.Chip.Label\`. */
+    onRender: (props: ITaskGanttMarkersUiChipRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttMarkersUiChipProps {
+    text: string;
+    /** What the chip says when pointed at, such as the date. */
+    title: string;
+    color: string;
+    /** Cuts the text off with an ellipsis past this width. */
+    maxWidth?: number;
+    /** Handed the element whose full width the layer measures. */
+    measureRef?: any;
+    components?: Partial<ITaskGanttMarkersUiChipComponents>;
+}
+
+/** A day the tooltip describes. */
+interface ITaskGanttNonWorkingDaysUiTooltipDay {
+    id: string;
+    description: string;
+}
+
+/** What one day's description is handed. */
+interface ITaskGanttNonWorkingDaysUiTooltipDescriptionRenderProps {
+    /** The day the description belongs to. */
+    day: ITaskGanttNonWorkingDaysUiTooltipDay;
+}
+
+/** The replaceable pieces of a non-working day's tooltip. */
+interface ITaskGanttNonWorkingDaysUiTooltipComponents {
+    /** Defaults to \`TaskGantt.NonWorkingDays.Ui.Tooltip.Popup\`. */
+    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** Holds the descriptions, inside the callout. */
+    onRenderContainer: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`TaskGantt.NonWorkingDays.Ui.Tooltip.Description\`. */
+    onRenderDescription: (props: ITaskGanttNonWorkingDaysUiTooltipDescriptionRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttNonWorkingDaysUiTooltipProps {
+    /** The element the tooltip is drawn under, such as a scale cell. */
+    target: HTMLElement;
+    /** The days covering the target, each shown by its description. */
+    days: ITaskGanttNonWorkingDaysUiTooltipDay[];
+    components?: Partial<ITaskGanttNonWorkingDaysUiTooltipComponents>;
+}
+
+interface IGanttDraggingEvents {
+    onDragStarted: (taskId: string) => void;
+    onDragEnded: () => void;
+    /** Another gesture took the pointer, or gave it back. */
+    onDraggingDisabledChanged: (isDisabled: boolean) => void;
+}
+
+/** Who owns the pointer on the chart, and when a bar is being dragged. */
+interface IGanttDragging {
+    readonly events: IEventSubscriber<IGanttDraggingEvents>;
+    /** Keeps bars still while any caller holds the pointer for another gesture. */
+    disableDragging(): () => void;
+    isDraggingDisabled(): boolean;
+}
+
+interface ITaskGanttTaskDrawingGestureProps {
+    chart: any;
+    dragging: IGanttDragging;
+}
+
+/** What the highlighted row is handed, placed relative to the chart. */
+interface ITaskGanttTaskDrawingUiPreviewRowRenderProps {
+    className: string;
+    top: number;
+    height: number;
+    children?: React.ReactNode;
+}
+
+/** What the span drawn so far is handed, placed relative to the chart. */
+interface ITaskGanttTaskDrawingUiPreviewSpanRenderProps {
+    className: string;
+    left: number;
+    width: number;
+    height: number;
+}
+
+/** What the callout's text is handed. */
+interface ITaskGanttTaskDrawingUiPreviewTextRenderProps {
+    className: string;
+    text: string;
+}
+
+/** The replaceable pieces of the preview of a task being drawn. */
+interface ITaskGanttTaskDrawingUiPreviewComponents {
+    /** Highlights the row the task goes above and holds the span; defaults to \`TaskGantt.TaskDrawing.Ui.Preview.Row\`. */
+    onRenderRow: (props: ITaskGanttTaskDrawingUiPreviewRowRenderProps) => JSX.Element | null;
+    /** Defaults to \`TaskGantt.TaskDrawing.Ui.Preview.Span\`. */
+    onRenderSpan: (props: ITaskGanttTaskDrawingUiPreviewSpanRenderProps) => JSX.Element | null;
+    /** Defaults to \`TaskGantt.TaskDrawing.Ui.Preview.Callout\`. */
+    onRenderCallout: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** What the callout says; defaults to \`TaskGantt.TaskDrawing.Ui.Preview.Text\`. */
+    onRenderText: (props: ITaskGanttTaskDrawingUiPreviewTextRenderProps) => JSX.Element | null;
+}
+
+interface ITaskGanttTaskDrawingUiPreviewProps {
+    /** The row the task goes above, relative to the chart. */
+    row?: {
+        top: number;
+        height: number;
+    };
+    /** The span being drawn, relative to the chart. */
+    span?: {
+        left: number;
+        width: number;
+        height: number;
+    };
+    /** What the callout says, such as the dates of the span. */
+    text: string;
+    /** Where the callout points: the pointer, or the span's end when there is a span. */
+    target: IUiPoint;
+    components?: Partial<ITaskGanttTaskDrawingUiPreviewComponents>;
+}
+
+/** The replaceable pieces of the tooltip's callout. */
+interface ITaskGanttTaskTooltipRendererTooltipCalloutComponents {
+    /** Defaults to \`TaskGantt.Ui.Tooltip.Callout.Popup\`. */
+    onRender: (props: IUiCalloutRenderProps) => JSX.Element | null;
+    /** Holds what the tooltip shows, inside the callout. */
+    onRenderContainer: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the task tooltip's header, by the part they belong to. */
+interface ITaskGanttTaskTooltipRendererHeaderComponents extends ICardHeaderPartsComponents {
+    status?: Partial<IFieldOptionSetComponents>;
+}
+
+/** The replaceable pieces of the card body. */
+interface ICardBodyComponents {
+    /** The body. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the card footer. */
+interface ICardFooterComponents {
+    /** The row. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the field list. */
+interface IFieldListComponents {
+    /** Holds the rows. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** The bar, filled to the progress. */
+interface ITaskGanttTaskTooltipRendererProgressBarRenderProps {
+    className: string;
+    /** From 0 to 100. */
+    percent: number;
+    /** The fill's colour; the theme's when left out. */
+    color?: string;
+}
+
+/** The replaceable pieces of the progress bar. */
+interface IFieldProgressComponents {
+    /** Holds the bar and the text. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Field.Progress.Bar\`. */
+    onRenderBar: (props: ITaskGanttTaskTooltipRendererProgressBarRenderProps) => JSX.Element | null;
+    onRenderText: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
+}
+
+/** The calendar drawn before the range. */
+interface ITaskGanttTaskTooltipRendererRangeIconRenderProps {
+    className: string;
+}
+
+/** The replaceable pieces of the date range. */
+interface IFieldDateRangeComponents {
+    /** Holds the icon, the range and the duration. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`Field.DateRange.Icon\`. */
+    onRenderIcon: (props: ITaskGanttTaskTooltipRendererRangeIconRenderProps) => JSX.Element | null;
+    onRenderRange: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
+    /** A badge with the duration, drawn only when there is one. */
+    onRenderDuration: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the default tooltip, by the part they belong to. */
+interface ITaskGanttTaskTooltipRendererComponents {
+    callout?: Partial<ITaskGanttTaskTooltipRendererTooltipCalloutComponents>;
+    header?: ITaskGanttTaskTooltipRendererHeaderComponents;
+    body?: Partial<ICardBodyComponents>;
+    footer?: Partial<ICardFooterComponents>;
+    fieldList?: Partial<IFieldListComponents>;
+    progress?: Partial<IFieldProgressComponents>;
+    dateRange?: Partial<IFieldDateRangeComponents>;
+}
+
+interface ITaskGanttTaskTooltipRendererProps {
+    components?: ITaskGanttTaskTooltipRendererComponents;
+}
+
+interface ITaskGanttTaskTooltipCalloutProps {
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttTaskTooltipRendererTooltipCalloutComponents>;
+}
+
+interface ITaskGanttTaskTooltipHeaderProps {
+    components?: ITaskGanttTaskTooltipRendererHeaderComponents;
+}
+
+interface ITaskGanttTaskTooltipFieldListProps {
+    children?: React.ReactNode;
+    components?: Partial<IFieldListComponents>;
+}
+
+interface ITaskGanttTaskTooltipFieldProps {
+    columnName: string;
+    iconName?: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+interface ITaskGanttTaskTooltipStartDateProps {
+    /** Defaults to \`Calendar\`. */
+    iconName?: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+interface ITaskGanttTaskTooltipEndDateProps {
+    /** Defaults to \`CalendarReply\`. */
+    iconName?: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+interface ITaskGanttTaskTooltipDurationProps {
+    /** Defaults to \`Clock\`. */
+    iconName?: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+interface ITaskGanttTaskTooltipDateRangeProps {
+    components?: Partial<IFieldDateRangeComponents>;
+}
+
+interface ITaskGanttTaskTooltipProgressProps {
+    components?: Partial<IFieldProgressComponents>;
+}
+
+interface ICardBodyProps {
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ICardBodyComponents>;
+}
+
+interface ICardFooterProps {
+    /** A \`Card.Footer.Start\` and a \`Card.Footer.End\`. */
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ICardFooterComponents>;
+}
+
+/** The replaceable pieces of the footer's start. */
+interface ITaskGanttTaskTooltipUiFooterStartComponents {
+    /** The footer's start. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface ITaskGanttTaskTooltipUiFooterStartProps {
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ITaskGanttTaskTooltipUiFooterStartComponents>;
+}
+
+/** The replaceable pieces of the footer's end. */
+interface ITaskGanttTaskTooltipUiFooterEndComponents {
+    /** The footer's end. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface ITaskGanttTaskTooltipUiFooterEndProps {
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ITaskGanttTaskTooltipUiFooterEndComponents>;
+}
+
+/** The replaceable pieces of the default dependency tooltip, by the part they belong to. */
+interface ITaskGanttLinksRendererComponents {
+    callout?: Partial<ITaskGanttTaskTooltipRendererTooltipCalloutComponents>;
+    header?: ICardHeaderPartsComponents;
+    body?: Partial<ICardBodyComponents>;
+    footer?: Partial<ICardFooterComponents>;
+    fieldList?: Partial<IFieldListComponents>;
+    predecessor?: Partial<IFieldValueComponents>;
+    successor?: Partial<IFieldValueComponents>;
+    dateRange?: Partial<IFieldDateRangeComponents>;
+}
+
+interface ITaskGanttLinksRendererProps {
+    components?: ITaskGanttLinksRendererComponents;
+}
+
+interface ITaskGanttLinksCalloutProps {
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttTaskTooltipRendererTooltipCalloutComponents>;
+}
+
+interface ITaskGanttLinksHeaderProps {
+    components?: ICardHeaderPartsComponents;
+}
+
+interface ITaskGanttLinksFieldListProps {
+    children?: React.ReactNode;
+    components?: Partial<IFieldListComponents>;
+}
+
+interface ITaskGanttLinksTaskProps {
+    end: 'predecessor' | 'successor';
+    iconName: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+interface ITaskGanttLinksPredecessorProps {
+    /** Defaults to \`Previous\`. */
+    iconName?: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+interface ITaskGanttLinksSuccessorProps {
+    /** Defaults to \`Next\`. */
+    iconName?: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+interface ITaskGanttLinksDateRangeProps {
+    components?: Partial<IFieldDateRangeComponents>;
+}
+
+interface ITaskGanttUiChartProps {
+    chartRef: any;
+    /** Merged onto the chart, after its own styles. */
+    moduleStyles: any[];
+    /** Laid over the chart. */
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttChartComponents>;
+}
+
+interface ITaskGanttUiOverlayProps {
+    components?: Partial<ITaskGanttOverlayComponents>;
+}
+
+interface ITaskGanttUiSkeletonProps extends ITaskGanttSkeletonShimmerProps {
+    components?: Partial<ITaskGanttSkeletonComponents>;
+}
+
+interface ITaskGanttUiZoomSliderProps {
+    value: number;
+    onChange: (value: number) => void;
+    /** Defaults to \`0\`. */
+    min?: number;
+    /** Defaults to \`100\`. */
+    max?: number;
+    /** What the slider snaps to and the buttons move by without \`buttonStep\` (default \`1\`). */
+    step?: number;
+    /** What the buttons move by (default \`step\`). */
+    buttonStep?: number;
+    disabled?: boolean;
+    /** Accessible name of the slider itself. */
+    ariaLabel?: string;
+    /** Accessible name and tooltip of the button that moves down. */
+    zoomOutLabel?: string;
+    /** Accessible name and tooltip of the button that moves up. */
+    zoomInLabel?: string;
+    components?: Partial<ITaskGanttZoomSliderComponents>;
+}
+
+interface ITaskGanttUiSplitProps {
+    grid: React.ReactNode;
+    gantt: React.ReactNode;
+    /** The Gantt's share of the width in percent, read once at mount. */
+    ganttSize: number;
+    onGanttSizeChanged: (size: number) => void;
+    components?: Partial<ITaskGanttSplitComponents>;
+}
+
+interface ITaskGanttUiTooltipCalloutProps {
+    target: IUiPoint;
+    children?: React.ReactNode;
+    components?: Partial<ITaskGanttTaskTooltipRendererTooltipCalloutComponents>;
+}
+
+/** Validation entry surfaced by the form runtime. */
+interface IValidation extends IFieldValidationResult {
+    /** Field name associated with the validation issue when the issue is field-specific. */
+    fieldName?: string;
+}
+
+/** Final outcome of a save attempt. */
+interface IFormAfterSaveParameters {
+    /** Indicates whether the save attempt completed successfully. */
+    success: boolean;
+}
+
+/** Public event callbacks that React consumers can subscribe to through . */
+interface IFormEventProps {
+    /** Fires when a field value changes inside the form. */
+    onFieldValueChanged: (fieldName: string, newValue: any) => void;
+    /** Fires when the aggregated validation summary changes. */
+    onValidationSummaryChanged: (validationSummary: IValidation[]) => void;
+    /** Fires when the form transitions between clean and dirty state. */
+    onDirtyStateChanged: (isDirty: boolean) => void;
+    /** Fires when the runtime catches an error during form work such as save operations. */
+    onError: (message: string, details?: unknown) => void;
+    /** Fires when a save attempt starts. */
+    onBeforeSave: () => void;
+    /** Fires when a save attempt finishes with its final result. */
+    onAfterSave: (parameters: IFormAfterSaveParameters) => void;
+}
+
+/** What a form's \`onLoad\` resolves. */
+interface IFormLoadResult {
+    /** Edited in place and never destroyed, so a grid's record can be passed as is. */
+    record: IRecord;
+}
+
+/** Props for the React-composed \`Form\` runtime. */
+interface IFormProps extends Partial<IFormEventProps> {
+    /** Runs on mount and on \`reload()\`; remount with a \`key\` to load another record. */
+    onLoad: () => Promise<IFormLoadResult>;
+    /** Form layout composed from \`Form.*\` components. */
+    children?: React.ReactNode;
+    /** Saves the record after each change the user commits; read as the form mounts. */
+    enableAutoSave?: boolean;
+    /** Fires when the form runtime is ready and the public imperative API can be used. */
+    onFormReady?: (api: IFormApi) => void;
+}
+
+type TabLikeChild = React.ReactElement<{
+    id: string;
+    label?: string;
+}>;
+
+/** One header in the strip. */
+interface IFormTabsItem {
+    id: string;
+    label: string;
+}
+
+/** What the tab strip is handed. */
+interface IFormTabsRenderProps {
+    tabs: IFormTabsItem[];
+    selectedTabId: string;
+    /** The selected tab's content. */
+    children?: React.ReactNode;
+    onSelect: (tabId: string) => void;
+}
+
+/** The replaceable pieces of the tabs. */
+interface IFormTabsComponents {
+    /** The headers and the selected tab's content; defaults to \`Form.Ui.Tabs.Pivot\`. */
+    onRender: (props: IFormTabsRenderProps) => JSX.Element | null;
+}
+
+interface IFormTabsProps2 {
+    expandedTab: string;
+    onTabChange: (tabId: string) => void;
+    children?: TabLikeChild | TabLikeChild[];
+    components?: Partial<IFormTabsComponents>;
+}
+
+/** Props for \`Form.Tabs\`. */
+interface IFormTabsProps extends IFormTabsProps2 {}
+
+interface IFormTabLayoutBreakpoints {
+    'lg': number;
+    'md': number;
+    'sm': number;
+    'xs': number;
+}
+
+interface IFormTabProps2 {
+    id: string;
+    label?: string;
+    children?: React.ReactNode;
+    layout?: Partial<IFormTabLayoutBreakpoints>;
+    style?: React.CSSProperties;
+    onColumnsPerRowChanged?: (columnsPerRow: number) => void;
+}
+
+/** Props for \`Form.Tab\`. */
+interface IFormTabProps extends IFormTabProps2 {}
+
+interface IFormSectionProps2 {
+    id?: string;
+    showLabel?: boolean;
+    showBar?: boolean;
+    visible?: boolean;
+    layout?: Partial<IFormTabLayoutBreakpoints>;
+    labelWidth?: number;
+    cellLabelCollapseBreakpoint?: number;
+    cellLabelPosition?: "Top" | "Left";
+    label?: string;
+    children?: React.ReactNode;
+}
+
+/** Props for \`Form.Section\`. */
+interface IFormSectionProps extends IFormSectionProps2 {}
+
+interface IFormColumnProps2 {
+    id?: string;
+    dataId?: string;
+    colspan?: number;
+    children?: React.ReactNode;
+    style?: React.CSSProperties;
+}
+
+/** Props for \`Form.Column\`. */
+interface IFormColumnProps extends IFormColumnProps2 {}
+
+/** Props for \`Form.Field\`. */
+interface IFormFieldProps {
+    name?: string;
+    requiredLevel?: any | null;
+    validation?: IFieldValidationResult | null;
+    children?: React.ReactNode;
+}
+
+interface IFormCellProps2 {
+    id?: string;
+    label?: string;
+    colspan?: number;
+    rowspan?: number;
+    requiredLevel?: any;
+    children?: React.ReactNode;
+}
+
+/** Props for \`Form.Cell\`. */
+interface IFormCellProps extends IFormCellProps2 {}
+
+/** What a control's validation error is handed. */
+interface IControlErrorRenderProps {
+    message: string;
+}
+
+/** The replaceable pieces of a form control. */
+interface IControlComponents {
+    /** What the control and its error are drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => React.ReactNode;
+    /** Defaults to \`Form.Control.Renderer\`. */
+    onRenderControl: (props: IControlRenderProps) => React.ReactNode;
+    /** The field's validation error below the control; defaults to \`Form.Ui.Control.Error\`. */
+    onRenderError: (props: IControlErrorRenderProps) => React.ReactNode;
+}
+
+/** Props for \`Form.Control\`. */
+interface IFormControlProps {
+    id?: string;
+    disabled?: boolean;
+    components?: Partial<IControlComponents>;
+}
+
+/** Where the form's save is. */
+type FormSaveState = 'save' | 'saving' | 'saved';
+
+/** What the form's ribbon is handed. */
+interface IFormRibbonRenderProps {
+    className: string;
+    saveState: FormSaveState;
+    saveText: string;
+    /** Set while the record has unsaved changes. */
+    unsavedChangesText?: string;
+    onSave: () => void;
+}
+
+/** The replaceable pieces of the form's ribbon. */
+interface IFormRibbonComponents {
+    /** Defaults to \`Form.Ui.Ribbon.CommandBar\`. */
+    onRender: (props: IFormRibbonRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`Form.Ribbon\`. */
+interface IFormRibbonProps {
+    onSave?: () => void;
+    components?: Partial<IFormRibbonComponents>;
+}
+
+/** What the form's notifications are handed. */
+interface IFormNotificationsRenderProps {
+    /** The messages passed in, then the record's validation messages. */
+    messages: INotificationMessage[];
+}
+
+/** The replaceable pieces of the form's notifications. */
+interface IFormNotificationsComponents {
+    /** Defaults to \`NotificationMessageBar\`. */
+    onRender: (props: IFormNotificationsRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`Form.Notifications\`. */
+interface IFormNotificationsProps {
+    messages?: INotificationMessage[];
+    components?: Partial<IFormNotificationsComponents>;
+}
+
+/** What an \`XrmForm\`'s \`onLoad\` resolves. */
+interface IXrmFormLoadResult extends IFormLoadResult {
+    /** The layout the form is drawn from. */
+    formXml: string;
+}
+
+/** Payload delivered when \`XrmForm\` becomes ready. */
+interface IOnXrmFormReadyParameters {
+    /** Public form context surface. */
+    formContext: IXrmFormContext;
+    /** Base Form imperative API. */
+    api: IFormApi;
+}
+
+interface IXrmFormComponents {
+    control: Partial<IControlComponents>;
+    tabs: Partial<IFormTabsComponents>;
+    ribbon: Partial<IFormRibbonComponents>;
+    notifications: Partial<IFormNotificationsComponents>;
+}
+
+/** Props for the React \`XrmForm\` runtime. */
+interface IXrmFormProps extends Partial<IFormEventProps> {
+    /** Runs on mount and on \`reload()\`; remount with a \`key\` to load another record. */
+    onLoad: () => Promise<IXrmFormLoadResult>;
+    /** Saves the record after each change the user commits; read as the form mounts. */
+    enableAutoSave?: boolean;
+    /** Fires when the form context runtime and the base Form API are ready. */
+    onFormReady?: (parameters: IOnXrmFormReadyParameters) => void;
+    /** Top-level Xrm overridable UI configuration. */
+    components?: Partial<IXrmFormComponents>;
+}
+
+interface IFormXrmTabFormXmlTabsEvents {
+    onExpandedTabChanged: (tabId: string) => void;
+    onTabFocusChanged: (tabId: string, focused: boolean) => void;
+    onTabVisibilityChanged: (tabId: string, visible: boolean) => void;
+}
+
+interface IFormXrmTabFormXmlTabs extends Omit<any, 'tab'> {
+    tab: IFormXrmTabFormXmlTab[];
+    readonly events: IEventSubscriber<IFormXrmTabFormXmlTabsEvents>;
+    getExpandedTab: () => IFormXrmTabFormXmlTab;
+    getVisibleTabs: () => IFormXrmTabFormXmlTab[];
+    setExpandedTab: (tabId: string) => void;
+}
+
+interface IFormXrmTabNotification {
+    message: string;
+    level: 'ERROR' | 'WARNING' | 'INFO';
+}
+
+interface IFormXrmTabFormXmlFormEvents {
+    onRenderRequested: () => void;
+    onNotificationsChanged: (notifications: IFormXrmTabNotification[]) => void;
+}
+
+interface IFormXrmTabFormEvents extends IFormEventProps {
+    onReloadRequested: () => void;
+    onDestroyed: () => void;
+}
+
+/** A save about to happen; a blocker sets \`isBlocked\` to stop it. */
+interface IFormXrmTabFormSaveRequest {
+    isBlocked: boolean;
+}
+
+/** Runs before every save, and may stop it. */
+type IFormXrmTabFormSaveBlocker = (request: IFormXrmTabFormSaveRequest) => Promise<void> | void;
+
+interface IFormXrmTabForm {
+    readonly events: IEventSubscriber<IFormXrmTabFormEvents>;
+    saveOperationPerformed: boolean;
+    getRecordReference: () => ComponentFramework.EntityReference;
+    getValidationSummary: () => IValidation[];
+    getMetadata: () => {
+        PrimaryIdAttribute: string;
+        PrimaryNameAttribute: string;
+    };
+    isDirty: () => boolean;
+    isValid: () => boolean;
+    reload: () => void;
+    /** Returns the current data held by the form, including in-progress values */
+    getData: () => {
+        [key: string]: any;
+    };
+    save: () => Promise<void>;
+    /** Runs \`blocker\` before every save from now on; returns what takes it off again. */
+    addSaveBlocker: (blocker: IFormXrmTabFormSaveBlocker) => () => void;
+    destroy: () => void;
+    getRecord(): IRecord;
+    getFields: () => IField[];
+    getField: (fieldName: string) => IField;
+    /** \`null\` takes the form's own required level off again. */
+    setFieldRequiredLevel: (fieldName: string, requiredLevel: any | null) => void;
+    /** \`null\` takes the form's own validation off again. */
+    setFieldValid: (fieldName: string, validation: IFieldValidationResult | null) => void;
+    /** The form's own required level for the field when set, otherwise the record's. */
+    getFieldRequiredLevel: (fieldName: string) => any;
+    /** The form's own rules for the field first, then the record's. */
+    getFieldValidation: (fieldName: string) => IFieldValidationResult;
+}
+
+interface IFormXrmTabFormXmlSectionEvents {
+    onVisibilityChanged: (visible: boolean) => void;
+    onCellVisibilityChanged: (cellId: string, visible: boolean) => void;
+    onLabelChanged: (label: string) => void;
+}
+
+interface IFormXrmTabFormXmlControlEvents {
+    onDisabledChanged: (disabled: boolean) => void;
+    onValidationChanged: (validation: IFieldValidationResult | null) => void;
+}
+
+interface IFormXrmTabFormXmlControl {
+    readonly events: IEventSubscriber<IFormXrmTabFormXmlControlEvents>;
+    setDisabled: (disabled: boolean) => void;
+    getDisabled: () => boolean;
+    getCell: () => IFormXrmTabFormXmlCell;
+}
+
+interface IFormXrmTabFormXmlCellEvents {
+    onVisibilityChanged: (visible: boolean) => void;
+    onLabelChanged: (label: string) => void;
+}
+
+interface IFormXrmTabFormXmlCell extends Omit<any, 'events' | 'control'> {
+    control?: IFormXrmTabFormXmlControl;
+    readonly events: IEventSubscriber<IFormXrmTabFormXmlCellEvents>;
+    getLabel: () => string | null;
+    getVisible: () => boolean;
+    setVisible: (visible: boolean) => void;
+    setLabel: (label: string) => void;
+}
+
+interface IFormXrmTabFormXmlSection extends Omit<any, 'events' | 'columns'> {
+    readonly events: IEventSubscriber<IFormXrmTabFormXmlSectionEvents>;
+    getLabel: () => string | null;
+    getCells: () => IFormXrmTabFormXmlCell[];
+    getControls: () => IFormXrmTabFormXmlControl[];
+    getVisibleCells: () => IFormXrmTabFormXmlCell[];
+    getVisible: () => boolean;
+    setVisible: (visible: boolean) => void;
+    setLabel: (label: string) => void;
+    getNumberOfColumns: () => number;
+    getCellLabelPosition: () => "Top" | "Left";
+}
+
+interface IFormXrmTabFormXmlAttributeEvents {
+    onValidationChanged: (validation: IFieldValidationResult | null) => void;
+    onRequiredLevelChanged: (requiredLevel: any) => void;
+}
+
+interface IFormXrmTabFormXmlAttribute {
+    readonly events: IEventSubscriber<IFormXrmTabFormXmlAttributeEvents>;
+    getField: () => IField;
+    getRequiredLevel: () => any | null;
+    setRequiredLevel: (requiredLevel: any) => void;
+    getValidation: () => IFieldValidationResult | null;
+    setValidation: (validation: IFieldValidationResult) => void;
+}
+
+interface IFormXrmTabFormXmlModel extends Omit<any, 'tabs' | 'events'> {
+    tabs: IFormXrmTabFormXmlTabs;
+    readonly events: IEventSubscriber<IFormXrmTabFormXmlFormEvents>;
+    getForm: () => IFormXrmTabForm;
+    getVisibleTabs: () => IFormXrmTabFormXmlTab[];
+    getSections: () => IFormXrmTabFormXmlSection[];
+    getCells: () => IFormXrmTabFormXmlCell[];
+    getAttribute: (name: string) => IFormXrmTabFormXmlAttribute | null;
+    getAttributes: () => IFormXrmTabFormXmlAttribute[];
+    getControls: () => IFormXrmTabFormXmlControl[];
+    getTabs: () => IFormXrmTabFormXmlTab[];
+    getNotifications: () => IFormXrmTabNotification[];
+    setNotifications: (notifications: IFormXrmTabNotification[]) => void;
+    getLocalizedLabel: (labels?: any) => string | null;
+    requestRender: () => void;
+}
+
+interface IFormXrmTabFormXmlTabEvents {
+    onVisibilityChanged: (visible: boolean) => void;
+    onExpandedChanged: (expanded: boolean) => void;
+    onSectionVisibilityChanged: (sectionId: string, visible: boolean) => void;
+    onLabelChanged: (label: string) => void;
+}
+
+interface IFormXrmTabFormXmlColumn {
+    getSections: () => IFormXrmTabFormXmlSection[];
+    getVisibleSections: () => IFormXrmTabFormXmlSection[];
+}
+
+interface IFormXrmTabFormXmlTab extends Omit<any, 'events' | 'columns'> {
+    id: string;
+    formXmlModel: IFormXrmTabFormXmlModel;
+    readonly events: IEventSubscriber<IFormXrmTabFormXmlTabEvents>;
+    getLabel: () => string | null;
+    setExpanded: () => void;
+    getExpanded: () => boolean;
+    getVisible: () => boolean;
+    setVisible: (visible: boolean) => void;
+    setLabel: (label: string) => void;
+    getColumns: () => IFormXrmTabFormXmlColumn[];
+    getVisibleSections: () => IFormXrmTabFormXmlSection[];
+    getSections: () => IFormXrmTabFormXmlSection[];
+}
+
+interface IFormXrmSectionProps {
+    section: IFormXrmTabFormXmlSection;
+}
+
+interface IFormXrmFieldProps {
+    children?: React.ReactNode;
+    control?: IFormXrmTabFormXmlControl;
+    onRenderChildren?: () => React.ReactNode;
+}
+
+/** What the pivot's headers are handed. */
+interface IFormUiTabsPivotHeadersRenderProps {
+    className: string;
+    tabs: IFormTabsItem[];
+    selectedTabId: string;
+    onSelect: (tabId: string) => void;
+}
+
+/** The replaceable pieces of the pivot. */
+interface IFormUiTabsPivotComponents {
+    /** What the headers and the selected tab's content are drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The strip of headers; defaults to \`Form.Ui.Tabs.Pivot.Headers\`. */
+    onRenderHeaders: (props: IFormUiTabsPivotHeadersRenderProps) => JSX.Element | null;
+    /** What the selected tab's content is drawn in. */
+    onRenderContent: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface IFormUiTabsPivotProps extends IFormTabsRenderProps {
+    components?: Partial<IFormUiTabsPivotComponents>;
+}
+
+interface IFormUiSkeletonProps {
+    sectionCount?: number;
+    fieldsPerSection?: number;
+    showNotifications?: boolean;
+    showRibbon?: boolean;
+}
+
+/** What \`onLoad\` resolves. */
+interface IFormV2LoadResult {
+    /** Edited in place and never destroyed, so a grid's record can be passed as is. */
+    record: IRecord;
+}
+
+/** The modules a form loaded, by name; each module adds its own entry. */
+interface IFormModuleMap {}
+
+/** A feature of the form, loaded on every mount before its \`onLoad\`. */
+interface IFormModule<TName extends keyof IFormModuleMap = keyof IFormModuleMap> extends IRuntimeModule<IFormModuleMap, TName, IForm> {}
+
+interface IFormV2SkeletonShimmerProps {
+    sectionCount?: number;
+    fieldsPerSection?: number;
+    showNotifications?: boolean;
+    showRibbon?: boolean;
+}
+
+/** The replaceable pieces of the skeleton. */
+interface IFormV2SkeletonComponents {
+    /** The placeholder itself; defaults to \`FormV2.Ui.Skeleton.Shimmer\`. */
+    onRender: (props: IFormV2SkeletonShimmerProps) => JSX.Element | null;
+}
+
+/** Replacements for what the host and the root draw. */
+interface IFormV2Components extends Partial<Omit<IRuntimeHostComponents, 'placeholder'>> {
+    /** What stands in for the parts while the record loads. */
+    skeleton?: Partial<IFormV2SkeletonComponents>;
+}
+
+/** Props for \`FormV2\`. */
+interface IFormV2Props {
+    /** Resolves the record, behind the skeleton; called on every mount. */
+    onLoad: (form: IForm) => IFormV2LoadResult | Promise<IFormV2LoadResult>;
+    /** The form's modules; read on every mount. */
+    modules?: IFormModule[];
+    /** Saves the record after each change the user commits. */
+    enableAutoSave?: boolean;
+    /** Added to the form's box. */
+    className?: string;
+    /** Replacements for the box, the skeleton and the error. */
+    components?: IFormV2Components;
+    /** Called with the form of each mount, before its init; subscribe to its events here. */
+    onSetup?: (form: IForm) => void;
+    /** Called once per mount when every part is drawn, including those on tabs not opened. */
+    onReady?: (form: IForm) => void;
+    /** The tabs, sections and controls. */
+    children?: React.ReactNode;
+}
+
+/** One header in the strip. */
+interface IFormV2TabsItem {
+    name: string;
+    label: string;
+    /** The tab whose content is shown. */
+    active?: boolean;
+}
+
+/** What the strip of headers is drawn from. */
+interface IFormV2TabsRenderProps {
+    tabs: IFormV2TabsItem[];
+    /** Fires when the user picks another tab. */
+    onChange: (name: string) => void;
+    className?: string;
+}
+
+/** The replaceable pieces of the tabs. */
+interface IFormV2TabsComponents {
+    /** The strip of headers; defaults to \`FormV2.Ui.Tabs.Pivot\`. */
+    onRender: (props: IFormV2TabsRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`FormV2.Tabs\`. */
+interface IFormV2TabsAdapterProps {
+    /** The tab open at first; the first visible tab when left out. */
+    defaultTab?: string;
+    /** The \`FormV2.Tab\`s. */
+    children?: React.ReactNode;
+    /** Replacements for the tabs' slots. */
+    components?: Partial<IFormV2TabsComponents>;
+}
+
+interface IFormV2UiLayoutBreakpoints {
+    'lg': number;
+    'md': number;
+    'sm': number;
+    'xs': number;
+}
+
+/** What a tab's box is handed. */
+interface IFormV2TabRenderProps {
+    className: string;
+    /** The grid of columns, worked out from the box's width. */
+    style: React.CSSProperties;
+    /** The box the columns are measured against. */
+    rootRef: React.RefObject<HTMLDivElement>;
+    name: string;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of a tab. */
+interface IFormV2TabComponents {
+    /** The tab's box, laying its columns out in a grid; defaults to \`FormV2.Ui.Tab.Box\`. */
+    onRender: (props: IFormV2TabRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`FormV2.Tab\`. */
+interface IFormV2TabAdapterProps {
+    /** Unique among the form's tabs; \`form.tabs.get(name)\` finds it. */
+    name: string;
+    /** Initial value; defaults to \`name\`. */
+    label?: string;
+    /** Initial value; defaults to \`true\`. */
+    visible?: boolean;
+    /** Columns per row by width; \`lg\` alone derives the rest. */
+    layout?: Partial<IFormV2UiLayoutBreakpoints>;
+    children?: React.ReactNode;
+    /** Replacements for the tab's slots. */
+    components?: Partial<IFormV2TabComponents>;
+}
+
+/** The replaceable pieces of the card. */
+interface ICardComponents {
+    /** The card's box. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** Props for \`FormV2.Section\`. */
+interface IFormV2SectionAdapterProps {
+    /** Unique among the form's sections; \`form.sections.get(name)\` finds it. */
+    name: string;
+    /** Initial value; \`Section.Title\` shows it. */
+    label?: string;
+    /** Initial value; defaults to \`true\`. */
+    visible?: boolean;
+    /** Its \`Header\`, \`Body\` and \`Footer\`. */
+    children?: React.ReactNode;
+    /** Replacements for the card's slots. */
+    components?: Partial<ICardComponents>;
+}
+
+/** The replaceable pieces of the card header. */
+interface ICardHeaderComponents {
+    /** The row. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface ICardHeaderProps {
+    /** A \`Card.Header.Start\` and a \`Card.Header.End\`. */
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ICardHeaderComponents>;
+}
+
+/** Props for \`FormV2.Section.Header\`. */
+interface IFormV2SectionHeaderProps extends ICardHeaderProps {}
+
+/** Props for \`FormV2.Section.Header.Start\`. */
+interface IFormV2SectionHeaderStartProps extends React.ComponentProps<typeof Card.Header.Start> {}
+
+/** Props for \`FormV2.Section.Header.End\`. */
+interface IFormV2SectionHeaderEndProps extends React.ComponentProps<typeof Card.Header.End> {}
+
+/** The replaceable pieces of the card title. */
+interface ICardTitleComponents {
+    /** The title. */
+    onRender: (props: React.HTMLAttributes<HTMLSpanElement>) => JSX.Element | null;
+}
+
+interface ICardTitleProps {
+    children?: React.ReactNode;
+    /** Keeps the title on one line, cut off with an ellipsis; it wraps by default. */
+    nowrap?: boolean;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ICardTitleComponents>;
+}
+
+/** Props for \`FormV2.Section.Title\`. */
+interface IFormV2SectionTitleProps extends Omit<ICardTitleProps, 'children'> {}
+
+/** What a section's body is handed. */
+interface IFormV2SectionBodyRenderProps {
+    className: string;
+    /** The grid of cells, worked out from the box's width. */
+    style: React.CSSProperties;
+    /** The box the cells are measured against. */
+    rootRef: React.RefObject<HTMLDivElement>;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of a section's body. */
+interface IFormV2SectionBodyComponents {
+    /** The card's body, laid out as the grid of cells; defaults to \`FormV2.Ui.Section.Body.Box\`. */
+    onRender: (props: IFormV2SectionBodyRenderProps) => JSX.Element | null;
+}
+
+interface IFormV2SectionBodyProps2 {
+    /** Cells per row by width; \`lg\` alone derives the rest. */
+    layout?: Partial<IFormV2UiLayoutBreakpoints>;
+    labelWidth?: number;
+    /** Below this width a cell's label moves above its control. */
+    cellLabelCollapseBreakpoint?: number;
+    cellLabelPosition?: "Top" | "Left";
+    /** The cells. */
+    children?: React.ReactNode;
+    /** Replacements for its slots. */
+    components?: Partial<IFormV2SectionBodyComponents>;
+}
+
+/** Props for \`FormV2.Section.Body\`. */
+interface IFormV2SectionBodyProps extends IFormV2SectionBodyProps2 {}
+
+/** Props for \`FormV2.Section.Footer\`. */
+interface IFormV2SectionFooterProps extends ICardFooterProps {}
+
+/** Props for \`FormV2.Section.Footer.Start\`. */
+interface IFormV2SectionFooterStartProps extends React.ComponentProps<typeof Card.Footer.Start> {}
+
+/** Props for \`FormV2.Section.Footer.End\`. */
+interface IFormV2SectionFooterEndProps extends React.ComponentProps<typeof Card.Footer.End> {}
+
+/** The replaceable pieces of a column. */
+interface IFormV2ColumnComponents {
+    /** The column's box, stacking its sections. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface IFormV2ColumnProps2 {
+    /** How many of the tab's columns it spans. */
+    colspan?: number;
+    children?: React.ReactNode;
+    /** Replacements for its slots. */
+    components?: Partial<IFormV2ColumnComponents>;
+}
+
+/** Props for \`FormV2.Column\`. */
+interface IFormV2ColumnProps extends IFormV2ColumnProps2 {}
+
+/** What a cell's error is handed. */
+interface IFormV2ControlCellErrorRenderProps {
+    message: string;
+}
+
+/** What the label's text is handed. */
+interface IFormV2ControlLabelTextRenderProps {
+    className: string;
+    text: string;
+}
+
+/** How much a cell's field asks to be filled in. */
+type IFormV2ControlCellRequiredLevel = 'none' | 'required' | 'recommended';
+
+/** What the required mark is handed. */
+interface IFormV2ControlRequiredMarkRenderProps {
+    className: string;
+    requiredLevel: Exclude<IFormV2ControlCellRequiredLevel, 'none'>;
+}
+
+/** What the lock is handed. */
+interface IFormV2ControlLabelLockRenderProps {
+    className: string;
+}
+
+/** The replaceable pieces of a cell's label. */
+interface IFormV2ControlCellLabelComponents {
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** Defaults to \`FormV2.Ui.Cell.Label.Text\`. */
+    onRenderText: (props: IFormV2ControlLabelTextRenderProps) => JSX.Element | null;
+    /** Defaults to \`FormV2.Ui.Cell.Label.RequiredMark\`. */
+    onRenderRequiredMark: (props: IFormV2ControlRequiredMarkRenderProps) => JSX.Element | null;
+    /** Shown while the field cannot be changed; defaults to \`FormV2.Ui.Cell.Label.Lock\`. */
+    onRenderLock: (props: IFormV2ControlLabelLockRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of a cell. */
+interface IFormV2ControlCellComponents {
+    /** The cell's box, holding its label and control. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement> & {
+        'data-id'?: string;
+    }) => JSX.Element | null;
+    /** The control with its error below. */
+    onRenderControl: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The error below the control; defaults to \`FormV2.Ui.Cell.Error\`. */
+    onRenderError: (props: IFormV2ControlCellErrorRenderProps) => JSX.Element | null;
+    /** The label with its required mark and lock. */
+    label?: Partial<IFormV2ControlCellLabelComponents>;
+}
+
+/** Props for \`FormV2.Control\`. */
+interface IFormV2ControlAdapterProps {
+    /** The column the control edits. */
+    field: string;
+    /** Unique among the form's controls; \`form.controls.get(name)\` finds it. Defaults to \`field\`. */
+    name?: string;
+    /** Initial value; defaults to the field's display name. */
+    label?: string;
+    /** Initial value; defaults to \`true\`. */
+    visible?: boolean;
+    /** Initial value; defaults to \`false\`. */
+    disabled?: boolean;
+    /** How many of the section's columns it spans. */
+    colspan?: number;
+    rowspan?: number;
+    /** Replacements for the cell's slots. */
+    components?: Partial<IFormV2ControlCellComponents>;
+}
+
+interface IFormV2UiTabsProps {
+    /** The headers in the strip. */
+    tabs: IFormV2TabsItem[];
+    /** Fires when the user picks another tab. */
+    onChange: (name: string) => void;
+    /** Replacements for its slots. */
+    components?: Partial<IFormV2TabsComponents>;
+}
+
+interface IFormV2UiTabProps {
+    name: string;
+    /** Columns per row by width; \`lg\` alone derives the rest. */
+    layout?: Partial<IFormV2UiLayoutBreakpoints>;
+    /** Hides the tab with CSS; what is inside stays mounted. */
+    hidden?: boolean;
+    children?: React.ReactNode;
+    /** Replacements for its slots. */
+    components?: Partial<IFormV2TabComponents>;
+}
+
+interface IFormV2UiSectionProps {
+    /** Hides the section with CSS; what is inside stays mounted. */
+    hidden?: boolean;
+    /** Its header, body and footer. */
+    children?: React.ReactNode;
+    /** Replacements for the card's slots. */
+    components?: Partial<ICardComponents>;
+}
+
+interface IFormV2UiCellProps {
+    name?: string;
+    label?: string;
+    colspan?: number;
+    rowspan?: number;
+    requiredLevel?: any;
+    /** Shows the lock beside the label. */
+    disabled?: boolean;
+    /** Hides the cell with CSS; what is inside stays mounted. */
+    hidden?: boolean;
+    /** Shown below the control. */
+    errorMessage?: string;
+    children?: React.ReactNode;
+    /** Replacements for its slots. */
+    components?: Partial<IFormV2ControlCellComponents>;
+}
+
+interface IFormV2UiCellLabelProps {
+    text?: string;
+    requiredLevel: IFormV2ControlCellRequiredLevel;
+    /** Shows the lock. */
+    locked: boolean;
+    /** Whether the label sits above the control rather than beside it. */
+    isTop: boolean;
+    /** Sizes the label against the section. */
+    className?: string;
+    components?: Partial<IFormV2ControlCellLabelComponents>;
+}
+
+/** Props for the placeholder shown while the form loads. */
+interface IFormV2UiSkeletonProps extends IFormV2SkeletonShimmerProps {
+    /** Replacements for its slots. */
+    components?: Partial<IFormV2SkeletonComponents>;
+}
+
+/** The replaceable pieces of the popup's header, by the part they belong to. */
+interface IMapPopupHeaderComponents extends ICardHeaderPartsComponents {
+    status?: Partial<IFieldOptionSetComponents>;
+}
+
+/** The replaceable pieces of the default popup, by the part they belong to. */
+interface IMapPopupRendererComponents {
+    header?: IMapPopupHeaderComponents;
+    body?: Partial<ICardBodyComponents>;
+    fieldList?: Partial<IFieldListComponents>;
+    /** Every column's field. */
+    field?: Partial<IFieldValueComponents>;
+}
+
+/** What a pin's whole popup content is handed. */
+interface IMapPopupRenderProps {
+    /** The record behind the pin. */
+    record: IRecord;
+}
+
+/** A pin's popup content: the whole of it, or the default's parts. */
+interface IMapPopupComponents extends IMapPopupRendererComponents {
+    /** The whole content, composed from \`Map.Popup\`'s parts; the other keys go unused with it. */
+    onRender?: (props: IMapPopupRenderProps) => JSX.Element | null;
+}
+
+/** Props for \`Map.Popup\`. */
+interface IMapPopupProps {
+    components?: IMapPopupComponents;
+}
+
+/** Props for \`Map.Popup.Renderer\`. */
+interface IMapPopupRendererProps {
+    components?: IMapPopupRendererComponents;
+}
+
+/** Props for \`Map.Popup.Header\`. */
+interface IMapPopupHeaderProps {
+    /** An option set column shown beside the name as a tag in its option's colour. */
+    statusColumnName?: string;
+    components?: IMapPopupHeaderComponents;
+}
+
+/** Props for \`Map.Popup.FieldList\`. */
+interface IMapPopupFieldListProps {
+    children?: React.ReactNode;
+    components?: Partial<IFieldListComponents>;
+}
+
+/** Props for \`Map.Popup.Field\`. */
+interface IMapPopupFieldProps {
+    columnName: string;
+    iconName?: string;
+    components?: Partial<IFieldValueComponents>;
+}
+
+/** Props for \`Map.Markers\`. */
+interface IMapMarkersProps {
+    /** One pin, drawn once per record; it reads its record with \`useMapRecord()\`. */
+    children: React.ReactNode;
+}
+
+interface IMapGoogleMapsMarkersMarkerPinProps {
+    /** The fill; the theme's primary colour when left out. */
+    color?: string;
+    className?: string;
+    /** Drawn in its centre, such as the white dot. */
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of a pin. */
+interface IMapGoogleMapsMarkersMarkerComponents2 {
+    /** The box the map library anchors at its bottom centre. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+    /** The teardrop, given a \`color\` to change its fill; defaults to \`Map.Ui.Marker.Pin\`. */
+    onRenderPin: (props: IMapGoogleMapsMarkersMarkerPinProps) => JSX.Element | null;
+    /** The white centre of the teardrop. */
+    onRenderDot: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+/** What the popup is handed. */
+interface IMapGoogleMapsMarkersPopupRenderProps {
+    className: string;
+    /** The marker it opens over. */
+    anchor?: any | null;
+    children?: React.ReactNode;
+    /** Called when Google closes it, such as on Escape. */
+    onClose?: () => void;
+}
+
+/** The replaceable pieces of the popup. */
+interface IMapGoogleMapsMarkersPopupComponents {
+    /** Defaults to \`Map.GoogleMaps.Ui.Popup.Window\`. */
+    onRender: (props: IMapGoogleMapsMarkersPopupRenderProps) => JSX.Element | null;
+}
+
+/** The popup a pin opens. */
+interface IMapGoogleMapsMarkersMarkerPopupComponents extends IMapPopupComponents {
+    /** Google's info window around the content. */
+    container?: Partial<IMapGoogleMapsMarkersPopupComponents>;
+}
+
+/** Replacements for a pin's and its popup's slots, by the part they belong to. */
+interface IMapGoogleMapsMarkersMarkerComponents {
+    /** The Fluent pin, \`Map.Ui.Marker\`. */
+    pin?: Partial<IMapGoogleMapsMarkersMarkerComponents2>;
+    popup?: IMapGoogleMapsMarkersMarkerPopupComponents;
+}
+
+/** Replacements for a pin's slots and its popup's. */
+interface IMapGoogleMapsMarkersComponents {
+    marker?: IMapGoogleMapsMarkersMarkerComponents;
+}
+
+interface IMapGoogleMapsMarkersProps {
+    components?: IMapGoogleMapsMarkersComponents;
+}
+
+/** What the Google map is handed. */
+interface IMapGoogleMapsUiMapGoogleMapRenderProps {
+    className: string;
+    /** Where the view starts. */
+    center: IMapPoint;
+    zoom: number;
+    /** The Map ID from Google Cloud's Map management. */
+    mapId: string;
+    colorScheme: 'light' | 'dark';
+    /** Drawn inside the map, where its hooks work. */
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of the Google map. */
+interface IMapGoogleMapsUiMapGoogleMapComponents {
+    /** Defaults to \`Map.GoogleMaps.Ui.Map.Container\`. */
+    onRender: (props: IMapGoogleMapsUiMapGoogleMapRenderProps) => JSX.Element | null;
+}
+
+/** Props for the Google map, as plain UI; it renders inside an \`APIProvider\`. */
+interface IMapGoogleMapsUiMapGoogleMapProps {
+    /** Where the view starts. */
+    defaultCenter: IMapPoint;
+    defaultZoom: number;
+    /** The Map ID from Google Cloud's Map management; Advanced MarkersNamespace need one. */
+    mapId: string;
+    /** Drawn inside the Google map, where its hooks work. */
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IMapGoogleMapsUiMapGoogleMapComponents>;
+}
+
+interface IMapGoogleMapsUiPopupProps {
+    /** The marker it opens over. */
+    anchor?: any | null;
+    /** What the popup shows, such as \`Map.Popup\`'s parts. */
+    children?: React.ReactNode;
+    /** Called when Google closes it, such as on Escape. */
+    onClose?: () => void;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IMapGoogleMapsMarkersPopupComponents>;
+}
+
+/** What the popup is handed. */
+interface IMapLeafletMarkersPopupRenderProps {
+    className: string;
+    children?: React.ReactNode;
+}
+
+/** The replaceable pieces of the popup. */
+interface IMapLeafletMarkersPopupComponents {
+    /** Defaults to \`Map.Leaflet.Ui.Popup.Window\`. */
+    onRender: (props: IMapLeafletMarkersPopupRenderProps) => JSX.Element | null;
+}
+
+/** The popup a pin opens. */
+interface IMapLeafletMarkersMarkerPopupComponents extends IMapPopupComponents {
+    /** Leaflet's popup around the content. */
+    container?: Partial<IMapLeafletMarkersPopupComponents>;
+}
+
+/** Replacements for a pin's and its popup's slots, by the part they belong to. */
+interface IMapLeafletMarkersMarkerComponents {
+    /** The Fluent pin, \`Map.Ui.Marker\`. */
+    pin?: Partial<IMapGoogleMapsMarkersMarkerComponents2>;
+    popup?: IMapLeafletMarkersMarkerPopupComponents;
+}
+
+/** Replacements for a pin's slots and its popup's. */
+interface IMapLeafletMarkersComponents {
+    marker?: IMapLeafletMarkersMarkerComponents;
+}
+
+interface IMapLeafletMarkersProps {
+    components?: IMapLeafletMarkersComponents;
+}
+
+/** What the Leaflet map is handed. */
+interface IMapLeafletUiMapLeafletMapRenderProps {
+    className: string;
+    /** Where the view starts. */
+    center: IMapPoint;
+    zoom: number;
+    /** The tiles and what is drawn inside the map, where its hooks work. */
+    children?: React.ReactNode;
+}
+
+/** What the tiles are handed. */
+interface IMapLeafletUiMapTileLayerRenderProps {
+    url: string;
+    attribution: string;
+}
+
+/** The replaceable pieces of the Leaflet map. */
+interface IMapLeafletUiMapLeafletMapComponents {
+    /** Defaults to \`Map.Leaflet.Ui.Map.Container\`. */
+    onRender: (props: IMapLeafletUiMapLeafletMapRenderProps) => JSX.Element | null;
+    /** The tiles under the pins; defaults to \`Map.Leaflet.Ui.Map.TileLayer\`. */
+    onRenderTileLayer: (props: IMapLeafletUiMapTileLayerRenderProps) => JSX.Element | null;
+}
+
+/** Props for the Leaflet map, as plain UI. */
+interface IMapLeafletUiMapLeafletMapProps {
+    tileUrl: string;
+    attribution: string;
+    /** Where the view starts. */
+    defaultCenter: IMapPoint;
+    defaultZoom: number;
+    /** Drawn inside the Leaflet map, where its hooks work. */
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IMapLeafletUiMapLeafletMapComponents>;
+}
+
+interface IMapLeafletUiPopupProps {
+    /** What the popup shows, such as \`Map.Popup\`'s parts. */
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IMapLeafletMarkersPopupComponents>;
+}
+
+/** The replaceable pieces of the map's box. */
+interface IMapUiContainerComponents {
+    /** The box the adapter draws in. */
+    onRender: (props: {
+        className?: string;
+        children: React.ReactNode;
+    }) => JSX.Element | null;
+}
+
+interface IMapUiContainerProps {
+    /** A length; left out, it fills its parent. */
+    height?: string;
+    className?: string;
+    children?: React.ReactNode;
+    components?: Partial<IMapUiContainerComponents>;
+}
+
+interface IMapUiMarkerProps {
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<IMapGoogleMapsMarkersMarkerComponents2>;
+}
+
+/** What the placeholder is shaped like; fits \`DatasetControl\`'s \`components.skeleton.onRender\`. */
+interface IMapUiSkeletonProps {
+    /** Container height. Left unset, the map placeholder is 400px tall. */
+    height?: string;
+    /** The ribbon above the map. */
+    showHeader?: boolean;
+}
+
+/** What the host runs: a runtime that owns a lifecycle. */
+interface IHostedRuntime extends IRuntime {
+    /** This mount's lifecycle, which the host drives. */
+    readonly lifecycle: any;
+    /** Where the controls inside this runtime keep their state. */
+    getStateStore?(): IStateStore;
+}
+
+interface IRuntimeHostProps<TRuntime extends IHostedRuntime> {
+    /** Creates the runtime of one mount; called again on every remount. */
+    createRuntime: () => TRuntime;
+    /** Called with each new runtime, before its init; subscribe to its events here. */
+    onSetup?: (runtime: TRuntime) => void;
+    /** Called once per mount when everything the control draws is ready. */
+    onReady?: (runtime: TRuntime) => void;
+    /** Rendered once the runtime is ready; reads it with \`useRuntime()\`. */
+    children?: React.ReactNode;
+    /** Put on the box the host draws everything in. */
+    className?: string;
+    /** Replacements for what the host draws itself. */
+    components?: Partial<IRuntimeHostComponents>;
+}
+
+interface IRuntimeHostLoadingOverlayProps {
+    components?: Partial<ILoadingOverlayComponents>;
+}
+
+interface IRuntimeHostExecuteErrorDialogProps {
+    /** Oldest first. */
+    failures: IRuntimeExecuteFailure[];
+    onDismiss: (failure: IRuntimeExecuteFailure) => void;
+}
+
+interface IRuntimeHostExecuteErrorComponents2 {
+    /** How the failures of \`execute\` are shown; defaults to \`RuntimeHost.Ui.ErrorDialog\`. */
+    onRender: (props: IRuntimeHostExecuteErrorDialogProps) => JSX.Element | null;
+}
+
+interface IRuntimeHostExecuteErrorProps {
+    components?: Partial<IRuntimeHostExecuteErrorComponents2>;
+}
+
+/** The replaceable pieces of the runtime's box. */
+interface IRuntimeHostUiContainerComponents2 {
+    /** The box the runtime is drawn in. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface IRuntimeHostUiContainerProps {
+    children?: React.ReactNode;
+    className?: string;
+    components?: Partial<IRuntimeHostUiContainerComponents2>;
+}
+
+interface ICardProps {
+    /** A \`Card.Header\`, a \`Card.Body\` and a \`Card.Footer\`, in any combination. */
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ICardComponents>;
+}
+
+/** The replaceable pieces of the header's start. */
+interface ICardHeaderStartComponents {
+    /** The header's start. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface ICardHeaderStartProps {
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ICardHeaderStartComponents>;
+}
+
+/** The replaceable pieces of the header's end. */
+interface ICardHeaderEndComponents {
+    /** The header's end. */
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
+}
+
+interface ICardHeaderEndProps {
+    children?: React.ReactNode;
+    className?: string;
+    /** Replacements for its slots. */
+    components?: Partial<ICardHeaderEndComponents>;
+}
+
+interface IErrorMessageBarProps {
+    /** The error, cut to one line on the bar and shown whole in a tooltip. */
+    title: string;
+    /** Shown by the *Details* command. */
+    details?: string;
+    /** Adds a *Details* command when there are details, such as \`useOpenErrorDialog()\`. */
+    onOpenDetails?: (error: {
+        title: string;
+        details: string;
+    }) => void;
+    /** Adds a *Try again* command that calls this. */
+    onRetry?: () => void;
+    /** Replacements for the bar, its title and its commands. */
+    components?: Partial<IErrorMessageBarComponents>;
+}
+
+/** The error, cut to one line and shown whole on hover. */
+interface IErrorMessageBarTitleRenderProps2 {
+    className: string;
+    text: string;
+}
+
+/** What can be done about the error. */
+interface IErrorMessageBarCommandsRenderProps2 {
+    className: string;
+    commands: IUiCommand[];
+}
+
+interface IFieldListProps {
+    children?: React.ReactNode;
+    components?: Partial<IFieldListComponents>;
+}
+
+interface IFieldValueProps {
+    label: string;
+    iconName?: string;
+    /** The field's value. */
+    children?: React.ReactNode;
+    components?: Partial<IFieldValueComponents>;
+}
+
+/** The field's icon. */
+interface IFieldValueIconRenderProps {
+    className: string;
+    iconName: string;
+}
+
+interface IFieldOptionSetProps {
+    label?: string;
+    /** The colour it is drawn in. Without one it is drawn in the colour of whatever holds it. */
+    color?: string;
+    /** Placement from what holds it, over the tag's own. */
+    className?: string;
+    components?: Partial<IFieldOptionSetComponents>;
+}
+
+interface IFieldDateRangeProps {
+    /** Such as \`3 Feb – 18 Feb 2026\`, or a single date. */
+    range: string;
+    duration?: string;
+    components?: Partial<IFieldDateRangeComponents>;
+}
+
+interface IFieldProgressProps {
+    /** From 0 to 100. */
+    percent: number;
+    /** Such as \`40%\`. */
+    text: string;
+    /** The fill's colour, the theme's by default. */
+    color?: string;
+    components?: Partial<IFieldProgressComponents>;
+}
+
+/** The card's title. */
+interface INotificationCardTitleRenderProps2 {
+    className: string;
+    text: string;
+    /** Whether a message follows, so the title leads it. */
+    hasMessage: boolean;
+}
+
+/** The card's message. */
+interface INotificationCardMessageRenderProps2 {
+    text: string;
+}
+
+/** One of what can be done about the notification. */
+interface INotificationCardActionRenderProps2 {
+    className?: string;
+    text: string;
+    iconName?: string;
+    /** The first of up to two actions. */
+    isPrimary: boolean;
+    /** LinksNamespace once there are more than two actions. */
+    appearance: 'button' | 'link';
+    onExecute: () => void;
+}
+
+/** What holds a group's bar and its unfolded list. */
+interface INotificationMessageBarGroupRenderProps2 {
+    className: string;
+    /** What the unfolded list is drawn under. */
+    rootRef: React.RefObject<HTMLDivElement>;
+    children: React.ReactNode;
+    /** Folds or unfolds the group; a click anywhere on its bar calls it. */
+    onToggle: () => void;
+}
+
+/** A message's text. */
+interface INotificationMessageBarMessageRenderProps2 {
+    /** The message, as HTML. */
+    html: string;
+}
+
+/** The chevron of a group; a click anywhere on the group toggles it. */
+interface INotificationMessageBarToggleButtonRenderProps {
+    className: string;
+    isUnfolded: boolean;
+}
+
+/** Everything a cell is drawn from. */
+interface IGridCellNamespace {
+    /** The grid's cell; wrap it in \`Field\` to bind it to a record's column. */
+    Renderer: (props: IGridCellRendererProps) => JSX.Element;
+    /** A cell with nothing drawn in it, for a column that holds no value. */
+    EmptyRenderer: (props: IGridCellEmptyRendererProps) => JSX.Element;
+    /** The cell of a record's column: bound to the field, and drawing what that field holds. */
+    FieldRenderer: (props: IGridCellFieldRendererProps) => JSX.Element;
+    /** What makes everything inside it one cell. */
+    Root: (props: IGridCellRootProps) => JSX.Element;
+    /** What a cell and everything drawn in it is drawn in. */
+    Theme: (props: IGridCellThemeAdapterProps) => JSX.Element;
+    /** The element and surface a cell's content is drawn on. */
+    Container: (props: IGridCellContainerProps) => JSX.Element;
+    /** What stands in for the content it wraps while the cell waits. */
+    Loading: (props: IGridCellLoadingProps) => JSX.Element;
+    /** What the cell says when the record refuses the value. */
+    FieldError: (props: IGridCellFieldErrorProps) => JSX.Element;
+    /** What says the cell is locked for its record; nothing without the editing module. */
+    LockIcon: (props: IGridCellLockIconProps) => JSX.Element | null;
+    /** The room the value is drawn in; whatever is inside it keeps the cell's layout. */
+    Control: (props: IGridCellControlProps) => JSX.Element;
+    /** Decides what the column draws for the cell's value, and draws it. */
+    ColumnControl: (props: IGridCellColumnControlProps) => JSX.Element;
+    /** What the cell offers to do. */
+    Commands: (props: IGridCellCommandsProps) => JSX.Element | null;
+    /** What a row is dragged taller by, around the cell that is dragged. */
+    ResizeGrip: (props: IGridCellResizeGripProps) => JSX.Element;
+    /** What binds everything drawn inside it to one record's column. */
+    Field: (props: IGridCellFieldProps) => JSX.Element;
+    /** A root of its own so its handlers answer a key before the grid does. */
+    NestedRoot: (props: IGridCellNestedRootProps) => JSX.Element;
+    /** What draws a column that named a control of its own. */
+    LegacyNestedControl: (props: IGridCellLegacyNestedControlProps) => JSX.Element;
+}
+
+/** Everything a column header is drawn from. */
+interface IGridColumnHeaderNamespace {
+    /** A column's header, with what the grid's own parts add to it: \`colDef.headerComponent\`. */
+    Renderer: (props: IGridColumnHeaderRendererProps) => JSX.Element;
+    /** What makes everything inside it one column's header. */
+    Root: (props: IGridColumnHeaderRootProps) => JSX.Element;
+    /** What the header and everything in it is drawn in. */
+    Theme: (props: IGridColumnHeaderThemeAdapterProps) => JSX.Element;
+    /** The element the header is drawn in. */
+    Container: (props: IGridColumnHeaderContainerProps) => JSX.Element;
+    /** What the modules draw before what names the column. */
+    Prefix: (props: IGridColumnHeaderPrefixProps) => JSX.Element;
+    /** What the header says the column is, drawn in. */
+    Content: (props: IGridColumnHeaderContentProps) => JSX.Element;
+    /** What the column is called. */
+    Label: (props: IGridColumnHeaderLabelProps) => JSX.Element;
+    /** What says the column asks for a value. */
+    RequiredMarker: (props: IGridColumnHeaderRequiredMarkerProps) => JSX.Element;
+    /** What is drawn after the name, the lock icon included. */
+    Suffix: (props: IGridColumnHeaderSuffixProps) => JSX.Element;
+    /** What the header opens over the grid. */
+    Menu: (props: IGridColumnHeaderMenuProps) => JSX.Element;
+}
+
+/** What the grid draws over its rows. */
+interface IGridOverlayNamespace {
+    /** What the grid shows while it has no rows, its parts set through \`components.overlays.emptyState\`. */
+    EmptyState: () => JSX.Element;
+}
+
+/** What the grid draws across a whole row. */
+interface IGridRowNamespace {
+    /** What a row shows while its records load, its parts set through \`components.rows.loading\`. */
+    Loading: (props: IGridRowLoadingProps) => JSX.Element;
+    /** A row standing in for records that failed, its parts set through \`components.rows.error\`. */
+    Error: (props: IGridRowErrorProps) => JSX.Element;
+}
+
+/** What a total reads as, with the pieces its slots draw. */
+interface IGridAggregationUiTotalValueParts {
+    /** What the total is of. */
+    Label: (props: IGridAggregationTotalCellTotalValueTextRenderProps) => JSX.Element;
+    /** The total, formatted. */
+    Value: (props: IGridAggregationTotalCellTotalValueTextRenderProps) => JSX.Element;
+}
+
+/** The aggregation module's parts as plain UI, with no grid behind them. */
+interface IGridAggregationUi {
+    /** What a total reads as, with the pieces its slots draw. */
+    TotalValue: ((props: IGridAggregationUiTotalValueProps) => JSX.Element | null) & IGridAggregationUiTotalValueParts;
+}
+
+/** The totals of the aggregation module. */
+interface IGridAggregationNamespace {
+    /** What a column that totals something draws in a group's row: what that group adds up to. */
+    AggregateCell: (props: IGridAggregationAggregateCellProps) => JSX.Element;
+    /** What a column that totals something draws in the row pinned under the rest. */
+    TotalCell: (props: IGridAggregationTotalCellProps) => JSX.Element;
+    /** What the cell's column adds up to, and what that total is called. */
+    TotalValue: (props: IGridAggregationTotalValueProps) => JSX.Element;
+    /** The aggregation module's parts as plain UI, with no grid behind them. */
+    Ui: IGridAggregationUi;
+}
+
+/** The cells the editing module draws its columns with. */
+interface IGridEditingCellNamespace {
+    /** The cell while it is being edited: \`colDef.cellEditor\`. */
+    Editor: (props: IGridEditingCellEditorProps) => JSX.Element;
+    /** The cell of a record's column while it is being edited. */
+    FieldEditor: (props: IGridEditingCellFieldEditorProps) => JSX.Element;
+}
+
+/** What says the record is saving or how its save went, with the pieces its slots draw. */
+interface IGridEditingUiRecordSaveIndicatorParts {
+    /** The box the error callout points at. */
+    Box: (props: IGridEditingRecordSaveIndicatorRenderProps) => JSX.Element;
+    /** The spinner, or the icon button that opens the errors. */
+    Status: (props: IGridEditingRecordSaveIndicatorStatusRenderProps) => JSX.Element;
+}
+
+/** The icon and the title. */
+interface IGridEditingUiRecordSaveErrorCalloutHeaderParts {
+    /** The error icon. */
+    Icon: (props: IGridEditingRecordSaveIndicatorHeaderIconRenderProps) => JSX.Element;
+    /** The title. */
+    Title: (props: IGridEditingRecordSaveIndicatorHeaderTitleRenderProps) => JSX.Element;
+}
+
+/** One reason the record refused to save. */
+interface IGridEditingUiRecordSaveErrorCalloutErrorParts {
+    /** The field's name. */
+    FieldName: (props: IGridEditingRecordSaveIndicatorCalloutErrorTextRenderProps) => JSX.Element;
+    /** The message. */
+    Message: (props: IGridEditingRecordSaveIndicatorCalloutErrorTextRenderProps) => JSX.Element;
+}
+
+/** The dismiss button, with the \`DismissButton\` its slot draws. */
+interface IGridEditingUiRecordSaveErrorCalloutFooterParts {
+    DismissButton: (props: IGridEditingRecordSaveIndicatorDismissButtonRenderProps) => JSX.Element;
+}
+
+/** What a row says when its record refused to save, with the pieces its slots draw. */
+interface IGridEditingUiRecordSaveErrorCalloutParts {
+    /** The callout pointed at the indicator. */
+    Popup: (props: IUiCalloutRenderProps) => JSX.Element;
+    /** The icon and the title. */
+    Header: ((props: IGridEditingUiRecordSaveErrorCalloutHeaderProps) => JSX.Element | null) & IGridEditingUiRecordSaveErrorCalloutHeaderParts;
+    /** One reason the record refused to save. */
+    Error: ((props: IGridEditingUiRecordSaveErrorCalloutErrorProps) => JSX.Element | null) & IGridEditingUiRecordSaveErrorCalloutErrorParts;
+    /** The dismiss button, with the \`DismissButton\` its slot draws. */
+    Footer: ((props: IGridEditingUiRecordSaveErrorCalloutFooterProps) => JSX.Element | null) & IGridEditingUiRecordSaveErrorCalloutFooterParts;
+}
+
+/** What draws a record's save status, and nothing that knows which record. */
+interface IGridEditingUiRecordSaveNamespace {
+    /** What says the record is saving or how its save went, with the pieces its slots draw. */
+    Indicator: ((props: IGridEditingUiRecordSaveIndicatorProps) => JSX.Element | null) & IGridEditingUiRecordSaveIndicatorParts;
+    /** What a row says when its record refused to save, with the pieces its slots draw. */
+    ErrorCallout: ((props: IGridEditingUiRecordSaveIndicatorErrorCalloutProps) => JSX.Element | null) & IGridEditingUiRecordSaveErrorCalloutParts;
+}
+
+/** The editing module's parts as plain UI, with no grid behind them. */
+interface IGridEditingUi {
+    /** What draws a record's save status, and nothing that knows which record. */
+    RecordSave: IGridEditingUiRecordSaveNamespace;
+}
+
+/** The cells and save status of the editing module. */
+interface IGridEditingNamespace {
+    /** The cells the editing module draws its columns with. */
+    Cell: IGridEditingCellNamespace;
+    /** The lock drawn for a record locked as a whole, or nothing. */
+    RecordLockIcon: (props: IGridEditingRecordLockIconProps) => JSX.Element | null;
+    /** The cell a row says in that its record is locked as a whole. */
+    RecordLockIndicatorCell: (props: IGridEditingRecordLockIndicatorCellProps) => JSX.Element;
+    /** What happened to the cell's record the last time the grid saved it. */
+    RecordSaveIndicator: (props: IGridEditingRecordSaveIndicatorProps) => JSX.Element;
+    /** The cell a row reports its save in, on a grid with no checkbox column. */
+    RecordSaveIndicatorCell: (props: IGridEditingRecordSaveIndicatorCellProps) => JSX.Element;
+    /** The row's checkbox, or the status of its last save. */
+    RecordSaveSelectionCell: (props: IGridEditingRecordSaveSelectionCellProps) => JSX.Element;
+    /** The editing module's parts as plain UI, with no grid behind them. */
+    Ui: IGridEditingUi;
+}
+
+/** The title and the close button. */
+interface IGridFilteringUiCalloutHeaderParts {
+    /** The title. */
+    Title: (props: IGridFilteringCalloutHeaderTitleRenderProps) => JSX.Element;
+    /** The close button. */
+    CloseButton: (props: IGridFilteringCalloutCloseButtonRenderProps) => JSX.Element;
+}
+
+/** The callout a column's filter is set in, with the pieces its slots draw. */
+interface IGridFilteringUiCalloutParts {
+    /** The callout pointed at the column's header. */
+    Popup: (props: IUiCalloutRenderProps) => JSX.Element;
+    /** The title and the close button. */
+    Header: ((props: IGridFilteringUiCalloutHeaderProps) => JSX.Element | null) & IGridFilteringUiCalloutHeaderParts;
+}
+
+/** The filtering module's parts as plain UI, with no grid behind them. */
+interface IGridFilteringUi {
+    /** The callout a column's filter is set in, with the pieces its slots draw. */
+    Callout: ((props: IGridFilteringUiCalloutProps) => JSX.Element | null) & IGridFilteringUiCalloutParts;
+    /** The icon a filtered column shows in its header. */
+    Icon: () => JSX.Element;
+}
+
+/** The filter callout of the filtering module. */
+interface IGridFilteringNamespace {
+    /** The callout a column's filter is set in, wired to the provider it filters. */
+    Callout: (props: IGridFilteringCalloutProps) => JSX.Element;
+    /** Shows the filter callout for whichever column this module says has one open. */
+    CalloutHost: () => JSX.Element | null;
+    /** The condition editor of one column, bound to the provider's filtering. */
+    DatasetColumnFiltering: (props: IDatasetColumnFiltering) => JSX.Element;
+    /** The filtering module's parts as plain UI, with no grid behind them. */
+    Ui: IGridFilteringUi;
+}
+
+/** What opens and closes the groups a level at a time, with the \`Button\` its slot draws. */
+interface IGridGroupingUiExpandCollapseParts {
+    Button: (props: IGridGroupingExpansionHeaderCollapseButtonRenderProps) => JSX.Element;
+}
+
+/** What opens and closes one group, with the \`Button\` its slot draws. */
+interface IGridGroupingUiToggleParts {
+    Button: (props: IGridGroupingCellToggleButtonRenderProps) => JSX.Element;
+}
+
+/** How many records a group holds, with the \`Text\` its slot draws. */
+interface IGridGroupingUiCountParts {
+    Text: (props: IGridGroupingCellCountRenderProps) => JSX.Element;
+}
+
+/** The grouping module's parts as plain UI, with no grid behind them. */
+interface IGridGroupingUi {
+    /** What opens and closes the groups a level at a time, with the \`Button\` its slot draws. */
+    ExpandCollapse: ((props: IGridGroupingUiExpandCollapseProps) => JSX.Element | null) & IGridGroupingUiExpandCollapseParts;
+    /** What opens and closes one group, with the \`Button\` its slot draws. */
+    Toggle: ((props: IGridGroupingUiToggleProps) => JSX.Element | null) & IGridGroupingUiToggleParts;
+    /** How many records a group holds, with the \`Text\` its slot draws. */
+    Count: ((props: IGridGroupingUiCountProps) => JSX.Element | null) & IGridGroupingUiCountParts;
+    /** The icon a grouped column shows in its header. */
+    Icon: () => JSX.Element;
+}
+
+/** The group cells and headers of the grouping module. */
+interface IGridGroupingNamespace {
+    /** What a group row draws in its grouped column: its value and its chevron. */
+    Cell: (props: IGridGroupingCellProps) => JSX.Element;
+    /** How many records the group holds, after what it is grouped by. */
+    Count: (props: IGridGroupingCountProps) => JSX.Element | null;
+    /** Opens and closes the groups a level at a time. */
+    ExpansionHeader: (props: IGridGroupingExpansionHeaderProps) => JSX.Element;
+    /** The grouping module's parts as plain UI, with no grid behind them. */
+    Ui: IGridGroupingUi;
+}
+
+/** A row's checkbox, with the \`Checkbox\` its slot draws. */
+interface IGridRowSelectionUiCheckboxParts {
+    Checkbox: (props: IGridEditingRecordSaveSelectionCellCheckboxRenderProps) => JSX.Element;
+}
+
+/** The checkbox that selects every row, with the \`Checkbox\` its slot draws. */
+interface IGridRowSelectionUiHeaderCheckboxParts {
+    Checkbox: (props: IGridRowSelectionHeaderCheckboxRenderProps) => JSX.Element;
+}
+
+/** The row selection module's parts as plain UI, with no grid behind them. */
+interface IGridRowSelectionUi {
+    /** A row's checkbox, with the \`Checkbox\` its slot draws. */
+    Checkbox: ((props: IGridRowSelectionUiCheckboxProps) => JSX.Element | null) & IGridRowSelectionUiCheckboxParts;
+    /** The checkbox that selects every row, with the \`Checkbox\` its slot draws. */
+    HeaderCheckbox: ((props: IGridRowSelectionUiHeaderCheckboxProps) => JSX.Element | null) & IGridRowSelectionUiHeaderCheckboxParts;
+}
+
+/** The checkboxes of the row selection module. */
+interface IGridRowSelectionNamespace {
+    /** The row's checkbox. */
+    Cell: (props: IGridRowSelectionCellProps) => JSX.Element;
+    /** The checkbox that selects the cell's record. */
+    Checkbox: (props: IGridRowSelectionCheckboxProps) => JSX.Element;
+    /** The header of the column the checkboxes live in: what selects every record, and clears them. */
+    Header: (props: IGridRowSelectionHeaderProps) => JSX.Element;
+    /** The row selection module's parts as plain UI, with no grid behind them. */
+    Ui: IGridRowSelectionUi;
+}
+
+/** The sorting module's parts as plain UI, with no grid behind them. */
+interface IGridSortingUi {
+    /** The icon a sorted column shows in its header. */
+    Icon: (props: IGridSortingIconRenderProps) => JSX.Element;
+}
+
+/** The header icon of the sorting module. */
+interface IGridSortingNamespace {
+    /** The sorting module's parts as plain UI, with no grid behind them. */
+    Ui: IGridSortingUi;
+}
+
+/** What a cell says about an invalid value, with the \`Icon\` its slot draws. */
+interface IGridUiCellFieldErrorParts {
+    Icon: (props: IGridCellFieldErrorIconRenderProps) => JSX.Element;
+}
+
+/** What a row is dragged taller by. */
+interface IGridUiCellResizeGripParts {
+    /** The box measured as the drag starts. */
+    Box: (props: IGridCellResizeGripRenderProps) => JSX.Element;
+    /** The element the drag starts from. */
+    Grip: (props: IGridCellResizeGripHandleRenderProps) => JSX.Element;
+}
+
+/** What a cell offers to do, with the \`CommandBar\` its slot draws. */
+interface IGridUiCellCommandsParts {
+    CommandBar: (props: IGridCellCommandsCommandBarRenderProps) => JSX.Element;
+}
+
+/** What stands in for the content while the cell waits, with the \`Shimmer\` its slot draws. */
+interface IGridUiCellLoadingParts {
+    Shimmer: (props: IGridCellLoadingRenderProps) => JSX.Element;
+}
+
+/** What says the value cannot be changed, with the \`Icon\` its slot draws. */
+interface IGridUiCellLockIconParts {
+    Icon: (props: IGridCellLockIconRenderProps) => JSX.Element;
+}
+
+/** What draws a cell, and nothing that knows why. */
+interface IGridUiCellNamespace {
+    /** The element and surface a cell's content is drawn on. */
+    Container: (props: IGridUiCellContainerProps) => JSX.Element | null;
+    /** The room the value is drawn in. */
+    Control: (props: IGridUiCellControlProps) => JSX.Element | null;
+    /** What a cell says about an invalid value, with the \`Icon\` its slot draws. */
+    FieldError: ((props: IGridUiCellFieldErrorProps) => JSX.Element | null) & IGridUiCellFieldErrorParts;
+    /** What a row is dragged taller by. */
+    ResizeGrip: ((props: IGridUiCellResizeGripProps) => JSX.Element | null) & IGridUiCellResizeGripParts;
+    /** What a cell offers to do, with the \`CommandBar\` its slot draws. */
+    Commands: ((props: IGridUiCellCommandsProps) => JSX.Element | null) & IGridUiCellCommandsParts;
+    /** What stands in for the content while the cell waits, with the \`Shimmer\` its slot draws. */
+    Loading: ((props: IGridUiCellLoadingProps) => JSX.Element | null) & IGridUiCellLoadingParts;
+    /** What says the value cannot be changed, with the \`Icon\` its slot draws. */
+    LockIcon: ((props: IGridUiCellLockIconProps) => JSX.Element | null) & IGridUiCellLockIconParts;
+}
+
+/** What the header is drawn in, with the \`Button\` its slot draws. */
+interface IGridUiColumnHeaderContainerParts {
+    Button: (props: IGridColumnHeaderRendererHeaderContainerRenderProps) => JSX.Element;
+}
+
+/** What the column is called, with the \`Text\` its slot draws. */
+interface IGridUiColumnHeaderLabelParts {
+    Text: (props: IGridColumnHeaderRendererHeaderLabelRenderProps) => JSX.Element;
+}
+
+/** What says the column asks for a value, with the \`Text\` its slot draws. */
+interface IGridUiColumnHeaderRequiredMarkerParts {
+    Text: (props: IGridColumnHeaderRendererRequiredMarkerRenderProps) => JSX.Element;
+}
+
+/** The menu the header opens, with the \`Popup\` its slot draws. */
+interface IGridUiColumnHeaderMenuParts {
+    Popup: (props: IGridColumnHeaderRendererHeaderMenuRenderProps) => JSX.Element;
+}
+
+/** What draws a column header, and nothing that knows which column. */
+interface IGridUiColumnHeaderNamespace {
+    /** What the header is drawn in, with the \`Button\` its slot draws. */
+    Container: ((props: IGridUiColumnHeaderContainerProps) => JSX.Element | null) & IGridUiColumnHeaderContainerParts;
+    /** What the header says the column is, drawn in. */
+    Content: (props: IGridUiColumnHeaderContentProps) => JSX.Element | null;
+    /** What the column is called, with the \`Text\` its slot draws. */
+    Label: ((props: IGridUiColumnHeaderLabelProps) => JSX.Element | null) & IGridUiColumnHeaderLabelParts;
+    /** What says the column asks for a value, with the \`Text\` its slot draws. */
+    RequiredMarker: ((props: IGridUiColumnHeaderRequiredMarkerProps) => JSX.Element | null) & IGridUiColumnHeaderRequiredMarkerParts;
+    /** What is drawn before the name. */
+    Prefix: (props: IGridUiColumnHeaderPrefixProps) => JSX.Element | null;
+    /** What is drawn after the name. */
+    Suffix: (props: IGridUiColumnHeaderSuffixProps) => JSX.Element | null;
+    /** The menu the header opens, with the \`Popup\` its slot draws. */
+    Menu: ((props: IGridUiColumnHeaderMenuProps) => JSX.Element | null) & IGridUiColumnHeaderMenuParts;
+}
+
+/** What a row shows while its records load, with the \`Shimmer\` its slot draws. */
+interface IGridUiRowLoadingParts {
+    Shimmer: (props: IGridUiRowLoadingRenderProps) => JSX.Element;
+}
+
+/** What a row shows when its records failed, with the \`MessageBar\` its slot draws. */
+interface IGridUiRowErrorParts {
+    MessageBar: (props: IGridUiRowErrorRenderProps) => JSX.Element;
+}
+
+/** What draws a full-width row, and nothing that knows which row. */
+interface IGridUiRowNamespace {
+    /** What a row shows while its records load, with the \`Shimmer\` its slot draws. */
+    Loading: ((props: IGridUiRowLoadingProps) => JSX.Element | null) & IGridUiRowLoadingParts;
+    /** What a row shows when its records failed, with the \`MessageBar\` its slot draws. */
+    Error: ((props: IGridUiRowErrorProps) => JSX.Element | null) & IGridUiRowErrorParts;
+}
+
+/** An icon before or after the value, with the \`Icon\` its slot draws. */
+interface IGridUiValueRendererAffixIconParts {
+    Icon: (props: IGridUiValueRendererAffixIconRenderProps) => JSX.Element;
+}
+
+/** An option set's values as tags, with the \`Option\` its slot draws. */
+interface IGridUiValueRendererOptionSetParts {
+    Option: (props: IGridUiValueRendererOptionSetOptionRenderProps) => JSX.Element;
+}
+
+/** A value drawn the way its type reads, with the pieces its slots draw. */
+interface IGridUiValueRendererParts {
+    /** An icon before or after the value, with the \`Icon\` its slot draws. */
+    AffixIcon: ((props: IGridUiValueRendererAffixIconProps) => JSX.Element | null) & IGridUiValueRendererAffixIconParts;
+    /** A text value. */
+    Text: (props: IGridUiValueRendererTextProps2) => JSX.Element;
+    /** One link. */
+    Link: (props: IGridUiValueRendererLinkProps2) => JSX.Element;
+    /** A lookup's links. */
+    Lookup: (props: IGridUiValueRendererLookupProps2) => JSX.Element;
+    /** A file's link. */
+    File: (props: IGridUiValueRendererFileProps2) => JSX.Element;
+    /** An option set's values as tags, with the \`Option\` its slot draws. */
+    OptionSet: ((props: IGridUiValueRendererOptionSetProps) => JSX.Element | null) & IGridUiValueRendererOptionSetParts;
+}
+
+/** The parts as plain UI, with no grid behind them. */
+interface IGridUi {
+    /** What draws a cell, and nothing that knows why. */
+    Cell: IGridUiCellNamespace;
+    /** What draws a column header, and nothing that knows which column. */
+    ColumnHeader: IGridUiColumnHeaderNamespace;
+    /** What draws a full-width row, and nothing that knows which row. */
+    Row: IGridUiRowNamespace;
+    /** A value drawn the way its type reads, with the pieces its slots draw. */
+    ValueRenderer: ((props: IGridUiValueRendererProps) => JSX.Element | null) & IGridUiValueRendererParts;
+}
+
+/** The grid around the provider of its \`DatasetControl\`, with the parts it is drawn from. */
+interface IGridParts {
+    /** A \`Grid\` that holds every row at once. */
+    ClientSide: (props: IClientSideGridProps) => JSX.Element;
+    /** A \`Grid\` that reads a level at a time, through AG Grid Enterprise's server-side row model. */
+    ServerSide: (props: IServerSideGridProps) => JSX.Element;
+    /** Everything a cell is drawn from. */
+    Cell: IGridCellNamespace;
+    /** Everything a column header is drawn from. */
+    ColumnHeader: IGridColumnHeaderNamespace;
+    /** What the grid draws over its rows. */
+    Overlay: IGridOverlayNamespace;
+    /** What the grid draws across a whole row. */
+    Row: IGridRowNamespace;
+    /** What the modules draw over the grid; the grid draws it itself. */
+    Surfaces: () => JSX.Element;
+    /** A record's value in a cell, drawn by its column's data type. */
+    ValueRenderer: (props: IGridValueRenderer) => JSX.Element;
+    /** The totals of the aggregation module. */
+    Aggregation: IGridAggregationNamespace;
+    /** The cells and save status of the editing module. */
+    Editing: IGridEditingNamespace;
+    /** The filter callout of the filtering module. */
+    Filtering: IGridFilteringNamespace;
+    /** The group cells and headers of the grouping module. */
+    Grouping: IGridGroupingNamespace;
+    /** The checkboxes of the row selection module. */
+    RowSelection: IGridRowSelectionNamespace;
+    /** The header icon of the sorting module. */
+    Sorting: IGridSortingNamespace;
+    /** The parts as plain UI, with no grid behind them. */
+    Ui: IGridUi;
+}
+
+/** The row above the records; \`Header.Start\` and \`Header.End\` are its left and right regions. */
+interface IDatasetControlHeaderParts {
+    /** The header's left region, such as for the view switcher. */
+    Start: (props: IDatasetControlHeaderStartProps) => JSX.Element;
+    /** The header's right region, such as for the ribbon, Edit columns and the quick find. */
+    End: (props: IDatasetControlHeaderEndProps) => JSX.Element;
+}
+
+/** The row below the records; \`Footer.Start\` and \`Footer.End\` are its left and right regions. */
+interface IDatasetControlFooterParts {
+    /** The footer's left region, such as for the record count. */
+    Start: (props: IDatasetControlFooterStartProps) => JSX.Element;
+    /** The footer's right region, such as for the paging. */
+    End: (props: IDatasetControlFooterEndProps) => JSX.Element;
+}
+
+/** The panel the user's views are managed in, with the pieces its slots draw. */
+interface IDatasetControlUserQueriesUiManageViewsPanelParts {
+    /** The Fluent panel. */
+    Drawer: (props: IDatasetControlUserQueriesManageViewsPanelRenderProps) => JSX.Element;
+    /** The close button in its footer. */
+    CloseButton: (props: IDatasetControlUserQueriesCloseButtonRenderProps) => JSX.Element;
+}
+
+/** The user queries' UI as plain components, with no control behind them. */
+interface IDatasetControlUserQueriesUi {
+    /** The panel the user's views are managed in, with the pieces its slots draw. */
+    ManageViewsPanel: ((props: IDatasetControlUserQueriesUiManageViewsPanelProps) => JSX.Element | null) & IDatasetControlUserQueriesUiManageViewsPanelParts;
+}
+
+/** Saving and managing the user's own views; goes inside \`ViewSwitcher\`, with the user queries module. */
+interface IDatasetControlUserQueriesParts {
+    /** The user's views as an editable, sortable and filterable DatasetControl. */
+    ManageViews: (props: IDatasetControlUserQueriesManageViewsProps) => JSX.Element;
+    /** The ribbon of \`ManageViews\`: Save, and Delete for the selected views. */
+    ManageViewsRibbon: (props: IDatasetControlUserQueriesManageViewsRibbonProps) => JSX.Element;
+    /** The user queries' UI as plain components, with no control behind them. */
+    Ui: IDatasetControlUserQueriesUi;
+}
+
+/** The placeholder shown while the control loads, with the \`Shimmer\` its slot draws. */
+interface IDatasetControlUiSkeletonParts {
+    Shimmer: (props: IDatasetControlUserQueriesSkeletonShimmerProps) => JSX.Element;
+}
+
+/** A button in the header, with the \`CommandButton\` its slot draws. */
+interface IDatasetControlUiHeaderButtonParts {
+    CommandButton: (props: IDatasetControlEditColumnsHeaderButtonRenderProps) => JSX.Element;
+}
+
+/** The row above the records, with its regions, its \`Button\` and its \`Item\` boxes. */
+interface IDatasetControlUiHeaderParts {
+    /** The header's left region. */
+    Start: (props: IDatasetControlUiHeaderStartProps) => JSX.Element | null;
+    /** The header's right region. */
+    End: (props: IDatasetControlUiHeaderEndProps) => JSX.Element | null;
+    /** A button in the header, with the \`CommandButton\` its slot draws. */
+    Button: ((props: IDatasetControlUiHeaderButtonProps) => JSX.Element | null) & IDatasetControlUiHeaderButtonParts;
+    /** The box around one child of a region, hidden while another part has the header. */
+    Item: (props: {
+        children?: React.ReactNode;
+    }) => JSX.Element;
+    /** Wraps each child in an \`Item\`. */
+    Items: (props: {
+        children?: React.ReactNode;
+    }) => JSX.Element;
+}
+
+/** The row below the records, with its regions. */
+interface IDatasetControlUiFooterParts {
+    /** The footer's left region. */
+    Start: (props: IDatasetControlUiFooterStartProps) => JSX.Element | null;
+    /** The footer's right region. */
+    End: (props: IDatasetControlUiFooterEndProps) => JSX.Element | null;
+}
+
+/** The sentence and the columns a search matches on. */
+interface IDatasetControlUiQuickFindCalloutColumnListParts {
+    /** The sentence above the columns. */
+    Description: (props: IDatasetControlQuickFindListDescriptionRenderProps) => JSX.Element;
+    /** One column. */
+    Column: (props: IDatasetControlQuickFindListColumnRenderProps) => JSX.Element;
+}
+
+/** Shown while the query starts with a wildcard. */
+interface IDatasetControlUiQuickFindCalloutLikeWarningParts {
+    /** The warning icon. */
+    Icon: (props: IDatasetControlQuickFindWarningIconRenderProps) => JSX.Element;
+    /** The warning text. */
+    Text: (props: IDatasetControlQuickFindWarningTextRenderProps) => JSX.Element;
+}
+
+/** The callout that explains how the search matches. */
+interface IDatasetControlUiQuickFindCalloutParts {
+    /** The Fluent callout. */
+    Popup: (props: IUiCalloutRenderProps) => JSX.Element;
+    /** The sentence and the columns a search matches on. */
+    ColumnList: ((props: IDatasetControlUiQuickFindCalloutColumnListProps) => JSX.Element | null) & IDatasetControlUiQuickFindCalloutColumnListParts;
+    /** Shown while the query starts with a wildcard. */
+    LikeWarning: ((props: IDatasetControlUiQuickFindCalloutLikeWarningProps) => JSX.Element | null) & IDatasetControlUiQuickFindCalloutLikeWarningParts;
+}
+
+/** The search button drawn while the quick find is compact. */
+interface IDatasetControlUiQuickFindCompactButtonParts {
+    IconButton: (props: IDatasetControlQuickFindCompactButtonRenderProps) => JSX.Element;
+}
+
+/** The search field, with the pieces its slots draw. */
+interface IDatasetControlUiQuickFindParts {
+    /** The box around the field. */
+    Box: (props: IDatasetControlQuickFindRenderProps) => JSX.Element;
+    /** The search field. */
+    TextField: (props: IDatasetControlQuickFindTextFieldRenderProps) => JSX.Element;
+    /** The callout that explains how the search matches. */
+    Callout: ((props: IDatasetControlUiQuickFindCalloutProps) => JSX.Element | null) & IDatasetControlUiQuickFindCalloutParts;
+    /** The search button drawn while the quick find is compact. */
+    CompactButton: ((props: IDatasetControlUiQuickFindCompactButtonProps) => JSX.Element | null) & IDatasetControlUiQuickFindCompactButtonParts;
+}
+
+/** The field the user types a page number into, with the \`TextField\` its slot draws. */
+interface IDatasetControlUiPaginationPageNumberFieldParts {
+    TextField: (props: IDatasetControlPaginationPageNumberFieldRenderProps) => JSX.Element;
+}
+
+/** The page buttons, with the pieces its slots draw. */
+interface IDatasetControlUiPaginationParts {
+    /** A first, previous, next or last page button. */
+    Button: (props: IDatasetControlPaginationButtonRenderProps) => JSX.Element;
+    /** The field the user types a page number into, with the \`TextField\` its slot draws. */
+    PageNumberField: ((props: IDatasetControlUiPaginationPageNumberFieldProps) => JSX.Element | null) & IDatasetControlUiPaginationPageNumberFieldParts;
+}
+
+/** The empty state, with the pieces its slots draw. */
+interface IDatasetControlUiEmptyStateParts {
+    /** The icon above the message. */
+    Icon: (props: IDatasetControlEmptyStateIconRenderProps) => JSX.Element;
+    /** The message. */
+    Text: (props: IDatasetControlEmptyStateTextRenderProps) => JSX.Element;
+}
+
+/** The save and cancel buttons. */
+interface IDatasetControlUiEditColumnsPanelFooterParts {
+    /** The save button. */
+    SaveButton: (props: IDatasetControlEditColumnsSaveButtonRenderProps) => JSX.Element;
+    /** The cancel button. */
+    CancelButton: (props: IDatasetControlEditColumnsCancelButtonRenderProps) => JSX.Element;
+}
+
+/** The panel the column editor sits in. */
+interface IDatasetControlUiEditColumnsPanelParts {
+    /** The Fluent panel. */
+    Drawer: (props: IDatasetControlEditColumnsPanelRenderProps) => JSX.Element;
+    /** The commands above the selectors. */
+    Commands: (props: IDatasetControlEditColumnsPanelCommandsRenderProps) => JSX.Element | null;
+    /** The save and cancel buttons. */
+    Footer: ((props: IDatasetControlUiEditColumnsPanelFooterProps) => JSX.Element | null) & IDatasetControlUiEditColumnsPanelFooterParts;
+}
+
+/** The select the column editor's pickers are built on. */
+interface IDatasetControlUiEditColumnsSelectorParts {
+    /** The label above the select. */
+    Label: (props: IDatasetControlEditColumnsSelectorLabelRenderProps) => JSX.Element;
+    /** One option. */
+    Option: <TOption>(props: IDatasetControlEditColumnsSelectorOptionRenderProps<TOption>) => JSX.Element;
+}
+
+/** One chosen column, with the pieces its slots draw. */
+interface IDatasetControlUiEditColumnsColumnListColumnParts {
+    /** The dragged element. */
+    Box: (props: IDatasetControlEditColumnsListColumnRenderProps) => JSX.Element;
+    /** The column's name. */
+    Text: (props: IDatasetControlEditColumnsColumnTextRenderProps) => JSX.Element;
+    /** The column's commands. */
+    Commands: (props: IDatasetControlEditColumnsColumnCommandsRenderProps) => JSX.Element;
+}
+
+/** The list of chosen columns, reordered by dragging. */
+interface IDatasetControlUiEditColumnsColumnListParts {
+    /** One chosen column, with the pieces its slots draw. */
+    Column: ((props: IDatasetControlUiEditColumnsColumnListColumnProps) => JSX.Element | null) & IDatasetControlUiEditColumnsColumnListColumnParts;
+}
+
+/** The column editor's pieces. */
+interface IDatasetControlUiEditColumnsNamespace {
+    /** The panel the column editor sits in. */
+    Panel: ((props: IDatasetControlUiEditColumnsPanelProps) => JSX.Element | null) & IDatasetControlUiEditColumnsPanelParts;
+    /** The select the column editor's pickers are built on. */
+    Selector: (<TOption, IsMulti extends boolean = false>(props: IDatasetControlUiEditColumnsSelectorProps<TOption, IsMulti> & {
+        ref?: any;
+    }) => JSX.Element | null) & IDatasetControlUiEditColumnsSelectorParts;
+    /** The picker of the entity columns are added from. */
+    ScopeSelector: (props: IDatasetControlUiEditColumnsScopeSelectorProps) => JSX.Element;
+    /** The picker of the column to add. */
+    ColumnSelector: (props: IDatasetControlUiEditColumnsColumnSelectorProps) => JSX.Element;
+    /** The list of chosen columns, reordered by dragging. */
+    ColumnList: ((props: IDatasetControlUiEditColumnsColumnListProps) => JSX.Element) & IDatasetControlUiEditColumnsColumnListParts;
+}
+
+/** The parts as plain UI, with no control behind them. */
+interface IDatasetControlUi {
+    /** The control's outer box. */
+    Container: (props: IDatasetControlUiContainerProps) => JSX.Element | null;
+    /** The placeholder shown while the control loads, with the \`Shimmer\` its slot draws. */
+    Skeleton: ((props: IDatasetControlUiSkeletonProps) => JSX.Element | null) & IDatasetControlUiSkeletonParts;
+    /** The row above the records, with its regions, its \`Button\` and its \`Item\` boxes. */
+    Header: ((props: IDatasetControlUiHeaderProps) => JSX.Element) & IDatasetControlUiHeaderParts;
+    /** What fills the height the header and footer leave. */
+    Body: (props: IDatasetControlUiBodyProps) => JSX.Element | null;
+    /** The row below the records, with its regions. */
+    Footer: ((props: IDatasetControlUiFooterProps) => JSX.Element | null) & IDatasetControlUiFooterParts;
+    /** The button that lists the views. */
+    ViewSwitcher: (props: IDatasetControlUiViewSwitcherProps) => JSX.Element | null;
+    /** The search field, with the pieces its slots draw. */
+    QuickFind: ((props: IDatasetControlUiQuickFindProps) => JSX.Element | null) & IDatasetControlUiQuickFindParts;
+    /** The page buttons, with the pieces its slots draw. */
+    Pagination: ((props: IDatasetControlUiPaginationProps) => JSX.Element | null) & IDatasetControlUiPaginationParts;
+    /** The record range and the page size menu. */
+    PageSizeSwitcher: (props: IDatasetControlUiPageSizeSwitcherProps) => JSX.Element | null;
+    /** The empty state, with the pieces its slots draw. */
+    EmptyState: ((props: IDatasetControlUiEmptyStateProps) => JSX.Element | null) & IDatasetControlUiEmptyStateParts;
+    /** The column editor's pieces. */
+    EditColumns: IDatasetControlUiEditColumnsNamespace;
+}
+
+/** Loads the provider through \`onLoad\` and holds every part of the control. */
+interface IDatasetControlParts {
+    /** The row above the records; \`Header.Start\` and \`Header.End\` are its left and right regions. */
+    Header: ((props: IDatasetControlHeaderProps) => JSX.Element) & IDatasetControlHeaderParts;
+    /** What fills the height the header and footer leave, holding what shows the records. */
+    Body: (props: IDatasetControlBodyProps) => JSX.Element;
+    /** The row below the records; \`Footer.Start\` and \`Footer.End\` are its left and right regions. */
+    Footer: ((props: IDatasetControlFooterProps) => JSX.Element) & IDatasetControlFooterParts;
+    /** Switches between the views its \`onLoad\` returns. */
+    ViewSwitcher: (props: IDatasetControlViewSwitcherAdapterProps) => JSX.Element;
+    /** The shared \`Ribbon\`, loaded again whenever the selected records change. */
+    Ribbon: (props: IDatasetControlRibbonProps) => JSX.Element;
+    /** Searches the records. */
+    QuickFind: (props: IDatasetControlQuickFindAdapterProps) => JSX.Element;
+    /** Provides the control's \`notifications\` part and draws its messages, such as the provider's load error. */
+    Notifications: (props: IDatasetControlNotificationsNotificationBarProps) => JSX.Element;
+    /** Moves between the pages. */
+    Pagination: (props: IDatasetControlPaginationAdapterProps) => JSX.Element;
+    /** Picks how many records a page holds, and shows which of them it shows. */
+    PageSizeSwitcher: (props: IDatasetControlPageSizeSwitcherAdapterProps) => JSX.Element;
+    /** The empty state in place of what shows the records while the provider has none. */
+    EmptyState: (props: IDatasetControlEmptyStateProps) => JSX.Element;
+    /** The button that opens the column editor, and the editor itself. */
+    EditColumns: (props: IDatasetControlEditColumnsAdapterProps) => JSX.Element;
+    /** What the modules draw in the control; the control draws it itself. */
+    Surfaces: () => JSX.Element;
+    /** Saving and managing the user's own views; goes inside \`ViewSwitcher\`, with the user queries module. */
+    UserQueries: ((props: IUserQueriesProps) => JSX.Element | null) & IDatasetControlUserQueriesParts;
+    /** The parts as plain UI, with no control behind them. */
+    Ui: IDatasetControlUi;
+}
+
+/** The command bar the commands are drawn in, with the \`Commands\` its slot draws. */
+interface IRibbonUiCommandBarParts {
+    Commands: (props: IRibbonUiCommandBarRenderProps2) => JSX.Element;
+}
+
+/** The placeholder shown until the first load finishes, with the \`Bar\` its slot draws. */
+interface IRibbonUiShimmerParts {
+    Bar: (props: IRibbonUiShimmerRenderProps2) => JSX.Element;
+}
+
+/** The ribbon as plain UI, with no runtime behind it. */
+interface IRibbonUi {
+    /** The command bar the commands are drawn in, with the \`Commands\` its slot draws. */
+    CommandBar: ((props: IRibbonUiCommandBarProps) => JSX.Element | null) & IRibbonUiCommandBarParts;
+    /** The placeholder shown until the first load finishes, with the \`Bar\` its slot draws. */
+    Shimmer: ((props: IRibbonUiShimmerProps) => JSX.Element | null) & IRibbonUiShimmerParts;
+}
+
+/** A command bar of the commands \`onLoad\` returns: actions run when clicked, menus open. */
+interface IRibbonParts {
+    /** The ribbon as plain UI, with no runtime behind it. */
+    Ui: IRibbonUi;
+}
+
+/** The round check an item is ticked off with, with the pieces its slots draw. */
+interface IChecklistUiCompletionCheckboxParts {
+    /** The button with the checkbox role. */
+    Button: (props: IChecklistCompletionCellCompletionCheckboxRenderProps) => JSX.Element;
+    /** The check inside it. */
+    Check: (props: IChecklistCompletionCellCheckboxCheckRenderProps) => JSX.Element;
+}
+
+/** An item's name, struck through once finished, with the \`Box\` its slot draws. */
+interface IChecklistUiNameCellParts {
+    Box: (props: IChecklistNameCellRenderProps) => JSX.Element;
+}
+
+/** The checklist's parts as plain UI, with no grid behind them. */
+interface IChecklistUi {
+    /** The round check an item is ticked off with, with the pieces its slots draw. */
+    CompletionCheckbox: ((props: IChecklistUiCompletionCheckboxProps) => JSX.Element | null) & IChecklistUiCompletionCheckboxParts;
+    /** An item's name, struck through once finished, with the \`Box\` its slot draws. */
+    NameCell: ((props: IChecklistUiNameCellProps) => JSX.Element | null) & IChecklistUiNameCellParts;
+}
+
+/** A checklist over the provider's records, with the parts it is drawn from. */
+interface IChecklistParts {
+    /** The cell an item is ticked off in. */
+    CompletionCell: (props: IChecklistCompletionCellProps) => JSX.Element;
+    /** The cell of an item's name, struck through once the item is finished. */
+    NameCell: (props: IChecklistNameCellProps) => JSX.Element;
+    /** The checklist's parts as plain UI, with no grid behind them. */
+    Ui: IChecklistUi;
+}
+
+/** A \`DatasetControl\` of tasks, with the parts the task grid adds to it. */
+interface ITaskGridDatasetControlParts {
+    /** A menu of the task grid's toggles, such as Show hierarchy. */
+    Settings: (props: ITaskGridDatasetControlSettingsProps) => JSX.Element | null;
+    /** \`DatasetControl.PageSizeSwitcher\` showing the task count, always disabled. */
+    PageSizeSwitcher: (props: ITaskGridDatasetControlPageSizeSwitcherProps) => JSX.Element;
+    /** \`DatasetControl.Ribbon\`, its items passed through \`hooks.ribbonCommandUi\`. */
+    Ribbon: (props: ITaskGridDatasetControlRibbonProps) => JSX.Element;
+}
+
+/** How many dependencies a task has in one direction, with the \`Icon\`, \`Arrow\` and \`Count\` its slots draw. */
+interface ITaskGridDependenciesUiCountParts {
+    /** A link icon before the count. */
+    Icon: (props: ITaskGridDependenciesUiCountIconRenderProps) => JSX.Element;
+    /** An arrow pointing down for predecessors and up for successors. */
+    Arrow: (props: ITaskGridDependenciesUiCountArrowRenderProps) => JSX.Element;
+    /** The number of dependencies as text. */
+    Count: (props: ITaskGridDependenciesUiCountTextRenderProps) => JSX.Element;
+}
+
+/** The dependencies module's parts as plain UI, with no runtime behind them. */
+interface ITaskGridDependenciesUi {
+    /** How many dependencies a task has in one direction, with the \`Icon\`, \`Arrow\` and \`Count\` its slots draw. */
+    Count: ((props: ITaskGridDependenciesUiCountProps) => JSX.Element | null) & ITaskGridDependenciesUiCountParts;
+}
+
+/** The cells of the dependencies module. */
+interface ITaskGridDependenciesNamespace {
+    /** A dependencies cell counting the tasks this one waits on or that wait on it. */
+    Cell: (props: IGridCellParams) => JSX.Element;
+    /** The dependencies module's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGridDependenciesUi;
+}
+
+/** How far a checklist has got, with the \`Icon\` and \`Text\` its slots draw. */
+interface ITaskGridTaskChecklistUiProgressParts {
+    /** A completed icon before the text. */
+    Icon: (props: ITaskGridTaskChecklistUiProgressIconRenderProps) => JSX.Element;
+    /** The progress as \`done/total\`. */
+    Text: (props: ITaskGridTaskChecklistUiProgressTextRenderProps) => JSX.Element;
+}
+
+/** The task checklist module's parts as plain UI, with no runtime behind them. */
+interface ITaskGridTaskChecklistUi {
+    /** How far a checklist has got, with the \`Icon\` and \`Text\` its slots draw. */
+    Progress: ((props: ITaskGridTaskChecklistUiProgressProps) => JSX.Element | null) & ITaskGridTaskChecklistUiProgressParts;
+}
+
+/** The cells of the task checklist module. */
+interface ITaskGridTaskChecklistNamespace {
+    /** A checklist cell with the task's progress as \`done/total\`. */
+    Cell: (props: IGridCellParams) => JSX.Element;
+    /** The task checklist module's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGridTaskChecklistUi;
+}
+
+/** One record of a lookup-many value, with its \`Colorful\` and \`Person\` appearances. */
+interface ITaskGridLookupManyUiPillParts {
+    /** A record drawn as a tag tinted with its own colour. */
+    Colorful: (props: ITaskGridLookupManyUiPillColorfulProps) => JSX.Element;
+    /** A person drawn as their avatar, named in its tooltip. */
+    Person: (props: ITaskGridLookupManyUiPillPersonProps) => JSX.Element;
+}
+
+/** A lookup-many value on one line, with the \`Overflow\` its slot draws. */
+interface ITaskGridLookupManyUiPillsParts {
+    /** A \`+N\` tag that lists the records it stands for when pointed at. */
+    Overflow: (props: ITaskGridLookupManyUiPillsOverflowRenderProps) => JSX.Element;
+}
+
+/** A multi-record picker over any provider, with the pieces its slots draw and its option appearances. */
+interface ITaskGridLookupManyUiSelectParts {
+    /** A react-select picker of records, searched as the user types. */
+    Picker: (props: ITaskGridLookupManyUiSelectRenderProps) => JSX.Element;
+    /** An offered record's name. */
+    Option: (props: ITaskGridLookupManyUiSelectOptionRenderProps) => JSX.Element;
+    /** A record offered with a dot in its colour. */
+    ColorfulOption: (props: ITaskGridLookupManyUiSelectColorfulOptionProps) => JSX.Element;
+    /** A person offered with their avatar. */
+    PersonOption: (props: ITaskGridLookupManyUiSelectPersonOptionProps) => JSX.Element;
+}
+
+/** The filter's Apply and Clear, with the buttons their slots draw. */
+interface ITaskGridLookupManyUiFilterButtonsParts {
+    /** A primary button that applies the filter. */
+    ApplyButton: (props: ITaskGridLookupManyUiFilterApplyButtonRenderProps) => JSX.Element;
+    /** A default button that clears what the filter compares with. */
+    ClearButton: (props: ITaskGridLookupManyUiFilterClearButtonRenderProps) => JSX.Element;
+}
+
+/** A lookup-many column's filter with an operator, its value, and Apply and Clear. */
+interface ITaskGridLookupManyUiFilterParts {
+    /** The operators as an option set field. */
+    Operator: (props: ITaskGridLookupManyUiFilterOperatorRenderProps) => JSX.Element;
+    /** The text as a text field that takes focus. */
+    Text: (props: ITaskGridLookupManyUiFilterTextRenderProps) => JSX.Element;
+    /** The filter's Apply and Clear, with the buttons their slots draw. */
+    Buttons: ((props: ITaskGridLookupManyUiFilterButtonsProps) => JSX.Element | null) & ITaskGridLookupManyUiFilterButtonsParts;
+}
+
+/** The lookup-many module's parts as plain UI, with no runtime behind them. */
+interface ITaskGridLookupManyUi {
+    /** One record of a lookup-many value, with its \`Colorful\` and \`Person\` appearances. */
+    Pill: ((props: ITaskGridLookupManyUiPillProps) => JSX.Element) & ITaskGridLookupManyUiPillParts;
+    /** A lookup-many value on one line, with the \`Overflow\` its slot draws. */
+    Pills: ((props: ITaskGridLookupManyUiPillsProps) => JSX.Element | null) & ITaskGridLookupManyUiPillsParts;
+    /** A multi-record picker over any provider, with the pieces its slots draw and its option appearances. */
+    Select: ((props: ITaskGridLookupManyUiSelectProps) => JSX.Element | null) & ITaskGridLookupManyUiSelectParts;
+    /** A popup cell editor's box, kept inside the grid. */
+    EditorPopup: (props: ITaskGridLookupManyUiEditorPopupProps) => JSX.Element | null;
+    /** A lookup-many column's filter with an operator, its value, and Apply and Clear. */
+    Filter: ((props: ITaskGridLookupManyUiFilterProps) => JSX.Element) & ITaskGridLookupManyUiFilterParts;
+}
+
+/** The cells, header and filter of the lookup-many module. */
+interface ITaskGridLookupManyNamespace {
+    /** A lookup-many cell with its records on one line and the rest in a hoverable \`+N\`. */
+    Cell: (props: IGridCellParams) => JSX.Element;
+    /** A lookup-many cell being edited in a picker popped out over the cell. */
+    CellEditor: (props: IGridCellParams & Pick<any, 'eventKey'>) => JSX.Element;
+    /** A lookup-many column's header with the module's filter callout. */
+    ColumnHeader: (props: React.ComponentProps<typeof Grid.ColumnHeader.Renderer>) => JSX.Element;
+    /** A lookup-many column's filter callout, writing the condition into the tasks' filter. */
+    FilterCallout: () => JSX.Element;
+    /** The lookup-many module's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGridLookupManyUi;
+}
+
+/** A virtualized list of records, each a button that picks it, with the \`Window\` and \`Record\` its slots draw. */
+interface ITaskGridTemplatesUiRecordSelectorListParts {
+    /** A react-window list drawing only the records in view. */
+    Window: (props: ITaskGridTemplatesRecordSelectorListRenderProps) => JSX.Element;
+    /** A command bar button that picks the record. */
+    Record: (props: ITaskGridTemplatesRecordSelectorListRecordRenderProps) => JSX.Element;
+}
+
+/** What a record selector is drawn from. */
+interface ITaskGridTemplatesUiRecordSelectorNamespace {
+    /** The fixed-size box a record selector's search, list and paging are drawn in. */
+    Frame: (props: ITaskGridTemplatesUiRecordSelectorFrameProps) => JSX.Element | null;
+    /** A virtualized list of records, each a button that picks it, with the \`Window\` and \`Record\` its slots draw. */
+    List: ((props: ITaskGridTemplatesUiRecordSelectorListProps) => JSX.Element | null) & ITaskGridTemplatesUiRecordSelectorListParts;
+}
+
+/** The templates module's parts as plain UI, with no runtime behind them. */
+interface ITaskGridTemplatesUi {
+    /** What a record selector is drawn from. */
+    RecordSelector: ITaskGridTemplatesUiRecordSelectorNamespace;
+}
+
+/** The selectors of the templates module. */
+interface ITaskGridTemplatesNamespace {
+    /** The template selector over a provider the module makes each time it opens. */
+    TemplateSelector: (props: ITaskGridTemplatesTemplateSelectorProps) => JSX.Element;
+    /** A searchable, paged, virtualized single-record picker over any provider. */
+    RecordSelector: (props: ITaskGridTemplatesRecordSelectorProps) => JSX.Element;
+    /** The templates module's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGridTemplatesUi;
+}
+
+/** A button opening a menu of toggles, with the \`Button\` its slot draws. */
+interface ITaskGridUiDatasetControlSettingsParts {
+    Button: (props: ITaskGridDatasetControlSettingsRenderProps) => JSX.Element;
+}
+
+/** What the task grid adds to its \`DatasetControl\`. */
+interface ITaskGridUiDatasetControlNamespace {
+    /** A button opening a menu of toggles, with the \`Button\` its slot draws. */
+    Settings: ((props: ITaskGridUiDatasetControlSettingsProps) => JSX.Element | null) & ITaskGridUiDatasetControlSettingsParts;
+}
+
+/** What the subject cell draws besides the grid's own cell parts. */
+interface ITaskGridUiTreeCellNamespace {
+    /** The room before a task's subject that shows how deep in the tree it is. */
+    Indent: (props: ITaskGridUiTreeCellIndentProps) => JSX.Element | null;
+}
+
+/** A bar filled to the value, with the \`Bar\` its slot draws. */
+interface ITaskGridUiPercentCompleteCellProgressParts {
+    Bar: (props: ITaskGridPercentCompleteCellProgressRenderProps) => JSX.Element;
+}
+
+/** What the percent complete cell draws while it is not edited. */
+interface ITaskGridUiPercentCompleteCellNamespace {
+    /** A bar filled to the value, with the \`Bar\` its slot draws. */
+    Progress: ((props: ITaskGridUiPercentCompleteCellProgressProps) => JSX.Element | null) & ITaskGridUiPercentCompleteCellProgressParts;
+}
+
+/** What a task's row commands cell draws. */
+interface ITaskGridUiTaskCommandsCellNamespace {
+    /** The element the commands are drawn in, spanning the cell. */
+    Container: (props: ITaskGridUiTaskCommandsCellContainerProps) => JSX.Element | null;
+    /** The first command on the bar and the others in its menu. */
+    CommandBar: (props: ITaskGridUiTaskCommandsCellCommandBarProps) => JSX.Element | null;
+}
+
+/** The task grid's parts as plain UI, with no runtime behind them. */
+interface ITaskGridUi {
+    /** What the task grid adds to its \`DatasetControl\`. */
+    DatasetControl: ITaskGridUiDatasetControlNamespace;
+    /** What the subject cell draws besides the grid's own cell parts. */
+    TreeCell: ITaskGridUiTreeCellNamespace;
+    /** What the percent complete cell draws while it is not edited. */
+    PercentCompleteCell: ITaskGridUiPercentCompleteCellNamespace;
+    /** What a task's row commands cell draws. */
+    TaskCommandsCell: ITaskGridUiTaskCommandsCellNamespace;
+}
+
+/** The tasks of a \`TaskGrid.DatasetControl\`, drawn as a tree in its body. */
+interface ITaskGridParts {
+    /** A \`DatasetControl\` of tasks, with the parts the task grid adds to it. */
+    DatasetControl: ((props: ITaskGridDatasetControlTaskDatasetControlProps) => JSX.Element) & ITaskGridDatasetControlParts;
+    /** The subject cell, indented by its level with the chevron that opens the task. */
+    TreeCell: (props: ITaskGridTreeCellProps) => JSX.Element;
+    /** Expands or collapses the tasks a level at a time. */
+    ExpansionHeader: (props: ITaskGridExpansionHeaderProps) => JSX.Element;
+    /** The cell of a task's row commands, the first spanning the cell and the rest in its menu. */
+    TaskCommandsCell: (props: ITaskGridTaskCommandsCellProps) => JSX.Element;
+    /** The percent complete cell, a progress bar edited as a number. */
+    PercentCompleteCell: (props: ITaskGridPercentCompleteCellProps) => JSX.Element;
+    /** The cells of the dependencies module. */
+    Dependencies: ITaskGridDependenciesNamespace;
+    /** The cells of the task checklist module. */
+    TaskChecklist: ITaskGridTaskChecklistNamespace;
+    /** The cells, header and filter of the lookup-many module. */
+    LookupMany: ITaskGridLookupManyNamespace;
+    /** The selectors of the templates module. */
+    Templates: ITaskGridTemplatesNamespace;
+    /** The task grid's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGridUi;
+}
+
+/** A zero-width column at a date, down the whole timeline, with the \`Box\` its slot draws. */
+interface ITaskGanttMarkersUiColumnParts {
+    /** A box placed at the marker's offset. */
+    Box: (props: ITaskGanttMarkersUiColumnRenderProps) => JSX.Element;
+}
+
+/** The part of a column below the scale, where the line runs, with the \`Box\` its slot draws. */
+interface ITaskGanttMarkersUiTrackParts {
+    /** A box starting under the scale. */
+    Box: (props: ITaskGanttMarkersUiTrackRenderProps) => JSX.Element;
+}
+
+/** The part of a column on the scale, where the chip sits, with the \`Box\` its slot draws. */
+interface ITaskGanttMarkersUiScaleParts {
+    /** A box as tall as the scale, lifting the chip to its row. */
+    Box: (props: ITaskGanttMarkersUiScaleRenderProps) => JSX.Element;
+}
+
+/** A vertical line down the timeline, with the \`Stroke\` its slot draws. */
+interface ITaskGanttMarkersUiLineParts {
+    /** A solid or dashed stroke in the marker's colour. */
+    Stroke: (props: ITaskGanttMarkersUiLineRenderProps) => JSX.Element;
+}
+
+/** A marker's label on the scale, with the \`Label\` its slot draws. */
+interface ITaskGanttMarkersUiChipParts {
+    /** The chip's text, cut off at its width, with its title as a tooltip. */
+    Label: (props: ITaskGanttMarkersUiChipRenderProps) => JSX.Element;
+}
+
+/** The markers module's parts as plain UI, with no runtime behind them. */
+interface ITaskGanttMarkersUi {
+    /** A layer over the timeline, above the bars, that lets the pointer through. */
+    Layer: (props: ITaskGanttMarkersUiLayerProps) => JSX.Element | null;
+    /** A zero-width column at a date, down the whole timeline, with the \`Box\` its slot draws. */
+    Column: ((props: ITaskGanttMarkersUiColumnProps) => JSX.Element | null) & ITaskGanttMarkersUiColumnParts;
+    /** The part of a column below the scale, where the line runs, with the \`Box\` its slot draws. */
+    Track: ((props: ITaskGanttMarkersUiTrackProps) => JSX.Element | null) & ITaskGanttMarkersUiTrackParts;
+    /** The part of a column on the scale, where the chip sits, with the \`Box\` its slot draws. */
+    Scale: ((props: ITaskGanttMarkersUiScaleProps) => JSX.Element | null) & ITaskGanttMarkersUiScaleParts;
+    /** A vertical line down the timeline, with the \`Stroke\` its slot draws. */
+    Line: ((props: ITaskGanttMarkersUiLineProps) => JSX.Element | null) & ITaskGanttMarkersUiLineParts;
+    /** A marker's label on the scale, with the \`Label\` its slot draws. */
+    Chip: ((props: ITaskGanttMarkersUiChipProps) => JSX.Element | null) & ITaskGanttMarkersUiChipParts;
+}
+
+/** The markers of the markers module, over the timeline. */
+interface ITaskGanttMarkersNamespace {
+    /** One marker: its line down the timeline and its chip on the scale. */
+    Marker: (props: ITaskGanttMarkersMarkerProps) => JSX.Element;
+    /** The markers over the timeline, inside the chart so they scroll with it. */
+    Layer: () => JSX.Element | null;
+    /** The markers module's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGanttMarkersUi;
+}
+
+/** The descriptions of the non-working days, one per line, with the \`Popup\` and \`Description\` its slots draw. */
+interface ITaskGanttNonWorkingDaysUiTooltipParts {
+    /** A Fluent callout centred below the target, without a beak. */
+    Popup: (props: IUiCalloutRenderProps) => JSX.Element;
+    /** The day's description as text. */
+    Description: (props: ITaskGanttNonWorkingDaysUiTooltipDescriptionRenderProps) => JSX.Element;
+}
+
+/** The non-working days module's parts as plain UI, with no runtime behind them. */
+interface ITaskGanttNonWorkingDaysUi {
+    /** The descriptions of the non-working days, one per line, with the \`Popup\` and \`Description\` its slots draw. */
+    Tooltip: ((props: ITaskGanttNonWorkingDaysUiTooltipProps) => JSX.Element | null) & ITaskGanttNonWorkingDaysUiTooltipParts;
+}
+
+/** The scale tooltip of the non-working days module. */
+interface ITaskGanttNonWorkingDaysNamespace {
+    /** Finds the shaded scale cell under the pointer and shows its day's descriptions. */
+    ScaleTooltip: () => JSX.Element | null;
+    /** The non-working days module's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGanttNonWorkingDaysUi;
+}
+
+/** What drawing a task shows: the row, the span drawn so far, and its dates, with the pieces its slots draw. */
+interface ITaskGanttTaskDrawingUiPreviewParts {
+    /** A box placed over the row. */
+    Row: (props: ITaskGanttTaskDrawingUiPreviewRowRenderProps) => JSX.Element;
+    /** A box placed over the span drawn so far. */
+    Span: (props: ITaskGanttTaskDrawingUiPreviewSpanRenderProps) => JSX.Element;
+    /** A Fluent callout below and right of the pointer, without a beak. */
+    Callout: (props: IUiCalloutRenderProps) => JSX.Element;
+    /** The callout's text. */
+    Text: (props: ITaskGanttTaskDrawingUiPreviewTextRenderProps) => JSX.Element;
+}
+
+/** The task drawing module's parts as plain UI, with no runtime behind them. */
+interface ITaskGanttTaskDrawingUi {
+    /** What drawing a task shows: the row, the span drawn so far, and its dates, with the pieces its slots draw. */
+    Preview: ((props: ITaskGanttTaskDrawingUiPreviewProps) => JSX.Element) & ITaskGanttTaskDrawingUiPreviewParts;
+}
+
+/** The gesture and preview of the task drawing module. */
+interface ITaskGanttTaskDrawingNamespace {
+    /** Ctrl shows the date under the pointer and Ctrl+drag draws a task above that row. */
+    Layer: () => JSX.Element | null;
+    /** Listens for the drags that draw a task or its dates, and draws the preview. */
+    Gesture: (props: ITaskGanttTaskDrawingGestureProps) => JSX.Element | null;
+    /** The task drawing module's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGanttTaskDrawingUi;
+}
+
+/** The selection band of the task selection module. */
+interface ITaskGanttTaskSelectionNamespace {
+    /** Shift+drag selects the bars under a band that \`Selecto\` draws. */
+    SelectionBoxLayer: () => JSX.Element | null;
+}
+
+/** The band at the bottom, below a divider; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+interface ITaskGanttTaskTooltipUiFooterParts {
+    /** The start, such as a status or a hint. */
+    Start: (props: ITaskGanttTaskTooltipUiFooterStartProps) => JSX.Element | null;
+    /** The end, such as its buttons. */
+    End: (props: ITaskGanttTaskTooltipUiFooterEndProps) => JSX.Element | null;
+}
+
+/** The pieces a task tooltip is built from besides its adapters. */
+interface ITaskGanttTaskTooltipUi {
+    /** Holds the fields below the header. */
+    Body: (props: ICardBodyProps) => JSX.Element;
+    /** The band at the bottom, below a divider; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+    Footer: ((props: ICardFooterProps) => JSX.Element) & ITaskGanttTaskTooltipUiFooterParts;
+}
+
+/** The task tooltip module's tooltip, with the parts it is composed of. */
+interface ITaskGanttTaskTooltipParts {
+    /** The default tooltip, built from the parts below. */
+    Renderer: (props: ITaskGanttTaskTooltipRendererProps) => JSX.Element;
+    /** The callout next to the pointer. */
+    Callout: (props: ITaskGanttTaskTooltipCalloutProps) => JSX.Element;
+    /** The task's name, after the colour of its status. */
+    Header: (props: ITaskGanttTaskTooltipHeaderProps) => JSX.Element;
+    /** Holds the fields, one under another. */
+    FieldList: (props: ITaskGanttTaskTooltipFieldListProps) => JSX.Element;
+    /** Any column of the task. */
+    Field: (props: ITaskGanttTaskTooltipFieldProps) => JSX.Element | null;
+    /** The start from the timeline, which runs ahead of the record while the bar is dragged. */
+    StartDate: (props: ITaskGanttTaskTooltipStartDateProps) => JSX.Element | null;
+    /** The end from the timeline, which runs ahead of the record while the bar is dragged. */
+    EndDate: (props: ITaskGanttTaskTooltipEndDateProps) => JSX.Element | null;
+    /** The duration from the timeline's start and end. */
+    Duration: (props: ITaskGanttTaskTooltipDurationProps) => JSX.Element | null;
+    /** The start, end and duration from the timeline, on one line. */
+    DateRange: (props: ITaskGanttTaskTooltipDateRangeProps) => JSX.Element | null;
+    /** The mapped \`percentComplete\` as a bar. */
+    Progress: (props: ITaskGanttTaskTooltipProgressProps) => JSX.Element | null;
+    /** The pieces a task tooltip is built from besides its adapters. */
+    Ui: ITaskGanttTaskTooltipUi;
+}
+
+/** The band at the bottom, below a divider; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+interface ITaskGanttLinksUiFooterParts {
+    /** The start, such as a status or a hint. */
+    Start: (props: ITaskGanttTaskTooltipUiFooterStartProps) => JSX.Element | null;
+    /** The end, such as its buttons. */
+    End: (props: ITaskGanttTaskTooltipUiFooterEndProps) => JSX.Element | null;
+}
+
+/** The pieces a dependency tooltip is built from besides its adapters. */
+interface ITaskGanttLinksUi {
+    /** Holds the fields below the header. */
+    Body: (props: ICardBodyProps) => JSX.Element;
+    /** The band at the bottom, below a divider; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+    Footer: ((props: ICardFooterProps) => JSX.Element) & ITaskGanttLinksUiFooterParts;
+}
+
+/** The links module's dependency tooltip, with the parts it is composed of. */
+interface ITaskGanttLinksParts {
+    /** The default tooltip, built from the parts below. */
+    Renderer: (props: ITaskGanttLinksRendererProps) => JSX.Element;
+    /** The callout next to the pointer. */
+    Callout: (props: ITaskGanttLinksCalloutProps) => JSX.Element;
+    /** The dependency's type. */
+    Header: (props: ITaskGanttLinksHeaderProps) => JSX.Element;
+    /** Holds the fields, one under another. */
+    FieldList: (props: ITaskGanttLinksFieldListProps) => JSX.Element;
+    /** The name of the task at one end of the dependency. */
+    Task: (props: ITaskGanttLinksTaskProps) => JSX.Element;
+    /** The name of the dependency's predecessor. */
+    Predecessor: (props: ITaskGanttLinksPredecessorProps) => JSX.Element;
+    /** The name of the dependency's successor. */
+    Successor: (props: ITaskGanttLinksSuccessorProps) => JSX.Element;
+    /** The dates the dependency links. */
+    DateRange: (props: ITaskGanttLinksDateRangeProps) => JSX.Element | null;
+    /** The pieces a dependency tooltip is built from besides its adapters. */
+    Ui: ITaskGanttLinksUi;
+}
+
+/** What stands in for the Gantt while it loads, with the \`Shimmer\` its slot draws. */
+interface ITaskGanttUiSkeletonParts {
+    /** A shimmering placeholder shaped like a time scale over rows of bars. */
+    Shimmer: (props: ITaskGanttSkeletonShimmerProps) => JSX.Element;
+}
+
+/** The zoom slider, with the \`Slider\` and \`ZoomButton\` its slots draw. */
+interface ITaskGanttUiZoomSliderParts {
+    /** A Fluent slider without its value. */
+    Slider: (props: ITaskGanttZoomSliderInputRenderProps) => JSX.Element;
+    /** A plus or minus icon button that zooms a step, or repeatedly while held. */
+    ZoomButton: (props: ITaskGanttZoomSliderZoomButtonRenderProps) => JSX.Element;
+}
+
+/** The grid's and the Gantt's panes side by side, with the \`Group\`, \`Pane\` and \`Handle\` its slots draw. */
+interface ITaskGanttUiSplitParts {
+    /** A horizontal react-resizable-panels group reporting the Gantt's share. */
+    Group: (props: ITaskGanttSplitRenderProps) => JSX.Element;
+    /** A react-resizable-panels panel that can shrink to nothing. */
+    Pane: (props: ITaskGanttSplitPaneRenderProps) => JSX.Element;
+    /** A react-resizable-panels resize handle. */
+    Handle: (props: ITaskGanttSplitHandleRenderProps) => JSX.Element;
+}
+
+/** The callout a tooltip is drawn in, next to a point, with the \`Popup\` its slot draws. */
+interface ITaskGanttUiTooltipCalloutParts {
+    /** A Fluent callout below and right of the point, without a beak. */
+    Popup: (props: IUiCalloutRenderProps) => JSX.Element;
+}
+
+/** What the Gantt's tooltips are drawn in. */
+interface ITaskGanttUiTooltipNamespace {
+    /** The callout a tooltip is drawn in, next to a point, with the \`Popup\` its slot draws. */
+    Callout: ((props: ITaskGanttUiTooltipCalloutProps) => JSX.Element | null) & ITaskGanttUiTooltipCalloutParts;
+}
+
+/** The Gantt's parts as plain UI, with no runtime behind them. */
+interface ITaskGanttUi {
+    /** The area the chart is drawn into. */
+    Chart: (props: ITaskGanttUiChartProps) => JSX.Element | null;
+    /** A translucent cover that blocks the chart beneath it. */
+    Overlay: (props: ITaskGanttUiOverlayProps) => JSX.Element | null;
+    /** What stands in for the Gantt while it loads, with the \`Shimmer\` its slot draws. */
+    Skeleton: ((props: ITaskGanttUiSkeletonProps) => JSX.Element | null) & ITaskGanttUiSkeletonParts;
+    /** The zoom slider, with the \`Slider\` and \`ZoomButton\` its slots draw. */
+    ZoomSlider: ((props: ITaskGanttUiZoomSliderProps) => JSX.Element | null) & ITaskGanttUiZoomSliderParts;
+    /** The grid's and the Gantt's panes side by side, with the \`Group\`, \`Pane\` and \`Handle\` its slots draw. */
+    Split: ((props: ITaskGanttUiSplitProps) => JSX.Element | null) & ITaskGanttUiSplitParts;
+    /** What the Gantt's tooltips are drawn in. */
+    Tooltip: ITaskGanttUiTooltipNamespace;
+}
+
+/** The tasks of a \`TaskGrid.DatasetControl\` on a timeline, row for row with the \`TaskGrid\`. */
+interface ITaskGanttParts {
+    /** The Gantt's zoom, for the header. */
+    ZoomSlider: (props: ITaskGanttZoomSliderProps) => JSX.Element;
+    /** The grid and the Gantt side by side, for the body. */
+    Split: (props: ITaskGanttSplitProps) => JSX.Element;
+    /** Draws the cover over the Gantt while the \`overlay\` service has it shown. */
+    OverlayLayer: (props: ITaskGanttOverlayLayerProps) => JSX.Element | null;
+    /** Covers the chart with the skeleton until it is drawn. */
+    SkeletonLayer: (props: ITaskGanttSkeletonLayerProps) => JSX.Element | null;
+    /** The markers of the markers module, over the timeline. */
+    Markers: ITaskGanttMarkersNamespace;
+    /** The scale tooltip of the non-working days module. */
+    NonWorkingDays: ITaskGanttNonWorkingDaysNamespace;
+    /** The gesture and preview of the task drawing module. */
+    TaskDrawing: ITaskGanttTaskDrawingNamespace;
+    /** The selection band of the task selection module. */
+    TaskSelection: ITaskGanttTaskSelectionNamespace;
+    /** The task tooltip module's tooltip, with the parts it is composed of. */
+    TaskTooltip: (() => JSX.Element | null) & ITaskGanttTaskTooltipParts;
+    /** The links module's dependency tooltip, with the parts it is composed of. */
+    Links: (() => JSX.Element | null) & ITaskGanttLinksParts;
+    /** The Gantt's parts as plain UI, with no runtime behind them. */
+    Ui: ITaskGanttUi;
+}
+
+/** The control of the field around it, with the \`Renderer\` its slot draws. */
+interface IFormControlParts {
+    /** The field's control, chosen by its data type. */
+    Renderer: (props: IControlRenderProps) => JSX.Element;
+}
+
+/** The form laid out from a Dataverse FormXml, with a Microsoft-compatible form context. */
+interface IFormXrmParts {
+    /** The FormXml's tabs. */
+    Tabs: () => JSX.Element;
+    /** One FormXml tab with its columns. */
+    Tab: (props: {
+        tab: IFormXrmTabFormXmlTab;
+        id: string;
+        label?: string;
+    }) => JSX.Element;
+    /** One FormXml section with its cells. */
+    Section: (props: IFormXrmSectionProps) => JSX.Element;
+    /** One FormXml cell with its control. */
+    Cell: (props: {
+        cell: IFormXrmTabFormXmlCell;
+    }) => JSX.Element;
+    /** The control of a FormXml cell. */
+    Control: (props: {
+        control: IFormXrmTabFormXmlControl;
+    }) => JSX.Element;
+    /** Binds a FormXml control's attribute to the record's field. */
+    Field: (props: IFormXrmFieldProps) => JSX.Element;
+    /** The ribbon, saving through the form context. */
+    Ribbon: () => JSX.Element;
+    /** The form context's notifications with the record's validation messages. */
+    Notifications: () => JSX.Element;
+}
+
+/** The headers as a Fluent pivot, with the expanded tab's content below. */
+interface IFormUiTabsPivotParts {
+    /** The strip of headers. */
+    Headers: (props: IFormUiTabsPivotHeadersRenderProps) => JSX.Element;
+}
+
+/** The tab strip, with the \`Pivot\` its slot draws. */
+interface IFormUiTabsParts {
+    /** The headers as a Fluent pivot, with the expanded tab's content below. */
+    Pivot: ((props: IFormUiTabsPivotProps) => JSX.Element | null) & IFormUiTabsPivotParts;
+}
+
+/** The pieces \`Form.Control\`'s slots draw. */
+interface IFormUiControlNamespace {
+    /** The validation error below the control. */
+    Error: (props: IControlErrorRenderProps) => JSX.Element;
+}
+
+/** The pieces \`Form.Ribbon\`'s slot draws. */
+interface IFormUiRibbonNamespace {
+    /** The save button and the unsaved changes warning. */
+    CommandBar: (props: IFormRibbonRenderProps) => JSX.Element;
+}
+
+/** The form's parts as plain UI, with no record behind them. */
+interface IFormUi {
+    /** The tab strip, with the \`Pivot\` its slot draws. */
+    Tabs: ((props: IFormTabsProps2) => JSX.Element | null) & IFormUiTabsParts;
+    /** One tab's content. */
+    Tab: (props: IFormTabProps2) => JSX.Element;
+    /** A titled group of columns. */
+    Section: (props: IFormSectionProps2) => JSX.Element;
+    /** A column of cells. */
+    Column: (props: IFormColumnProps2) => JSX.Element;
+    /** One field with its label. */
+    Cell: (props: IFormCellProps2) => JSX.Element;
+    /** The pieces \`Form.Control\`'s slots draw. */
+    Control: IFormUiControlNamespace;
+    /** The pieces \`Form.Ribbon\`'s slot draws. */
+    Ribbon: IFormUiRibbonNamespace;
+    /** The placeholder shown while the form loads. */
+    Skeleton: (props: IFormUiSkeletonProps) => JSX.Element;
+}
+
+/** Loads the record through \`onLoad\` and holds the form's parts. */
+interface IFormParts {
+    /** The tab strip with the expanded tab's content. */
+    Tabs: (props: IFormTabsProps) => JSX.Element;
+    /** One tab's columns. */
+    Tab: (props: IFormTabProps) => JSX.Element;
+    /** A titled group of cells. */
+    Section: (props: IFormSectionProps) => JSX.Element;
+    /** A column of sections inside a tab. */
+    Column: (props: IFormColumnProps) => JSX.Element;
+    /** Binds what is inside it to a field of the record. */
+    Field: (props: IFormFieldProps) => JSX.Element;
+    /** A field's cell with its label. */
+    Cell: (props: IFormCellProps) => JSX.Element;
+    /** The control of the field around it, with the \`Renderer\` its slot draws. */
+    Control: ((props: IFormControlProps) => JSX.Element) & IFormControlParts;
+    /** The save button and the unsaved changes warning. */
+    Ribbon: (props: IFormRibbonProps) => JSX.Element | null;
+    /** The messages passed in, then the record's validation messages. */
+    Notifications: (props: IFormNotificationsProps) => JSX.Element | null;
+    /** The form laid out from a Dataverse FormXml, with a Microsoft-compatible form context. */
+    Xrm: ((props: IXrmFormProps) => JSX.Element) & IFormXrmParts;
+    /** The form's parts as plain UI, with no record behind them. */
+    Ui: IFormUi;
+}
+
+/** The header row; \`Header.Start\` and \`Header.End\` are its two sides. */
+interface IFormV2SectionHeaderParts {
+    /** The start of the header, holding the title. */
+    Start: (props: IFormV2SectionHeaderStartProps) => JSX.Element;
+    /** The end of the header, such as for buttons. */
+    End: (props: IFormV2SectionHeaderEndProps) => JSX.Element;
+}
+
+/** The bottom band; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+interface IFormV2SectionFooterParts {
+    /** The start of the footer. */
+    Start: (props: IFormV2SectionFooterStartProps) => JSX.Element;
+    /** The end of the footer, such as for buttons. */
+    End: (props: IFormV2SectionFooterEndProps) => JSX.Element;
+}
+
+/** A group of controls in a card; compose it from its \`Header\`, \`Title\`, \`Body\` and \`Footer\`. */
+interface IFormV2SectionParts {
+    /** The header row; \`Header.Start\` and \`Header.End\` are its two sides. */
+    Header: ((props: IFormV2SectionHeaderProps) => JSX.Element) & IFormV2SectionHeaderParts;
+    /** The section's label. */
+    Title: (props: IFormV2SectionTitleProps) => JSX.Element;
+    /** The controls, laid out by the section's width. */
+    Body: (props: IFormV2SectionBodyProps) => JSX.Element;
+    /** The bottom band; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+    Footer: ((props: IFormV2SectionFooterProps) => JSX.Element) & IFormV2SectionFooterParts;
+}
+
+/** The strip of tab headers, with the \`Pivot\` its slot draws. */
+interface IFormV2UiTabsParts {
+    Pivot: (props: IFormV2TabsRenderProps) => JSX.Element;
+}
+
+/** One tab's content, with the \`Box\` its slot draws. */
+interface IFormV2UiTabParts {
+    Box: (props: IFormV2TabRenderProps) => JSX.Element;
+}
+
+/** A section's cells laid out by its width, with the \`Box\` its slot draws. */
+interface IFormV2UiSectionBodyParts {
+    Box: (props: IFormV2SectionBodyRenderProps) => JSX.Element;
+}
+
+/** A section's box: a card that can be hidden. */
+interface IFormV2UiSectionParts {
+    /** A section's cells laid out by its width, with the \`Box\` its slot draws. */
+    Body: ((props: IFormV2SectionBodyProps2) => JSX.Element | null) & IFormV2UiSectionBodyParts;
+}
+
+/** The label with its required mark and lock. */
+interface IFormV2UiCellLabelParts {
+    /** The label's text. */
+    Text: (props: IFormV2ControlLabelTextRenderProps) => JSX.Element;
+    /** The required mark beside the text. */
+    RequiredMark: (props: IFormV2ControlRequiredMarkRenderProps) => JSX.Element;
+    /** The lock shown while the field cannot be changed. */
+    Lock: (props: IFormV2ControlLabelLockRenderProps) => JSX.Element;
+}
+
+/** One field with its label, with the pieces its slots draw. */
+interface IFormV2UiCellParts {
+    /** The error below the control. */
+    Error: (props: IFormV2ControlCellErrorRenderProps) => JSX.Element;
+    /** The label with its required mark and lock. */
+    Label: ((props: IFormV2UiCellLabelProps) => JSX.Element | null) & IFormV2UiCellLabelParts;
+}
+
+/** The placeholder shown while the form loads, with the \`Shimmer\` its slot draws. */
+interface IFormV2UiSkeletonParts {
+    Shimmer: (props: IFormV2SkeletonShimmerProps) => JSX.Element;
+}
+
+/** The parts as plain UI, with no form behind them. */
+interface IFormV2Ui {
+    /** The strip of tab headers, with the \`Pivot\` its slot draws. */
+    Tabs: ((props: IFormV2UiTabsProps) => JSX.Element | null) & IFormV2UiTabsParts;
+    /** One tab's content, with the \`Box\` its slot draws. */
+    Tab: ((props: IFormV2UiTabProps) => JSX.Element) & IFormV2UiTabParts;
+    /** A section's box: a card that can be hidden. */
+    Section: ((props: IFormV2UiSectionProps) => JSX.Element) & IFormV2UiSectionParts;
+    /** A column of sections. */
+    Column: (props: IFormV2ColumnProps2) => JSX.Element | null;
+    /** One field with its label, with the pieces its slots draw. */
+    Cell: ((props: IFormV2UiCellProps) => JSX.Element | null) & IFormV2UiCellParts;
+    /** The placeholder shown while the form loads, with the \`Shimmer\` its slot draws. */
+    Skeleton: ((props: IFormV2UiSkeletonProps) => JSX.Element | null) & IFormV2UiSkeletonParts;
+}
+
+/** Loads the record through \`onLoad\` and holds every part of the form. */
+interface IFormV2Parts {
+    /** The tab strip; holds the \`Tab\`s. */
+    Tabs: (props: IFormV2TabsAdapterProps) => JSX.Element;
+    /** One tab; drawn while closed too, so its parts can be found. */
+    Tab: (props: IFormV2TabAdapterProps) => JSX.Element;
+    /** A group of controls in a card; compose it from its \`Header\`, \`Title\`, \`Body\` and \`Footer\`. */
+    Section: ((props: IFormV2SectionAdapterProps) => JSX.Element) & IFormV2SectionParts;
+    /** A column of sections inside a tab. */
+    Column: (props: IFormV2ColumnProps) => JSX.Element;
+    /** A field with its label. */
+    Control: (props: IFormV2ControlAdapterProps) => JSX.Element;
+    /** Provides the form's \`notifications\` part and draws its messages. */
+    Notifications: (props: IDatasetControlNotificationsNotificationBarProps) => JSX.Element;
+    /** The parts as plain UI, with no form behind them. */
+    Ui: IFormV2Ui;
+}
+
+/** What a pin's popup shows, with the parts it is composed of; each reads the pin's record. */
+interface IMapPopupParts {
+    /** The default popup, built from the parts below. */
+    Renderer: (props: IMapPopupRendererProps) => JSX.Element;
+    /** The record's name, with its status beside it. */
+    Header: (props: IMapPopupHeaderProps) => JSX.Element;
+    /** Holds the fields, one under another. */
+    FieldList: (props: IMapPopupFieldListProps) => JSX.Element;
+    /** Any column of the record. */
+    Field: (props: IMapPopupFieldProps) => JSX.Element | null;
+}
+
+/** A Google map without its default controls, with the \`Container\` its slot draws. */
+interface IMapGoogleMapsUiMapParts {
+    Container: (props: IMapGoogleMapsUiMapGoogleMapRenderProps) => JSX.Element;
+}
+
+/** Google's info window drawn as a Fluent callout, with the \`Window\` its slot draws. */
+interface IMapGoogleMapsUiPopupParts {
+    Window: (props: IMapGoogleMapsMarkersPopupRenderProps) => JSX.Element;
+}
+
+/** The Google map as plain UI, with no runtime behind it. */
+interface IMapGoogleMapsUi {
+    /** A Google map without its default controls, with the \`Container\` its slot draws. */
+    Map: ((props: IMapGoogleMapsUiMapGoogleMapProps) => JSX.Element | null) & IMapGoogleMapsUiMapParts;
+    /** Google's info window drawn as a Fluent callout, with the \`Window\` its slot draws. */
+    Popup: ((props: IMapGoogleMapsUiPopupProps) => JSX.Element | null) & IMapGoogleMapsUiPopupParts;
+}
+
+/** A \`Map\` drawn with the Google Maps JavaScript API, with its parts. */
+interface IMapGoogleMapsParts {
+    /** Draws the map with Google Maps, a pin for each record, and its view; goes inside a \`Map\` with the Google Maps module. */
+    Map: () => JSX.Element;
+    /** Draws a pin for each record with a position, with its popup. */
+    Markers: (props: IMapGoogleMapsMarkersProps) => JSX.Element;
+    /** The Google map as plain UI, with no runtime behind it. */
+    Ui: IMapGoogleMapsUi;
+}
+
+/** A Leaflet map over a tile layer, with the \`Container\` and \`TileLayer\` its slots draw. */
+interface IMapLeafletUiMapParts {
+    /** The react-leaflet map container. */
+    Container: (props: IMapLeafletUiMapLeafletMapRenderProps) => JSX.Element;
+    /** The tiles under the pins. */
+    TileLayer: (props: IMapLeafletUiMapTileLayerRenderProps) => JSX.Element;
+}
+
+/** Leaflet's popup drawn as a Fluent callout, with the \`Window\` its slot draws. */
+interface IMapLeafletUiPopupParts {
+    Window: (props: IMapLeafletMarkersPopupRenderProps) => JSX.Element;
+}
+
+/** The Leaflet map as plain UI, with no runtime behind it. */
+interface IMapLeafletUi {
+    /** A Leaflet map over a tile layer, with the \`Container\` and \`TileLayer\` its slots draw. */
+    Map: ((props: IMapLeafletUiMapLeafletMapProps) => JSX.Element | null) & IMapLeafletUiMapParts;
+    /** Leaflet's popup drawn as a Fluent callout, with the \`Window\` its slot draws. */
+    Popup: ((props: IMapLeafletUiPopupProps) => JSX.Element | null) & IMapLeafletUiPopupParts;
+}
+
+/** A \`Map\` drawn with Leaflet, with its parts. */
+interface IMapLeafletParts {
+    /** Draws the map with Leaflet, a pin for each record, and its view; goes inside a \`Map\` with the Leaflet module. */
+    Map: () => JSX.Element;
+    /** Draws a pin for each record with a position, with its popup. */
+    Markers: (props: IMapLeafletMarkersProps) => JSX.Element;
+    /** The Leaflet map as plain UI, with no runtime behind it. */
+    Ui: IMapLeafletUi;
+}
+
+/** The Fluent pin both map libraries draw, with the \`Pin\` its slot draws. */
+interface IMapUiMarkerParts {
+    /** The teardrop of the pin, in a colour. */
+    Pin: (props: IMapGoogleMapsMarkersMarkerPinProps) => JSX.Element;
+}
+
+/** The band at the bottom, below a divider; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+interface IMapUiPopupFooterParts {
+    /** The start, such as a status or a hint. */
+    Start: (props: ITaskGanttTaskTooltipUiFooterStartProps) => JSX.Element | null;
+    /** The end, such as its buttons. */
+    End: (props: ITaskGanttTaskTooltipUiFooterEndProps) => JSX.Element | null;
+}
+
+/** The pieces a pin's popup is built from besides its adapters. */
+interface IMapUiPopupNamespace {
+    /** Holds the fields below the header. */
+    Body: (props: ICardBodyProps) => JSX.Element;
+    /** The band at the bottom, below a divider; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+    Footer: ((props: ICardFooterProps) => JSX.Element) & IMapUiPopupFooterParts;
+}
+
+/** The map's parts as plain UI, with no map behind them. */
+interface IMapUi {
+    /** The box the map is drawn in. */
+    Container: (props: IMapUiContainerProps) => JSX.Element | null;
+    /** The Fluent pin both map libraries draw, with the \`Pin\` its slot draws. */
+    Marker: ((props: IMapUiMarkerProps) => JSX.Element | null) & IMapUiMarkerParts;
+    /** The pieces a pin's popup is built from besides its adapters. */
+    Popup: IMapUiPopupNamespace;
+    /** Stands in for a \`DatasetControl\` with a map body while it loads. */
+    Skeleton: (props: IMapUiSkeletonProps) => JSX.Element;
+}
+
+/** Shows the records of the DatasetControl around it as pins, drawn by its library module. */
+interface IMapParts {
+    /** What a pin's popup shows, with the parts it is composed of; each reads the pin's record. */
+    Popup: ((props: IMapPopupProps) => JSX.Element | null) & IMapPopupParts;
+    /** Draws its children once for each record with a position, inside that record's context. */
+    Markers: (props: IMapMarkersProps) => JSX.Element;
+    /** A \`Map\` drawn with the Google Maps JavaScript API, with its parts. */
+    GoogleMaps: ((props: IGoogleMapsProps) => JSX.Element) & IMapGoogleMapsParts;
+    /** A \`Map\` drawn with Leaflet, with its parts. */
+    Leaflet: ((props: ILeafletProps) => JSX.Element) & IMapLeafletParts;
+    /** The map's parts as plain UI, with no map behind them. */
+    Ui: IMapUi;
+}
+
+/** The host as plain UI, with no runtime behind it. */
+interface IRuntimeHostUi {
+    /** The box a runtime is drawn in, which its loading overlay covers. */
+    Container: (props: IRuntimeHostUiContainerProps) => JSX.Element | null;
+    /** The platform's error dialog for the failures of \`execute\`. */
+    ErrorDialog: (props: IRuntimeHostExecuteErrorDialogProps) => JSX.Element | null;
+    /** The failure drawn in place of the runtime. */
+    MountError: (props: IRuntimeMountErrorRenderProps) => JSX.Element;
+}
+
+/** One runtime per mount: creates it, drives its lifecycle, shows a failed init with a retry, and makes a new one on remount. */
+interface IRuntimeHostParts {
+    /** Covers the runtime's box while its loading is shown. */
+    LoadingOverlay: (props: IRuntimeHostLoadingOverlayProps) => JSX.Element;
+    /** Keeps the failures of \`execute\` until they are dismissed. */
+    ExecuteError: (props: IRuntimeHostExecuteErrorProps) => JSX.Element | null;
+    /** Provides the runtime's \`notifications\` part and draws its messages. */
+    NotificationBar: (props: IDatasetControlNotificationsNotificationBarProps) => JSX.Element;
+    /** The host as plain UI, with no runtime behind it. */
+    Ui: IRuntimeHostUi;
+}
+
+/** The row at the top; \`Header.Start\` and \`Header.End\` are its two sides. */
+interface ICardHeaderParts {
+    /** The start, holding the title. */
+    Start: (props: ICardHeaderStartProps) => JSX.Element | null;
+    /** The end, such as its buttons. */
+    End: (props: ICardHeaderEndProps) => JSX.Element | null;
+}
+
+/** The row at the bottom; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+interface ICardFooterParts {
+    /** The start, such as a status or a hint. */
+    Start: (props: ITaskGanttTaskTooltipUiFooterStartProps) => JSX.Element | null;
+    /** The end, such as its buttons. */
+    End: (props: ITaskGanttTaskTooltipUiFooterEndProps) => JSX.Element | null;
+}
+
+/** A box with the look of a form section, composed of \`Card.Header\`, \`Card.Body\` and \`Card.Footer\`. */
+interface ICardParts {
+    /** The row at the top; \`Header.Start\` and \`Header.End\` are its two sides. */
+    Header: ((props: ICardHeaderProps) => JSX.Element | null) & ICardHeaderParts;
+    /** The card's title. */
+    Title: (props: ICardTitleProps) => JSX.Element | null;
+    /** The card's content. */
+    Body: (props: ICardBodyProps) => JSX.Element | null;
+    /** The row at the bottom; \`Footer.Start\` and \`Footer.End\` are its two sides. */
+    Footer: ((props: ICardFooterProps) => JSX.Element | null) & ICardFooterParts;
+}
+
+/** An error on one line with optional details and retry commands. */
+interface IErrorMessageBarParts {
+    /** The Fluent message bar. */
+    Bar: (props: IErrorMessageBarRenderProps) => JSX.Element;
+    /** The title, shown whole on hover. */
+    Title: (props: IErrorMessageBarTitleRenderProps2) => JSX.Element;
+    /** The details and retry commands. */
+    Commands: (props: IErrorMessageBarCommandsRenderProps2) => JSX.Element;
+}
+
+/** A value with its icon and label, with the \`Icon\` its slot draws. */
+interface IFieldValueParts {
+    Icon: (props: IFieldValueIconRenderProps) => JSX.Element;
+}
+
+/** One option as a tag in its colour, with the \`Tag\` its slot draws. */
+interface IFieldOptionSetParts {
+    Tag: (props: IFieldOptionSetRenderProps) => JSX.Element;
+}
+
+/** When something runs, with how long it runs after it, with the \`Icon\` its slot draws. */
+interface IFieldDateRangeParts {
+    Icon: (props: ITaskGanttTaskTooltipRendererRangeIconRenderProps) => JSX.Element;
+}
+
+/** A bar filled to the progress, with the progress after it, with the \`Bar\` its slot draws. */
+interface IFieldProgressParts {
+    Bar: (props: ITaskGanttTaskTooltipRendererProgressBarRenderProps) => JSX.Element;
+}
+
+interface IFieldNamespace {
+    /** Fields one under another. */
+    List: (props: IFieldListProps) => JSX.Element | null;
+    /** A value with its icon and label, with the \`Icon\` its slot draws. */
+    Value: ((props: IFieldValueProps) => JSX.Element | null) & IFieldValueParts;
+    /** One option as a tag in its colour, with the \`Tag\` its slot draws. */
+    OptionSet: ((props: IFieldOptionSetProps) => JSX.Element | null) & IFieldOptionSetParts;
+    /** When something runs, with how long it runs after it, with the \`Icon\` its slot draws. */
+    DateRange: ((props: IFieldDateRangeProps) => JSX.Element | null) & IFieldDateRangeParts;
+    /** A bar filled to the progress, with the progress after it, with the \`Bar\` its slot draws. */
+    Progress: ((props: IFieldProgressProps) => JSX.Element | null) & IFieldProgressParts;
+}
+
+/** A notification read in full: its title, its message and what can be done about it. */
+interface INotificationCardParts {
+    /** The card's title. */
+    Title: (props: INotificationCardTitleRenderProps2) => JSX.Element;
+    /** The card's message. */
+    Message: (props: INotificationCardMessageRenderProps2) => JSX.Element;
+    /** One of what can be done about the notification. */
+    Action: (props: INotificationCardActionRenderProps2) => JSX.Element;
+}
+
+/** The messages as one bar, or folded under one bar when there are several. */
+interface INotificationMessageBarParts {
+    /** What several messages are drawn in, folded under one bar. */
+    Group: (props: INotificationMessageBarGroupRenderProps2) => JSX.Element;
+    /** Every bar drawn: the single one, the grouped one and each one listed. */
+    MessageBar: (props: INotificationMessageBarRenderProps) => JSX.Element;
+    /** A message's text. */
+    Message: (props: INotificationMessageBarMessageRenderProps2) => JSX.Element;
+    /** The chevron of a group. */
+    ToggleButton: (props: INotificationMessageBarToggleButtonRenderProps) => JSX.Element;
+    /** The unfolded list of a group. */
+    List: (props: IUiCalloutRenderProps) => JSX.Element;
+}
+
+declare const Grid: ((props: IGridProps) => JSX.Element) & IGridParts;
+declare const DatasetControl: (<TData>(props: IDatasetControlProps<TData>) => JSX.Element) & IDatasetControlParts;
+declare const Ribbon: ((props: IRibbonProps) => JSX.Element) & IRibbonParts;
+declare const Checklist: ((props: IChecklistProps) => JSX.Element) & IChecklistParts;
+declare const TaskGrid: ((props: ITaskGridProps) => JSX.Element) & ITaskGridParts;
+declare const TaskGantt: ((props: ITaskGanttProps) => JSX.Element) & ITaskGanttParts;
+declare const Form: ((props: IFormProps) => JSX.Element) & IFormParts;
+declare const FormV2: ((props: IFormV2Props) => JSX.Element) & IFormV2Parts;
+declare const RuntimeHost: (<TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<TRuntime>) => JSX.Element) & IRuntimeHostParts;
+declare const Card: ((props: ICardProps) => JSX.Element | null) & ICardParts;
+declare const ErrorMessageBar: ((props: IErrorMessageBarProps) => JSX.Element | null) & IErrorMessageBarParts;
+declare const Field: IFieldNamespace;
+declare const NotificationCard: ((props: INotificationCardProps) => JSX.Element | null) & INotificationCardParts;
+declare const NotificationMessageBar: ((props: INotificationMessageBarProps) => JSX.Element | null) & INotificationMessageBarParts;
 `
 
 /** What only `import { … } from '@talxis/base-controls'` reaches, never a global. */
-export const gridSandboxImportOnlyDeclarations = `const Map: typeof import('@talxis/base-controls').Map;`
+export const gridSandboxImportOnlyDeclarations = `const Map: ((props: IMapProps) => JSX.Element) & IMapParts;`

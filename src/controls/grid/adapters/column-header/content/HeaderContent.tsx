@@ -1,14 +1,15 @@
 import { useGridColumnHeader } from "../root/context";
-import { ColumnHeaderUi, IColumnHeaderUiContentComponents } from "../../../ui/column-header";
+import { IHeaderContentComponents } from "../../../ui/column-header/content";
+import { GridUi } from "../../../ui";
 
-export interface IColumnHeaderContentProps {
+export interface IHeaderContentProps {
     children?: React.ReactNode;
-    components?: Partial<IColumnHeaderUiContentComponents>;
+    components?: Partial<IHeaderContentComponents>;
 }
 
 /** What the header says the column is: wrap it around the label and what stands with it. */
-export const ColumnHeaderContent = (props: IColumnHeaderContentProps) => {
+export const HeaderContent = (props: IHeaderContentProps) => {
     const header = useGridColumnHeader();
 
-    return <ColumnHeaderUi.Content alignment={header.getAlignment()} components={props.components}>{props.children}</ColumnHeaderUi.Content>;
+    return <GridUi.ColumnHeader.Content alignment={header.getAlignment()} components={props.components}>{props.children}</GridUi.ColumnHeader.Content>;
 };

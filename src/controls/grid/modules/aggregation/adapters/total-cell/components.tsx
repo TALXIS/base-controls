@@ -1,8 +1,8 @@
-import { ICellRendererComponents } from "../../../../adapters/cells/cell-renderer/components";
-import { IAggregationUiTotalValueComponents } from "../../ui";
+import { IGridCellRendererComponents } from "../../../../adapters/cell/renderer/components";
+import { ITotalValueComponents } from "../../ui/total-value";
 
 /** The replaceable pieces of a column's cell in the total row, by the part they belong to. */
-export interface ITotalCellComponents extends Pick<ICellRendererComponents, 'container' | 'loading' | 'commands'> {
+export interface ITotalCellComponents extends Pick<IGridCellRendererComponents, 'container' | 'loading' | 'commands'> {
     /** What the total reads as. */
-    totalValue?: Partial<IAggregationUiTotalValueComponents>;
+    totalValue?: Partial<ITotalValueComponents>;
 }

@@ -1,14 +1,14 @@
 import { IFieldValueComponents, Field } from "@ui";
-import { useTaskTooltip } from "../task-tooltip-surface/context";
+import { useTaskTooltip } from "../surface/context";
 
-export interface ITaskTooltipEndDateProps {
+export interface IEndDateProps {
     /** Defaults to `CalendarReply`. */
     iconName?: string;
     components?: Partial<IFieldValueComponents>;
 }
 
 /** The task's end as the timeline draws it, not as the record holds it. */
-export const TaskTooltipEndDate = (props: ITaskTooltipEndDateProps) => {
+export const EndDate = (props: IEndDateProps) => {
     const { gantt, span, milestone } = useTaskTooltip();
     const schedule = gantt.services.get('schedule');
     const text = span ? schedule.formatSpan(span).end : milestone?.edges.includes('end') && schedule.formatDate(milestone.date, 'end');

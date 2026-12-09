@@ -1,20 +1,25 @@
 import { useMemo } from "react";
 import { css } from "@fluentui/react";
-import { IChecklistUiNameCellComponents, ChecklistUiNameCellComponents } from "./components";
-import { getChecklistUiNameCellStyles } from "./styles";
+import { INameCellComponents, NameCellComponents } from "./components";
+import { getNameCellStyles } from "./styles";
+import { CellBox } from "./box";
 
-export interface IChecklistUiNameCellProps {
+export interface INameCellProps {
     className?: string;
     children?: React.ReactNode;
     /** Strikes the name through. */
     isCompleted: boolean;
-    components?: Partial<IChecklistUiNameCellComponents>;
+    components?: Partial<INameCellComponents>;
 }
 
-/** The box an item's name is drawn in, struck through once the item is finished; it replaces the value's own. */
-export const ChecklistUiNameCell = (props: IChecklistUiNameCellProps) => {
+const NameCellRoot = (props: INameCellProps) => {
     const { isCompleted } = props;
-    const components = { ...ChecklistUiNameCellComponents, ...props.components };
-    const styles = useMemo(() => getChecklistUiNameCellStyles(), []);
+    const components = { ...NameCellComponents, ...props.components };
+    const styles = useMemo(() => getNameCellStyles(), []);
     return components.onRender({ className: css(props.className, isCompleted && styles.completed), isCompleted, children: props.children });
 };
+
+/** The box an item's name is drawn in, struck through once the item is finished; it replaces the value's own. */
+export const NameCell = Object.assign(NameCellRoot, {
+    Box: CellBox,
+});

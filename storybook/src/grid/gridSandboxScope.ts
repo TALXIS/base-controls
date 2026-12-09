@@ -5,33 +5,24 @@ import DOMPurify from 'dompurify'
 import { HighlightChangesModule } from 'ag-grid-community'
 import { DefaultEditor } from 'react-simple-wysiwyg'
 import {
-    ActionButton, Checkbox, ChoiceGroup, ContextualMenuItemType, DefaultButton, DocumentCard, DocumentCardActivity, DocumentCardDetails, DocumentCardImage, DocumentCardTitle, Dropdown, FontWeights, Icon, IconButton, ImageFit, Label, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PanelType,
-    initializeIcons, Pivot, PivotItem, PrimaryButton, ProgressIndicator, SearchBox, Separator, Slider, Stack, Text, TextField, Toggle,
+    ActionButton, Checkbox, ChoiceGroup, ContextualMenuItemType, DefaultButton, DocumentCard, DocumentCardActivity, DocumentCardDetails, DocumentCardImage, DocumentCardTitle, Dropdown, FontWeights, Icon, IconButton, ImageFit, Label, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PanelType, initializeIcons, Pivot, PivotItem, PrimaryButton, ProgressIndicator, SearchBox, Separator, Slider, Stack, Text, TextField, Toggle,
 } from '@fluentui/react'
 import {
-    Spinner, AggregateCell, AggregationUi, createAggregationModule, createCellSelectionModule, ClientSideGrid, createClientSideRowModelModule, createClipboardModule, createEditingModule, EditingCell, SelectionCell, SelectionCheckbox, SelectionHeader, RecordSaveSelectionCell, RecordSaveIndicator, RecordSaveIndicatorCell, RecordSaveUi, RecordLockIcon, RecordLockIndicatorCell, createFilteringModule,
-    createGroupingModule, createLicenseModule, createRowSelectionModule, ServerSideGrid, createServerSideRowModelModule, createSortingModule,
-    DEFAULT_COLUMN_WIDTH, FilteringUi, getColumnContext, getTextColorForBackground, getTintColors, mixColors, Grid, GRID_AGGREGATION_LABELS, GRID_FILTERING_LABELS, GRID_GROUPING_LABELS, GRID_LABELS,
-    GRID_MODULE_PRIORITY, GRID_SORTING_LABELS, GridFilteringIconComponents, GridGroupingIconComponents, GridSortingIconComponents, GridValueRenderer, GroupCell, GroupExpansionHeader,
-    GROUP_EXPANSION_COLUMN_KEY, GroupingUi, LOCKED_RECORD_ROW_CLASS, NotificationCard, NotificationCardComponents, NotificationMessageBar, NotificationMessageBarComponents, OptionSetRenderer, RECORD_LOCK_COLUMN_KEY, SELECTION_COLUMN_KEY,
-    CommandBar, DatasetControl, createUserQueriesModule, createLocalStorageUserQueriesModule, StateProvider, StateStore, useStateStore, useControlStateStore, useDatasetControl, useDatasetControlRegion, useDatasetControlModule, useProvidePart, createTalxisUserQueriesModule, createDataverseUserQueriesModule, DataverseUserQueriesStore, useCompact, useCompactItem, CompactContext, WrapCompactProvider, BreakpointCompactProvider, useDatasetControlHeader, DatasetControlUiViewSwitcherComponents, ErrorMessageBarComponents, LoadingBoundaryComponents, Ribbon, RibbonUiCommandBar, RibbonUiCommandBarComponents, RibbonUiShimmerComponents, RuntimeHost, Runtime, RuntimeLifecycle, useRuntime, Form, FormUi, FormV2, useFormV2, Card, useField, NestedControlRenderer, BaseControls, createMemoryRecord, Panel, RECORD_SAVE_COLUMN_KEY, RowSelectionUi, createThemeBuilder, ThemeProvider, AppThemeProvider, Callout, useAppTheme, useSurfaceMenuProps, useTheme, useThemeBuilder, TooltipHost, TotalCell, useDataProvider, useDataProviderEvents, useGridCell, useGridColumnHeader, useGridField, useGridModule, useGridService, usePcfContext, RuntimeNotificationBar, RuntimeNotifications,
+    Spinner, createAggregationModule, createCellSelectionModule, createClientSideRowModelModule, createClipboardModule, createEditingModule, createFilteringModule, createGroupingModule, createLicenseModule, createRowSelectionModule, createServerSideRowModelModule, createSortingModule, DEFAULT_COLUMN_WIDTH, getColumnContext, getTextColorForBackground, getTintColors, mixColors, Grid, GRID_AGGREGATION_LABELS, GRID_FILTERING_LABELS, GRID_GROUPING_LABELS, GRID_LABELS, GRID_MODULE_PRIORITY, GRID_SORTING_LABELS, GROUP_EXPANSION_COLUMN_KEY, LOCKED_RECORD_ROW_CLASS, NotificationCard, NotificationMessageBar, RECORD_LOCK_COLUMN_KEY, SELECTION_COLUMN_KEY, CommandBar, DatasetControl, createUserQueriesModule, createLocalStorageUserQueriesModule, StateProvider, StateStore, useStateStore, useControlStateStore, useDatasetControl, useDatasetControlRegion, useDatasetControlModule, useProvidePart, createTalxisUserQueriesModule, createDataverseUserQueriesModule, DataverseUserQueriesStore, useCompact, useCompactItem, CompactContext, WrapCompactProvider, BreakpointCompactProvider, useDatasetControlHeader, MenuButton, Ribbon, RuntimeHost, Runtime, RuntimeLifecycle, useRuntime, Form, FormV2, useFormV2, Card, useField, NestedControlRenderer, BaseControls, createMemoryRecord, Panel, RECORD_SAVE_COLUMN_KEY, createThemeBuilder, ThemeProvider, AppThemeProvider, Callout, useAppTheme, useSurfaceMenuProps, useTheme, useThemeBuilder, TooltipHost, useDataProvider, useDataProviderEvents, useGridCell, useGridColumnHeader, useGridField, useGridModule, useGridService, usePcfContext, RuntimeNotifications,
 } from '@talxis/base-controls'
-import { CellUiValueRendererComponents, CellColumnControlComponents, CellUiCommandsComponents, RecordSaveUiIndicatorComponents, RecordSaveUiErrorCalloutComponents, RowSelectionUiCheckboxComponents, RowSelectionUiHeaderCheckboxComponents, GroupingUiToggleComponents, GroupingUiCountComponents, AggregationUiTotalValueComponents, GroupingUiExpandCollapseComponents, FilteringUiCalloutComponents, ThemeContext, Dialog, XrmForm, ControlComponents, useForm, useValidationSummary, Map, useEventEmitter, useMap, useMapModule, useMapRecords, useMapRecord, GoogleMap, LeafletMap, MapUi, MapUiContainerComponents, MapUiMarkerComponents, MapUiMarkerPin, LeafletUi, LeafletUiComponents, MapPopup, MapRecordContext, Field, LeafletUiPopupComponents, GoogleMapsUi, GoogleMapsUiComponents, GoogleMapsUiPopupComponents } from '@talxis/base-controls'
+import { ThemeContext, Dialog, useForm, useValidationSummary, Map, useEventEmitter, useMap, useMapModule, useMapRecords, useMapRecord, Field } from '@talxis/base-controls'
 import { Circle, CircleMarker, LayerGroup, Polygon, Polyline, Popup, Rectangle, Tooltip, useMap as useLeafletMap } from 'react-leaflet'
 import * as FluentV8 from '@fluentui/react'
 import * as FluentV9 from '@fluentui/react-components'
 import { FluentProvider, Toast, ToastBody, Toaster, ToastTitle, useToastController, webLightTheme } from '@fluentui/react-components'
 import { ArrowClockwiseRegular, ArrowLeftRegular, ArrowNextRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular, DeleteRegular, DismissRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SaveEditRegular, SaveRegular, SearchRegular, SettingsRegular, TrophyRegular, WarningRegular } from '@fluentui/react-icons'
 import { DataProvider, Dataset, DataTypes, MemoryDataProvider, Operators, TotalRow, Type } from '@talxis/base-controls/data'
-import { createIsolatedComponent, createIsolatedHost, defineIsolatedContent, CZECH_LABELS, NOTIFICATION_MESSAGE_BAR_LABELS, App, PcfContextProvider, DatasetControlUiEmptyStateComponents, LocalStorageUserQueriesStore, LabelsProvider, DatasetControlUiPaginationComponents, DatasetControlUiQuickFindComponents, translateLabels, useLabels, useTaskRuntime } from '@talxis/base-controls'
-import { Checklist, CHECKLIST_LABELS, CompletionCell, NameCell, sortChecklistProvider, TaskDatasetControl, TaskGrid, MemoryTaskStore, MemoryTable, createProjectModule, createMemoryProjectModule, createTaskDraggingModule, createTaskEditingModule, createCustomColumnsModule, createMemoryCustomColumnsModule, createLookupManyModule, createMemoryLookupManyModule, createDataverseLookupManyModule, createTemplatesModule, createMemoryTemplatesModule, createTaskChecklistModule, createMemoryTaskChecklistModule, createTalxisTaskChecklistModule, createDependenciesModule, createMemoryDependenciesModule, createDataverseDependenciesModule, createTalxisDependenciesModule } from '@talxis/base-controls'
-import { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, TaskTooltip, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, LinkTooltip, useLinkTooltip } from '@talxis/base-controls/controls/task-grid/gantt'
+import { createIsolatedComponent, createIsolatedHost, defineIsolatedContent, CZECH_LABELS, NOTIFICATION_MESSAGE_BAR_LABELS, App, PcfContextProvider, LocalStorageUserQueriesStore, LabelsProvider, translateLabels, useLabels, useTaskRuntime } from '@talxis/base-controls'
+import { Checklist, CHECKLIST_LABELS, sortChecklistProvider, TaskGrid, MemoryTaskStore, MemoryTable, createProjectModule, createMemoryProjectModule, createTaskDraggingModule, createTaskEditingModule, createCustomColumnsModule, createMemoryCustomColumnsModule, createLookupManyModule, createMemoryLookupManyModule, createDataverseLookupManyModule, createTemplatesModule, createMemoryTemplatesModule, createTaskChecklistModule, createMemoryTaskChecklistModule, createTalxisTaskChecklistModule, createDependenciesModule, createMemoryDependenciesModule, createDataverseDependenciesModule, createTalxisDependenciesModule } from '@talxis/base-controls'
+import { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, useLinkTooltip } from '@talxis/base-controls/controls/task-grid/gantt'
 import { PATH_COLUMN_NAME, PREDECESSORS_COLUMN_NAME, StackRank, SUCCESSORS_COLUMN_NAME, TASK_CHECKLIST_COLUMN_NAME, TASK_COMMANDS_COLUMN_KEY, TASK_GRID_PRIORITY } from '@talxis/base-controls'
-import { LookupManyUiPillsComponents, TemplatesUiRecordListComponents } from '@talxis/base-controls'
 import { TextField as TextFieldControl } from '@talxis/base-controls'
-import { LookupManyUiPill } from '@talxis/base-controls'
-import { ErrorMessageBar, FormRibbonComponents } from '@talxis/base-controls'
-import { MarkerUiChipComponents, MarkerUiLineComponents } from '@talxis/base-controls/controls/task-grid/gantt'
+import { ErrorMessageBar } from '@talxis/base-controls'
 import { DatasetConstants } from '@talxis/base-controls/data'
 import { LOOKUP_MANY_COLUMNS, LOOKUP_MANY_SOURCES, LOOKUP_MANY_VIEW_COLUMNS } from '../task-grid/memoryLookupManyData'
 import { TEMPLATES } from '../task-grid/memoryTemplateData'
@@ -46,28 +37,11 @@ import { createDealsProvider, createLaunchPlanProvider, createTicketsProvider, D
 export const GRID_SANDBOX_SCOPE = {
     React,
     ErrorMessageBar,
-    FormRibbonComponents,
-    MarkerUiChipComponents,
-    MarkerUiLineComponents,
     useForm,
     useValidationSummary,
-    ControlComponents,
     Dataset,
-    CellUiValueRendererComponents: CellUiValueRendererComponents,
-    CellColumnControlComponents,
-    CellUiCommandsComponents,
-    RecordSaveUiIndicatorComponents,
-    RecordSaveUiErrorCalloutComponents,
-    RowSelectionUiCheckboxComponents,
-    RowSelectionUiHeaderCheckboxComponents,
-    GroupingUiToggleComponents,
-    GroupingUiCountComponents,
-    AggregationUiTotalValueComponents,
-    GroupingUiExpandCollapseComponents,
-    FilteringUiCalloutComponents,
     ThemeContext,
     Dialog,
-    XrmForm,
     dayjs,
     confetti,
     DOMPurify,
@@ -96,23 +70,16 @@ export const GRID_SANDBOX_SCOPE = {
     WrapCompactProvider,
     BreakpointCompactProvider,
     useDatasetControlHeader,
-    DatasetControlUiViewSwitcherComponents,
-    ErrorMessageBarComponents,
+    MenuButton,
     Ribbon,
-    RibbonUiCommandBar: RibbonUiCommandBar,
-    RibbonUiCommandBarComponents: RibbonUiCommandBarComponents,
-    RibbonUiShimmerComponents,
     RuntimeHost,
     Runtime,
     RuntimeLifecycle,
-    RuntimeNotificationBar,
     RuntimeNotifications,
     useRuntime,
-    FormUi,
     useField,
     NestedControlRenderer,
     BaseControls,
-    LoadingBoundaryComponents,
     ContextualMenuItemType,
     useGridModule,
     useGridService,
@@ -125,21 +92,7 @@ export const GRID_SANDBOX_SCOPE = {
     useEventEmitter,
     useMapRecords,
     useMapRecord,
-    MapRecordContext,
-    GoogleMap,
-    LeafletMap,
-    MapUi,
-    MapUiContainerComponents,
-    MapUiMarkerComponents,
-    MapUiMarkerPin,
-    LeafletUi,
-    LeafletUiComponents,
-    MapPopup,
     Field,
-    LeafletUiPopupComponents,
-    GoogleMapsUi,
-    GoogleMapsUiComponents,
-    GoogleMapsUiPopupComponents,
     Form,
     FormV2,
     useFormV2,
@@ -166,46 +119,19 @@ export const GRID_SANDBOX_SCOPE = {
     LOCKED_RECORD_ROW_CLASS,
     GROUP_EXPANSION_COLUMN_KEY,
     DEFAULT_COLUMN_WIDTH,
-    ClientSideGrid,
-    ServerSideGrid,
     createClientSideRowModelModule,
     createServerSideRowModelModule,
     createRowSelectionModule,
     createCellSelectionModule,
     createClipboardModule,
     createEditingModule,
-    EditingCell,
-    SelectionCell,
-    SelectionCheckbox,
-    SelectionHeader,
-    RecordSaveSelectionCell,
-    RecordSaveIndicator,
-    RecordSaveIndicatorCell,
-    RecordSaveUi,
-    RecordLockIcon,
-    RecordLockIndicatorCell,
     createSortingModule,
     createFilteringModule,
     createGroupingModule,
     createAggregationModule,
     createLicenseModule,
-    GridValueRenderer,
-    OptionSetRenderer,
-    GroupCell,
-    GroupExpansionHeader,
-    AggregateCell,
-    TotalCell,
-    GroupingUi,
-    AggregationUi,
-    FilteringUi,
-    RowSelectionUi,
-    GridSortingIconComponents,
-    GridFilteringIconComponents,
-    GridGroupingIconComponents,
     NotificationCard,
-    NotificationCardComponents,
     NotificationMessageBar,
-    NotificationMessageBarComponents,
     getTextColorForBackground,
     mixColors,
     getTintColors,
@@ -230,11 +156,8 @@ export const GRID_SANDBOX_SCOPE = {
     createTicketsProvider,
     createLaunchPlanProvider,
     Checklist,
-    CompletionCell,
-    NameCell,
     sortChecklistProvider,
     CHECKLIST_LABELS,
-    TaskDatasetControl,
     TaskGrid,
     useTaskRuntime,
     StackRank,
@@ -244,8 +167,6 @@ export const GRID_SANDBOX_SCOPE = {
     PREDECESSORS_COLUMN_NAME,
     SUCCESSORS_COLUMN_NAME,
     TASK_CHECKLIST_COLUMN_NAME,
-    LookupManyUiPillsComponents,
-    TemplatesUiRecordListComponents,
     DatasetConstants,
     LabelsProvider,
     App,
@@ -256,9 +177,6 @@ export const GRID_SANDBOX_SCOPE = {
     defineLabels: <T extends { [key: string]: string }>(defaults: T) => ({ defaults }),
     translateLabels,
     LocalStorageUserQueriesStore,
-    DatasetControlUiQuickFindComponents,
-    DatasetControlUiPaginationComponents,
-    DatasetControlUiEmptyStateComponents,
     MemoryTaskStore,
     MemoryTable,
     createProjectModule,
@@ -299,7 +217,6 @@ export const GRID_SANDBOX_SCOPE = {
     createTaskSelectionModule,
     createTaskTooltipModule,
     createLinksModule,
-    TaskTooltip,
     useMarker,
     createDataverseDependenciesModule,
     createTalxisDependenciesModule,
@@ -357,7 +274,6 @@ export const GRID_SANDBOX_SCOPE = {
     TextField,
     Toggle,
     TooltipHost,
-    LookupManyUiPill,
 }
 
 /** The packages a snippet may import by name, as real code would. */
@@ -369,7 +285,7 @@ export const GRID_SANDBOX_PACKAGES: { [name: string]: { [name: string]: unknown 
     'react-leaflet': { Circle, CircleMarker, LayerGroup, Polygon, Polyline, Popup, Rectangle, Tooltip, useMap: useLeafletMap },
     //the icons the examples use, so the whole icon set stays out of the bundle
     '@fluentui/react-icons': { ArrowClockwiseRegular, ArrowLeftRegular, ArrowNextRegular, ArrowPreviousRegular, ArrowRightRegular, ArrowUndoRegular, CheckmarkRegular, ChevronDownRegular, ChevronUpRegular, ColumnEditRegular, CopyRegular, DeleteRegular, DismissRegular, DocumentSearchRegular, InfoRegular, MoreHorizontalRegular, PlugDisconnectedRegular, SaveEditRegular, SaveRegular, SearchRegular, SettingsRegular, TrophyRegular, WarningRegular },
-    '@talxis/base-controls/gantt': { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, TaskTooltip, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, LinkTooltip, useLinkTooltip },
+    '@talxis/base-controls/gantt': { TaskGantt, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, useMarker, useGantt, useGanttService, useGanttModule, useTaskTooltip, useLinkTooltip },
 }
 
 //importable from the package only, since the globals of these names are JavaScript's and Fluent's

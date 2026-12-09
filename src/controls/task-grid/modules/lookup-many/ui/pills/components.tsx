@@ -1,8 +1,8 @@
-import { Field, TooltipHost } from "@ui";
-import { ILookupManyUiPillProps, LookupManyUiPill } from "../lookup-many-pill";
+import { IPillProps, Pill } from "../pill";
+import { PillsOverflow } from "./overflow";
 
 /** What the pills' root is handed. */
-export interface ILookupManyUiPillsRenderProps {
+export interface IPillsRenderProps {
     className: string;
     /** The element measured for how many pills fit. */
     rootRef: React.RefObject<HTMLDivElement>;
@@ -10,7 +10,7 @@ export interface ILookupManyUiPillsRenderProps {
 }
 
 /** What the `+N` of the records that do not fit is handed. */
-export interface ILookupManyUiPillsOverflowRenderProps {
+export interface IPillsOverflowRenderProps {
     className: string;
     count: number;
     /** The records it stands for, shown when pointed at; absent while it is measured. */
@@ -18,21 +18,20 @@ export interface ILookupManyUiPillsOverflowRenderProps {
 }
 
 /** The replaceable pieces of {@link LookupManyPills}. */
-export interface ILookupManyUiPillsComponents {
-    onRender: (props: ILookupManyUiPillsRenderProps) => JSX.Element | null;
-    /** One record, also the ones listed under the overflow. */
-    onRenderPill: (props: ILookupManyUiPillProps) => JSX.Element;
-    onRenderOverflow: (props: ILookupManyUiPillsOverflowRenderProps) => JSX.Element | null;
+export interface IPillsComponents {
+    onRender: (props: IPillsRenderProps) => JSX.Element | null;
+    /** One record, also the ones listed under the overflow; defaults to `TaskGrid.LookupMany.Ui.Pill`. */
+    onRenderPill: (props: IPillProps) => JSX.Element;
+    /** Defaults to `TaskGrid.LookupMany.Ui.Pills.Overflow`. */
+    onRenderOverflow: (props: IPillsOverflowRenderProps) => JSX.Element | null;
     /** What the records under the overflow are listed in. */
     onRenderOverflowList: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
-/** The defaults for {@link ILookupManyUiPillsComponents}. */
-export const LookupManyUiPillsComponents: ILookupManyUiPillsComponents = {
+/** The defaults for {@link IPillsComponents}. */
+export const PillsComponents: IPillsComponents = {
     onRender: props => <div ref={props.rootRef} className={props.className}>{props.children}</div>,
-    onRenderPill: props => <LookupManyUiPill {...props} />,
-    onRenderOverflow: props => props.list
-        ? <TooltipHost closeDelay={300} content={props.list}><Field.OptionSet label={`+${props.count}`} className={props.className} /></TooltipHost>
-        : <Field.OptionSet label={`+${props.count}`} className={props.className} />,
+    onRenderPill: props => <Pill {...props} />,
+    onRenderOverflow: props => <PillsOverflow {...props} />,
     onRenderOverflowList: props => <div {...props} />,
 };

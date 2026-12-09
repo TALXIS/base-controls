@@ -1,5 +1,5 @@
 import { ITheme, keyframes, mergeStyleSets } from '@fluentui/react';
-import { FILLED_HEADER_INSET, HEADER_PART_HEIGHT } from "../layout";
+import { FILLED_HEADER_INSET, HEADER_PART_HEIGHT } from "../../layout";
 
 //the same row and gap below as the header it stands in for
 const HEADER_HEIGHT = HEADER_PART_HEIGHT;
@@ -10,7 +10,7 @@ const FOOTER_HEIGHT = 44;
 //where the page size switcher's text starts: a command bar button's padding and label margin
 const FOOTER_INSET = 8;
 
-export const getDatasetControlUiSkeletonStyles = (theme: ITheme, hasFixedHeight: boolean, fillsParent: boolean) => {
+export const getSkeletonShimmerStyles = (theme: ITheme, hasFixedHeight: boolean, fillsParent: boolean) => {
     const shimmerKeyframe = keyframes({
         '0%': { backgroundPosition: '-600px 0' },
         '100%': { backgroundPosition: '600px 0' },

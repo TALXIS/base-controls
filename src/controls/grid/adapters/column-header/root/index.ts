@@ -1,3 +1,2 @@
-//`ColumnHeaderRoot` is published through the namespace.
-export type { IColumnHeaderParams, IColumnHeaderRootProps } from './ColumnHeaderRoot';
+export * from './HeaderRoot';
 export * from './context';

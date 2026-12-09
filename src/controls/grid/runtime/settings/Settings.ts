@@ -4,7 +4,7 @@ import { IGridProps } from "../../interfaces";
 const DEFAULT_ROW_HEIGHT = 42;
 const DEFAULT_MAX_VISIBLE_ROWS = 15;
 
-export interface IGridSettingsParameters {
+export interface ISettingsParameters {
     /** The current props: the mount-only ones are read once, the rest on demand. */
     getProps: () => IGridProps;
     /** The DatasetControl the grid is inside. */
@@ -12,7 +12,7 @@ export interface IGridSettingsParameters {
 }
 
 /** What the caller asked the grid to be. */
-export interface IGridSettings {
+export interface ISettings {
     /** Whether a double click on a row opens the record it stands for. */
     isNavigationEnabled(): boolean;
     /** Whether every other row takes a background of its own. */
@@ -27,12 +27,12 @@ export interface IGridSettings {
     getHeight(): string | undefined;
 }
 
-export class GridSettings implements IGridSettings {
+export class Settings implements ISettings {
     private _getProps: () => IGridProps;
     private _mountProps: IGridProps;
     private _datasetControl: IDatasetControl;
 
-    constructor(parameters: IGridSettingsParameters) {
+    constructor(parameters: ISettingsParameters) {
         this._getProps = parameters.getProps;
         this._datasetControl = parameters.datasetControl;
         //taken once so a later value cannot reach only some cells

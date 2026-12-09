@@ -8,9 +8,9 @@ import type { ITaskGridServiceMap } from "../../services";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { createReadOnlyLookupColumn, TaskColumnValues } from "../../runtime/column-values";
 import { DEPENDENCIES_LABELS } from "./labels";
-import { DependenciesCell } from "./adapters/dependencies-cell";
+import { Cell } from "./adapters/cell";
 import { PREDECESSORS_COLUMN_NAME, SUCCESSORS_COLUMN_NAME } from "./constants";
-import type { IDependenciesUiCountComponents } from "./ui/dependency-count";
+import type { ICountComponents } from "./ui/count";
 import type { IEventSubscriber } from "@core";
 
 const DEPENDENCY_COLUMN_NAMES = [PREDECESSORS_COLUMN_NAME, SUCCESSORS_COLUMN_NAME];
@@ -53,7 +53,7 @@ export interface IDependenciesStore {
 /** The replaceable parts of what the dependencies draw, by the piece they belong to. */
 export interface IDependenciesComponents {
     /** The count in a Predecessors or Successors cell. */
-    count?: Partial<IDependenciesUiCountComponents>;
+    count?: Partial<ICountComponents>;
 }
 
 export interface IDependenciesParameters {
@@ -332,7 +332,7 @@ export class Dependencies implements IDependencies {
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {
         for (const colDef of columnDefs) {
             if (DEPENDENCY_COLUMN_NAMES.includes(colDef.colId!)) {
-                colDef.cellRenderer = DependenciesCell;
+                colDef.cellRenderer = Cell;
             }
         }
     };

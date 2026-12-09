@@ -1,11 +1,11 @@
 import { useTheme } from '@theme';
 import * as React from 'react';
 
-import { EDIT_COLUMNS_WIDTH, QUICK_FIND_WIDTH, RIBBON_WIDTH, VIEW_SWITCHER_WIDTH } from '../layout';
-import { getDatasetControlUiSkeletonStyles } from './styles';
+import { EDIT_COLUMNS_WIDTH, QUICK_FIND_WIDTH, RIBBON_WIDTH, VIEW_SWITCHER_WIDTH } from '../../layout';
+import { getSkeletonShimmerStyles } from './styles';
 
 /** What the placeholder is shaped like. */
-export interface IDatasetControlUiSkeletonShimmerProps {
+export interface ISkeletonShimmerProps {
     /** Container height. Left unset, the placeholder is as tall as its rows. */
     height?: string;
     /**
@@ -36,10 +36,10 @@ const ROW_PATTERNS = [
 ];
 
 /** A shimmering placeholder shaped like a ribbon, a grid and a footer. */
-export const DatasetControlUiSkeletonShimmer = (props: IDatasetControlUiSkeletonShimmerProps) => {
+export const SkeletonShimmer = (props: ISkeletonShimmerProps) => {
     const theme = useTheme();
     //the rows only grow into a container with a height of its own; without one they define it themselves
-    const styles = React.useMemo(() => getDatasetControlUiSkeletonStyles(theme, !!props.height, props.height === '100%'), [theme, props.height]);
+    const styles = React.useMemo(() => getSkeletonShimmerStyles(theme, !!props.height, props.height === '100%'), [theme, props.height]);
     const columns = props.columns ?? DEFAULT_COLUMNS;
     const rowCount = props.rowCount ?? DEFAULT_ROW_COUNT;
     const showHeader = props.showHeader ?? true;

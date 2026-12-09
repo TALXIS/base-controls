@@ -1,7 +1,7 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
 import { GANTT_LAYERS } from "../layers";
 
-export const getGanttUiOverlayStyles = (theme: ITheme) => mergeStyleSets({
+export const getOverlayStyles = (theme: ITheme) => mergeStyleSets({
     root: {
         position: 'absolute',
         inset: 0,

@@ -1,2 +1,2 @@
-export * from './MarkerUiLayer';
+export * from './Layer';
 export * from './components';

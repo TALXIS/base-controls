@@ -1,1 +1,1 @@
-export * from './GanttZoomSlider';
+export * from './ZoomSlider';

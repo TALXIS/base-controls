@@ -1,15 +1,15 @@
 import { IUiMenuButtonRenderProps, MenuButton } from "@ui";
 
 /** What the view switcher is handed. */
-export type IDatasetControlUiViewSwitcherRenderProps = IUiMenuButtonRenderProps;
+export type IViewSwitcherRenderProps = IUiMenuButtonRenderProps;
 
 /** The replaceable pieces of the view switcher. */
-export interface IDatasetControlUiViewSwitcherComponents {
+export interface IViewSwitcherComponents {
     /** The menu button; its `groups` are the views, then the commands. */
-    onRender: (props: IDatasetControlUiViewSwitcherRenderProps) => JSX.Element | null;
+    onRender: (props: IViewSwitcherRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IDatasetControlUiViewSwitcherComponents}. */
-export const DatasetControlUiViewSwitcherComponents: IDatasetControlUiViewSwitcherComponents = {
+/** The defaults for {@link IViewSwitcherComponents}. */
+export const ViewSwitcherComponents: IViewSwitcherComponents = {
     onRender: props => <MenuButton {...props} />,
 };

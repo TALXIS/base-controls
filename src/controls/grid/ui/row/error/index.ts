@@ -1,2 +1,2 @@
-export * from './RowUiError';
+export * from './RowError';
 export * from './components';

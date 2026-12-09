@@ -1,11 +1,15 @@
 import { useEffect, useRef } from "react";
 import type { IDataProvider } from "@talxis/client-libraries";
-import { ILookupManyUiSelectComponents, LookupManyUiSelectComponents } from "./components";
+import { ISelectComponents, SelectComponents } from "./components";
+import { SelectPicker } from "./picker";
+import { SelectOption } from "./option";
+import { ColorfulOption } from "./colorful-option";
+import { PersonOption } from "./person-option";
 
 type Reference = ComponentFramework.EntityReference;
 
-/** Props for {@link LookupManyUiSelect}. */
-export interface ILookupManyUiSelectProps {
+/** Props for {@link Select}. */
+export interface ISelectProps {
     /** Searched as the user types, for the records that can be picked. */
     dataProvider?: IDataProvider;
     value?: Reference[];
@@ -17,7 +21,7 @@ export interface ILookupManyUiSelectProps {
     loadingText: string;
     /** The accessible name of a pick's remove button. */
     getRemoveText: (reference: Reference) => string;
-    components?: Partial<ILookupManyUiSelectComponents>;
+    components?: Partial<ISelectComponents>;
     placeholder?: string;
     /** Draws as a field whose records open in a popup over the page. */
     isMenuPopup?: boolean;
@@ -27,9 +31,8 @@ export interface ILookupManyUiSelectProps {
 //a task's stored references come back lowercased, the offered records keep their case
 const getId = (reference: Reference): string => reference.id.guid.toLowerCase();
 
-/** A multi-record picker over any provider, its picks wrapping above the records it offers. */
-export const LookupManyUiSelect = (props: ILookupManyUiSelectProps) => {
-    const components = { ...LookupManyUiSelectComponents, ...props.components };
+const SelectRoot = (props: ISelectProps) => {
+    const components = { ...SelectComponents, ...props.components };
     const value = props.value ?? [];
     const isMountedRef = useRef(true);
     useEffect(() => () => { isMountedRef.current = false; }, []);
@@ -62,3 +65,15 @@ export const LookupManyUiSelect = (props: ILookupManyUiSelectProps) => {
         renderOption: reference => components.onRenderOption({ reference, text: reference.name ?? '' }),
     });
 };
+
+/** A multi-record picker over any provider, its picks wrapping above the records it offers. */
+export const Select = Object.assign(SelectRoot, {
+    /** A react-select picker of records, searched as the user types. */
+    Picker: SelectPicker,
+    /** An offered record's name. */
+    Option: SelectOption,
+    /** A record offered with a dot in its colour. */
+    ColorfulOption,
+    /** A person offered with their avatar. */
+    PersonOption,
+});

@@ -1,5 +1,5 @@
 import React from 'react'
-import { createMemoryProjectModule, createTaskEditingModule, DatasetControl, IMemoryProject, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createMemoryProjectModule, createTaskEditingModule, DatasetControl, IMemoryProject, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import { createBarDraggingModule, createLibraryModule, createMarkersModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
@@ -18,13 +18,13 @@ const gridModules = [createTaskEditingModule()]
 //marks today and the project's start and end
 const ganttModules = [createLibraryModule(), createBarDraggingModule(), createMarkersModule({ project: { color: '#8764b8', lineStyle: 'solid' } })]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskModules} enableEditing height='520px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} enableEditing height='520px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <TaskGantt.ZoomSlider />
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
-            <TaskDatasetControl.Ribbon />
+            <TaskGrid.DatasetControl.Ribbon />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
@@ -33,4 +33,4 @@ const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskMo
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

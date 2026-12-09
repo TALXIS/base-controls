@@ -1,2 +1,2 @@
-export * from './RecordSaveUiErrorCalloutFooter';
+export * from './CalloutFooter';
 export * from './components';

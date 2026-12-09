@@ -1,2 +1,2 @@
-export * from './UserQueriesUiManageViewsPanel';
+export * from './ManageViewsPanel';
 export * from './components';

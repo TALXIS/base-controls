@@ -1,1 +1,1 @@
-export * from './TaskTooltipProgress';
+export * from './Progress';

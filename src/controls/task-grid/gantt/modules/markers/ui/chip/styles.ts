@@ -1,7 +1,7 @@
 import { FontWeights, ITheme, mergeStyleSets } from "@fluentui/react";
 import { getTintColors } from "@theme";
 
-export const getMarkerUiChipStyles = (theme: ITheme, color: string) => {
+export const getChipStyles = (theme: ITheme, color: string) => {
     const tint = getTintColors(color, theme, 'solid');
     return mergeStyleSets({
         chip: {

@@ -8,8 +8,8 @@ import type { ITaskGridServiceMap } from "../../services";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { createReadOnlyLookupColumn, TaskColumnValues } from "../../runtime/column-values";
 import { TASK_CHECKLIST_LABELS } from "./labels";
-import { TaskChecklistCell } from "./adapters/checklist-cell";
-import type { ITaskChecklistUiProgressComponents } from "./ui/checklist-progress";
+import { Cell } from "./adapters/cell";
+import type { IProgressComponents } from "./ui/progress";
 
 export const TASK_CHECKLIST_COLUMN_NAME = 'checklist__virtual';
 
@@ -34,7 +34,7 @@ export interface ITaskChecklistStore {
 /** The replaceable parts of what the checklist draws, by the piece they belong to. */
 export interface ITaskChecklistComponents {
     /** The progress in a checklist cell. */
-    progress?: Partial<ITaskChecklistUiProgressComponents>;
+    progress?: Partial<IProgressComponents>;
 }
 
 export interface ITaskChecklistParameters {
@@ -128,7 +128,7 @@ export class TaskChecklist implements ITaskChecklist {
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {
         const colDef = columnDefs.find(colDef => colDef.colId === TASK_CHECKLIST_COLUMN_NAME);
         if (colDef) {
-            colDef.cellRenderer = TaskChecklistCell;
+            colDef.cellRenderer = Cell;
         }
     };
 }

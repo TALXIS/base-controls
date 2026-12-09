@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Duration, FormUi, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, usePcfContext } from '@talxis/base-controls'
 import { AGENDA, IAgendaItem } from './agenda'
 
 const GridExample = () => {
@@ -10,16 +10,16 @@ const GridExample = () => {
     const total = agenda.reduce((sum, item) => sum + (item.minutes ?? 0), 0)
     const setMinutes = (id: string, minutes: number | null) => setAgenda(current => current.map(item => item.id === id ? { ...item, minutes } : item))
     return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <FormUi.Section label="Launch workshop agenda" labelWidth={160}>
-            {agenda.map(item => <FormUi.Cell key={item.id} id={item.id} label={item.topic}>
+        <Form.Ui.Section label="Launch workshop agenda" labelWidth={160}>
+            {agenda.map(item => <Form.Ui.Cell key={item.id} id={item.id} label={item.topic}>
                 <Duration
                     context={context}
                     parameters={{ value: { raw: item.minutes } }}
                     onNotifyOutputChanged={outputs => setMinutes(item.id, typeof outputs.value === 'number' ? outputs.value : null)} />
-            </FormUi.Cell>)}
-            <FormUi.Cell id="total" label="Total">
+            </Form.Ui.Cell>)}
+            <Form.Ui.Cell id="total" label="Total">
                 <Duration context={readOnlyContext} parameters={{ value: { raw: total } }} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

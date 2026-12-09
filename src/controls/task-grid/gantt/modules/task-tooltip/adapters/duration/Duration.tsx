@@ -1,16 +1,16 @@
 import { useLabels } from "@labels";
 import { TASK_TOOLTIP_LABELS } from "../../labels";
 import { IFieldValueComponents, Field } from "@ui";
-import { useTaskTooltip } from "../task-tooltip-surface/context";
+import { useTaskTooltip } from "../surface/context";
 
-export interface ITaskTooltipDurationProps {
+export interface IDurationProps {
     /** Defaults to `Clock`. */
     iconName?: string;
     components?: Partial<IFieldValueComponents>;
 }
 
 /** How long the task takes, estimated from its bar while it is dragged. */
-export const TaskTooltipDuration = (props: ITaskTooltipDurationProps) => {
+export const Duration = (props: IDurationProps) => {
     const { gantt, duration } = useTaskTooltip();
     const labels = useLabels(TASK_TOOLTIP_LABELS);
     if (duration === undefined) {

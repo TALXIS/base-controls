@@ -1,2 +1,2 @@
-export * from './SelectionCell';
+export * from './Cell';
 export * from './components';

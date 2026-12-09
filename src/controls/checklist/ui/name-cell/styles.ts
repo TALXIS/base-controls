@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getChecklistUiNameCellStyles = () => mergeStyleSets({
+export const getNameCellStyles = () => mergeStyleSets({
     completed: {
         textDecoration: 'line-through',
     },

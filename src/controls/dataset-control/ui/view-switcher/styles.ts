@@ -6,7 +6,7 @@ import { getTintColors, ITheme } from "@theme";
 const MIN_LABEL_WIDTH = 80;
 const GROUP_MAX_HEIGHT = 216;
 
-export const getDatasetControlUiViewSwitcherStyles = (theme: ITheme) => {
+export const getViewSwitcherStyles = (theme: ITheme) => {
     const tag = getTintColors(theme.palette.neutralSecondary, theme);
     return mergeStyleSets({
         //shares the free space with a ribbon, up to its name and down to the label's minimum

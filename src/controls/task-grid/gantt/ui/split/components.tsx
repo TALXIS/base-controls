@@ -1,7 +1,9 @@
-import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
+import { SplitGroup } from "./group";
+import { SplitPane } from "./pane";
+import { SplitHandle } from "./handle";
 
 /** What holds both panes is handed. */
-export interface IGridGanttUiSplitRenderProps {
+export interface ISplitRenderProps {
     className: string;
     children: React.ReactNode;
     /** Reports the Gantt's share of the width in percent as the user drags. */
@@ -9,7 +11,7 @@ export interface IGridGanttUiSplitRenderProps {
 }
 
 /** What a pane is handed. */
-export interface IGridGanttUiSplitPaneRenderProps {
+export interface ISplitPaneRenderProps {
     className: string;
     pane: 'grid' | 'gantt';
     /** Its share of the width in percent at mount. */
@@ -18,22 +20,23 @@ export interface IGridGanttUiSplitPaneRenderProps {
 }
 
 /** What the handle between the panes is handed. */
-export interface IGridGanttUiSplitHandleRenderProps {
+export interface ISplitHandleRenderProps {
     className: string;
 }
 
 /** The replaceable pieces of the split between the grid and the Gantt. */
-export interface IGridGanttUiSplitComponents {
-    /** Holds both panes and the handle between them. */
-    onRender: (props: IGridGanttUiSplitRenderProps) => JSX.Element | null;
-    /** The grid's pane, then the Gantt's. */
-    onRenderPane: (props: IGridGanttUiSplitPaneRenderProps) => JSX.Element | null;
-    onRenderHandle: (props: IGridGanttUiSplitHandleRenderProps) => JSX.Element | null;
+export interface ISplitComponents {
+    /** Holds both panes and the handle between them; defaults to `TaskGantt.Ui.Split.Group`. */
+    onRender: (props: ISplitRenderProps) => JSX.Element | null;
+    /** The grid's pane, then the Gantt's; defaults to `TaskGantt.Ui.Split.Pane`. */
+    onRenderPane: (props: ISplitPaneRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGantt.Ui.Split.Handle`. */
+    onRenderHandle: (props: ISplitHandleRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IGridGanttUiSplitComponents}. */
-export const GridGanttUiSplitComponents: IGridGanttUiSplitComponents = {
-    onRender: props => <PanelGroup direction="horizontal" className={props.className} onLayout={sizes => props.onResize(sizes[1])}>{props.children}</PanelGroup>,
-    onRenderPane: props => <Panel className={props.className} defaultSize={props.defaultSize} minSize={0}>{props.children}</Panel>,
-    onRenderHandle: props => <PanelResizeHandle className={props.className} />,
+/** The defaults for {@link ISplitComponents}. */
+export const SplitComponents: ISplitComponents = {
+    onRender: props => <SplitGroup {...props} />,
+    onRenderPane: props => <SplitPane {...props} />,
+    onRenderHandle: props => <SplitHandle {...props} />,
 };

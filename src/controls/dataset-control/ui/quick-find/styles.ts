@@ -1,6 +1,6 @@
 import { AnimationVariables, mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiQuickFindStyles = (isTakingOver: boolean) => mergeStyleSets({
+export const getQuickFindStyles = (isTakingOver: boolean) => mergeStyleSets({
     datasetControlQuickFind: [
         {
             flex: '0 1 230px',

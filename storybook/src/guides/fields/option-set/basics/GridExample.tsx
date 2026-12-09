@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { FormUi, OptionSet, TextField, usePcfContext } from '@talxis/base-controls'
+import { Form, OptionSet, TextField, usePcfContext } from '@talxis/base-controls'
 import { DELIVERY, SHIPPING_METHODS } from './shipping'
 
 const GridExample = () => {
@@ -9,16 +9,16 @@ const GridExample = () => {
     const readOnlyContext = { ...context, mode: { ...context.mode, isControlDisabled: true } }
     const delivery = method ? DELIVERY[method] : undefined
     return <Stack styles={{ root: { maxWidth: 420 } }}>
-        <FormUi.Section label='Checkout' layout={{ lg: 1 }}>
-            <FormUi.Cell label='Shipping'>
+        <Form.Ui.Section label='Checkout' layout={{ lg: 1 }}>
+            <Form.Ui.Cell label='Shipping'>
                 <OptionSet
                     context={context}
                     parameters={{ value: { raw: method, attributes: { Options: SHIPPING_METHODS } } }}
                     onNotifyOutputChanged={outputs => setMethod(outputs.value ?? null)} />
-            </FormUi.Cell>
-            <FormUi.Cell label='Delivery' id='delivery'>
+            </Form.Ui.Cell>
+            <Form.Ui.Cell label='Delivery' id='delivery'>
                 <TextField context={readOnlyContext} parameters={{ value: { raw: delivery ? `${delivery.arrives}, ${context.formatting.formatCurrency(delivery.price)}` : null, type: 'SingleLine.Text' } }} />
-            </FormUi.Cell>
-        </FormUi.Section>
+            </Form.Ui.Cell>
+        </Form.Ui.Section>
     </Stack>
 }

@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getFilterCalloutStyles = () => mergeStyleSets({
+export const getCalloutStyles = () => mergeStyleSets({
     valueControlsContainer: {
         flexGrow: 1,
     },

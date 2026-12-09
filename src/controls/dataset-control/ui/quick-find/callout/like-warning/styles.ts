@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiQuickFindLikeWarningStyles = () => mergeStyleSets({
+export const getLikeWarningStyles = () => mergeStyleSets({
     likeWarning: {
         display: 'flex',
         alignItems: 'baseline',

@@ -1,1 +1,1 @@
-export * from './GridKeyboard';
+export * from './Keyboard';

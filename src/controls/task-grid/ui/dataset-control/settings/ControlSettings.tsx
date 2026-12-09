@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { IUiCommand, useCompact } from "@ui";
-import { ITaskGridUiSettingsMenuComponents, TaskGridUiSettingsMenuComponents } from "./components";
-import { getTaskGridUiSettingsMenuStyles } from "./styles";
+import { IControlSettingsComponents, ControlSettingsComponents } from "./components";
+import { getControlSettingsStyles } from "./styles";
+import { SettingsButton } from "./button";
 
-export interface ITaskGridUiSettingsMenuProps {
+export interface IControlSettingsProps {
     /** The button's text, only its tooltip while the header is compact. */
     text: string;
     /** The toggles. */
@@ -11,13 +12,12 @@ export interface ITaskGridUiSettingsMenuProps {
     disabled?: boolean;
     /** Called as the menu opens. */
     onMenuOpen?: () => void;
-    components?: Partial<ITaskGridUiSettingsMenuComponents>;
+    components?: Partial<IControlSettingsComponents>;
 }
 
-/** A button opening a menu of toggles. */
-export const TaskGridUiSettingsMenu = (props: ITaskGridUiSettingsMenuProps) => {
-    const components = { ...TaskGridUiSettingsMenuComponents, ...props.components };
-    const styles = useMemo(() => getTaskGridUiSettingsMenuStyles(), []);
+const ControlSettingsRoot = (props: IControlSettingsProps) => {
+    const components = { ...ControlSettingsComponents, ...props.components };
+    const styles = useMemo(() => getControlSettingsStyles(), []);
     const isCompact = useCompact();
 
     return components.onRender({
@@ -29,3 +29,8 @@ export const TaskGridUiSettingsMenu = (props: ITaskGridUiSettingsMenuProps) => {
         onMenuOpen: props.onMenuOpen,
     });
 };
+
+/** A button opening a menu of toggles. */
+export const ControlSettings = Object.assign(ControlSettingsRoot, {
+    Button: SettingsButton,
+});

@@ -1,13 +1,14 @@
-import { useGridCell } from "../../../../adapters/cells/root/context";
+import { useGridCell } from "../../../../adapters/cell/root/context";
 import { useGridModule } from "../../../../useGridModule";
-import { GroupingUi, IGroupingUiCountComponents } from "../../ui";
+import { ICountComponents } from "../../ui/count";
+import { GroupingUi } from "../../ui";
 
-export interface IGroupCountProps {
-    components?: Partial<IGroupingUiCountComponents>;
+export interface ICountProps {
+    components?: Partial<ICountComponents>;
 }
 
 /** How many records the group holds, after what it is grouped by. */
-export const GroupCount = (props: IGroupCountProps) => {
+export const Count = (props: ICountProps) => {
     const cell = useGridCell();
     //the grouping module is loaded wherever this cell draws
     const grouping = useGridModule('grouping');

@@ -1,14 +1,14 @@
 import type { IRecord } from "@talxis/client-libraries";
 import type { GanttSpanEdge } from "../../../../schedule";
 import { IFieldDateRangeComponents, Field } from "@ui";
-import { useLinkTooltip } from "../link-tooltip-surface/context";
+import { useLinkTooltip } from "../surface/context";
 
-export interface ILinkTooltipDateRangeProps {
+export interface IDateRangeProps {
     components?: Partial<IFieldDateRangeComponents>;
 }
 
 /** The dates the dependency links, from the predecessor's edge to the successor's. */
-export const LinkTooltipDateRange = (props: ILinkTooltipDateRangeProps) => {
+export const DateRange = (props: IDateRangeProps) => {
     const { gantt, dependency, predecessor, successor } = useLinkTooltip();
     const schedule = gantt.services.get('schedule');
     const formatEdge = (record: IRecord | undefined, edge: GanttSpanEdge) => {

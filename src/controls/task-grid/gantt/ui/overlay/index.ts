@@ -1,2 +1,2 @@
-export * from './GanttUiOverlay';
+export * from './Overlay';
 export * from './components';

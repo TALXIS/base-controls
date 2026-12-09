@@ -1,13 +1,15 @@
 import { useTheme } from "@theme";
 import { useEffect, useMemo, useRef } from "react";
-import { GanttUiZoomSliderComponents, IGanttUiZoomSliderComponents } from "./components";
-import { getGanttUiZoomSliderStyles } from "./styles";
+import { ZoomSliderComponents, IZoomSliderComponents } from "./components";
+import { getZoomSliderStyles } from "./styles";
 import { useLatest } from "@core";
+import { SliderInput } from "./slider";
+import { ZoomButton } from "./zoom-button";
 
 const HOLD_DELAY = 300;
 const HOLD_INTERVAL = 75;
 
-export interface IGanttUiZoomSliderProps {
+export interface IZoomSliderProps {
     value: number;
     onChange: (value: number) => void;
     /** Defaults to `0`. */
@@ -25,15 +27,15 @@ export interface IGanttUiZoomSliderProps {
     zoomOutLabel?: string;
     /** Accessible name and tooltip of the button that moves up. */
     zoomInLabel?: string;
-    components?: Partial<IGanttUiZoomSliderComponents>;
+    components?: Partial<IZoomSliderComponents>;
 }
 
-export const GanttUiZoomSlider = (props: IGanttUiZoomSliderProps) => {
+const ZoomSliderRoot = (props: IZoomSliderProps) => {
     const { onChange, disabled, min = 0, max = 100, step = 1 } = props;
     const valueRef = useLatest(props.value);
     const theme = useTheme();
-    const components = { ...GanttUiZoomSliderComponents, ...props.components };
-    const styles = useMemo(() => getGanttUiZoomSliderStyles(theme, disabled), [disabled, theme]);
+    const components = { ...ZoomSliderComponents, ...props.components };
+    const styles = useMemo(() => getZoomSliderStyles(theme, disabled), [disabled, theme]);
     const holdTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const holdIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const hasHeldRef = useRef(false);
@@ -111,3 +113,10 @@ export const GanttUiZoomSlider = (props: IGanttUiZoomSliderProps) => {
         </>,
     });
 };
+
+export const ZoomSlider = Object.assign(ZoomSliderRoot, {
+    /** A Fluent slider without its value. */
+    Slider: SliderInput,
+    /** A plus or minus icon button that zooms a step, or repeatedly while held. */
+    ZoomButton,
+});

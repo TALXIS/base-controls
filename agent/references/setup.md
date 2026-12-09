@@ -28,14 +28,14 @@ npm install @talxis/base-controls @fluentui/react@8.121.5
 | `@fluentui/react-components` (v9) | — | not used by the library; install only for v9 parts of your own |
 | `@types/powerapps-component-framework`, `@types/xrm` | — | dependency; installed with the package. They type `IColumn.displayName`, `isPrimary`, the metadata's `PrimaryNameAttribute`/`LogicalName` and `context.formatting`. A project whose tsconfig sets `types` must list them: `"types": ["powerapps-component-framework", "xrm"]`. |
 
-CSS: none for most controls (styles are `mergeStyleSets` and AG Grid's JS theme). `LeafletMap` needs `import 'leaflet/dist/leaflet.css'` once in your app. `createLibraryModule()` from `/gantt` imports `dhtmlx-gantt/codebase/dhtmlxgantt.css` itself; with `createProLibraryModule` you import the PRO build's stylesheet.
+CSS: none for most controls (styles are `mergeStyleSets` and AG Grid's JS theme). `Map.Leaflet` needs `import 'leaflet/dist/leaflet.css'` once in your app. `createLibraryModule()` from `/gantt` imports `dhtmlx-gantt/codebase/dhtmlxgantt.css` itself; with `createProLibraryModule` you import the PRO build's stylesheet.
 
 ## Minimal usage
 
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { App, ClientSideGrid, DatasetControl } from '@talxis/base-controls'
+import { Grid, App, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const ROWS = [
@@ -61,7 +61,7 @@ const loadDeals = async () => ({
 
 const Deals = () => <DatasetControl onLoad={loadDeals} height='400px'>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
 </DatasetControl>
 
@@ -107,20 +107,20 @@ To run the controls in a Power Apps PCF control (`PcfRoot`, `PcfEntry`, `createP
 
 **To use the Gantt chart:**
 ```tsx
-import { createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskDatasetControlProps, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskDatasetControlProps, TaskGrid } from '@talxis/base-controls'
 import { createLibraryModule, TaskGantt } from '@talxis/base-controls/gantt'
 
 //createLibraryModule is the MIT build; createProLibraryModule takes a PRO build
 const ganttModules = [createLibraryModule()]
 
-const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskDatasetControl onLoad={props.onLoad} height='500px'>
+const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskGrid.DatasetControl onLoad={props.onLoad} height='500px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={60}>
             <TaskGrid modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>
 ```
 
 **To format for a culture outside Power Apps:** `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>`.

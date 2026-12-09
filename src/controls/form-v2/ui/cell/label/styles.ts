@@ -1,7 +1,7 @@
 import { ITheme, mergeStyleSets } from "@fluentui/react";
-import type { FormV2UiCellRequiredLevel } from "../components";
+import type { CellRequiredLevel } from "../components";
 
-export const getFormV2UiCellLabelStyles = (theme: ITheme, requiredLevel: FormV2UiCellRequiredLevel, isTop: boolean) => mergeStyleSets({
+export const getCellLabelStyles = (theme: ITheme, requiredLevel: CellRequiredLevel, isTop: boolean) => mergeStyleSets({
     label: {
         display: 'flex',
         gap: 5,

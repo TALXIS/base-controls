@@ -1,15 +1,16 @@
-import { IUiShimmerRenderProps, Shimmer } from "@ui";
+import { LoadingShimmer } from "./shimmer";
+import { IUiShimmerRenderProps } from "@ui";
 
 /** What a loading row's placeholder is handed. */
-export type IRowUiLoadingRenderProps = IUiShimmerRenderProps;
+export type IRowLoadingRenderProps = IUiShimmerRenderProps;
 
 /** The replaceable pieces of a row that is loading. */
-export interface IRowUiLoadingComponents {
-    /** What stands in for the row until its records arrive. */
-    onRender: (props: IRowUiLoadingRenderProps) => JSX.Element | null;
+export interface IRowLoadingComponents {
+    /** The row's stand-in; defaults to `Grid.Ui.Row.Loading.Shimmer`. */
+    onRender: (props: IRowLoadingRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IRowUiLoadingComponents}. */
-export const RowUiLoadingComponents: IRowUiLoadingComponents = {
-    onRender: props => <Shimmer className={props.className} isDataLoaded={!props.isLoading}>{props.children}</Shimmer>,
+/** The defaults for {@link IRowLoadingComponents}. */
+export const RowLoadingComponents: IRowLoadingComponents = {
+    onRender: props => <LoadingShimmer {...props} />,
 };

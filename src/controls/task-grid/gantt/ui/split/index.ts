@@ -1,2 +1,2 @@
-export * from './GridGanttUiSplit';
+export * from './Split';
 export * from './components';

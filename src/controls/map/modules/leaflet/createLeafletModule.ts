@@ -1,6 +1,6 @@
 import React from "react";
 import type { IMapModule } from "../../interfaces";
-import { ILeafletParameters, LeafletRuntime } from "./LeafletRuntime";
+import { ILeafletParameters, Leaflet } from "./Leaflet";
 
 export interface ILeafletModule extends IMapModule<'library'> { }
 
@@ -9,6 +9,6 @@ export const createLeafletModule = (parameters: ILeafletParameters = {}): ILeafl
     name: 'library',
     //the map's other modules may read the library as they load
     priority: -100,
-    onLoad: map => new LeafletRuntime({ map, parameters }),
-    onDestroy: leaflet => (leaflet as LeafletRuntime).destroy(),
+    onLoad: map => new Leaflet({ map, parameters }),
+    onDestroy: leaflet => (leaflet as Leaflet).destroy(),
 });

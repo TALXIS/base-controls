@@ -1,7 +1,7 @@
 import { ICellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { useGridComponents } from "../../../context";
-import { RowUi } from "../../../ui/rows";
+import { GridUi } from "../../../ui";
 
 export interface IRowErrorProps extends ICellRendererParams<IRecord> {
     /** What went wrong. */
@@ -12,5 +12,5 @@ export interface IRowErrorProps extends ICellRendererParams<IRecord> {
 export const RowError = (props: IRowErrorProps) => {
     const components = useGridComponents();
 
-    return <RowUi.Error message={props.errorMessage} components={components.rows?.error} />;
+    return <GridUi.Row.Error message={props.errorMessage} components={components.rows?.error} />;
 };

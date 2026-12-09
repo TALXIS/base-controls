@@ -1,10 +1,14 @@
 import { useMemo } from "react";
 import type { IUiPoint } from "@ui";
 import { useAppTheme, useTheme } from "@theme";
-import { TaskDrawingUiPreviewComponents, ITaskDrawingUiPreviewComponents } from "./components";
-import { getTaskDrawingUiPreviewStyles } from "./styles";
+import { PreviewComponents, IPreviewComponents } from "./components";
+import { getPreviewStyles } from "./styles";
+import { PreviewRow } from "./row";
+import { PreviewSpan } from "./span";
+import { PreviewCallout } from "./callout";
+import { PreviewText } from "./text";
 
-export interface ITaskDrawingUiPreviewProps {
+export interface IPreviewProps {
     /** The row the task goes above, relative to the chart. */
     row?: { top: number; height: number };
     /** The span being drawn, relative to the chart. */
@@ -13,15 +17,14 @@ export interface ITaskDrawingUiPreviewProps {
     text: string;
     /** Where the callout points: the pointer, or the span's end when there is a span. */
     target: IUiPoint;
-    components?: Partial<ITaskDrawingUiPreviewComponents>;
+    components?: Partial<IPreviewComponents>;
 }
 
-/** What drawing a task shows: the row, the span drawn so far, and its dates. */
-export const TaskDrawingUiPreview = (props: ITaskDrawingUiPreviewProps) => {
-    const components = { ...TaskDrawingUiPreviewComponents, ...props.components };
+const PreviewRoot = (props: IPreviewProps) => {
+    const components = { ...PreviewComponents, ...props.components };
     const theme = useTheme();
     const appTheme = useAppTheme();
-    const styles = useMemo(() => getTaskDrawingUiPreviewStyles(theme, appTheme), [theme, appTheme]);
+    const styles = useMemo(() => getPreviewStyles(theme, appTheme), [theme, appTheme]);
 
     return <>
         {props.row && components.onRenderRow({
@@ -37,3 +40,15 @@ export const TaskDrawingUiPreview = (props: ITaskDrawingUiPreviewProps) => {
         })}
     </>;
 };
+
+/** What drawing a task shows: the row, the span drawn so far, and its dates. */
+export const Preview = Object.assign(PreviewRoot, {
+    /** A box placed over the row. */
+    Row: PreviewRow,
+    /** A box placed over the span drawn so far. */
+    Span: PreviewSpan,
+    /** A Fluent callout below and right of the pointer, without a beak. */
+    Callout: PreviewCallout,
+    /** The callout's text. */
+    Text: PreviewText,
+});

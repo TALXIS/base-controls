@@ -12,7 +12,7 @@ export interface ILoadingOverlayProps {
 }
 
 /** While `isLoading`, a spinner covering the nearest positioned element; place it inside a `position: relative` host. */
-export const LoadingOverlay = (props: ILoadingOverlayProps) => {
+export const LoadingOverlayRoot = (props: ILoadingOverlayProps) => {
     const components = { ...LoadingOverlayComponents, ...props.components };
     const theme = useTheme();
     const styles = useMemo(() => getLoadingOverlayStyles(theme), [theme]);

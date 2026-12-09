@@ -1,9 +1,10 @@
-import { CommandBar } from "@legacy";
-import { IUiCommand, Panel, toCommandBarItem } from "@ui";
-import type { IDatasetControlUiEditColumnsPanelFooterComponents } from "./footer";
+import type { IUiCommand } from "@ui";
+import type { IPanelFooterComponents } from "./footer";
+import { PanelDrawer } from "./drawer";
+import { PanelCommands } from "./commands";
 
 /** What the column editor's panel is handed. */
-export interface IDatasetControlUiEditColumnsPanelRenderProps {
+export interface IColumnsPanelRenderProps {
     title: string;
     /** What a click outside the panel is told apart from a layer opened over it by. */
     contentRef: React.RefObject<HTMLDivElement>;
@@ -16,7 +17,7 @@ export interface IDatasetControlUiEditColumnsPanelRenderProps {
 }
 
 /** What the panel's content is handed. */
-export interface IDatasetControlUiEditColumnsPanelContentRenderProps {
+export interface IColumnsPanelContentRenderProps {
     className: string;
     contentRef: React.RefObject<HTMLDivElement>;
     /** The commands, the selectors and the column list. */
@@ -24,45 +25,25 @@ export interface IDatasetControlUiEditColumnsPanelContentRenderProps {
 }
 
 /** What the commands above the selectors are handed. */
-export interface IDatasetControlUiEditColumnsPanelCommandsRenderProps {
+export interface IPanelCommandsRenderProps {
     className: string;
     commands: IUiCommand[];
 }
 
 /** The replaceable pieces of the column editor's panel. */
-export interface IDatasetControlUiEditColumnsPanelComponents {
-    /** The panel. */
-    onRender: (props: IDatasetControlUiEditColumnsPanelRenderProps) => JSX.Element | null;
-    onRenderContent: (props: IDatasetControlUiEditColumnsPanelContentRenderProps) => JSX.Element | null;
-    /** Above the selectors; not drawn without commands. */
-    onRenderCommands: (props: IDatasetControlUiEditColumnsPanelCommandsRenderProps) => JSX.Element | null;
+export interface IColumnsPanelComponents {
+    /** The panel; defaults to `DatasetControl.Ui.EditColumns.Panel.Drawer`. */
+    onRender: (props: IColumnsPanelRenderProps) => JSX.Element | null;
+    onRenderContent: (props: IColumnsPanelContentRenderProps) => JSX.Element | null;
+    /** Above the selectors; defaults to `DatasetControl.Ui.EditColumns.Panel.Commands`. */
+    onRenderCommands: (props: IPanelCommandsRenderProps) => JSX.Element | null;
     /** The save and cancel buttons. */
-    footer?: Partial<IDatasetControlUiEditColumnsPanelFooterComponents>;
+    footer?: Partial<IPanelFooterComponents>;
 }
 
-const EditColumnsPanel = (props: IDatasetControlUiEditColumnsPanelRenderProps) => {
-    const contentRef = props.contentRef;
-    //a panel or dialog opened from the editor sits in a layer of its own
-    const onOuterClick = (event?: React.MouseEvent<HTMLDivElement>) => {
-        const layer = (event?.target as HTMLElement | undefined)?.closest('.ms-Layer');
-        if (!layer || layer.contains(contentRef.current)) {
-            props.onDismiss();
-        }
-    };
-    return <Panel
-        isOpen
-        headerText={props.title}
-        //Escape would drop the edit without asking
-        onDismiss={event => (event as KeyboardEvent | undefined)?.key === 'Escape' ? event?.preventDefault() : props.onDismiss()}
-        onOuterClick={onOuterClick}
-        onRenderFooterContent={() => <>{props.footer}</>}>
-        {props.children}
-    </Panel>;
-};
-
-/** The defaults for {@link IDatasetControlUiEditColumnsPanelComponents}. */
-export const DatasetControlUiEditColumnsPanelComponents: IDatasetControlUiEditColumnsPanelComponents = {
-    onRender: props => <EditColumnsPanel {...props} />,
+/** The defaults for {@link IColumnsPanelComponents}. */
+export const ColumnsPanelComponents: IColumnsPanelComponents = {
+    onRender: props => <PanelDrawer {...props} />,
     onRenderContent: props => <div ref={props.contentRef} className={props.className}>{props.children}</div>,
-    onRenderCommands: props => props.commands.length > 0 ? <CommandBar className={props.className} items={props.commands.map(command => toCommandBarItem(command))} /> : null,
+    onRenderCommands: props => <PanelCommands {...props} />,
 };

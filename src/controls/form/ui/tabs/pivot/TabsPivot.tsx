@@ -1,18 +1,18 @@
 import { useMemo } from "react";
 import { useTheme } from "@theme";
-import type { IFormUiTabsRenderProps } from "../components";
-import { getFormUiPivotStyles } from "./styles";
-import { IFormUiPivotComponents, FormUiPivotComponents } from "./components";
+import type { ITabsRenderProps } from "../components";
+import { getTabsPivotStyles } from "./styles";
+import { ITabsPivotComponents, TabsPivotComponents } from "./components";
+import { PivotHeaders } from "./headers";
 
-export interface IFormUiPivotProps extends IFormUiTabsRenderProps {
-    components?: Partial<IFormUiPivotComponents>;
+export interface ITabsPivotProps extends ITabsRenderProps {
+    components?: Partial<ITabsPivotComponents>;
 }
 
-/** The tab headers as a Fluent pivot, with the selected tab's content below. */
-export const FormUiPivot = (props: IFormUiPivotProps) => {
-    const components = { ...FormUiPivotComponents, ...props.components };
+const TabsPivotRoot = (props: ITabsPivotProps) => {
+    const components = { ...TabsPivotComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getFormUiPivotStyles(theme), [theme]);
+    const styles = useMemo(() => getTabsPivotStyles(theme), [theme]);
 
     return components.onRender({
         className: styles.pivotContainer,
@@ -22,3 +22,9 @@ export const FormUiPivot = (props: IFormUiPivotProps) => {
         </>,
     });
 };
+
+/** The tab headers as a Fluent pivot, with the selected tab's content below. */
+export const TabsPivot = Object.assign(TabsPivotRoot, {
+    /** The strip of headers. */
+    Headers: PivotHeaders,
+});

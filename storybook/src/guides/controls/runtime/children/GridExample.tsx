@@ -1,6 +1,6 @@
 import React from 'react'
 import { Persona, PersonaSize, Stack, Text, useTheme } from '@fluentui/react'
-import { ClientSideGrid, DatasetControl, IDatasetControl } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControl } from '@talxis/base-controls'
 import { IRecord } from '@talxis/base-controls/data'
 import { createEmployeesProvider } from './employees'
 
@@ -31,7 +31,7 @@ const GridExample = () => {
         <Stack.Item grow styles={{ root: { flex: '1 1 460px', minWidth: 0 } }}>
             <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createEmployeesProvider() })}>
                 <DatasetControl.Body>
-                    <ClientSideGrid />
+                    <Grid.ClientSide />
                 </DatasetControl.Body>
             </DatasetControl>
         </Stack.Item>

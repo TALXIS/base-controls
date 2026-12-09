@@ -1,8 +1,8 @@
-import { ColorScheme, Map as GoogleMapsMap } from "@vis.gl/react-google-maps";
-import type { IMapPoint } from "../../../interfaces";
+import { MapContainer } from "./container";
+import type { IMapPoint } from "../../../../interfaces";
 
 /** What the Google map is handed. */
-export interface IGoogleMapsUiRenderProps {
+export interface IGoogleMapRenderProps {
     className: string;
     /** Where the view starts. */
     center: IMapPoint;
@@ -15,19 +15,12 @@ export interface IGoogleMapsUiRenderProps {
 }
 
 /** The replaceable pieces of the Google map. */
-export interface IGoogleMapsUiComponents {
-    onRender: (props: IGoogleMapsUiRenderProps) => JSX.Element | null;
+export interface IGoogleMapComponents {
+    /** Defaults to `Map.GoogleMaps.Ui.Map.Container`. */
+    onRender: (props: IGoogleMapRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IGoogleMapsUiComponents}. */
-export const GoogleMapsUiComponents: IGoogleMapsUiComponents = {
-    onRender: props => <GoogleMapsMap
-        className={props.className}
-        defaultCenter={{ lat: props.center.latitude, lng: props.center.longitude }}
-        defaultZoom={props.zoom}
-        mapId={props.mapId}
-        colorScheme={props.colorScheme === 'dark' ? ColorScheme.DARK : ColorScheme.LIGHT}
-        disableDefaultUI>
-        {props.children}
-    </GoogleMapsMap>,
+/** The defaults for {@link IGoogleMapComponents}. */
+export const GoogleMapComponents: IGoogleMapComponents = {
+    onRender: props => <MapContainer {...props} />,
 };

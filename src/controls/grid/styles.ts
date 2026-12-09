@@ -1,5 +1,5 @@
 import { IStyle, mergeStyleSets } from "@fluentui/react";
-import { FIELD_ERROR_OUTLINE_CLASS, FIELD_ERROR_OUTLINE_WIDTH_VARIABLE } from "./ui/cells/field-error/styles";
+import { FIELD_ERROR_OUTLINE_CLASS, FIELD_ERROR_OUTLINE_WIDTH_VARIABLE } from "./ui/cell/field-error/styles";
 
 export const COLUMNS_HIDDEN_LEFT_ATTRIBUTE = 'data-columns-hidden-left';
 export const COLUMNS_HIDDEN_RIGHT_ATTRIBUTE = 'data-columns-hidden-right';

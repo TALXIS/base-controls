@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getMarkerUiTrackStyles = () => mergeStyleSets({
+export const getTrackStyles = () => mergeStyleSets({
     track: {
         position: 'absolute',
         left: 0,

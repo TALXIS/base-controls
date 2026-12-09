@@ -7,7 +7,7 @@ export const FIELD_ERROR_OUTLINE_CLASS = 'talxis__baseControl__GridCellFieldErro
 /** How wide the outline of an invalid cell is drawn, set by the cell it is in. */
 export const FIELD_ERROR_OUTLINE_WIDTH_VARIABLE = '--talxis-grid-cell-error-outline-width';
 
-export const getCellUiFieldErrorStyles = (theme: ITheme, alignment: IAlignment) => mergeStyleSets({
+export const getFieldErrorStyles = (theme: ITheme, alignment: IAlignment) => mergeStyleSets({
     outline: {
         position: 'absolute',
         inset: 0,

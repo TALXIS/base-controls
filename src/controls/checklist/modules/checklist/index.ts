@@ -1,3 +1,2 @@
 export * from './createChecklistModule';
-export * from './ui/completion-checkbox';
-export type { IChecklistFieldMapping } from './GridChecklist';
+export type { IChecklistFieldMapping } from './Checklist';

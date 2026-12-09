@@ -1,2 +1,2 @@
-export * from './ColumnHeaderUiLabel';
+export * from './HeaderLabel';
 export * from './components';

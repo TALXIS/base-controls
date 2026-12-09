@@ -1,38 +1,38 @@
-import { FormUiCell } from "./cell";
-import { FormUiColumn } from "./column";
-import { FormUiSection } from "./section";
-import { FormUiSkeleton } from "./skeleton";
-import { FormUiTab } from "./tab";
-import { FormUiTabs } from "./tabs";
+import { Tabs } from "./tabs";
+import { Tab } from "./tab";
+import { Section } from "./section";
+import { Column } from "./column";
+import { Cell } from "./cell";
+import { ControlError } from "./control/error";
+import { CommandBar } from "./ribbon/command-bar";
+import { Skeleton } from "./skeleton";
 
-export * from "./cell";
-export * from "./column";
-export * from "./section";
-export * from "./skeleton";
-export * from "./tab";
-export * from "./tabs";
+export type { TabLikeChild } from "./tabs";
+
+export const FormUi = {
+    /** The tab strip, with the `Pivot` its slot draws. */
+    Tabs,
+    /** One tab's content. */
+    Tab,
+    /** A titled group of columns. */
+    Section,
+    /** A column of cells. */
+    Column,
+    /** One field with its label. */
+    Cell,
+    /** The pieces `Form.Control`'s slots draw. */
+    Control: {
+        /** The validation error below the control. */
+        Error: ControlError,
+    },
+    /** The pieces `Form.Ribbon`'s slot draws. */
+    Ribbon: {
+        /** The save button and the unsaved changes warning. */
+        CommandBar,
+    },
+    /** The placeholder shown while the form loads. */
+    Skeleton,
+};
 
 /** The form's parts as plain UI, with no record behind them. */
-export interface IFormUi {
-    /** The tab strip. */
-    Tabs: typeof FormUiTabs;
-    /** One tab's content. */
-    Tab: typeof FormUiTab;
-    /** A titled group of columns. */
-    Section: typeof FormUiSection;
-    /** A column of cells. */
-    Column: typeof FormUiColumn;
-    /** One field with its label. */
-    Cell: typeof FormUiCell;
-    /** The placeholder shown while the form loads. */
-    Skeleton: typeof FormUiSkeleton;
-}
-
-export const FormUi: IFormUi = {
-    Tabs: FormUiTabs,
-    Tab: FormUiTab,
-    Section: FormUiSection,
-    Column: FormUiColumn,
-    Cell: FormUiCell,
-    Skeleton: FormUiSkeleton,
-};
+export type IFormUi = typeof FormUi;

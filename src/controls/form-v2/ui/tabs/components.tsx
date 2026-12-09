@@ -1,7 +1,7 @@
-import { Pivot, PivotItem } from "@fluentui/react";
+import { TabsPivot } from "./pivot";
 
 /** One header in the strip. */
-export interface IFormV2UiTabsItem {
+export interface ITabsItem {
     name: string;
     label: string;
     /** The tab whose content is shown. */
@@ -9,27 +9,20 @@ export interface IFormV2UiTabsItem {
 }
 
 /** What the strip of headers is drawn from. */
-export interface IFormV2UiTabsRenderProps {
-    tabs: IFormV2UiTabsItem[];
+export interface ITabsRenderProps {
+    tabs: ITabsItem[];
     /** Fires when the user picks another tab. */
     onChange: (name: string) => void;
     className?: string;
 }
 
 /** The replaceable pieces of the tabs. */
-export interface IFormV2UiTabsComponents {
-    /** The strip of headers. */
-    onRender: (props: IFormV2UiTabsRenderProps) => JSX.Element | null;
+export interface ITabsComponents {
+    /** The strip of headers; defaults to `FormV2.Ui.Tabs.Pivot`. */
+    onRender: (props: ITabsRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IFormV2UiTabsComponents}. */
-export const FormV2UiTabsComponents: IFormV2UiTabsComponents = {
-    onRender: props => <Pivot
-        headersOnly
-        overflowBehavior='menu'
-        selectedKey={props.tabs.find(tab => tab.active)?.name ?? null}
-        styles={{ root: props.className }}
-        onLinkClick={item => item?.props.itemKey && props.onChange(item.props.itemKey)}>
-        {props.tabs.map(tab => <PivotItem key={tab.name} itemKey={tab.name} headerText={tab.label} headerButtonProps={{ 'data-id': `tab-header-${tab.name}` }} />)}
-    </Pivot>,
+/** The defaults for {@link ITabsComponents}. */
+export const TabsComponents: ITabsComponents = {
+    onRender: props => <TabsPivot {...props} />,
 };

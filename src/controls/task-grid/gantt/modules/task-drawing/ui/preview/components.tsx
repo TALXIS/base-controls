@@ -1,8 +1,11 @@
-import { DirectionalHint } from "@fluentui/react";
-import { Callout, IUiCalloutRenderProps, toCalloutTarget } from "@ui";
+import type { IUiCalloutRenderProps } from "@ui";
+import { PreviewRow } from "./row";
+import { PreviewSpan } from "./span";
+import { PreviewCallout } from "./callout";
+import { PreviewText } from "./text";
 
 /** What the highlighted row is handed, placed relative to the chart. */
-export interface ITaskDrawingUiPreviewRowRenderProps {
+export interface IPreviewRowRenderProps {
     className: string;
     top: number;
     height: number;
@@ -10,7 +13,7 @@ export interface ITaskDrawingUiPreviewRowRenderProps {
 }
 
 /** What the span drawn so far is handed, placed relative to the chart. */
-export interface ITaskDrawingUiPreviewSpanRenderProps {
+export interface IPreviewSpanRenderProps {
     className: string;
     left: number;
     width: number;
@@ -18,25 +21,27 @@ export interface ITaskDrawingUiPreviewSpanRenderProps {
 }
 
 /** What the callout's text is handed. */
-export interface ITaskDrawingUiPreviewTextRenderProps {
+export interface IPreviewTextRenderProps {
     className: string;
     text: string;
 }
 
 /** The replaceable pieces of the preview of a task being drawn. */
-export interface ITaskDrawingUiPreviewComponents {
-    /** Highlights the row the task goes above and holds the span. */
-    onRenderRow: (props: ITaskDrawingUiPreviewRowRenderProps) => JSX.Element | null;
-    onRenderSpan: (props: ITaskDrawingUiPreviewSpanRenderProps) => JSX.Element | null;
+export interface IPreviewComponents {
+    /** Highlights the row the task goes above and holds the span; defaults to `TaskGantt.TaskDrawing.Ui.Preview.Row`. */
+    onRenderRow: (props: IPreviewRowRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGantt.TaskDrawing.Ui.Preview.Span`. */
+    onRenderSpan: (props: IPreviewSpanRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGantt.TaskDrawing.Ui.Preview.Callout`. */
     onRenderCallout: (props: IUiCalloutRenderProps) => JSX.Element | null;
-    /** What the callout says. */
-    onRenderText: (props: ITaskDrawingUiPreviewTextRenderProps) => JSX.Element | null;
+    /** What the callout says; defaults to `TaskGantt.TaskDrawing.Ui.Preview.Text`. */
+    onRenderText: (props: IPreviewTextRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ITaskDrawingUiPreviewComponents}. */
-export const TaskDrawingUiPreviewComponents: ITaskDrawingUiPreviewComponents = {
-    onRenderRow: props => <div className={props.className} style={{ top: props.top, height: props.height }}>{props.children}</div>,
-    onRenderSpan: props => <div className={props.className} style={{ left: props.left, width: props.width, height: props.height }} />,
-    onRenderCallout: props => <Callout target={toCalloutTarget(props.anchor)} className={props.className} directionalHint={DirectionalHint.bottomLeftEdge} isBeakVisible={false} gapSpace={8} onDismiss={() => props.onDismiss?.()}>{props.children}</Callout>,
-    onRenderText: props => <div className={props.className}>{props.text}</div>,
+/** The defaults for {@link IPreviewComponents}. */
+export const PreviewComponents: IPreviewComponents = {
+    onRenderRow: props => <PreviewRow {...props} />,
+    onRenderSpan: props => <PreviewSpan {...props} />,
+    onRenderCallout: props => <PreviewCallout {...props} />,
+    onRenderText: props => <PreviewText {...props} />,
 };

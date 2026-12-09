@@ -5,8 +5,8 @@ import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IParameters } from "@pcf/interfaces";
 import { IGridServiceRegistry } from "../../../runtime";
-import { GridCell, IGridCell, IGridCellParameters } from "./GridCell";
-import { getRowNode } from "../../rows/getRowNode";
+import { Cell, ICell, ICellParameters } from "./Cell";
+import { getRowNode } from "../../row/getRowNode";
 import { listenToGridApi } from "../../../runtime/grid/listenToGridApi";
 
 /** What a cell's row is in the grid: a record, a group heading, or the total under the rows. */
@@ -71,7 +71,7 @@ export type GridCellCommandsHook = (result: IGridCellCommands, parameters: IGrid
 /** A hook over whether a cell is waiting. */
 export type GridCellLoadingHook = (result: IGridCellLoading, parameters: IGridCellHookParameters) => void;
 
-export interface IGridCellsEvents {
+export interface ICellsEvents {
     /** Fires when the focus moves to another cell, or out of the rows. */
     onFocusedCellChanged: (record: IRecord | undefined, columnName: string | undefined) => void;
 }
@@ -89,11 +89,11 @@ export interface IGridCellsRenderParameters {
     recordIds?: string[];
 }
 
-export interface IGridCellsParameters {
+export interface ICellsParameters {
     services: IGridServiceRegistry;
 }
 
-export interface IGridCellsHooks {
+export interface ICellsHooks {
     /** What draws or edits a cell, and its parameters. */
     readonly control: IHookPoint<GridControlHook>;
     /** The theme a cell is drawn in. */
@@ -107,24 +107,24 @@ export interface IGridCellsHooks {
 }
 
 /** Every cell the grid has on screen. */
-export interface IGridCells {
-    readonly events: IEventSubscriber<IGridCellsEvents>;
+export interface ICells {
+    readonly events: IEventSubscriber<ICellsEvents>;
     /** Draws every cell on screen again, for a change their records do not carry. */
     render(parameters?: IGridCellsRenderParameters): void;
     /** Every cell on screen. */
-    getCells(): IGridCell[];
+    getCells(): ICell[];
     /** The cell drawing this field, where one is rendered. */
-    getCell(record: IRecord, columnName: string): IGridCell | undefined;
-    readonly hooks: IGridCellsHooks;
+    getCell(record: IRecord, columnName: string): ICell | undefined;
+    readonly hooks: ICellsHooks;
     /** A cell of this grid. */
-    createCell(parameters: Omit<IGridCellParameters, 'services'>): IGridCell;
+    createCell(parameters: Omit<ICellParameters, 'services'>): ICell;
     /** Registers a cell as rendered. */
-    addCell(cell: IGridCell): void;
+    addCell(cell: ICell): void;
     /** Removes a cell from the registry once it is gone. */
-    removeCell(cell: IGridCell): void;
+    removeCell(cell: ICell): void;
     /** Run by the `GridControl` of the cell in question. */
     applyControlHooks(result: { control: IGridCellControl }, cell: IGridCellAddress & { takesInput: boolean }): void;
-    /** Run by the `GridCellTheme` of the cell in question. */
+    /** Run by the `CellTheme` of the cell in question. */
     applyCellThemeHooks(builder: ThemeBuilder, cell: IGridCellAddress): void;
     /** Run by the cell in question. */
     applyCellLoadingHooks(result: IGridCellLoading, cell: IGridCellAddress): void;
@@ -132,9 +132,9 @@ export interface IGridCells {
     applyCellCommandsHooks(result: IGridCellCommands, cell: IGridCellAddress): void;
 }
 
-export class GridCells implements IGridCells {
+export class Cells implements ICells {
     private _services: IGridServiceRegistry;
-    private _renderedCells = new Map<string, IGridCell>();
+    private _renderedCells = new Map<string, ICell>();
     public readonly hooks = {
         control: new HookRegistry<GridControlHook>(),
         theme: new HookRegistry<GridCellThemeHook>(),
@@ -142,22 +142,22 @@ export class GridCells implements IGridCells {
         commands: new HookRegistry<GridCellCommandsHook>(),
         row: new HookRegistry<GridCellRowHook>(),
     };
-    public readonly events: IEventEmitter<IGridCellsEvents> = new EventEmitter<IGridCellsEvents>();
+    public readonly events: IEventEmitter<ICellsEvents> = new EventEmitter<ICellsEvents>();
 
-    constructor(parameters: IGridCellsParameters) {
+    constructor(parameters: ICellsParameters) {
         this._services = parameters.services;
         this._services.observe('gridApi', gridApi => listenToGridApi(gridApi, { cellFocused: this._onCellFocused }));
     }
 
-    public createCell(parameters: Omit<IGridCellParameters, 'services'>): IGridCell {
-        return new GridCell({ ...parameters, services: this._services });
+    public createCell(parameters: Omit<ICellParameters, 'services'>): ICell {
+        return new Cell({ ...parameters, services: this._services });
     }
 
-    public addCell(cell: IGridCell): void {
+    public addCell(cell: ICell): void {
         this._renderedCells.set(cell.getId(), cell);
     }
 
-    public removeCell(cell: IGridCell): void {
+    public removeCell(cell: ICell): void {
         this._renderedCells.delete(cell.getId());
     }
 
@@ -171,11 +171,11 @@ export class GridCells implements IGridCells {
         });
     }
 
-    public getCells(): IGridCell[] {
+    public getCells(): ICell[] {
         return [...this._renderedCells.values()];
     }
 
-    public getCell(record: IRecord, columnName: string): IGridCell | undefined {
+    public getCell(record: IRecord, columnName: string): ICell | undefined {
         return this.getCells().find(cell => cell.getRecord().getRecordId() === record.getRecordId() && cell.getColumnName() === columnName);
     }
 

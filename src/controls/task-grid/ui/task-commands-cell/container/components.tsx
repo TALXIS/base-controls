@@ -1,9 +1,10 @@
-import { CellUiCommandsComponents, ICellUiCommandsComponents } from "@controls/grid";
+import type { ComponentProps } from "react";
+import type { Grid } from "@controls/grid";
 
 /** The replaceable pieces of the element a task's row commands are drawn in. */
-export type ITaskGridUiCommandsContainerComponents = Pick<ICellUiCommandsComponents, 'onRender'>;
+export type ICellContainerComponents = Pick<Required<NonNullable<ComponentProps<typeof Grid.Ui.Cell.Commands>['components']>>, 'onRender'>;
 
-/** The defaults for {@link ITaskGridUiCommandsContainerComponents}. */
-export const TaskGridUiCommandsContainerComponents: ITaskGridUiCommandsContainerComponents = {
-    onRender: CellUiCommandsComponents.onRender,
+/** The defaults for {@link ICellContainerComponents}. */
+export const CellContainerComponents: ICellContainerComponents = {
+    onRender: props => <div {...props} />,
 };

@@ -1,8 +1,8 @@
-import { DefaultButton, PanelType } from "@fluentui/react";
-import { Panel } from "@ui/surfaces/panel/Panel";
+import { PanelDrawer } from "./drawer";
+import { CloseButton } from "./close-button";
 
 /** What the manage views panel is handed. */
-export interface IUserQueriesUiManageViewsPanelRenderProps {
+export interface IManageViewsPanelRenderProps {
     className: string;
     title: string;
     /** What lists the views. */
@@ -13,30 +13,21 @@ export interface IUserQueriesUiManageViewsPanelRenderProps {
 }
 
 /** What the panel's close button is handed. */
-export interface IUserQueriesUiManageViewsPanelCloseButtonRenderProps {
+export interface ICloseButtonRenderProps {
     text: string;
     onClose: () => void;
 }
 
 /** The replaceable pieces of the panel the user's views are managed in. */
-export interface IUserQueriesUiManageViewsPanelComponents {
-    onRender: (props: IUserQueriesUiManageViewsPanelRenderProps) => JSX.Element | null;
-    onRenderCloseButton: (props: IUserQueriesUiManageViewsPanelCloseButtonRenderProps) => JSX.Element | null;
+export interface IManageViewsPanelComponents {
+    /** The panel; defaults to `DatasetControl.UserQueries.Ui.ManageViewsPanel.Drawer`. */
+    onRender: (props: IManageViewsPanelRenderProps) => JSX.Element | null;
+    /** Defaults to `DatasetControl.UserQueries.Ui.ManageViewsPanel.CloseButton`. */
+    onRenderCloseButton: (props: ICloseButtonRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IUserQueriesUiManageViewsPanelComponents}. */
-export const UserQueriesUiManageViewsPanelComponents: IUserQueriesUiManageViewsPanelComponents = {
-    onRender: props => <Panel
-        isOpen
-        type={PanelType.medium}
-        className={props.className}
-        headerText={props.title}
-        onDismiss={() => props.onDismiss()}
-        //its grid's menus and the delete confirmation open in layers outside the panel
-        onOuterClick={() => undefined}
-        isLightDismiss
-        onRenderFooterContent={() => <>{props.footer}</>}>
-        {props.children}
-    </Panel>,
-    onRenderCloseButton: props => <DefaultButton text={props.text} onClick={() => props.onClose()} />,
+/** The defaults for {@link IManageViewsPanelComponents}. */
+export const ManageViewsPanelComponents: IManageViewsPanelComponents = {
+    onRender: props => <PanelDrawer {...props} />,
+    onRenderCloseButton: props => <CloseButton {...props} />,
 };

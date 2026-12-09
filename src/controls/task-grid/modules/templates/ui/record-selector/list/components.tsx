@@ -1,8 +1,8 @@
-import { CommandBarButton } from "@fluentui/react";
-import { FixedSizeList } from "react-window";
+import { ListWindow } from "./window";
+import { ListRecord } from "./record";
 
 /** What the list is handed. */
-export interface ITemplatesUiRecordListRenderProps {
+export interface ISelectorListRenderProps {
     className: string;
     recordCount: number;
     recordHeight: number;
@@ -13,7 +13,7 @@ export interface ITemplatesUiRecordListRenderProps {
 }
 
 /** What one record is handed. */
-export interface ITemplatesUiRecordListRecordRenderProps {
+export interface IListRecordRenderProps {
     className: string;
     /** Where the virtualized list places it. */
     style: React.CSSProperties;
@@ -23,16 +23,15 @@ export interface ITemplatesUiRecordListRecordRenderProps {
 }
 
 /** The replaceable pieces of {@link RecordList}. */
-export interface ITemplatesUiRecordListComponents {
-    onRender: (props: ITemplatesUiRecordListRenderProps) => JSX.Element | null;
-    /** What picks one record. */
-    onRenderRecord: (props: ITemplatesUiRecordListRecordRenderProps) => JSX.Element | null;
+export interface ISelectorListComponents {
+    /** Defaults to `TaskGrid.Templates.Ui.RecordSelector.List.Window`. */
+    onRender: (props: ISelectorListRenderProps) => JSX.Element | null;
+    /** What picks one record; defaults to `TaskGrid.Templates.Ui.RecordSelector.List.Record`. */
+    onRenderRecord: (props: IListRecordRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ITemplatesUiRecordListComponents}. */
-export const TemplatesUiRecordListComponents: ITemplatesUiRecordListComponents = {
-    onRender: props => <FixedSizeList className={props.className} itemCount={props.recordCount} itemSize={props.recordHeight} height={props.height} width={props.width}>
-        {({ index, style }) => <>{props.renderRecord(index, style)}</>}
-    </FixedSizeList>,
-    onRenderRecord: props => <CommandBarButton className={props.className} style={props.style} text={props.text} iconProps={props.iconName ? { iconName: props.iconName } : undefined} onClick={() => props.onSelect()} />,
+/** The defaults for {@link ISelectorListComponents}. */
+export const SelectorListComponents: ISelectorListComponents = {
+    onRender: props => <ListWindow {...props} />,
+    onRenderRecord: props => <ListRecord {...props} />,
 };

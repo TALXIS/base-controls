@@ -1,7 +1,7 @@
 import type { IDatasetControlModule } from "@controls/dataset-control/runtime/interfaces";
 import { ITemplatesParameters, Templates } from "./Templates";
 
-/** Task templates, for `TaskDatasetControl`'s `modules`. */
+/** Task templates, for `TaskGrid.DatasetControl`'s `modules`. */
 export interface ITemplatesModule extends IDatasetControlModule<'templates'> { }
 
 /** Offers New › From template and Save as template in the ribbon and on each row. */

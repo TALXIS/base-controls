@@ -1,1 +1,1 @@
-export * from './MapUiSkeleton';
+export * from './Skeleton';

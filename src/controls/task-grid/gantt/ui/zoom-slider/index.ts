@@ -1,2 +1,2 @@
-export * from './GanttUiZoomSlider';
+export * from './ZoomSlider';
 export * from './components';

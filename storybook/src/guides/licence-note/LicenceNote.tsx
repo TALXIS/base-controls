@@ -2,7 +2,7 @@ import React from 'react'
 import { NotificationMessageBar } from '@talxis/base-controls'
 
 //what pulls in ag-grid-enterprise modules
-const AG_GRID_ENTERPRISE_PATTERN = /\b(ServerSideGrid|createServerSideRowModelModule|createCellSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/
+const AG_GRID_ENTERPRISE_PATTERN = /\b(Grid\.ServerSide|createServerSideRowModelModule|createCellSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/
 
 const MESSAGES = [{
     id: 'ag-grid-licence',

@@ -1,7 +1,7 @@
-import { css, Icon } from "@fluentui/react";
+import { AffixGlyph } from "./icon";
 
 /** What the affix icon slot is handed. */
-export interface ICellUiAffixIconRenderProps {
+export interface IAffixIconRenderProps {
     className: string;
     /** Which side of the value it sits on. */
     position: 'prefix' | 'suffix';
@@ -12,11 +12,12 @@ export interface ICellUiAffixIconRenderProps {
 }
 
 /** The replaceable pieces of an icon beside a value. */
-export interface ICellUiAffixIconComponents {
-    onRender: (props: ICellUiAffixIconRenderProps) => JSX.Element | null;
+export interface IAffixIconComponents {
+    /** Defaults to `Grid.Ui.ValueRenderer.AffixIcon.Icon`. */
+    onRender: (props: IAffixIconRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ICellUiAffixIconComponents}. */
-export const CellUiAffixIconComponents: ICellUiAffixIconComponents = {
-    onRender: props => <Icon className={css(props.className)} title={props.title} iconName={props.iconName} imageProps={props.iconUrl ? { src: props.iconUrl } : undefined} />,
+/** The defaults for {@link IAffixIconComponents}. */
+export const AffixIconComponents: IAffixIconComponents = {
+    onRender: props => <AffixGlyph {...props} />,
 };

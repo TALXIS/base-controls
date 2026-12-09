@@ -1,5 +1,5 @@
 import React from 'react'
-import { createFilteringModule, createMemoryLookupManyModule, createTaskEditingModule, DatasetControl, ILookupManyColumn, IMemoryLookupManyValues, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createFilteringModule, createMemoryLookupManyModule, createTaskEditingModule, DatasetControl, ILookupManyColumn, IMemoryLookupManyValues, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { PEOPLE, PERSON_COLUMNS, PERSON_METADATA, TAG_COLUMNS, TAG_METADATA, TAGS, VALUES } from './people'
@@ -29,8 +29,8 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 const taskModules = [createMemoryLookupManyModule({ sources, columns, values })]
 const gridModules = [createTaskEditingModule(), createFilteringModule()]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskModules} enableEditing height='480px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} enableEditing height='480px'>
     <DatasetControl.Body>
         <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

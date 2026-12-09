@@ -1,19 +1,19 @@
-import { Shimmer } from "@ui/shimmer";
 import { IUiShimmerRenderProps } from "@ui/slots";
+import { ShimmerBar } from "./bar";
 
 /** What the ribbon's shimmer is handed. */
-export interface IRibbonUiShimmerRenderProps extends IUiShimmerRenderProps {
+export interface IShimmerRenderProps extends IUiShimmerRenderProps {
     /** In pixels. */
     width: number;
 }
 
 /** The replaceable pieces of the ribbon's shimmer. */
-export interface IRibbonUiShimmerComponents {
-    /** The placeholder drawn in place of the commands. */
-    onRender: (props: IRibbonUiShimmerRenderProps) => JSX.Element | null;
+export interface IShimmerComponents {
+    /** The placeholder drawn in place of the commands; defaults to `Ribbon.Ui.Shimmer.Bar`. */
+    onRender: (props: IShimmerRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IRibbonUiShimmerComponents}. */
-export const RibbonUiShimmerComponents: IRibbonUiShimmerComponents = {
-    onRender: props => <Shimmer className={props.className} width={props.width} isDataLoaded={!props.isLoading}>{props.children}</Shimmer>,
+/** The defaults for {@link IShimmerComponents}. */
+export const ShimmerComponents: IShimmerComponents = {
+    onRender: props => <ShimmerBar {...props} />,
 };

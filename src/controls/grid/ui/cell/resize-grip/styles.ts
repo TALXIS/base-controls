@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getCellUiResizeGripStyles = () => mergeStyleSets({
+export const getResizeGripStyles = () => mergeStyleSets({
     gripRoot: {
         display: 'flex',
         width: '100%',

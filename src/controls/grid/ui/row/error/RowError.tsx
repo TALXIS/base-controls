@@ -1,17 +1,22 @@
 import { useMemo } from "react";
-import { IRowUiErrorComponents, RowUiErrorComponents } from "./components";
-import { getRowUiErrorStyles } from "./styles";
+import { IRowErrorComponents, RowErrorComponents } from "./components";
+import { getRowErrorStyles } from "./styles";
+import { MessageBar } from "./message-bar";
 
-export interface IRowUiErrorProps {
+export interface IRowErrorProps {
     /** What went wrong. */
     message: string;
-    components?: Partial<IRowUiErrorComponents>;
+    components?: Partial<IRowErrorComponents>;
 }
 
-/** An error the width of the row. */
-export const RowUiError = (props: IRowUiErrorProps) => {
-    const components = { ...RowUiErrorComponents, ...props.components };
-    const styles = useMemo(() => getRowUiErrorStyles(), []);
+const RowErrorRoot = (props: IRowErrorProps) => {
+    const components = { ...RowErrorComponents, ...props.components };
+    const styles = useMemo(() => getRowErrorStyles(), []);
 
     return components.onRender({ className: styles.messageBarRoot, message: props.message });
 };
+
+/** An error the width of the row. */
+export const RowError = Object.assign(RowErrorRoot, {
+    MessageBar,
+});

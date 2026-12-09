@@ -1,7 +1,7 @@
 import * as Babel from '@babel/standalone'
 import React from 'react'
 import type { IDataProvider } from '@talxis/base-controls/data'
-import { Checklist as ChecklistBase, ClientSideGrid, DatasetControl, Grid, IChecklistProps, IClientSideGridProps, IServerSideGridProps, ServerSideGrid, IsolatedFrameScript, IDatasetControlProps, IGridProps, ITaskGridProps, TaskGrid as TaskGridBase, useDataProvider } from '@talxis/base-controls'
+import { Checklist as ChecklistBase, DatasetControl, Grid, IChecklistProps, IClientSideGridProps, IServerSideGridProps, IsolatedFrameScript, IDatasetControlProps, IGridProps, ITaskGridProps, TaskGrid as TaskGridBase, useDataProvider } from '@talxis/base-controls'
 import * as BaseControlsPackage from '@talxis/base-controls'
 import * as GanttPackage from '@talxis/base-controls/controls/task-grid/gantt'
 import * as ClientLibrariesPackage from '@talxis/base-controls/data'
@@ -25,11 +25,11 @@ const createScope = (onProviderRendered: (provider: IDataProvider) => void): ISa
     }
     const ReportingClientSideGrid = (props: IClientSideGridProps) => {
         useReportProvider()
-        return <ClientSideGrid {...props} />
+        return <Grid.ClientSide {...props} />
     }
     const ReportingServerSideGrid = (props: IServerSideGridProps) => {
         useReportProvider()
-        return <ServerSideGrid {...props} />
+        return <Grid.ServerSide {...props} />
     }
     const ReportingChecklist = (props: IChecklistProps) => {
         useReportProvider()
@@ -43,9 +43,7 @@ const createScope = (onProviderRendered: (provider: IDataProvider) => void): ISa
     const SandboxDatasetControl = (props: IDatasetControlProps) => <DatasetControl destroyProviderOnUnmount={false} {...props} />
     return {
         ...GRID_SANDBOX_SCOPE,
-        Grid: Object.assign(ReportingGrid, { Cell: Grid.Cell, ColumnHeader: Grid.ColumnHeader, Overlay: Grid.Overlay, Row: Grid.Row }),
-        ClientSideGrid: ReportingClientSideGrid,
-        ServerSideGrid: ReportingServerSideGrid,
+        Grid: Object.assign(ReportingGrid, Grid, { ClientSide: ReportingClientSideGrid, ServerSide: ReportingServerSideGrid }),
         DatasetControl: Object.assign(SandboxDatasetControl, DatasetControl),
         Checklist: Object.assign(ReportingChecklist, ChecklistBase),
         TaskGrid: Object.assign(ReportingTaskGrid, TaskGridBase),

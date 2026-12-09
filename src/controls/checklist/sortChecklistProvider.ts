@@ -1,5 +1,5 @@
 import { IDataProvider } from "@talxis/client-libraries";
-import type { IChecklistFieldMapping } from "./modules/checklist/GridChecklist";
+import type { IChecklistFieldMapping } from "./modules/checklist/Checklist";
 
 /** Sorts the provider by the checklist's `stackRank` column; call it before the provider loads. */
 export const sortChecklistProvider = <TProvider extends IDataProvider>(provider: TProvider, fieldMapping: Pick<IChecklistFieldMapping, 'stackRank'>): TProvider => {

@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { APIProvider, useMap as useGoogleMapsInstance } from "@vis.gl/react-google-maps";
-import { useMapModule } from "../../../../context";
-import type { IGoogleMaps } from "../../GoogleMapsRuntime";
-import { GoogleMapsUi, IGoogleMapsUiComponents } from "../../ui";
-import { GoogleMapsMarkers, IGoogleMapsMarkersComponents } from "../markers";
+import { useMapModule } from "../../../../adapters/root/context";
+import type { IGoogleMaps } from "../../GoogleMaps";
+import { IGoogleMapComponents } from "../../ui/map";
+import { Markers, IMarkersComponents } from "../markers";
+import { GoogleMapsUi } from "../../ui";
 
 //Czechia, shown until the map's viewport moves the view
 const DEFAULT_CENTER = { latitude: 49.8175, longitude: 15.4730 };
@@ -12,21 +13,21 @@ const DEFAULT_ZOOM = 6;
 const DEMO_MAP_ID = 'DEMO_MAP_ID';
 
 /** Replacements for the Google map's slots and its pins' slots. */
-export interface IGoogleMapsComponents extends IGoogleMapsMarkersComponents {
-    map?: Partial<IGoogleMapsUiComponents>;
+export interface IGoogleMapsComponents extends IMarkersComponents {
+    map?: Partial<IGoogleMapComponents>;
 }
 
 /** Draws the map with Google Maps, a pin for each record, and its view. */
-export const GoogleMaps = () => {
+export const GoogleMapsAdapter = () => {
     const googleMaps = useMapModule('library') as IGoogleMaps;
     const { map, ...markerComponents } = googleMaps.getComponents();
     const { apiKey, mapId } = googleMaps.getParameters();
 
     return <APIProvider apiKey={apiKey}>
-        <GoogleMapsUi defaultCenter={DEFAULT_CENTER} defaultZoom={DEFAULT_ZOOM} mapId={mapId ?? DEMO_MAP_ID} components={map}>
+        <GoogleMapsUi.Map defaultCenter={DEFAULT_CENTER} defaultZoom={DEFAULT_ZOOM} mapId={mapId ?? DEMO_MAP_ID} components={map}>
             <GoogleMapsInstance googleMaps={googleMaps} />
-            <GoogleMapsMarkers components={markerComponents} />
-        </GoogleMapsUi>
+            <Markers components={markerComponents} />
+        </GoogleMapsUi.Map>
     </APIProvider>;
 };
 

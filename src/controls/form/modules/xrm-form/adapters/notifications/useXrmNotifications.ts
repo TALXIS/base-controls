@@ -1,5 +1,5 @@
 import { useRerender, useEventEmitter } from "@core";
-import { useFormXmlModel } from "../context";
+import { useFormXmlModel } from "../root/context";
 
 export const useXrmNotifications = () => {
     const form = useFormXmlModel();

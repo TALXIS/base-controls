@@ -1,17 +1,18 @@
 import { useMemo } from "react";
-import { FilteringUiCalloutHeaderComponents, IFilteringUiCalloutHeaderComponents } from "./components";
-import { getFilteringUiCalloutHeaderStyles } from "./styles";
+import { CalloutHeaderComponents, ICalloutHeaderComponents } from "./components";
+import { getCalloutHeaderStyles } from "./styles";
+import { HeaderTitle } from "./title";
+import { CloseButton } from "./close-button";
 
-export interface IFilteringUiCalloutHeaderProps {
+export interface ICalloutHeaderProps {
     title: string;
     onClose: () => void;
-    components?: Partial<IFilteringUiCalloutHeaderComponents>;
+    components?: Partial<ICalloutHeaderComponents>;
 }
 
-/** The filter callout's title and close button. */
-export const FilteringUiCalloutHeader = (props: IFilteringUiCalloutHeaderProps) => {
-    const styles = useMemo(() => getFilteringUiCalloutHeaderStyles(), []);
-    const components = { ...FilteringUiCalloutHeaderComponents, ...props.components };
+const CalloutHeaderRoot = (props: ICalloutHeaderProps) => {
+    const styles = useMemo(() => getCalloutHeaderStyles(), []);
+    const components = { ...CalloutHeaderComponents, ...props.components };
     return components.onRender({
         className: styles.header,
         children: <>
@@ -20,3 +21,11 @@ export const FilteringUiCalloutHeader = (props: IFilteringUiCalloutHeaderProps) 
         </>,
     });
 };
+
+/** The filter callout's title and close button. */
+export const CalloutHeader = Object.assign(CalloutHeaderRoot, {
+    /** The title. */
+    Title: HeaderTitle,
+    /** The close button. */
+    CloseButton,
+});

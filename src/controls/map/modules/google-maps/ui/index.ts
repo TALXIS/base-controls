@@ -1,18 +1,12 @@
-import { GoogleMapsUiRoot } from './GoogleMapsUi';
-import { GoogleMapsUiPopup } from './popup';
+import { GoogleMap } from './map';
+import { Popup } from './popup';
 
-export type { IGoogleMapsUiProps } from './GoogleMapsUi';
-export * from './components';
-export type { IGoogleMapsUiPopupProps, IGoogleMapsUiPopupComponents } from './popup';
-export { GoogleMapsUiPopup, GoogleMapsUiPopupComponents } from './popup';
-
-/** The parts of {@link GoogleMapsUi}. */
-export interface IGoogleMapsUiParts {
-    /** Google's info window, drawn as a Fluent callout. */
-    Popup: typeof GoogleMapsUiPopup;
-}
+export const GoogleMapsUi = {
+    /** A Google map without its default controls, with the `Container` its slot draws. */
+    Map: GoogleMap,
+    /** Google's info window drawn as a Fluent callout, with the `Window` its slot draws. */
+    Popup,
+};
 
 /** The Google map as plain UI, with no runtime behind it. */
-export const GoogleMapsUi: typeof GoogleMapsUiRoot & IGoogleMapsUiParts = Object.assign(GoogleMapsUiRoot, {
-    Popup: GoogleMapsUiPopup,
-});
+export type IGoogleMapsUi = typeof GoogleMapsUi;

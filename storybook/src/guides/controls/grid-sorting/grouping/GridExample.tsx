@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
+import { Grid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 
 //grouping and totals are set on the provider before it loads
@@ -12,6 +12,6 @@ const loadEmployees = async (): Promise<IDatasetControlStore> => {
 
 const GridExample = () => <DatasetControl onLoad={loadEmployees}>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createGroupingModule({ defaultExpandedLevel: 0 }), createAggregationModule()]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createGroupingModule({ defaultExpandedLevel: 0 }), createAggregationModule()]} />
     </DatasetControl.Body>
 </DatasetControl>

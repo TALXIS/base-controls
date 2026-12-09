@@ -1,2 +1,2 @@
-export * from './GroupingUiCount';
+export * from './Count';
 export * from './components';

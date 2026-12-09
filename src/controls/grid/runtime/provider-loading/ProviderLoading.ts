@@ -1,16 +1,16 @@
 import { IDataProvider } from "@talxis/client-libraries";
 import { IGridServiceRegistry } from "..";
 
-export interface IGridProviderLoadingParameters {
+export interface IProviderLoadingParameters {
     services: IGridServiceRegistry;
 }
 
 /** Shows the grid's loading while its provider loads. */
-export class GridProviderLoading {
+export class ProviderLoading {
     private _services: IGridServiceRegistry;
     private _hideLoading?: () => void;
 
-    constructor(parameters: IGridProviderLoadingParameters) {
+    constructor(parameters: IProviderLoadingParameters) {
         this._services = parameters.services;
         this._services.observe('provider', provider => this._onProviderAvailable(provider));
     }

@@ -2,14 +2,16 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { css } from "@fluentui/react";
 import { IColumn } from "@talxis/client-libraries";
 import { useCompact } from "@ui";
-import { IDatasetControlUiQuickFindComponents, IDatasetControlUiQuickFindLabels, DatasetControlUiQuickFindComponents } from "./components";
-import { DatasetControlUiQuickFindCallout } from "./callout";
-import { DatasetControlUiQuickFindCompactButton } from "./compact-button";
+import { IQuickFindComponents, IQuickFindLabels, QuickFindComponents } from "./components";
+import { FindCallout } from "./callout";
+import { CompactButton } from "./compact-button";
 import { useDatasetControlHeader } from "../header/context";
-import { getDatasetControlUiQuickFindStyles } from "./styles";
+import { getQuickFindStyles } from "./styles";
+import { FindBox } from "./box";
+import { TextField } from "./text-field";
 
 /** Props for the quick find, as plain UI. */
-export interface IDatasetControlUiQuickFindProps {
+export interface IQuickFindProps {
     /** The query in the field. */
     value: string;
     /** Shown while the field is empty. */
@@ -21,7 +23,7 @@ export interface IDatasetControlUiQuickFindProps {
     /** Disables the field. */
     disabled?: boolean;
     /** The callout's strings. */
-    labels: IDatasetControlUiQuickFindLabels;
+    labels: IQuickFindLabels;
     /** Called with what the user typed. */
     onChange: (value: string) => void;
     /** Called on Enter and by the search button. */
@@ -29,19 +31,18 @@ export interface IDatasetControlUiQuickFindProps {
     /** Called by the clear button. */
     onClear: () => void;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiQuickFindComponents>;
+    components?: Partial<IQuickFindComponents>;
 }
 
-/** A search field, and a callout explaining how it matches while the field is focused; a search button while compact. */
-export const DatasetControlUiQuickFind = (props: IDatasetControlUiQuickFindProps) => {
-    const components = { ...DatasetControlUiQuickFindComponents, ...props.components };
+const QuickFindRoot = (props: IQuickFindProps) => {
+    const components = { ...QuickFindComponents, ...props.components };
     const rootRef = useRef<HTMLDivElement>(null);
     const [isCalloutVisible, setIsCalloutVisible] = useState(false);
     const isCompact = useCompact();
     const [isExpanded, setIsExpanded] = useState(false);
     const header = useDatasetControlHeader();
     const isTakingOver = isCompact && isExpanded;
-    const styles = useMemo(() => getDatasetControlUiQuickFindStyles(isTakingOver), [isTakingOver]);
+    const styles = useMemo(() => getQuickFindStyles(isTakingOver), [isTakingOver]);
 
     useEffect(() => {
         if (!isCompact) {
@@ -70,7 +71,7 @@ export const DatasetControlUiQuickFind = (props: IDatasetControlUiQuickFindProps
     if (isCompact && !isExpanded) {
         return components.onRender({
             className: styles.compactQuickFind,
-            children: <DatasetControlUiQuickFindCompactButton
+            children: <CompactButton
                 text={props.placeholder}
                 hasValue={!!props.value}
                 disabled={props.disabled || props.columns.length === 0}
@@ -98,7 +99,7 @@ export const DatasetControlUiQuickFind = (props: IDatasetControlUiQuickFindProps
                 onClick: () => setIsCalloutVisible(true),
                 onBlur: () => setIsCalloutVisible(false),
             })}
-            {isCalloutVisible && (props.columns.length > 0 || props.isLikeQuery) && <DatasetControlUiQuickFindCallout
+            {isCalloutVisible && (props.columns.length > 0 || props.isLikeQuery) && <FindCallout
                 anchor={rootRef}
                 columns={props.columns}
                 isLikeQuery={props.isLikeQuery}
@@ -108,3 +109,15 @@ export const DatasetControlUiQuickFind = (props: IDatasetControlUiQuickFindProps
         </>,
     });
 };
+
+/** A search field, and a callout explaining how it matches while the field is focused; a search button while compact. */
+export const QuickFind = Object.assign(QuickFindRoot, {
+    /** The box around the field. */
+    Box: FindBox,
+    /** The search field. */
+    TextField,
+    /** The callout that explains how the search matches. */
+    Callout: FindCallout,
+    /** The search button drawn while the quick find is compact. */
+    CompactButton,
+});

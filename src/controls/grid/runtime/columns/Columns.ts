@@ -2,13 +2,13 @@ import { CellDoubleClickedEvent, ColDef, Column, EditableCallbackParams, Process
 import { DataProvider, DataTypes, EventEmitter, IColumn, IDataProvider, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import deepEqual from 'fast-deep-equal/es6';
 import { HookRegistry, IAlignment, IEventSubscriber, IHookPoint } from "@core";
-import { CellFieldRenderer } from "../../adapters/cells/field-cell-renderer/CellFieldRenderer";
+import { FieldRenderer } from "../../adapters/cell/field-renderer/FieldRenderer";
 import { IGridField } from "../fields";
-import { ColumnHeaderRenderer } from "../../adapters/column-header/ColumnHeaderRenderer";
+import { HeaderRenderer } from "../../adapters/column-header/renderer/HeaderRenderer";
 import { IGridColDef, IGridColumnContext } from "./colDef";
 import { IGridServiceRegistry } from "..";
-import { GridColumnHeaders, IGridColumnHeaders } from "../../adapters/column-header/root/GridColumnHeaders";
-import { CellEmptyRenderer } from "../../adapters/cells/empty-cell-renderer/CellEmptyRenderer";
+import { ColumnHeaders, IColumnHeaders } from "../../adapters/column-header/root/ColumnHeaders";
+import { EmptyRenderer } from "../../adapters/cell/empty-renderer/EmptyRenderer";
 
 /** What a column is worth when it does not say. */
 export const DEFAULT_COLUMN_WIDTH = 200;
@@ -24,28 +24,28 @@ const MIN_SCROLLING_WIDTH = 50;
 /** A hook over the column definitions the grid is about to be given. */
 export type GridColumnDefinitionsHook = (columnDefs: ColDef<IRecord>[]) => void;
 
-export interface IGridColumnsParameters {
+export interface IColumnsParameters {
     services: IGridServiceRegistry;
 }
 
-export interface IGridColumnsEvents {
+export interface IColumnsEvents {
     /** A record's cell was double-clicked, whether or not the record then opens. */
     onCellDoubleClicked: (record: IRecord, columnName: string) => void;
     /** The user resized or moved a column, and the provider holds the result. */
     onColumnsChanged: (columns: IColumn[]) => void;
 }
 
-export interface IGridColumnsHooks {
+export interface IColumnsHooks {
     /** The column definitions. */
     readonly columnDefinitions: IHookPoint<GridColumnDefinitionsHook>;
 }
 
 /** The columns the grid gives AG Grid. */
-export interface IGridColumns {
-    readonly events: IEventSubscriber<IGridColumnsEvents>;
+export interface IColumns {
+    readonly events: IEventSubscriber<IColumnsEvents>;
     /** What a column header offers, assembled from what the modules added. */
-    readonly headers: IGridColumnHeaders;
-    readonly hooks: IGridColumnsHooks;
+    readonly headers: IColumnHeaders;
+    readonly hooks: IColumnsHooks;
     /** Makes a column bound to no provider column, with the grid's defaults; `colDef` wins. */
     createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef;
     /** The definitions the grid is to be given, after every module has had its say. */
@@ -54,21 +54,21 @@ export interface IGridColumns {
     updateColumns(update: (column: IColumn) => IColumn): void;
 }
 
-export class GridColumns implements IGridColumns {
+export class Columns implements IColumns {
     private _services: IGridServiceRegistry;
     public readonly hooks = {
         columnDefinitions: new HookRegistry<GridColumnDefinitionsHook>(),
     };
-    private _headers: IGridColumnHeaders;
-    public readonly events: IEventEmitter<IGridColumnsEvents> = new EventEmitter<IGridColumnsEvents>();
+    private _headers: IColumnHeaders;
+    public readonly events: IEventEmitter<IColumnsEvents> = new EventEmitter<IColumnsEvents>();
 
-    constructor(parameters: IGridColumnsParameters) {
+    constructor(parameters: IColumnsParameters) {
         this._services = parameters.services;
-        this._headers = new GridColumnHeaders({ services: parameters.services });
+        this._headers = new ColumnHeaders({ services: parameters.services });
         this._services.get('grid').hooks.agGridInitialOptions.add(result => result.options.processUnpinnedColumns = this._onProcessUnpinnedColumns);
     }
 
-    public get headers(): IGridColumnHeaders {
+    public get headers(): IColumnHeaders {
         return this._headers;
     }
 
@@ -105,8 +105,8 @@ export class GridColumns implements IGridColumns {
         const editing = this._services.get('grid').modules.find('editing');
         return {
             headerName: '',
-            headerComponent: ColumnHeaderRenderer,
-            cellRenderer: CellEmptyRenderer,
+            headerComponent: HeaderRenderer,
+            cellRenderer: EmptyRenderer,
             valueGetter: () => null,
             valueFormatter: () => '',
             suppressKeyboardEvent: (params: SuppressKeyboardEventParams<IRecord>) => this._isKeyTheControlsOwn(params),
@@ -142,8 +142,8 @@ export class GridColumns implements IGridColumns {
             suppressKeyboardEvent: (params: SuppressKeyboardEventParams<IRecord>) => this._isKeyTheControlsOwn(params),
             suppressHeaderKeyboardEvent: (params: SuppressHeaderKeyboardEventParams<IRecord>) => this._isKeyTheHeadersOwn(params),
             equals: (valueA: any, valueB: any) => deepEqual(valueA ?? null, valueB ?? null),
-            headerComponent: ColumnHeaderRenderer,
-            cellRenderer: CellFieldRenderer,
+            headerComponent: HeaderRenderer,
+            cellRenderer: FieldRenderer,
             valueGetter: (params: ValueGetterParams<IRecord>) => this._getValue(params.data, column.name),
             valueFormatter: (params: ValueFormatterParams<IRecord>) => this._getFormattedValue(params.data, column.name),
             onCellDoubleClicked: (event: CellDoubleClickedEvent<IRecord>) => this._onCellDoubleClick(event),

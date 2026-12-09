@@ -1,7 +1,8 @@
-import { DatasetControlUi, IDatasetControlUiHeaderComponents } from "../../ui";
+import { IHeaderComponents } from "../../ui/header";
 import { useDatasetControl } from "../root/context";
-import { HeaderStart } from "./HeaderStart";
-import { HeaderEnd } from "./HeaderEnd";
+import { DatasetControlUi } from "../../ui";
+import { HeaderStart } from "./start";
+import { HeaderEnd } from "./end";
 
 /** Props for `DatasetControl.Header`. */
 export interface IHeaderProps {
@@ -10,13 +11,18 @@ export interface IHeaderProps {
     /** Added to the header's box. */
     className?: string;
     /** Replacements for the header's slots. */
-    components?: Partial<IDatasetControlUiHeaderComponents>;
+    components?: Partial<IHeaderComponents>;
 }
 
-const HeaderRow = (props: IHeaderProps) => {
+const HeaderRoot = (props: IHeaderProps) => {
     const runtime = useDatasetControl();
     return <DatasetControlUi.Header isPadded={runtime.getHeight() === '100%'} {...props} />;
 };
 
 /** The row above the records, with `Start` and `End` regions for its parts. */
-export const Header = Object.assign(HeaderRow, { Start: HeaderStart, End: HeaderEnd });
+export const Header = Object.assign(HeaderRoot, {
+    /** The header's left region, such as for the view switcher. */
+    Start: HeaderStart,
+    /** The header's right region, such as for the ribbon, Edit columns and the quick find. */
+    End: HeaderEnd,
+});

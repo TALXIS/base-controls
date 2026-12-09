@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, DATASET_CONTROL_RIBBON_COMMAND_IDS, IDatasetControl } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, DATASET_CONTROL_RIBBON_COMMAND_IDS, IDatasetControl } from '@talxis/base-controls'
 import { loadTasks, markDone } from './tasks'
 
 const onSetup = (control: IDatasetControl) => {
@@ -23,6 +23,6 @@ const GridExample = () => <DatasetControl onLoad={loadTasks} onSetup={onSetup} h
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
 </DatasetControl>

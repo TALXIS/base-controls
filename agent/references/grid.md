@@ -1,12 +1,12 @@
 # Grid
 
-`Grid` draws the records of the surrounding `DatasetControl`'s provider as AG Grid rows, each value drawn and edited by the control for its data type. Every feature beyond showing rows is a **module** in `modules`; your code changes what the grid decides through **hooks** on its **services** and modules. Use `ClientSideGrid` by default, `ServerSideGrid` for big grouped data.
+`Grid` draws the records of the surrounding `DatasetControl`'s provider as AG Grid rows, each value drawn and edited by the control for its data type. Every feature beyond showing rows is a **module** in `modules`; your code changes what the grid decides through **hooks** on its **services** and modules. Use `Grid.ClientSide` by default, `Grid.ServerSide` for big grouped data.
 
 ## Imports
 
 All from `@talxis/base-controls` unless noted.
 
-- Components: `Grid` (namespace + bare grid), `ClientSideGrid`, `ServerSideGrid`, `EditingCell`, `GridValueRenderer`, `OptionSetRenderer`, module cells (see Parts).
+- Components: `Grid` (namespace + bare grid), `Grid.ClientSide`, `Grid.ServerSide`, `Grid.Editing.Cell`, `Grid.ValueRenderer`, `Grid.Ui.ValueRenderer.OptionSet`, module cells (see Parts).
 - Module factories: `createClientSideRowModelModule`, `createServerSideRowModelModule`, `createEditingModule`, `createRowSelectionModule`, `createCellSelectionModule`, `createClipboardModule`, `createSortingModule`, `createFilteringModule`, `createGroupingModule`, `createAggregationModule`, `createLicenseModule`.
 - React hooks: `useGridService`, `useGridServices`, `useGridModule`, `useGridCell`, `useGridField`, `useGridColumnHeader`.
 - Constants: `GRID_MODULE_PRIORITY`, `GRID_MODULE_CELL_THEME_PRIORITY`, `RECORD_SAVE_COLUMN_KEY`, `RECORD_LOCK_COLUMN_KEY`, `LOCKED_RECORD_ROW_CLASS`, `SELECTION_COLUMN_KEY`, `GROUP_EXPANSION_COLUMN_KEY`, `DEFAULT_COLUMN_WIDTH` (200).
@@ -21,8 +21,7 @@ All from `@talxis/base-controls` unless noted.
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import {
-    App, ClientSideGrid, createEditingModule, createFilteringModule, createSortingModule,
-    DatasetControl, IDatasetControlStore,
+    Grid, App, createEditingModule, createFilteringModule, createSortingModule, DatasetControl, IDatasetControlStore,
 } from '@talxis/base-controls';
 import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data';
 
@@ -59,7 +58,7 @@ const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors modules={[createEditingModule(), createSortingModule(), createFilteringModule()]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createEditingModule(), createSortingModule(), createFilteringModule()]} />
     </DatasetControl.Body>
 </DatasetControl>;
 
@@ -72,8 +71,8 @@ ReactDOM.render(<App><Deals /></App>, document.getElementById('root'));
 
 | Component | Row model | Use when |
 |---|---|---|
-| `ClientSideGrid` | Prepends `createClientSideRowModelModule()` to `modules` | Default. All rows of the provider's page at once; when grouped, every group's records are fetched after each load. |
-| `ServerSideGrid` | Prepends `createServerSideRowModelModule()` (**Enterprise**) | Grouping by a column with many values or into big groups: a group's records are fetched when it opens (loading row, then records or an error row). |
+| `Grid.ClientSide` | Prepends `createClientSideRowModelModule()` to `modules` | Default. All rows of the provider's page at once; when grouped, every group's records are fetched after each load. |
+| `Grid.ServerSide` | Prepends `createServerSideRowModelModule()` (**Enterprise**) | Grouping by a column with many values or into big groups: a group's records are fetched when it opens (loading row, then records or an error row). |
 | `Grid` | None: `modules` **must** contain one row model module | You build the module list yourself. Without one the mount fails: *"The grid needs a row model module…"*. |
 
 Ungrouped, both show the provider's current page. A group fetches at most 5,000 records through its own child provider (`getParentDataProvider()` is set).
@@ -135,7 +134,7 @@ Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetC
 | `surfaces` | `hooks.surfaces`, `getSurfaces()`. |
 | `gridTheme` | `hooks.theme`, `hooks.styles`, `getAgTheme()`, `getStyles()`. Read once at mount. |
 | `state` | `IStateStore` under `stateKey`: `get<T>(key)`, `set<T>(key, value)`, `delete(key)`. |
-| `settings` | `IGridSettings`: `isNavigationEnabled()`, `isZebraEnabled()`, `isOptionSetColorsEnabled()`, `getDefaultRowHeight()`, `getMaxVisibleRows()`, `getHeight()`. |
+| `settings` | `ISettings`: `isNavigationEnabled()`, `isZebraEnabled()`, `isOptionSetColorsEnabled()`, `getDefaultRowHeight()`, `getMaxVisibleRows()`, `getHeight()`. |
 | `keyboard` | `onKeyDown(handler) => remove` (before AG Grid), `getKeyBeingPressed()`. |
 | `viewport` | `getScrollTop()`, `setScrollTop(top)`, `getScrollElement()`, `getHeaderHeight()`. |
 | `theme`, `pcfContext`, `grid`, `datasetControl` | Fluent `ITheme`, PCF context, the `IGrid`, the surrounding `IDatasetControl`. |
@@ -151,9 +150,9 @@ Row node id = `record.getRecordId()`; `node.data` is the `IRecord`.
 | `useGridService(key)` | The service; `gridApi`/`gridRoot` may be `undefined` first and re-render once provided. Not reactive to the service's state. |
 | `useGridServices<TMap>()` | The registry, typed with your own service map. |
 | `useGridModule(name)` | Module instance; **throws** if the grid lacks the module. |
-| `useGridCell()` | `IGridCell` inside `Grid.Cell.Root` (throws elsewhere); re-renders on value change/save and `cell.render()`: `getRecord()`, `getColumnName()`, `getColDef()`, `getNode()`, `getTheme().get()`, `isLoading()`, `isLocked()`, `isBeingEdited()`, `startEditing()`, `finishEditing()`, `getField()`, `render()`. |
+| `useGridCell()` | `ICell` inside `Grid.Cell.Root` (throws elsewhere); re-renders on value change/save and `cell.render()`: `getRecord()`, `getColumnName()`, `getColDef()`, `getNode()`, `getTheme().get()`, `isLoading()`, `isLocked()`, `isBeingEdited()`, `startEditing()`, `finishEditing()`, `getField()`, `render()`. |
 | `useGridField()` | `IGridField \| undefined` inside `Grid.Cell.Field`. |
-| `useGridColumnHeader()` | `IGridColumnHeader` inside `Grid.ColumnHeader.Root` (throws elsewhere): `getColumn()` (`undefined` for unbound), `getColDef()`, `getName()`, `getTitle()`, `isRequired()`, `getAdornments(placement?)`, `openMenu()`, `closeMenu()`, `events.onMenuVisibilityChanged`. |
+| `useGridColumnHeader()` | `IColumnHeader` inside `Grid.ColumnHeader.Root` (throws elsewhere): `getColumn()` (`undefined` for unbound), `getColDef()`, `getName()`, `getTitle()`, `isRequired()`, `getAdornments(placement?)`, `openMenu()`, `closeMenu()`, `events.onMenuVisibilityChanged`. |
 
 ### Columns
 
@@ -178,7 +177,7 @@ Editors (editing module): text box, multi-line, number, duration, date picker, o
 
 Always spread `context` when changing it. Columns added by modules: `RECORD_SAVE_COLUMN_KEY` (`'recordSaveStatus'`, editing; removed when row selection draws the status in its checkbox cell), `RECORD_LOCK_COLUMN_KEY` (`'recordLock'`, editing; hidden until a row is locked), `SELECTION_COLUMN_KEY` (`'__checkbox__virtual'`, row selection, pinned first), `GROUP_EXPANSION_COLUMN_KEY` (`'groupExpansion'`, grouping, only while grouped).
 
-### Control parameters read by `GridValueRenderer`
+### Control parameters read by `Grid.ValueRenderer`
 
 Set as `{ raw: … }` in `context.control.parameters` or `result.control.parameters` of the `control` hook: `Placeholder` (empty text, default `---`), `PrefixIcon`/`SuffixIcon` (Fluent `IIconProps`), `IsPrimaryColumn`, `EnableNavigation`, `EnableOptionSetColors`, `IsMultiline` (wraps up to 6 lines), `ColumnAlignment`. It reads the value from `Record`/`Column`, so setting `value` changes nothing. Editors take their own control's parameters.
 
@@ -306,25 +305,28 @@ Grid, service and module listeners die with the mount; the provider outlives it:
 
 ### Parts (`Grid.*`)
 
-- `Grid.Cell`: `Renderer`, `EmptyRenderer`, `Root` (AG Grid params + `takesInput?`; outermost, cannot nest), `Theme` (`theme?`), `Container`, `Loading`, `LockIcon`, `Control`, `ColumnControl`, `Commands`, `FieldError`, `ResizeGrip`, `Field` (`{ record, name }`, binds `useGridField`), `NestedRoot`, `LegacyNestedControl`, `Ui` (plain `CellUi` parts).
+- `Grid.ClientSide`, `Grid.ServerSide`: the grid with its row model (see Components and row models).
+- `Grid.Cell`: `Renderer`, `EmptyRenderer`, `FieldRenderer`, `Root` (AG Grid params + `takesInput?`; outermost, cannot nest), `Theme` (`theme?`), `Container`, `Loading`, `LockIcon`, `Control`, `ColumnControl`, `Commands`, `FieldError`, `ResizeGrip`, `Field` (`{ record, name }`, binds `useGridField`), `NestedRoot`, `LegacyNestedControl`.
   `Grid.Cell.Renderer` composes: `Root > Theme > [ResizeGrip] > Container > Loading > (LockIcon, Control > ColumnControl, Commands, FieldError)`. Provider columns use it wrapped in `Field`.
-- `Grid.ColumnHeader`: `Renderer`, `Root`, `Theme`, `Container`, `Prefix`, `Content`, `Label`, `RequiredMarker`, `Suffix`, `Menu` (sibling of `Container`), `Ui`. `Grid.Overlay.EmptyState`; `Grid.Row.{Loading, Error, Ui}`.
-- `EditingCell.Editor`: the editor cell (`Root takesInput > Theme > [ResizeGrip] > Container > Loading > Control > ColumnControl`).
-- Module cells (drawn by the modules; usable in your own renderers): `GroupCell`, `AggregateCell`, `TotalCell`, `SelectionCell`, `SelectionHeader`, `GroupExpansionHeader`, `RecordSaveIndicatorCell`, `RecordSaveSelectionCell`, `RecordLockIndicatorCell`; each takes `{ theme?, components? }`.
-- `GridValueRenderer`: PCF-style control `{ context, parameters: IGridValueRendererParameters, className?, components?: Partial<ICellUiValueRendererComponents> }`.
-- `OptionSetRenderer`: `{ options: { label, value?, color? }[], alignment?, components?: { onRender, onRenderOption } }` — standalone coloured tags.
+- `Grid.ColumnHeader`: `Renderer`, `Root`, `Theme`, `Container`, `Prefix`, `Content`, `Label`, `RequiredMarker`, `Suffix`, `Menu` (sibling of `Container`). `Grid.Overlay.EmptyState`; `Grid.Row.{Loading, Error}`; `Grid.Surfaces`.
+- `Grid.Editing.Cell.Editor`: the editor cell (`Root takesInput > Theme > [ResizeGrip] > Container > Loading > Control > ColumnControl`); `Grid.Editing.Cell.FieldEditor` binds it to a field.
+- Module cells (drawn by the modules; usable in your own renderers): `Grid.Grouping.Cell`, `Grid.Aggregation.AggregateCell`, `Grid.Aggregation.TotalCell`, `Grid.RowSelection.Cell`, `Grid.RowSelection.Header`, `Grid.Grouping.ExpansionHeader`, `Grid.Editing.RecordSaveIndicatorCell`, `Grid.Editing.RecordSaveSelectionCell`, `Grid.Editing.RecordLockIndicatorCell`; each takes `{ theme?, components? }`. Other module parts: `Grid.Grouping.Count`, `Grid.Aggregation.TotalValue`, `Grid.RowSelection.Checkbox`, `Grid.Filtering.{Callout, CalloutHost, DatasetColumnFiltering}`, `Grid.Editing.{RecordSaveIndicator, RecordLockIcon}`.
+- `Grid.ValueRenderer`: PCF-style control `{ context, parameters: IGridValueRendererParameters, className?, components? }`.
+- `Grid.Ui`: the plain UI, no grid behind it. `Grid.Ui.Cell.*`, `Grid.Ui.ColumnHeader.*`, `Grid.Ui.Row.*` mirror the adapters; `Grid.Ui.ValueRenderer` with `AffixIcon`, `Text`, `Link`, `Lookup`, `File`, `OptionSet` (+ `Option`). A module's plain UI is `Grid.<Module>.Ui` (`Grid.Grouping.Ui.Toggle`, `Grid.Filtering.Ui.Callout`, `Grid.Sorting.Ui.Icon`…).
+- Each slot default is a part too: `Grid.Ui.Cell.Commands.CommandBar`, `Grid.Ui.Row.Error.MessageBar`, `Grid.Grouping.Ui.Toggle.Button`. Render it with changed props instead of calling a `…Components` object.
+- `Grid.Ui.ValueRenderer.OptionSet`: `{ options: { label, value?, color? }[], alignment?, components?: { onRender, onRenderOption } }` — standalone coloured tags.
 
 ### Slots
 
-Slots are `Partial` objects merged over defaults. Pass a column's slots through its definition: `cellRendererParams: { theme?, components: ICellRendererComponents }`, `cellEditorParams: { theme?, components: ICellEditorComponents }`, `headerComponentParams: { theme?, components: IColumnHeaderRendererComponents }`.
+Slots are `Partial` objects merged over defaults. Pass a column's slots through its definition: `cellRendererParams: { theme?, components: IGridCellRendererComponents }`, `cellEditorParams: { theme?, components: React.ComponentProps<typeof Grid.Editing.Cell.Editor>['components'] }`, `headerComponentParams: { theme?, components: React.ComponentProps<typeof Grid.ColumnHeader.Renderer>['components'] }`.
 
 | Where | Key → slots |
 |---|---|
-| Grid `components` (`IGridComponents`) | `overlays.emptyState` → `onRender`, `onRenderIcon`, `onRenderText` (`IDatasetControlUiEmptyStateComponents`); `rows.loading` → `onRender(props)`; `rows.error` → `onRender({ className, message })` |
-| `ICellRendererComponents` | `columnControl.onRender(props: IGridValueRenderer, defaultRender)` (only slot with `defaultRender`); `control`, `container` → `onRender(divProps)`; `loading.onRender({ className, isLoading, children })`; `resizeGrip` → `onRender`, `onRenderGrip`; `commands` → `onRender`, `onRenderCommandBar({ className, commands, overflowCommands, imageIconClassName })`; `fieldError` → `onRenderOutline(divProps)` (keep its `className`), `onRenderIcon({ className, message })`; `lockIcon.onRender({ className, message? })` |
-| `ICellEditorComponents` | `resizeGrip`, `container`, `loading`, `control`, `columnControl` |
-| `ICellUiValueRendererComponents` (`GridValueRenderer`) | `onRender`, `onRenderText`, `onRenderLink`, `onRenderLookup`, `onRenderFile`, `options` (`OptionSetRenderer` slots), `affixIcon` |
-| `IColumnHeaderRendererComponents` | `container.onRender({ className, title?, children, onOpenMenu })`, `prefix`/`suffix`/`content` → `onRender(divProps)`, `label.onRender({ className, text? })`, `requiredMarker.onRender`, `menu.onRender({ className, groups, anchor?, onDismiss })` |
+| Grid `components` (`IGridComponents`) | `overlays.emptyState` → `onRender`, `onRenderIcon`, `onRenderText` (`ComponentProps<typeof DatasetControl.Ui.EmptyState>['components']`); `rows.loading` → `onRender(props)`; `rows.error` → `onRender({ className, message })` |
+| `IGridCellRendererComponents` | `columnControl.onRender(props: IGridValueRenderer, defaultRender)` (only slot with `defaultRender`); `control`, `container` → `onRender(divProps)`; `loading.onRender({ className, isLoading, children })`; `resizeGrip` → `onRender`, `onRenderGrip`; `commands` → `onRender`, `onRenderCommandBar({ className, commands, overflowCommands, imageIconClassName })`; `fieldError` → `onRenderOutline(divProps)` (keep its `className`), `onRenderIcon({ className, message })`; `lockIcon.onRender({ className, message? })` |
+| `React.ComponentProps<typeof Grid.Editing.Cell.Editor>['components']` | `resizeGrip`, `container`, `loading`, `control`, `columnControl` |
+| `React.ComponentProps<typeof Grid.ValueRenderer>['components']` | `onRender`, `onRenderText`, `onRenderLink`, `onRenderLookup`, `onRenderFile`, `options` (`Grid.Ui.ValueRenderer.OptionSet` slots), `affixIcon` |
+| `React.ComponentProps<typeof Grid.ColumnHeader.Renderer>['components']` | `container.onRender({ className, title?, children, onOpenMenu })`, `prefix`/`suffix`/`content` → `onRender(divProps)`, `label.onRender({ className, text? })`, `requiredMarker.onRender`, `menu.onRender({ className, groups, anchor?, onDismiss })` |
 | `createSortingModule({ components })` | `sortIcon.onRenderIcon({ descending })` |
 | `createFilteringModule({ components })` | `filterIcon.onRenderIcon()`; `filterCallout` → `onRender(IUiCalloutRenderProps)`, `header.{onRender, onRenderTitle({ className, text }), onRenderCloseButton({ className, onClose })}` |
 | `createGroupingModule({ components })` | `groupingIcon.onRenderIcon()`; `groupCell` → `container`, `loading`, `control`, `columnControl`, `commands`, `toggle.{onRender, onRenderButton({ className, isExpanded, text?, onToggle })}`, `count.onRender({ className, count })` |
@@ -449,9 +451,9 @@ probability.cellRendererParams = { components: { columnControl: { onRender: (pro
 
 **Change what the default draws** (`defaultRender` takes changed `IGridValueRenderer` props: `parameters.PrefixIcon`/`SuffixIcon` `{ raw: IIconProps | null }`, `Placeholder`, `IsMultiline`…)
 ```tsx
-import type { ICellRendererComponents, IGrid } from '@talxis/base-controls'
+import type { IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
 
-const warnBelow1000: ICellRendererComponents = {
+const warnBelow1000: IGridCellRendererComponents = {
     columnControl: {
         onRender: (props, defaultRender) => Number(props.parameters.Record.raw.getValue('value')) >= 1000
             ? defaultRender(props)
@@ -472,7 +474,7 @@ const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}><Gri
 const Weighted = () => {
     const record = useGridCell().getRecord();
     const text = usePcfContext().formatting.formatCurrency(Number(record.getValue('value')) * Number(record.getValue('probability')) / 100, 2);
-    return <Grid.Cell.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />;
+    return <Grid.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />;
 };
 columns.hooks.columnDefinitions.add(defs => defs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted', initialWidth: 140, cellRenderer: WeightedCell, valueGetter: p => p.data ? Number(p.data.getValue('value')) : null, context: { alignment: 'right' } })));
 ```
@@ -497,7 +499,7 @@ const loadPipeline = async (): Promise<IDatasetControlStore> => {
     store.provider.aggregation.addAggregation({ columnName: 'value', alias: 'value_sum', aggregationFunction: 'sum' });
     return store;
 };
-//<ClientSideGrid modules={[createGroupingModule({ defaultExpandedLevel: 0 }), createAggregationModule()]} />
+//<Grid.ClientSide modules={[createGroupingModule({ defaultExpandedLevel: 0 }), createAggregationModule()]} />
 ```
 
 **Refuse selecting closed rows**: `grid.modules.observe('rowSelection', s => s.hooks.selectRecords.add((selection, { provider }) => { selection.recordIds = selection.recordIds.filter(id => !isClosed(provider.getRecordsMap()[id])); }))`.
@@ -506,7 +508,7 @@ const loadPipeline = async (): Promise<IDatasetControlStore> => {
 
 **AG Grid option toggled at runtime**: `grid.hooks.agGridOptions.add(result => { result.options.suppressMovableColumns = !isUnlockedRef.current; })`, then `grid.refreshAgGridOptions()` when it changes.
 
-**Change a mount-only prop**: `<ClientSideGrid key={String(autoSave)} modules={[createEditingModule({ enableAutoSave: autoSave })]} stateKey='deals' />`.
+**Change a mount-only prop**: `<Grid.ClientSide key={String(autoSave)} modules={[createEditingModule({ enableAutoSave: autoSave })]} stateKey='deals' />`.
 
 ## Pitfalls
 

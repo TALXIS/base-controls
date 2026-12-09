@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { ITheme } from "@theme";
 
-export const getRecordSaveUiErrorCalloutHeaderStyles = (theme: ITheme) => mergeStyleSets({
+export const getCalloutHeaderStyles = (theme: ITheme) => mergeStyleSets({
     header: {
         display: 'flex',
         alignItems: 'center',

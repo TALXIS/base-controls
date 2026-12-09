@@ -1,10 +1,11 @@
 import { useMemo } from "react";
 import { useCompact } from "@ui";
-import { DatasetControlUiHeaderButtonComponents, IDatasetControlUiHeaderButtonComponents } from "./components";
-import { getDatasetControlUiHeaderButtonStyles } from "./styles";
+import { HeaderButtonComponents, IHeaderButtonComponents } from "./components";
+import { getHeaderButtonStyles } from "./styles";
+import { CommandButton } from "./command-button";
 
 /** Props for a button in the header. */
-export interface IDatasetControlUiHeaderButtonProps {
+export interface IHeaderButtonProps {
     /** The button's text. */
     text: string;
     /** The Fluent icon's name. */
@@ -12,13 +13,12 @@ export interface IDatasetControlUiHeaderButtonProps {
     onClick: () => void;
     disabled?: boolean;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiHeaderButtonComponents>;
+    components?: Partial<IHeaderButtonComponents>;
 }
 
-/** A button in the header; only its icon, with the text as a tooltip, while compact. */
-export const DatasetControlUiHeaderButton = (props: IDatasetControlUiHeaderButtonProps) => {
-    const components = { ...DatasetControlUiHeaderButtonComponents, ...props.components };
-    const styles = useMemo(() => getDatasetControlUiHeaderButtonStyles(), []);
+const HeaderButtonRoot = (props: IHeaderButtonProps) => {
+    const components = { ...HeaderButtonComponents, ...props.components };
+    const styles = useMemo(() => getHeaderButtonStyles(), []);
     const isCompact = useCompact();
     return components.onRender({
         className: styles.datasetControlHeaderButton,
@@ -29,3 +29,8 @@ export const DatasetControlUiHeaderButton = (props: IDatasetControlUiHeaderButto
         onClick: props.onClick,
     });
 };
+
+/** A button in the header; only its icon, with the text as a tooltip, while compact. */
+export const HeaderButton = Object.assign(HeaderButtonRoot, {
+    CommandButton,
+});

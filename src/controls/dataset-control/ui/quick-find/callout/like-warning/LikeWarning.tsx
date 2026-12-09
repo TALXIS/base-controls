@@ -1,16 +1,17 @@
 import { useMemo } from "react";
-import { DatasetControlUiQuickFindLikeWarningComponents, IDatasetControlUiQuickFindLikeWarningComponents } from "./components";
-import { getDatasetControlUiQuickFindLikeWarningStyles } from "./styles";
+import { LikeWarningComponents, ILikeWarningComponents } from "./components";
+import { getLikeWarningStyles } from "./styles";
+import { WarningIcon } from "./icon";
+import { WarningText } from "./text";
 
-export interface IDatasetControlUiQuickFindLikeWarningProps {
+export interface ILikeWarningProps {
     text: string;
-    components?: Partial<IDatasetControlUiQuickFindLikeWarningComponents>;
+    components?: Partial<ILikeWarningComponents>;
 }
 
-/** Shown while the query starts with a wildcard. */
-export const DatasetControlUiQuickFindLikeWarning = (props: IDatasetControlUiQuickFindLikeWarningProps) => {
-    const styles = useMemo(() => getDatasetControlUiQuickFindLikeWarningStyles(), []);
-    const components = { ...DatasetControlUiQuickFindLikeWarningComponents, ...props.components };
+const LikeWarningRoot = (props: ILikeWarningProps) => {
+    const styles = useMemo(() => getLikeWarningStyles(), []);
+    const components = { ...LikeWarningComponents, ...props.components };
     return components.onRender({
         className: styles.likeWarning,
         children: <>
@@ -19,3 +20,11 @@ export const DatasetControlUiQuickFindLikeWarning = (props: IDatasetControlUiQui
         </>,
     });
 };
+
+/** Shown while the query starts with a wildcard. */
+export const LikeWarning = Object.assign(LikeWarningRoot, {
+    /** The warning icon. */
+    Icon: WarningIcon,
+    /** The warning text. */
+    Text: WarningText,
+});

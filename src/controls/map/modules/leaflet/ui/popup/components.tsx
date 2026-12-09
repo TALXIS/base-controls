@@ -1,17 +1,18 @@
-import { Popup } from "react-leaflet";
+import { PopupWindow } from "./window";
 
 /** What the popup is handed. */
-export interface ILeafletUiPopupRenderProps {
+export interface IPopupRenderProps {
     className: string;
     children?: React.ReactNode;
 }
 
 /** The replaceable pieces of the popup. */
-export interface ILeafletUiPopupComponents {
-    onRender: (props: ILeafletUiPopupRenderProps) => JSX.Element | null;
+export interface IPopupComponents {
+    /** Defaults to `Map.Leaflet.Ui.Popup.Window`. */
+    onRender: (props: IPopupRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ILeafletUiPopupComponents}. */
-export const LeafletUiPopupComponents: ILeafletUiPopupComponents = {
-    onRender: props => <Popup className={props.className} closeButton={false}>{props.children}</Popup>,
+/** The defaults for {@link IPopupComponents}. */
+export const PopupComponents: IPopupComponents = {
+    onRender: props => <PopupWindow {...props} />,
 };

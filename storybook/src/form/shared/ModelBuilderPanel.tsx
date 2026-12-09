@@ -15,7 +15,7 @@ import {
 } from "@fluentui/react"
 import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/base-controls/data"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ClientSideGrid, createRowSelectionModule, DatasetControl, FormRibbonComponents, IRibbonCommand, IUiCommand, Panel, RibbonUiCommandBarComponents } from "@talxis/base-controls"
+import { Grid, createRowSelectionModule, DatasetControl, IRibbonCommand, IUiCommand, Panel, Ribbon } from "@talxis/base-controls"
 import { usePcfContext } from "@talxis/base-controls"
 import { createMemoryRecord, Form, useField } from "@talxis/base-controls"
 import { IModelOption, TSupportedModelDataType, createModelColumn, getModelTypeDefinition, modelTypeDefinitions } from "./modelDefinition"
@@ -714,7 +714,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                         <DatasetControl.Header.Start>
                             <DatasetControl.Ribbon
                                 onLoad={loadFieldCommands}
-                                components={{ commandBar: { onRender: props => RibbonUiCommandBarComponents.onRender({ ...props, commands: [addFieldCommand, ...props.commands] }) } }} />
+                                components={{ commandBar: { onRender: props => <Ribbon.Ui.CommandBar.Commands {...props} commands={[addFieldCommand, ...props.commands]} /> } }} />
                         </DatasetControl.Header.Start>
                         <DatasetControl.Header.End>
                             <DatasetControl.QuickFind />
@@ -722,7 +722,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                     </DatasetControl.Header>
                     <DatasetControl.Notifications />
                     <DatasetControl.Body>
-                        <ClientSideGrid
+                        <Grid.ClientSide
                             modules={[
                                 createRowSelectionModule({ mode: "multiple" }),
                             ]}
@@ -743,7 +743,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         >
             {selectedColumn && (
                 <div className={styles.panelSection}>
-                    <Form.Root
+                    <Form
                         key={selectedColumn.name}
                         onLoad={async () => ({ record: fieldRecord })}
                         onAfterSave={({ success }: { success: boolean }) => {
@@ -757,7 +757,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                             components={{
                                 onRender: (ribbonProps) => (
                                     <Stack horizontal verticalAlign="center">
-                                        {FormRibbonComponents.onRender(ribbonProps)}
+                                        <Form.Ui.Ribbon.CommandBar {...ribbonProps} />
                                         <ActionButton
                                             text={draftColumn ? "Discard" : "Remove field"}
                                             iconProps={{ iconName: "Delete" }}
@@ -773,7 +773,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                         </Form.Column>
                         <DuplicateNameWarning columns={columns} selectedIndex={selectedIndex} />
                         <FieldMetadataSection dataType={selectedColumn.dataType} />
-                    </Form.Root>
+                    </Form>
                 </div>
             )}
         </Panel>

@@ -1,19 +1,19 @@
 import { useMemo } from "react";
-import { IGridRowSelectionState } from "../../GridRowSelection";
-import { IRowSelectionUiHeaderCheckboxComponents, RowSelectionUiHeaderCheckboxComponents } from "./components";
-import { getRowSelectionUiHeaderCheckboxStyles } from "./styles";
+import type { IGridRowSelectionState } from "../../RowSelection";
+import { IHeaderCheckboxComponents, HeaderCheckboxComponents } from "./components";
+import { getHeaderCheckboxStyles } from "./styles";
+import { HeaderCheckboxInput } from "./checkbox";
 
-export interface IRowSelectionUiHeaderCheckboxProps {
+export interface IHeaderCheckboxProps {
     state: IGridRowSelectionState;
     isCheckboxVisible: boolean;
     onChange: (checked: boolean) => void;
-    components?: Partial<IRowSelectionUiHeaderCheckboxComponents>;
+    components?: Partial<IHeaderCheckboxComponents>;
 }
 
-/** The checkbox that selects every row, and clears them. */
-export const RowSelectionUiHeaderCheckbox = (props: IRowSelectionUiHeaderCheckboxProps) => {
-    const styles = useMemo(() => getRowSelectionUiHeaderCheckboxStyles(), []);
-    const components = { ...RowSelectionUiHeaderCheckboxComponents, ...props.components };
+const HeaderCheckboxRoot = (props: IHeaderCheckboxProps) => {
+    const styles = useMemo(() => getHeaderCheckboxStyles(), []);
+    const components = { ...HeaderCheckboxComponents, ...props.components };
 
     return components.onRender({
         className: styles.container,
@@ -25,3 +25,8 @@ export const RowSelectionUiHeaderCheckbox = (props: IRowSelectionUiHeaderCheckbo
         }),
     });
 };
+
+/** The checkbox that selects every row, and clears them. */
+export const HeaderCheckbox = Object.assign(HeaderCheckboxRoot, {
+    Checkbox: HeaderCheckboxInput,
+});

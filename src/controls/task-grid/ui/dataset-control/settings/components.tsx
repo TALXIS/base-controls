@@ -1,9 +1,8 @@
-import { useMemo } from "react";
-import { CommandBarButton } from "@fluentui/react";
-import { IUiCommand, toContextualMenuItem, TooltipHost, useSurfaceMenuProps } from "@ui";
+import type { IUiCommand } from "@ui";
+import { SettingsButton } from "./button";
 
 /** What the settings menu is handed. */
-export interface ITaskGridUiSettingsMenuRenderProps {
+export interface IControlSettingsRenderProps {
     className: string;
     text: string;
     /** Whether only the icon is drawn, with the text as a tooltip. */
@@ -15,26 +14,12 @@ export interface ITaskGridUiSettingsMenuRenderProps {
 }
 
 /** The replaceable pieces of the settings menu. */
-export interface ITaskGridUiSettingsMenuComponents {
-    onRender: (props: ITaskGridUiSettingsMenuRenderProps) => JSX.Element | null;
+export interface IControlSettingsComponents {
+    /** Defaults to `TaskGrid.Ui.DatasetControl.Settings.Button`. */
+    onRender: (props: IControlSettingsRenderProps) => JSX.Element | null;
 }
 
-const SettingsMenuButton = (props: ITaskGridUiSettingsMenuRenderProps) => {
-    const items = useMemo(() => props.commands.map(command => ({ ...toContextualMenuItem(command), canCheck: true })), [props.commands]);
-    const menuProps = useSurfaceMenuProps({ items });
-    //always wrapped, so the button is not remounted when it turns compact
-    return <TooltipHost content={props.isCompact ? props.text : undefined} setAriaDescribedBy={false} hostClassName={props.className}>
-        <CommandBarButton
-            text={props.isCompact ? undefined : props.text}
-            ariaLabel={props.text}
-            iconProps={{ iconName: 'Settings' }}
-            menuProps={menuProps}
-            onMenuClick={() => props.onMenuOpen?.()}
-            disabled={props.disabled} />
-    </TooltipHost>;
-};
-
-/** The defaults for {@link ITaskGridUiSettingsMenuComponents}. */
-export const TaskGridUiSettingsMenuComponents: ITaskGridUiSettingsMenuComponents = {
-    onRender: props => <SettingsMenuButton {...props} />,
+/** The defaults for {@link IControlSettingsComponents}. */
+export const ControlSettingsComponents: IControlSettingsComponents = {
+    onRender: props => <SettingsButton {...props} />,
 };

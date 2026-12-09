@@ -2,23 +2,23 @@ import { GridApi, IRowDragItem, RowDragEndEvent, RowDragEnterEvent } from "ag-gr
 import { IRecord } from "@talxis/client-libraries";
 import { StackRank } from "@core/stack-rank";
 import { IGridAgGridInitialOptions, IGridAgGridOptions, IGrid, IGridEditedCell, IGridStyles } from "@controls/grid";
-import { IGridChecklist } from "./GridChecklist";
-import { getChecklistReorderingStyles } from "./ui/reordering/styles";
+import { IChecklist } from "./Checklist";
+import { getChecklistReorderingStyles } from "./styles";
 
-export interface IChecklistReorderingParameters {
+export interface IReorderingParameters {
     grid: IGrid;
-    checklist: IGridChecklist;
+    checklist: IChecklist;
 }
 
 /** Items reorder by dragging anywhere on their row, and the drop is saved as the item's stack rank. */
-export class ChecklistReordering {
+export class Reordering {
     private _grid: IGrid;
-    private _checklist: IGridChecklist;
+    private _checklist: IChecklist;
     private _isEditing = false;
     //the item being dragged, until a drop in the grid settles where it goes
     private _draggedRecord?: IRecord;
 
-    constructor(parameters: IChecklistReorderingParameters) {
+    constructor(parameters: IReorderingParameters) {
         this._grid = parameters.grid;
         this._checklist = parameters.checklist;
         this._grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions);

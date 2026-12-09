@@ -1,2 +1,2 @@
-export * from './CellUiLockIcon';
+export * from './LockIcon';
 export * from './components';

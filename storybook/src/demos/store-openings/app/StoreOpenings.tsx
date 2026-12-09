@@ -1,4 +1,4 @@
-import { ClientSideGrid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IDatasetControlViewsStore, IGrid, Panel, useDatasetControl } from '@talxis/base-controls'
+import { Grid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IDatasetControlViewsStore, IGrid, Panel, useDatasetControl } from '@talxis/base-controls'
 import { IRecord, Operators, Type } from '@talxis/base-controls/data'
 import { PanelType } from '@fluentui/react'
 import React from 'react'
@@ -75,7 +75,7 @@ const Stores = (props: IStoresProps) => {
             {/* both draw the control's provider and follow its quick find */}
             {isMap
                 ? <StoreMap />
-                : <ClientSideGrid
+                : <Grid.ClientSide
                     onSetup={onSetup}
                     enableOptionSetColors
                     modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule(), createSortingModule(), createFilteringModule(), createAggregationModule()]} />}

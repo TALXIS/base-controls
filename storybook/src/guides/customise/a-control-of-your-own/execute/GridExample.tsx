@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card, RuntimeHost, RuntimeNotificationBar, usePcfContext, useRerender, useRuntime } from '@talxis/base-controls'
+import { Card, RuntimeHost, usePcfContext, useRerender, useRuntime } from '@talxis/base-controls'
 import { PrimaryButton, Separator, Stack, Text } from '@fluentui/react'
 import { InvoiceRuntime } from './InvoiceRuntime'
 
@@ -16,7 +16,7 @@ const Invoice = () => {
     }
 
     return <Stack tokens={{ childrenGap: 12 }}>
-        <RuntimeNotificationBar />
+        <RuntimeHost.NotificationBar />
         <Text variant='mediumPlus'>{invoice.supplier}</Text>
         {invoice.lines.map(line => <Stack key={line.text} horizontal horizontalAlign='space-between'>
             <Text>{line.text}</Text>

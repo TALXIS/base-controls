@@ -1,8 +1,6 @@
 import React from 'react'
 import {
-    ClientSideGrid, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControl,
-    IRibbonCommand, PcfContextProvider, useDataProvider, DatasetControlUiViewSwitcherComponents,
-    DatasetControlUiEditColumnsColumnComponents, IDatasetControlUiViewSwitcherRenderProps,
+    Grid, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControl, IRibbonCommand, PcfContextProvider, useDataProvider, MenuButton, IUiMenuButtonRenderProps,
 } from '@talxis/base-controls'
 import { loadDeals } from '../dealViews'
 
@@ -33,10 +31,7 @@ const ScratchRibbon = () => {
     return <DatasetControl.Ribbon enableRefresh onLoad={onLoad} />
 }
 
-const ViewSwitcherWithCommand = (props: IDatasetControlUiViewSwitcherRenderProps) => DatasetControlUiViewSwitcherComponents.onRender({
-    ...props,
-    groups: [...props.groups, { key: 'manage', commands: [{ key: 'manage', text: 'Manage views', iconName: 'Settings' }] }],
-})
+const ViewSwitcherWithCommand = (props: IUiMenuButtonRenderProps) => <MenuButton {...props} groups={[...props.groups, { key: 'manage', commands: [{ key: 'manage', text: 'Manage views', iconName: 'Settings' }] }]} />
 
 /**
  * The scratch harness for `DatasetControl` over a deals provider with three views. Edit this file to try
@@ -85,7 +80,7 @@ export const ScratchDatasetControl = (props: IScratchDatasetControlProps) => {
                         components={props.overrideSlots ? {
                             columnList: {
                                 column: {
-                                    onRenderCommands: commandsProps => DatasetControlUiEditColumnsColumnComponents.onRenderCommands({ ...commandsProps, commands: [{ key: 'info', text: 'Info', iconName: 'Info', iconOnly: true }, ...commandsProps.commands] }),
+                                    onRenderCommands: commandsProps => <DatasetControl.Ui.EditColumns.ColumnList.Column.Commands {...commandsProps} commands={[{ key: 'info', text: 'Info', iconName: 'Info', iconOnly: true }, ...commandsProps.commands]} />,
                                 },
                             },
                         } : undefined} />
@@ -95,7 +90,7 @@ export const ScratchDatasetControl = (props: IScratchDatasetControlProps) => {
             <DatasetControl.Notifications />
             {isThrowing && <ThrowingPart />}
             <DatasetControl.Body>
-                <ClientSideGrid stateKey='grid' modules={modules} />
+                <Grid.ClientSide stateKey='grid' modules={modules} />
             </DatasetControl.Body>
             <DatasetControl.Footer>
                 <DatasetControl.Footer.Start>

@@ -1,6 +1,6 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getDatasetControlUiPageNumberFieldStyles = () => mergeStyleSets({
+export const getPageNumberFieldStyles = () => mergeStyleSets({
     datasetControlPageNumberField: {
         width: 56,
         selectors: {

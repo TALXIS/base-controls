@@ -1,2 +1,2 @@
-export * from './Tab';
+export * from './TabAdapter';
 export * from './context';

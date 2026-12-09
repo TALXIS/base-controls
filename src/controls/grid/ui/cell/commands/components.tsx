@@ -1,7 +1,8 @@
-import { CommandBar, IUiCommand, toCommandBarItem } from "@ui";
+import { CommandBar } from "./command-bar";
+import { IUiCommand } from "@ui";
 
 /** What a cell's command bar is handed. */
-export interface ICellUiCommandBarRenderProps {
+export interface ICommandBarRenderProps {
     className: string;
     commands: IUiCommand[];
     /** The ones that live in the overflow menu however much room the cell has. */
@@ -11,17 +12,15 @@ export interface ICellUiCommandBarRenderProps {
 }
 
 /** The replaceable pieces of the commands a cell offers. */
-export interface ICellUiCommandsComponents {
+export interface ICellCommandsComponents {
     /** What the bar is drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderCommandBar: (props: ICellUiCommandBarRenderProps) => JSX.Element | null;
+    /** Defaults to `Grid.Ui.Cell.Commands.CommandBar`. */
+    onRenderCommandBar: (props: ICommandBarRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ICellUiCommandsComponents}. */
-export const CellUiCommandsComponents: ICellUiCommandsComponents = {
+/** The defaults for {@link ICellCommandsComponents}. */
+export const CellCommandsComponents: ICellCommandsComponents = {
     onRender: props => <div {...props} />,
-    onRenderCommandBar: props => <CommandBar
-        className={props.className}
-        items={props.commands.map(command => toCommandBarItem(command, props.imageIconClassName))}
-        overflowItems={props.overflowCommands.map(command => toCommandBarItem(command, props.imageIconClassName))} />,
+    onRenderCommandBar: props => <CommandBar {...props} />,
 };

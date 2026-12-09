@@ -4,8 +4,8 @@ import { IRecordEvents } from "@talxis/client-libraries";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { useRerender } from "@core";
 import { useGridService } from "../../../useGridService";
-import { IGridCellEvents } from "./GridCell";
-import type { IGridEditedCell, IGridEditingEvents } from "../../../modules/editing/GridEditing";
+import { ICellEvents } from "./Cell";
+import type { IGridEditedCell, IEditingEvents } from "../../../modules/editing/Editing";
 import { GridCellContext, GridCellRevisionContext } from "./context";
 import { useGridField } from "../field/context";
 
@@ -18,7 +18,7 @@ export interface ICellRootProps extends ICellRendererParams {
     children?: React.ReactNode;
 }
 
-/** What makes a cell a cell of this grid: everything inside it belongs to one `GridCell`. */
+/** What makes a cell a cell of this grid: everything inside it belongs to one `Cell`. */
 export const CellRoot = (props: ICellRootProps) => {
     const { data: record, children } = props;
     const cells = useGridService('cells');
@@ -36,10 +36,10 @@ export const CellRoot = (props: ICellRootProps) => {
         redraw();
     });
 
-    useEventEmitter<IGridCellEvents>(cell.events, 'onRenderRequested', redraw);
+    useEventEmitter<ICellEvents>(cell.events, 'onRenderRequested', redraw);
 
     //whether a cell is edited decides what it draws
-    useEventEmitter<IGridEditingEvents>(editing?.events, 'onEditedCellChanged', (previous, next) => {
+    useEventEmitter<IEditingEvents>(editing?.events, 'onEditedCellChanged', (previous, next) => {
         if (isThisCell(previous) || isThisCell(next)) {
             redraw();
         }

@@ -1,3 +1,2 @@
-export * from './OptionSetRenderer';
+export * from './OptionSet';
 export * from './components';
-export * from './option';

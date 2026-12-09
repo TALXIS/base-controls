@@ -1,16 +1,16 @@
-import { IOptionSetRendererOptionRenderProps } from "./OptionSetRenderer";
-import { Option } from "./option";
+import type { IOptionSetOptionRenderProps } from "./OptionSet";
+import { OptionSetOption } from "./option";
 
 /** The replaceable pieces of an option set. */
-export interface IOptionSetRendererComponents {
+export interface IOptionSetComponents {
     /** What the options are drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    /** One option. */
-    onRenderOption: (props: IOptionSetRendererOptionRenderProps) => JSX.Element;
+    /** One option; defaults to `Grid.Ui.ValueRenderer.OptionSet.Option`. */
+    onRenderOption: (props: IOptionSetOptionRenderProps) => JSX.Element;
 }
 
-/** The defaults for {@link IOptionSetRendererComponents}. */
-export const OptionSetRendererComponents: IOptionSetRendererComponents = {
+/** The defaults for {@link IOptionSetComponents}. */
+export const OptionSetComponents: IOptionSetComponents = {
     onRender: props => <div {...props} />,
-    onRenderOption: props => <Option {...props} />,
+    onRenderOption: props => <OptionSetOption {...props} />,
 };

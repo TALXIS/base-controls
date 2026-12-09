@@ -1,12 +1,13 @@
 import { useMemo } from "react";
 import { css } from "@fluentui/react";
 import { useTheme } from "@theme";
-import { IDatasetControlUiPaginationComponents, DatasetControlUiPaginationComponents, DatasetControlUiPaginationTarget } from "./components";
-import { DatasetControlUiPageNumberField } from "./page-number-field";
-import { getDatasetControlUiPaginationStyles } from "./styles";
+import { IPaginationComponents, PaginationComponents, PaginationTarget } from "./components";
+import { PageNumberField } from "./page-number-field";
+import { getPaginationStyles } from "./styles";
+import { PaginationButton } from "./button";
 
 /** The strings of the pagination, as plain UI. */
-export interface IDatasetControlUiPaginationLabels {
+export interface IPaginationLabels {
     /** The first page button's tooltip. */
     firstPageTooltip: string;
     /** The previous page button's tooltip. */
@@ -24,7 +25,7 @@ export interface IDatasetControlUiPaginationLabels {
 }
 
 /** Props for the pagination, as plain UI. */
-export interface IDatasetControlUiPaginationProps {
+export interface IPaginationProps {
     /** Which side the buttons are drawn against; defaults to `'end'`. */
     align?: 'start' | 'end';
     /** The page drawn as the current one, counted from 1. */
@@ -38,7 +39,7 @@ export interface IDatasetControlUiPaginationProps {
     /** Enables the last page button. */
     canMoveLast: boolean;
     /** The pagination's strings. */
-    labels: IDatasetControlUiPaginationLabels;
+    labels: IPaginationLabels;
     /** Called by the first page button. */
     onMoveFirst: () => void;
     /** Called by the previous page button. */
@@ -50,16 +51,15 @@ export interface IDatasetControlUiPaginationProps {
     /** Called with the page the user typed into the page number field. */
     onMoveTo: (pageNumber: number) => void;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiPaginationComponents>;
+    components?: Partial<IPaginationComponents>;
 }
 
-/** Moves between pages: first, previous, a field for the page number, next and last. */
-export const DatasetControlUiPagination = (props: IDatasetControlUiPaginationProps) => {
-    const components = { ...DatasetControlUiPaginationComponents, ...props.components };
+const PaginationRoot = (props: IPaginationProps) => {
+    const components = { ...PaginationComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getDatasetControlUiPaginationStyles(theme, props.align ?? 'end'), [theme, props.align]);
+    const styles = useMemo(() => getPaginationStyles(theme, props.align ?? 'end'), [theme, props.align]);
     const { labels } = props;
-    const renderButton = (target: DatasetControlUiPaginationTarget, title: string, canMove: boolean, onMove: () => void) => components.onRenderButton({
+    const renderButton = (target: PaginationTarget, title: string, canMove: boolean, onMove: () => void) => components.onRenderButton({
         className: css(styles.button, (target === 'first' || target === 'last') && styles.edgeButton),
         target,
         title,
@@ -75,7 +75,7 @@ export const DatasetControlUiPagination = (props: IDatasetControlUiPaginationPro
                 className: styles.pageNumber,
                 children: <>
                     {components.onRenderPageText({ className: styles.pageText, children: labels.page })}
-                    <DatasetControlUiPageNumberField pageNumber={props.pageNumber} ariaLabel={labels.pageNumber} disabled={props.pageNumberDisabled} onMoveTo={props.onMoveTo} components={components.pageNumberField} />
+                    <PageNumberField pageNumber={props.pageNumber} ariaLabel={labels.pageNumber} disabled={props.pageNumberDisabled} onMoveTo={props.onMoveTo} components={components.pageNumberField} />
                     {labels.pageCount !== undefined && components.onRenderPageCount({ className: styles.pageCount, children: labels.pageCount })}
                 </>,
             })}
@@ -84,3 +84,11 @@ export const DatasetControlUiPagination = (props: IDatasetControlUiPaginationPro
         </>,
     });
 };
+
+/** Moves between pages: first, previous, a field for the page number, next and last. */
+export const Pagination = Object.assign(PaginationRoot, {
+    /** A first, previous, next or last page button. */
+    Button: PaginationButton,
+    /** The field the user types a page number into, with the `TextField` its slot draws. */
+    PageNumberField,
+});

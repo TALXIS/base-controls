@@ -308,7 +308,7 @@ Every record call that names a column goes through \`Record._getField\` (client-
 | \`record.expressions.set…Expression\` and \`expressions.ui.set…Expression\` | Logs a warning and drops the expression, so it does not apply when the column is added later |
 
 - **The throw changes the provider.** It is a \`DataProviderError\`, whose constructor calls \`setLoading(false)\` and \`setError(true, …)\`, so even a read the caller catches leaves the provider failed and its error shown.
-- **What it breaks:** \`Map.Popup.Field\` and \`TaskTooltip.Field\` read the column they are given, so naming one the open view lacks fails the provider instead of drawing nothing.
+- **What it breaks:** \`Map.Popup.Field\` and \`TaskGantt.TaskTooltip.Field\` read the column they are given, so naming one the open view lacks fails the provider instead of drawing nothing.
 - **What works around it:** callers check \`getColumnsMap()\` before reading a column they did not add themselves.
 
 ### What every provider should do
@@ -334,7 +334,7 @@ A lookup value is a list of references, and parts match them by ID: a picker hid
 - **Records keep their own IDs.** \`record.getRecordId()\` and \`getNamedReference()\` return the ID as the data source has it.
 - **So the two stop matching** for any ID with an upper-case letter: a memory source keyed by name, such as \`'Sofia Berg'\`, or GUIDs an API returns in upper case.
 - **What it broke:** the lookup-many picker matched picks to the records it offers by exact ID. People picked on a task stayed in its list and could be picked a second time, as in the introduction's opening plan.
-- **What works around it:** \`LookupManyUiSelect\` compares IDs lowercased.
+- **What works around it:** \`TaskGrid.LookupMany.Ui.Select\` compares IDs lowercased.
 
 ### What every provider should do
 

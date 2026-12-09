@@ -3,15 +3,16 @@ import { useEventEmitter, useRerender } from "@core";
 import { BaseControls, usePcfContext } from "@pcf";
 import { NestedControlRenderer } from "@fields/nested-control-renderer";
 import type { IFormEvents } from "../../runtime/interfaces";
-import { FormControl, IFormControlEvents } from "./FormControl";
-import type { IFormTabEvents } from "../tab/FormTab";
-import { FormV2Ui, IFormV2UiCellComponents } from "../../ui";
+import { Control, IFormControlEvents } from "./Control";
+import type { ITabEvents } from "../tab/Tab";
+import { FormV2Ui } from "../../ui";
+import type { ICellComponents } from "../../ui/cell";
 import { useFormV2, useProvideFormControl } from "../root";
 import { useOptionalFormTab } from "../tab";
 import { useOptionalFormSection } from "../section";
 
 /** Props for `FormV2.Control`. */
-export interface IControlProps {
+export interface IControlAdapterProps {
     /** The column the control edits. */
     field: string;
     /** Unique among the form's controls; `form.controls.get(name)` finds it. Defaults to `field`. */
@@ -26,16 +27,16 @@ export interface IControlProps {
     colspan?: number;
     rowspan?: number;
     /** Replacements for the cell's slots. */
-    components?: Partial<IFormV2UiCellComponents>;
+    components?: Partial<ICellComponents>;
 }
 
 /** A field with its label; the field's control is drawn once its tab has been opened. */
-export const Control = (props: IControlProps) => {
+export const ControlAdapter = (props: IControlAdapterProps) => {
     const form = useFormV2();
     const tab = useOptionalFormTab();
     const section = useOptionalFormSection();
     const name = props.name ?? props.field;
-    const control = useProvideFormControl(name, () => new FormControl({
+    const control = useProvideFormControl(name, () => new Control({
         name,
         field: form.getField(props.field),
         tab,
@@ -47,7 +48,7 @@ export const Control = (props: IControlProps) => {
     const { rerender } = useRerender();
 
     useEventEmitter<IFormControlEvents>(control.events, ['onVisibleChanged', 'onDisabledChanged', 'onLabelChanged'], rerender);
-    useEventEmitter<IFormTabEvents>(tab?.events, 'onLoaded', rerender);
+    useEventEmitter<ITabEvents>(tab?.events, 'onLoaded', rerender);
     useEventEmitter<IFormEvents>(form.events, ['onAfterSave', 'onValidationSummaryChanged'], rerender);
     useEventEmitter<IFormEvents>(form.events, 'onFieldValueChanged', (fieldName: string) => fieldName === props.field && rerender());
 

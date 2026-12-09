@@ -1,2 +1,2 @@
-export * from './ColumnHeaderUiRequiredMarker';
+export * from './RequiredMarker';
 export * from './components';

@@ -1,1 +1,1 @@
-export * from './EmptyStateOverlay';
+export * from './EmptyStateAdapter';

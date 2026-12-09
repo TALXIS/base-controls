@@ -1,6 +1,6 @@
 import { mergeStyleSets, ITheme } from "@fluentui/react";
 
-export const getFormV2UiSkeletonStyles = (theme: ITheme) => {
+export const getSkeletonShimmerStyles = (theme: ITheme) => {
     return mergeStyleSets({
         root: {
             display: 'flex',

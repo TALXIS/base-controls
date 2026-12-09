@@ -3,7 +3,7 @@ import { ITheme, mergeStyleSets } from "@fluentui/react";
 /** What the grid tells a click on a group's chevron apart by. */
 export const GROUPING_TOGGLE_CLASS = 'talxis__baseControl__GroupingToggle';
 
-export const getGroupingUiToggleStyles = (theme: ITheme) => mergeStyleSets({
+export const getToggleStyles = (theme: ITheme) => mergeStyleSets({
     container: {
         display: 'flex',
         alignItems: 'center',

@@ -1,5 +1,5 @@
 import React from 'react'
-import { createMemoryTemplatesModule, createRowSelectionModule, createTaskEditingModule, DatasetControl, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskDatasetControl, TaskGrid } from '@talxis/base-controls'
+import { createMemoryTemplatesModule, createRowSelectionModule, createTaskEditingModule, DatasetControl, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { TEMPLATES } from './templates'
@@ -16,13 +16,13 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 const taskModules = [createMemoryTemplatesModule({ tasks, templates })]
 const gridModules = [createTaskEditingModule(), createRowSelectionModule({ mode: 'single' })]
 
-const GridExample = () => <TaskDatasetControl onLoad={loadTasks} modules={taskModules} enableCreation enableEditing enableDeletion height='520px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} enableCreation enableEditing enableDeletion height='520px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
-            <TaskDatasetControl.Ribbon />
+            <TaskGrid.DatasetControl.Ribbon />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
         <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
     </DatasetControl.Body>
-</TaskDatasetControl>
+</TaskGrid.DatasetControl>

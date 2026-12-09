@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { getMultilineStyles } from "../styles";
 
-export const getFieldLinkStyles = (isMultiline: boolean, lines: number) => {
+export const getRendererLinkStyles = (isMultiline: boolean, lines: number) => {
     return mergeStyleSets({
         link: {
             minWidth: 0,

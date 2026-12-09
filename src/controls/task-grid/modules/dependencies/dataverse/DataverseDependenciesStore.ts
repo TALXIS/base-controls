@@ -26,7 +26,7 @@ interface IDependencyEntityMetadata {
     navigationPropertyNames: Map<string, string>;
 }
 
-/** Dependencies kept in a Dataverse table. */
+/** DependenciesNamespace kept in a Dataverse table. */
 export class DataverseDependenciesStore implements IDependenciesStore {
     private _parameters: IDataverseDependenciesStoreParameters;
     private _metadata?: IDependencyEntityMetadata;

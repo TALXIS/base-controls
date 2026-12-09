@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
 import { MemoryDataProvider } from '@talxis/base-controls/data'
 import { TICKET_COLUMNS, TICKETS } from './tickets'
 
@@ -14,6 +14,6 @@ const loadTickets = async (): Promise<IDatasetControlStore> => ({
 
 const GridExample = () => <DatasetControl onLoad={loadTickets} height='420px'>
     <DatasetControl.Body>
-        <ClientSideGrid enableOptionSetColors />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
 </DatasetControl>

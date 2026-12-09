@@ -137,7 +137,7 @@ export const FeatureSwitcher = (props: IFeatureSwitcherProps) => {
             items={props.presets.map(preset => ({ key: preset.key, text: preset.label, title: preset.description, iconProps: { iconName: preset.iconName }, canCheck: true, checked: isActive(preset), buttonStyles: { labelChecked: { fontWeight: 600 } }, onClick: () => props.onChange(getValues(preset)) }))}
             farItems={[{ key: 'features', text: 'Features & Modules', iconProps: { iconName: 'Settings' }, onClick: () => setIsPanelOpen(true) }]} />
         <Panel isOpen={isPanelOpen} headerText='Features & Modules' isLightDismiss type={PanelType.medium} onDismiss={() => setIsPanelOpen(false)} onRenderFooterContent={() => <DefaultButton text='Close' onClick={() => setIsPanelOpen(false)} />}>
-            <Form.Root onLoad={async () => ({ record })} onFieldValueChanged={onFieldValueChanged}>
+            <Form onLoad={async () => ({ record })} onFieldValueChanged={onFieldValueChanged}>
                 <Form.Tabs expandedTab={activeTab} onTabChange={setActiveTab}>
                     <Form.Tab id='core' label='Core'>
                         <Form.Column>{props.groups.filter(group => group.isCore).map(renderGroup)}</Form.Column>
@@ -146,7 +146,7 @@ export const FeatureSwitcher = (props: IFeatureSwitcherProps) => {
                         <Form.Column>{props.groups.filter(group => !group.isCore).map(renderGroup)}</Form.Column>
                     </Form.Tab>
                 </Form.Tabs>
-            </Form.Root>
+            </Form>
         </Panel>
     </div>
 }

@@ -1,2 +1,2 @@
-export * from './LinkTooltipRenderer';
+export * from './Renderer';
 export * from './components';

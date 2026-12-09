@@ -10,19 +10,19 @@ export interface IGridSurface {
 /** A hook over what the modules draw over the grid. */
 export type GridSurfacesHook = (surfaces: IGridSurface[]) => void;
 
-export interface IGridSurfacesHooks {
+export interface ISurfacesHooks {
     /** What the modules draw over the grid. */
     readonly surfaces: IHookPoint<GridSurfacesHook>;
 }
 
 /** What the modules draw over the grid, assembled from what they added. */
-export interface IGridSurfaces {
-    readonly hooks: IGridSurfacesHooks;
+export interface ISurfaces {
+    readonly hooks: ISurfacesHooks;
     /** Everything the modules draw over the grid, in order. */
     getSurfaces(): IGridSurface[];
 }
 
-export class GridSurfaces implements IGridSurfaces {
+export class Surfaces implements ISurfaces {
     public readonly hooks = {
         surfaces: new HookRegistry<GridSurfacesHook>(),
     };

@@ -1,18 +1,19 @@
-import { ProgressIndicator } from "@fluentui/react";
+import { ProgressBar } from "./bar";
 
 /** What the percent complete bar is handed. */
-export interface ITaskGridUiPercentCompleteRenderProps {
+export interface ICellProgressRenderProps {
     className: string;
     /** From 0 to 100. */
     percent: number;
 }
 
 /** The replaceable pieces of the percent complete bar. */
-export interface ITaskGridUiPercentCompleteComponents {
-    onRender: (props: ITaskGridUiPercentCompleteRenderProps) => JSX.Element | null;
+export interface ICellProgressComponents {
+    /** Defaults to `TaskGrid.Ui.PercentCompleteCell.Progress.Bar`. */
+    onRender: (props: ICellProgressRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link ITaskGridUiPercentCompleteComponents}. */
-export const TaskGridUiPercentCompleteComponents: ITaskGridUiPercentCompleteComponents = {
-    onRender: props => <ProgressIndicator className={props.className} barHeight={5} percentComplete={props.percent / 100} description={`${props.percent}%`} />,
+/** The defaults for {@link ICellProgressComponents}. */
+export const CellProgressComponents: ICellProgressComponents = {
+    onRender: props => <ProgressBar {...props} />,
 };

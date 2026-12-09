@@ -1,5 +1,5 @@
 import type { IRawRecord } from "@talxis/client-libraries";
-import type { GridCellLoadingHook, GridCellLockHook, IGrid, IGridEditing } from "@controls/grid";
+import type { GridCellLoadingHook, GridCellLockHook, IGrid, IEditing } from "@controls/grid";
 import type { ITaskDataProvider, TaskLoadWaiter } from "../provider";
 import type { ITaskRuntime } from "..";
 import type { ITaskGridServiceMap } from "../../services";
@@ -128,7 +128,7 @@ export class TaskColumnValues {
     };
 
     //an editor opened before the values arrive would start from none
-    private _onEditingAvailable = (editing: IGridEditing): void => {
+    private _onEditingAvailable = (editing: IEditing): void => {
         editing.locks.hooks.cell.add(this._onCellLock, TASK_GRID_PRIORITY.tree + 20);
     };
 

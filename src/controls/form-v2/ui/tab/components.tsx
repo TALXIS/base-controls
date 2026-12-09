@@ -1,5 +1,7 @@
+import { TabBox } from "./box";
+
 /** What a tab's box is handed. */
-export interface IFormV2UiTabRenderProps {
+export interface ITabRenderProps {
     className: string;
     /** The grid of columns, worked out from the box's width. */
     style: React.CSSProperties;
@@ -10,12 +12,12 @@ export interface IFormV2UiTabRenderProps {
 }
 
 /** The replaceable pieces of a tab. */
-export interface IFormV2UiTabComponents {
-    /** The tab's box, laying its columns out in a grid. */
-    onRender: (props: IFormV2UiTabRenderProps) => JSX.Element | null;
+export interface ITabComponents {
+    /** The tab's box, laying its columns out in a grid; defaults to `FormV2.Ui.Tab.Box`. */
+    onRender: (props: ITabRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IFormV2UiTabComponents}. */
-export const FormV2UiTabComponents: IFormV2UiTabComponents = {
-    onRender: props => <div ref={props.rootRef} className={props.className} style={props.style} data-id={`tab-${props.name}`}>{props.children}</div>,
+/** The defaults for {@link ITabComponents}. */
+export const TabComponents: ITabComponents = {
+    onRender: props => <TabBox {...props} />,
 };

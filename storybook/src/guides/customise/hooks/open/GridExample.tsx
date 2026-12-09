@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, DatasetControl, IGrid, Panel } from '@talxis/base-controls'
+import { Grid, DatasetControl, IGrid, Panel } from '@talxis/base-controls'
 import { IRecord } from '@talxis/base-controls/data'
 import { Icon, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
 import { loadEmployees } from './employees'
@@ -24,7 +24,7 @@ const GridExample = () => {
     return <>
         <DatasetControl onLoad={loadEmployees} height='260px'>
             <DatasetControl.Body>
-                <ClientSideGrid onSetup={onSetup} enableOptionSetColors />
+                <Grid.ClientSide onSetup={onSetup} enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl>
         <Panel isOpen={!!employee} headerText='Employee' isLightDismiss onDismiss={() => setEmployee(undefined)}>

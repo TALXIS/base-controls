@@ -6,12 +6,12 @@ export type IMapViewRequest =
     | { center: IMapPoint; zoom: number }
     | { bounds: IMapBounds; padding: number };
 
-export interface IMapViewportEvents {
+export interface IViewportEvents {
     /** Fires when the view should move, for the library to move its map. */
     onViewRequested: (request: IMapViewRequest) => void;
 }
 
-export interface IMapViewportParameters {
+export interface IViewportParameters {
     map: IMap;
 }
 
@@ -25,14 +25,14 @@ const IP_GUESS_DEBOUNCE_MS = 400;
 const IP_GUESS_TIMEOUT_MS = 2500;
 
 /** Asks for the view to move to the pins, or without pins to where the user probably is. */
-export class MapViewport {
-    public readonly events = new EventEmitter<IMapViewportEvents>();
+export class Viewport {
+    public readonly events = new EventEmitter<IViewportEvents>();
     private _map: IMap;
     private _cancelGuess?: () => void;
     private _hasShownRecords = false;
     private _stopListening: () => void;
 
-    constructor(parameters: IMapViewportParameters) {
+    constructor(parameters: IViewportParameters) {
         this._map = parameters.map;
         this._stopListening = this._map.services.get('provider').addEventListener('onNewDataLoaded', this._onNewDataLoaded);
     }

@@ -1,7 +1,7 @@
 import { EventEmitter, IField } from "@talxis/client-libraries";
 import type { IEventSubscriber } from "@core";
-import type { IFormTab } from "../tab/FormTab";
-import type { IFormSection } from "../section/section/FormSection";
+import type { ITab } from "../tab/Tab";
+import type { ISection } from "../section/Section";
 
 /** What a control raises. */
 export interface IFormControlEvents {
@@ -19,9 +19,9 @@ export interface IFormControl {
     getName(): string;
     getField(): IField;
     /** The tab the control is drawn in, if any. */
-    getTab(): IFormTab | undefined;
+    getTab(): ITab | undefined;
     /** The section the control is drawn in, if any. */
-    getSection(): IFormSection | undefined;
+    getSection(): ISection | undefined;
     /** The label set, otherwise the field's display name. */
     getLabel(): string;
     setLabel(label: string): void;
@@ -35,19 +35,19 @@ export interface IFormControl {
 export interface IFormControlParameters {
     name: string;
     field: IField;
-    tab?: IFormTab;
-    section?: IFormSection;
+    tab?: ITab;
+    section?: ISection;
     label?: string;
     visible?: boolean;
     disabled?: boolean;
 }
 
-export class FormControl implements IFormControl {
+export class Control implements IFormControl {
     public readonly events = new EventEmitter<IFormControlEvents>();
     private _name: string;
     private _field: IField;
-    private _tab?: IFormTab;
-    private _section?: IFormSection;
+    private _tab?: ITab;
+    private _section?: ISection;
     private _label?: string;
     private _visible: boolean;
     private _disabled: boolean;
@@ -70,11 +70,11 @@ export class FormControl implements IFormControl {
         return this._field;
     }
 
-    public getTab(): IFormTab | undefined {
+    public getTab(): ITab | undefined {
         return this._tab;
     }
 
-    public getSection(): IFormSection | undefined {
+    public getSection(): ISection | undefined {
         return this._section;
     }
 

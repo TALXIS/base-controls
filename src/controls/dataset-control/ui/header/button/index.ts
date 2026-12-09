@@ -1,2 +1,2 @@
-export * from './DatasetControlUiHeaderButton';
+export * from './HeaderButton';
 export * from './components';

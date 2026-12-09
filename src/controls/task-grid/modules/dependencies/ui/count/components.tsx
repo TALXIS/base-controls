@@ -1,35 +1,39 @@
-import { Icon, Text } from "@fluentui/react";
+import { CountIcon } from "./icon";
+import { CountArrow } from "./arrow";
+import { CountText } from "./count/CountText";
 
 /** What the link icon is handed. */
-export interface IDependenciesUiCountIconRenderProps {
+export interface ICountIconRenderProps {
     className: string;
 }
 
 /** What the arrow is handed. */
-export interface IDependenciesUiCountArrowRenderProps {
+export interface ICountArrowRenderProps {
     className: string;
     direction: 'predecessors' | 'successors';
 }
 
 /** What the number is handed. */
-export interface IDependenciesUiCountCountRenderProps {
+export interface ICountTextRenderProps {
     className: string;
     count: number;
 }
 
 /** The replaceable pieces of {@link DependencyCount}. */
-export interface IDependenciesUiCountComponents {
+export interface ICountComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
-    onRenderIcon: (props: IDependenciesUiCountIconRenderProps) => JSX.Element | null;
-    /** Points down for predecessors and up for successors. */
-    onRenderArrow: (props: IDependenciesUiCountArrowRenderProps) => JSX.Element | null;
-    onRenderCount: (props: IDependenciesUiCountCountRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGrid.Dependencies.Ui.Count.Icon`. */
+    onRenderIcon: (props: ICountIconRenderProps) => JSX.Element | null;
+    /** Points down for predecessors and up for successors; defaults to `TaskGrid.Dependencies.Ui.Count.Arrow`. */
+    onRenderArrow: (props: ICountArrowRenderProps) => JSX.Element | null;
+    /** Defaults to `TaskGrid.Dependencies.Ui.Count.Count`. */
+    onRenderCount: (props: ICountTextRenderProps) => JSX.Element | null;
 }
 
-/** The defaults for {@link IDependenciesUiCountComponents}. */
-export const DependenciesUiCountComponents: IDependenciesUiCountComponents = {
+/** The defaults for {@link ICountComponents}. */
+export const CountComponents: ICountComponents = {
     onRender: props => <div {...props} />,
-    onRenderIcon: props => <Icon className={props.className} iconName="Link" />,
-    onRenderArrow: props => <Icon className={props.className} iconName={props.direction === 'predecessors' ? 'SortDown' : 'SortUp'} />,
-    onRenderCount: props => <Text className={props.className}>{props.count}</Text>,
+    onRenderIcon: props => <CountIcon {...props} />,
+    onRenderArrow: props => <CountArrow {...props} />,
+    onRenderCount: props => <CountText {...props} />,
 };

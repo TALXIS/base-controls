@@ -1,1 +1,1 @@
-export * from './MapUiMarkerPin';
+export * from './MarkerPin';

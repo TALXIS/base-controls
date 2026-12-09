@@ -7,7 +7,7 @@ import type { ILabels, ILabelSet, Labels } from "@labels";
 import type { IFieldMapping, ITaskDataProvider, ITaskView, ITaskViewData } from "./provider";
 import type { ITaskActions } from "./tasks";
 
-/** A hook that changes an item `TaskDatasetControl.Ribbon` draws in place. */
+/** A hook that changes an item `TaskGrid.DatasetControl.Ribbon` draws in place. */
 export type TaskRibbonCommandUiHook = (command: IUiCommand) => void;
 
 /** What the runtime reads of the grid's task tree. */
@@ -36,11 +36,11 @@ export interface ITaskRuntimeServiceMap extends ITaskRuntimeModuleServiceMap {
 }
 
 export interface ITaskRuntimeHooks {
-    /** Every item `TaskDatasetControl.Ribbon` draws, menus included. */
+    /** Every item `TaskGrid.DatasetControl.Ribbon` draws, menus included. */
     readonly ribbonCommandUi: IHookPoint<TaskRibbonCommandUiHook>;
 }
 
-/** One mount of a `TaskDatasetControl`. */
+/** One mount of a `TaskGrid.DatasetControl`. */
 export interface ITaskRuntime extends IRuntime {
     readonly services: IServiceRegistry<ITaskRuntimeServiceMap>;
     /** Every task action, run through the store under the loading overlay and its error shown. */

@@ -1,10 +1,10 @@
 /** The replaceable pieces of the header's end. */
-export interface ICardHeaderEndComponents {
+export interface IHeaderEndComponents {
     /** The header's end. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
-/** The defaults for {@link ICardHeaderEndComponents}. */
-export const CardHeaderEndComponents: ICardHeaderEndComponents = {
+/** The defaults for {@link IHeaderEndComponents}. */
+export const HeaderEndComponents: IHeaderEndComponents = {
     onRender: props => <div {...props} />,
 };

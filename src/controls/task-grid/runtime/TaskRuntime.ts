@@ -11,7 +11,7 @@ import type { IFieldMapping, ITaskDataProvider, ITaskView, ITaskViewData } from 
 import { PATH_COLUMN_NAME } from "./provider/record-tree";
 import { TaskDataProvider } from "./provider/TaskDataProvider";
 import { TASK_GRID_LABELS } from "../labels";
-import type { ITaskDatasetControlProps } from "../adapters/root/TaskDatasetControl";
+import type { ITaskDatasetControlProps } from "../adapters/dataset-control/TaskDatasetControl";
 import { ITaskActions, TaskActions } from "./tasks";
 import { runQuietly } from "./runQuietly";
 import { TaskSavingChains } from "./saving";
@@ -20,7 +20,7 @@ import type { ITaskRuntime, ITaskRuntimeServiceMap, TaskRibbonCommandUiHook } fr
 export interface ITaskRuntimeParameters {
     datasetControl: IDatasetControl;
     pcfContext: IPcfContext;
-    /** The `TaskDatasetControl`'s current props. */
+    /** The `TaskGrid.DatasetControl`'s current props. */
     getProps: () => ITaskDatasetControlProps;
 }
 

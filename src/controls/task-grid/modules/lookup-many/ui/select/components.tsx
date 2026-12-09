@@ -1,16 +1,11 @@
-import { useMemo, useState } from "react";
-import { Layer } from "@fluentui/react";
-import { components, MultiValueProps, OptionProps } from "react-select";
-import AsyncSelect from "react-select/async";
-import { useTheme } from "@theme";
-import { ILookupManyUiPillProps, LookupManyUiPill } from "../lookup-many-pill";
-import { LookupManySelectContext, useLookupManySelectContext } from "./context";
-import { getLookupManyUiSelectStyles } from "./styles";
+import { IPillProps, Pill } from "../pill";
+import { SelectPicker } from "./picker";
+import { SelectOption } from "./option";
 
 type Reference = ComponentFramework.EntityReference;
 
 /** What the picker is handed. */
-export interface ILookupManyUiSelectRenderProps {
+export interface ISelectRenderProps {
     value: Reference[];
     disabled?: boolean;
     autoFocus?: boolean;
@@ -33,65 +28,24 @@ export interface ILookupManyUiSelectRenderProps {
 }
 
 /** What an offered record's content is handed. */
-export interface ILookupManyUiSelectOptionRenderProps {
+export interface ISelectOptionRenderProps {
     reference: Reference;
     text: string;
 }
 
 /** The replaceable pieces of {@link LookupManySelect}. */
-export interface ILookupManyUiSelectComponents {
-    onRender: (props: ILookupManyUiSelectRenderProps) => JSX.Element | null;
-    /** One picked record, handed `onRemove`. */
-    onRenderPill: (props: ILookupManyUiPillProps) => JSX.Element;
-    /** One offered record's content. */
-    onRenderOption: (props: ILookupManyUiSelectOptionRenderProps) => JSX.Element;
+export interface ISelectComponents {
+    /** Defaults to `TaskGrid.LookupMany.Ui.Select.Picker`. */
+    onRender: (props: ISelectRenderProps) => JSX.Element | null;
+    /** One picked record, handed `onRemove`; defaults to `TaskGrid.LookupMany.Ui.Pill`. */
+    onRenderPill: (props: IPillProps) => JSX.Element;
+    /** One offered record's content; defaults to `TaskGrid.LookupMany.Ui.Select.Option`. */
+    onRenderOption: (props: ISelectOptionRenderProps) => JSX.Element;
 }
 
-//react-select remounts a slot whose component changes
-const MultiValue = (props: MultiValueProps<Reference, true, never>) => <>{useLookupManySelectContext().renderPill(props.data, !!props.isDisabled)}</>;
-const Option = (props: OptionProps<Reference, true, never>) => <components.Option {...props}>{useLookupManySelectContext().renderOption(props.data)}</components.Option>;
-const SELECT_COMPONENTS = { MultiValue, Option, IndicatorsContainer: () => null };
-
-const LookupManyAsyncSelect = (props: ILookupManyUiSelectRenderProps) => {
-    const theme = useTheme();
-    const styles = useMemo(() => getLookupManyUiSelectStyles(theme, props.isMenuPopup), [theme, props.isMenuPopup]);
-    const [menuPortal, setMenuPortal] = useState<HTMLDivElement | null>(null);
-    const [isMenuOpen, setIsMenuOpen] = useState(true);
-    const context = useMemo(() => ({ renderPill: props.renderPill, renderOption: props.renderOption }), [props.renderPill, props.renderOption]);
-    return <LookupManySelectContext.Provider value={context}>
-        {/* a callout around a Fluent layer counts a pick as inside */}
-        {props.isMenuPopup && <Layer><div ref={setMenuPortal} /></Layer>}
-        <AsyncSelect<Reference, true, never>
-            isMulti
-            isDisabled={props.disabled}
-            autoFocus={props.autoFocus}
-            defaultInputValue={props.defaultSearchQuery}
-            menuIsOpen={!props.disabled && (!props.isMenuPopup || isMenuOpen)}
-            onMenuOpen={() => setIsMenuOpen(true)}
-            onMenuClose={() => setIsMenuOpen(false)}
-            menuPortalTarget={props.isMenuPopup ? menuPortal : undefined}
-            openMenuOnFocus
-            menuPosition={props.isMenuPopup ? 'fixed' : 'absolute'}
-            value={props.value}
-            placeholder={props.placeholder}
-            isClearable={false}
-            closeMenuOnSelect={false}
-            backspaceRemovesValue
-            defaultOptions={!props.disabled}
-            noOptionsMessage={() => props.noRecordsFoundText}
-            loadingMessage={() => props.loadingText}
-            getOptionValue={props.getId}
-            getOptionLabel={reference => reference.name ?? ''}
-            loadOptions={props.search}
-            onChange={picked => props.onChange([...picked])}
-            styles={styles}
-            components={SELECT_COMPONENTS} />
-    </LookupManySelectContext.Provider>;
-};
-
-/** The defaults for {@link ILookupManyUiSelectComponents}. */
-export const LookupManyUiSelectComponents: ILookupManyUiSelectComponents = {
-    onRender: props => <LookupManyAsyncSelect {...props} />,
-    onRenderPill: props => <LookupManyUiPill {...props} />,
-    onRenderOption: props => <span>{props.text}</span>,
+/** The defaults for {@link ISelectComponents}. */
+export const SelectComponents: ISelectComponents = {
+    onRender: props => <SelectPicker {...props} />,
+    onRenderPill: props => <Pill {...props} />,
+    onRenderOption: props => <SelectOption {...props} />,
 };

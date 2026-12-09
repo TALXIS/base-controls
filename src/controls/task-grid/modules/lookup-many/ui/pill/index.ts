@@ -1,1 +1,2 @@
-export * from './LookupManyUiPill';
+export * from './Pill';
+export type { IPillProps } from './PillRoot';

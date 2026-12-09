@@ -1,5 +1,5 @@
 import React from 'react'
-import { ClientSideGrid, createSortingModule, DatasetControl, LabelsProvider } from '@talxis/base-controls'
+import { Grid, createSortingModule, DatasetControl, LabelsProvider } from '@talxis/base-controls'
 import { loadProducts } from './products'
 
 //a new object on every render rebuilds every label
@@ -20,7 +20,7 @@ const GridExample = () => <LabelsProvider labels={WORDING}>
             </DatasetControl.Header.End>
         </DatasetControl.Header>
         <DatasetControl.Body>
-            <ClientSideGrid enableOptionSetColors modules={[createSortingModule()]} />
+            <Grid.ClientSide enableOptionSetColors modules={[createSortingModule()]} />
         </DatasetControl.Body>
     </DatasetControl>
 </LabelsProvider>

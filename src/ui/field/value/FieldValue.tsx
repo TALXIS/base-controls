@@ -3,6 +3,7 @@ import { ReactNode, useMemo } from "react";
 
 import { IFieldValueComponents, FieldValueComponents } from "./components";
 import { getFieldValueStyles } from "./styles";
+import { ValueIcon } from "./icon";
 
 export interface IFieldValueProps {
     label: string;
@@ -12,8 +13,7 @@ export interface IFieldValueProps {
     components?: Partial<IFieldValueComponents>;
 }
 
-/** One field: its icon, its label and its value. */
-export const FieldValue = (props: IFieldValueProps) => {
+const FieldValueRoot = (props: IFieldValueProps) => {
     const components = { ...FieldValueComponents, ...props.components };
     const theme = useTheme();
     const styles = useMemo(() => getFieldValueStyles(theme), [theme]);
@@ -27,3 +27,8 @@ export const FieldValue = (props: IFieldValueProps) => {
         </>,
     });
 };
+
+/** One field: its icon, its label and its value. */
+export const FieldValue = Object.assign(FieldValueRoot, {
+    Icon: ValueIcon,
+});

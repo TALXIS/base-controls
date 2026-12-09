@@ -1,3 +1,2 @@
 export * from './RecordSaveIndicator';
-export * from './RecordSaveIndicatorCell';
-export * from './ui';
+export * from './components';

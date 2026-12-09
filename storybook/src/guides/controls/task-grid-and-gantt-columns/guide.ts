@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'People, checklists and custom columns',
     lead: 'Give every task people, tags, a checklist and columns that users add themselves.',
     iconName: 'People',
-    imports: "import { TaskDatasetControl, TaskGrid, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryCustomColumnsModule } from '@talxis/base-controls'",
+    imports: "import { TaskGrid, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryCustomColumnsModule } from '@talxis/base-controls'",
     knowledge: ['task-grid', 'checklist', 'data-providers'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [

@@ -1,2 +1,2 @@
-export * from './ChecklistUiCompletionCheckbox';
+export * from './CompletionCheckbox';
 export * from './components';

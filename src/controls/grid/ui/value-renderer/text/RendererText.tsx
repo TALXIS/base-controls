@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useLineClamp } from "../useLineClamp";
-import { getFieldTextStyles } from "./styles";
+import { getRendererTextStyles } from "./styles";
 
-export interface IFieldTextProps {
+export interface IRendererTextProps {
     text: string | null;
     isMultiline?: boolean;
     /** Whether this is a placeholder for an empty value. */
@@ -10,10 +10,10 @@ export interface IFieldTextProps {
 }
 
 /** A value as text. */
-export const FieldText = (props: IFieldTextProps) => {
+export const RendererText = (props: IRendererTextProps) => {
     const { ref, lines } = useLineClamp(!!props.isMultiline);
     const styles = useMemo(
-        () => getFieldTextStyles(!!props.isMultiline, !!props.isPlaceholder, lines),
+        () => getRendererTextStyles(!!props.isMultiline, !!props.isPlaceholder, lines),
         [props.isMultiline, props.isPlaceholder, lines]);
     //the whole of it on hover, for text the cell had to clip
     return <span ref={ref} className={styles.text} title={props.text ?? undefined}>{props.text}</span>;

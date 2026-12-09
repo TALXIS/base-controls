@@ -1,21 +1,22 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
 
-import { TaskChecklistUiProgressComponents, ITaskChecklistUiProgressComponents } from "./components";
-import { getTaskChecklistUiProgressStyles } from "./styles";
+import { ProgressComponents, IProgressComponents } from "./components";
+import { getProgressStyles } from "./styles";
+import { ProgressIcon } from "./icon";
+import { ProgressText } from "./text";
 
-export interface ITaskChecklistUiProgressProps {
+export interface IProgressProps {
     completedCount: number;
     totalCount: number;
-    components?: Partial<ITaskChecklistUiProgressComponents>;
+    components?: Partial<IProgressComponents>;
 }
 
-/** How far a checklist has got, as `done/total`. */
-export const TaskChecklistUiProgress = (props: ITaskChecklistUiProgressProps) => {
+const ProgressRoot = (props: IProgressProps) => {
     const { completedCount, totalCount } = props;
-    const components = { ...TaskChecklistUiProgressComponents, ...props.components };
+    const components = { ...ProgressComponents, ...props.components };
     const theme = useTheme();
-    const styles = useMemo(() => getTaskChecklistUiProgressStyles(theme), [theme]);
+    const styles = useMemo(() => getProgressStyles(theme), [theme]);
 
     if (totalCount === 0) {
         return null;
@@ -28,3 +29,11 @@ export const TaskChecklistUiProgress = (props: ITaskChecklistUiProgressProps) =>
         </>,
     });
 };
+
+/** How far a checklist has got, as `done/total`. */
+export const Progress = Object.assign(ProgressRoot, {
+    /** A completed icon before the text. */
+    Icon: ProgressIcon,
+    /** The progress as `done/total`. */
+    Text: ProgressText,
+});

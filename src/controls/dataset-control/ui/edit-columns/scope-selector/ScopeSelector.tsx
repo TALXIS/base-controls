@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { IAvailableRelatedColumn } from "@talxis/client-libraries";
-import { DatasetControlUiEditColumnsSelector, IDatasetControlUiEditColumnsSelectorComponents } from "../edit-columns-selector";
+import { ColumnsSelector, IColumnsSelectorComponents } from "../selector";
 
 /** Props for the picker of the entity columns are added from, as plain UI. */
-export interface IDatasetControlUiEditColumnsScopeSelectorProps {
+export interface IScopeSelectorProps {
     /** Drawn above the picker. */
     label: string;
     /** The entity picked at first. */
@@ -19,11 +19,11 @@ export interface IDatasetControlUiEditColumnsScopeSelectorProps {
     /** Called with the entity the user picked. */
     onChange: (scope: IAvailableRelatedColumn) => void;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlUiEditColumnsSelectorComponents<IAvailableRelatedColumn>>;
+    components?: Partial<IColumnsSelectorComponents<IAvailableRelatedColumn>>;
 }
 
 /** Picks which entity the columns being added come from. */
-export const DatasetControlUiEditColumnsScopeSelector = (props: IDatasetControlUiEditColumnsScopeSelectorProps) => {
+export const ScopeSelector = (props: IScopeSelectorProps) => {
     const [isDisabled, setIsDisabled] = useState(true);
 
     useEffect(() => {
@@ -33,7 +33,7 @@ export const DatasetControlUiEditColumnsScopeSelector = (props: IDatasetControlU
     //the provider's own entity alone leaves nothing to pick
     const checkScopes = async () => setIsDisabled((await props.loadOptions()).length <= 1);
 
-    return <DatasetControlUiEditColumnsSelector<IAvailableRelatedColumn>
+    return <ColumnsSelector<IAvailableRelatedColumn>
         label={props.label}
         isDisabled={isDisabled}
         defaultValue={props.defaultValue}
