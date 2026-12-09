@@ -1,7 +1,7 @@
 import { CellFocusedEvent, CellMouseOutEvent, CellMouseOverEvent, GridApi, IRowNode, RowClassParams, RowClassRules, RowClickedEvent, RowHeightParams } from "ag-grid-community";
 import { EventEmitter, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IGridServiceRegistry } from "../../runtime";
+import type { IGrid } from "../../runtime/grid";
 import { getRowNode } from "./getRowNode";
 import { listenToGridApi } from "../../runtime/grid/listenToGridApi";
 
@@ -24,7 +24,7 @@ export type GridRowHeightHook = (result: IGridRowHeight, parameters: { record: I
 export type GridRowClassRule = (parameters: { record: IRecord; node: IRowNode<IRecord> }) => boolean;
 
 export interface IRowsParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 export interface IRowsHooks {
@@ -48,7 +48,7 @@ export interface IRows {
 
 export class Rows implements IRows {
     public readonly events = new EventEmitter<IRowsEvents>();
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _hoveredRecordId?: string;
     private _focusedRecordId?: string;
     private _selectedRecordIds = new Set<string>();
@@ -62,9 +62,9 @@ export class Rows implements IRows {
     private _rowClassRules: RowClassRules<IRecord> = {};
 
     constructor(parameters: IRowsParameters) {
-        this._services = parameters.services;
-        this._services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
-        this._services.get('grid').hooks.agGridOptions.add(result => {
+        this._grid = parameters.grid;
+        this._grid.services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
+        this._grid.hooks.agGridOptions.add(result => {
             result.options.getRowHeight = this._getRowHeight;
             result.options.rowClassRules = this._rowClassRules;
         });
@@ -78,7 +78,7 @@ export class Rows implements IRows {
     public setRowHeight(record: IRecord, height: number): void {
         const recordId = record.getRecordId();
         this._setHeights.set(recordId, height);
-        const gridApi = this._services.get('gridApi');
+        const gridApi = this._grid.services.get('gridApi');
         gridApi.getRowNode(recordId)?.setRowHeight(height);
         gridApi.onRowHeightChanged();
     }
@@ -96,7 +96,7 @@ export class Rows implements IRows {
 
     //AG Grid runs the class rules again on a row's data update, never on a cell refresh
     public refreshRowClasses(records: IRecord[]): void {
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (!gridApi) {
             return;
         }
@@ -113,7 +113,7 @@ export class Rows implements IRows {
         for (const [className, rule] of this._rowClassRuleMap) {
             this._rowClassRules[className] = (params: RowClassParams<IRecord>) => !params.node.rowPinned && !!params.data && rule({ record: params.data, node: params.node });
         }
-        this._services.get('grid').refreshAgGridOptions();
+        this._grid.refreshAgGridOptions();
     }
 
     private _getRowHeight = (params: RowHeightParams<IRecord>): number | undefined => {
@@ -133,7 +133,7 @@ export class Rows implements IRows {
             rowClicked: this._onRowClicked,
         });
         //a selection reaches the cells nowhere else
-        const stopProvider = this._services.get('provider').addEventListener('onRecordsSelected', this._onSelectionChanged);
+        const stopProvider = this._grid.provider.addEventListener('onRecordsSelected', this._onSelectionChanged);
         return () => {
             stopGridApi();
             stopProvider();
@@ -170,7 +170,7 @@ export class Rows implements IRows {
     };
 
     private _onSelectionChanged = (): void => {
-        this._selectedRecordIds = new Set(this._services.get('provider').getSelectedRecordIds({ includeGroupRecordIds: true }));
+        this._selectedRecordIds = new Set(this._grid.provider.getSelectedRecordIds({ includeGroupRecordIds: true }));
         this.events.dispatchEvent('onHighlightedRowsChanged');
     };
 

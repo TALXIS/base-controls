@@ -4,7 +4,6 @@ import type { IGrid } from "@controls/grid";
 import type { LabelsOf } from "@labels";
 import type { ITaskDataProvider } from "../../runtime/provider";
 import type { ITaskRuntime, TaskSavingChainLinksHook } from "../../runtime";
-import type { ITaskGridServiceMap } from "../../services";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { createReadOnlyLookupColumn, TaskColumnValues } from "../../runtime/column-values";
 import { DEPENDENCIES_LABELS } from "./labels";
@@ -326,7 +325,7 @@ export class Dependencies implements IDependencies {
     };
 
     private _onGridAvailable = (grid: IGrid): void => {
-        (grid as IGrid<ITaskGridServiceMap>).services.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 20);
+        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 20);
     };
 
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {

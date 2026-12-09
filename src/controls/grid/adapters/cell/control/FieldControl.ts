@@ -2,12 +2,14 @@ import { DataType, DataTypes, IColumn } from "@talxis/client-libraries";
 import { BaseControls } from "@pcf";
 import { getDefaultLookupViews } from "@fields/nested-control-renderer/properties/LookupProperty";
 import { IGridValueRendererParameters } from "../../value-renderer";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IPcfContext } from "@pcf/interfaces";
+import type { ISettings } from "../../../runtime/settings";
 import { IGridField } from "../../../runtime/fields";
 import type { ICell } from "../root/Cell";
 
 export interface IFieldControlParameters {
-    services: IGridServiceRegistry;
+    pcfContext: IPcfContext;
+    settings: ISettings;
     /** The field this draws. */
     field: IGridField;
     /** The cell it draws in, whose column definition says how. */
@@ -27,13 +29,15 @@ export interface IFieldControl {
 }
 
 export class FieldControl implements IFieldControl {
-    private _services: IGridServiceRegistry;
+    private _pcfContext: IPcfContext;
+    private _settings: ISettings;
     private _field: IGridField;
     private _cell: ICell;
     private _takesInput: boolean;
 
     constructor(parameters: IFieldControlParameters) {
-        this._services = parameters.services;
+        this._pcfContext = parameters.pcfContext;
+        this._settings = parameters.settings;
         this._field = parameters.field;
         this._cell = parameters.cell;
         this._takesInput = !!parameters.takesInput;
@@ -70,7 +74,7 @@ export class FieldControl implements IFieldControl {
     }
 
     //a control hook can narrow the views a lookup searches
-    private _getAllViews = (entityName: string, queryType?: number) => getDefaultLookupViews(this._services.get('pcfContext').webAPI, entityName, queryType);
+    private _getAllViews = (entityName: string, queryType?: number) => getDefaultLookupViews(this._pcfContext.webAPI, entityName, queryType);
 
     private _isLookup(): boolean {
         switch (this.getColumn().dataType) {
@@ -86,7 +90,7 @@ export class FieldControl implements IFieldControl {
 
     /** Whether this column's value is one that can be followed at all. */
     private _isNavigationSupported(): boolean {
-        if (!this._services.get('settings').isNavigationEnabled()) {
+        if (!this._settings.isNavigationEnabled()) {
             return false;
         }
         const column = this.getColumn();

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useEventEmitter } from "@core";
-import { useGridService } from "../../../../useGridService";
+import { useGrid } from "../../../../useGridService";
 import { useGridModule } from "../../../../useGridModule";
 import { IFilteringEvents } from "../../Filtering";
 import { Callout } from "../callout/Callout";
@@ -8,7 +8,7 @@ import { Callout } from "../callout/Callout";
 /** Shows the filter callout for whichever column this module says has one open. */
 export const CalloutHost = () => {
     const filtering = useGridModule('filtering');
-    const provider = useGridService('provider');
+    const provider = useGrid().provider;
     const [openColumnName, setOpenColumnName] = useState(filtering.getOpenColumnName());
 
     //both events re-read what the module says is open

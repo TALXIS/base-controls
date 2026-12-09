@@ -33,5 +33,5 @@ declare module "../../interfaces" {
 export const createClipboardModule = (options?: IGridClipboardOptions): IClipboardModule => ({
     name: 'clipboard',
     agGridModules: [ClipboardModule],
-    onLoad: ({ services }) => new Clipboard({ services, options }),
+    onLoad: grid => new Clipboard({ grid, options }),
 });

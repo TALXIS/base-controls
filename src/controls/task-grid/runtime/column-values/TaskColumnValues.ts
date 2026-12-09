@@ -117,12 +117,12 @@ export class TaskColumnValues {
     //the cells read the loading state while they draw
     private _changeLoadingCount(change: number): void {
         this._loadingCount += change;
-        this._grid?.services.get('cells').render({ columnNames: this._parameters.columnNames() });
+        this._grid?.cells.render({ columnNames: this._parameters.columnNames() });
     }
 
     private _onGridAvailable = (grid: IGrid): (() => void) => {
         this._grid = grid as IGrid<ITaskGridServiceMap>;
-        grid.services.get('cells').hooks.loading.add(this._onCellLoading, TASK_GRID_PRIORITY.tree + 20);
+        grid.cells.hooks.loading.add(this._onCellLoading, TASK_GRID_PRIORITY.tree + 20);
         grid.modules.observe('editing', this._onEditingAvailable);
         return () => this._grid = undefined;
     };

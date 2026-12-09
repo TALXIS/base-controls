@@ -14,7 +14,7 @@ import { TotalCell } from "./adapters/total-cell/TotalCell";
 import { AggregateCell } from "./adapters/aggregate-cell/AggregateCell";
 import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
-import { IGridAggregationServiceRegistry } from "./interfaces";
+import type { IGrid } from "../../runtime/grid";
 import { GRID_MODULE_CELL_THEME_PRIORITY, GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridAgTheme } from "../../runtime/theme";
 
@@ -43,8 +43,9 @@ const TOTAL_LABELS: Record<string, keyof typeof GRID_AGGREGATION_LABELS.defaults
 };
 
 export interface IGridAggregationParameters {
-    /** This module's own locator. */
-    services: IGridAggregationServiceRegistry;
+    grid: IGrid;
+    /** The parts of what this module draws, as the caller replaced them. */
+    components: IGridAggregationComponents;
     /** Whether a column's menu offers the totals. */
     enableUserAggregation?: boolean;
     /** Whether a row pinned under the rest shows the totals. */
@@ -70,7 +71,8 @@ export interface IGridAggregation {
 }
 
 export class GridAggregation implements IGridAggregation {
-    private _services: IGridAggregationServiceRegistry;
+    private _grid: IGrid;
+    private _components: IGridAggregationComponents;
     private _allowUserAggregation: boolean;
     private _isTotalRowEnabled: boolean;
     private _totalRow?: TotalRow;
@@ -80,10 +82,11 @@ export class GridAggregation implements IGridAggregation {
     private _pinnedBottomRowData?: IRecord[];
 
     constructor(parameters: IGridAggregationParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
+        this._components = parameters.components;
         this._allowUserAggregation = parameters.enableUserAggregation ?? true;
         this._isTotalRowEnabled = parameters.enableTotalRow ?? true;
-        this._gridServices.observe('gridApi', () => this._onGridApiAvailable());
+        this._grid.services.observe('gridApi', () => this._onGridApiAvailable());
         this._addHooks();
     }
 
@@ -93,15 +96,15 @@ export class GridAggregation implements IGridAggregation {
 
     /** What this module has to say about what the grid draws, in the order the grid asks. */
     private _addHooks(): void {
-        const columnHeaders = this._gridServices.get('columns').headers;
-        this._gridServices.get('grid').hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.aggregation);
-        this._gridServices.get('gridTheme').hooks.theme.add(this._onTheme, GRID_MODULE_PRIORITY.aggregation);
+        const columnHeaders = this._grid.columns.headers;
+        this._grid.hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.aggregation);
+        this._grid.theme.hooks.agTheme.add(this._onTheme, GRID_MODULE_PRIORITY.aggregation);
         //runs after grouping to have the last word on a group row's cell
-        this._gridServices.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.aggregation);
-        this._gridServices.get('cells').hooks.row.add(this._onCellRow, GRID_MODULE_PRIORITY.aggregation);
-        this._gridServices.get('cells').hooks.theme.add(this._onCellTheme, GRID_MODULE_CELL_THEME_PRIORITY.aggregation);
-        this._gridServices.get('cells').hooks.loading.add(this._onCellLoading, GRID_MODULE_PRIORITY.aggregation);
-        this._gridServices.get('rows').hooks.height.add(this._onRowHeight, GRID_MODULE_PRIORITY.aggregation);
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.aggregation);
+        this._grid.cells.hooks.row.add(this._onCellRow, GRID_MODULE_PRIORITY.aggregation);
+        this._grid.cells.hooks.theme.add(this._onCellTheme, GRID_MODULE_CELL_THEME_PRIORITY.aggregation);
+        this._grid.cells.hooks.loading.add(this._onCellLoading, GRID_MODULE_PRIORITY.aggregation);
+        this._grid.rows.hooks.height.add(this._onRowHeight, GRID_MODULE_PRIORITY.aggregation);
         //listed in the column menu after grouping
         columnHeaders.hooks.menuSections.add(this._onMenuSection, GRID_MODULE_PRIORITY.aggregation);
         columnHeaders.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.aggregation);
@@ -162,7 +165,7 @@ export class GridAggregation implements IGridAggregation {
         if (!this._isTotalRecord(parameters.record)) {
             return;
         }
-        result.height = Math.max(result.height ?? this._gridServices.get('settings').getDefaultRowHeight(), MIN_TOTAL_ROW_HEIGHT);
+        result.height = Math.max(result.height ?? this._grid.settings.getDefaultRowHeight(), MIN_TOTAL_ROW_HEIGHT);
     };
 
     /** Whether this is the record the module pinned under the rows. */
@@ -254,7 +257,7 @@ export class GridAggregation implements IGridAggregation {
     private _onColumnHeaderAdornments = (adornments: IColumnHeaderAdornment[], header: IColumnHeader): void => {
         const column = header.getColumn();
         const aggregationFunction = column?.aggregation?.aggregationFunction;
-        if (!column || !aggregationFunction || this._services.get('gridServices').get('grid').modules.find('grouping')?.isColumnGrouped(column)) {
+        if (!column || !aggregationFunction || this._grid.modules.find('grouping')?.isColumnGrouped(column)) {
             return;
         }
         //no glyph: it competes with a long column name for the space
@@ -272,7 +275,7 @@ export class GridAggregation implements IGridAggregation {
         if (!column || !this.canAggregateColumn(column) || !supported.length) {
             return;
         }
-        const grouping = this._services.get('gridServices').get('grid').modules.find('grouping');
+        const grouping = this._grid.modules.find('grouping');
         sections.push({
             key: 'aggregation',
             title: this._labels.get('gridAggregation.menuSection'),
@@ -347,7 +350,7 @@ export class GridAggregation implements IGridAggregation {
             return;
         }
         const groupRecords = await record.getDataProvider().reloadGroupRecords();
-        const gridApi = this._gridServices.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (groupRecords.length === 0 || !gridApi || gridApi.isDestroyed()) {
             return;
         }
@@ -395,7 +398,7 @@ export class GridAggregation implements IGridAggregation {
 
     //a menu click can create the total row before there is a grid
     private _setPinnedRowData(): void {
-        const gridApi = this._gridServices.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (!gridApi || gridApi.isDestroyed()) {
             return;
         }
@@ -411,7 +414,7 @@ export class GridAggregation implements IGridAggregation {
         }
         this._totalRecord = totalRecord;
         this._pinnedBottomRowData = totalRecord ? [totalRecord] : [];
-        this._gridServices.get('grid').refreshAgGridOptions();
+        this._grid.refreshAgGridOptions();
     }
 
     /** The record the total row draws, or a placeholder while the totals load. */
@@ -446,22 +449,18 @@ export class GridAggregation implements IGridAggregation {
     }
 
     public get components(): IGridAggregationComponents {
-        return this._services.get('components');
+        return this._components;
     }
 
     private get _labels(): LabelsOf<typeof GRID_AGGREGATION_LABELS> {
-        return this._services.get('gridServices').get('labels').getLabels(GRID_AGGREGATION_LABELS);
-    }
-
-    private get _gridServices() {
-        return this._services.get('gridServices');
+        return this._grid.getLabels(GRID_AGGREGATION_LABELS);
     }
 
     private get _provider(): IDataProvider {
-        return this._gridServices.get('provider');
+        return this._grid.provider;
     }
 
     private get _gridTheme() {
-        return this._gridServices.get('theme');
+        return this._grid.fluentTheme;
     }
 }

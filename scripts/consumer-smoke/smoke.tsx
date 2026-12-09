@@ -10,7 +10,7 @@ export const data = [DataTypes.SingleLineText, MemoryDataProvider];
 //members added by module augmentation
 export const userQueries = (runtime: IDatasetControlRuntime) => runtime.modules.get('userQueries').getManageProvider();
 export const filtering = (grid: IGrid) => grid.modules.get('filtering');
-export const focusedCell = (grid: IGrid) => grid.services.get('cells').events.addEventListener('onFocusedCellChanged', () => {});
+export const focusedCell = (grid: IGrid) => grid.cells.events.addEventListener('onFocusedCellChanged', () => {});
 
 //memory data kept outside the controls
 const dependencies = new MemoryTable<ITaskDependency>({ idKey: 'id' });

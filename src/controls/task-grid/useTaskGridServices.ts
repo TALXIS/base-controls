@@ -5,4 +5,4 @@ import type { ITaskGridServiceRegistry, ITaskGridServiceMap } from "./services";
 export const useTaskGridServices = (): ITaskGridServiceRegistry => useGridServices<ITaskGridServiceMap>();
 
 /** One of the task grid's services that is always there, inside anything the grid draws. */
-export const useTaskGridService = <TKey extends 'provider' | 'taskExpansion'>(key: TKey): ITaskGridServiceMap[TKey] => useTaskGridServices().get(key);
+export const useTaskGridService = <TKey extends 'taskExpansion'>(key: TKey): ITaskGridServiceMap[TKey] => useTaskGridServices().get(key);

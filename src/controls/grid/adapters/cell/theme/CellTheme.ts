@@ -2,14 +2,17 @@ import { IComboBoxStyles, IDatePickerStyles, ITextFieldStyles, IToggleStyleProps
 import { DeepPartial } from "@talxis/client-libraries";
 import { createThemeBuilder, ITheme } from "@theme";
 import { getJustifyContent, IAlignment } from "@core";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { ISettings } from "../../../runtime/settings";
 import type { ICell } from "../root/Cell";
+import type { ICells } from "../root/Cells";
 
 //the component styles depend only on the column alignment
 const componentStylesByAlignment = new Map<IAlignment, DeepPartial<ITheme>['components']>();
 
 export interface ICellThemeParameters {
-    services: IGridServiceRegistry;
+    settings: ISettings;
+    fluentTheme: ITheme;
+    cells: ICells;
     /** The cell this is the theme of. */
     cell: ICell;
 }
@@ -22,12 +25,16 @@ export interface ICellTheme {
 }
 
 export class CellTheme implements ICellTheme {
-    private _services: IGridServiceRegistry;
+    private _settings: ISettings;
+    private _fluentTheme: ITheme;
+    private _cells: ICells;
     private _cell: ICell;
     private _seed?: ITheme;
 
     constructor(parameters: ICellThemeParameters) {
-        this._services = parameters.services;
+        this._settings = parameters.settings;
+        this._fluentTheme = parameters.fluentTheme;
+        this._cells = parameters.cells;
         this._cell = parameters.cell;
     }
 
@@ -36,7 +43,7 @@ export class CellTheme implements ICellTheme {
     }
 
     public get(): ITheme {
-        const builder = createThemeBuilder({ theme: this._seed ?? this._gridTheme });
+        const builder = createThemeBuilder({ theme: this._seed ?? this._fluentTheme });
         //an unseeded cell takes its row's background
         if (!this._seed) {
             builder.colors.background = this._rowBackground;
@@ -62,7 +69,7 @@ export class CellTheme implements ICellTheme {
 
     /** The background of the row this cell is in. */
     private get _rowBackground(): string {
-        const gridTheme = this._gridTheme;
+        const gridTheme = this._fluentTheme;
         if (!this._settings.isZebraEnabled() || this._isEvenRow) {
             return gridTheme.semanticColors.bodyBackground;
         }
@@ -125,17 +132,5 @@ export class CellTheme implements ICellTheme {
         } as any;
         componentStylesByAlignment.set(alignment, styles);
         return styles;
-    }
-
-    private get _settings() {
-        return this._services.get('settings');
-    }
-
-    private get _gridTheme(): ITheme {
-        return this._services.get('theme');
-    }
-
-    private get _cells() {
-        return this._services.get('cells');
     }
 }

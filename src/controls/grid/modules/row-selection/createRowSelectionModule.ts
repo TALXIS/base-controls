@@ -1,8 +1,6 @@
 import { RowSelectionModule } from "ag-grid-community";
-import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
 import { RowSelection } from "./RowSelection";
-import { IGridRowSelectionServiceMap } from "./interfaces";
 
 export interface IRowSelectionModuleParameters {
     /** How many rows may be selected at once. */
@@ -15,9 +13,5 @@ export interface IRowSelectionModule extends IGridModule<'rowSelection'> { }
 export const createRowSelectionModule = (parameters: IRowSelectionModuleParameters): IRowSelectionModule => ({
     name: 'rowSelection',
     agGridModules: [RowSelectionModule],
-    onLoad: ({ services: gridServices }) => {
-        const services = new ServiceRegistry<IGridRowSelectionServiceMap>();
-        services.provide('gridServices', gridServices);
-        return new RowSelection({ services, mode: parameters.mode });
-    },
+    onLoad: grid => new RowSelection({ grid, mode: parameters.mode }),
 });

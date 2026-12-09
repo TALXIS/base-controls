@@ -6,7 +6,7 @@ import { FieldRenderer } from "../../adapters/cell/field-renderer/FieldRenderer"
 import { IGridField } from "../fields";
 import { HeaderRenderer } from "../../adapters/column-header/renderer/HeaderRenderer";
 import { IGridColDef, IGridColumnContext } from "./colDef";
-import { IGridServiceRegistry } from "..";
+import type { IGrid } from "../grid";
 import { ColumnHeaders, IColumnHeaders } from "../../adapters/column-header/root/ColumnHeaders";
 import { EmptyRenderer } from "../../adapters/cell/empty-renderer/EmptyRenderer";
 
@@ -25,7 +25,7 @@ const MIN_SCROLLING_WIDTH = 50;
 export type GridColumnDefinitionsHook = (columnDefs: ColDef<IRecord>[]) => void;
 
 export interface IColumnsParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 export interface IColumnsEvents {
@@ -37,7 +37,7 @@ export interface IColumnsEvents {
 
 export interface IColumnsHooks {
     /** The column definitions. */
-    readonly columnDefinitions: IHookPoint<GridColumnDefinitionsHook>;
+    readonly definitions: IHookPoint<GridColumnDefinitionsHook>;
 }
 
 /** The columns the grid gives AG Grid. */
@@ -55,17 +55,17 @@ export interface IColumns {
 }
 
 export class Columns implements IColumns {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     public readonly hooks = {
-        columnDefinitions: new HookRegistry<GridColumnDefinitionsHook>(),
+        definitions: new HookRegistry<GridColumnDefinitionsHook>(),
     };
     private _headers: IColumnHeaders;
     public readonly events: IEventEmitter<IColumnsEvents> = new EventEmitter<IColumnsEvents>();
 
     constructor(parameters: IColumnsParameters) {
-        this._services = parameters.services;
-        this._headers = new ColumnHeaders({ services: parameters.services });
-        this._services.get('grid').hooks.agGridInitialOptions.add(result => result.options.processUnpinnedColumns = this._onProcessUnpinnedColumns);
+        this._grid = parameters.grid;
+        this._headers = new ColumnHeaders({ provider: parameters.grid.provider, fluentTheme: parameters.grid.fluentTheme });
+        this._grid.hooks.agGridInitialOptions.add(result => result.options.processUnpinnedColumns = this._onProcessUnpinnedColumns);
     }
 
     public get headers(): IColumnHeaders {
@@ -74,7 +74,7 @@ export class Columns implements IColumns {
 
     public getColumnDefinitions(): ColDef<IRecord>[] {
         const columnDefs = this._provider.getColumns().filter(column => !column.isHidden).map(column => this._getColumnDefinition(column));
-        this.hooks.columnDefinitions.apply(columnDefs);
+        this.hooks.definitions.apply(columnDefs);
         return columnDefs;
     }
 
@@ -102,7 +102,7 @@ export class Columns implements IColumns {
     };
 
     public createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef {
-        const editing = this._services.get('grid').modules.find('editing');
+        const editing = this._grid.modules.find('editing');
         return {
             headerName: '',
             headerComponent: HeaderRenderer,
@@ -211,21 +211,21 @@ export class Columns implements IColumns {
         }
         const columnName = event.colDef.colId!;
         this.events.dispatchEvent('onCellDoubleClicked', record, columnName);
-        if (this._settings.isNavigationEnabled() && !this._services.get('grid').modules.find('editing')) {
-            this._services.get('grid').openRecord({ record: record, reference: record.getNamedReference() });
+        if (this._settings.isNavigationEnabled() && !this._grid.modules.find('editing')) {
+            this._grid.openRecord({ record: record, reference: record.getNamedReference() });
         }
     }
 
     /** The field AG Grid is asking about, as something to ask. */
     private _getField(record: IRecord, columnName: string): IGridField {
-        return this._services.get('fields').get(record, columnName);
+        return this._grid.fields.get(record, columnName);
     }
 
     private get _settings() {
-        return this._services.get('settings');
+        return this._grid.settings;
     }
 
     private get _provider(): IDataProvider {
-        return this._services.get('provider');
+        return this._grid.provider;
     }
 }

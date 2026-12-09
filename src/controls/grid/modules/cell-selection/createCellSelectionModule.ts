@@ -20,5 +20,5 @@ declare module "../../interfaces" {
 export const createCellSelectionModule = (options?: IGridCellSelectionOptions): ICellSelectionModule => ({
     name: 'cellSelection',
     agGridModules: [CellSelectionModule],
-    onLoad: ({ services }) => new CellSelection({ services, options }),
+    onLoad: grid => new CellSelection({ grid, options }),
 });

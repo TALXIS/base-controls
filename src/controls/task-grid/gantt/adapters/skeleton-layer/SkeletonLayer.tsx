@@ -21,5 +21,5 @@ export const SkeletonLayer = (props: ISkeletonLayerProps) => {
     if (gantt.services.find('chart')) {
         return null;
     }
-    return <TaskGanttUi.Skeleton components={props.components} rowHeight={grid?.services.get('settings').getDefaultRowHeight()} scaleHeight={grid?.services.get('viewport').getHeaderHeight() || undefined} />;
+    return <TaskGanttUi.Skeleton components={props.components} rowHeight={grid?.settings.getDefaultRowHeight()} scaleHeight={grid?.viewport.getHeaderHeight() || undefined} />;
 };

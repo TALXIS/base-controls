@@ -11,19 +11,18 @@ import type { IDatasetControl } from "@controls/dataset-control/runtime/interfac
 import { IGridProps, IGridModule, IGridModuleMap, IGridOpenRecordParameters } from "../../interfaces";
 import { IGridServiceRegistry, IGridServiceMap } from "../interfaces";
 import { IGrid, IGridEvents } from "./interfaces";
-import { Settings } from "../settings";
-import { Rows } from "../../adapters/row/Rows";
-import { GridValidation } from "../validation";
-import { Columns } from "../columns";
-import { Cells } from "../../adapters/cell/root/Cells";
-import { Fields } from "../fields";
-import { Keyboard } from "../keyboard";
+import { ISettings, Settings } from "../settings";
+import { IRows, Rows } from "../../adapters/row/Rows";
+import { GridValidation, IGridValidation } from "../validation";
+import { Columns, IColumns } from "../columns";
+import { Cells, ICells } from "../../adapters/cell/root/Cells";
+import { Fields, IFields } from "../fields";
+import { IKeyboard, Keyboard } from "../keyboard";
 import { ColumnLayout } from "../column-layout";
 import { EmptyState } from "../../adapters/overlay/empty-state/EmptyState";
 import { ProviderLoading } from "../provider-loading";
-import { Surfaces } from "../../adapters/surfaces/Surfaces";
-import { GridTheme } from "../theme";
-import { Viewport } from "../viewport";
+import { GridTheme, IGridTheme } from "../theme";
+import { IViewport, Viewport } from "../viewport";
 
 /** The AG Grid modules every grid needs, whichever modules it runs. */
 const RUNTIME_AG_GRID_MODULES = [EventApiModule, RowApiModule, ColumnApiModule, ScrollApiModule, RenderApiModule, GridStateModule, ColumnAutoSizeModule, RowAutoHeightModule, RowStyleModule];
@@ -53,6 +52,16 @@ export interface IGridOpenRecordRequest extends IGridOpenRecordParameters {
 /** Opens a record in place of the provider, by setting `isHandled`. */
 export type GridOpenRecordHook = (request: IGridOpenRecordRequest) => void;
 
+/** Something a module draws over the grid. */
+export interface IGridSurface {
+    key: string;
+    /** What it draws, or `null` while the module has nothing to show. */
+    onRender: () => JSX.Element | null;
+}
+
+/** A hook over what the modules draw over the grid. */
+export type GridSurfacesHook = (surfaces: IGridSurface[]) => void;
+
 export interface IGridRuntimeParameters {
     /** The current props, read on demand so the grid follows them. */
     getProps: () => IGridProps;
@@ -71,10 +80,27 @@ export interface IGridRuntimeParameters {
 export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid> implements IGrid {
     private _services = new ServiceRegistry<IGridServiceMap>();
     private _getProps: () => IGridProps;
+    private _getLabelsService: () => LabelsService;
+    private _state: IStateStore;
+    private _pcfContext: IPcfContext;
+    private _datasetControl: IDatasetControl;
+    private _provider: IDataProvider;
+    private _fluentTheme: ITheme;
+    private _settings: Settings;
+    private _theme: GridTheme;
+    private _columns: Columns;
+    private _cells: Cells;
+    private _rows: Rows;
+    private _validation: GridValidation;
+    private _keyboard: Keyboard;
+    private _fields: Fields;
+    private _viewport: Viewport;
+    private _providerLoading: ProviderLoading;
     public readonly hooks = {
         agGridInitialOptions: new HookRegistry<GridAgGridInitialOptionsHook>(),
         agGridOptions: new HookRegistry<GridAgGridOptionsHook>(),
         openRecord: new HookRegistry<GridOpenRecordHook>(),
+        surfaces: new HookRegistry<GridSurfacesHook>(),
     };
     private _agGridProps?: IGridAgGridInitialOptions['options'];
     /** What AG Grid was last handed. */
@@ -87,50 +113,99 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
     constructor({ getProps, pcfContext, theme, state, datasetControl, getLabelsService }: IGridRuntimeParameters) {
         super();
         this._getProps = getProps;
-        this._services.provide('grid', this);
+        this._getLabelsService = getLabelsService;
+        this._state = state;
+        this._pcfContext = pcfContext;
+        this._datasetControl = datasetControl;
+        this._provider = datasetControl.provider;
+        this._fluentTheme = theme;
         //first api listener so the others find the options applied
         this._services.observe('gridApi', () => this.refreshAgGridOptions());
 
         //everything below reads the props and the provider through these
-        const settings = new Settings({ getProps, datasetControl });
-        this._services.provide('labels', { getLabels: set => getLabelsService().getLabels(set) });
-        this._services.provide('settings', settings);
-        this._services.provide('state', state);
-        this._services.provide('pcfContext', pcfContext);
-        this._services.provide('provider', datasetControl.provider);
-        this._services.provide('theme', theme);
-        const gridTheme = new GridTheme({ theme, rowHeight: settings.getDefaultRowHeight() });
-        this._services.provide('gridTheme', gridTheme);
-        //constructed once since a resolver runs on every lookup
-        const columns = new Columns({ services: this._services });
-        const cells = new Cells({ services: this._services });
-        const rows = new Rows({ services: this._services });
-        const validation = new GridValidation({ services: this._services });
-        const keyboard = new Keyboard({ services: this._services });
-        const surfaces = new Surfaces();
-        const fields = new Fields({ services: this._services });
+        this._settings = new Settings({ getProps, datasetControl });
+        this._theme = new GridTheme({ theme, rowHeight: this._settings.getDefaultRowHeight() });
+        this._columns = new Columns({ grid: this });
+        this._cells = new Cells({ grid: this });
+        this._rows = new Rows({ grid: this });
+        this._validation = new GridValidation({ grid: this });
+        this._keyboard = new Keyboard({ grid: this });
+        this._fields = new Fields({ grid: this });
         //all three wire themselves to the api and the provider
-        new ColumnLayout({ services: this._services });
-        new EmptyState({ services: this._services });
-        const viewport = new Viewport({ services: this._services });
-        this._services.provide('columns', columns);
-        this._services.provide('cells', cells);
-        this._services.provide('rows', rows);
-        this._services.provide('validation', validation, { onDestroy: () => validation.destroy() });
-        this._services.provide('keyboard', keyboard);
-        this._services.provide('surfaces', surfaces);
-        this._services.provide('fields', fields);
-        this._services.provide('viewport', viewport);
-        this._services.provide('datasetControl', datasetControl);
-        new ProviderLoading({ services: this._services });
+        new ColumnLayout({ grid: this });
+        new EmptyState({ grid: this });
+        this._viewport = new Viewport({ grid: this });
+        this._providerLoading = new ProviderLoading({ grid: this });
     }
 
     public get services(): IGridServiceRegistry {
         return this._services;
     }
 
+    public get settings(): ISettings {
+        return this._settings;
+    }
+
+    public get theme(): IGridTheme {
+        return this._theme;
+    }
+
+    public get columns(): IColumns {
+        return this._columns;
+    }
+
+    public get cells(): ICells {
+        return this._cells;
+    }
+
+    public get rows(): IRows {
+        return this._rows;
+    }
+
+    public get validation(): IGridValidation {
+        return this._validation;
+    }
+
+    public get keyboard(): IKeyboard {
+        return this._keyboard;
+    }
+
+    public get fields(): IFields {
+        return this._fields;
+    }
+
+    public get viewport(): IViewport {
+        return this._viewport;
+    }
+
+    public get state(): IStateStore {
+        return this._state;
+    }
+
+    public get pcfContext(): IPcfContext {
+        return this._pcfContext;
+    }
+
+    public get datasetControl(): IDatasetControl {
+        return this._datasetControl;
+    }
+
+    public get provider(): IDataProvider {
+        return this._provider;
+    }
+
+    public get fluentTheme(): ITheme {
+        return this._fluentTheme;
+    }
+
     public getLabels<T extends Labels>(set: ILabelSet<T>): ILabels<T> {
-        return this._services.get('labels').getLabels(set);
+        return this._getLabelsService().getLabels(set);
+    }
+
+    public getSurfaces(): IGridSurface[] {
+        const surfaces: IGridSurface[] = [];
+        this.hooks.surfaces.apply(surfaces);
+        return surfaces;
     }
 
     public refreshAgGridOptions(): void {
@@ -187,13 +262,15 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         //AG Grid may unmount after this, so its api listeners clean up while it still answers
         this._removeGridApi?.();
         this._services.destroy();
+        this._validation.destroy();
+        this._providerLoading.destroy();
     }
 
     private _evaluateAgGridInitialOptions(): IGridAgGridInitialOptions['options'] {
         const result: IGridAgGridInitialOptions = {
             options: {
                 rowModelType: this.modules.get('rowModel').type,
-                rowHeight: this._services.get('settings').getDefaultRowHeight(),
+                rowHeight: this._settings.getDefaultRowHeight(),
                 enableGroupEdit: true,
                 animateRows: false,
                 getRowId: this._getRowId,
@@ -214,7 +291,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
                 enterNavigatesVertically: true,
                 enterNavigatesVerticallyAfterEdit: true,
                 //a grid with no height grows with its rows up to the theme's cap
-                domLayout: this._services.get('settings').getHeight() ? 'normal' : 'autoHeight',
+                domLayout: this._settings.getHeight() ? 'normal' : 'autoHeight',
                 //AG Grid shows its scrollbar late, which resets a restored scroll to the top
                 alwaysShowVerticalScroll: true,
                 columnDefs: this._columnDefs,
@@ -235,7 +312,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
             this._onNewDataLoaded();
         }
         else {
-            this._columnDefs = this._services.get('columns').getColumnDefinitions();
+            this._columnDefs = this._columns.getColumnDefinitions();
             this.refreshAgGridOptions();
         }
         return () => unsubscribes.forEach(unsubscribe => unsubscribe());
@@ -243,7 +320,7 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
 
     private _onNewDataLoaded = (): void => {
         //the server-side model reads grouping off the columns while it reloads
-        this._columnDefs = this._services.get('columns').getColumnDefinitions();
+        this._columnDefs = this._columns.getColumnDefinitions();
         this.refreshAgGridOptions();
         this.modules.get('rowModel').refresh();
         this.events.dispatchEvent('onDataLoaded');
@@ -272,8 +349,4 @@ export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid>
         this._removeGridApi?.();
         this._appliedAgGridOptions = {};
     };
-
-    private get _provider(): IDataProvider {
-        return this._services.get('provider');
-    }
 }

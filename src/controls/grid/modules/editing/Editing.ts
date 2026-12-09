@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { CellEditingStartedEvent, CellEditingStoppedEvent, CellEditRequestEvent, CellFocusedEvent, ColDef, EditableCallbackParams, GridApi } from "ag-grid-community";
 import { DataProvider, DataTypes, EventEmitter, getValueType, IColumn, IEventEmitter, IRecord, IValueType } from "@talxis/client-libraries";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
-import { IGridServiceRegistry } from "../../runtime";
+import type { IGrid } from "../../runtime/grid";
 import type { ICell } from "../../adapters/cell/root/Cell";
 import { IColumnHeaderAdornment } from "../../adapters/column-header/root/ColumnHeaders";
 import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
@@ -43,7 +43,7 @@ export interface IEditingEvents {
 }
 
 export interface IEditingParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
     enableAutoSave?: boolean;
 }
 
@@ -68,7 +68,7 @@ export interface IEditing {
 }
 
 export class Editing implements IEditing {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     //by record and column, not by cell
     private _editedCell?: IGridEditedCell;
     private _recordsToSave = new Set<IRecord>();
@@ -80,14 +80,12 @@ export class Editing implements IEditing {
     public readonly locks: Locks;
 
     constructor(parameters: IEditingParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
         this._isAutoSaveEnabled = !!parameters.enableAutoSave;
-        this.locks = new Locks({ services: this._services });
+        this.locks = new Locks({ provider: this._grid.provider });
         this._addHooks();
-        this._services.observe('keyboard', keyboard => {
-            keyboard.onKeyDown(event => this._onKeyDown(event));
-        });
-        this._services.observe('gridApi', gridApi => {
+        this._grid.keyboard.onKeyDown(event => this._onKeyDown(event));
+        this._grid.services.observe('gridApi', gridApi => {
             gridApi.addEventListener('cellFocused', (event: CellFocusedEvent<IRecord>) => this._onCellFocused(event));
             //an editor AG Grid opens is an edit too
             gridApi.addEventListener('cellEditingStarted', this._onCellEditingStarted);
@@ -137,7 +135,7 @@ export class Editing implements IEditing {
     }
 
     public finish(cell: ICell): void {
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (!gridApi) {
             return;
         }
@@ -149,20 +147,20 @@ export class Editing implements IEditing {
     }
 
     private _addHooks(): void {
-        const columns = this._services.get('columns');
-        columns.hooks.columnDefinitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.editing);
+        const columns = this._grid.columns;
+        columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.editing);
         //after row selection has added its checkbox column
-        columns.hooks.columnDefinitions.add(this._onSelectionColumnDefinitions, GRID_MODULE_PRIORITY.rowSelection + 1);
+        columns.hooks.definitions.add(this._onSelectionColumnDefinitions, GRID_MODULE_PRIORITY.rowSelection + 1);
         columns.headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.editing);
-        this._services.get('grid').hooks.agGridOptions.add(result => {
+        this._grid.hooks.agGridOptions.add(result => {
             //AG Grid hands its own writes, such as a paste, over as `cellEditRequest`
             result.options.readOnlyEdit = true;
         }, GRID_MODULE_PRIORITY.editing);
-        this._services.get('gridTheme').hooks.styles.add(this._onStyles, GRID_MODULE_PRIORITY.editing);
-        this._services.get('rows').addRowClass(LOCKED_RECORD_ROW_CLASS, ({ record }) => this._isRowLocked(record));
+        this._grid.theme.hooks.styles.add(this._onStyles, GRID_MODULE_PRIORITY.editing);
+        this._grid.rows.addRowClass(LOCKED_RECORD_ROW_CLASS, ({ record }) => this._isRowLocked(record));
         if (this._isAutoSaveEnabled) {
             //after the DatasetControl's own commands
-            this._services.get('datasetControl').parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._removeSaveCommands, 1));
+            this._grid.datasetControl.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._removeSaveCommands, 1));
         }
     }
 
@@ -172,7 +170,7 @@ export class Editing implements IEditing {
 
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {
         this.locks.clearColumnCache();
-        const columns = this._services.get('provider').getColumnsMap();
+        const columns = this._grid.provider.getColumnsMap();
         for (const colDef of columnDefs) {
             const column = columns[colDef.colId!];
             if (!column) {
@@ -202,7 +200,7 @@ export class Editing implements IEditing {
 
     /** The column a row reports its save in. */
     private _getRecordSaveColumnDefinition(): ColDef<IRecord> {
-        return this._services.get('columns').createUnboundColDef({
+        return this._grid.columns.createUnboundColDef({
             colId: RECORD_SAVE_COLUMN_KEY,
             width: 40,
             lockPinned: true,
@@ -218,7 +216,7 @@ export class Editing implements IEditing {
 
     /** The column a record locked as a whole shows its lock in, shown only while there is one. */
     private _getRecordLockColumnDefinition(): ColDef<IRecord> {
-        return this._services.get('columns').createUnboundColDef({
+        return this._grid.columns.createUnboundColDef({
             colId: RECORD_LOCK_COLUMN_KEY,
             width: 40,
             lockPinned: true,
@@ -239,7 +237,7 @@ export class Editing implements IEditing {
         this._isLockedByRecord.delete(record);
         const isLocked = this._isRowLocked(record);
         if (isLocked !== wasLocked) {
-            this._services.get('rows').refreshRowClasses([record]);
+            this._grid.rows.refreshRowClasses([record]);
         }
         if (isLocked) {
             this._setRecordLockColumnVisible(true);
@@ -284,7 +282,7 @@ export class Editing implements IEditing {
         adornments.push({
             key: 'lock',
             placement: 'suffix',
-            onRender: () => createElement(GridUi.Cell.LockIcon, { message: this._services.get('labels').getLabels(GRID_LABELS).get('grid.columnLocked') }),
+            onRender: () => createElement(GridUi.Cell.LockIcon, { message: this._grid.getLabels(GRID_LABELS).get('grid.columnLocked') }),
         });
     };
 
@@ -384,7 +382,7 @@ export class Editing implements IEditing {
         if (!column) {
             return;
         }
-        const formatting = this._services.get('pcfContext').formatting;
+        const formatting = this._grid.pcfContext.formatting;
         const type = column.dataType?.startsWith('Lookup.') ? { ...getValueType(column), references: this._getLookupReferences(columnName) } as IValueType : getValueType(column);
         //text comes from a paste, a fill copies the value of another cell
         const result = typeof event.newValue === 'string' ? formatting.parser.parse(event.newValue, type) : { success: true, value: event.newValue };
@@ -397,7 +395,7 @@ export class Editing implements IEditing {
 
     //while grouped, the records are held by the providers of their groups
     private _getLookupReferences(columnName: string): ComponentFramework.EntityReference[] {
-        const provider = this._services.get('provider');
+        const provider = this._grid.provider;
         return [provider, ...provider.getGroupedRecordDataProviders(true)].flatMap(source => source.getRecords()).flatMap(record => {
             const value = record.getValue(columnName);
             return Array.isArray(value) ? value : [];
@@ -434,7 +432,7 @@ export class Editing implements IEditing {
     }
 
     private _getFocusedCell(): ICell | undefined {
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         const focusedCell = gridApi?.getFocusedCell();
         if (!gridApi || !focusedCell) {
             return undefined;
@@ -467,7 +465,7 @@ export class Editing implements IEditing {
     }
 
     private _getRowsMoved(gridApi: GridApi<IRecord>): number {
-        const keyPress = this._services.get('keyboard').getKeyBeingPressed();
+        const keyPress = this._grid.keyboard.getKeyBeingPressed();
         if (keyPress?.key !== 'Enter' || !gridApi.getGridOption('enterNavigatesVerticallyAfterEdit')) {
             return 0;
         }
@@ -475,14 +473,14 @@ export class Editing implements IEditing {
     }
 
     private get _cells() {
-        return this._services.get('cells');
+        return this._grid.cells;
     }
 
     private get _gridApi(): GridApi<IRecord> {
-        return this._services.get('gridApi');
+        return this._grid.services.get('gridApi');
     }
 
     private get _provider() {
-        return this._services.get('provider');
+        return this._grid.provider;
     }
 }

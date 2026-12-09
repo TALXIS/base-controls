@@ -56,7 +56,7 @@ export class TaskTree implements ITaskGridTree {
         this._runtime = parameters.runtime;
         this._state = parameters.state;
         const services = this._grid.services;
-        this._provider = services.get('provider');
+        this._provider = parameters.runtime.getProvider();
         this._isFlatList = this._getState().isFlatList ?? parameters.runtime.getView()?.data?.isFlatList ?? false;
         this._expansion = new TaskExpansion({
             provider: this._provider,
@@ -71,10 +71,10 @@ export class TaskTree implements ITaskGridTree {
         this._grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions, TASK_GRID_PRIORITY.tree);
         this._grid.hooks.agGridOptions.add(this._onAgGridOptions, TASK_GRID_PRIORITY.tree);
         this._grid.hooks.openRecord.add(this._onOpenRecord, TASK_GRID_PRIORITY.tree);
-        services.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree);
-        services.get('cells').hooks.theme.add(this._onCellTheme, TASK_GRID_PRIORITY.tree);
-        services.get('cells').hooks.loading.add(this._onCellLoading, TASK_GRID_PRIORITY.tree);
-        services.get('cells').hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree);
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree);
+        this._grid.cells.hooks.theme.add(this._onCellTheme, TASK_GRID_PRIORITY.tree);
+        this._grid.cells.hooks.loading.add(this._onCellLoading, TASK_GRID_PRIORITY.tree);
+        this._grid.cells.hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree);
 
         this._grid.modules.observe('rowSelection', selection => { selection.hooks.selectionState.add(this._onSelectionState, TASK_GRID_PRIORITY.tree); });
         services.observe('gridApi', this._onGridApi);
@@ -158,7 +158,7 @@ export class TaskTree implements ITaskGridTree {
         if (percentCompleteColDef) {
             percentCompleteColDef.cellRenderer = PercentCompleteCell;
         }
-        columnDefs.push(this._grid.services.get('columns').createUnboundColDef({
+        columnDefs.push(this._grid.columns.createUnboundColDef({
             colId: TASK_COMMANDS_COLUMN_KEY,
             hide: this._isFlatList,
             width: 50,
@@ -355,7 +355,7 @@ export class TaskTree implements ITaskGridTree {
     }
 
     private _getGridRoot(): Element | null | undefined {
-        return this._grid.services.find('viewport')?.getScrollElement()?.closest('.ag-root-wrapper');
+        return this._grid.viewport.getScrollElement()?.closest('.ag-root-wrapper');
     }
 
     //typing replaces the placeholder name; the editor mounts in a later frame
@@ -391,14 +391,14 @@ export class TaskTree implements ITaskGridTree {
         const recordIds = new Set(records.map(record => record.getRecordId()));
         const rowNodes = this._gridApi?.getRenderedNodes().filter(node => node.id && recordIds.has(node.id));
         this._gridApi?.refreshCells({ rowNodes, force: true });
-        this._grid.services.get('rows').refreshRowClasses(records);
+        this._grid.rows.refreshRowClasses(records);
     };
 
     //whether a task is active can change with a save
     private _onAfterRecordSaved = (result: IRecordSaveOperationResult): void => {
         const record = this._provider.getRecordsMap()[result.recordId];
         if (result.success && record) {
-            this._grid.services.get('rows').refreshRowClasses([record]);
+            this._grid.rows.refreshRowClasses([record]);
         }
     };
 

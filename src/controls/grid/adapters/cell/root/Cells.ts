@@ -4,7 +4,7 @@ import { CellFocusedEvent } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
 import { IParameters } from "@pcf/interfaces";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IGrid } from "../../../runtime/grid";
 import { Cell, ICell, ICellParameters } from "./Cell";
 import { getRowNode } from "../../row/getRowNode";
 import { listenToGridApi } from "../../../runtime/grid/listenToGridApi";
@@ -90,7 +90,7 @@ export interface IGridCellsRenderParameters {
 }
 
 export interface ICellsParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 export interface ICellsHooks {
@@ -117,7 +117,7 @@ export interface ICells {
     getCell(record: IRecord, columnName: string): ICell | undefined;
     readonly hooks: ICellsHooks;
     /** A cell of this grid. */
-    createCell(parameters: Omit<ICellParameters, 'services'>): ICell;
+    createCell(parameters: Omit<ICellParameters, 'grid'>): ICell;
     /** Registers a cell as rendered. */
     addCell(cell: ICell): void;
     /** Removes a cell from the registry once it is gone. */
@@ -133,7 +133,7 @@ export interface ICells {
 }
 
 export class Cells implements ICells {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _renderedCells = new Map<string, ICell>();
     public readonly hooks = {
         control: new HookRegistry<GridControlHook>(),
@@ -145,12 +145,12 @@ export class Cells implements ICells {
     public readonly events: IEventEmitter<ICellsEvents> = new EventEmitter<ICellsEvents>();
 
     constructor(parameters: ICellsParameters) {
-        this._services = parameters.services;
-        this._services.observe('gridApi', gridApi => listenToGridApi(gridApi, { cellFocused: this._onCellFocused }));
+        this._grid = parameters.grid;
+        this._grid.services.observe('gridApi', gridApi => listenToGridApi(gridApi, { cellFocused: this._onCellFocused }));
     }
 
-    public createCell(parameters: Omit<ICellParameters, 'services'>): ICell {
-        return new Cell({ ...parameters, services: this._services });
+    public createCell(parameters: Omit<ICellParameters, 'grid'>): ICell {
+        return new Cell({ ...parameters, grid: this._grid });
     }
 
     public addCell(cell: ICell): void {

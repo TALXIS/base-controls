@@ -6,7 +6,7 @@ import { IControl } from "@pcf/interfaces";
 import { ITheme, useAppTheme } from "@theme";
 import { IGridControl } from "../control/GridControl";
 import { useGridCell } from "../root";
-import { useGridService } from "../../../useGridService";
+import { useGrid } from "../../../useGridService";
 import { NestedRoot } from "../nested-root/NestedRoot";
 import { getBindings } from "./getBindings";
 
@@ -40,7 +40,7 @@ export const LegacyNestedControl = (props: ILegacyNestedControlProps) => {
     const { controlProps, control } = props;
     const { context, parameters } = controlProps;
     const cell = useGridCell();
-    const settings = useGridService('settings');
+    const settings = useGrid().settings;
     const applicationTheme = useAppTheme();
     const fieldControl = control.getFieldControl();
     const column = fieldControl?.getColumn();

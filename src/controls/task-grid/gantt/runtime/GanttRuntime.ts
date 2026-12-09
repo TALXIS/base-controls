@@ -147,7 +147,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         tasks.parse();
         this.events.dispatchEvent('onChartReady', chart);
         this._datasetControl.parts.find('ribbon')?.reload();
-        this._removeCellCommandsHook = grid.services.get('cells').hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree + 40);
+        this._removeCellCommandsHook = grid.cells.hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree + 40);
         gridApi.refreshCells({ columns: [this._taskRuntime.getFieldMapping().subject], force: true });
     }
 
@@ -175,8 +175,8 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         chart.config.drag_move = false;
         chart.config.drag_resize = false;
         chart.config.drag_progress = false;
-        chart.config.row_height = grid.services.get('settings').getDefaultRowHeight();
-        chart.config.scale_height = grid.services.get('viewport').getHeaderHeight() || chart.config.scale_height;
+        chart.config.row_height = grid.settings.getDefaultRowHeight();
+        chart.config.scale_height = grid.viewport.getHeaderHeight() || chart.config.scale_height;
         chart.config.layout = {
             css: GANTT_CONTAINER_CLASS,
             rows: [

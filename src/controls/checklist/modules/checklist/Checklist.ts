@@ -47,7 +47,7 @@ export class Checklist implements IChecklist {
         this._grid = parameters.grid;
         this._fieldMapping = parameters.fieldMapping;
         this._warnWhenUnsorted();
-        new Columns({ services: this._grid.services, checklist: this });
+        new Columns({ grid: this._grid, checklist: this });
         if (this._grid.modules.find('editing')) {
             new Reordering({ grid: this._grid, checklist: this });
             this._newItemRow = new NewItemRow({ grid: this._grid, checklist: this });
@@ -59,7 +59,7 @@ export class Checklist implements IChecklist {
     }
 
     private _warnWhenUnsorted(): void {
-        const sorting = this._grid.services.get('provider').getSorting();
+        const sorting = this._grid.provider.getSorting();
         if (sorting.length !== 1 || sorting[0].name !== this._fieldMapping.stackRank || sorting[0].sortDirection !== 0) {
             console.warn(`CheckList: the provider is not sorted by '${this._fieldMapping.stackRank}', so the items show out of order. Call sortChecklistProvider before it loads.`);
         }
@@ -70,7 +70,7 @@ export class Checklist implements IChecklist {
     }
 
     public isItem(record: IRecord): boolean {
-        return record.getDataProvider() === this._grid.services.get('provider');
+        return record.getDataProvider() === this._grid.provider;
     }
 
     public isCompleted(record: IRecord): boolean {

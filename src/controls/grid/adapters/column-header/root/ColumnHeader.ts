@@ -1,7 +1,8 @@
 import { ColDef, Column } from "ag-grid-community";
-import { EventEmitter, IEventEmitter, IColumn, IRecord } from "@talxis/client-libraries";
+import { EventEmitter, IEventEmitter, IColumn, IDataProvider, IRecord } from "@talxis/client-libraries";
 import { IAlignment, IEventSubscriber } from "@core";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { ITheme } from "@theme";
+import type { IColumnHeaders } from "./ColumnHeaders";
 import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
 import { HeaderTheme, IHeaderTheme } from "../theme/HeaderTheme";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "./ColumnHeaders";
@@ -12,7 +13,9 @@ export interface IColumnHeaderEvents {
 }
 
 export interface IColumnHeaderParameters {
-    services: IGridServiceRegistry;
+    provider: IDataProvider;
+    fluentTheme: ITheme;
+    headers: IColumnHeaders;
     /** The column AG Grid is drawing. */
     column: Column;
     /** The element AG Grid draws the header in. */
@@ -50,16 +53,18 @@ export interface IColumnHeader {
 
 export class ColumnHeader implements IColumnHeader {
     public readonly events: IEventEmitter<IColumnHeaderEvents> = new EventEmitter<IColumnHeaderEvents>();
-    private _services: IGridServiceRegistry;
+    private _provider: IDataProvider;
+    private _headers: IColumnHeaders;
     private _column: Column;
     private _element?: HTMLElement;
     private _theme: IHeaderTheme;
 
     constructor(parameters: IColumnHeaderParameters) {
-        this._services = parameters.services;
+        this._provider = parameters.provider;
+        this._headers = parameters.headers;
         this._column = parameters.column;
         this._element = parameters.element;
-        this._theme = new HeaderTheme({ services: parameters.services, header: this });
+        this._theme = new HeaderTheme({ headers: parameters.headers, fluentTheme: parameters.fluentTheme, header: this });
     }
 
     public getTheme(): IHeaderTheme {
@@ -82,7 +87,7 @@ export class ColumnHeader implements IColumnHeader {
     }
 
     public getColumn(): IColumn | undefined {
-        return this._services.get('provider').getColumnsMap()[this.getColDef().colId!];
+        return this._provider.getColumnsMap()[this.getColDef().colId!];
     }
 
     public getContext(): IGridColumnContext {
@@ -120,7 +125,4 @@ export class ColumnHeader implements IColumnHeader {
     }
 
 
-    private get _headers() {
-        return this._services.get('columns').headers;
-    }
 }

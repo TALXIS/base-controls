@@ -1,7 +1,5 @@
-import { ServiceRegistry } from "@core";
 import { IGridModule } from "../../interfaces";
 import { Filtering } from "./Filtering";
-import { IGridFilteringServiceMap } from "./interfaces";
 import { IGridFilteringComponents } from "./components";
 
 export interface IFilteringModuleParameters {
@@ -14,10 +12,5 @@ export interface IFilteringModule extends IGridModule<'filtering'> { }
 /** Builds the module that lets the grid be filtered. */
 export const createFilteringModule = (parameters?: IFilteringModuleParameters): IFilteringModule => ({
     name: 'filtering',
-    onLoad: ({ services: gridServices }) => {
-        const services = new ServiceRegistry<IGridFilteringServiceMap>();
-        services.provide('gridServices', gridServices);
-        services.provide('components', parameters?.components ?? {});
-        return new Filtering({ services });
-    },
+    onLoad: grid => new Filtering({ grid, components: parameters?.components ?? {} }),
 });

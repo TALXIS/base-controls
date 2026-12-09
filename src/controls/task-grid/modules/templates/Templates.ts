@@ -5,7 +5,6 @@ import type { GridCellCommandsHook, IGrid } from "@controls/grid";
 import type { LabelsOf } from "@labels";
 import type { ICreateTaskTree, ITaskCreateParameters, ITasksCreateResult } from "../../runtime/provider";
 import type { ITaskRuntime, TaskRibbonCommandUiHook } from "../../runtime";
-import type { ITaskGridServiceMap } from "../../services";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { TASK_COMMANDS_COLUMN_KEY } from "../../constants";
 import { TEMPLATES_LABELS } from "./labels";
@@ -117,7 +116,7 @@ export class Templates implements ITemplates {
 
     //after the tree's own add command
     private _onGridAvailable = (grid: IGrid): void => {
-        (grid as IGrid<ITaskGridServiceMap>).services.get('cells').hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree + 30);
+        grid.cells.hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.tree + 30);
     };
 
     private _addCommands = (commands: IRibbonCommand[]): void => {

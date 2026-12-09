@@ -3,7 +3,8 @@ import { Column } from "ag-grid-community";
 import type { IUiCommand } from "@ui/slots";
 import { ThemeBuilder } from "@theme";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IDataProvider } from "@talxis/client-libraries";
+import type { ITheme } from "@theme";
 import { ColumnHeader, IColumnHeader } from "./ColumnHeader";
 
 /** Something a module draws in a column header beside its name. */
@@ -35,7 +36,8 @@ export type GridColumnHeaderThemeHook = (builder: ThemeBuilder, header: IColumnH
 export type GridColumnHeaderAdornmentsHook = (adornments: IColumnHeaderAdornment[], header: IColumnHeader) => void;
 
 export interface IColumnHeadersParameters {
-    services: IGridServiceRegistry;
+    provider: IDataProvider;
+    fluentTheme: ITheme;
 }
 
 /** What a column header offers and what it draws. */
@@ -72,7 +74,8 @@ export interface IColumnHeaders {
 }
 
 export class ColumnHeaders implements IColumnHeaders {
-    private _services: IGridServiceRegistry;
+    private _provider: IDataProvider;
+    private _fluentTheme: ITheme;
     public readonly events: IEventEmitter<IColumnHeadersEvents> = new EventEmitter<IColumnHeadersEvents>();
     public readonly hooks = {
         menuSections: new HookRegistry<GridColumnMenuSectionsHook>(),
@@ -81,11 +84,12 @@ export class ColumnHeaders implements IColumnHeaders {
     };
 
     constructor(parameters: IColumnHeadersParameters) {
-        this._services = parameters.services;
+        this._provider = parameters.provider;
+        this._fluentTheme = parameters.fluentTheme;
     }
 
     public createHeader(parameters: { column: Column; element?: HTMLElement }): IColumnHeader {
-        return new ColumnHeader({ services: this._services, ...parameters });
+        return new ColumnHeader({ provider: this._provider, fluentTheme: this._fluentTheme, headers: this, ...parameters });
     }
 
     public render(): void {

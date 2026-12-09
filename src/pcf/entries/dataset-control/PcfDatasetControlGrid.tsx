@@ -54,7 +54,7 @@ export const PcfDatasetControlGrid = (props: IPcfDatasetControlGridProps) => {
 
 //last, so the view has the final word over every module
 const applyColDefs = (grid: IGrid, colDefs: IGridColDef[]): void => {
-    grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+    grid.columns.hooks.definitions.add(columnDefs => {
         for (const colDef of colDefs) {
             const existing = columnDefs.find(columnDef => columnDef.colId === colDef.colId);
             if (existing) {

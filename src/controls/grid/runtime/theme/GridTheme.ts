@@ -36,7 +36,7 @@ export interface IGridThemeParameters {
 
 export interface IGridThemeHooks {
     /** The AG Grid theme, read once when the grid is created. */
-    readonly theme: IHookPoint<GridThemeHook>;
+    readonly agTheme: IHookPoint<GridThemeHook>;
     /** The styles of the grid's root element. */
     readonly styles: IHookPoint<GridStylesHook>;
 }
@@ -53,7 +53,7 @@ export interface IGridTheme {
 export class GridTheme implements IGridTheme {
     private _parameters: IGridThemeParameters;
     public readonly hooks = {
-        theme: new HookRegistry<GridThemeHook>(),
+        agTheme: new HookRegistry<GridThemeHook>(),
         styles: new HookRegistry<GridStylesHook>(),
     };
     private _agTheme?: Theme;
@@ -76,7 +76,7 @@ export class GridTheme implements IGridTheme {
     private _buildAgTheme(): Theme {
         const { theme } = this._parameters;
         const result: IGridAgTheme = { theme: themeQuartz.withParams(this._getFluentParams()).withPart(FLUENT_PART) };
-        this.hooks.theme.apply(result, theme);
+        this.hooks.agTheme.apply(result, theme);
         return result.theme;
     }
 

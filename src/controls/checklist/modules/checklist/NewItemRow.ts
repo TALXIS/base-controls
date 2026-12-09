@@ -30,7 +30,7 @@ export class NewItemRow {
         this._checklist = parameters.checklist;
         //after the totals row, so the new-item row sits between the items and the totals
         this._grid.hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.aggregation + 1);
-        this._grid.services.get('cells').hooks.control.add(this._onControl);
+        this._grid.cells.hooks.control.add(this._onControl);
         this._grid.modules.get('editing').events.addEventListener('onEditedCellChanged', this._onEditedCellChanged);
         this._grid.services.observe('gridApi', this._onGridApiAvailable);
     }
@@ -88,13 +88,13 @@ export class NewItemRow {
         const stackRankColumn = this._checklist.getFieldMapping().stackRank;
         const rowCount = gridApi.getDisplayedRowCount();
         const lastRecord = rowCount > 0 ? gridApi.getDisplayedRowAtIndex(rowCount - 1)?.data : undefined;
-        const record = this._grid.services.get('provider').newRecord({ rawData: draft.toRawData() });
+        const record = this._grid.provider.newRecord({ rawData: draft.toRawData() });
         this._resetDraft();
         gridApi.applyTransaction({ add: [record], addIndex: rowCount });
         gridApi.ensureIndexVisible(rowCount);
         //the pinned row is rebuilt from the new draft before its cell can be edited
         this._startEditingTimeout = setTimeout(() => this._startEditingDraft(gridApi));
-        this._grid.services.get('fields').get(record, stackRankColumn).setValue(StackRank.between(lastRecord?.getValue(stackRankColumn), undefined));
+        this._grid.fields.get(record, stackRankColumn).setValue(StackRank.between(lastRecord?.getValue(stackRankColumn), undefined));
     }
 
     private _startEditingDraft(gridApi: GridApi<IRecord>): void {
@@ -102,7 +102,7 @@ export class NewItemRow {
     }
 
     private _resetDraft(): void {
-        const provider = this._grid.services.get('provider');
+        const provider = this._grid.provider;
         if (this._draftProvider) {
             this._retiredDraftProviders.push(this._draftProvider);
         }

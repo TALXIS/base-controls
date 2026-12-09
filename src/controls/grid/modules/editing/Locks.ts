@@ -1,6 +1,5 @@
-import { IRecord } from "@talxis/client-libraries";
+import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IHookPoint } from "@core";
-import { IGridServiceRegistry } from "../../runtime";
 
 declare module "../../runtime/columns/colDef" {
     interface IGridColumnContext {
@@ -34,7 +33,7 @@ export type GridRowLockHook = (result: IGridLock, parameters: IGridRowLockParame
 export type GridCellLockHook = (result: IGridLock, parameters: IGridCellLockParameters) => void;
 
 export interface ILocksParameters {
-    services: IGridServiceRegistry;
+    provider: IDataProvider;
 }
 
 export interface ILocksHooks {
@@ -58,7 +57,7 @@ export interface ILocks {
 }
 
 export class Locks implements ILocks {
-    private _services: IGridServiceRegistry;
+    private _provider: IDataProvider;
     private _isLockedByColumn = new Map<string, boolean>();
     public readonly hooks = {
         column: new HookRegistry<GridColumnLockHook>({ onChange: () => this.clearColumnCache() }),
@@ -67,13 +66,13 @@ export class Locks implements ILocks {
     };
 
     constructor(parameters: ILocksParameters) {
-        this._services = parameters.services;
+        this._provider = parameters.provider;
     }
 
     public isColumnLocked(columnName: string): boolean {
         let isLocked = this._isLockedByColumn.get(columnName);
         if (isLocked === undefined) {
-            const column = this._services.get('provider').getColumnsMap()[columnName];
+            const column = this._provider.getColumnsMap()[columnName];
             const result: IGridLock = { isLocked: !!column && !column.metadata?.IsValidForUpdate };
             this.hooks.column.apply(result, { columnName });
             isLocked = result.isLocked;

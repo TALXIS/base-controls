@@ -4,7 +4,7 @@ import ReactDOM from "react-dom";
 import { LabelsContext, useLabelsService } from "@labels";
 
 import { PcfContext } from "@pcf/context/context";
-import { GridServicesContext } from "../../../context";
+import { GridContext } from "../../../context";
 import { GridCellContext, GridCellRevisionContext } from "../root/context";
 import { GridFieldContext } from "../field/context";
 import { GridControlContext } from "../column-control/context";
@@ -18,7 +18,7 @@ export interface INestedRootProps {
 export const NestedRoot = (props: INestedRootProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const styles = useMemo(() => getNestedRootStyles(), []);
-    const services = useContext(GridServicesContext);
+    const grid = useContext(GridContext);
     const cell = useContext(GridCellContext);
     const revision = useContext(GridCellRevisionContext);
     const field = useContext(GridFieldContext);
@@ -31,7 +31,7 @@ export const NestedRoot = (props: INestedRootProps) => {
     //every render: the root holds the children this component was last given
     useLayoutEffect(() => {
         ReactDOM.render(
-            <GridServicesContext.Provider value={services}>
+            <GridContext.Provider value={grid}>
                 <PcfContext.Provider value={pcfContext}>
                     <GridCellContext.Provider value={cell}>
                         <GridCellRevisionContext.Provider value={revision}>
@@ -47,7 +47,7 @@ export const NestedRoot = (props: INestedRootProps) => {
                         </GridCellRevisionContext.Provider>
                     </GridCellContext.Provider>
                 </PcfContext.Provider>
-            </GridServicesContext.Provider>,
+            </GridContext.Provider>,
             containerRef.current!);
     });
 

@@ -13,5 +13,5 @@ export interface IEditingModule extends IGridModule<'editing'> { }
 export const createEditingModule = (parameters?: IEditingModuleParameters): IEditingModule => ({
     name: 'editing',
     agGridModules: [CustomEditorModule],
-    onLoad: ({ services }) => new Editing({ services, enableAutoSave: parameters?.enableAutoSave }),
+    onLoad: grid => new Editing({ grid, enableAutoSave: parameters?.enableAutoSave }),
 });

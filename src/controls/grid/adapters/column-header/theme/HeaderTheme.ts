@@ -1,9 +1,10 @@
 import { createThemeBuilder, ITheme } from "@theme";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IColumnHeaders } from "../root/ColumnHeaders";
 import { IColumnHeader } from "../root/ColumnHeader";
 
 export interface IHeaderThemeParameters {
-    services: IGridServiceRegistry;
+    headers: IColumnHeaders;
+    fluentTheme: ITheme;
     /** The header this is the theme of. */
     header: IColumnHeader;
 }
@@ -16,12 +17,14 @@ export interface IHeaderTheme {
 }
 
 export class HeaderTheme implements IHeaderTheme {
-    private _services: IGridServiceRegistry;
+    private _headers: IColumnHeaders;
+    private _fluentTheme: ITheme;
     private _header: IColumnHeader;
     private _seed?: ITheme;
 
     constructor(parameters: IHeaderThemeParameters) {
-        this._services = parameters.services;
+        this._headers = parameters.headers;
+        this._fluentTheme = parameters.fluentTheme;
         this._header = parameters.header;
     }
 
@@ -30,16 +33,8 @@ export class HeaderTheme implements IHeaderTheme {
     }
 
     public get(): ITheme {
-        const builder = createThemeBuilder({ theme: this._seed ?? this._gridTheme });
+        const builder = createThemeBuilder({ theme: this._seed ?? this._fluentTheme });
         this._headers.applyColumnHeaderThemeHooks(builder, this._header);
         return builder.getTheme();
-    }
-
-    private get _gridTheme(): ITheme {
-        return this._services.get('theme');
-    }
-
-    private get _headers() {
-        return this._services.get('columns').headers;
     }
 }

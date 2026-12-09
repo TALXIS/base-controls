@@ -1,18 +1,18 @@
 import { GridApi, IRowNode } from "ag-grid-community";
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IGrid } from "../../../runtime/grid";
 import { IGridRowModelGrouping, IGridRowModelGroupingParameters } from "../../../runtime/row-model";
 import { IGridAgGridOptions } from "../../../runtime/grid";
 
 export interface IClientSideRowModelGroupingParameters extends IGridRowModelGroupingParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
     /** Hands the rows to the grid again, once every level has arrived. */
     onRowsLoaded: () => void;
 }
 
 /** Grouping where every level is in the grid at once, as a tree. */
 export class ClientSideRowModelGrouping implements IGridRowModelGrouping {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _onRowsLoaded: () => void;
     private _isTree: boolean;
     /** Which load the walk in flight belongs to. */
@@ -20,16 +20,16 @@ export class ClientSideRowModelGrouping implements IGridRowModelGrouping {
     public isGroupOpenByDefault: (node: IRowNode<IRecord>) => boolean;
 
     constructor(parameters: IClientSideRowModelGroupingParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
         this._onRowsLoaded = parameters.onRowsLoaded;
         this.isGroupOpenByDefault = parameters.isGroupOpenByDefault;
         this._isTree = this._getIsTree();
         //`getDataPath` is `@initial`
-        this._services.get('grid').hooks.agGridInitialOptions.add(result => result.options.getDataPath = getRecordPath);
+        this._grid.hooks.agGridInitialOptions.add(result => result.options.getDataPath = getRecordPath);
         //ahead of the grid's refresh on the same event
         const unsubscribe = this._provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded);
         //the provider outlives the grid
-        this._services.get('grid').lifecycle.events.addEventListener('onDestroyed', unsubscribe);
+        this._grid.lifecycle.events.addEventListener('onDestroyed', unsubscribe);
         //a provider that loaded before the grid mounted sends no event for it
         if (!this._provider.isLoading()) {
             this._loadEveryLevel();
@@ -66,7 +66,7 @@ export class ClientSideRowModelGrouping implements IGridRowModelGrouping {
         }
         const loadToken = ++this._loadToken;
         await loadGroupedRecords(this._provider.getRecords());
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (loadToken !== this._loadToken || !gridApi) {
             return;
         }
@@ -86,7 +86,7 @@ export class ClientSideRowModelGrouping implements IGridRowModelGrouping {
     }
 
     private get _provider(): IDataProvider {
-        return this._services.get('provider');
+        return this._grid.provider;
     }
 }
 

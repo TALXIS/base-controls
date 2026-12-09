@@ -1,6 +1,6 @@
 import { ColDef } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { GRID_MODULE_PRIORITY, RECORD_SAVE_COLUMN_KEY, GridCellCommandsHook, IGridColumnContext, IGridServiceRegistry } from "@controls/grid";
+import { GRID_MODULE_PRIORITY, RECORD_SAVE_COLUMN_KEY, GridCellCommandsHook, IGridColumnContext, IGrid } from "@controls/grid";
 import { IChecklist } from "./Checklist";
 import { CHECKLIST_LABELS } from "../../labels";
 import { CompletionCell } from "../../adapters/completion-cell";
@@ -21,22 +21,22 @@ const CONTROL_COLUMN_DEFINITION: ColDef<IRecord> = {
 };
 
 export interface IColumnsParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
     checklist: IChecklist;
 }
 
 /** The checkbox column first, the delete column last, and the stack rank hidden. */
 export class Columns {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _checklist: IChecklist;
     private _deleteColumnDefinition: ColDef<IRecord>;
 
     constructor(parameters: IColumnsParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
         this._checklist = parameters.checklist;
         this._deleteColumnDefinition = this._getDeleteColumnDefinition();
-        this._services.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.clipboard + 1);
-        this._services.get('cells').hooks.commands.add(this._onCellCommands, Number.MAX_SAFE_INTEGER);
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.clipboard + 1);
+        this._grid.cells.hooks.commands.add(this._onCellCommands, Number.MAX_SAFE_INTEGER);
     }
 
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {
@@ -57,7 +57,7 @@ export class Columns {
         if (nameColDef) {
             nameColDef.cellRenderer = NameCell;
         }
-        if (this._services.get('grid').modules.find('editing')) {
+        if (this._grid.modules.find('editing')) {
             columnDefs.push(this._deleteColumnDefinition);
         }
     };
@@ -76,7 +76,7 @@ export class Columns {
         const context: IGridColumnContext = {
             alignment: 'center',
         };
-        return this._services.get('columns').createUnboundColDef({
+        return this._grid.columns.createUnboundColDef({
             ...CONTROL_COLUMN_DEFINITION,
             colId: DELETE_COLUMN_NAME,
             pinned: 'right',
@@ -90,7 +90,7 @@ export class Columns {
         if (parameters.columnName !== DELETE_COLUMN_NAME || !this._checklist.isItem(parameters.record)) {
             return;
         }
-        const label = this._services.get('labels').getLabels(CHECKLIST_LABELS).get('checklist.deleteItem');
+        const label = this._grid.getLabels(CHECKLIST_LABELS).get('checklist.deleteItem');
         result.commands.push({
             key: 'delete',
             text: label,
@@ -104,17 +104,17 @@ export class Columns {
     };
 
     private async _deleteItem(record: IRecord): Promise<void> {
-        const confirmation = await this._services.get('pcfContext').navigation.openConfirmDialog({
-            text: this._services.get('labels').getLabels(CHECKLIST_LABELS).get('checklist.confirmDialog.deleteItem.text'),
+        const confirmation = await this._grid.pcfContext.navigation.openConfirmDialog({
+            text: this._grid.getLabels(CHECKLIST_LABELS).get('checklist.confirmDialog.deleteItem.text'),
         });
         if (!confirmation.confirmed) {
             return;
         }
-        await this._services.get('provider').deleteRecords([record.getRecordId()]);
+        await this._grid.provider.deleteRecords([record.getRecordId()]);
     }
 
     private _assertColumnsExist(): void {
-        const columnsMap = this._services.get('provider').getColumnsMap();
+        const columnsMap = this._grid.provider.getColumnsMap();
         for (const [field, columnName] of Object.entries(this._checklist.getFieldMapping())) {
             if (!columnsMap[columnName]) {
                 throw new Error(`CheckList field mapping points "${field}" at column "${columnName}", which the data provider does not have. Available columns: ${Object.keys(columnsMap).join(', ')}.`);

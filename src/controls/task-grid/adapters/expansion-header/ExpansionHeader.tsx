@@ -1,10 +1,10 @@
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import { useDataProviderEvents } from "@controls/dataset-control/adapters/root";
-import { Grid, IColumnHeaderParams } from "@controls/grid";
+import { Grid, IColumnHeaderParams, useGrid } from "@controls/grid";
 import { useTaskGridService } from "../../useTaskGridServices";
 import { TASK_GRID_LABELS } from "../../labels";
-import type { ITaskDataProviderEvents } from "../../runtime/provider";
+import type { ITaskDataProvider, ITaskDataProviderEvents } from "../../runtime/provider";
 import type { ITaskExpansionEvents } from "../../runtime/tree/TaskExpansion";
 import { IExpansionHeaderComponents } from "./components";
 
@@ -15,7 +15,7 @@ export interface IExpansionHeaderProps extends IColumnHeaderParams {
 /** Expands or collapses the tasks a level at a time. */
 export const ExpansionHeader = (props: IExpansionHeaderProps) => {
     const expansion = useTaskGridService('taskExpansion');
-    const provider = useTaskGridService('provider');
+    const provider = useGrid().provider as ITaskDataProvider;
     const components = props.components ?? {};
     const labels = useLabels(TASK_GRID_LABELS);
     const { rerender } = useRerender();

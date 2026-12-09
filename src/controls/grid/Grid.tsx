@@ -13,7 +13,7 @@ import { IGridProps } from "./interfaces";
 import { GridRuntime } from "./runtime/grid";
 import { getGridHeight } from "./runtime/settings";
 import { getGridRootStyles, getGridStyles } from "./styles";
-import { GridComponentsContext, GridServicesContext } from "./context";
+import { GridComponentsContext, GridContext } from "./context";
 import { IGridComponents } from "./components";
 import { SurfacesAdapter } from "./adapters/surfaces";
 import { ValueRenderer } from "./adapters/value-renderer";
@@ -55,11 +55,11 @@ const GridMount = (props: IGridProps) => {
     const runtime = useRuntime<GridRuntime>();
     //provided before AG Grid reads its initial options below, so the control's modules add to them
     useProvidePart(useDatasetControl(), 'grid', () => runtime);
-    const settings = runtime.services.get('settings');
+    const settings = runtime.settings;
     const rowHeight = settings.getDefaultRowHeight();
     const maxVisibleRows = settings.getMaxVisibleRows();
     const height = settings.getHeight();
-    const styles = useMemo(() => getGridStyles(runtime.services.get('gridTheme').getStyles(), height, rowHeight, maxVisibleRows), [height, rowHeight, maxVisibleRows]);
+    const styles = useMemo(() => getGridStyles(runtime.theme.getStyles(), height, rowHeight, maxVisibleRows), [height, rowHeight, maxVisibleRows]);
 
     const components = props.components ?? NO_COMPONENTS;
 
@@ -73,13 +73,13 @@ const GridMount = (props: IGridProps) => {
     //`domLayout` follows whether the grid has a height
     useEffect(() => runtime.refreshAgGridOptions(), [height]);
 
-    //the locator holds everything a component needs
-    return <GridServicesContext.Provider value={runtime.services}>
+    //the runtime holds everything a component needs
+    return <GridContext.Provider value={runtime}>
         <GridComponentsContext.Provider value={components}>
             <div ref={onGridRootRef} className={getClassNames([GRID_CLASS, props.className, styles.gridRoot])}>
-                <AgGridReact<IRecord> theme={runtime.services.get('gridTheme').getAgTheme()} {...runtime.getAgGridProps()} />
+                <AgGridReact<IRecord> theme={runtime.theme.getAgTheme()} {...runtime.getAgGridProps()} />
                 <SurfacesAdapter />
             </div>
         </GridComponentsContext.Provider>
-    </GridServicesContext.Provider>;
+    </GridContext.Provider>;
 };

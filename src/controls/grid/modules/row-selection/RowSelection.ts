@@ -5,7 +5,7 @@ import { IDataProvider, IRecord } from "@talxis/client-libraries";
 import { Cell } from "./adapters/cell/Cell";
 import { Header } from "./adapters/header/Header";
 import { SELECTION_COLUMN_KEY } from "./constants";
-import { IGridRowSelectionServiceRegistry } from "./interfaces";
+import type { IGrid } from "../../runtime/grid";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 import { IGridAgGridOptions } from "../../runtime/grid";
 import { CELL_COMMANDS_CLASS } from "../../ui/cell/commands/styles";
@@ -48,8 +48,7 @@ export interface IGridSelectionStateHookParameters {
 export type GridSelectionStateHook = (result: IGridSelectionStateResult, parameters: IGridSelectionStateHookParameters) => void;
 
 export interface IRowSelectionParameters {
-    /** This module's own locator. */
-    services: IGridRowSelectionServiceRegistry;
+    grid: IGrid;
     /** How many rows may be selected at once. */
     mode: 'single' | 'multiple';
 }
@@ -77,7 +76,7 @@ export interface IRowSelection {
 }
 
 export class RowSelection implements IRowSelection {
-    private _services: IGridRowSelectionServiceRegistry;
+    private _grid: IGrid;
     private _mode: 'single' | 'multiple';
     /** The persisted selection waiting for its records to load. */
     private _pendingRestoreRecordIds: string[] = [];
@@ -89,9 +88,9 @@ export class RowSelection implements IRowSelection {
     };
 
     constructor(parameters: IRowSelectionParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
         this._mode = parameters.mode;
-        this._services.get('gridServices').observe('gridApi', () => this._onGridApiAvailable());
+        this._grid.services.observe('gridApi', () => this._onGridApiAvailable());
         this._addHooks();
     }
 
@@ -144,11 +143,10 @@ export class RowSelection implements IRowSelection {
     }
 
     private _addHooks(): void {
-        const gridServices = this._services.get('gridServices');
-        gridServices.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.rowSelection);
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.rowSelection);
         //last, so it reaches the columns the caller's `colDefs` add or replace
-        gridServices.get('columns').hooks.columnDefinitions.add(this._onGateClickSelection, Number.MAX_SAFE_INTEGER);
-        gridServices.get('grid').hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.rowSelection);
+        this._grid.columns.hooks.definitions.add(this._onGateClickSelection, Number.MAX_SAFE_INTEGER);
+        this._grid.hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.rowSelection);
     }
 
     //the checkboxes are drawn by the selection column, not by AG Grid
@@ -163,7 +161,7 @@ export class RowSelection implements IRowSelection {
 
     /** Adds the column the checkboxes live in. */
     private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {
-        columnDefs.unshift(this._services.get('gridServices').get('columns').createUnboundColDef({
+        columnDefs.unshift(this._grid.columns.createUnboundColDef({
             colId: SELECTION_COLUMN_KEY,
             width: 40,
             lockPinned: true,
@@ -198,7 +196,7 @@ export class RowSelection implements IRowSelection {
         }
         const isCommand = !!(event.target as HTMLElement).closest?.(`.${CELL_COMMANDS_CLASS}, .${GROUPING_TOGGLE_CLASS}`);
         const hasModifier = event.ctrlKey || event.metaKey || event.shiftKey;
-        const isGroupRow = !!this._services.get('gridServices').get('grid').modules.find('grouping')?.isGroupRow(params.node);
+        const isGroupRow = !!this._grid.modules.find('grouping')?.isGroupRow(params.node);
         return this.isSelectionColumn(params.column?.getColId()) || isCommand || (isGroupRow && !hasModifier);
     }
 
@@ -301,14 +299,14 @@ export class RowSelection implements IRowSelection {
     }
 
     private get _rowModel() {
-        return this._services.get('gridServices').get('grid').modules.get('rowModel');
+        return this._grid.modules.get('rowModel');
     }
 
     private get _gridApi(): GridApi<IRecord> {
-        return this._services.get('gridServices').get('gridApi');
+        return this._grid.services.get('gridApi');
     }
 
     private get _provider(): IDataProvider {
-        return this._services.get('gridServices').get('provider');
+        return this._grid.provider;
     }
 }

@@ -1,6 +1,6 @@
 import { GridApi, IRowNode } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistry } from "../interfaces";
+import type { IGrid } from "../grid";
 import { getRowNode } from "../../adapters/row/getRowNode";
 import { listenToGridApi } from "../grid/listenToGridApi";
 import { COLUMNS_HIDDEN_LEFT_ATTRIBUTE, COLUMNS_HIDDEN_RIGHT_ATTRIBUTE } from "../../styles";
@@ -25,24 +25,24 @@ export interface IViewport {
 }
 
 export interface IViewportParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 /** Where the user is scrolled and focused, kept in the grid's state. */
 export class Viewport implements IViewport {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _pending?: IGridViewportState;
     private _hasLoaded = false;
 
     constructor(parameters: IViewportParameters) {
-        this._services = parameters.services;
-        this._pending = this._services.get('state').get<IGridViewportState>(VIEWPORT_STATE_KEY);
-        this._services.get('grid').events.addEventListener('onDataLoaded', this._onDataLoaded);
-        this._services.observe('gridApi', this._onGridApiAvailable);
+        this._grid = parameters.grid;
+        this._pending = this._grid.state.get<IGridViewportState>(VIEWPORT_STATE_KEY);
+        this._grid.events.addEventListener('onDataLoaded', this._onDataLoaded);
+        this._grid.services.observe('gridApi', this._onGridApiAvailable);
     }
 
     public getScrollTop(): number {
-        return this._services.find('gridApi')?.getVerticalPixelRange().top ?? 0;
+        return this._grid.services.find('gridApi')?.getVerticalPixelRange().top ?? 0;
     }
 
     public setScrollTop(top: number): void {
@@ -54,11 +54,11 @@ export class Viewport implements IViewport {
 
     //AG Grid has no api to set the scroll; this is the element that scrolls the rows
     public getScrollElement(): HTMLElement | undefined {
-        return this._services.find('gridRoot')?.querySelector<HTMLElement>('.ag-grid-viewport') ?? undefined;
+        return this._grid.services.find('gridRoot')?.querySelector<HTMLElement>('.ag-grid-viewport') ?? undefined;
     }
 
     public getHeaderHeight(): number {
-        return this._services.find('gridRoot')?.querySelector<HTMLElement>('.ag-header')?.offsetHeight ?? 0;
+        return this._grid.services.find('gridRoot')?.querySelector<HTMLElement>('.ag-header')?.offsetHeight ?? 0;
     }
 
     private _onGridApiAvailable = (gridApi: GridApi<IRecord>): () => void => {
@@ -87,8 +87,8 @@ export class Viewport implements IViewport {
     };
 
     private _scrollToTop(): void {
-        const gridApi = this._services.find('gridApi');
-        const provider = this._services.get('provider');
+        const gridApi = this._grid.services.find('gridApi');
+        const provider = this._grid.provider;
         if (!gridApi || provider.isLoading() || provider.getSortedRecordIds().length === 0) {
             return;
         }
@@ -106,8 +106,8 @@ export class Viewport implements IViewport {
     };
 
     private _markHiddenColumns = (): void => {
-        const gridApi = this._services.find('gridApi');
-        const gridRoot = this._services.find('gridRoot');
+        const gridApi = this._grid.services.find('gridApi');
+        const gridRoot = this._grid.services.find('gridRoot');
         if (!gridApi || !gridRoot || gridApi.isDestroyed()) {
             return;
         }
@@ -124,18 +124,18 @@ export class Viewport implements IViewport {
     };
 
     private _save(): void {
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (this._pending || !gridApi || gridApi.isDestroyed()) {
             return;
         }
-        this._services.get('state').set<IGridViewportState>(VIEWPORT_STATE_KEY, {
+        this._grid.state.set<IGridViewportState>(VIEWPORT_STATE_KEY, {
             scroll: { rowId: this._getTopRow(gridApi)?.id },
             focusedCell: this._getFocusedCell(gridApi),
         });
     }
 
     private _restore = (): void => {
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (!this._pending || !gridApi || !this._isLaidOut()) {
             return;
         }
@@ -156,14 +156,14 @@ export class Viewport implements IViewport {
 
     private _stopRestoring(): void {
         this._pending = undefined;
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         gridApi?.removeEventListener('viewportChanged', this._restore);
         gridApi?.removeEventListener('gridSizeChanged', this._restore);
     }
 
     //AG Grid resets the horizontal scroll while its pinned columns fill the viewport
     private _isLaidOut(): boolean {
-        const gridApi = this._services.find('gridApi');
+        const gridApi = this._grid.services.find('gridApi');
         if (!gridApi || gridApi.getRenderedNodes().length === 0) {
             return false;
         }

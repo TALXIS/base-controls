@@ -8,7 +8,7 @@ import { IOptionSet } from "@fields/option-set";
 import { INestedControlRenderer } from "@fields/nested-control-renderer/interfaces";
 import { IControl, IParameters } from "@pcf/interfaces";
 import { GridFilterControl } from "../../Filtering";
-import { useGridService } from "../../../../useGridService";
+import { useGrid } from "../../../../useGridService";
 import { useGridModule } from "../../../../useGridModule";
 import { GRID_FILTERING_LABELS } from "../../labels";
 import { ICalloutComponents } from "../../ui/callout";
@@ -28,7 +28,7 @@ export const Callout = (props: ICalloutProps) => {
     const { column, onDismiss } = props;
     const filterCalloutStyles = useMemo(() => getCalloutStyles(), []);
     const filtering = useGridModule('filtering');
-    const provider = useGridService('provider');
+    const provider = useGrid().provider;
     const dataProvider = provider as IInternalDataProvider;
     const context = usePcfContext();
     const labels = useLabels(GRID_FILTERING_LABELS);

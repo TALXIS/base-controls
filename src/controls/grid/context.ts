@@ -1,9 +1,9 @@
 import { createContext, useContext } from "react";
-import { IGridServiceRegistry } from "./runtime";
+import type { IGrid } from "./runtime/grid";
 import { IGridComponents } from "./components";
 
-export const GridServicesContext = createContext<IGridServiceRegistry>(undefined as unknown as IGridServiceRegistry);
-GridServicesContext.displayName = 'GridServices';
+export const GridContext = createContext<IGrid>(undefined as unknown as IGrid);
+GridContext.displayName = 'Grid';
 
 export const GridComponentsContext = createContext<IGridComponents>({});
 GridComponentsContext.displayName = 'GridComponents';

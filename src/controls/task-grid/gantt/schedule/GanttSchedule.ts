@@ -226,11 +226,11 @@ export class GanttSchedule implements IGanttSchedule {
         const { [endColumnName]: end, ...values } = this.getColumnValues(span, record);
         Object.entries(values).forEach(([columnName, value]) => record.setValue(columnName, value));
         //written last through the grid's field so it saves as a grid edit
-        this._gantt.services.get('grid').services.get('fields').get(record, endColumnName).setValue(end);
+        this._gantt.services.get('grid').fields.get(record, endColumnName).setValue(end);
     }
 
     public saveMilestone(record: IRecord, date: Date, edges: GanttSpanEdge[]): void {
-        const fields = this._gantt.services.get('grid').services.get('fields');
+        const fields = this._gantt.services.get('grid').fields;
         edges.forEach((edge, index) => {
             const columnName = this._columnNames[edge];
             const value = edge === 'end' ? this._toRecordEnd(date) : date;

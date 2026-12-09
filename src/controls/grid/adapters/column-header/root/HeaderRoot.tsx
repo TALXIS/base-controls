@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Column } from "ag-grid-community";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { useRerender } from "@core";
-import { useGridService } from "../../../useGridService";
+import { useGrid } from "../../../useGridService";
 import { IColumnHeadersEvents } from "./ColumnHeaders";
 import { GridColumnHeaderContext, GridColumnHeaderRevisionContext } from "./context";
 
@@ -20,7 +20,7 @@ export interface IHeaderRootProps extends IColumnHeaderParams {
 
 /** What makes a header a header of this grid: everything inside it belongs to one column. */
 export const HeaderRoot = (props: IHeaderRootProps) => {
-    const headers = useGridService('columns').headers;
+    const headers = useGrid().columns.headers;
     const header = useMemo(
         () => headers.createHeader({ column: props.column, element: props.eGridHeader }),
         [headers, props.column, props.eGridHeader]);

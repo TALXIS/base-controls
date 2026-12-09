@@ -1,4 +1,4 @@
-import { useGridService } from "../../../useGridService";
+import { useGrid } from "../../../useGridService";
 import { useLabels } from "@labels";
 import { GRID_LABELS } from "../../../labels";
 import { useGridCell } from "../root/context";
@@ -12,7 +12,7 @@ export interface ILockIconProps {
 /** What says a cell is locked for its record, where its column is not. */
 export const LockIcon = (props: ILockIconProps) => {
     const cell = useGridCell();
-    const locks = useGridService('grid').modules.find('editing')?.locks;
+    const locks = useGrid().modules.find('editing')?.locks;
     const labels = useLabels(GRID_LABELS);
 
     //a locked column is marked in its header, a locked record by its muted row

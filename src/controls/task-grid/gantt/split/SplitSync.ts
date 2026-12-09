@@ -54,7 +54,7 @@ export class SplitSync {
     private _onGridAvailable = (grid: IGrid): (() => void) => {
         this._grid = grid;
         grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions);
-        grid.services.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 1);
+        grid.columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 1);
         return () => {
             this._destroySync();
             this._grid = undefined;
@@ -69,7 +69,7 @@ export class SplitSync {
     //the chart is drawn only once the grid has an api
     private _onChartReady = (chart: GanttStatic): void => {
         this._destroySync();
-        const gridScroller = this._grid?.services.find('gridApi') && this._grid.services.get('viewport').getScrollElement();
+        const gridScroller = this._grid?.services.find('gridApi') && this._grid.viewport.getScrollElement();
         if (gridScroller) {
             this._scrollSync = new ScrollSync(chart, gridScroller);
             const gridRoot = gridScroller.closest<HTMLElement>('.ag-root-wrapper');

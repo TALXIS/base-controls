@@ -1,32 +1,32 @@
 import { GridApi } from "ag-grid-community";
 import { IDataProvider, IFieldValidationResult, IRecord } from "@talxis/client-libraries";
 import { HookRegistry, IHookPoint } from "@core";
-import { IGridServiceRegistry } from "..";
+import type { IGrid } from "../grid";
 import { listenToGridApi } from "../grid/listenToGridApi";
 
 /** A hook over whether a record's value in a column is valid. */
 export type GridValidationHook = (result: IFieldValidationResult, parameters: { record: IRecord; columnName: string }) => void;
 
 export interface IGridValidationParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 export interface IGridValidationHooks {
     /** Every column of every record. */
-    readonly validation: IHookPoint<GridValidationHook>;
+    readonly result: IHookPoint<GridValidationHook>;
 }
 
 /** What the grid says about the values its records hold, registered into each record it loads. */
 export interface IGridValidation {
     readonly hooks: IGridValidationHooks;
-    /** Whether the record's value in the column is valid, after the `validation` hooks. */
+    /** Whether the record's value in the column is valid, after the `result` hooks. */
     get(parameters: { record: IRecord; columnName: string }): IFieldValidationResult;
 }
 
 export class GridValidation implements IGridValidation {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     public readonly hooks = {
-        validation: new HookRegistry<GridValidationHook>({ onChange: () => this._onHooksChanged() }),
+        result: new HookRegistry<GridValidationHook>({ onChange: () => this._onHooksChanged() }),
     };
     private _validatedColumnNames = new Set<string>();
     //once set, every column stays registered: an expression cannot be taken off a record
@@ -34,8 +34,8 @@ export class GridValidation implements IGridValidation {
     private _isDestroyed = false;
 
     constructor(parameters: IGridValidationParameters) {
-        this._services = parameters.services;
-        this._services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
+        this._grid = parameters.grid;
+        this._grid.services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
     }
 
     public get(parameters: { record: IRecord; columnName: string }): IFieldValidationResult {
@@ -44,7 +44,7 @@ export class GridValidation implements IGridValidation {
         if (this._isDestroyed) {
             return result;
         }
-        this.hooks.validation.apply(result, parameters);
+        this.hooks.result.apply(result, parameters);
         return result;
     }
 
@@ -99,6 +99,6 @@ export class GridValidation implements IGridValidation {
     }
 
     private get _provider(): IDataProvider {
-        return this._services.get('provider');
+        return this._grid.provider;
     }
 }

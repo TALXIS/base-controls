@@ -7,7 +7,7 @@ import { GRID_GROUPING_LABELS } from "./labels";
 import { GridGroupingIconComponents, IGridGroupingComponents } from "./components";
 import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
-import { IGridGroupingServiceRegistry } from "./interfaces";
+import type { IGrid } from "../../runtime/grid";
 import { ExpansionHeader } from "./adapters/expansion-header/ExpansionHeader";
 import { EmptyRenderer } from "../../adapters/cell/empty-renderer/EmptyRenderer";
 import { Cell } from "./adapters/cell/Cell";
@@ -58,8 +58,9 @@ export interface IGroupingSettings {
 }
 
 export interface IGridGroupingParameters {
-    /** This module's own locator. */
-    services: IGridGroupingServiceRegistry;
+    grid: IGrid;
+    /** The parts of what this module draws, as the caller replaced them. */
+    components: IGridGroupingComponents;
     /** Anything left out takes its default. */
     settings?: Partial<IGroupingSettings>;
 }
@@ -96,7 +97,8 @@ export interface IGridGrouping {
 }
 
 export class GridGrouping implements IGridGrouping {
-    private _services: IGridGroupingServiceRegistry;
+    private _grid: IGrid;
+    private _components: IGridGroupingComponents;
     private _settings: IGroupingSettings;
     private _grouping: Grouping;
     private _rowModelGrouping?: IGridRowModelGrouping;
@@ -109,7 +111,8 @@ export class GridGrouping implements IGridGrouping {
     private _providerUnsubscribes: (() => void)[];
 
     constructor(parameters: IGridGroupingParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
+        this._components = parameters.components;
         const {
             enableUserGrouping = true,
             defaultExpandedLevel = -1,
@@ -117,14 +120,14 @@ export class GridGrouping implements IGridGrouping {
             maxSelectionGroupLoads,
         } = parameters.settings ?? {};
         this._settings = { enableUserGrouping, defaultExpandedLevel, pinGroupedColumns, maxSelectionGroupLoads };
-        const state = this._gridServices.get('state').get<IGroupingState>(GROUPING_STATE_KEY);
+        const state = this._grid.state.get<IGroupingState>(GROUPING_STATE_KEY);
         this._expandedLevel = state?.expandedLevel ?? defaultExpandedLevel;
         this._toggledGroups = new Map(Object.entries(state?.toggledGroups ?? {}));
         this._grouping = new Grouping(this._provider);
-        this._gridServices.get('grid').modules.observe('rowModel', rowModel => {
+        this._grid.modules.observe('rowModel', rowModel => {
             this._rowModelGrouping = rowModel.createGrouping({ isGroupOpenByDefault: this._isGroupOpenByDefault });
         });
-        this._gridServices.observe('gridApi', gridApi => {
+        this._grid.services.observe('gridApi', gridApi => {
             this._pinGroupedColumns(gridApi);
             return listenToGridApi(gridApi, {
                 rowGroupOpened: this._onRowGroupOpened,
@@ -141,21 +144,21 @@ export class GridGrouping implements IGridGrouping {
 
     /** What this module has to say about what the grid draws, in the order the grid asks. */
     private _addHooks(): void {
-        const cells = this._gridServices.get('cells');
-        const columnHeaders = this._gridServices.get('columns').headers;
-        this._gridServices.get('grid').hooks.agGridOptions.add(result => result.options.groupDisplayType = 'custom', GRID_MODULE_PRIORITY.grouping);
-        this._gridServices.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.grouping);
+        const cells = this._grid.cells;
+        const columnHeaders = this._grid.columns.headers;
+        this._grid.hooks.agGridOptions.add(result => result.options.groupDisplayType = 'custom', GRID_MODULE_PRIORITY.grouping);
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.grouping);
         cells.hooks.row.add(this._onCellRow, GRID_MODULE_PRIORITY.grouping);
         cells.hooks.control.add(this._onCellControl, GRID_MODULE_PRIORITY.grouping);
         cells.hooks.theme.add(this._onCellTheme, GRID_MODULE_CELL_THEME_PRIORITY.grouping);
         //locks come with the editing module, which may load after this one
-        this._gridServices.get('grid').modules.observe('editing', editing => {
+        this._grid.modules.observe('editing', editing => {
             editing.locks.hooks.cell.add(this._onLock, GRID_MODULE_PRIORITY.grouping);
         });
         //listed in the column menu after sorting and filtering
         columnHeaders.hooks.menuSections.add(this._onMenuSection, GRID_MODULE_PRIORITY.grouping);
         columnHeaders.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.grouping);
-        this._gridServices.get('grid').modules.observe('rowSelection', selection => {
+        this._grid.modules.observe('rowSelection', selection => {
             selection.hooks.selectRecords.add(this._onSelectRecords, GRID_MODULE_PRIORITY.grouping);
             selection.hooks.selectionState.add(this._onSelectionState, GRID_MODULE_PRIORITY.grouping);
         });
@@ -246,11 +249,11 @@ export class GridGrouping implements IGridGrouping {
         if (groups.length === 0) {
             return true;
         }
-        const formattedSize = size === undefined ? undefined : this._gridServices.get('pcfContext').formatting.formatInteger(size);
+        const formattedSize = size === undefined ? undefined : this._grid.pcfContext.formatting.formatInteger(size);
         const message = formattedSize === undefined
             ? this._labels.get('gridGrouping.selectionLoadingMessage')
             : this._labels.get('gridGrouping.selectionLoadingCountMessage', { count: formattedSize });
-        const hideLoading = this._gridServices.get('grid').loading.show(message);
+        const hideLoading = this._grid.loading.show(message);
         try {
             let pendingGroups = groups;
             let loadCount = 0;
@@ -274,11 +277,11 @@ export class GridGrouping implements IGridGrouping {
     }
 
     private async _showAlert(text: string): Promise<void> {
-        await this._gridServices.get('pcfContext').navigation.openAlertDialog({ text });
+        await this._grid.pcfContext.navigation.openAlertDialog({ text });
     }
 
     private _formatInteger(value: number): string {
-        return this._gridServices.get('pcfContext').formatting.formatInteger(value);
+        return this._grid.pcfContext.formatting.formatInteger(value);
     }
 
     public isColumnGrouped(column: IColumn): boolean {
@@ -344,11 +347,11 @@ export class GridGrouping implements IGridGrouping {
         this._expandedLevel = Math.min(Math.max(level, -1), this.getDeepestLevel());
         this._toggledGroups.clear();
         this._saveState();
-        this._gridServices.find('gridApi')?.resetRowGroupExpansion();
+        this._grid.services.find('gridApi')?.resetRowGroupExpansion();
     }
 
     public toggleGroup(node: IRowNode<IRecord>): void {
-        this._gridServices.get('gridApi').setRowNodeExpanded(node, !node.expanded);
+        this._grid.services.get('gridApi').setRowNodeExpanded(node, !node.expanded);
     }
 
     private _onRowGroupOpened = (event: RowGroupOpenedEvent<IRecord>): void => {
@@ -366,7 +369,7 @@ export class GridGrouping implements IGridGrouping {
     };
 
     private _saveState(): void {
-        this._gridServices.get('state').set<IGroupingState>(GROUPING_STATE_KEY, {
+        this._grid.state.set<IGroupingState>(GROUPING_STATE_KEY, {
             expandedLevel: this._expandedLevel,
             toggledGroups: Object.fromEntries(this._toggledGroups),
         });
@@ -405,7 +408,7 @@ export class GridGrouping implements IGridGrouping {
         columnDefs.sort((left, right) => Number(isGrouped(right)) - Number(isGrouped(left)));
         //nothing to open while nothing is grouped
         if (columnDefs.some(isGrouped)) {
-            columnDefs.push(this._gridServices.get('columns').createUnboundColDef({
+            columnDefs.push(this._grid.columns.createUnboundColDef({
                 colId: GROUP_EXPANSION_COLUMN_KEY,
                 width: 60,
                 lockPinned: true,
@@ -537,9 +540,9 @@ export class GridGrouping implements IGridGrouping {
             return;
         }
         this._hasReportedChildLimit = true;
-        this._gridServices.get('pcfContext').navigation.openErrorDialog({
+        this._grid.pcfContext.navigation.openErrorDialog({
             message: this._labels.get('gridGrouping.maximumGroupChildrenLimitReached', {
-                maxGroupChildren: this._gridServices.get('pcfContext').formatting.formatInteger(CHILD_LIMIT),
+                maxGroupChildren: this._grid.pcfContext.formatting.formatInteger(CHILD_LIMIT),
             }),
         });
     };
@@ -572,23 +575,19 @@ export class GridGrouping implements IGridGrouping {
     }
 
     public get components(): IGridGroupingComponents {
-        return this._services.get('components');
+        return this._components;
     }
 
     private get _labels(): LabelsOf<typeof GRID_GROUPING_LABELS> {
-        return this._services.get('gridServices').get('labels').getLabels(GRID_GROUPING_LABELS);
-    }
-
-    private get _gridServices() {
-        return this._services.get('gridServices');
+        return this._grid.getLabels(GRID_GROUPING_LABELS);
     }
 
     private get _provider() {
-        return this._gridServices.get('provider');
+        return this._grid.provider;
     }
 
     private get _gridTheme() {
-        return this._gridServices.get('theme');
+        return this._grid.fluentTheme;
     }
 }
 

@@ -3,7 +3,7 @@ import { Operators } from "@talxis/client-libraries";
 import { useLabels } from "@labels";
 import { usePcfContext } from "@pcf";
 import { useDatasetControlModule } from "@controls/dataset-control";
-import { FILTER_OPERATOR_LABEL_KEYS, FILTER_OPERATORS_LABELS, GRID_FILTERING_LABELS, useGridColumnHeader, useGridService } from "@controls/grid";
+import { FILTER_OPERATOR_LABEL_KEYS, FILTER_OPERATORS_LABELS, GRID_FILTERING_LABELS, useGrid, useGridColumnHeader } from "@controls/grid";
 import { useTaskRuntime } from "../../../../adapters/dataset-control/context";
 import { LookupManyFilterValueKind } from "../../ui/filter";
 import { getLookupManyAppearanceComponents } from "../../getLookupManyAppearanceComponents";
@@ -46,7 +46,7 @@ export const FilterCallout = () => {
     const lookupMany = useDatasetControlModule('lookupMany');
     const runtime = useTaskRuntime();
     const filteringLabels = useLabels(GRID_FILTERING_LABELS);
-    const calloutComponents = useGridService('grid').modules.find('filtering')?.components.filterCallout;
+    const calloutComponents = useGrid().modules.find('filtering')?.components.filterCallout;
     const labels = useLabels(LOOKUP_MANY_LABELS);
     //the names of saved ids come from the records the tasks hold
     const getSavedRecords = (saved: Condition | undefined): Reference[] => {

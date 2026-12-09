@@ -1,7 +1,7 @@
 import { IDataProviderEventListeners } from "@talxis/client-libraries";
 import { useRerender } from "@core";
 import { useEventEmitter } from "@core/hooks/useEventEmitter";
-import { useGridService } from "../../../../useGridService";
+import { useGrid } from "../../../../useGridService";
 import { useGridModule } from "../../../../useGridModule";
 import { HeaderRoot, IColumnHeaderParams } from "../../../../adapters/column-header/root/HeaderRoot";
 import { HeaderThemeAdapter } from "../../../../adapters/column-header/theme/HeaderThemeAdapter";
@@ -16,7 +16,7 @@ export interface IHeaderProps extends IColumnHeaderParams {
 /** The header of the column the checkboxes live in: what selects every record, and clears them. */
 export const Header = (props: IHeaderProps) => {
     const selection = useGridModule('rowSelection');
-    const provider = useGridService('provider');
+    const provider = useGrid().provider;
     const { rerender } = useRerender();
     useEventEmitter<IDataProviderEventListeners>(provider, 'onRecordsSelected', rerender);
 

@@ -6,7 +6,7 @@ import { GRID_SORTING_LABELS } from "./labels";
 import { GridSortingIconComponents, IGridSortingComponents } from "./components";
 import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
-import { IGridSortingServiceRegistry } from "./interfaces";
+import type { IGrid } from "../../runtime/grid";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 
 declare module "../../interfaces" {
@@ -18,8 +18,9 @@ declare module "../../interfaces" {
 
 
 export interface ISortingParameters {
-    /** This module's own locator. */
-    services: IGridSortingServiceRegistry;
+    grid: IGrid;
+    /** The parts of what this module draws, as the caller replaced them. */
+    components: IGridSortingComponents;
 }
 
 /** Sorting the grid by a column. */
@@ -46,20 +47,21 @@ export interface ISorting {
 }
 
 export class Sorting implements ISorting {
-    private _services: IGridSortingServiceRegistry;
+    private _grid: IGrid;
+    private _components: IGridSortingComponents;
     private _sorting: ProviderSorting;
 
     constructor(parameters: ISortingParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
+        this._components = parameters.components;
         this._sorting = new ProviderSorting(this._provider);
         this._addHooks();
     }
 
     private _addHooks(): void {
-        const gridServices = this._services.get('gridServices');
-        gridServices.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.sorting);
-        gridServices.get('columns').headers.hooks.menuSections.add(this._onMenuSection, GRID_MODULE_PRIORITY.sorting);
-        gridServices.get('columns').headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.sorting);
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.sorting);
+        this._grid.columns.headers.hooks.menuSections.add(this._onMenuSection, GRID_MODULE_PRIORITY.sorting);
+        this._grid.columns.headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.sorting);
     }
 
     public getSorting(): ProviderSorting {
@@ -152,7 +154,7 @@ export class Sorting implements ISorting {
 
 
     public getSortingLabel(columnName: string, descending?: boolean): string {
-        const column = this._services.get('gridServices').get('provider').getColumnsMap()[columnName]!;
+        const column = this._grid.provider.getColumnsMap()[columnName]!;
         switch (column.dataType) {
             case DataTypes.WholeNone:
             case DataTypes.Decimal:
@@ -196,14 +198,14 @@ export class Sorting implements ISorting {
     }
 
     private get _provider() {
-        return this._services.get('gridServices').get('provider');
+        return this._grid.provider;
     }
 
     public get components(): IGridSortingComponents {
-        return this._services.get('components');
+        return this._components;
     }
 
     private get _labels(): LabelsOf<typeof GRID_SORTING_LABELS> {
-        return this._services.get('gridServices').get('labels').getLabels(GRID_SORTING_LABELS);
+        return this._grid.getLabels(GRID_SORTING_LABELS);
     }
 }

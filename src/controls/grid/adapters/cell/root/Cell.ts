@@ -2,7 +2,7 @@ import { ColDef, IRowNode } from "ag-grid-community";
 import { EventEmitter, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import { IAlignment, IEventSubscriber } from "@core";
 import { IControlHostCell } from "@pcf";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IGrid } from "../../../runtime/grid";
 import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
 import { IGridCellCommands, IGridCellLoading } from "./Cells";
 import { CellTheme, ICellTheme } from "../theme/CellTheme";
@@ -10,7 +10,7 @@ import { IGridField } from "../../../runtime/fields";
 import { GridControl, IGridControl } from "../control/GridControl";
 
 export interface ICellParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
     record: IRecord;
     /** The column AG Grid is drawing. */
     colDef: ColDef<IRecord>;
@@ -72,7 +72,7 @@ export interface ICell extends IControlHostCell {
 
 export class Cell implements ICell {
     public readonly events: IEventEmitter<ICellEvents> = new EventEmitter<ICellEvents>();
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _record: IRecord;
     private _colDef: ColDef<IRecord>;
     private _node?: IRowNode<IRecord>;
@@ -83,7 +83,7 @@ export class Cell implements ICell {
     private _field?: IGridField;
 
     constructor(parameters: ICellParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
         this._record = parameters.record;
         this._colDef = parameters.colDef;
         this._node = parameters.node;
@@ -91,7 +91,7 @@ export class Cell implements ICell {
         this._element = parameters.element;
         this._field = parameters.field;
         this._id = `${parameters.record.getRecordId()}_${this.getColumnName()}_${++instanceCount}`;
-        this._theme = new CellTheme({ services: parameters.services, cell: this });
+        this._theme = new CellTheme({ settings: parameters.grid.settings, fluentTheme: parameters.grid.fluentTheme, cells: parameters.grid.cells, cell: this });
     }
 
     public render(): void {
@@ -162,12 +162,12 @@ export class Cell implements ICell {
     }
 
     public createControl(): IGridControl {
-        return new GridControl({ services: this._services, cell: this, field: this._field, takesInput: this.takesInput() });
+        return new GridControl({ grid: this._grid, cell: this, field: this._field, takesInput: this.takesInput() });
     }
 
     public isLocked(): boolean {
         //a grid without the editing module is read-only
-        return this._services.get('grid').modules.find('editing')?.locks.isCellLocked(this._record, this.getColumnName()) ?? true;
+        return this._grid.modules.find('editing')?.locks.isCellLocked(this._record, this.getColumnName()) ?? true;
     }
 
     public getCommands(): IGridCellCommands {
@@ -177,11 +177,11 @@ export class Cell implements ICell {
     }
 
     private get _cells() {
-        return this._services.get('cells');
+        return this._grid.cells;
     }
 
     //a grid without the editing module edits nothing
     private get _editing() {
-        return this._services.get('grid').modules.find('editing');
+        return this._grid.modules.find('editing');
     }
 }

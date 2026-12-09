@@ -1,16 +1,15 @@
 import { IServerSideDatasource, IServerSideGetRowsParams } from "ag-grid-community";
-import { IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistry } from "../../../runtime";
+import { IDataProvider, IRecord } from "@talxis/client-libraries";
 
 export class ServerSideDatasource implements IServerSideDatasource {
-    private _services: IGridServiceRegistry;
+    private _provider: IDataProvider;
 
-    constructor(services: IGridServiceRegistry) {
-        this._services = services;
+    constructor(provider: IDataProvider) {
+        this._provider = provider;
     }
 
     public async getRows(params: IServerSideGetRowsParams): Promise<void> {
-        const provider = this._services.get('provider');
+        const provider = this._provider;
         const records = provider.getRecords();
         //by the parent's level: a group AG Grid cannot key sends no group keys
         if (params.parentNode.level >= 0) {

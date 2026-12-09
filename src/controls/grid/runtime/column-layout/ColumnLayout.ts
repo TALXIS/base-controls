@@ -1,25 +1,25 @@
 import { Column, ColumnMovedEvent, ColumnResizedEvent, ColumnState, GridApi } from "ag-grid-community";
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistry } from "..";
+import type { IGrid } from "../grid";
 import { DEFAULT_COLUMN_WIDTH } from "../columns/Columns";
 import { getColumnContext } from "../columns/colDef";
 import { listenToGridApi } from "../grid/listenToGridApi";
 
 export interface IColumnLayoutParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 /** Lays out column widths and writes the user's resizes back to the provider. */
 export class ColumnLayout {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     /** What the widths were last laid out for so a user's drag outlives a reload. */
     private _layoutKey?: string;
     //once the user drags, every column keeps the width it had on screen
     private _fixedWidths = new Map<string, number>();
 
     constructor(parameters: IColumnLayoutParameters) {
-        this._services = parameters.services;
-        this._services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
+        this._grid = parameters.grid;
+        this._grid.services.observe('gridApi', gridApi => this._onGridApiAvailable(gridApi));
     }
 
     private _onGridApiAvailable(gridApi: GridApi<IRecord>): () => void {
@@ -49,7 +49,7 @@ export class ColumnLayout {
 
     private _getLayout(gridApi: GridApi<IRecord>): { key: string; state: ColumnState[] } | undefined {
         //measured: AG Grid reports its first size before it hands over an api
-        const gridWidth = this._services.find('gridRoot')?.clientWidth;
+        const gridWidth = this._grid.services.find('gridRoot')?.clientWidth;
         if (!gridWidth) {
             return undefined;
         }
@@ -90,7 +90,7 @@ export class ColumnLayout {
         }
         const resizedColumnName = event.column.getColId();
         const width = this._fixedWidths.get(resizedColumnName)!;
-        this._services.get('columns').updateColumns(column => column.name === resizedColumnName
+        this._grid.columns.updateColumns(column => column.name === resizedColumnName
             ? { ...column, visualSizeFactor: width }
             : column);
         //stops the flex, so a drag lands where it is let go
@@ -104,7 +104,7 @@ export class ColumnLayout {
         }
         const orderByColumnName = new Map(
             (event.api.getState().columnOrder?.orderedColIds ?? []).map((colId, order) => [colId, order]));
-        this._services.get('columns').updateColumns(column => orderByColumnName.has(column.name)
+        this._grid.columns.updateColumns(column => orderByColumnName.has(column.name)
             ? { ...column, order: orderByColumnName.get(column.name)! }
             : column);
         //a grouped column carries its level with it
@@ -114,6 +114,6 @@ export class ColumnLayout {
     };
 
     private get _provider(): IDataProvider {
-        return this._services.get('provider');
+        return this._grid.provider;
     }
 }

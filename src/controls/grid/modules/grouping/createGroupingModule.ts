@@ -1,9 +1,7 @@
-import { ServiceRegistry } from "@core";
 import { RowGroupingModule, TreeDataModule } from "ag-grid-enterprise";
 import { IGridModule } from "../../interfaces";
 import { IGridGroupingComponents } from "./components";
 import { GridGrouping } from "./GridGrouping";
-import { IGridGroupingServiceMap } from "./interfaces";
 
 export interface IGroupingModuleParameters {
     /** Overrides for the parts of what this module draws, by piece. */
@@ -24,11 +22,6 @@ export interface IGroupingModule extends IGridModule<'grouping'> { }
 export const createGroupingModule = (parameters: IGroupingModuleParameters = {}): IGroupingModule => ({
     name: 'grouping',
     agGridModules: [RowGroupingModule, TreeDataModule],
-    onLoad: ({ services: gridServices }) => {
-        const services = new ServiceRegistry<IGridGroupingServiceMap>();
-        services.provide('gridServices', gridServices);
-        services.provide('components', parameters.components ?? {});
-        return new GridGrouping({ services, settings: parameters });
-    },
+    onLoad: grid => new GridGrouping({ grid, components: parameters.components ?? {}, settings: parameters }),
     onDestroy: grouping => grouping.destroy(),
 });

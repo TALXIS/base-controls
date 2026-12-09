@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useLabels } from "@labels";
-import { useGridService } from "../../../../useGridService";
+import { useGrid } from "../../../../useGridService";
 import { GRID_LABELS } from "../../../../labels";
 import { useGridCell } from "../../../../adapters/cell/root/context";
 import { ILockIconComponents } from "../../../../ui/cell/lock-icon";
@@ -14,7 +14,7 @@ export interface IRecordLockIconProps {
 /** The lock drawn for a record locked as a whole, or nothing. */
 export const RecordLockIcon = (props: IRecordLockIconProps) => {
     const cell = useGridCell();
-    const locks = useGridService('grid').modules.find('editing')?.locks;
+    const locks = useGrid().modules.find('editing')?.locks;
     const labels = useLabels(GRID_LABELS);
     const styles = useMemo(() => getRecordLockIconStyles(), []);
 

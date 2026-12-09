@@ -2,7 +2,7 @@ import { IPcfContext, IParameters } from "@pcf/interfaces";
 import { DataTypes, IDataProvider, IRecord } from "@talxis/client-libraries";
 import { BaseControls } from "@pcf";
 import { IGridValueRenderer, IGridValueRendererParameters } from "../../value-renderer";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IGrid } from "../../../runtime/grid";
 import { IGridField } from "../../../runtime/fields";
 import type { ICell } from "../root/Cell";
 import { FieldControl, IFieldControl } from "./FieldControl";
@@ -10,7 +10,7 @@ import { hasResizeGrip } from "../resize-grip/hasResizeGrip";
 import type { IGridCellControl } from "../root/Cells";
 
 export interface IGridControlParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
     /** The cell this draws. */
     cell: ICell;
     /** The field this draws, where the cell is bound to one. */
@@ -33,7 +33,7 @@ export interface IGridControl {
 }
 
 export class GridControl implements IGridControl {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _record: IRecord;
     private _columnName: string;
     private _takesInput: boolean;
@@ -42,13 +42,13 @@ export class GridControl implements IGridControl {
     private _context?: { isDisabled: boolean; value: IPcfContext };
 
     constructor(parameters: IGridControlParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
         this._cell = parameters.cell;
         this._record = parameters.cell.getRecord();
         this._columnName = parameters.cell.getColumnName();
         this._takesInput = !!parameters.takesInput;
         this._fieldControl = parameters.field
-            ? new FieldControl({ services: parameters.services, field: parameters.field, cell: parameters.cell, takesInput: this._takesInput })
+            ? new FieldControl({ pcfContext: parameters.grid.pcfContext, settings: parameters.grid.settings, field: parameters.field, cell: parameters.cell, takesInput: this._takesInput })
             : undefined;
     }
 
@@ -72,7 +72,7 @@ export class GridControl implements IGridControl {
         if (this._context?.isDisabled === isDisabled) {
             return this._context.value;
         }
-        const pcfContext = this._services.get('pcfContext');
+        const pcfContext = this._grid.pcfContext;
         const value = {
             ...pcfContext,
             mode: Object.create(pcfContext.mode, { isControlDisabled: { value: isDisabled } }),
@@ -110,7 +110,7 @@ export class GridControl implements IGridControl {
             Cell: { raw: this._cell },
             Provider: { raw: this._provider },
             Record: { raw: this._record },
-            Runtime: { raw: this._services.get('grid') },
+            Runtime: { raw: this._grid },
             PrefixIcon: { raw: null },
             SuffixIcon: { raw: null },
             IsPrimaryColumn: { raw: !!this._cell.getContext().isPrimary, type: DataTypes.TwoOptions },
@@ -131,14 +131,14 @@ export class GridControl implements IGridControl {
     }
 
     private get _cells() {
-        return this._services.get('cells');
+        return this._grid.cells;
     }
 
     private get _settings() {
-        return this._services.get('settings');
+        return this._grid.settings;
     }
 
     private get _provider(): IDataProvider {
-        return this._services.get('provider');
+        return this._grid.provider;
     }
 }

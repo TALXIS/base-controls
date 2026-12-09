@@ -5,7 +5,6 @@ import { ErrorHelper, IEventSubscriber } from "@core";
 import { type LabelsOf } from "@labels";
 import type { ITaskColumnMatcher, ITaskDataProvider } from "../../runtime/provider";
 import type { ITaskRuntime } from "../../runtime";
-import type { ITaskGridServiceMap } from "../../services";
 import { TASK_GRID_PRIORITY } from "../../priorities";
 import { TaskColumnValues } from "../../runtime/column-values";
 import { LOOKUP_MANY_LABELS } from "./labels";
@@ -255,8 +254,8 @@ export class LookupMany<TColumn extends ILookupManyColumn = ILookupManyColumn> i
 
     //after the editing module whose editor this replaces
     private _onGridAvailable = (grid: IGrid): void => {
-        const columns = (grid as IGrid<ITaskGridServiceMap>).services.get('columns');
-        columns.hooks.columnDefinitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 20);
+        const columns = grid.columns;
+        columns.hooks.definitions.add(this._onColumnDefinitions, TASK_GRID_PRIORITY.tree + 20);
         columns.headers.hooks.menuSections.add(this._onMenuSections, Number.MAX_SAFE_INTEGER);
     };
 

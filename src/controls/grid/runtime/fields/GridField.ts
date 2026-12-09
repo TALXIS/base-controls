@@ -1,10 +1,10 @@
 import { IColumn, IField, IFieldValidationResult, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
-import type { IGridServiceRegistry } from "..";
+import type { IGrid } from "../grid";
 
 export interface IGridFieldParameters {
     record: IRecord;
     columnName: string;
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 /** One column of one record. */
@@ -24,12 +24,12 @@ export interface IGridField {
 export class GridField implements IGridField {
     private _record: IRecord;
     private _columnName: string;
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
 
     constructor(parameters: IGridFieldParameters) {
         this._record = parameters.record;
         this._columnName = parameters.columnName;
-        this._services = parameters.services;
+        this._grid = parameters.grid;
     }
 
     public getRecord(): IRecord {
@@ -50,7 +50,7 @@ export class GridField implements IGridField {
 
     public setValue(newValue: any): Promise<IRecordSaveOperationResult> | null {
         this._record.setValue(this._columnName, newValue);
-        if (this._services.get('grid').modules.find('editing')?.isAutoSaveEnabled()) {
+        if (this._grid.modules.find('editing')?.isAutoSaveEnabled()) {
             return this._record.save();
         }
         return null;

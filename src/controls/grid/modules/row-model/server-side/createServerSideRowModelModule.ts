@@ -8,5 +8,5 @@ export interface IServerSideRowModelModule extends IGridModule<'rowModel'> { }
 export const createServerSideRowModelModule = (): IServerSideRowModelModule => ({
     name: 'rowModel',
     agGridModules: [AgServerSideRowModelModule, ServerSideRowModelApiModule],
-    onLoad: ({ services }) => new ServerSideRowModel({ services }),
+    onLoad: grid => new ServerSideRowModel({ grid }),
 });

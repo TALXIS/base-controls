@@ -9,8 +9,8 @@ import { GridFilteringIconComponents, IGridFilteringComponents } from "./compone
 import { CalloutHost } from "./adapters/callout-host/CalloutHost";
 import { IColumnHeader } from "../../adapters/column-header/root/ColumnHeader";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "../../adapters/column-header/root/ColumnHeaders";
-import { IGridFilteringServiceRegistry } from "./interfaces";
-import { IGridSurface } from "../../adapters/surfaces/Surfaces";
+import type { IGrid } from "../../runtime/grid";
+import type { IGridSurface } from "../../runtime/grid";
 import { GRID_MODULE_PRIORITY } from "../priorities";
 
 declare module "../../interfaces" {
@@ -45,8 +45,9 @@ export interface IGridFilterControlHookParameters {
 export type GridFilterControlParametersHook = (result: { parameters: IParameters }, parameters: IGridFilterControlHookParameters) => void;
 
 export interface IFilteringParameters {
-    /** This module's own locator. */
-    services: IGridFilteringServiceRegistry;
+    grid: IGrid;
+    /** The parts of what this module draws, as the caller replaced them. */
+    components: IGridFilteringComponents;
 }
 
 export interface IFilteringHooks {
@@ -84,7 +85,8 @@ export interface IFiltering {
 }
 
 export class Filtering implements IFiltering {
-    private _services: IGridFilteringServiceRegistry;
+    private _grid: IGrid;
+    private _components: IGridFilteringComponents;
     private _filtering: ProviderFiltering;
     public readonly events: IEventEmitter<IFilteringEvents> = new EventEmitter<IFilteringEvents>();
     private _openColumnName?: string;
@@ -94,7 +96,8 @@ export class Filtering implements IFiltering {
     };
 
     constructor(parameters: IFilteringParameters) {
-        this._services = parameters.services;
+        this._grid = parameters.grid;
+        this._components = parameters.components;
         this._filtering = new ProviderFiltering(this._provider, FieldValue);
         this._addHooks();
     }
@@ -110,7 +113,7 @@ export class Filtering implements IFiltering {
 
     private _getDefaultValueControlParameters(parameters: IParameters, column: IColumn): IParameters {
         const result: IParameters = {
-            EnableOptionSetColors: { raw: this._services.get('gridServices').get('settings').isOptionSetColorsEnabled(), type: DataTypes.TwoOptions },
+            EnableOptionSetColors: { raw: this._grid.settings.isOptionSetColorsEnabled(), type: DataTypes.TwoOptions },
         };
         //a lookup filters among existing records and asks for one view type
         if (LOOKUP_DATA_TYPES.has(column.dataType) && parameters.value) {
@@ -122,11 +125,10 @@ export class Filtering implements IFiltering {
     }
 
     private _addHooks(): void {
-        const gridServices = this._services.get('gridServices');
         //the callout is a surface over the grid
-        gridServices.get('surfaces').hooks.surfaces.add(this._onSurfaces, GRID_MODULE_PRIORITY.filtering);
-        gridServices.get('columns').headers.hooks.menuSections.add(this._onMenuSection, GRID_MODULE_PRIORITY.filtering);
-        gridServices.get('columns').headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.filtering);
+        this._grid.hooks.surfaces.add(this._onSurfaces, GRID_MODULE_PRIORITY.filtering);
+        this._grid.columns.headers.hooks.menuSections.add(this._onMenuSection, GRID_MODULE_PRIORITY.filtering);
+        this._grid.columns.headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.filtering);
     }
 
     private _onSurfaces = (surfaces: IGridSurface[]): void => {
@@ -226,14 +228,14 @@ export class Filtering implements IFiltering {
     }
 
     private get _provider() {
-        return this._services.get('gridServices').get('provider');
+        return this._grid.provider;
     }
 
     public get components(): IGridFilteringComponents {
-        return this._services.get('components');
+        return this._components;
     }
 
     private get _labels(): LabelsOf<typeof GRID_FILTERING_LABELS> {
-        return this._services.get('gridServices').get('labels').getLabels(GRID_FILTERING_LABELS);
+        return this._grid.getLabels(GRID_FILTERING_LABELS);
     }
 }

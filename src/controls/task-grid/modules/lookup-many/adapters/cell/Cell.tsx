@@ -3,7 +3,7 @@ import { useOpenErrorDialog } from "@pcf";
 import { ErrorBoundary } from "@core";
 import { ErrorMessageBar } from "@ui";
 import { useDatasetControlModule } from "@controls/dataset-control";
-import { Grid, IGridCellParams, useGridCell, useGridField, useGridService } from "@controls/grid";
+import { Grid, IGridCellParams, useGrid, useGridCell, useGridField } from "@controls/grid";
 import { useTaskRuntime } from "../../../../adapters/dataset-control/context";
 import { runQuietly } from "../../../../runtime/runQuietly";
 import { getLookupManyAppearanceComponents } from "../../getLookupManyAppearanceComponents";
@@ -12,7 +12,7 @@ import { LookupManyUi } from "../../ui";
 const CellPills = () => {
     const cell = useGridCell();
     const field = useGridField();
-    const isNavigationEnabled = useGridService('settings').isNavigationEnabled();
+    const isNavigationEnabled = useGrid().settings.isNavigationEnabled();
     const runtime = useTaskRuntime();
     const lookupMany = useDatasetControlModule('lookupMany');
     const openErrorDialog = useOpenErrorDialog();

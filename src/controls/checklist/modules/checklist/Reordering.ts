@@ -23,7 +23,7 @@ export class Reordering {
         this._checklist = parameters.checklist;
         this._grid.hooks.agGridInitialOptions.add(this._onAgGridInitialOptions);
         this._grid.hooks.agGridOptions.add(this._onAgGridOptions);
-        this._grid.services.get('gridTheme').hooks.styles.add(this._onStyles);
+        this._grid.theme.hooks.styles.add(this._onStyles);
         this._grid.modules.get('editing').events.addEventListener('onEditedCellChanged', this._onEditedCellChanged);
         this._grid.services.observe('gridApi', this._onGridApiAvailable);
     }
@@ -101,7 +101,7 @@ export class Reordering {
         const previousRank = api.getDisplayedRowAtIndex(node.rowIndex - 1)?.data?.getValue(stackRank);
         const nextRank = api.getDisplayedRowAtIndex(node.rowIndex + 1)?.data?.getValue(stackRank);
         if (!this._isBetween(node.data.getValue(stackRank), previousRank, nextRank)) {
-            this._grid.services.get('fields').get(node.data, stackRank).setValue(StackRank.between(previousRank, nextRank));
+            this._grid.fields.get(node.data, stackRank).setValue(StackRank.between(previousRank, nextRank));
         }
     }
 

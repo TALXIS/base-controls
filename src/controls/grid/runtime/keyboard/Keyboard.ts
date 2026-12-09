@@ -1,8 +1,8 @@
 import { elementContains } from "@fluentui/react";
-import { IGridServiceRegistry } from "..";
+import type { IGrid } from "../grid";
 
 export interface IKeyboardParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 export type GridKeyDownHandler = (event: KeyboardEvent) => void;
@@ -20,14 +20,14 @@ export interface IKeyboard {
 }
 
 export class Keyboard implements IKeyboard {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _keyBeingPressed?: KeyboardEvent;
     private _keyDownHandlers: GridKeyDownHandler[] = [];
     private _gridRoot?: HTMLElement;
 
     constructor(parameters: IKeyboardParameters) {
-        this._services = parameters.services;
-        this._services.observe('gridRoot', gridRoot => this._listen(gridRoot));
+        this._grid = parameters.grid;
+        this._grid.services.observe('gridRoot', gridRoot => this._listen(gridRoot));
     }
 
     public getKeyBeingPressed(): KeyboardEvent | undefined {

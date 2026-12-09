@@ -78,8 +78,8 @@ export class InlineRibbon {
         this._commandButtonIds = parameters.commandButtonIds;
         this._columnName = parameters.columnName ?? INLINE_RIBBON_COLUMN_KEY;
         this._getRecordCommands = parameters.getRecordCommands;
-        const cells = this._grid.services.get('cells');
-        const provider = this._grid.services.get('provider');
+        const cells = this._grid.cells;
+        const provider = this._grid.provider;
         this._removers = [
             cells.hooks.commands.add(this._onCellCommands),
             provider.addEventListener('onRecordColumnValueChanged', record => this._forgetRecord(record.getRecordId())),
@@ -92,7 +92,7 @@ export class InlineRibbon {
         if (!parameters.columnName) {
             this._removers.push(
                 cells.hooks.loading.add(this._onCellLoading),
-                this._grid.services.get('columns').hooks.columnDefinitions.add(this._onColumnDefinitions),
+                this._grid.columns.hooks.definitions.add(this._onColumnDefinitions),
             );
         }
     }
@@ -103,7 +103,7 @@ export class InlineRibbon {
     }
 
     private _onColumnDefinitions = (columnDefs: IGridColDef[]): void => {
-        columnDefs.push(this._grid.services.get('columns').createUnboundColDef({
+        columnDefs.push(this._grid.columns.createUnboundColDef({
             colId: INLINE_RIBBON_COLUMN_KEY,
             width: 160,
             pinned: 'right',
@@ -154,7 +154,7 @@ export class InlineRibbon {
     private _onHoverSettled(record: IRecord, row: GridCellRow): void {
         this._hoverTimeouts.delete(record.getRecordId());
         const recordIds = this._getCommandRecordIds(record, row);
-        if (recordIds.length > 0 && this._grid.services.get('rows').isHighlighted(record)) {
+        if (recordIds.length > 0 && this._grid.rows.isHighlighted(record)) {
             this._load(record, recordIds);
         }
     }
@@ -214,7 +214,7 @@ export class InlineRibbon {
     }
 
     private _fillMarkers(text: string | undefined): string | undefined {
-        const collectionName = this._grid.services.get('provider').getMetadata()?.DisplayCollectionName;
+        const collectionName = this._grid.provider.getMetadata()?.DisplayCollectionName;
         return collectionName ? text?.split(COLLECTION_NAME_MARKER).join(collectionName) : text;
     }
 
@@ -252,7 +252,7 @@ export class InlineRibbon {
     }
 
     private _getDrawnGroupRecordIds(): string[] {
-        return this._grid.services.get('cells').getCells()
+        return this._grid.cells.getCells()
             .filter(cell => cell.getColumnName() === this._columnName)
             .map(cell => cell.getRecord().getRecordId())
             .filter(isGroupRecordId);
@@ -277,7 +277,7 @@ export class InlineRibbon {
     private _onFlushRender = (): void => {
         const pendingRender = this._pendingRender;
         this._pendingRender = undefined;
-        this._grid.services.get('cells').render({
+        this._grid.cells.render({
             columnNames: [this._columnName],
             recordIds: pendingRender === 'all' ? undefined : [...pendingRender ?? []],
         });

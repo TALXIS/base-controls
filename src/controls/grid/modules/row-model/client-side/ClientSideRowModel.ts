@@ -1,37 +1,37 @@
 import { GridApi, IsGroupOpenByDefaultParams } from "ag-grid-community";
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
-import { IGridServiceRegistry } from "../../../runtime";
+import type { IGrid } from "../../../runtime/grid";
 import { IGridRowModel, IGridRowModelGroupingParameters, IGridRowModelType } from "../../../runtime/row-model";
 import { ClientSideRowModelGrouping } from "./ClientSideRowModelGrouping";
 import { IGridAgGridOptions } from "../../../runtime/grid";
 import { GRID_MODULE_PRIORITY } from "../../priorities";
 
 export interface IClientSideRowModelParameters {
-    services: IGridServiceRegistry;
+    grid: IGrid;
 }
 
 /** Every row at once, handed over as data. */
 export class ClientSideRowModel implements IGridRowModel {
-    private _services: IGridServiceRegistry;
+    private _grid: IGrid;
     private _grouping?: ClientSideRowModelGrouping;
     //never unset: tree data switched on before any rows leaves AG Grid's tree without a root
     private _rows: IRecord[] = [];
     public readonly type: IGridRowModelType = 'clientSide';
 
     constructor(parameters: IClientSideRowModelParameters) {
-        this._services = parameters.services;
-        this._services.get('grid').hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.rowModel);
+        this._grid = parameters.grid;
+        this._grid.hooks.agGridOptions.add(this._onAgGridOptions, GRID_MODULE_PRIORITY.rowModel);
     }
 
     public refresh(): void {
         this._rows = this._grouping?.getRows() ?? this._provider.getRecords();
-        this._services.get('grid').refreshAgGridOptions();
+        this._grid.refreshAgGridOptions();
     }
 
     public createGrouping(parameters: IGridRowModelGroupingParameters): ClientSideRowModelGrouping {
         this._grouping = new ClientSideRowModelGrouping({
             ...parameters,
-            services: this._services,
+            grid: this._grid,
             onRowsLoaded: () => this.refresh(),
         });
         return this._grouping;
@@ -73,6 +73,6 @@ export class ClientSideRowModel implements IGridRowModel {
     private _isGroupOpenByDefault = (params: IsGroupOpenByDefaultParams<IRecord>): boolean => this._grouping?.isGroupOpenByDefault(params.rowNode) ?? false;
 
     private get _provider(): IDataProvider {
-        return this._services.get('provider');
+        return this._grid.provider;
     }
 }
