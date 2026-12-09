@@ -117,7 +117,7 @@ Events are read live (latest props).
 
 | Parameter | Type | Notes |
 |---|---|---|
-| `columns` | `IColumn[]` | `{ name, displayName, dataType, isPrimary?, metadata? }`; `metadata.RequiredLevel` (0–3), `MaxLength`, `MinValue`, `MaxValue`, `OptionSet: [{ Value, Label, Color }]`, `Targets` for lookups. |
+| `columns` | `IColumn[]` | `{ name, displayName, dataType, isPrimary?, metadata? }`; `metadata.RequiredLevel` (0–2; a column's 3 reads as none, so recommend with `Form.Field requiredLevel={3}`), `MaxLength`, `MinValue`, `MaxValue`, `OptionSet: [{ Value, Label, Color }]`, `Targets` for lookups. |
 | `data` | `{ [column: string]: any }` | Shaped as the Dataverse Web API returns it; lookups as `_x_value`, `_x_value@OData.Community.Display.V1.FormattedValue`, `_x_value@Microsoft.Dynamics.CRM.lookuplogicalname`. |
 | `metadata` | `{ PrimaryIdAttribute: string; PrimaryNameAttribute: string }` | |
 | `save` | `(record: IRecord) => Promise<IRecordSaveOperationResult>` | Optional. Called before the change is committed in memory; `{ recordId, success, fields, errors?: { fieldName?, message }[] }`. `success: false` commits nothing and shows `errors`; a throw fails the save with its message. Without it, a save only commits in memory. |
@@ -164,7 +164,7 @@ Breakpoints are chosen from each tab's/section's own width, not the window's:
 |---|---|---|
 | None (0) | no mark | no (but a column whose metadata is required is still refused by the record) |
 | SystemRequired (1), ApplicationRequired (2) | red `*` | yes |
-| Recommended (3) | blue `+` | never |
+| Recommended (3) | blue `+`, only when set by `Form.Field requiredLevel` | never |
 
 A save checks **every column of the record**, shown or not: the field's `validation`, then its requirement, then the record's checks (`MaxLength`, `MinValue`, `MaxValue`, email/URL format, unparsable input). Errors show under controls only after the first save attempt, then update live. `requiredLevel`/`validation` of a `Form.Field` written directly in `Form`'s JSX count even on tabs never opened; those inside your own components count once rendered.
 
@@ -230,7 +230,7 @@ What it reads from FormXml: `tab` (`name`, `visible`, `showlabel`, `expanded`, l
 
 Differences from Dataverse: handlers other than OnSave get `{}` as execution context; `getFormType()` always returns `2` (Update); `save()`/`refresh()` ignore their arguments; `tab.setDisplayState()` throws (use `setFocus()`); `control.focus/addNotification/clearNotification`, `attribute.addOption/removeOption/setSubmitMode`, `ui.refreshRibbon/setFormEntityName/close` throw *is not implemented*; `process`, `navigation`, `formSelector`, `quickForms`, `footerSection` are empty. `setValue()` does not run `addOnChange` handlers (as in Dataverse): call `fireOnChange()`. `addOnSave` handlers run before every save (ribbon, auto-save, `data.save()`), only once every value is valid; `context.getEventArgs().preventDefault()` cancels; a returned promise is awaited. `data.refresh()` calls `onFormReady` again with a new `formContext`; handlers on the old one are gone.
 
-PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<Form.Xrm key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `<App context={context} appTheme={theme} labels={labels}>`. Full recipe and pitfalls: `pcf.md`.
+PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<Form.Xrm key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `<App context={context} appTheme={theme} labels={{ labels }}>`. Full recipe and pitfalls: `pcf.md`.
 
 ### `FormV2` (separate, experimental)
 

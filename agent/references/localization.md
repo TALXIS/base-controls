@@ -47,7 +47,7 @@ const Deals = () => {
     </DatasetControl>
 }
 
-ReactDOM.render(<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={OWN_WORDING}>
+ReactDOM.render(<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={{ labels: OWN_WORDING }}>
     <Deals />
 </App>, document.getElementById('root'))
 ```
@@ -115,7 +115,7 @@ For each LCID it rewrites `<folder>/<prefix>.<lcid>.resx` (default prefix `trans
 
 ## Recipes
 
-**To switch the whole app to Czech:** `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={CZECH_LABELS}>…</App>`. `labels` translate the strings, `userSettings` format dates, numbers and money.
+**To switch the whole app to Czech:** `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={{ labels: CZECH_LABELS }}>…</App>`. `labels` translate the strings, `userSettings` format dates, numbers and money.
 
 **To reword a few strings and keep the rest:**
 ```tsx
@@ -124,7 +124,7 @@ const WORDING = {
     'gridSorting.sortNumberAscending': 'Smallest first',
     'pageSizeSwitcher.recordTotal': 'out of {{ total }}',
 }
-<App labels={WORDING}><Deals /></App>
+<App labels={{ labels: WORDING }}><Deals /></App>
 ```
 
 **To reword one control only:** put a `LabelsProvider` around it inside `App`; it merges over `App`'s `labels`.
@@ -175,7 +175,7 @@ const Invoice = (props: { lines: string[] }) => {
 
 **To switch language at runtime:**
 ```tsx
-<App userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }} labels={language.labels}>
+<App userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }} labels={{ labels: language.labels }}>
     {/* remount: built cells and headers keep the old text */}
     <Deals key={language.key} />
 </App>

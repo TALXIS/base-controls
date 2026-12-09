@@ -313,7 +313,7 @@ export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFor
     }
 
     public updateView(context: ComponentFramework.Context<IPcfXrmFormEntryInputs>): void {
-        this._entry.updateView(context, props => ReactDOM.render(<App context={props.context} appTheme={props.theme} labels={props.labels}>
+        this._entry.updateView(context, props => ReactDOM.render(<App context={props.context} appTheme={props.theme} labels={{ labels: props.labels }}>
             <Form.Xrm key={props.loadVersion} onLoad={props.onLoad} onFormReady={({ formContext }) => props.onFormReady(formContext)} />
         </App>, props.container), container => ReactDOM.render(<Spinner />, container))
     }
