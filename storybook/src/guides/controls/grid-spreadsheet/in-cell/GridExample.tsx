@@ -5,7 +5,7 @@ import { createStoresProvider } from './stores'
 const IN_CELL_COLUMNS = ['seats', 'sunday', 'delivery']
 
 const onSetup = (grid: IGrid) => {
-    grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+    grid.columns.hooks.definitions.add(columnDefs => {
         for (const colDef of columnDefs) {
             if (IN_CELL_COLUMNS.includes(colDef.colId!)) {
                 colDef.context = { ...colDef.context, oneClickEdit: true }

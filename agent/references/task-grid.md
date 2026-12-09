@@ -121,7 +121,11 @@ Namespace parts: `TaskGrid.TreeCell`, `TaskGrid.ExpansionHeader`, `TaskGrid.Task
 ```ts
 interface ITaskRuntime extends IRuntime {           //lifecycle, loading, executor, notifications, parts
     readonly tasks: ITaskActions
-    readonly services: IServiceRegistry<ITaskRuntimeServiceMap> //datasetControl, pcfContext, provider, taskTree, savingChains
+    readonly savingChains: ITaskSavingChains
+    readonly settings: ITaskSettings                 //the toggles TaskGrid.DatasetControl.Settings shows
+    readonly datasetControl: IDatasetControl<ITaskViewData>
+    readonly pcfContext: IPcfContext
+    readonly services: IServiceRegistry<ITaskRuntimeServiceMap> //provider once onLoad returned, taskTree while the grid is drawn
     readonly hooks: { ribbonCommandUi: IHookPoint<(command: IUiCommand) => void> } //items of TaskGrid.DatasetControl.Ribbon: 'new' | 'edit' | 'delete'
     getProvider(): ITaskDataProvider
     getFieldMapping(): IFieldMapping
@@ -147,7 +151,7 @@ interface ITaskRuntime extends IRuntime {           //lifecycle, loading, execut
 | `getMoveRefusal(taskId, target?: { taskId, position })` | `TaskMoveRefusal \| undefined` | `'sorted' \| 'flatList' \| 'locked' \| 'pending' \| 'saving' \| 'ownSubtree' \| 'parentLocked' \| 'parentPending' \| 'parentSaving'` |
 | `openRecord(ref, columnName?)` / `openRelatedRecord(ref, columnName)` | `Promise<void>` | |
 
-Runtime services: `taskTree: { isFlatList, setFlatList, revealTask(taskId), editTaskSubject(taskId) }`; `savingChains: { isTaskLocked(id), isTaskSaving(id), track(taskIds, op), hooks.links((result: { linkedTaskIds }, { taskId }) => void), events.onChainsChanged(taskIds) }`.
+`taskRuntime.savingChains`: `isTaskLocked(id)`, `isTaskSaving(id)`, `track(taskIds, op)`, `hooks.links((result: { linkedTaskIds }, { taskId }) => void)`, `events.onChainsChanged(taskIds)`. Runtime service `taskTree`: `{ isFlatList, setFlatList, revealTask(taskId), editTaskSubject(taskId) }`.
 
 ### `ITaskDataProvider` (extends `IDataProvider`)
 
@@ -206,8 +210,8 @@ TALXIS = Dataverse tables of the TALXIS solution: use `DataverseTaskStore` over 
 
 - The subject column draws `TaskGrid.TreeCell`. `PATH_COLUMN_NAME` (`'path__virtual'`) shows the ancestor path, for flat lists. The **+** column (`TASK_COMMANDS_COLUMN_KEY`) adds a subtask; module commands join it as a menu.
 - Inactive tasks (`stateCode != 0`) are read-only and can be hidden, but can still be deleted.
-- `TaskGrid.DatasetControl.Settings` props: `enableShowHierarchy` (default `true`), `enableHideInactiveTasks` (default `true`), `components?: { onRender }`. Its part `'taskSettings'` (`ITaskSettings`) has `hooks.settings.add((settings: ITaskGridSetting[]) => void)` with `{ key, label, isChecked, onChange(isChecked) }`, and `getSettings()`.
-- Grid services added in a task grid: `provider` (the task provider) and `taskExpansion` (`isExpanded(id)`, `setExpanded(recordId, expanded)`, `toggle(id)`, `expandLevel()`, `collapseLevel()`, `canExpandLevel()`, `canCollapseLevel()`, `getExpandedIds()`, `events.onExpansionChanged({ recordIds, expanded })`). Read them in a cell with `useTaskGridService('taskExpansion')`.
+- `TaskGrid.DatasetControl.Settings` props: `enableShowHierarchy` (default `true`), `enableHideInactiveTasks` (default `true`), `components?: { onRender }`. Its toggles are `taskRuntime.settings` (`ITaskSettings`): `hooks.toggles.add((settings: ITaskGridSetting[]) => void)` with `{ key, label, isChecked, onChange(isChecked) }`, and `getSettings(props)`, which takes the menu's props.
+- In a task grid, `grid.provider` is the task provider, and the grid's services add `taskExpansion` (`isExpanded(id)`, `setExpanded(recordId, expanded)`, `toggle(id)`, `expandLevel()`, `collapseLevel()`, `canExpandLevel()`, `canCollapseLevel()`, `getExpandedIds()`, `events.onExpansionChanged({ recordIds, expanded })`). Read them in a cell with `useTaskGridService('taskExpansion')`.
 
 ## Modules
 
@@ -274,18 +278,18 @@ IDependenciesStore   { loadDependencies(taskIds): ITaskDependency[]; createDepen
 |---|---|---|
 | `taskRuntime.hooks.ribbonCommandUi` | `(command: IUiCommand) => void` | Mutate `disabled`, `text`, `iconName`, `commands` of ribbon items |
 | `ribbon.hooks.commands` (DatasetControl part `'ribbon'`) | `(commands: ICommand[]) => void` | Push `{ id, label, icon: { name }, disabled?, onExecute }` |
-| `grid.services.get('cells').hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, { record, columnName }) => void` | Row commands on `TASK_COMMANDS_COLUMN_KEY` |
-| `grid.services.get('cells').hooks.theme` | `(builder, { record, columnName }) => void` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')` |
-| `grid.services.get('columns').hooks.columnDefinitions` | `(colDefs: ColDef[]) => void` | Add at `TASK_GRID_PRIORITY.tree + 1` to run after the tree's own |
+| `grid.cells.hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, { record, columnName }) => void` | Row commands on `TASK_COMMANDS_COLUMN_KEY` |
+| `grid.cells.hooks.theme` | `(builder, { record, columnName }) => void` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')` |
+| `grid.columns.hooks.definitions` | `(colDefs: ColDef[]) => void` | Add at `TASK_GRID_PRIORITY.tree + 1` to run after the tree's own |
 | `provider.hooks.availableColumns` | `(columns: IColumn[], options?) => void` | |
-| `taskSettings.hooks.settings` | `(settings: ITaskGridSetting[]) => void` | Part `'taskSettings'` |
-| `savingChains.hooks.links` | `(result: { linkedTaskIds: string[] }, { taskId }) => void` | Tasks that stay locked while `taskId` saves |
+| `taskRuntime.settings.hooks.toggles` | `(settings: ITaskGridSetting[]) => void` | The toggles of `TaskGrid.DatasetControl.Settings` |
+| `taskRuntime.savingChains.hooks.links` | `(result: { linkedTaskIds: string[] }, { taskId }) => void` | Tasks that stay locked while `taskId` saves |
 
 `add(hook, priority?)`: a higher priority runs later; returns its remover.
 
 ### Slots
 
-Cell slots go into `colDef.cellRendererParams.components` from a `columnDefinitions` hook at `TASK_GRID_PRIORITY.tree + 1`:
+Cell slots go into `colDef.cellRendererParams.components` from a `columns.hooks.definitions` hook at `TASK_GRID_PRIORITY.tree + 1`:
 
 | Cell (column) | Components type | Slots |
 |---|---|---|
@@ -336,7 +340,7 @@ const duplicateModule: IDatasetControlModule<'duplicate'> = {
     name: 'duplicate',
     onLoad: datasetControl => {
         const taskRuntime: ITaskRuntime = datasetControl.modules.get('taskRuntime')
-        datasetControl.parts.observe('grid', grid => grid.services.get('cells').hooks.commands.add((result, { record, columnName }) => {
+        datasetControl.parts.observe('grid', grid => grid.cells.hooks.commands.add((result, { record, columnName }) => {
             const taskId = record.getRecordId()
             if (columnName !== TASK_COMMANDS_COLUMN_KEY || !taskRuntime.isCreationEnabled()) return
             result.commands.push({ key: 'duplicate', text: 'Duplicate', iconName: 'Copy', onExecute: async () => {
@@ -392,14 +396,14 @@ To colour cells and replace the % done bar (grid `onSetup`):
 
 ```tsx
 const onSetup = (grid: IGrid) => {
-    grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+    grid.columns.hooks.definitions.add(colDefs => {
         const done = colDefs.find(colDef => colDef.colId === 'done')
         const components: IPercentCompleteCellComponents = {
             progress: { onRender: props => <ProgressIndicator className={props.className} barHeight={5} percentComplete={props.percent / 100} /> },
         }
         if (done) done.cellRendererParams = { ...done.cellRendererParams, components }
     }, TASK_GRID_PRIORITY.tree + 1)
-    grid.services.get('cells').hooks.theme.add((builder, { record }) => {
+    grid.cells.hooks.theme.add((builder, { record }) => {
         if (Number(record.getValue('status')) === 3) builder.tint('#c19c00')
     })
 }
@@ -467,7 +471,7 @@ class ApiTaskStore implements ITaskStore {
 - **Every task read-only**: a task is active only when its `stateCode` value `== 0`; a row without the column or with `null` is inactive. Give every row `statecode: 0` (or map `stateCode` to your column).
 - **Option-set values come back as strings**: compare with `Number(record.getValue('status'))`.
 - **`onTasksUpdated` misses cell edits**: subscribe to the provider's `onRecordColumnValueChanged` or `onAfterRecordSaved`.
-- **Slots overwritten**: add `columnDefinitions` hooks at `TASK_GRID_PRIORITY.tree + 1` so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
+- **Slots overwritten**: add `columns.hooks.definitions` hooks at `TASK_GRID_PRIORITY.tree + 1` so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
 - **Ribbon hooks**: add them from `TaskGrid.DatasetControl`'s `onSetup` through `control.parts.observe('ribbon', …)` and `control.modules.observe('taskRuntime', …)`; the runtime does not exist yet in `onSetup`.
 - **Module column never shows**: a module column (`assignedto`, `TASK_CHECKLIST_COLUMN_NAME`…) shows only when a view lists it by name or the user adds it in Edit columns.
 - **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/base-controls/data`).

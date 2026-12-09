@@ -363,7 +363,7 @@ const [control, setControl] = React.useState<IDatasetControl>()
 - `IDatasetControlProps`: `onSetup?(control)`, `onReady?(control)`. `IGridProps`: `onSetup?(grid)`, `onReady?(grid)`, `onLoad?(grid)` (awaited after the modules load; a throw fails only the grid, the DatasetControl still gets ready).
 - `control.loadView(viewId)` and `control.reload()` remount behind the unsaved-changes blocker: the next runtime arrives through `onSetup` again.
 - The grid inside: `control.parts.observe('grid', grid => …)`. It is provided while the grid is already `rendering`, so for the grid's `initializing` use the Grid's own `onSetup`. The ribbon: `control.parts.observe('ribbon', …)`, seen from `initializing` on.
-- `grid.events`: `onDataLoaded()` (also for the first data). `grid.services.get('rows').events`: `onRowClicked(record)`, `onHighlightedRowsChanged`.
+- `grid.events`: `onDataLoaded()` (also for the first data). `grid.rows.events`: `onRowClicked(record)`, `onHighlightedRowsChanged`.
 
 ## Pitfalls
 

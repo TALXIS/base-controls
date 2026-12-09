@@ -6,7 +6,7 @@ import type { IFeature } from './features'
 //the field saves the deal while auto-save is on
 const closeDeal = async (grid: IGrid, deal: IRecord, stage: number) => {
     deal.setValue('probability', stage === WON ? 100 : 0)
-    const result = await grid.services.get('fields').get(deal, 'stage').setValue(stage)
+    const result = await grid.fields.get(deal, 'stage').setValue(stage)
     //a refused save leaves the deal as it was
     if (result && !result.success) {
         deal.clearChanges()
@@ -17,18 +17,18 @@ const closeDeal = async (grid: IGrid, deal: IRecord, stage: number) => {
 const dealCommands: IGridModule = {
     name: 'dealCommands',
     onLoad: grid => {
-        const provider = grid.services.get('provider')
+        const provider = grid.provider
         const closeDeals = async (deal: IRecord, stage: number) => {
             const selectedIds = provider.getSelectedRecordIds()
             const targets = selectedIds.includes(deal.getRecordId()) ? selectedIds.map(recordId => findDeal(provider, recordId)) : [deal]
             await Promise.all(targets.filter((target): target is IRecord => !!target && !isClosed(target)).map(target => closeDeal(grid, target, stage)))
         }
-        const columns = grid.services.get('columns')
-        columns.hooks.columnDefinitions.add(columnDefs => {
+        const columns = grid.columns
+        columns.hooks.definitions.add(columnDefs => {
             //an unbound column that holds only the commands below
             columnDefs.push(columns.createUnboundColDef({ colId: 'actions', headerName: 'Outcome', pinned: 'right', initialWidth: 96 }))
         })
-        grid.services.get('cells').hooks.commands.add((result, { record, columnName }) => {
+        grid.cells.hooks.commands.add((result, { record, columnName }) => {
             if (columnName !== 'actions' || isSummaryRow(record) || isClosed(record)) {
                 return
             }
@@ -43,7 +43,7 @@ const closedDealColours: IGridModule = {
     name: 'closedDealColours',
     onLoad: grid => {
         //runs after grouping repaints the rows
-        grid.services.get('cells').hooks.theme.add((builder, { record }) => {
+        grid.cells.hooks.theme.add((builder, { record }) => {
             if (isSummaryRow(record) || !isClosed(record)) {
                 return
             }

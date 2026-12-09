@@ -43,8 +43,9 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 ### How example code runs
 
 - The entry file is `GridExample.tsx` and defines `const GridExample`. Other files are imported by relative path.
-- Code may import `@talxis/base-controls`, `@talxis/base-controls/gantt`, `@talxis/client-libraries`,
-  `@fluentui/react` and the few other packages `GridLivePreview` maps.
+- Code may import `@talxis/base-controls`, `@talxis/base-controls/gantt`, `@talxis/base-controls/data`,
+  `@fluentui/react` and the few other packages `GridLivePreview` maps. Data types and providers come from
+  `@talxis/base-controls/data`, never `@talxis/client-libraries`.
 - Storybook's own source, such as an introduction tile, is bundled by Vite, which has no `…/gantt` alias:
   import `@talxis/base-controls/controls/task-grid/gantt` there.
 - Every story is wrapped in `App` with the light or dark theme. A guide example that shows how to start an app
@@ -161,7 +162,11 @@ the panel as the last step. The sweep reports anything else as `left-open`.
 | `agent/references/<topic>.md` | One area each: imports, minimal usage, API, extension points, recipes, pitfalls. |
 | `scripts/install-agent.mjs` | `npx base-controls-agent`: copies the skill into a project and points `AGENTS.md` at it. |
 
-- Every name in a reference is real: an export, prop, slot, hook point, module or service in `src/`.
+- Every name in a reference is real: an export, prop, slot, hook point, module, runtime getter or service in
+  `src/`.
+- What a runtime builds or is given is a getter on it (`grid.columns`, `control.store`, `gantt.zooming`); only
+  what arrives later (`gridApi`, the Gantt's `chart`) or what a module provides is a service. Follow the
+  Vocabulary in `CLAUDE.md`.
 - Typecheck every code block. Map `@talxis/base-controls` to `src/index.ts` in a scratch tsconfig.
 - When `src/` changes a public API, update the reference that covers it in the same change.
 - A new reference file goes into the index table in `SKILL.md`. `npm run check:docs` checks both ways.

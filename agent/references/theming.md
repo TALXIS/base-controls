@@ -106,7 +106,7 @@ The grid draws the colour through `getTintColors`, so a light hue still reads on
 
 ## Extension points
 
-- Grid cell/row/header themes: `grid.services.get('cells').hooks.theme.add((builder, { record }) => builder.tint(hue, 'strong'))` (a `ThemeBuilder` per cell). See the grid reference.
+- Grid cell/row/header themes: `grid.cells.hooks.theme.add((builder, { record }) => builder.tint(hue, 'strong'))` (a `ThemeBuilder` per cell). See the grid reference.
 - `ThemeBuilder.edit(key, fn)` / `useThemeBuilder(source, { edit })`: the supported way to change fonts, effects or single palette/semantic slots of a built theme.
 
 ## Recipes

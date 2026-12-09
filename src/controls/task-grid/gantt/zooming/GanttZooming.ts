@@ -391,10 +391,9 @@ export class GanttZooming implements IGanttZooming {
 
     //labelled the way the user's settings format dates
     private _createLevels(formatting: IFormatting): ZoomLevel[] {
-        const chart = this._chart;
         const monthNames = formatting.dateFormattingInfo.abbreviatedMonthNames;
         const dayNames = formatting.dateFormattingInfo.abbreviatedDayNames;
-        const addDays = (date: Date, days: number) => chart.date.add(date, days, 'day');
+        const addDays = (date: Date, days: number) => this._chart.date.add(date, days, 'day');
         const year = (date: Date) => String(date.getFullYear());
         const month = (date: Date) => monthNames[date.getMonth()];
         const shortDate = (date: Date) => formatting.formatDateShort(date);
@@ -407,7 +406,7 @@ export class GanttZooming implements IGanttZooming {
 
         const levels: ZoomLevel[] = [
             { name: 'year-quarter', scales: [{ unit: 'year', step: 1, format: year }, { unit: 'quarter', step: 1, format: (date: Date) => `Q${Math.floor(date.getMonth() / 3) + 1}` }] },
-            { name: 'year-2month', scales: [{ unit: 'year', step: 1, format: year }, { unit: 'month', step: 2, format: (date: Date) => `${month(date)} – ${month(chart.date.add(date, 1, 'month'))}` }] },
+            { name: 'year-2month', scales: [{ unit: 'year', step: 1, format: year }, { unit: 'month', step: 2, format: (date: Date) => `${month(date)} – ${month(this._chart.date.add(date, 1, 'month'))}` }] },
             { name: 'year-month', scales: [{ unit: 'year', step: 1, format: year }, { unit: 'month', step: 1, format: month }] },
             { name: '8week-2week', scales: [{ unit: 'week', step: 8, format: dateSpan(55) }, { unit: 'week', step: 2, format: daySpan(13) }] },
             { name: '4week-week', scales: [{ unit: 'week', step: 4, format: dateSpan(27) }, { unit: 'week', step: 1, format: daySpan(6) }] },

@@ -50,10 +50,10 @@ const BudgetBar = () => {
 export const createBudgetModule = (parameters: IBudgetParameters): IGridModule<'budget'> => ({
     name: 'budget',
     onLoad: grid => {
-        const provider = grid.services.get('provider')
+        const provider = grid.provider
         const events = new EventEmitter<IBudgetEvents>()
         const getSpent = () => provider.getRecords().reduce((sum, record) => sum + Number(record.getValue(parameters.columnName) ?? 0), 0)
-        grid.services.get('surfaces').hooks.surfaces.add(surfaces => {
+        grid.hooks.surfaces.add(surfaces => {
             surfaces.push({ key: 'budget', onRender: () => <BudgetBar /> })
         })
         //the provider outlives the grid

@@ -7,8 +7,8 @@ const DELIVERED = 2
 const HEAVY_KG = 20
 
 const onSetup = (grid: IGrid) => {
-    const cells = grid.services.get('cells')
-    const fields = grid.services.get('fields')
+    const cells = grid.cells
+    const fields = grid.fields
     cells.hooks.theme.add((builder, { record, columnName }) => {
         if (columnName === 'weight' && Number(record.getValue('weight')) > HEAVY_KG) {
             builder.tint('#ca5010')

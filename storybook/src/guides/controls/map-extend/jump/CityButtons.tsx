@@ -15,6 +15,6 @@ export const CityButtons = () => {
 
     return <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 4, padding: '8px 0 0' }}>
         {cities.map(city => <ActionButton key={city.getRecordId()} iconProps={{ iconName: 'POI' }} text={city.getFormattedValue('name') ?? ''} onClick={() => flyTo(city)} />)}
-        <DefaultButton text='Show all' iconProps={{ iconName: 'ZoomToFit' }} onClick={() => map.services.get('viewport').fit()} />
+        <DefaultButton text='Show all' iconProps={{ iconName: 'ZoomToFit' }} onClick={() => map.viewport.fit()} />
     </Stack>
 }

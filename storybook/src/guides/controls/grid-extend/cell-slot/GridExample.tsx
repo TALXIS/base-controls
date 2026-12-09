@@ -14,7 +14,7 @@ const probabilityCell: IGridCellRendererComponents = {
     },
 }
 
-const onSetup = (grid: IGrid) => grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+const onSetup = (grid: IGrid) => grid.columns.hooks.definitions.add(columnDefs => {
     const probability = columnDefs.find(columnDef => columnDef.colId === 'probability')
     if (probability) {
         probability.cellRendererParams = { ...probability.cellRendererParams, components: probabilityCell }

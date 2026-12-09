@@ -59,7 +59,7 @@ const Tour = () => {
 
     const showAll = () => {
         setStop(-1)
-        map.services.get('viewport').fit()
+        map.viewport.fit()
     }
 
     return <Stack horizontal wrap verticalAlign='center' tokens={{ childrenGap: 8 }}>

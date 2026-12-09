@@ -52,7 +52,7 @@ const loadPlan = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 })
 
 const showThePlan = (gantt: IGantt) => {
-    gantt.services.get('zooming').zoomToRange({ start: dayjs(day(-1)).toDate(), end: dayjs(day(31)).toDate() })
+    gantt.zooming.zoomToRange({ start: dayjs(day(-1)).toDate(), end: dayjs(day(31)).toDate() })
 }
 
 const taskModules = [createMemoryDependenciesModule({ dependencies })]

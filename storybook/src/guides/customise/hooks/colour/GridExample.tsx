@@ -3,7 +3,7 @@ import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-c
 import { getStock, isLow, loadProducts } from './products'
 
 const onSetup = (grid: IGrid) => {
-    grid.services.get('cells').hooks.theme.add((builder, { record, columnName, row }) => {
+    grid.cells.hooks.theme.add((builder, { record, columnName, row }) => {
         if (row !== 'record') {
             return
         }

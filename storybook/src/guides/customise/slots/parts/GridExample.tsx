@@ -22,13 +22,13 @@ const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
 </Grid.Cell.Root>
 
 const onSetup = (grid: IGrid) => {
-    const columns = grid.services.get('columns')
-    columns.hooks.columnDefinitions.add(columnDefs => {
+    const columns = grid.columns
+    columns.hooks.definitions.add(columnDefs => {
         columnDefs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted value', initialWidth: 150, cellRenderer: WeightedCell, context: { alignment: 'right' } }))
     })
-    grid.services.observe('gridApi', () => grid.services.get('provider').addEventListener('onRecordColumnValueChanged', (_record, columnName) => {
+    grid.services.observe('gridApi', () => grid.provider.addEventListener('onRecordColumnValueChanged', (_record, columnName) => {
         if (columnName === 'value' || columnName === 'probability') {
-            grid.services.get('cells').render({ columnNames: ['weighted'] })
+            grid.cells.render({ columnNames: ['weighted'] })
         }
     }))
 }

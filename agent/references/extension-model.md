@@ -12,7 +12,7 @@ import {
     HookRegistry, IHookPoint, ServiceRegistry, IServiceRegistry, IServiceLocator, IEventSubscriber, useEventEmitter, useRerender,
     useProvidePart, useRuntime, Runtime, RuntimeHost, IRuntime, IRuntimePartMap, IRuntimeModule,
     //per-control modules and accessors
-    IGridModule, IGrid, useGridModule, useGridService, useGridServices, IGridServiceMap, IGridServiceRegistry, GRID_MODULE_PRIORITY,
+    IGridModule, IGrid, useGrid, useGridModule, useGridService, useGridServices, IGridServiceMap, IGridServiceRegistry, GRID_MODULE_PRIORITY,
     IDatasetControl, IDatasetControlModule, useDatasetControl, useDatasetControlModule,
     IMapModule, useMap, useMapModule, IFormModule, useFormV2,
 } from '@talxis/base-controls'
@@ -28,13 +28,14 @@ import { EventEmitter } from '@talxis/base-controls/data'
 | Change how one piece looks (icon, text, a wrapper, remove it) | `components.<piece>.onRender…` slot | 2 |
 | Restyle a default but keep its behaviour | Slot that draws the default leaf with changed props: `props => <DatasetControl.Ui.Pagination.Button {...props} … />` | 2 |
 | Draw a part with no control behind it (own state) | Plain UI: `Ribbon.Ui.*`, `DatasetControl.Ui.*`, `FormV2.Ui`, `TaskGantt.Ui` | 2 |
-| Add/remove/disable commands, columns, menu items | `x.hooks.<thing>.add(hook, priority?)` (`ribbon.hooks.commands`, `grid.services.get('columns').hooks.columnDefinitions`) | 3 |
-| Validate a value, lock a row/cell, tint a cell, change a cell's control | Grid hooks: `validation.hooks.validation`, `editing.locks.hooks.row/cell`, `cells.hooks.theme/control/loading/commands` | 3 |
+| Add/remove/disable commands, columns, menu items | `x.hooks.<thing>.add(hook, priority?)` (`ribbon.hooks.commands`, `grid.columns.hooks.definitions`) | 3 |
+| Validate a value, lock a row/cell, tint a cell, change a cell's control | Grid hooks: `validation.hooks.result`, `editing.locks.hooks.row/cell`, `cells.hooks.theme/control/loading/commands` | 3 |
 | Open a record yourself instead of the provider | `grid.hooks.openRecord.add(request => { request.isHandled = true; … })` | 3 |
 | Turn on an optional built-in feature (sorting, editing, user views, map library) | `modules={[create…Module(parameters)]}` | 4 |
 | Package hooks + state + UI for reuse | A module of your own (`IGridModule<'name'>` + `declare module` map entry) | 4 |
-| Draw something over/inside a control from a module | A *surface*: `grid.services.get('surfaces').hooks.surfaces.add(…)`, `control.surfaces` | 4–5 |
-| Reach the provider, AG Grid api, theme, columns from code or a component | Services: `grid.services.get('provider')`, `useGridService('cells')` | 5 |
+| Draw something over/inside a control from a module | A *surface*: `grid.hooks.surfaces.add(…)`, `control.hooks.surfaces`, `gantt.hooks.surfaces` | 4–5 |
+| Reach the provider, theme, columns, cells from code or a component | Runtime getters: `grid.provider`, `grid.cells`, `useGrid().columns` | 5 |
+| Reach what arrives after the runtime is built (AG Grid api, the chart) | Services: `grid.services.observe('gridApi', …)`, `useGridService('gridApi')` | 5 |
 | Share an object between your module's pieces | `services.provide(key, service, { onDestroy })` | 5 |
 | Reach a drawn piece (quick find, ribbon, grid, notifications) from outside | Parts: `control.parts.observe('quickFind', …)` | 6 |
 | Expose a component of your own as reachable from outside | `useProvidePart(runtime, key, create)` + `declare module` part map entry | 6 |
@@ -119,7 +120,7 @@ const WeightedValue = () => {
     return <Grid.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />
 }
 
-columns.hooks.columnDefinitions.add(columnDefs => {
+columns.hooks.definitions.add(columnDefs => {
     columnDefs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted value', cellRenderer: WeightedCell, context: { alignment: 'right' } }))
 })
 ```
@@ -214,7 +215,7 @@ interface IHookPoint<THook extends (...args: any[]) => void> {
 - A hook **mutates what it is handed and returns nothing**: push to an array, set a field on a result object (`result.isLocked = true`, `request.isHandled = true`, `builder.tint(…)`).
 - `priority` defaults to `0`; ascending; equal priorities run in the order added. Built-in grid modules use `GRID_MODULE_PRIORITY` (`rowModel: 10, editing: 15, rowSelection: 20, cellSelection: 30, sorting: 40, filtering: 50, grouping: 60, aggregation: 70, clipboard: 80`); TaskGrid uses `TASK_GRID_PRIORITY`. Pass a higher number to see their results.
 - `add` returns the **remover**; keep it when the hook lives shorter than the control (returning it from an `observe` effect removes it automatically when the observed object goes).
-- Hooks are applied when the owner next computes the result. Most run on every load/render; some owners must be told to re-apply: `ribbon.reload()`, `grid.refreshAgGridOptions()`, `grid.services.get('cells').render({ columnNames })`. `validation.hooks.validation` and `locks.hooks.column` react to a hook being added or removed by themselves.
+- Hooks are applied when the owner next computes the result. Most run on every load/render; some owners must be told to re-apply: `ribbon.reload()`, `grid.refreshAgGridOptions()`, `grid.cells.render({ columnNames })`. `validation.hooks.result` and `locks.hooks.column` react to a hook being added or removed by themselves.
 - Add hooks in `onSetup` (before the first load) or a module's `onLoad`, not in a React effect after the control is ready.
 
 Common hook points:
@@ -222,13 +223,13 @@ Common hook points:
 | Owner | Hook point | Hook signature (abridged) |
 |---|---|---|
 | `IRibbon` | `hooks.commands` | `(commands: IRibbonCommand[]) => void` |
-| `IGrid` | `hooks.openRecord` / `agGridOptions` / `agGridInitialOptions` | `(request: IGridOpenRecordRequest)`, `(result: { options })` |
-| `grid.services.get('columns')` | `hooks.columnDefinitions` | `(columnDefs: ColDef<IRecord>[]) => void` |
-| `grid.services.get('cells')` | `hooks.control`, `theme`, `loading`, `commands`, `row` | `(result, { record, columnName, … })`; `theme` gets `(builder, parameters)` |
-| `grid.services.get('rows')` | `hooks.height` | `(result: { height }, { record })` |
-| `grid.services.get('validation')` | `hooks.validation` | `(result: { error, errorMessage }, { record, columnName })` |
+| `IGrid` | `hooks.openRecord` / `agGridOptions` / `agGridInitialOptions` / `surfaces` | `(request: IGridOpenRecordRequest)`, `(result: { options })` |
+| `grid.columns` | `hooks.definitions` | `(columnDefs: ColDef<IRecord>[]) => void` |
+| `grid.cells` | `hooks.control`, `theme`, `loading`, `commands`, `row` | `(result, { record, columnName, … })`; `theme` gets `(builder, parameters)` |
+| `grid.rows` | `hooks.height` | `(result: { height }, { record })` |
+| `grid.validation` | `hooks.result` | `(result: { error, errorMessage }, { record, columnName })` |
 | `grid.modules.get('editing').locks` | `hooks.row`, `hooks.cell`, `hooks.column` | `(result: { isLocked }, { record, columnName? })` |
-| `grid.services.get('surfaces')` | `hooks.surfaces` | `(surfaces: IGridSurface[]) => void` |
+| `grid.theme` | `hooks.agTheme`, `hooks.styles` | `(result: { theme }, fluentTheme)`, `(result: { styles }, fluentTheme)` |
 
 Worked example — rules on a grid, added for every mount:
 ```tsx
@@ -240,7 +241,7 @@ const onSetup = (grid: IGrid) => {
         request.isHandled = true
         openSidePanel(request.record.getRecordId())
     })
-    grid.services.get('validation').hooks.validation.add((result, { record, columnName }) => {
+    grid.validation.hooks.result.add((result, { record, columnName }) => {
         if (columnName === 'discount' && Number(record.getValue('discount')) > 10) {
             result.error = true
             result.errorMessage = 'A discount over 10% needs approval.'
@@ -347,7 +348,7 @@ const UnsavedChangesBar = () => {
 export const createUnsavedChangesModule = (): IGridModule<'unsavedChanges'> => ({
     name: 'unsavedChanges',
     onLoad: grid => {
-        const provider = grid.services.get('provider')
+        const provider = grid.provider
         const events = new EventEmitter<IUnsavedChangesEvents>()
         const getCount = () => provider.getDirtyRecordIds().length
         const notify = () => events.dispatchEvent('onCountChanged', getCount())
@@ -360,7 +361,7 @@ export const createUnsavedChangesModule = (): IGridModule<'unsavedChanges'> => (
             return () => removers.forEach(remove => remove())
         })
         //a surface: drawn inside the grid, after the rows
-        grid.services.get('surfaces').hooks.surfaces.add(surfaces => {
+        grid.hooks.surfaces.add(surfaces => {
             surfaces.push({ key: 'unsavedChanges', onRender: () => <UnsavedChangesBar /> })
         })
         const instance: IUnsavedChanges = { getCount, events }
@@ -389,7 +390,7 @@ const AuditButton = () => {
 
 ## 5. Services
 
-A service is an object a runtime provides by key on its `services` registry (`IServiceRegistry<TMap>`). Services are how a control's own pieces and its modules find each other.
+A service is something that reaches a runtime after it is built, or that a module provides, by key on its `services` registry (`IServiceRegistry<TMap>`). What a runtime builds or is given is a typed getter on it instead: `grid.columns`, `grid.provider`, `control.store`, `map.viewport`, `gantt.zooming`.
 
 | Member | Signature | Notes |
 |---|---|---|
@@ -401,11 +402,12 @@ A service is an object a runtime provides by key on its `services` registry (`IS
 
 | Runtime | Registry | Typical keys | React accessor |
 |---|---|---|---|
-| `IGrid` | `grid.services` (`IGridServiceMap`) | `provider`, `columns`, `cells`, `rows`, `validation`, `surfaces`, `fields`, `state`, `theme`, `gridTheme`, `settings`, `keyboard`, `viewport`, `labels`, `pcfContext`, `datasetControl`, `grid`; deferred `gridApi`, `gridRoot` | `useGridService(key)` (deferred keys may be `undefined`, re-renders when they arrive), `useGridServices<TMap>()` |
-| TaskGrid's grid | `ITaskGridServiceMap` (adds `taskExpansion`, task `provider`) | | `useTaskGridService(key)`, `useTaskGridServices()` |
-| `IDatasetControl` | `control.services` | `runtime`, `provider` (before its first page), `store`, `labels`, `surfaces` | `useDatasetControl().services` |
-| `IMap` | `map.services` | `provider`, `viewport` | `useMap().services` |
-| Gantt (`/gantt`) | `gantt.services` | | `useGanttService(key)`, `useProvideGanttService(key, create)` |
+| `IGrid` | `grid.services` (`IGridServiceMap`) | deferred `gridApi`, `gridRoot`; module services | `useGridService('gridApi' \| 'gridRoot')` (`undefined` until it arrives, then re-renders), `useGridServices<TMap>()`; everything else through `useGrid()` |
+| TaskGrid's grid | `ITaskGridServiceMap` (adds `taskExpansion`) | | `useTaskGridService('taskExpansion')`, `useTaskGridServices()` |
+| `IDatasetControl` | `control.services` | `provider` only: `observe` or `find` it before the first page loads | `useDatasetControl().services` |
+| `ITaskRuntime` | `taskRuntime.services` | `provider` (once `onLoad` returned), `taskTree` (while the grid is drawn) | `useTaskRuntime().services` |
+| `IMap` | `map.services` | module services | `useMap().services` |
+| Gantt (`/gantt`) | `gantt.services` | `chart` (from just before it is drawn), `grid` (once both are drawn), module services | `useGanttService(key)`, `useProvideGanttService(key, create)` |
 
 Worked example — a module providing its own service to components it draws:
 ```tsx

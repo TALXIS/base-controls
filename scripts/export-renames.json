@@ -898,7 +898,7 @@
     ". IGridRowsEvents": "IRowsEvents",
     ". IGridSettings": "ISettings",
     ". IGridSorting": "ISorting",
-    ". IGridSurfaces": "ISurfaces",
+    ". IGridSurfaces": null,
     ". IGridViewport": "IViewport",
     ". DatasetControlEditColumnsSession": "EditColumnsSession",
     ". DatasetControlUserQueries": "UserQueries",
@@ -968,5 +968,17 @@
     "./gantt ITaskTooltipCalloutProps": null,
     "./gantt ITaskTooltipHeaderProps": null,
     "./gantt ITaskTooltipRendererComponents": null,
-    "./gantt ITaskTooltipRendererProps": null
+    "./gantt ITaskTooltipRendererProps": null,
+    ". IDatasetControlSurfaces": null,
+    "./gantt IGanttSurfaces": null,
+    ". IGridSortingServiceMap": null,
+    ". IGridSortingServiceRegistry": null,
+    ". IGridFilteringServiceMap": null,
+    ". IGridFilteringServiceRegistry": null,
+    ". IGridGroupingServiceMap": null,
+    ". IGridGroupingServiceRegistry": null,
+    ". IGridAggregationServiceMap": null,
+    ". IGridAggregationServiceRegistry": null,
+    ". IGridRowSelectionServiceMap": null,
+    ". IGridRowSelectionServiceRegistry": null
 }

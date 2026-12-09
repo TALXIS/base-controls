@@ -8,7 +8,7 @@ import type { IFeature } from './features'
 /** The value a cell shows, taking grouping into account. */
 const getShownValue = (grid: IGrid, record: IRecord, columnName: string) => {
     const grouping = grid.modules.find('grouping')
-    const column = grid.services.get('provider').getColumnsMap()[columnName]
+    const column = grid.provider.getColumnsMap()[columnName]
     if (column && grouping?.isColumnGrouped(column)) {
         return grouping.isRowGroupedBy(record, columnName) ? record.getValue(grouping.getGroupedValueColumnName(record, columnName)) : undefined
     }
@@ -25,7 +25,7 @@ const VALUE_STRENGTHS: (ITintStrength | undefined)[] = [undefined, 'subtle', 'st
 const statusIcons: IGridModule = {
     name: 'statusIcons',
     onLoad: grid => {
-        grid.services.get('cells').hooks.control.add((result, { record, columnName }) => {
+        grid.cells.hooks.control.add((result, { record, columnName }) => {
             const value = getShownValue(grid, record, columnName)
             const state = columnName === 'closedate' && !isClosed(record) ? getCloseDateState(value) : undefined
             if (state) {
@@ -40,7 +40,7 @@ const colourRules: IGridModule = {
     name: 'colourRules',
     onLoad: grid => {
         //runs after grouping repaints the rows
-        grid.services.get('cells').hooks.theme.add((builder, { record, columnName }) => {
+        grid.cells.hooks.theme.add((builder, { record, columnName }) => {
             const value = getShownValue(grid, record, columnName)
             if (value == null || isClosed(record)) {
                 return
@@ -61,7 +61,7 @@ const colourRules: IGridModule = {
 const headerExtras: IGridModule = {
     name: 'headerExtras',
     onLoad: grid => {
-        grid.services.get('columns').headers.hooks.adornments.add((adornments, header) => {
+        grid.columns.headers.hooks.adornments.add((adornments, header) => {
             const legend = LEGENDS[header.getColumn()?.name ?? '']
             if (legend) {
                 adornments.push({ key: 'legend', placement: 'suffix', title: legend, onRender: () => <Icon iconName='Info' /> })
@@ -79,12 +79,12 @@ const overdueActions: IGridModule = {
     name: 'overdueActions',
     onLoad: grid => {
         //room for the commands beside the date
-        grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+        grid.columns.hooks.definitions.add(columnDefs => {
             columnDefs.find(colDef => colDef.colId === 'closedate')!.initialWidth = 320
         })
         //the field saves the deal while auto-save is on
-        const pushBack = (deal: IRecord, days: number) => grid.services.get('fields').get(deal, 'closedate').setValue(dayjs().add(days, 'day').startOf('day').toDate())
-        grid.services.get('cells').hooks.commands.add((result, { record, columnName }) => {
+        const pushBack = (deal: IRecord, days: number) => grid.fields.get(deal, 'closedate').setValue(dayjs().add(days, 'day').startOf('day').toDate())
+        grid.cells.hooks.commands.add((result, { record, columnName }) => {
             if (columnName !== 'closedate' || !isOverdue(record) || getShownValue(grid, record, columnName) == null) {
                 return
             }
@@ -114,12 +114,12 @@ const QUICK_VIEWS: { [columnName: string]: { key: string; text: string; iconName
 const quickViews: IGridModule = {
     name: 'quickViews',
     onLoad: grid => {
-        const provider = grid.services.get('provider')
+        const provider = grid.provider
         const show = (conditions: ICondition[] | null) => {
             provider.setFiltering(conditions ? { filterOperator: Type.And.Value, conditions } : null)
             provider.refresh()
         }
-        grid.services.get('columns').headers.hooks.menuSections.add((sections, header) => {
+        grid.columns.headers.hooks.menuSections.add((sections, header) => {
             const views = QUICK_VIEWS[header.getColumn()?.name ?? '']
             if (!views) {
                 return
@@ -166,11 +166,11 @@ const DealPanel = (props: { deal?: IRecord; onDismiss: () => void }) => <Panel i
 const createOpenInForm = (onOpenDeal: (deal: IRecord) => void): IGridModule => ({
     name: 'openInForm',
     onLoad: grid => {
-        grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+        grid.columns.hooks.definitions.add(columnDefs => {
             const name = columnDefs.find(colDef => colDef.colId === 'name')!
             name.context = { ...name.context, isPrimary: true }
         })
-        grid.services.get('cells').hooks.commands.add((result, { record, columnName }) => {
+        grid.cells.hooks.commands.add((result, { record, columnName }) => {
             if (columnName !== 'name' || isSummaryRow(record)) {
                 return
             }

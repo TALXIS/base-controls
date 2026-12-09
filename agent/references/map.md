@@ -113,13 +113,15 @@ A new `IMap` per mount. `Map` runs on the shared runtime host, so `IMap extends 
 |---|---|---|
 | `getPoint(record)` | `(record: IRecord) => IMapPoint \| undefined` | `{ latitude, longitude }`; `undefined` when either is not a number. |
 | `modules` | `IServiceLocator<IMapModuleMap>` | `get(name)` (throws if missing), `find`, `has`, `observe(name, effect)`. `library` is always there. |
-| `services` | `IServiceRegistry<{ provider: IDataProvider; viewport: Viewport }>` | `services.get('provider')`, `services.get('viewport')`. |
+| `provider` | `IDataProvider` | The surrounding `DatasetControl`'s provider. |
+| `viewport` | `Viewport` | Asks the library to move its map to the pins (below). |
+| `services` | `IServiceRegistry<IMapServiceMap>` | Only what modules provide, by augmenting `IMapServiceMap`. |
 | `lifecycle` | `IRuntimeLifecycle` | `getStatus()`, `getError()`, `isDestroyed()`, `remount()`, `waitUntil(promise)`, `events`. |
 | `loading` | `IRuntimeLoading` | `show(message?)` covers the map's box; returns the hide function. |
 | `execute(operation, parameters?)`, `executor` | | Runs an action under the cover; a throw opens the error dialog. |
 | `parts`, `notifications` | | `notifications` throws unless a `RuntimeHost.NotificationBar` (`DatasetControl.Notifications`) is drawn among the map's children. |
 
-### The viewport: `map.services.get('viewport')` (`Viewport`)
+### The viewport: `map.viewport` (`Viewport`)
 
 | Member | Signature | Notes |
 |---|---|---|
@@ -229,7 +231,7 @@ Every slot under `marker` renders inside its pin, so `useMapRecord()`, `useMap()
 
 | Source | Event | Signature |
 |---|---|---|
-| `map.services.get('viewport').events` | `onViewRequested` | `(request: IMapViewRequest) => void` |
+| `map.viewport.events` | `onViewRequested` | `(request: IMapViewRequest) => void` |
 | `ILeaflet.events` | `onInstanceReady` | `(instance: L.Map) => void` |
 | `IGoogleMaps.events` | `onInstanceReady` | `(instance: google.maps.Map) => void` |
 | `IGoogleMaps.events` | `onPopupChanged` | `(recordId: string \| undefined) => void` |
@@ -243,7 +245,7 @@ Record and selection changes come from the provider: `useDataProviderEvents(['on
 declare module '@talxis/base-controls' {
   interface IMapModuleMap { visits: { count(): number } }
 }
-const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ count: () => map.services.get('provider').getRecords().length }) };
+const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ count: () => map.provider.getRecords().length }) };
 // <Map.Leaflet modules={[visitsModule]} … />; then useMapModule('visits').count()
 ```
 
@@ -253,7 +255,7 @@ const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ c
 
 1. `onLoad` returns an object with `getInstance()`; it may be async (the map waits).
 2. A child component wraps one pin in `<Map.Markers>`, which draws it once per record with a position inside that record's context, so `useMapRecord()` and `Map.Popup` parts work; the pin sits at `map.getPoint(useMapRecord())!`.
-3. Subscribe to `map.services.get('viewport').events` `onViewRequested` and move your map; call `viewport.fit()` once your map is drawn for its first view.
+3. Subscribe to `map.viewport.events` `onViewRequested` and move your map; call `viewport.fit()` once your map is drawn for its first view.
 4. Optionally hold the mount back with `map.lifecycle.waitUntil(promise)` in `onLoad` until your map is drawn (the built-in libraries do this); the child must still render meanwhile.
 
 ## Recipes
@@ -376,7 +378,7 @@ const Tour = () => {
   };
   return <Stack horizontal tokens={{ childrenGap: 8 }}>
     <PrimaryButton text='Next' onClick={next} />
-    <DefaultButton text='Show all' onClick={() => map.services.get('viewport').fit()} />
+    <DefaultButton text='Show all' onClick={() => map.viewport.fit()} />
   </Stack>;
 };
 ```
@@ -458,7 +460,7 @@ const RouteMapView = () => {
   const routeMap = useMapModule('library') as RouteMap;
   const [viewBox, setViewBox] = React.useState<string>();
   React.useEffect(() => {
-    const viewport = map.services.get('viewport');
+    const viewport = map.viewport;
     const stop = viewport.events.addEventListener('onViewRequested', request => setViewBox(toViewBox(request)));
     viewport.fit();
     return stop;

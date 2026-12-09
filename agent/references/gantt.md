@@ -97,11 +97,22 @@ Namespace parts:
 ```ts
 interface IGantt extends IRuntime {
     readonly events: IEventSubscriber<{ onChartReady(chart: GanttStatic): void; onTasksParsed(isFirstLoad: boolean): void; onDestroyed(): void }>
-    readonly services: IServiceRegistry<IGanttServiceMap>
+    readonly services: IServiceRegistry<IGanttServiceMap> //chart, grid and module services
     readonly modules: IGanttModuleLocator        //get(name) throws, find(name) undefined, observe(name, cb)
-    readonly surfaces: IGanttSurfaces             //hooks.surfaces
     readonly theme: IGanttTheme                   //hooks.styles
-    readonly hooks: { chartConfig: IHookPoint<(chart: GanttStatic) => void> } //DHTMLX config, templates, plugins before drawing
+    readonly schedule: IGanttSchedule
+    readonly overlay: IGanttOverlay
+    readonly tasks: IGanttTasks                   //empty until the chart is drawn
+    readonly timeline: IGanttTimeline
+    readonly zooming: IGanttZooming
+    readonly dragging: IGanttDragging
+    readonly state: IStateStore                   //kept per view
+    readonly hooks: {
+        chartConfig: IHookPoint<(chart: GanttStatic) => void>  //DHTMLX config, templates, plugins before drawing
+        surfaces: IHookPoint<(surfaces: IGanttSurface[]) => void>
+    }
+    isChartReady(): boolean
+    getSurfaces(): IGanttSurface[]
     getProps(): ITaskGanttProps
     getTaskRuntime(): ITaskRuntime
     getLabels(set): ILabels
@@ -110,11 +121,13 @@ interface IGantt extends IRuntime {
 }
 ```
 
-### Services (`gantt.services`)
+### The Gantt's objects and services
 
-`taskRuntime`, `labels`, `theme`, `overlay` (`show(key)`, `hide(key)`, `isVisible()`), `state`, `schedule` are there from the start. **Deferred**, `undefined` until the chart or grid is drawn: `chart` (DHTMLX `GanttStatic`), `zooming`, `timeline`, `dragging`, `grid` (the TaskGrid's `IGrid`), `tasks`. Read deferred ones with `gantt.services.observe(key, service => cleanup?)` in modules, or `useGanttService(key)` in components (re-renders when it arrives). `useProvideGanttService(key, create)` provides one of yours from a component inside the Gantt.
+`theme`, `schedule`, `overlay` (`show(key)`, `hide(key)`, `isVisible()`), `tasks`, `timeline`, `zooming`, `dragging` and `state` are getters on `IGantt`, there from `onSetup` on, so add their hooks directly (`gantt.tasks.hooks.task.add(…)`). Their methods that move the chart work once it is drawn: check `gantt.isChartReady()` or wait for `events.onChartReady`.
 
-| Service | Members |
+`gantt.services` holds only what arrives later and what modules provide: `chart` (DHTMLX `GanttStatic`, provided just before it is drawn) and `grid` (the TaskGrid's `IGrid`, once both are drawn). Read them with `gantt.services.observe(key, service => cleanup?)` in modules, or `useGanttService(key)` in components (`undefined` first, re-renders when it arrives). `useProvideGanttService(key, create)` provides one of yours from a component inside the Gantt.
+
+| Getter | Members |
 |---|---|
 | `tasks: IGanttTasks` | `getRecord(taskId)`, `isLocked(id)`, `isInSavingChain(id)`, `isSaving(id)`, `getTaskIds()`, `parse()`; `hooks.task((task: Task, { record }) => void)` (set `color`, `type`, `readonly`, any field the templates read), `hooks.taskClass((classNames, { record, task }) => void)`, `hooks.rowClass((classNames, { record, task }) => void)` |
 | `zooming: IGanttZooming` | `getPosition()`, `setPosition(n)`, `zoomToFit()` (tasks, else the project), `zoomToRange(span)`, `showTask(record)`, `isDayScaleVisible()`, `getPixelsPerDay()`, `restore()`, `events.onZoomChanged()`, `hooks.scaleLabel((result: { label }, { date, unit, step, row }) => void)` |
@@ -197,7 +210,7 @@ Write a store for markers or holidays from your API with `createMarkersModule({ 
 | `zooming.hooks.scaleLabel` | `(result: { label: string }, { date, unit, step, row }) => void` | Scale texts (fiscal quarters, week numbers) |
 | `schedule.hooks.duration` | `(result: { duration }, { span, record? }) => void` | |
 | `schedule.hooks.snap` | `(result: { span }, { change, original?, anchor? }) => void` | Where a dragged bar lands |
-| `gantt.surfaces.hooks.surfaces` | `(surfaces: { key: string, onRender: () => JSX.Element \| null }[]) => void` | Your React content drawn inside the Gantt once the chart is ready; `useGantt()` works there |
+| `gantt.hooks.surfaces` | `(surfaces: { key: string, onRender: () => JSX.Element \| null }[]) => void` | Your React content drawn inside the Gantt once the chart is ready; `useGantt()` works there |
 | `gantt.theme.hooks.styles` | `(result: { styles: IStyle[] }, fluentTheme) => void` | Fluent `IStyle`s scoped under the chart |
 
 `add(hook, priority?)`: a higher priority runs later; returns its remover.
@@ -242,12 +255,12 @@ declare module '@talxis/base-controls/gantt' {
 const taskMenuModule: IGanttModule<'taskMenu'> = {
     name: 'taskMenu',
     onLoad: gantt => {   //every mount, before the chart is drawn; the return value is the module's object
-        gantt.surfaces.hooks.surfaces.add(surfaces => surfaces.push({ key: 'taskMenu', onRender: () => <TaskMenu /> }))
+        gantt.hooks.surfaces.add(surfaces => surfaces.push({ key: 'taskMenu', onRender: () => <TaskMenu /> }))
     },
 }
 ```
 
-`onLoad(gantt, { signal })`; optional `priority` and `onDestroy(instance)`. Use `gantt.services.observe('tasks' | 'zooming' | 'chart' | …, cb)` for deferred services, and `gantt.getTaskRuntime()` for the task side.
+`onLoad(gantt, { signal })`; optional `priority` and `onDestroy(instance)`. Add hooks straight on the getters (`gantt.tasks`, `gantt.zooming`, `gantt.timeline`, …), use `gantt.services.observe('chart' | 'grid', cb)` for what arrives with the chart, and `gantt.getTaskRuntime()` for the task side.
 
 ## Recipes
 
@@ -257,9 +270,9 @@ To colour bars by status:
 const statusBars: IGanttModule<'statusBars'> = {
     name: 'statusBars',
     onLoad: gantt => {
-        gantt.services.observe('tasks', tasks => tasks.hooks.task.add((task, { record }) => {
+        gantt.tasks.hooks.task.add((task, { record }) => {
             task.color = Number(record.getValue('status')) === 4 ? '#107c10' : undefined
-        }))
+        })
     },
 }
 ```
@@ -270,7 +283,7 @@ To write text on and beside bars, with scoped styles:
 const barContent: IGanttModule<'barContent'> = {
     name: 'barContent',
     onLoad: gantt => {
-        gantt.services.observe('tasks', tasks => tasks.hooks.task.add((task, { record }) => { task.due = record.getFormattedValue('due') }))
+        gantt.tasks.hooks.task.add((task, { record }) => { task.due = record.getFormattedValue('due') })
         gantt.hooks.chartConfig.add(chart => {
             chart.templates.task_text = (start, end, task) => task.progress ? Math.round(task.progress * 100) + '%' : ''
             chart.templates.rightside_text = (start, end, task) => '<span class="due">' + task.due + '</span>'
@@ -316,10 +329,10 @@ const TaskMenu = () => {
         })
         return () => chart.detachEvent(eventId)
     }, [chart])
-    const record = menu && gantt.services.get('tasks').getRecord(menu.taskId)
+    const record = menu && gantt.tasks.getRecord(menu.taskId)
     if (!menu || !record) return null
     return <ContextualMenu target={{ x: menu.x, y: menu.y }} onDismiss={() => setMenu(undefined)} items={[
-        { key: 'show', text: 'Show on timeline', onClick: () => gantt.services.get('zooming').showTask(record) },
+        { key: 'show', text: 'Show on timeline', onClick: () => gantt.zooming.showTask(record) },
         { key: 'sub', text: 'Add a subtask', onClick: () => { gantt.getTaskRuntime().tasks.create(menu.taskId, { position: 'last' }) } },
     ]} />
 }
@@ -362,12 +375,12 @@ To relabel the scale (fiscal quarters from July):
 const fiscal: IGanttModule<'fiscalScale'> = {
     name: 'fiscalScale',
     onLoad: gantt => {
-        gantt.services.observe('zooming', zooming => zooming.hooks.scaleLabel.add((result, { date, unit }) => {
+        gantt.zooming.hooks.scaleLabel.add((result, { date, unit }) => {
             if (unit === 'quarter') {
                 const year = date.getMonth() >= 6 ? date.getFullYear() + 1 : date.getFullYear()
                 result.label = 'FY' + String(year).slice(2) + ' Q' + (Math.floor(((date.getMonth() + 6) % 12) / 3) + 1)
             }
-        }))
+        })
     },
 }
 ```
@@ -375,22 +388,21 @@ const fiscal: IGanttModule<'fiscalScale'> = {
 To shade timeline columns (e.g. a freeze period):
 
 ```ts
-gantt.services.observe('timeline', timeline => timeline.hooks.cellClass.add((classNames, { date }) => {
+gantt.timeline.hooks.cellClass.add((classNames, { date }) => {
     if (date >= FREEZE_START && date < FREEZE_END) classNames.push('freeze')
-}))
+})
 gantt.theme.hooks.styles.add(result => result.styles.push({ '.freeze': { background: 'rgba(209, 52, 56, 0.08)' } }))
 ```
 
-To zoom or scroll from your own buttons (inside `TaskGantt`, e.g. a surface):
+To zoom or scroll from your own buttons (inside `TaskGantt`, e.g. a surface, which is drawn once the chart is ready):
 
 ```tsx
-const zooming = useGanttService('zooming')
-const timeline = useGanttService('timeline')
-<DefaultButton text='Fit' disabled={!zooming} onClick={() => zooming?.zoomToFit()} />
-<DefaultButton text='Today' disabled={!timeline} onClick={() => timeline?.jumpToToday()} />
+const gantt = useGantt()
+<DefaultButton text='Fit' onClick={() => gantt.zooming.zoomToFit()} />
+<DefaultButton text='Today' onClick={() => gantt.timeline.jumpToToday()} />
 ```
 
-From outside the Gantt, reach it as a DatasetControl part: `datasetControl.parts.observe('gantt', gantt => gantt.services.observe('zooming', z => …))`.
+From outside the Gantt, reach it as a DatasetControl part: `datasetControl.parts.observe('gantt', gantt => gantt.events.addEventListener('onChartReady', () => gantt.zooming.zoomToFit()))`.
 
 To use DHTMLX PRO:
 
@@ -410,7 +422,7 @@ const ganttModules = [createProLibraryModule({ Gantt }), /* … */]
 - **Bars do not drag**: `createBarDraggingModule()` needs `enableEditing` and `createTaskEditingModule()` in `TaskGrid.modules`. Locked (inactive) and saving tasks stay put.
 - **Ctrl+drag draws nothing**: task drawing needs `enableCreation`.
 - **Tooltip status pill or field empty**: the tooltip reads only columns the view loads. List `statusColumnName` and every `TaskGantt.TaskTooltip.Field` column in the view, `isHidden: true` if they should not show in the grid.
-- **`useGanttService('chart')` is `undefined`** on the first render: chart, zooming, timeline, dragging, grid and tasks are deferred. Guard, or use `services.observe` in a module.
+- **`useGanttService('chart')` is `undefined`** on the first render: `chart` and `grid` arrive later. Guard, or use `services.observe` in a module. `gantt.zooming`, `gantt.timeline` and the other getters are always there, but move the chart only once `gantt.isChartReady()`.
 - **`useGantt()` throws** outside `TaskGantt`. Draw your component as a surface (or in a tooltip/marker slot) to be inside.
 - **Hook added too late**: add `chartConfig` hooks in a module's `onLoad` or `onSetup`, which run before the chart is drawn; after that call `gantt.render()`.
 - **Modules prop changes ignored**: `modules` is read once at mount; keep the array outside the component or in `useMemo`.

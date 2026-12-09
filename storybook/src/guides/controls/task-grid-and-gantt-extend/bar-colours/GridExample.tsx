@@ -16,11 +16,11 @@ const gridModules = [createTaskEditingModule()]
 const ganttModules = [createLibraryModule(), createTaskTooltipModule()]
 
 const colourBars = (gantt: IGantt) => {
-    gantt.services.observe('tasks', ganttTasks => ganttTasks.hooks.task.add((task, { record }) => {
+    gantt.tasks.hooks.task.add((task, { record }) => {
         const isDone = Number(record.getValue('done')) === 100
         const isLate = !isDone && dayjs(record.getValue('due')).isBefore(dayjs(), 'day')
         task.color = isDone ? '#107c10' : isLate ? '#d13438' : undefined
-    }))
+    })
 }
 
 const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='480px'>

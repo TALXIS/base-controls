@@ -1,6 +1,6 @@
 # Grid
 
-`Grid` draws the records of the surrounding `DatasetControl`'s provider as AG Grid rows, each value drawn and edited by the control for its data type. Every feature beyond showing rows is a **module** in `modules`; your code changes what the grid decides through **hooks** on its **services** and modules. Use `Grid.ClientSide` by default, `Grid.ServerSide` for big grouped data.
+`Grid` draws the records of the surrounding `DatasetControl`'s provider as AG Grid rows, each value drawn and edited by the control for its data type. Every feature beyond showing rows is a **module** in `modules`; your code changes what the grid decides through **hooks** on the objects the grid exposes as getters (`grid.columns`, `grid.cells`, …) and on its modules. Use `Grid.ClientSide` by default, `Grid.ServerSide` for big grouped data.
 
 ## Imports
 
@@ -8,7 +8,7 @@ All from `@talxis/base-controls` unless noted.
 
 - Components: `Grid` (namespace + bare grid), `Grid.ClientSide`, `Grid.ServerSide`, `Grid.Editing.Cell`, `Grid.ValueRenderer`, `Grid.Ui.ValueRenderer.OptionSet`, module cells (see Parts).
 - Module factories: `createClientSideRowModelModule`, `createServerSideRowModelModule`, `createEditingModule`, `createRowSelectionModule`, `createCellSelectionModule`, `createClipboardModule`, `createSortingModule`, `createFilteringModule`, `createGroupingModule`, `createAggregationModule`, `createLicenseModule`.
-- React hooks: `useGridService`, `useGridServices`, `useGridModule`, `useGridCell`, `useGridField`, `useGridColumnHeader`.
+- React hooks: `useGrid`, `useGridService`, `useGridServices`, `useGridModule`, `useGridCell`, `useGridField`, `useGridColumnHeader`.
 - Constants: `GRID_MODULE_PRIORITY`, `GRID_MODULE_CELL_THEME_PRIORITY`, `RECORD_SAVE_COLUMN_KEY`, `RECORD_LOCK_COLUMN_KEY`, `LOCKED_RECORD_ROW_CLASS`, `SELECTION_COLUMN_KEY`, `GROUP_EXPANSION_COLUMN_KEY`, `DEFAULT_COLUMN_WIDTH` (200).
 - Helpers: `getColumnContext(colDef)`, `listenToGridApi(gridApi, listeners) => remove` (safe after AG Grid is destroyed).
 - Types: `IGridProps`, `IGrid`, `IGridModule`, `IGridModuleMap`, `IGridServiceMap`, `IGridColDef`, `IGridColumnContext`, `IGridCellParams`, every `I…Components` and hook type named below.
@@ -93,7 +93,7 @@ Ungrouped, both show the provider's current page. A group fetches at most 5,000 
 | `stateKey` | `string` | none | mount | Keeps scroll row, focused cell and open groups (and modules' state). Scoped per view inside a `DatasetControl`; otherwise in the nearest store (`App`'s `stateStore` or a `StateProvider`). No key: nothing kept. |
 | `onSetup` | `(grid: IGrid) => void` | none | each mount | New `IGrid` before modules load. Add hooks, subscribe, keep a ref. |
 | `onLoad` | `(grid: IGrid) => void \| Promise<void>` | none | each mount | Awaited after modules load, before AG Grid is created. |
-| `onReady` | `(grid: IGrid) => void` | none | each mount | Once per mount, AG Grid ready; `grid.services.get('gridApi')` works here. |
+| `onReady` | `(grid: IGrid) => void` | none | each mount | Once per mount, AG Grid ready; `grid.services.get('gridApi')` and `get('gridRoot')` work here. |
 
 "mount" = read once; to change it, remount with a new React `key` (new `IGrid`; scroll/focus/groups kept only with `stateKey`). Callbacks: the latest function is called.
 
@@ -103,13 +103,16 @@ Ungrouped, both show the provider's current page. A group fetches at most 5,000 
 
 ### `IGrid`
 
-Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetControl.parts.find('grid')`, or `useGridService('grid')` inside the grid. Every mount is a new `IGrid`.
+Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetControl.parts.find('grid')`, or `useGrid()` inside the grid. Every mount is a new `IGrid`.
 
 | Member | Signature / notes |
 |---|---|
-| `services` | `IGridServiceRegistry`: `get(key)` (throws if absent), `find(key)`, `has(key)`, `observe(key, effect) => stop` (`effect` runs now if present and on every later provide; a function it returns is its cleanup), `provide(key, service, { onDestroy? }) => remove`. |
+| `services` | Only what arrives after the grid is built (`gridApi`, `gridRoot`) and what modules provide. `get(key)` (throws if absent), `find(key)`, `has(key)`, `observe(key, effect) => stop` (`effect` runs now if present and on every later provide; a function it returns is its cleanup), `provide(key, service, { onDestroy? }) => remove`. |
+| `columns`, `cells`, `rows`, `validation`, `fields`, `theme`, `settings`, `keyboard`, `viewport`, `state` | The grid's own objects, there from `onSetup` on (see below). |
+| `provider`, `datasetControl`, `pcfContext`, `fluentTheme` | What the grid was given: the `DatasetControl`'s `IDataProvider`, the `IDatasetControl`, the PCF context, the Fluent `ITheme` it mounted with. |
 | `modules` | `IServiceLocator<IGridModuleMap>`: `get(name)` throws, `find(name)`, `has`, `observe(name, effect)`. In a module's `onLoad` only modules of lower `priority` are found; use `observe`. |
 | `events` | `onDataLoaded: () => void` — after every provider load, once the new columns/rows are in. |
+| `hooks.surfaces` | `(surfaces: { key, onRender: () => JSX.Element \| null }[]) => void`: what modules draw inside the grid after the rows (built-in `'filterCallout'`). `getSurfaces()` returns them in order. |
 | `hooks.openRecord` | `IHookPoint<(request: IGridOpenRecordRequest) => void>`; request `{ record, reference, columnName?, isHandled }`. Set `isHandled = true` to stop the provider's `openDatasetItem`. |
 | `openRecord({ record, reference, columnName? })` | Opens like a link click: hooks, then provider. |
 | `hooks.agGridInitialOptions` | `(result: { options }) => void`, run once when AG Grid is created. |
@@ -120,26 +123,30 @@ Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetC
 | `loading` | `show(message?) => hide`, `isLoading()`, `getMessage()` — spinner over the grid. |
 | `execute(operation)` | Runs code under the loading, shows its failure. `notifications` throws: use the `DatasetControl`'s. |
 
-### Services (`IGridServiceMap`)
+### The grid's objects
 
-| Key | Type / members |
+| Getter | Type / members |
 |---|---|
-| `provider` | `IDataProvider` of the `DatasetControl`. |
 | `fields` | `get(record, columnName): IGridField` — `getValue()`, `getFormattedValue()`, `isValid(): IFieldValidationResult`, `getRecord()`, `getColumnName()`, `getColumn()`, `setValue(v): Promise<IRecordSaveOperationResult> \| null` (saves when auto-save is on, else `null`). |
 | `cells` | `render({ columnNames?, recordIds? }?)`, `getCells()`, `getCell(record, columnName)` (on-screen only), `events.onFocusedCellChanged(record?, columnName?)`, `hooks.{control, theme, loading, commands, row}`. |
-| `columns` | `hooks.columnDefinitions`, `events.{onCellDoubleClicked(record, columnName), onColumnsChanged(columns)}`, `headers` (below), `createUnboundColDef(colDef & { colId })`, `getColumnDefinitions()`, `updateColumns(update)`. |
+| `columns` | `hooks.definitions`, `events.{onCellDoubleClicked(record, columnName), onColumnsChanged(columns)}`, `headers` (below), `createUnboundColDef(colDef & { colId })`, `getColumnDefinitions()`, `updateColumns(update)`. |
 | `columns.headers` | `render()`, `hooks.{menuSections, adornments, theme}`, `getMenuSections(header)`, `getAdornments(header)`. |
 | `rows` | `hooks.height`, `addRowClass(className, rule) => remove`, `refreshRowClasses(records)`, `isHighlighted(record)`, `setRowHeight(record, px)`, `events.{onRowClicked(record), onHighlightedRowsChanged()}`. |
-| `validation` | `hooks.validation`, `get({ record, columnName })`. |
-| `surfaces` | `hooks.surfaces`, `getSurfaces()`. |
-| `gridTheme` | `hooks.theme`, `hooks.styles`, `getAgTheme()`, `getStyles()`. Read once at mount. |
+| `validation` | `hooks.result`, `get({ record, columnName })`. |
+| `theme` | `IGridTheme`: `hooks.agTheme`, `hooks.styles`, `getAgTheme()`, `getStyles()`. Read once at mount. |
 | `state` | `IStateStore` under `stateKey`: `get<T>(key)`, `set<T>(key, value)`, `delete(key)`. |
 | `settings` | `ISettings`: `isNavigationEnabled()`, `isZebraEnabled()`, `isOptionSetColorsEnabled()`, `getDefaultRowHeight()`, `getMaxVisibleRows()`, `getHeight()`. |
 | `keyboard` | `onKeyDown(handler) => remove` (before AG Grid), `getKeyBeingPressed()`. |
 | `viewport` | `getScrollTop()`, `setScrollTop(top)`, `getScrollElement()`, `getHeaderHeight()`. |
-| `theme`, `pcfContext`, `grid`, `datasetControl` | Fluent `ITheme`, PCF context, the `IGrid`, the surrounding `IDatasetControl`. |
-| `gridApi` | AG Grid `GridApi<IRecord>`; **deferred**: provided when AG Grid is ready, removed when destroyed. |
+
+### Services (`IGridServiceMap`)
+
+| Key | Type / members |
+|---|---|
+| `gridApi` | AG Grid `GridApi<IRecord>`; **deferred**: provided when AG Grid is ready, removed when destroyed. A last resort for what the hooks cannot express. |
 | `gridRoot` | Grid root `HTMLElement`; deferred. |
+
+A module adds its own keys by augmenting `IGridServiceMap` and calling `grid.services.provide(key, value)`.
 
 Row node id = `record.getRecordId()`; `node.data` is the `IRecord`.
 
@@ -147,7 +154,8 @@ Row node id = `record.getRecordId()`; `node.data` is the `IRecord`.
 
 | Hook | Returns |
 |---|---|
-| `useGridService(key)` | The service; `gridApi`/`gridRoot` may be `undefined` first and re-render once provided. Not reactive to the service's state. |
+| `useGrid()` | The `IGrid`; reach its objects as `useGrid().cells`, `.fields`, `.provider`. Not reactive to their state. |
+| `useGridService(key)` | `gridApi` or `gridRoot`: `undefined` first, re-renders once provided. |
 | `useGridServices<TMap>()` | The registry, typed with your own service map. |
 | `useGridModule(name)` | Module instance; **throws** if the grid lacks the module. |
 | `useGridCell()` | `ICell` inside `Grid.Cell.Root` (throws elsewhere); re-renders on value change/save and `cell.render()`: `getRecord()`, `getColumnName()`, `getColDef()`, `getNode()`, `getTheme().get()`, `isLoading()`, `isLocked()`, `isBeingEdited()`, `startEditing()`, `finishEditing()`, `getField()`, `render()`. |
@@ -186,7 +194,7 @@ Set as `{ raw: … }` in `context.control.parameters` or `result.control.paramet
 - Editor opens on double-click, F2, Backspace or a typed character; Enter commits and moves down, Shift+Enter up, Esc closes and **keeps** what was typed. Text inputs commit when the editor closes; closing pickers/toggles commit on pick; date-time, multi-select and lookup commit on every pick.
 - Edits stay as unsaved changes on the record. `provider.save()` saves all dirty records (ribbon **Save**; grid shows loading overlay), `provider.clearChanges()` / `record.clearChanges()` discards. `createEditingModule({ enableAutoSave: true })` saves a record on each commit (paste: once per record) and removes the ribbon's Save/Discard commands.
 - Save status column: spinner while `record.isSaving()`, green check for 2 s after success, red icon after failure until dismissed; click lists errors under each column's header name. Lives on screen only (lost on scroll-out or remount).
-- Validation runs in every grid (with or without editing): `validation.hooks.validation` first; built-in checks (required, `MaxLength`, `MinValue`/`MaxValue`, number/email/URL/date format) only while no hook sets an error. Invalid cell: error icon + tooltip, red outline while focused; a record with an invalid value is refused before `onRecordSave`. Adding any validation hook makes the grid own every column's `record.expressions.setValidationExpression`, overwriting yours.
+- Validation runs in every grid (with or without editing): `validation.hooks.result` first; built-in checks (required, `MaxLength`, `MinValue`/`MaxValue`, number/email/URL/date format) only while no hook sets an error. Invalid cell: error icon + tooltip, red outline while focused; a record with an invalid value is refused before `onRecordSave`. Adding any validation hook makes the grid own every column's `record.expressions.setValidationExpression`, overwriting yours.
 - Refused save: provider `onRecordSave` resolves `{ recordId, success: false, fields: [], errors: [{ fieldName?, message }] }` (omit `fieldName` for record-level), or throws. Record keeps its values and stays dirty.
 - Read-only: column `IsValidForUpdate: false`, locks (below), `record.expressions.setDisabledExpression`, File/Image. `record.setValue()` ignores all locks.
 
@@ -254,14 +262,14 @@ Sorting/filtering are provider state too: preset with the provider's sorting/fil
 | `cells.hooks.loading` | `(result: { isLoading }, params)` | Shimmer instead of value. |
 | `cells.hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, params)` | Buttons shown while row hovered/focused/selected. `IUiCommand`: `{ key, text, iconName?, iconUrl?, iconOnly?, title?, disabled?, checked?, destructive?, commands?, onExecute? }`; `destructive: true` draws the icon in the error colour. |
 | `rows.hooks.height` | `(result: { height? }, { record, node })` | Row px; unset = `rowHeight`; a user-dragged height wins. |
-| `columns.hooks.columnDefinitions` | `(columnDefs: ColDef<IRecord>[]) => void` | AG Grid column definitions; mutate, push, splice. Runs when AG Grid is ready and on every load. |
+| `columns.hooks.definitions` | `(columnDefs: ColDef<IRecord>[]) => void` | AG Grid column definitions; mutate, push, splice. Runs when AG Grid is ready and on every load. |
 | `columns.headers.hooks.menuSections` | `(sections: { key, title, commands: IUiCommand[] }[], header)` | Column menu (built when opened). Module keys: `'sorting'`, `'filtering'`, `'grouping'`, `'aggregation'`. |
 | `columns.headers.hooks.adornments` | `(adornments: { key, placement: 'prefix' \| 'suffix', title?, onRender? }[], header)` | Beside the name; `title` joins the tooltip. Module keys: `'lock'`, `'sort'`, `'filter'`, `'total'` (suffix), `'grouping'` (prefix). |
 | `columns.headers.hooks.theme` | `(builder, header)` | Header colours. |
-| `validation.hooks.validation` | `(result: { error, errorMessage }, { record, columnName })` | Every column of every record; error refuses the save. |
-| `surfaces.hooks.surfaces` | `(surfaces: { key, onRender: () => JSX.Element \| null }[])` | What modules draw inside the grid after the rows (built-in `'filterCallout'`). |
-| `gridTheme.hooks.theme` | `(result: { theme }, fluentTheme)` | Replace AG Grid theme (`result.theme = result.theme.withParams({...})`). Mount only. |
-| `gridTheme.hooks.styles` | `(result: { styles: IStyle[] }, fluentTheme)` | Push styles for the grid root. Mount only. |
+| `validation.hooks.result` | `(result: { error, errorMessage }, { record, columnName })` | Every column of every record; error refuses the save. |
+| `hooks.surfaces` (on the grid) | `(surfaces: { key, onRender: () => JSX.Element \| null }[])` | What modules draw inside the grid after the rows (built-in `'filterCallout'`). |
+| `theme.hooks.agTheme` | `(result: { theme }, fluentTheme)` | Replace AG Grid theme (`result.theme = result.theme.withParams({...})`). Mount only. |
+| `theme.hooks.styles` | `(result: { styles: IStyle[] }, fluentTheme)` | Push styles for the grid root. Mount only. |
 | `grid.hooks.openRecord` | `(request) => void` | See `IGrid`. |
 | `grid.hooks.agGridInitialOptions` / `agGridOptions` | `(result: { options }) => void` | AG Grid options. |
 | `editing.locks.hooks.column/row/cell` | `(result: { isLocked }, …)` | Locks. |
@@ -301,7 +309,7 @@ A record value change redraws that record's cells by itself. Otherwise:
 | `editing.events` | `onEditedCellChanged(previous?, next?)` |
 | `filtering.events` | `onFilterOpened(columnName)`, `onFilterClosed()` |
 
-Grid, service and module listeners die with the mount; the provider outlives it: unsubscribe (return the remover from a `gridApi` observer).
+Listeners on the grid, its objects and its modules die with the mount; the provider outlives it: unsubscribe (return the remover from a `gridApi` observer).
 
 ### Parts (`Grid.*`)
 
@@ -336,7 +344,7 @@ Slots are `Partial` objects merged over defaults. Pass a column's slots through 
 | `SELECTION_COLUMN_KEY` | cell: `container`, `checkbox.{onRender, onRenderCheckbox(IUiCheckboxRenderProps)}` (container takes the click); header (`headerComponentParams`): `headerCheckbox.{onRender, onRenderCheckbox}` |
 | `GROUP_EXPANSION_COLUMN_KEY` headerComponentParams | `expandCollapse.{onRender, onRenderButton({ className, action: 'expand' \| 'collapse', title, disabled, onClick })}` |
 
-Restyle module columns from a `columnDefinitions` hook at `GRID_MODULE_PRIORITY.clipboard + 1` (after they exist). Strings: override the label sets with `App`'s `labels`, or `LabelsProvider` around one grid.
+Restyle module columns from a `columns.hooks.definitions` hook at `GRID_MODULE_PRIORITY.clipboard + 1` (after they exist). Strings: override the label sets with `App`'s `labels`, or `LabelsProvider` around one grid.
 
 ### Writing a module
 
@@ -368,11 +376,11 @@ const UnsavedBar = () => {
 export const unsavedChangesModule: IGridModule<'unsavedChanges'> = {
     name: 'unsavedChanges',
     onLoad: grid => {
-        const provider = grid.services.get('provider');
+        const provider = grid.provider;
         const listeners = new Set<(count: number) => void>();
         const getCount = () => provider.getDirtyRecordIds().length;
         const notify = () => listeners.forEach(listener => listener(getCount()));
-        grid.services.get('surfaces').hooks.surfaces.add(surfaces => {
+        grid.hooks.surfaces.add(surfaces => {
             surfaces.push({ key: 'unsavedChanges', onRender: () => <UnsavedBar /> });
         });
         //the provider outlives the grid: the cleanup runs as AG Grid goes
@@ -385,7 +393,7 @@ export const unsavedChangesModule: IGridModule<'unsavedChanges'> = {
 };
 ```
 
-Rules: `name` unique per grid (duplicates fail the mount). Modules that take parameters are factories (`createXModule(params)`) and read changing values through getters/refs. Reach other modules with `grid.modules.observe(name, …)`, or set `priority: 1` to load after all built-ins and use `get`. `onLoad` may be async; `signal` aborts when the mount goes. Keep state with `grid.services.get('state')`, read it once `gridApi` is there. To add a typed service, augment `IGridServiceMap` the same way and `grid.services.provide('myKey', value)`. List AG Grid modules your code needs in `agGridModules` (registered page-wide).
+Rules: `name` unique per grid (duplicates fail the mount). Modules that take parameters are factories (`createXModule(params)`) and read changing values through getters/refs. Reach other modules with `grid.modules.observe(name, …)`, or set `priority: 1` to load after all built-ins and use `get`. `onLoad` may be async; `signal` aborts when the mount goes. Keep state with `grid.state`, read it once `gridApi` is there. To add a typed service, augment `IGridServiceMap` the same way and `grid.services.provide('myKey', value)`. List AG Grid modules your code needs in `agGridModules` (registered page-wide).
 
 ## Recipes
 
@@ -399,7 +407,7 @@ const onSetup = (grid: IGrid) => grid.modules.observe('editing', editing => {
 
 **Custom validation**
 ```ts
-grid.services.get('validation').hooks.validation.add((result, { record, columnName }) => {
+grid.validation.hooks.result.add((result, { record, columnName }) => {
     if (columnName === 'discount' && Number(record.getValue('discount')) > 10) { result.error = true; result.errorMessage = 'Max 10%.'; }
 });
 ```
@@ -414,7 +422,7 @@ return super.onRecordSave(record);
 
 **Pin a column, make it a link, open records in your panel**
 ```ts
-grid.services.get('columns').hooks.columnDefinitions.add(defs => {
+grid.columns.hooks.definitions.add(defs => {
     const name = defs.find(def => def.colId === 'name')!;
     name.pinned = 'left';
     name.context = { ...name.context, isPrimary: true };
@@ -422,11 +430,11 @@ grid.services.get('columns').hooks.columnDefinitions.add(defs => {
 grid.hooks.openRecord.add(request => { request.isHandled = true; openPanel(request.reference.id.guid); });
 ```
 
-**Take a column out of sorting** (sorting sets `sortable` at 40): `columns.hooks.columnDefinitions.add(defs => { defs.find(d => d.colId === 'notes')!.sortable = false; }, GRID_MODULE_PRIORITY.sorting + 1)`. Or `disableSorting: true` on the `IColumn`. No filtering: `metadata.SupportedFilterConditionOperators: []`.
+**Take a column out of sorting** (sorting sets `sortable` at 40): `columns.hooks.definitions.add(defs => { defs.find(d => d.colId === 'notes')!.sortable = false; }, GRID_MODULE_PRIORITY.sorting + 1)`. Or `disableSorting: true` on the `IColumn`. No filtering: `metadata.SupportedFilterConditionOperators: []`.
 
 **Colour cells / rows, set a placeholder**
 ```ts
-const cells = grid.services.get('cells');
+const cells = grid.cells;
 cells.hooks.theme.add((builder, { record, columnName, row }) => {
     if (row !== 'record') return;
     if (columnName === 'closedate' && new Date(record.getValue('closedate')) < new Date()) builder.tint('#d13438');
@@ -437,9 +445,9 @@ cells.hooks.control.add((result, { columnName }) => { if (columnName === 'closed
 
 **Cell command**
 ```ts
-grid.services.get('cells').hooks.commands.add((result, { record, columnName, row }) => {
+grid.cells.hooks.commands.add((result, { record, columnName, row }) => {
     if (columnName !== 'closedate' || row !== 'record') return;
-    result.commands.push({ key: 'push', text: 'Push a week', iconName: 'Forward', iconOnly: true, onExecute: () => { grid.services.get('fields').get(record, 'closedate').setValue(new Date(Date.now() + 7 * 864e5)); } });
+    result.commands.push({ key: 'push', text: 'Push a week', iconName: 'Forward', iconOnly: true, onExecute: () => { grid.fields.get(record, 'closedate').setValue(new Date(Date.now() + 7 * 864e5)); } });
 });
 ```
 
@@ -460,7 +468,7 @@ const warnBelow1000: IGridCellRendererComponents = {
             : defaultRender({ ...props, parameters: { ...props.parameters, PrefixIcon: { raw: { iconName: 'Warning', title: 'Under 1,000' } } } }),
     },
 }
-const onSetup = (grid: IGrid) => grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+const onSetup = (grid: IGrid) => grid.columns.hooks.definitions.add(colDefs => {
     const value = colDefs.find(colDef => colDef.colId === 'value')
     if (value) value.cellRendererParams = { ...value.cellRendererParams, components: warnBelow1000 }
 })
@@ -476,12 +484,12 @@ const Weighted = () => {
     const text = usePcfContext().formatting.formatCurrency(Number(record.getValue('value')) * Number(record.getValue('probability')) / 100, 2);
     return <Grid.Ui.ValueRenderer value={{ type: 'text', text }} alignment='right' />;
 };
-columns.hooks.columnDefinitions.add(defs => defs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted', initialWidth: 140, cellRenderer: WeightedCell, valueGetter: p => p.data ? Number(p.data.getValue('value')) : null, context: { alignment: 'right' } })));
+columns.hooks.definitions.add(defs => defs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted', initialWidth: 140, cellRenderer: WeightedCell, valueGetter: p => p.data ? Number(p.data.getValue('value')) : null, context: { alignment: 'right' } })));
 ```
 
 **Header adornment and menu section**
 ```tsx
-const headers = grid.services.get('columns').headers;
+const headers = grid.columns.headers;
 headers.hooks.adornments.add((adornments, header) => {
     if (header.getColDef().colId === 'discount') adornments.push({ key: 'limit', placement: 'suffix', title: 'Max 20%', onRender: () => <Icon iconName='Info' /> });
 });
@@ -513,8 +521,8 @@ const loadPipeline = async (): Promise<IDatasetControlStore> => {
 ## Pitfalls
 
 - **No `DatasetControl` around the grid** → throws *"This component must be rendered inside a DatasetControl."* No `App` around the app → controls throw.
-- **`useGridModule(name)` throws** (*Nothing is provided as "name"*) when the module is not in `modules`. Use `useGridService('grid').modules.find(name)` for optional modules. `grid.modules.get` in `onSetup` or a priority-0 module's `onLoad` throws too: use `grid.modules.observe(name, …)`.
-- **Grid React hooks outside the grid tree** (in the component that renders the grid) fail: the services context is undefined. Use `onSetup`/`onReady` and keep the `IGrid`.
+- **`useGridModule(name)` throws** (*Nothing is provided as "name"*) when the module is not in `modules`. Use `useGrid().modules.find(name)` for optional modules. `grid.modules.get` in `onSetup` or a priority-0 module's `onLoad` throws too: use `grid.modules.observe(name, …)`.
+- **Grid React hooks outside the grid tree** (in the component that renders the grid) fail: the grid context is undefined. Use `onSetup`/`onReady` and keep the `IGrid`.
 - **`gridApi` in `onSetup`/`onLoad`/module `onLoad`** is not there yet: `services.observe('gridApi', …)`; `get('gridApi')` only from `onReady`.
 - **Changing a mount prop or module parameter after mount does nothing**: remount with a new `key`.
 - **Hook reads external state** (a Set, a toggle): nothing redraws until you call the matching render/refresh.

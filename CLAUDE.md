@@ -163,13 +163,16 @@ One meaning per word, one word per meaning. A new name follows these tables; an 
 | module | An optional feature loaded through `modules`; a `modules/` folder holds only modules |
 | adapter | Reads a runtime and renders UI; a module's adapter may be its host's child, like `GoogleMapsAdapter` in `Map` |
 | part | A named piece of a widget: its UI and, optionally, the runtime object it provides |
-| service | An object a runtime provides by key on its `services` |
+| service | Something that reaches a runtime after it is built, or that a module provides, by key on its `services` |
 | hook | A priority-ordered function that shapes a result; React hooks are `use…` and never called "hook" |
 | slot | One replaceable piece of a `components` prop |
 | surface | Something a module draws over or inside its host |
 | store | Where something is kept: `IStateStore`, or a module's backend `I…Store` |
 | provider | `IDataProvider`, or a React context provider; never "data source" |
 | context | Only PCF, Xrm and React contexts, and AG Grid's `colDef.context` |
+
+- What a runtime builds or is given is a typed getter on it, never a service.
+- An object takes the instances it uses; it takes the runtime only for its hooks, events, modules or services.
 
 ### Inputs
 

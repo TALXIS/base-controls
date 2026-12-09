@@ -122,14 +122,16 @@ ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 | Member | Signature | Notes |
 |---|---|---|
 | `provider` | `IDataProvider` | Throws until `onLoad` returned; earlier use `services.find/observe('provider')`. |
+| `store` | `IDatasetControlStore<TData>` | The store `onLoad` returned; throws until it has returned. |
 | `getViews()` / `getViewId()` / `getView()` | `IDatasetControlView[]` / `string \| undefined` / `IDatasetControlResolvedView<TData> \| undefined` | `getView()` adds `columns`, `linking`, `data`, `control`. |
 | `loadView(viewId)` | `Promise<void>` | Remounts on that view; asks first if there are unsaved changes. |
 | `reload()` | `Promise<void>` | Remounts on the current view; asks first. |
 | `parts` | `get/find/has/observe(key, effect)` | By key (`IDatasetControlPartMap`); `observe` runs now and for each later part, effect may return a cleanup. |
 | `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns`, `notifications` | getters | `parts.get(key)`; **throw while the part is not drawn**. |
 | `modules` | `get/find/has/observe` | Loaded modules (`IDatasetControlModuleMap`). |
-| `services` | `runtime`, `provider`, `store`, `labels`, `surfaces` | `provider` exists before the first page. |
-| `surfaces` | `{ hooks: { surfaces: IHookPoint<(s: IDatasetControlSurface[]) => void> }, getSurfaces() }` | Panels/dialogs drawn inside the control. |
+| `services` | `provider` only | There as soon as `onLoad` hands it over, before the first page. |
+| `hooks.surfaces` | `IHookPoint<(surfaces: IDatasetControlSurface[]) => void>` | Panels/dialogs drawn inside the control. |
+| `getSurfaces()` | `IDatasetControlSurface[]` | Every surface, in order. |
 | `lifecycle` | `events` (`onStatusChanged`, `onRemountRequested`, `onDestroyed`), `getStatus()`, `getError()`, `isDestroyed()`, `remount()`, `waitUntil(promise)` | Status: `initializing` → `rendering` → `ready` / `failed` / `destroyed`. |
 | `execute(op, { loading?: { show?, message? }, error?: { title?, rethrow? } })` | `Promise<T>` | Spinner + error dialog; `rethrow: false` resolves `undefined`. |
 | `loading` | `show(message?) => hide`, `isLoading()`, `events.onLoadingChanged` | Cover the control for your own work. |
@@ -186,7 +188,7 @@ Regions: `DatasetControl.Header` (`.Start`, `.End`), `.Body`, `.Footer` (`.Start
 | `DatasetControl.Notifications` | – | `notifications`: `add({ text /*HTML*/, level: 'ERROR'\|'WARNING'\|'INFO'\|'SUCCESS', id?, onDismiss? }) => remove`, `remove(id)`, `getMessages()`, `events.onNotificationsChanged` |
 | `DatasetControl.EmptyState` | `children`: what draws the records | none; shows "No records found." when the provider has no records and is not loading |
 | `DatasetControl.UserQueries` | – (inside `ViewSwitcher`) | Manage views panel; throws without a user queries module. Its parts: `.ManageViews` (the views as a DatasetControl), `.ManageViewsRibbon`, `.Ui.ManageViewsPanel` (+`.Drawer`, `.CloseButton`) |
-| `DatasetControl.Surfaces` | – | none; draws what modules add to `control.surfaces` (the control already draws it) |
+| `DatasetControl.Surfaces` | – | none; draws what modules add to `control.hooks.surfaces` (the control already draws it) |
 | `DatasetControl.Ui` | plain UI, no runtime | see the tree below |
 
 `DatasetControl` is a namespace of two mirrored trees: the adapters above, and the same parts as plain UI under `.Ui` right after the widget (`DatasetControl.Header.Start` → `DatasetControl.Ui.Header.Start`). The `Ui` tree, with the leaves the slots draw by default (leaf paths in the slots table are under `DatasetControl.Ui`):
@@ -282,7 +284,7 @@ Pass a `Partial`; omitted slots keep their defaults. A slot `onRender<X>` on par
 | `control.ribbon.hooks.commands` | `(commands: IRibbonCommand[]) => void` — after `onLoad`, on every ribbon load. |
 | `control.editColumns.hooks.commands` | `(commands: IUiCommand[], session) => void` — commands above the pickers. |
 | `control.editColumns.hooks.columnCommands` | `(commands: IUiCommand[], column: IColumn, session) => void` — per chosen column, Remove first. |
-| `control.surfaces.hooks.surfaces` | `(surfaces: { key: string; onRender: () => JSX.Element \| null }[]) => void` |
+| `control.hooks.surfaces` | `(surfaces: { key: string; onRender: () => JSX.Element \| null }[]) => void` |
 | `provider.hooks.availableColumns` (client-libraries) | `(columns: IColumn[]) => void` — what views and Edit columns may use. |
 
 Parts are created per load, so add hooks through `control.parts.observe(key, part => part.hooks.x.add(...))` from `onSetup`; the remover returned by `add` becomes the observe cleanup.
@@ -429,7 +431,7 @@ const helpModule: IDatasetControlModule<'help'> = {
             React.useEffect(() => { setOpen = setIsOpen }, [])
             return <Panel isOpen={isOpen} onDismiss={() => setIsOpen(false)} headerText='Help'>…</Panel>
         }
-        control.surfaces.hooks.surfaces.add(surfaces => surfaces.push({ key: 'help', onRender: () => <HelpPanel /> }))
+        control.hooks.surfaces.add(surfaces => surfaces.push({ key: 'help', onRender: () => <HelpPanel /> }))
         control.parts.observe('viewSwitcher', switcher => switcher.hooks.commands.add(commands => commands.push({ key: 'help', text: 'Help', iconName: 'Help', onExecute: () => setOpen(true) })))
         return { open: () => setOpen(true) }
     },

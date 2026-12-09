@@ -10,7 +10,7 @@ const COLOURS = [
     { id: 'orange', label: 'Orange', color: '#ca5010' },
 ]
 
-const highlight = (grid: IGrid, hue: string) => grid.services.get('cells').hooks.theme.add((builder, { record, columnName, row }) => {
+const highlight = (grid: IGrid, hue: string) => grid.cells.hooks.theme.add((builder, { record, columnName, row }) => {
     if (row === 'record' && isOverTarget(record)) {
         builder.tint(hue, columnName === 'sales' ? 'strong' : 'subtle')
     }
@@ -32,7 +32,7 @@ const GridExample = () => {
         removeHighlightRef.current?.()
         removeHighlightRef.current = on ? highlight(grid, color) : undefined
         //cells are drawn again only when asked
-        grid.services.get('cells').render()
+        grid.cells.render()
         setIsOn(on)
         setHue(color)
     }

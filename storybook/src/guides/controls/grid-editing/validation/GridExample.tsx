@@ -5,7 +5,7 @@ import { createDealsProvider } from './deals'
 const WON = 4
 const LOST = 5
 
-const onSetup = (grid: IGrid) => grid.services.get('validation').hooks.validation.add((result, { record, columnName }) => {
+const onSetup = (grid: IGrid) => grid.validation.hooks.result.add((result, { record, columnName }) => {
     if (columnName !== 'probability') {
         return
     }

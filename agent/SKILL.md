@@ -89,7 +89,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 - Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
 - `Map.Leaflet` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
 - Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls; v9 works too but the controls draw v8.
-- Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, and its plain `Ui`; a *service* is an object a runtime provides by key; a *runtime* is a control's state and logic.
+- Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, and its plain `Ui`; a *service* is something that reaches a runtime after it is built, or that a module provides, by key on its `services` (what a runtime builds or is given is a typed getter on it: `grid.columns`, `control.store`); a *runtime* is a control's state and logic.
 
 ## Reference files
 
@@ -100,7 +100,7 @@ Plain Fluent v8 is for what no control covers: page layout, headings, a `Pivot` 
 | `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports |
 | `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |
 | `references/dataset-control.md` | `DatasetControl`: `onLoad`, views, parts and layout, personal views, state, every slot |
-| `references/grid.md` | `Grid`, `Grid.ClientSide`, `Grid.ServerSide`: props, modules, editing and saving, hooks, services, slots, modules of your own |
+| `references/grid.md` | `Grid`, `Grid.ClientSide`, `Grid.ServerSide`: props, modules, editing and saving, hooks, runtime getters and services, slots, modules of your own |
 | `references/task-grid.md` | `TaskGrid`, `TaskGrid.DatasetControl`, task stores and backends, task modules |
 | `references/gantt.md` | `TaskGantt` and its modules: links, markers, non-working days, dragging, tooltips |
 | `references/checklist.md` | `Checklist` |

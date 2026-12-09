@@ -148,9 +148,9 @@ Defaults: `Checklist.Ui.CompletionCheckbox.Button`, `Checklist.Ui.CompletionChec
 
 | Hook point | Signature |
 |---|---|
-| `grid.services.get('columns').hooks.columnDefinitions` | `(colDefs: ColDef[]) => void`; find by `colDef.colId === fieldMapping.x` |
-| `grid.services.get('cells').hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, { record, columnName }) => void` |
-| `grid.services.get('cells').hooks.theme` | `(builder, { record, columnName }) => void`; `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')` |
+| `grid.columns.hooks.definitions` | `(colDefs: ColDef[]) => void`; find by `colDef.colId === fieldMapping.x` |
+| `grid.cells.hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, { record, columnName }) => void` |
+| `grid.cells.hooks.theme` | `(builder, { record, columnName }) => void`; `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')` |
 | `editing.locks.hooks.cell` | `(result: IGridLock, { record, columnName }) => void`; set `result.isLocked = true` |
 | `grid.hooks.openRecord` | `(request) => void`; set `request.isHandled = true` to open the item yourself |
 
@@ -202,7 +202,7 @@ const onSetup = (grid: IGrid) => {
     grid.modules.observe('editing', editing => editing.locks.hooks.cell.add((result, { columnName }) => {
         if (columnName === FIELD_MAPPING.name) result.isLocked = true
     }))
-    grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+    grid.columns.hooks.definitions.add(colDefs => {
         const index = colDefs.findIndex(colDef => colDef.colId === 'checkListDelete')
         if (index >= 0) colDefs.splice(index, 1)
     }, 100)
@@ -217,7 +217,7 @@ To replace the check with a star:
 
 ```tsx
 const onSetup = (grid: IGrid) => {
-    grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+    grid.columns.hooks.definitions.add(colDefs => {
         const completed = colDefs.find(colDef => colDef.colId === FIELD_MAPPING.completed)!
         const components: React.ComponentProps<typeof Checklist.CompletionCell>['components'] = {
             checkbox: { onRenderCheck: props => <Icon iconName={props.checked ? 'FavoriteStarFill' : 'FavoriteStar'} className={props.className} /> },
@@ -246,11 +246,11 @@ import type { IRecord } from '@talxis/base-controls/data'
 
 const onSetup = (grid: IGrid) => {
     const isDone = (record: IRecord) => !!grid.modules.find('checklist')?.isCompleted(record)
-    const cells = grid.services.get('cells')
+    const cells = grid.cells
     cells.hooks.commands.add((result, { record, columnName }) => {
         if (columnName === 'owner' && grid.modules.find('checklist')?.isItem(record) && !record.getValue('owner')) {
             result.commands.push({ key: 'assign', text: 'Assign to me', iconName: 'AddFriend',
-                onExecute: () => grid.services.get('fields').get(record, 'owner').setValue('Anna Novak') })
+                onExecute: () => grid.fields.get(record, 'owner').setValue('Anna Novak') })
         }
     })
     cells.hooks.theme.add((builder, { record, columnName }) => {
@@ -270,7 +270,7 @@ import type { IRecord } from '@talxis/base-controls/data'
 
 const [opened, setOpened] = React.useState<IRecord>()
 const onSetup = (grid: IGrid) => {
-    grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+    grid.columns.hooks.definitions.add(colDefs => {
         const name = colDefs.find(colDef => colDef.colId === FIELD_MAPPING.name)!
         name.context = { ...name.context, isPrimary: true }   //draws names as links
     })

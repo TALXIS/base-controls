@@ -44,8 +44,8 @@ const hashText = (text: string): number => [...text].reduce((hash, char) => (has
 const heatmapModule: IGridModule = {
     name: 'heatmap',
     onLoad: runtime => {
-        const provider = runtime.services.get('provider')
-        const cells = runtime.services.get('cells')
+        const provider = runtime.provider
+        const cells = runtime.cells
         let ranges = new Map<string, { min: number; max: number }>()
 
         const toNumber = (value: unknown, dataType: string): number => {
@@ -506,9 +506,9 @@ export const ScratchGrid = (props: IScratchGridProps) => {
                         stateKey='scratch-grid'
                         onSetup={grid => {
                             (window as any).__scratchGrid = grid
-                            const columns = grid.services.get('columns')
-                            columns.hooks.columnDefinitions.add(columnDefs => changeScratchColumns(columnDefs, columns), GRID_MODULE_PRIORITY.clipboard + 1)
-                            grid.services.get('validation').hooks.validation.add(validateEstimate)
+                            const columns = grid.columns
+                            columns.hooks.definitions.add(columnDefs => changeScratchColumns(columnDefs, columns), GRID_MODULE_PRIORITY.clipboard + 1)
+                            grid.validation.hooks.result.add(validateEstimate)
                         }}
                         onReady={grid => { (window as any).__scratchGridApi = grid.services.get('gridApi') }} />
                 </DatasetControl.Body>

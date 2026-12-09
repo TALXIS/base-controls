@@ -8,13 +8,13 @@ const ME = 'Leo Brandt'
 const provider = createItemsProvider()
 
 const addAssignToMe = (grid: IGrid) => {
-    grid.services.get('cells').hooks.commands.add((result, { record, columnName }) => {
+    grid.cells.hooks.commands.add((result, { record, columnName }) => {
         if (columnName === 'owner' && grid.modules.find('checklist')?.isItem(record) && !record.getValue('owner')) {
             result.commands.push({
                 key: 'assign',
                 text: 'Assign to me',
                 iconName: 'AddFriend',
-                onExecute: () => grid.services.get('fields').get(record, 'owner').setValue(ME),
+                onExecute: () => grid.fields.get(record, 'owner').setValue(ME),
             })
         }
     })

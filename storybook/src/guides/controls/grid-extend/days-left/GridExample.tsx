@@ -37,15 +37,15 @@ const DueInCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
 </Grid.Cell.Root>
 
 const onSetup = (grid: IGrid) => {
-    const columns = grid.services.get('columns')
-    columns.hooks.columnDefinitions.add(columnDefs => {
+    const columns = grid.columns
+    columns.hooks.definitions.add(columnDefs => {
         const dueIn = columns.createUnboundColDef({ colId: 'duein', headerName: 'Due in', initialWidth: 140, cellRenderer: DueInCell, context: { alignment: 'right' } })
         columnDefs.splice(columnDefs.findIndex(columnDef => columnDef.colId === 'due') + 1, 0, dueIn)
     })
     //not a provider column, so it is redrawn when what it reads changes
-    grid.services.observe('provider', provider => provider.addEventListener('onRecordColumnValueChanged', (_invoice, columnName) => {
+    grid.services.observe('gridApi', () => grid.provider.addEventListener('onRecordColumnValueChanged', (_invoice, columnName) => {
         if (columnName === 'due' || columnName === 'status') {
-            grid.services.get('cells').render({ columnNames: ['duein'] })
+            grid.cells.render({ columnNames: ['duein'] })
         }
     }))
 }

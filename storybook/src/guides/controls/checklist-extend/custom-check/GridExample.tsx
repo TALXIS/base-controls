@@ -27,7 +27,7 @@ const name: React.ComponentProps<typeof Checklist.NameCell>['components'] = {
 }
 
 const onSetup = (grid: IGrid) => {
-    grid.services.get('columns').hooks.columnDefinitions.add(colDefs => {
+    grid.columns.hooks.definitions.add(colDefs => {
         for (const colDef of colDefs) {
             if (colDef.colId === FIELD_MAPPING.completed) {
                 colDef.cellRendererParams = { ...colDef.cellRendererParams, components: completed }

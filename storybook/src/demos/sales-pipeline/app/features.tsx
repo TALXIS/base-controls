@@ -41,7 +41,7 @@ const FEATURES: { [feature: string]: IFeature } = { ...AT_A_GLANCE, ...READ_ONLY
 const createPinnedName = (provider: IDataProvider): IGridModule => ({
     name: 'pinnedName',
     onLoad: grid => {
-        grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+        grid.columns.hooks.definitions.add(columnDefs => {
             if (provider.grouping.getGroupBys().length === 0) {
                 columnDefs.find(colDef => colDef.colId === 'name')!.pinned = 'left'
             }

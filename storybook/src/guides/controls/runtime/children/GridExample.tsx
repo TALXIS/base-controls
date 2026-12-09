@@ -25,7 +25,7 @@ const GridExample = () => {
 
     //runs for every grid the control draws, and lets go of each one as it goes
     const onSetup = (control: IDatasetControl) => control.parts.observe('grid', grid =>
-        grid.services.get('rows').events.addEventListener('onRowClicked', setEmployee))
+        grid.rows.events.addEventListener('onRowClicked', setEmployee))
 
     return <Stack horizontal wrap tokens={{ childrenGap: 16 }}>
         <Stack.Item grow styles={{ root: { flex: '1 1 460px', minWidth: 0 } }}>

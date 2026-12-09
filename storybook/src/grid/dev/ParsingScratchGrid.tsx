@@ -108,8 +108,8 @@ const addParsingColumns = (columnDefs: ColDef<IRecord>[], columns: IColumns) => 
 }
 
 const onSetup = (grid: IGrid) => {
-    const columns = grid.services.get('columns')
-    columns.hooks.columnDefinitions.add(columnDefs => addParsingColumns(columnDefs, columns), GRID_MODULE_PRIORITY.clipboard + 1)
+    const columns = grid.columns
+    columns.hooks.definitions.add(columnDefs => addParsingColumns(columnDefs, columns), GRID_MODULE_PRIORITY.clipboard + 1)
 }
 
 const createModules = (autoSave: boolean): IGridModule[] => [

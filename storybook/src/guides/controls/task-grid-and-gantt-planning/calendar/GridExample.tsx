@@ -23,7 +23,7 @@ const ganttModules = [
 ]
 
 const showTheFitOut = (gantt: IGantt) => {
-    gantt.services.get('zooming').zoomToRange(FIT_OUT_DAYS)
+    gantt.zooming.zoomToRange(FIT_OUT_DAYS)
 }
 
 const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='520px'>

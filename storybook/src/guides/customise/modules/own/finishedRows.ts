@@ -18,7 +18,7 @@ export interface IFinishedRowsParameters {
 export const createFinishedRowsModule = (parameters: IFinishedRowsParameters): IGridModule<'finishedRows'> => ({
     name: 'finishedRows',
     onLoad: grid => {
-        grid.services.get('cells').hooks.theme.add((builder, { record, row }) => {
+        grid.cells.hooks.theme.add((builder, { record, row }) => {
             if (row === 'record' && parameters.isFinished(record)) {
                 builder.tint('#8a8886', 'strong')
             }

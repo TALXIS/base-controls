@@ -8,7 +8,7 @@ const COMPACT_ROW_HEIGHT = 28
 const recurringSwitch: IGridModule = {
     name: 'recurringSwitch',
     onLoad: grid => {
-        grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+        grid.columns.hooks.definitions.add(columnDefs => {
             const recurring = columnDefs.find(colDef => colDef.colId === 'recurring')!
             recurring.context = { ...recurring.context, oneClickEdit: true }
         })

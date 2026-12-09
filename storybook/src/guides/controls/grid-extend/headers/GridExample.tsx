@@ -14,8 +14,8 @@ const CATEGORIES = [
 ]
 
 const onSetup = (grid: IGrid) => {
-    const provider = grid.services.get('provider')
-    const headers = grid.services.get('columns').headers
+    const provider = grid.provider
+    const headers = grid.columns.headers
     const showCategory = (value: string | null) => {
         provider.setFiltering(value ? { filterOperator: Type.And.Value, conditions: [{ attributeName: 'category', conditionOperator: Operators.Equal.Value, value }] } : null)
         provider.refresh()

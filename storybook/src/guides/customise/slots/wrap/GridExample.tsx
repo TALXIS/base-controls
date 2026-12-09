@@ -13,7 +13,7 @@ const PROGRESS_CELL: IGridCellRendererComponents = {
 }
 
 const onSetup = (grid: IGrid) => {
-    grid.services.get('columns').hooks.columnDefinitions.add(columnDefs => {
+    grid.columns.hooks.definitions.add(columnDefs => {
         const progress = columnDefs.find(colDef => colDef.colId === 'progress')!
         progress.cellRendererParams = { ...progress.cellRendererParams, components: PROGRESS_CELL }
     })

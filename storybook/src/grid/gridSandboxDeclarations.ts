@@ -1660,7 +1660,7 @@ interface IColumns {
     readonly headers: IColumnHeaders;
     readonly hooks: {
         /** Runs on every column build and on every load of the provider. */
-        readonly columnDefinitions: IHookPoint<GridColumnDefinitionsHook>;
+        readonly definitions: IHookPoint<GridColumnDefinitionsHook>;
     };
     /** Makes a column bound to no provider column, with the grid's defaults; \`colDef\` wins. */
     createUnboundColDef(colDef: IGridColDef & { colId: string }): IGridColDef;
@@ -1865,7 +1865,7 @@ type GridValidationHook = (result: IFieldValidationResult, params: { record: IRe
 interface IGridValidation {
     readonly hooks: {
         /** An error blocks the record's save. */
-        readonly validation: IHookPoint<GridValidationHook>;
+        readonly result: IHookPoint<GridValidationHook>;
     };
 }
 
@@ -1892,12 +1892,6 @@ interface IGridSurface {
 }
 
 type GridSurfacesHook = (surfaces: IGridSurface[]) => void;
-
-interface ISurfaces {
-    readonly hooks: {
-        readonly surfaces: IHookPoint<GridSurfacesHook>;
-    };
-}
 
 type IGridRowModelType = 'clientSide' | 'serverSide';
 
@@ -1958,7 +1952,7 @@ type GridThemeHook = (result: IGridAgTheme, fluentTheme: ITheme) => void;
 interface IGridTheme {
     readonly hooks: {
         /** A hook over the AG Grid theme, read at mount. */
-        readonly theme: IHookPoint<GridThemeHook>;
+        readonly agTheme: IHookPoint<GridThemeHook>;
         /** A later style wins where the selectors are equally specific. */
         readonly styles: IHookPoint<GridStylesHook>;
     };
@@ -1973,7 +1967,7 @@ interface IGridEvents {
 /** The running grid: what onSetup and onLoad hand you, and what a module's onLoad gets. */
 interface IGrid extends IRuntime {
     readonly events: IEventSubscriber<IGridEvents>;
-    /** Every part of the grid, by key. */
+    /** What reaches the grid after it is built, and what its modules provide. */
     readonly services: IGridServiceRegistry;
     /** The modules the grid was given, by name. */
     readonly modules: { get(name: string): any; find(name: string): any; observe(name: string, callback: (instance: any) => void | (() => void)): () => void };
@@ -1984,7 +1978,36 @@ interface IGrid extends IRuntime {
         readonly agGridOptions: IHookPoint<GridAgGridOptionsHook>;
         /** How a record is opened; the provider opens it when no hook does. */
         readonly openRecord: IHookPoint<GridOpenRecordHook>;
+        /** What the modules draw over the grid. */
+        readonly surfaces: IHookPoint<GridSurfacesHook>;
     };
+    /** What the caller asked the grid to be, with its defaults applied. */
+    readonly settings: ISettings;
+    /** The column definitions the grid gives AG Grid. */
+    readonly columns: IColumns;
+    /** Every cell the grid has on screen. */
+    readonly cells: ICells;
+    /** What is true of a row as a whole. */
+    readonly rows: IRows;
+    /** What the grid says about the values its records hold. */
+    readonly validation: IGridValidation;
+    /** The AG Grid theme the grid is drawn in. */
+    readonly theme: IGridTheme;
+    readonly keyboard: IKeyboard;
+    /** The fields of the grid's records, saved as the grid saves. */
+    readonly fields: IFields;
+    /** The grid's vertical scroll and header height. */
+    readonly viewport: { getScrollTop(): number; setScrollTop(top: number): void; getScrollElement(): HTMLElement | undefined; getHeaderHeight(): number };
+    /** What the grid's parts keep for the next mount. */
+    readonly state: IStateStore;
+    readonly pcfContext: IPcfContext;
+    readonly datasetControl: IDatasetControl;
+    /** Where the records, the columns and the paging come from. */
+    readonly provider: IDataProvider;
+    /** The Fluent theme the grid mounted with. */
+    readonly fluentTheme: ITheme;
+    /** Everything the modules draw over the grid, in order. */
+    getSurfaces(): IGridSurface[];
     /** Runs the option hooks again. */
     refreshAgGridOptions(): void;
     /** Opens a record as the grid does, through hooks.openRecord and then the provider. */
@@ -2131,40 +2154,22 @@ interface IStateStore {
     scope(id: string): IStateStore;
 }
 
-/** Everything the grid is made of. */
+/** What reaches the grid only after it is built, and what its modules provide. */
 interface IGridServiceMap {
-    /** AG Grid's own api, there once the grid is ready. */
+    /** AG Grid's own api, there once AG Grid is ready; a last resort for what the hooks cannot express. */
     gridApi: GridApi;
-    /** What the caller asked the grid to be, with its defaults applied. */
-    settings: ISettings;
-    /** What the grid's parts keep for the next mount. */
-    state: IStateStore;
-    rows: IRows;
-    validation: IGridValidation;
-    provider: IDataProvider;
-    pcfContext: IPcfContext;
-    /** Resolves the strings the grid draws. */
-    labels: ILabelsService;
-    /** The scroll position and the header's height. */
-    viewport: { getScrollTop(): number; setScrollTop(top: number): void; getScrollElement(): HTMLElement | undefined; getHeaderHeight(): number };
-    /** The theme the grid was given. */
-    theme: ITheme;
-    /** The AG Grid theme made from it, and the root element's styles. */
-    gridTheme: IGridTheme;
-    columns: IColumns;
-    cells: ICells;
-    keyboard: IKeyboard;
-    surfaces: ISurfaces;
-    /** The fields of the grid's records, saved as the grid saves. */
-    fields: IFields;
-    grid: IGrid;
+    /** The grid's own element, there once it is mounted. */
+    gridRoot: HTMLElement;
 }
 
-type IGridDeferredService = 'gridApi';
+type IGridDeferredService = 'gridRoot' | 'gridApi';
 
 type IGridServiceRegistry = IServiceRegistry<IGridServiceMap>;
 
-/** Reads a grid service from inside something the grid draws. */
+/** The running grid, inside anything the grid draws. */
+declare function useGrid(): IGrid;
+
+/** Reads gridApi or gridRoot from inside something the grid draws; undefined until it arrives. */
 declare function useGridService<TKey extends keyof IGridServiceMap>(key: TKey): TKey extends IGridDeferredService ? IGridServiceMap[TKey] | undefined : IGridServiceMap[TKey];
 
 /** One of the grid's modules by name, inside anything the grid draws; throws if it was not given. */
@@ -3823,12 +3828,6 @@ interface IDatasetControlSurface {
 
 type DatasetControlSurfacesHook = (surfaces: IDatasetControlSurface[]) => void;
 
-interface IDatasetControlSurfaces {
-    readonly hooks: {
-        readonly surfaces: IHookPoint<DatasetControlSurfacesHook>;
-    };
-}
-
 /** The DatasetControl as its consumer drives it; a new one for every mount. */
 interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The parts rendered inside the control. */
@@ -3847,12 +3846,20 @@ interface IDatasetControl<TData = unknown> extends IRuntime {
     readonly editColumns: IEditColumns;
     /** The modules the control loaded, by name. */
     readonly modules: { get(name: string): any; find(name: string): any; observe(name: string, callback: (module: any) => void | (() => void)): () => void };
-    /** What modules draw in the control. */
-    readonly surfaces: IDatasetControlSurfaces;
-    /** The provider shown, once the status is ready. */
-    getProvider(): IDataProvider | undefined;
+    readonly hooks: {
+        /** What the modules draw in the DatasetControl. */
+        readonly surfaces: IHookPoint<DatasetControlSurfacesHook>;
+    };
+    /** What the control provides by key; observe provider to reach it before its first page loads. */
+    readonly services: IServiceRegistry<{ provider: IDataProvider }>;
+    /** The provider shown; throws until onLoad has handed it over, so read it from onReady on. */
+    readonly provider: IDataProvider;
+    /** The store onLoad returned; throws until it has returned, so read it from onReady on. */
+    readonly store: IDatasetControlStore<TData>;
     /** The views of this mount, from onLoad; empty before they loaded. */
     getViews(): IDatasetControlView[];
+    /** Everything the modules draw in the control, in order. */
+    getSurfaces(): IDatasetControlSurface[];
     /** The view the provider shown is for. */
     getViewId(): string | undefined;
     /** That view as it was resolved, with its columns and data. */
@@ -4214,7 +4221,15 @@ interface ITaskActions {
 }
 
 interface ITaskRuntime extends IRuntime {
+    /** What reaches the runtime after it is built: provider once onLoad returned, taskTree while the grid is drawn. */
     readonly services: { get(key: string): any; find(key: string): any; observe(key: string, effect: (service: any) => void | (() => void)): () => void; has(key: string): boolean; provide(key: string, service: any, parameters?: { onDestroy?: (service: any) => void }): () => void };
+    /** The tasks a save can reach, held as saving until it settles. */
+    readonly savingChains: ITaskSavingChains;
+    /** The toggles TaskGrid.DatasetControl.Settings shows. */
+    readonly settings: ITaskSettings;
+    /** The DatasetControl of this mount. */
+    readonly datasetControl: IDatasetControl<ITaskViewData>;
+    readonly pcfContext: IPcfContext;
     getProvider(): ITaskDataProvider;
     /** The view this mount loaded. */
     getView(): ITaskView | undefined;
@@ -4228,15 +4243,32 @@ interface ITaskRuntime extends IRuntime {
     getFieldMapping(): IFieldMapping;
     /** How many hours a day of a duration holds: the duration column's, else hoursPerDay, else 24. */
     getHoursPerDay(): number;
-    /** Copies of the items with every ribbon command UI hook applied, menus included. */
-    getRibbonCommandItems(items: ICommandBarItemProps[]): ICommandBarItemProps[];
+    /** Whether the task is closed to changes: the grid's record lock, or inactive while no grid is drawn. */
+    isTaskLocked(taskId: string): boolean;
+    /** Copies of the commands with every ribbon command UI hook applied, sub-menus included. */
+    getRibbonCommands(commands: IUiCommand[]): IUiCommand[];
     /** Runs the operation with the grid loading, and shows its failure once. */
     execute<T>(operation: () => T | Promise<T>, options: IRuntimeExecuteParameters & { error: { rethrow: false } }): Promise<T | undefined>;
     execute<T>(operation: () => T | Promise<T>, options?: IRuntimeExecuteParameters): Promise<T>;
     readonly hooks: {
-        /** Registers a hook over every item TaskDatasetControl.Ribbon draws, the ones in its menus included. */
-        readonly ribbonCommandUi: IHookPoint<(item: IContextualMenuItem) => void>;
+        /** Every item TaskGrid.DatasetControl.Ribbon draws, menus included. */
+        readonly ribbonCommandUi: IHookPoint<(command: IUiCommand) => void>;
     };
+}
+
+/** The tasks a save can reach, held until the save and the sync after it settle. */
+interface ITaskSavingChains {
+    readonly events: IEventSubscriber<{ onChainsChanged: (taskIds: string[]) => void }>;
+    /** Whether the task is in a chain whose save has started. */
+    isTaskLocked(taskId: string): boolean;
+    /** Whether the task is in a chain whose save has run long enough to show. */
+    isTaskSaving(taskId: string): boolean;
+    readonly hooks: {
+        /** The tasks a change to one task moves. */
+        readonly links: IHookPoint<(result: { linkedTaskIds: string[] }, parameters: { taskId: string }) => void>;
+    };
+    /** Runs a write other than a record save, holding the chain of the tasks it touches. */
+    track<T>(taskIds: string[], operation: () => Promise<T>): Promise<T>;
 }
 
 interface IDatasetControlModuleMap {
@@ -4326,17 +4358,14 @@ interface ITaskGridSetting {
     onChange: (isChecked: boolean) => void;
 }
 
-/** The toggles of TaskDatasetControl.Settings, the taskSettings part. */
+/** The toggles of TaskGrid.DatasetControl.Settings, as taskRuntime.settings. */
 interface ITaskSettings {
     readonly hooks: {
-        readonly settings: IHookPoint<(settings: ITaskGridSetting[]) => void>;
+        /** The toggles the menu shows. */
+        readonly toggles: IHookPoint<(settings: ITaskGridSetting[]) => void>;
     };
-    getSettings(): ITaskGridSetting[];
-}
-
-interface IDatasetControlPartMap {
-    /** TaskDatasetControl.Settings, while it is rendered. */
-    taskSettings: ITaskSettings;
+    /** The toggles the menu shows for its props, after the hooks. */
+    getSettings(props: { enableShowHierarchy?: boolean; enableHideInactiveTasks?: boolean }): ITaskGridSetting[];
 }
 
 interface ITaskGridProps extends Omit<IGridProps, 'modules'> {
@@ -5027,18 +5056,62 @@ declare const getDateTimeTaskColumns: (...visibleColumnNames: string[]) => IColu
 interface IGantt extends IRuntime {
     /** onChartReady(chart), onTasksParsed(isFirstLoad) and onDestroyed. */
     readonly events: { addEventListener(event: 'onChartReady' | 'onTasksParsed' | 'onDestroyed', listener: (...args: any[]) => void): () => void };
-    /** taskRuntime, schedule, theme, overlay, state and labels from the start; chart, timeline, dragging, zooming, grid and tasks once the chart is drawn. */
+    /** chart from just before it is drawn, grid once both are drawn, and what modules provide. */
     readonly services: { get(key: string): any; find(key: string): any; observe(key: string, effect: (service: any) => void | (() => void)): () => void };
     /** The loaded modules, by name. */
     readonly modules: { get(name: string): any; find(name: string): any; observe(name: string, effect: (module: any) => void | (() => void)): () => void };
-    /** What the modules draw over the chart. */
-    readonly surfaces: { readonly hooks: { readonly surfaces: IHookPoint<(surfaces: { key: string; onRender: () => JSX.Element | null }[]) => void> } };
     /** The styles the chart is drawn with, nested under the chart. */
     readonly theme: { readonly hooks: { readonly styles: IHookPoint<(result: { styles: any[] }, theme: ITheme) => void> } };
+    /** How a task's record maps to the span its bar runs over. */
+    readonly schedule: {
+        getSpan(record: IRecord): IGanttSpan | undefined;
+        getDuration(record: IRecord): number | undefined;
+        readonly hooks: { readonly duration: IHookPoint<(result: { duration: number }, parameters: { span: IGanttSpan; record?: IRecord }) => void>; readonly snap: IHookPoint<(...args: any[]) => void> };
+    };
+    /** What covers the chart while its tasks load. */
+    readonly overlay: { isVisible(): boolean; show(key: string): void; hide(key: string): void };
+    /** The chart's tasks; empty until the chart is drawn. */
+    readonly tasks: {
+        getRecord(taskId: string): IRecord | undefined;
+        getTaskIds(): string[];
+        isLocked(taskId: string): boolean;
+        isSaving(taskId: string): boolean;
+        readonly hooks: {
+            readonly task: IHookPoint<(task: any, parameters: { record: IRecord }) => void>;
+            readonly taskClass: IHookPoint<(classNames: string[], parameters: { record: IRecord; task: any }) => void>;
+            readonly rowClass: IHookPoint<(classNames: string[], parameters: { record: IRecord; task: any }) => void>;
+        };
+    };
+    readonly timeline: {
+        jumpToToday(): void;
+        fitRangeTo(span: IGanttSpan): void;
+        readonly hooks: {
+            readonly cellClass: IHookPoint<(classNames: string[], parameters: { date: Date }) => void>;
+            readonly scaleCellClass: IHookPoint<(classNames: string[], parameters: { date: Date }) => void>;
+        };
+    };
+    readonly zooming: {
+        readonly events: IEventSubscriber<{ onZoomChanged: () => void }>;
+        zoomToFit(): void;
+        zoomToRange(span: IGanttSpan): void;
+        showTask(record: IRecord): void;
+        isDayScaleVisible(): boolean;
+        getPixelsPerDay(): number;
+        readonly hooks: { readonly scaleLabel: IHookPoint<(result: { label: string }, parameters: { date: Date; unit: string; step: number; row: number }) => void> };
+    };
+    readonly dragging: { disableDragging(): () => void; isDraggingDisabled(): boolean };
+    /** What the Gantt keeps per view. */
+    readonly state: IStateStore;
     readonly hooks: {
         /** Sets DHTMLX's config, templates and plugins before the chart is drawn. */
         readonly chartConfig: IHookPoint<(chart: any) => void>;
+        /** What the modules draw over the chart. */
+        readonly surfaces: IHookPoint<(surfaces: { key: string; onRender: () => JSX.Element | null }[]) => void>;
     };
+    /** Whether the chart is drawn. */
+    isChartReady(): boolean;
+    /** Everything the modules draw over the chart, in order. */
+    getSurfaces(): { key: string; onRender: () => JSX.Element | null }[];
     getProps(): any;
     getTaskRuntime(): ITaskRuntime;
     getLabels(set: ILabelSet): ILabels;
@@ -5093,7 +5166,7 @@ interface IMarkersStore {
 }
 /** The Gantt of the enclosing TaskGantt, inside anything it draws. */
 declare const useGantt: () => IGantt;
-/** One of the Gantt's services; one that comes with the chart is undefined until it does. */
+/** chart or grid, or a module's service; undefined until it arrives. */
 declare const useGanttService: (key: string) => any;
 /** The module the Gantt loaded under name; throws when there is none. */
 declare const useGanttModule: (name: string) => any;

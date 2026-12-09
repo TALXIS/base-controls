@@ -5,7 +5,7 @@ import { loadInvoices } from './invoices'
 const MAX_DISCOUNT = 15
 
 const onSetup = (grid: IGrid) => {
-    grid.services.get('validation').hooks.validation.add((result, { record, columnName }) => {
+    grid.validation.hooks.result.add((result, { record, columnName }) => {
         if (columnName === 'discount' && Number(record.getValue('discount')) > MAX_DISCOUNT) {
             result.error = true
             result.errorMessage = `A discount over ${record.getDataProvider().getFormatting().formatPercent(MAX_DISCOUNT / 100, 0)} needs the finance director to approve it.`

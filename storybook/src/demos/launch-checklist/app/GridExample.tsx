@@ -9,7 +9,7 @@ const FIELD_MAPPING: IChecklistFieldMapping = {
 }
 
 const tintOverdueDates = (grid: IGrid) => {
-    grid.services.get('cells').hooks.theme.add((builder, { record, columnName }) => {
+    grid.cells.hooks.theme.add((builder, { record, columnName }) => {
         const isCompleted = grid.modules.find('checklist')?.isCompleted(record)
         if (columnName === 'duedate' && !isCompleted && dayjs(record.getValue('duedate')).isBefore(dayjs(), 'day')) {
             builder.tint('#d13438')
