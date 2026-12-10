@@ -6,3 +6,4 @@ export * from './useLatest';
 export * from './useMouseOver';
 export * from './useRerender';
 export * from './useResizeObserver';
+export * from './useProvideService';

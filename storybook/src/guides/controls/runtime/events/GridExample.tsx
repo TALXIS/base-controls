@@ -36,7 +36,7 @@ const GridExample = () => {
         startRef.current = performance.now()
         setControl(control)
         watch('Dataset control', control)
-        control.parts.observe('ribbon', ribbon => watch('Ribbon', ribbon))
+        control.ribbon.services.observe('ribbon', ribbon => watch('Ribbon', ribbon))
     }
 
     const onGridSetup = (grid: IGrid) => {

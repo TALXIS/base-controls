@@ -1,5 +1,6 @@
-import { EventEmitter, IDataProvider, IColumn, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
+import { EventEmitter, IColumn, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
 import { IEventSubscriber } from "@core";
+import type { IDatasetControl } from "../../runtime/interfaces";
 
 /** What the quick find raises. */
 export interface IQuickFindEvents {
@@ -8,7 +9,7 @@ export interface IQuickFindEvents {
 }
 
 export interface IQuickFindParameters {
-    provider: IDataProvider;
+    datasetControl: IDatasetControl;
 }
 
 /** What the user searches the provider for. */
@@ -31,16 +32,16 @@ export interface IQuickFind {
 
 export class QuickFind implements IQuickFind {
     public readonly events: IEventEmitter<IQuickFindEvents> = new EventEmitter<IQuickFindEvents>();
-    private _provider: IInternalDataProvider;
-    private _query: string;
+    private _datasetControl: IDatasetControl;
+    //undefined until edited, so the query starts as the provider's
+    private _query?: string;
 
     constructor(parameters: IQuickFindParameters) {
-        this._provider = parameters.provider as IInternalDataProvider;
-        this._query = this._provider.getSearchQuery() ?? '';
+        this._datasetControl = parameters.datasetControl;
     }
 
     public getQuery(): string {
-        return this._query;
+        return this._query ?? this._provider.getSearchQuery() ?? '';
     }
 
     /** Edits the query without searching. */
@@ -56,13 +57,13 @@ export class QuickFind implements IQuickFind {
 
     /** Whether the query starts with a wildcard, which searches slowly. */
     public isLikeQuery(): boolean {
-        return this._query.startsWith('*');
+        return this.getQuery().startsWith('*');
     }
 
     public search(): void {
         const provider = this._provider;
         provider.executeWithUnsavedChangesBlocker(() => {
-            provider.setSearchQuery(this._query);
+            provider.setSearchQuery(this.getQuery());
             provider.refresh();
         });
     }
@@ -70,5 +71,9 @@ export class QuickFind implements IQuickFind {
     public clear(): void {
         this.setQuery('');
         this.search();
+    }
+
+    private get _provider(): IInternalDataProvider {
+        return this._datasetControl.provider as IInternalDataProvider;
     }
 }

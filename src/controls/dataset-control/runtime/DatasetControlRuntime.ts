@@ -7,12 +7,12 @@ import { DatasetControlSurfacesHook, IDatasetControl, IDatasetControlModule, IDa
 import { toScopedColumn } from "../adapters/edit-columns/toScopedColumn";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 import { DatasetControlState } from "./DatasetControlState";
-import type { IRibbon } from "@controls/ribbon";
-import type { IViewSwitcher } from "../adapters/view-switcher/ViewSwitcher";
-import type { IQuickFind } from "../adapters/quick-find/QuickFind";
-import type { IPagination } from "../adapters/pagination/Pagination";
-import type { IPageSizeSwitcher } from "../adapters/page-size-switcher/PageSizeSwitcher";
-import type { IEditColumns } from "../adapters/edit-columns/EditColumns";
+import { DatasetControlRibbon, IDatasetControlRibbon } from "../adapters/ribbon/DatasetControlRibbon";
+import { IViewSwitcher, ViewSwitcher } from "../adapters/view-switcher/ViewSwitcher";
+import { IQuickFind, QuickFind } from "../adapters/quick-find/QuickFind";
+import { IPagination, Pagination } from "../adapters/pagination/Pagination";
+import { IPageSizeSwitcher, PageSizeSwitcher } from "../adapters/page-size-switcher/PageSizeSwitcher";
+import { EditColumns, IEditColumns } from "../adapters/edit-columns/EditColumns";
 import type { IDatasetControlStore } from "./DatasetControlStore";
 
 const PROVIDER_ERROR_NOTIFICATION_ID = 'provider-error';
@@ -30,6 +30,12 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         surfaces: new HookRegistry<DatasetControlSurfacesHook>(),
     };
     private _services = new ServiceRegistry<IDatasetControlServiceMap>();
+    public readonly viewSwitcher: IViewSwitcher;
+    public readonly ribbon: IDatasetControlRibbon;
+    public readonly quickFind: IQuickFind;
+    public readonly pagination: IPagination;
+    public readonly pageSizeSwitcher: IPageSizeSwitcher;
+    public readonly editColumns: IEditColumns;
     private _getProps: () => IDatasetControlProps;
     private _getLabelsService: () => LabelsService;
     private _theme: ITheme;
@@ -49,34 +55,16 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         this._state = parameters.state;
         this._getLabelsService = parameters.getLabelsService;
         new UnsavedChangesGuard({ runtime: this });
+        this.viewSwitcher = new ViewSwitcher({ datasetControl: this });
+        this.ribbon = new DatasetControlRibbon({ datasetControl: this });
+        this.quickFind = new QuickFind({ datasetControl: this });
+        this.pagination = new Pagination({ datasetControl: this });
+        this.pageSizeSwitcher = new PageSizeSwitcher({ datasetControl: this });
+        this.editColumns = new EditColumns({ datasetControl: this });
     }
 
     public get services(): IDatasetControlServiceRegistry {
         return this._services;
-    }
-
-    public get viewSwitcher(): IViewSwitcher {
-        return this.parts.get('viewSwitcher');
-    }
-
-    public get ribbon(): IRibbon {
-        return this.parts.get('ribbon');
-    }
-
-    public get quickFind(): IQuickFind {
-        return this.parts.get('quickFind');
-    }
-
-    public get pagination(): IPagination {
-        return this.parts.get('pagination');
-    }
-
-    public get pageSizeSwitcher(): IPageSizeSwitcher {
-        return this.parts.get('pageSizeSwitcher');
-    }
-
-    public get editColumns(): IEditColumns {
-        return this.parts.get('editColumns');
     }
 
     public get provider(): IDataProvider {

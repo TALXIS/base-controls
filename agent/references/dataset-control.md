@@ -412,8 +412,8 @@ await control.execute(() => api.syncToCrm(), { loading: { message: 'Syncing…' 
 **Add a command to the view switcher or to Edit columns**
 ```ts
 const onSetup = (control: IDatasetControl) => {
-    control.parts.observe('viewSwitcher', switcher => switcher.hooks.commands.add(commands => commands.push({ key: 'export', text: 'Export view', iconName: 'Download', onExecute: () => exportView(control) })))
-    control.parts.observe('editColumns', editColumns => editColumns.hooks.commands.add((commands, session) => commands.push({ key: 'clear', text: 'Remove all', iconName: 'Clear', onExecute: () => session.getColumns().forEach(column => session.removeColumn(column.name)) })))
+    control.viewSwitcher.hooks.commands.add(commands => commands.push({ key: 'export', text: 'Export view', iconName: 'Download', onExecute: () => exportView(control) }))
+    control.editColumns.hooks.commands.add((commands, session) => commands.push({ key: 'clear', text: 'Remove all', iconName: 'Clear', onExecute: () => session.getColumns().forEach(column => session.removeColumn(column.name)) }))
 }
 ```
 
@@ -432,7 +432,7 @@ const helpModule: IDatasetControlModule<'help'> = {
             return <Panel isOpen={isOpen} onDismiss={() => setIsOpen(false)} headerText='Help'>…</Panel>
         }
         control.hooks.surfaces.add(surfaces => surfaces.push({ key: 'help', onRender: () => <HelpPanel /> }))
-        control.parts.observe('viewSwitcher', switcher => switcher.hooks.commands.add(commands => commands.push({ key: 'help', text: 'Help', iconName: 'Help', onExecute: () => setOpen(true) })))
+        control.viewSwitcher.hooks.commands.add(commands => commands.push({ key: 'help', text: 'Help', iconName: 'Help', onExecute: () => setOpen(true) }))
         return { open: () => setOpen(true) }
     },
 }

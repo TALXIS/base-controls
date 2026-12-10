@@ -7,7 +7,7 @@ import type { IQuickFind } from "../adapters/quick-find/QuickFind";
 import type { IPagination } from "../adapters/pagination/Pagination";
 import type { IPageSizeSwitcher } from "../adapters/page-size-switcher/PageSizeSwitcher";
 import type { IEditColumns } from "../adapters/edit-columns/EditColumns";
-import type { IRibbon } from "@controls/ribbon";
+import type { IDatasetControlRibbon } from "../adapters/ribbon/DatasetControlRibbon";
 import type { IDatasetControlStore } from "./DatasetControlStore";
 
 /** A header views are listed under in the view switcher. */
@@ -63,20 +63,7 @@ export interface IDatasetControlView {
 export type IDatasetControlResolvedView<TData = unknown> = IDatasetControlView & IDatasetControlViewDefinition<TData>;
 
 /** The parts rendered inside the control, each there only while it is rendered. */
-export interface IDatasetControlPartMap extends IRuntimePartMap {
-    /** `DatasetControl.ViewSwitcher`. */
-    viewSwitcher: IViewSwitcher;
-    /** `DatasetControl.Ribbon`. */
-    ribbon: IRibbon;
-    /** `DatasetControl.QuickFind`. */
-    quickFind: IQuickFind;
-    /** `DatasetControl.Pagination`. */
-    pagination: IPagination;
-    /** `DatasetControl.PageSizeSwitcher`. */
-    pageSizeSwitcher: IPageSizeSwitcher;
-    /** `DatasetControl.EditColumns`. */
-    editColumns: IEditColumns;
-}
+export interface IDatasetControlPartMap extends IRuntimePartMap { }
 
 /** The modules a DatasetControl loaded, by name; each module adds its own entry. */
 export interface IDatasetControlModuleMap { }
@@ -106,17 +93,17 @@ export interface IDatasetControlHooks {
 export interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The parts rendered inside the control. */
     readonly parts: IRuntimeParts<IDatasetControlPartMap>;
-    /** `DatasetControl.ViewSwitcher`; throws while it is not drawn, so read it from `onReady` on. */
+    /** Switches between the views; there from `onSetup` on, drawn or not. */
     readonly viewSwitcher: IViewSwitcher;
-    /** `DatasetControl.Ribbon`; throws while it is not drawn, so read it from `onReady` on. */
-    readonly ribbon: IRibbon;
-    /** `DatasetControl.QuickFind`; throws while it is not drawn, so read it from `onReady` on. */
+    /** The ribbon's hooks and the drawn ribbon; there from `onSetup` on, drawn or not. */
+    readonly ribbon: IDatasetControlRibbon;
+    /** Searches the provider; there from `onSetup` on, drawn or not. */
     readonly quickFind: IQuickFind;
-    /** `DatasetControl.Pagination`; throws while it is not drawn, so read it from `onReady` on. */
+    /** Moves the provider between its pages; there from `onSetup` on, drawn or not. */
     readonly pagination: IPagination;
-    /** `DatasetControl.PageSizeSwitcher`; throws while it is not drawn, so read it from `onReady` on. */
+    /** Sets how many records a page holds; there from `onSetup` on, drawn or not. */
     readonly pageSizeSwitcher: IPageSizeSwitcher;
-    /** `DatasetControl.EditColumns`; throws while it is not drawn, so read it from `onReady` on. */
+    /** Opens and saves the column editor; there from `onSetup` on, drawn or not. */
     readonly editColumns: IEditColumns;
     /** The modules the control loaded, by name. */
     readonly modules: IDatasetControlModuleLocator;

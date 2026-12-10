@@ -21,7 +21,7 @@ import { FieldEditor } from "./adapters/cell/field-editor/FieldEditor";
 import { getColumnContext } from "../../runtime/columns/colDef";
 import { getRowNode } from "../../adapters/row/getRowNode";
 import { GRID_LABELS } from "../../labels";
-import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/Ribbon";
+import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/DatasetControlRibbon";
 import type { IRibbonCommand } from "@controls/ribbon";
 import { GridUi } from "../../ui";
 
@@ -160,7 +160,8 @@ export class Editing implements IEditing {
         this._grid.rows.addRowClass(LOCKED_RECORD_ROW_CLASS, ({ record }) => this._isRowLocked(record));
         if (this._isAutoSaveEnabled) {
             //after the DatasetControl's own commands
-            this._grid.datasetControl.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._removeSaveCommands, GRID_MODULE_PRIORITY.editing));
+            const removeHook = this._grid.datasetControl.ribbon.hooks.commands.add(this._removeSaveCommands, GRID_MODULE_PRIORITY.editing);
+            this._grid.lifecycle.events.addEventListener('onDestroyed', removeHook);
         }
     }
 

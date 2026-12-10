@@ -1,11 +1,9 @@
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import { IQuickFindComponents } from "../../ui/quick-find";
-import { useDataProviderEvents } from "../root";
-import { useProvidePart, useRuntime } from "@controls/runtime-host";
-import type { IDatasetControl } from "../../runtime";
+import { useDataProviderEvents, useDatasetControl } from "../root";
 import { QUICK_FIND_LABELS } from "./labels";
-import { QuickFind, IQuickFindEvents } from "./QuickFind";
+import type { IQuickFindEvents } from "./QuickFind";
 import { DatasetControlUi } from "../../ui";
 
 /** Props for `DatasetControl.QuickFind`. */
@@ -17,7 +15,7 @@ export interface IQuickFindAdapterProps {
 /** Searches the provider for what the user types. */
 export const QuickFindAdapter = (props: IQuickFindAdapterProps) => {
     const provider = useDataProviderEvents(['onLoading']);
-    const quickFind = useProvidePart(useRuntime<IDatasetControl>(), 'quickFind', () => new QuickFind({ provider }));
+    const { quickFind } = useDatasetControl();
     const labels = useLabels(QUICK_FIND_LABELS);
     const { rerender } = useRerender();
 

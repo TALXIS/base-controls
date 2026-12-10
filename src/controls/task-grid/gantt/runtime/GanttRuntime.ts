@@ -73,7 +73,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         this._dragging = new GanttDragging({ gantt: this });
         this._zooming = new GanttZooming({ gantt: this });
         this._tasks = new GanttTasks({ gantt: this, onParsed: this._onTasksParsed });
-        this._unsubscribes.push(this._datasetControl.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.gantt)));
+        this._unsubscribes.push(this._datasetControl.ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.gantt));
         //while the dataset control still holds what the chart's teardown reads
         this._unsubscribes.push(this._datasetControl.lifecycle.events.addEventListener('onDestroyed', () => this.lifecycle.destroy()));
     }
@@ -165,7 +165,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
     protected onDestroy(): void {
         this.events.dispatchEvent('onDestroyed');
         this._unsubscribes.forEach(unsubscribe => unsubscribe());
-        this._datasetControl.parts.find('ribbon')?.reload();
+        this._datasetControl.ribbon.reload();
         this._removeCellCommandsHook?.();
         if (this._removeCellCommandsHook && this._gridApi && !this._gridApi.isDestroyed()) {
             this._gridApi.refreshCells({ columns: [this._taskRuntime.getFieldMapping().subject], force: true });
@@ -187,7 +187,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
         this._watchTaskRange();
         this._tasks.parse();
         this.events.dispatchEvent('onChartReady', chart);
-        this._datasetControl.parts.find('ribbon')?.reload();
+        this._datasetControl.ribbon.reload();
         this._removeCellCommandsHook = grid.cells.hooks.commands.add(this._onCellCommands, TASK_GRID_PRIORITY.gantt);
         gridApi.refreshCells({ columns: [this._taskRuntime.getFieldMapping().subject], force: true });
     }

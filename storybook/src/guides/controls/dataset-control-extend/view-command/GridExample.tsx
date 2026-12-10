@@ -18,10 +18,9 @@ const summarise = (control: IDatasetControl) => {
     control.notifications.add({ id: 'summary', level: 'INFO', text: `${control.getView()?.name}: ${stores.length} shops, ${seats} seats.`, onDismiss: () => control.notifications.remove('summary') })
 }
 
-//the view switcher is a new part on every load
-const onSetup = (control: IDatasetControl) => control.parts.observe('viewSwitcher', viewSwitcher => viewSwitcher.hooks.commands.add(commands => {
+const onSetup = (control: IDatasetControl) => control.viewSwitcher.hooks.commands.add(commands => {
     commands.push({ key: 'summary', text: 'Summarise this view', iconName: 'BarChartVertical', onExecute: () => summarise(control) })
-}))
+})
 
 const GridExample = () => <DatasetControl.Root onLoad={loadStores} onSetup={onSetup}>
     <DatasetControl.Header>

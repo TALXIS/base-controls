@@ -1,5 +1,5 @@
 import type { IUiCommand } from "@ui/slots";
-import { HookRegistry, IHookPoint } from "@core";
+import { HookRegistry, IHookPoint, IServiceRegistry, ServiceRegistry } from "@core";
 import type { IDatasetControl, IDatasetControlView } from "../../runtime/interfaces";
 
 /** A hook over the actions under the views, which it adds to or changes in place. */
@@ -7,8 +7,18 @@ export type ViewSwitcherCommandsHook = (commands: IUiCommand[]) => void;
 
 export interface IViewSwitcherParameters {
     datasetControl: IDatasetControl;
+}
+
+/** What a drawn `DatasetControl.ViewSwitcher` hands the switcher. */
+export interface IViewSwitcherAdapterParameters {
     /** Offers Set as default for the views `onLoad`'s store listed. */
     enableSetDefault?: boolean;
+}
+
+/** What reaches the switcher after it is built. */
+export interface IViewSwitcherServiceMap {
+    /** The drawn adapter's latest parameters. */
+    parameters: () => IViewSwitcherAdapterParameters;
 }
 
 export interface IViewSwitcherHooks {
@@ -18,30 +28,33 @@ export interface IViewSwitcherHooks {
 
 /** The control's views, and switching between them. */
 export interface IViewSwitcher {
+    readonly services: IServiceRegistry<IViewSwitcherServiceMap>;
     /** The views of this mount, from the control's `onLoad`. */
     getViews(): IDatasetControlView[];
     /** `undefined` when the loaded view is not among the views. */
     getView(): IDatasetControlView | undefined;
     /** Loads the control for the view. */
     select(viewId: string): void;
+    /** Whether the drawn adapter offers Set as default; throws while none is drawn. */
     isSetDefaultEnabled(): boolean;
     /** Whether the view can be made the user's default. */
     canSetDefault(viewId: string): boolean;
     /** Makes the view the user's default through the store. */
     setDefault(viewId: string): Promise<void>;
+    /** The actions with what the hooks added to them. */
+    getCommands(commands: IUiCommand[]): IUiCommand[];
     readonly hooks: IViewSwitcherHooks;
 }
 
 export class ViewSwitcher implements IViewSwitcher {
     private _datasetControl: IDatasetControl;
-    private _enableSetDefault: boolean;
+    public readonly services = new ServiceRegistry<IViewSwitcherServiceMap>();
     public readonly hooks = {
         commands: new HookRegistry<ViewSwitcherCommandsHook>(),
     };
 
     constructor(parameters: IViewSwitcherParameters) {
         this._datasetControl = parameters.datasetControl;
-        this._enableSetDefault = parameters.enableSetDefault ?? false;
     }
 
     public getViews(): IDatasetControlView[] {
@@ -60,7 +73,7 @@ export class ViewSwitcher implements IViewSwitcher {
     }
 
     public isSetDefaultEnabled(): boolean {
-        return this._enableSetDefault;
+        return this.services.get('parameters')().enableSetDefault ?? false;
     }
 
     //the user queries module's own flag decides for its views
@@ -70,7 +83,7 @@ export class ViewSwitcher implements IViewSwitcher {
             return false;
         }
         const userQueries = this._datasetControl.modules.find('userQueries');
-        return userQueries?.hasView(viewId) ? userQueries.isSetDefaultEnabled() : this._enableSetDefault;
+        return userQueries?.hasView(viewId) ? userQueries.isSetDefaultEnabled() : this.isSetDefaultEnabled();
     }
 
     public async setDefault(viewId: string): Promise<void> {

@@ -381,10 +381,10 @@ To add ribbon commands and change the built-in ones:
 
 ```tsx
 const onSetup = (control: IDatasetControl<ITaskViewData>) => {
-    control.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(commands => {
+    control.ribbon.hooks.commands.add(commands => {
         const taskRuntime: ITaskRuntime = control.modules.get('taskRuntime')
         commands.push({ id: 'expandAll', label: 'Expand', icon: { name: 'ExploreContent' }, onExecute: async () => { /* … */ } })
-    }))
+    })
     control.modules.observe('taskRuntime', (taskRuntime: ITaskRuntime) => taskRuntime.hooks.ribbonCommandUi.add(item => {
         if (item.key === 'delete' && taskRuntime.getProvider().getSelectedRecordIds().length > 5) item.disabled = true
     }))
@@ -472,7 +472,7 @@ class ApiTaskStore implements ITaskStore {
 - **Option-set values come back as strings**: compare with `Number(record.getValue('status'))`.
 - **`onTasksUpdated` misses cell edits**: subscribe to the provider's `onRecordColumnValueChanged` or `onAfterRecordSaved`.
 - **Slots overwritten**: keep `columns.hooks.definitions` hooks at the default priority so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
-- **Ribbon hooks**: add them from `TaskGrid.DatasetControl`'s `onSetup` through `control.parts.observe('ribbon', …)` and `control.modules.observe('taskRuntime', …)`; the runtime does not exist yet in `onSetup`.
+- **Ribbon hooks**: add them from `TaskGrid.DatasetControl`'s `onSetup` through `control.ribbon.hooks` and `control.modules.observe('taskRuntime', …)`; the runtime does not exist yet in `onSetup`.
 - **Module column never shows**: a module column (`assignedto`, `TASK_CHECKLIST_COLUMN_NAME`…) shows only when a view lists it by name or the user adds it in Edit columns.
 - **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/base-controls/data`).
 - **AG Grid Enterprise**: the tree uses Enterprise modules; pass your license key with `createLicenseModule({ key })` in `TaskGrid.modules` in production.

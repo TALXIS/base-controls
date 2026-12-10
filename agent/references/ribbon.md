@@ -110,7 +110,7 @@ Mount events (`onStatusChanged`, `onDestroyed`, …) are on `ribbon.lifecycle.ev
 | `enableSave` | `true` | Adds **Save** while the provider is dirty. |
 | `enableDiscard` | `true` | Adds **Discard changes** while dirty. |
 
-It reloads on every selection change and when the dirty state flips, is disabled while the provider loads, aligns `'end'` inside a `Header.End`/`Footer.End` region, and puts its own commands first (ids in `DATASET_CONTROL_RIBBON_COMMAND_IDS`: `save`, `discard`, `refresh`; labels `ribbon.save`, `ribbon.discard`, `ribbon.refresh`). Reach its `IRibbon` with `control.parts.observe('ribbon', …)`, `control.parts.find('ribbon')` or `control.ribbon` (throws until drawn).
+It reloads on every selection change and when the dirty state flips, is disabled while the provider loads, aligns `'end'` inside a `Header.End`/`Footer.End` region, and puts its own commands first (ids in `DATASET_CONTROL_RIBBON_COMMAND_IDS`: `save`, `discard`, `refresh`; labels `ribbon.save`, `ribbon.discard`, `ribbon.refresh`). Hook it through `control.ribbon`, there from `onSetup` on whether drawn or not: its `hooks.commands` apply to every load of the drawn ribbon, `reload()` reloads it, and `services.observe('ribbon', …)` reaches the drawn `IRibbon`.
 
 ### Plain UI
 
@@ -238,10 +238,10 @@ const DealsRibbon = () => {
 
 To change a built-in DatasetControl command (in the DatasetControl's `onSetup`):
 ```tsx
-const onSetup = (control: IDatasetControl) => control.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(commands => {
+const onSetup = (control: IDatasetControl) => control.ribbon.hooks.commands.add(commands => {
     const refresh = commands.find(command => command.id === DATASET_CONTROL_RIBBON_COMMAND_IDS.refresh)
     if (refresh) refresh.icon = { name: 'Sync' }
-}))
+})
 ```
 
 To draw a static bar with no runtime:
@@ -261,7 +261,7 @@ const commands: IUiCommand[] = [
 - **`onLoad` is not re-run when it changes.** The ribbon reads the latest function only when it loads; call `reload()` after state it depends on changes.
 - **Ids drive the running state.** Two actions with the same `id` disable together; keep ids unique and stable.
 - **No `App` above it.** Like every runtime control, `Ribbon` throws without the PCF context and theme `App` provides.
-- **`DatasetControl.Ribbon` has no `onSetup`/`align` prop.** Use `control.parts.observe('ribbon', …)` from the DatasetControl's `onSetup`; alignment follows the header region.
+- **`DatasetControl.Ribbon` has no `onSetup`/`align` prop.** Use `control.ribbon.hooks` from the DatasetControl's `onSetup`; alignment follows the header region.
 - **Try again creates a new `IRibbon`.** Refs and listeners set in `onSetup` are set again; ones set elsewhere point at the destroyed ribbon.
 - **`placeholder` is not a ribbon piece.** Replace the loading state with `components.shimmer`.
 - **`iconOnly` set in a slot loses the label.** Only `icon.only` gets the label as tooltip; set `title: command.title ?? command.text` too.

@@ -3,7 +3,7 @@ import type { IUiCommand } from "@ui/slots";
 import type { IRibbonCommand } from "@controls/ribbon";
 import type { IDatasetControlStore } from "@controls/dataset-control/runtime/DatasetControlStore";
 import type { IDatasetControl } from "@controls/dataset-control/runtime/interfaces";
-import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/Ribbon";
+import { DATASET_CONTROL_RIBBON_COMMAND_IDS } from "@controls/dataset-control/adapters/ribbon/DatasetControlRibbon";
 import type { IPcfContext } from "@pcf/interfaces";
 import { HookRegistry, IRuntimeExecutor, IRuntimeLifecycle, IRuntimeLoading, IRuntimeNotifications, IRuntimePartMap, IRuntimeParts, ServiceRegistry, HOOK_PRIORITY } from "@core";
 import { ILabels, ILabelSet, Labels } from "@labels";
@@ -45,7 +45,7 @@ export class TaskRuntime implements ITaskRuntime {
         this._pcfContext = parameters.pcfContext;
         this._settings = new TaskSettings({ taskRuntime: this });
         this.services.observe('provider', provider => this._savingChains.attach(provider));
-        datasetControl.parts.observe('ribbon', ribbon => { ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.runtime); });
+        datasetControl.ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.runtime);
         datasetControl.modules.observe('userQueries', userQueries => {
             userQueries.saveWithView('sorting', () => this.getProvider().getSorting(), sorting => this.getProvider().setSorting(sorting));
             userQueries.saveWithView('filtering', () => this.getProvider().getFiltering(), filtering => this.getProvider().setFiltering(filtering));

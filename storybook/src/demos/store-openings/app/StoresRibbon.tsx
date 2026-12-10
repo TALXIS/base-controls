@@ -11,7 +11,7 @@ export const StoresRibbon = () => {
         stores.forEach(store => store.setValue('status', OPEN))
         await provider.save(stores)
         //the same selection now has other commands
-        await control.parts.get('ribbon').reload()
+        await control.ribbon.reload()
     }
 
     const onLoad = (): IRibbonCommand[] => {

@@ -1,5 +1,6 @@
 import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
 import { IEventSubscriber } from "@core";
+import type { IDatasetControl } from "../../runtime/interfaces";
 
 /** What the pagination raises. */
 export interface IPaginationEvents {
@@ -8,7 +9,7 @@ export interface IPaginationEvents {
 }
 
 export interface IPaginationParameters {
-    provider: IDataProvider;
+    datasetControl: IDatasetControl;
 }
 
 //what the provider reports past its count limit
@@ -47,15 +48,11 @@ export interface IPagination {
 
 export class Pagination implements IPagination {
     public readonly events: IEventEmitter<IPaginationEvents> = new EventEmitter<IPaginationEvents>();
-    private _provider: IInternalDataProvider;
-    private _providerUnsubscribes: (() => void)[];
+    private _datasetControl: IDatasetControl;
 
     constructor(parameters: IPaginationParameters) {
-        this._provider = parameters.provider as IInternalDataProvider;
-        this._providerUnsubscribes = [
-            this._provider.addEventListener('onNewDataLoaded', this._onPagingChanged),
-            this._provider.addEventListener('onLoading', this._onPagingChanged),
-        ];
+        this._datasetControl = parameters.datasetControl;
+        this._datasetControl.services.observe('provider', this._attachProvider);
     }
 
     public getPageNumber(): number {
@@ -113,11 +110,6 @@ export class Pagination implements IPagination {
         this._load(Math.min(Math.trunc(pageNumber), this._getHighestKnownPageNumber()));
     }
 
-    //the provider outlives the pagination
-    public destroy(): void {
-        this._providerUnsubscribes.forEach(unsubscribe => unsubscribe());
-    }
-
     private _load(pageNumber: number): void {
         const target = Math.max(1, pageNumber);
         if (target === this.getPageNumber() || this._provider.isLoading()) {
@@ -132,6 +124,10 @@ export class Pagination implements IPagination {
         return pageCount === undefined ? Infinity : Math.max(pageCount, this.getPageNumber());
     }
 
+    private get _provider(): IInternalDataProvider {
+        return this._datasetControl.provider as IInternalDataProvider;
+    }
+
     private get _paging() {
         return this._provider.getPaging();
     }
@@ -140,6 +136,14 @@ export class Pagination implements IPagination {
     private get _lastPageNumber(): number | undefined {
         return this.isPageCountLimited() ? undefined : this.getPageCount();
     }
+
+    private _attachProvider = (provider: IDataProvider): (() => void) => {
+        const unsubscribes = [
+            provider.addEventListener('onNewDataLoaded', this._onPagingChanged),
+            provider.addEventListener('onLoading', this._onPagingChanged),
+        ];
+        return () => unsubscribes.forEach(unsubscribe => unsubscribe());
+    };
 
     private _onPagingChanged = (): void => {
         this.events.dispatchEvent('onPagingChanged');

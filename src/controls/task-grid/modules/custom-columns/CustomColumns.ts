@@ -1,7 +1,7 @@
 import { HOOK_PRIORITY } from "@core";
 import { DatasetConstants, IAvailableColumnOptions, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
-import type { EditColumnsSession, IEditColumns } from "@controls/dataset-control/adapters/edit-columns";
+import type { EditColumnsSession } from "@controls/dataset-control/adapters/edit-columns";
 import { type LabelsOf } from "@labels";
 import type { ITaskDataProvider } from "../../runtime/provider";
 import type { ITaskRuntime } from "../../runtime";
@@ -75,7 +75,9 @@ export class CustomColumns implements ICustomColumns {
     public async load(): Promise<void> {
         this._columns = await this._store.loadColumns();
         this._taskRuntime.services.observe('provider', this._onProviderAvailable);
-        this._taskRuntime.datasetControl.parts.observe('editColumns', this._onEditColumnsAvailable);
+        const { editColumns } = this._taskRuntime.datasetControl;
+        editColumns.hooks.commands.add(this._addCommands, HOOK_PRIORITY.extension);
+        editColumns.hooks.columnCommands.add(this._addColumnCommands, HOOK_PRIORITY.extension);
     }
 
     public getColumns(): IColumn[] {
@@ -132,10 +134,6 @@ export class CustomColumns implements ICustomColumns {
         }
     };
 
-    private _onEditColumnsAvailable = (editColumns: IEditColumns): void => {
-        editColumns.hooks.commands.add(this._addCommands, HOOK_PRIORITY.extension);
-        editColumns.hooks.columnCommands.add(this._addColumnCommands, HOOK_PRIORITY.extension);
-    };
 
     private _addCommands = (commands: IUiCommand[], session: EditColumnsSession): void => {
         if (this._parameters.enableCreation) {

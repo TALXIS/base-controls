@@ -9,9 +9,8 @@ import { IColumnsPanelComponents } from "../../ui/edit-columns/panel";
 import { IColumnListComponents } from "../../ui/edit-columns/column-list";
 import type { IColumnsSelectorComponents } from "../../ui/edit-columns/selector";
 import { useDatasetControl, useDataProviderEvents } from "../root";
-import { useProvidePart } from "@controls/runtime-host";
 import { EDIT_COLUMNS_LABELS } from "./labels";
-import { EditColumns, IEditColumnsEvents } from "./EditColumns";
+import type { IEditColumnsEvents } from "./EditColumns";
 import { IEditColumnsSessionEvents } from "./EditColumnsSession";
 import { DatasetControlUi } from "../../ui";
 
@@ -41,9 +40,8 @@ const NO_COMPONENTS: IEditColumnsComponents = {};
 
 /** The button that opens the column editor, and the editor while it is open. */
 export const EditColumnsAdapter = (props: IEditColumnsAdapterProps) => {
-    const runtime = useDatasetControl();
+    const { editColumns } = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
-    const editColumns = useProvidePart(runtime, 'editColumns', () => new EditColumns({ datasetControl: runtime, provider }));
     const labels = useLabels(EDIT_COLUMNS_LABELS);
     const openErrorDialog = useOpenErrorDialog();
     const components = props.components ?? NO_COMPONENTS;

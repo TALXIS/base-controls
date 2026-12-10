@@ -76,7 +76,7 @@ export class Templates implements ITemplates {
         this._taskRuntime = taskRuntime;
         this.components = parameters.components ?? {};
         this._store = parameters.createStore(taskRuntime);
-        taskRuntime.datasetControl.parts.observe('ribbon', ribbon => { ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.templates); });
+        taskRuntime.datasetControl.ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.templates);
         taskRuntime.hooks.ribbonCommandUi.add(this._onRibbonCommandUi, HOOK_PRIORITY.module);
         taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
     }

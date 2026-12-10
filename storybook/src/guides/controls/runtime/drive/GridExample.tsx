@@ -25,13 +25,12 @@ const GridExample = () => {
     const onSetup = (control: IDatasetControl) => {
         setControl(control)
         control.lifecycle.events.addEventListener('onStatusChanged', rerender)
-        control.parts.observe('pagination', pagination => pagination.events.addEventListener('onPagingChanged', rerender))
+        control.pagination.events.addEventListener('onPagingChanged', rerender)
     }
 
     const isReady = control?.lifecycle.getStatus() === 'ready'
-    const pagination = control?.parts.find('pagination')
-    const summary = isReady && pagination
-        ? `${control!.getView()?.name}, page ${pagination.getPageNumber()} of ${pagination.getPageCount()}`
+    const summary = isReady
+        ? `${control!.getView()?.name}, page ${control!.pagination.getPageNumber()} of ${control!.pagination.getPageCount()}`
         : 'Loading...'
 
     const commands: ICommandBarItemProps[] = [
@@ -41,7 +40,7 @@ const GridExample = () => {
             control!.quickFind.setQuery('Contoso')
             control!.quickFind.search()
         } },
-        { key: 'next', text: 'Next page', iconProps: { iconName: 'Forward' }, disabled: !isReady || !pagination?.canMoveNext(), onClick: () => control!.pagination.moveNext() },
+        { key: 'next', text: 'Next page', iconProps: { iconName: 'Forward' }, disabled: !isReady || !control!.pagination.canMoveNext(), onClick: () => control!.pagination.moveNext() },
     ]
     const summaryItem: ICommandBarItemProps = { key: 'summary', onRender: () => <Text styles={{ root: { alignSelf: 'center', padding: '0 8px' } }}>{summary}</Text> }
 

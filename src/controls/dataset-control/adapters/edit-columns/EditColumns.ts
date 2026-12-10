@@ -1,4 +1,4 @@
-import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
+import { EventEmitter, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
 import type { IColumn } from "@talxis/client-libraries";
 import type { IUiCommand } from "@ui/slots";
 import { HookRegistry, IEventSubscriber, IHookPoint } from "@core";
@@ -13,7 +13,6 @@ export interface IEditColumnsEvents {
 
 export interface IEditColumnsParameters {
     datasetControl: IDatasetControl;
-    provider: IDataProvider;
 }
 
 /** A hook over the commands at the top of the column editor, which it adds to or changes in place. */
@@ -43,6 +42,10 @@ export interface IEditColumns {
     save(): Promise<void>;
     /** The edit in progress; there only while the editor is open. */
     getSession(): EditColumnsSession | undefined;
+    /** The commands at the top of the editor. */
+    getCommands(session: EditColumnsSession): IUiCommand[];
+    /** The commands of a chosen column, starting from Remove. */
+    getColumnCommands(column: IColumn, session: EditColumnsSession, removeCommand: IUiCommand): IUiCommand[];
     readonly hooks: IEditColumnsHooks;
 }
 
@@ -50,7 +53,6 @@ export interface IEditColumns {
 export class EditColumns implements IEditColumns {
     public readonly events: IEventEmitter<IEditColumnsEvents> = new EventEmitter<IEditColumnsEvents>();
     private _datasetControl: IDatasetControl;
-    private _provider: IDataProvider;
     private _session?: EditColumnsSession;
     public readonly hooks = {
         commands: new HookRegistry<EditColumnsCommandsHook>(),
@@ -59,7 +61,6 @@ export class EditColumns implements IEditColumns {
 
     constructor(parameters: IEditColumnsParameters) {
         this._datasetControl = parameters.datasetControl;
-        this._provider = parameters.provider;
     }
 
     public isOpen(): boolean {
@@ -71,7 +72,7 @@ export class EditColumns implements IEditColumns {
         if (this._session) {
             return;
         }
-        this._session = new EditColumnsSession({ provider: this._provider });
+        this._session = new EditColumnsSession({ provider: this._datasetControl.provider });
         this.events.dispatchEvent('onOpenChanged');
     }
 
@@ -86,7 +87,7 @@ export class EditColumns implements IEditColumns {
 
     public async save(): Promise<void> {
         //resolves without writing anything when the user keeps their unsaved changes
-        await (this._provider as IInternalDataProvider).executeWithUnsavedChangesBlocker(async () => {
+        await (this._datasetControl.provider as IInternalDataProvider).executeWithUnsavedChangesBlocker(async () => {
             this._session?.save();
             this.close();
             //the next mount restores the setup this one keeps as it goes

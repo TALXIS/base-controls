@@ -16,10 +16,9 @@ const GridExample = () => {
         },
     })
 
-    //the ribbon is a new part on every load
-    const onSetup = (control: IDatasetControl) => control.parts.observe('ribbon', ribbon => ribbon.hooks.commands.add(commands => {
+    const onSetup = (control: IDatasetControl) => control.ribbon.hooks.commands.add(commands => {
         commands.push(createExportCommand(control))
-    }))
+    })
 
     return <div>
         <DatasetControl.Root onLoad={async () => ({ provider: createInvoicesProvider() })} onSetup={onSetup}>

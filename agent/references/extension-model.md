@@ -37,7 +37,8 @@ import { EventEmitter } from '@talxis/base-controls/data'
 | Reach the provider, theme, columns, cells from code or a component | Runtime getters: `grid.provider`, `grid.cells`, `useGrid().columns` | 5 |
 | Reach what arrives after the runtime is built (AG Grid api, the chart) | Services: `grid.services.observe('gridApi', …)`, `useGridService('gridApi')` | 5 |
 | Share an object between your module's pieces | `services.provide(key, service, { onDestroy })` | 5 |
-| Reach a drawn piece (quick find, ribbon, grid, notifications) from outside | Parts: `control.parts.observe('quickFind', …)` | 6 |
+| Drive a DatasetControl piece (view switcher, ribbon, quick find, pagination, page size, Edit columns) | Runtime fields, there from `onSetup` on: `control.quickFind.setQuery(…)`, `control.ribbon.hooks.commands.add(…)` | 5 |
+| Reach a drawn piece (grid, notifications) from outside | Parts: `control.parts.observe('grid', …)` | 6 |
 | Expose a component of your own as reachable from outside | `useProvidePart(runtime, key, create)` + `declare module` part map entry | 6 |
 | React to something that happened (data loaded, command ran, status changed) | `x.events.addEventListener('on…', cb)` → returns remover | 7 |
 | Run your own code under the control's spinner + error dialog | `runtime.execute(operation, parameters)` | 7/8 |

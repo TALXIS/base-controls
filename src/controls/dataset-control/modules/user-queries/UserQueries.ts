@@ -53,7 +53,7 @@ export class UserQueries {
         this._datasetControl = datasetControl;
         this._store = store;
         this._commands = commands;
-        datasetControl.parts.observe('viewSwitcher', viewSwitcher => viewSwitcher.hooks.commands.add(this._addCommands, HOOK_PRIORITY.module));
+        datasetControl.viewSwitcher.hooks.commands.add(this._addCommands, HOOK_PRIORITY.module);
     }
 
     public get events(): IEventSubscriber<IUserQueriesEvents> {

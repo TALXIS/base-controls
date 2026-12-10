@@ -3361,12 +3361,15 @@ type IDatasetControlStore<TData = unknown> = IDatasetControlSingleViewStore | ID
 
 /** The views the switcher's onLoad returns, and switching between them. */
 interface IViewSwitcher {
+    /** What reaches the switcher after it is built: the drawn adapter's latest parameters. */
+    readonly services: IServiceRegistry<{ parameters: () => { enableSetDefault?: boolean } }>;
     /** The views of this mount, from the control's onLoad. */
     getViews(): IDatasetControlView[];
     /** undefined when the loaded view is not among the views. */
     getView(): IDatasetControlView | undefined;
     /** Loads the control for the view. */
     select(viewId: string): void;
+    /** Whether the drawn adapter offers Set as default; throws while none is drawn. */
     isSetDefaultEnabled(): boolean;
     /** Whether the view can be made the user's default. */
     canSetDefault(viewId: string): boolean;
@@ -3666,6 +3669,18 @@ interface IRibbon extends IRuntime {
     };
 }
 
+/** The control's ribbon: its own commands and hooks, applied to the drawn ribbon on every load. */
+interface IDatasetControlRibbon {
+    readonly hooks: {
+        /** The commands of every load of the drawn ribbon, after the control's own. */
+        readonly commands: IHookPoint<(commands: IRibbonCommand[]) => void>;
+    };
+    /** What reaches the control's ribbon after it is built: the ribbon DatasetControl.Ribbon draws and the drawn adapter's latest parameters. */
+    readonly services: IServiceRegistry<{ ribbon: IRibbon; parameters: () => { enableRefresh?: boolean; enableSave?: boolean; enableDiscard?: boolean } }>;
+    /** Loads the drawn ribbon's commands again; resolves at once while none is drawn. */
+    reload(): Promise<void>;
+}
+
 interface IRibbonProps {
     /** Called on init and on every reload(); the commands added through hooks.commands follow. */
     onLoad?: (ribbon: IRibbon) => IRibbonCommand[] | Promise<IRibbonCommand[]>;
@@ -3801,6 +3816,8 @@ interface IPagination {
 /** How many records a page holds, and which of them the page shows. */
 interface IPageSizeSwitcher {
     readonly events: IEventSubscriber<{ onChanged: () => void }>;
+    /** What reaches the switcher after it is built: the drawn adapter's latest parameters. */
+    readonly services: IServiceRegistry<{ parameters: () => { pageSizes?: number[] } }>;
     getPageSize(): number;
     getPageSizes(): number[];
     isLoading(): boolean;
@@ -3810,12 +3827,6 @@ interface IPageSizeSwitcher {
 
 /** The parts rendered inside the control, each there only while it is rendered. */
 interface IDatasetControlPartMap extends IRuntimePartMap {
-    viewSwitcher: IViewSwitcher;
-    ribbon: IRibbon;
-    quickFind: IQuickFind;
-    pagination: IPagination;
-    pageSizeSwitcher: IPageSizeSwitcher;
-    editColumns: IEditColumns;
     /** The grid in the body, while it is rendered. */
     grid: IGrid;
 }
@@ -3849,17 +3860,17 @@ type DatasetControlSurfacesHook = (surfaces: IDatasetControlSurface[]) => void;
 interface IDatasetControl<TData = unknown> extends IRuntime {
     /** The parts rendered inside the control. */
     readonly parts: IRuntimeParts<IDatasetControlPartMap>;
-    /** DatasetControl.ViewSwitcher; throws while it is not drawn, so read it from onReady on. */
+    /** Switches between the views; there from onSetup on, drawn or not. */
     readonly viewSwitcher: IViewSwitcher;
-    /** DatasetControl.Ribbon; throws while it is not drawn, so read it from onReady on. */
-    readonly ribbon: IRibbon;
-    /** DatasetControl.QuickFind; throws while it is not drawn, so read it from onReady on. */
+    /** The ribbon's hooks and the drawn ribbon; there from onSetup on, drawn or not. */
+    readonly ribbon: IDatasetControlRibbon;
+    /** Searches the provider; there from onSetup on, drawn or not. */
     readonly quickFind: IQuickFind;
-    /** DatasetControl.Pagination; throws while it is not drawn, so read it from onReady on. */
+    /** Moves the provider between its pages; there from onSetup on, drawn or not. */
     readonly pagination: IPagination;
-    /** DatasetControl.PageSizeSwitcher; throws while it is not drawn, so read it from onReady on. */
+    /** Sets how many records a page holds; there from onSetup on, drawn or not. */
     readonly pageSizeSwitcher: IPageSizeSwitcher;
-    /** DatasetControl.EditColumns; throws while it is not drawn, so read it from onReady on. */
+    /** Opens and saves the column editor; there from onSetup on, drawn or not. */
     readonly editColumns: IEditColumns;
     /** The modules the control loaded, by name. */
     readonly modules: { get(name: string): any; find(name: string): any; observe(name: string, callback: (module: any) => void | (() => void)): () => void };
@@ -6868,11 +6879,11 @@ interface IDatasetControlViewSwitcherAdapterProps {
     components?: IDatasetControlViewSwitcherComponents;
     /** What adds to the switcher, such as \`DatasetControl.UserQueries\`. */
     children?: React.ReactNode;
-    /** Offers Set as default for the views \`onLoad\`'s store listed; read once, at mount. */
+    /** Offers Set as default for the views \`onLoad\`'s store listed. */
     enableSetDefault?: boolean;
 }
 
-/** Props for \`DatasetControl.Ribbon\`; reach the ribbon through \`control.parts.get('ribbon')\`. */
+/** Props for \`DatasetControl.Ribbon\`; reach the ribbon through \`control.ribbon\`. */
 interface IDatasetControlRibbonProps extends Omit<IRibbonProps, 'onSetup' | 'align'> {
     /** Adds Refresh, which asks first when there are unsaved changes; defaults to \`true\`. */
     enableRefresh?: boolean;
@@ -7073,7 +7084,7 @@ interface IDatasetControlPageSizeSwitcherComponents {
 
 /** Props for \`DatasetControl.PageSizeSwitcher\`. */
 interface IDatasetControlPageSizeSwitcherAdapterProps {
-    /** The sizes the menu offers; read once, at mount. */
+    /** The sizes the menu offers. */
     pageSizes?: number[];
     /** Replacements for the switcher's slots. */
     components?: Partial<IDatasetControlPageSizeSwitcherComponents>;

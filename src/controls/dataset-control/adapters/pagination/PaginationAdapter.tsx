@@ -1,13 +1,10 @@
-import { useEffect } from "react";
 import { useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
 import { IPaginationComponents } from "../../ui/pagination";
-import { useDataProvider } from "../root";
-import { useProvidePart, useRuntime } from "@controls/runtime-host";
-import type { IDatasetControl } from "../../runtime";
+import { useDatasetControl } from "../root";
 import { useDatasetControlRegion } from "../region";
 import { PAGINATION_LABELS } from "./labels";
-import { Pagination, IPaginationEvents } from "./Pagination";
+import type { IPaginationEvents } from "./Pagination";
 import { DatasetControlUi } from "../../ui";
 
 /** Props for `DatasetControl.Pagination`. */
@@ -18,14 +15,12 @@ export interface IPaginationAdapterProps {
 
 /** Moves between the provider's pages. */
 export const PaginationAdapter = (props: IPaginationAdapterProps) => {
-    const provider = useDataProvider();
-    const pagination = useProvidePart(useRuntime<IDatasetControl>(), 'pagination', () => new Pagination({ provider }));
+    const { pagination } = useDatasetControl();
     const labels = useLabels(PAGINATION_LABELS);
     const { rerender } = useRerender();
     const region = useDatasetControlRegion();
 
     useEventEmitter<IPaginationEvents>(pagination.events, 'onPagingChanged', rerender);
-    useEffect(() => () => pagination.destroy(), []);
 
     const pageCount = pagination.getPageCount();
 

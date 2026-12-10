@@ -25,12 +25,13 @@ export { EMPTY_STATE_LABELS, EMPTY_STATE_LABELS_CS } from './adapters/empty-stat
 export { EDIT_COLUMNS_LABELS, EDIT_COLUMNS_LABELS_CS } from './adapters/edit-columns';
 export type { IDatasetControlRegion } from './adapters/region';
 export { useDatasetControlRegion } from './adapters/region';
-export type { IViewSwitcher, ViewSwitcherCommandsHook } from './adapters/view-switcher';
+export type { IViewSwitcher, ViewSwitcherCommandsHook, IViewSwitcherAdapterParameters, IViewSwitcherServiceMap } from './adapters/view-switcher';
 export { DATASET_CONTROL_RIBBON_COMMAND_IDS } from './adapters/ribbon';
 export { RIBBON_LABELS, RIBBON_LABELS_CS } from './adapters/ribbon';
+export type { IDatasetControlRibbon, IDatasetControlRibbonServiceMap, IDatasetControlRibbonAdapterParameters } from './adapters/ribbon';
 export type { IQuickFind, IQuickFindEvents } from './adapters/quick-find';
 export type { IPagination, IPaginationEvents } from './adapters/pagination';
-export type { IPageSizeSwitcher, IPageSizeSwitcherEvents, IDatasetControlRecordRange } from './adapters/page-size-switcher';
+export type { IPageSizeSwitcher, IPageSizeSwitcherEvents, IDatasetControlRecordRange, IPageSizeSwitcherAdapterParameters, IPageSizeSwitcherServiceMap } from './adapters/page-size-switcher';
 export type { IEditColumns, IEditColumnsEvents, EditColumnsCommandsHook, EditColumnsColumnCommandsHook, EditColumnsSession } from './adapters/edit-columns';
 export type {
     IDatasetControlUi, IDatasetControlHeader, IEditColumnsListColumn,

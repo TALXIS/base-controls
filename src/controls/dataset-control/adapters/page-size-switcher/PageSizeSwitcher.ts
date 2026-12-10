@@ -1,5 +1,6 @@
-import { EventEmitter, IDataProvider, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
-import { IEventSubscriber } from "@core";
+import { EventEmitter, IEventEmitter, IInternalDataProvider } from "@talxis/client-libraries";
+import { IEventSubscriber, IServiceRegistry, ServiceRegistry } from "@core";
+import type { IDatasetControl } from "../../runtime/interfaces";
 
 /** What the page size switcher raises. */
 export interface IPageSizeSwitcherEvents {
@@ -18,9 +19,19 @@ export interface IDatasetControlRecordRange {
 }
 
 export interface IPageSizeSwitcherParameters {
-    provider: IDataProvider;
+    datasetControl: IDatasetControl;
+}
+
+/** What a drawn `DatasetControl.PageSizeSwitcher` hands the switcher. */
+export interface IPageSizeSwitcherAdapterParameters {
     /** The sizes the menu offers; {@link DEFAULT_PAGE_SIZES} when left out. */
     pageSizes?: number[];
+}
+
+/** What reaches the switcher after it is built. */
+export interface IPageSizeSwitcherServiceMap {
+    /** The drawn adapter's latest parameters. */
+    parameters: () => IPageSizeSwitcherAdapterParameters;
 }
 
 /** The sizes the page size switcher offers unless it is given its own. */
@@ -32,9 +43,10 @@ const TOTAL_OVER_LIMIT = -1;
 export interface IPageSizeSwitcher {
     /** Subscribe to the switcher's events. */
     readonly events: IEventSubscriber<IPageSizeSwitcherEvents>;
+    readonly services: IServiceRegistry<IPageSizeSwitcherServiceMap>;
     /** How many records a page holds. */
     getPageSize(): number;
-    /** The sizes the menu offers. */
+    /** The sizes the drawn adapter offers; throws while none is drawn. */
     getPageSizes(): number[];
     /** Whether the provider is loading. */
     isLoading(): boolean;
@@ -46,12 +58,11 @@ export interface IPageSizeSwitcher {
 
 export class PageSizeSwitcher implements IPageSizeSwitcher {
     public readonly events: IEventEmitter<IPageSizeSwitcherEvents> = new EventEmitter<IPageSizeSwitcherEvents>();
-    private _provider: IInternalDataProvider;
-    private _pageSizes: number[];
+    public readonly services = new ServiceRegistry<IPageSizeSwitcherServiceMap>();
+    private _datasetControl: IDatasetControl;
 
     constructor(parameters: IPageSizeSwitcherParameters) {
-        this._provider = parameters.provider as IInternalDataProvider;
-        this._pageSizes = parameters.pageSizes ?? DEFAULT_PAGE_SIZES;
+        this._datasetControl = parameters.datasetControl;
     }
 
     public getPageSize(): number {
@@ -59,7 +70,7 @@ export class PageSizeSwitcher implements IPageSizeSwitcher {
     }
 
     public getPageSizes(): number[] {
-        return this._pageSizes;
+        return this.services.get('parameters')().pageSizes ?? DEFAULT_PAGE_SIZES;
     }
 
     public isLoading(): boolean {
@@ -99,6 +110,10 @@ export class PageSizeSwitcher implements IPageSizeSwitcher {
             return undefined;
         }
         return totalResultCount === TOTAL_OVER_LIMIT ? '5000+' : `${totalResultCount}`;
+    }
+
+    private get _provider(): IInternalDataProvider {
+        return this._datasetControl.provider as IInternalDataProvider;
     }
 
     private get _paging() {
