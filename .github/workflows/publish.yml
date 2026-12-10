@@ -71,7 +71,8 @@ jobs:
       - run: npm run build
       - run: npm publish --tag "$DIST_TAG"
       # The app it creates depends on the library version it carries itself
-      - name: Publish @talxis/create-base-controls
+      # Temporary name for the beta; the package names change with the full v2 release
+      - name: Publish create-base-controls
         working-directory: ./create
         run: |
           npm version --no-git-tag-version "$VERSION"

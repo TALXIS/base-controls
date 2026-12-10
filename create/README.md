@@ -1,16 +1,19 @@
-# @talxis/create-base-controls
+# create-base-controls
 
 Creates a Vite + React + TypeScript app on [`@talxis/base-controls`](https://www.npmjs.com/package/@talxis/base-controls),
 ready for a coding agent to build on.
 
+> **Temporary package.** This starter is published under this name only for the BaseControls v2 beta. With the full v2
+> release, BaseControls and its starter move to new package names, and this package will be deprecated.
+
 ```bash
-npm create @talxis/base-controls my-app
+npm create base-controls@beta my-app
 ```
 
 or
 
 ```bash
-npx @talxis/create-base-controls my-app
+npx create-base-controls@beta my-app
 ```
 
 ## What you get

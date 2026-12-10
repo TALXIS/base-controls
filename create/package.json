@@ -1,7 +1,7 @@
 {
-  "name": "@talxis/create-base-controls",
+  "name": "create-base-controls",
   "version": "0.0.1",
-  "description": "Creates a Vite + React app on @talxis/base-controls, with the coding-agent skill installed.",
+  "description": "Creates a Vite + React app on @talxis/base-controls, with the coding-agent skill installed. Temporary: the package names change with the full v2 release.",
   "repository": {
     "type": "git",
     "url": "https://github.com/TALXIS/base-controls.git",

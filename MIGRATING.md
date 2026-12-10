@@ -16,6 +16,8 @@ npm install @talxis/base-controls@beta
 npx base-controls-agent
 ```
 
+The beta is published as `@talxis/base-controls`. With the full v2 release the package moves to a new name.
+
 The second command installs the base-controls skill for Claude Code (`.claude/skills/base-controls`) and points every
 other agent at it from `AGENTS.md`. Then ask your agent:
 

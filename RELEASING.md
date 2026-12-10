@@ -6,8 +6,9 @@ publishes it to npm under the right dist-tag and, for a new latest version, rede
 [Storybook](https://talxis.github.io/base-controls/). You never edit `package.json`'s version; the workflow takes it
 from the release tag.
 
-The same release publishes [`@talxis/create-base-controls`](./create) at the same version and dist-tag, so
-`npm create @talxis/base-controls` always scaffolds an app on the library it shipped with.
+The same release publishes [`create-base-controls`](./create) at the same version and dist-tag, so
+`npm create base-controls` always scaffolds an app on the library it shipped with. The names are temporary: with the
+full v2 release the library and the starter move to new package names, and these packages are deprecated.
 
 ## Versioning
 
