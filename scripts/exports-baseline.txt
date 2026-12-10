@@ -41,6 +41,7 @@
 . DATE_TIME_LABELS value
 . DATE_TIME_LABELS_CS value
 . DEFAULT_COLUMN_WIDTH value
+. DEFAULT_DURATION_OPTIONS value
 . DEFAULT_MAX_COMPACT_WIDTH value
 . DEFAULT_PAGE_SIZES value
 . DEPENDENCIES_LABELS value
@@ -1220,6 +1221,7 @@
 . VIEW_SWITCHER_LABELS_CS value
 . ViewSwitcherItemsHook type
 . VirtualDatasetControlEntry both
+. WORKING_DAY_DURATION_OPTIONS value
 . WrapCompactProvider value
 . XrmForm value
 . XrmFormComponentsContext value
