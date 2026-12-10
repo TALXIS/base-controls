@@ -1,15 +1,17 @@
 import ts from 'typescript';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ENTRIES = {
     '.': 'src/index.ts',
     './data': 'src/data/client-libraries/index.ts',
 };
 
-const configPath = path.resolve('tsconfig.json');
+const configPath = path.join(ROOT, 'tsconfig.json');
 const config = ts.getParsedCommandLineOfConfigFile(configPath, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => { } });
-const program = ts.createProgram(Object.values(ENTRIES).map(entry => path.resolve(entry)), { ...config.options, noEmit: true });
+const program = ts.createProgram(Object.values(ENTRIES).map(entry => path.join(ROOT, entry)), { ...config.options, noEmit: true });
 const checker = program.getTypeChecker();
 
 const kindOf = (symbol) => {
@@ -21,7 +23,7 @@ const kindOf = (symbol) => {
 
 const lines = [];
 for (const [entry, file] of Object.entries(ENTRIES)) {
-    const source = program.getSourceFile(path.resolve(file));
+    const source = program.getSourceFile(path.join(ROOT, file));
     const moduleSymbol = checker.getSymbolAtLocation(source);
     for (const symbol of checker.getExportsOfModule(moduleSymbol)) {
         lines.push(`${entry} ${symbol.getName()} ${kindOf(symbol)}`);
