@@ -144,7 +144,7 @@ A failing module fails the mount (status `failed`); modules already loaded are d
 
 ### Notifications
 
-`<RuntimeHost.NotificationBar components? />` provides the `notifications` part on the nearest runtime and draws its messages (`NotificationMessageBar`). Each bar owns its messages: a bar drawn anew starts empty.
+`<RuntimeHost.NotificationBar components? />` draws the messages of the nearest runtime's `notifications` (`NotificationMessageBar`), those added before it is drawn included. The messages belong to the runtime: a remount starts empty.
 
 `IRuntimeNotifications`: `add(message) => remove`, `remove(id)`, `getMessages()` (in order added), `events.onNotificationsChanged()`.
 
@@ -369,6 +369,6 @@ const [control, setControl] = React.useState<IDatasetControl>()
 - **A render error is retried with the same runtime.** **Try again** after a failed init remounts (new runtime); after an error thrown while drawing, it only redraws the children.
 - **Notification `text` is HTML.** Escape anything you did not write.
 - **Nested hosts.** `useRuntime()` returns the *nearest* host's runtime; inside a Grid inside a DatasetControl you get the grid. Use the control's own accessor (`useDatasetControl()`) to reach an outer one. A child host mounting while its parent is `rendering` holds the parent's `ready` until the child is ready, failed or gone; a failing child shows its own error and the parent still gets ready.
-- **One bar per runtime.** A second `RuntimeHost.NotificationBar` in the same host replaces the first's `notifications` part.
+- **Every bar draws every message.** A second `RuntimeHost.NotificationBar` in the same host shows the same messages again.
 - **Synchronous `onInit`** is ready before the first paint, so the placeholder never shows; that is intended.
 - **Module names are unique per runtime.** Listing the same `name` twice fails the mount.

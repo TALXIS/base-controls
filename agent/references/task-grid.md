@@ -66,7 +66,7 @@ ReactDOM.render(<App><Plan /></App>, document.getElementById('root'))
 
 ## API
 
-### `TaskGrid.DatasetControl` (`ITaskDatasetControlProps`)
+### `TaskGrid.DatasetControl` (`React.ComponentProps<typeof TaskGrid.DatasetControl>`)
 
 Takes every `DatasetControl` prop (`height`, `stateKey`, `onSetup`, `onReady`, `components`…; see `dataset-control.md`) except `onLoad` and `modules`, which it replaces.
 
@@ -79,7 +79,7 @@ Takes every `DatasetControl` prop (`height`, `stateKey`, `onSetup`, `onReady`, `
 | `enableDeletion` | `boolean` | `false` | Delete in the ribbon, `tasks.delete` |
 | `defaultCreatePosition` | `'first' \| 'last'` | `'first'` | Where a task created without `position` goes among its siblings |
 
-Namespace parts: `TaskGrid.DatasetControl.Ribbon` (`IControlRibbonProps` = `IRibbonProps`; New / Edit / Delete / Refresh), `TaskGrid.DatasetControl.Settings`, `TaskGrid.DatasetControl.PageSizeSwitcher` (always disabled: every task loads at once).
+Namespace parts: `TaskGrid.DatasetControl.Ribbon` (the props of `DatasetControl.Ribbon`; New / Edit / Delete / Refresh), `TaskGrid.DatasetControl.Settings`, `TaskGrid.DatasetControl.PageSizeSwitcher` (always disabled: every task loads at once).
 
 ### `ITaskGridLoadResult`
 
@@ -119,7 +119,7 @@ Namespace parts: `TaskGrid.TreeCell`, `TaskGrid.ExpansionHeader`, `TaskGrid.Task
 ### `ITaskRuntime` (from `useTaskRuntime()`, `onLoad`, or `datasetControl.modules.get('taskRuntime')`)
 
 ```ts
-interface ITaskRuntime extends IRuntime {           //lifecycle, loading, executor, notifications, parts
+interface ITaskRuntime extends IRuntime {           //lifecycle, loading, executor, notifications
     readonly tasks: ITaskActions
     readonly savingChains: ITaskSavingChains
     readonly settings: ITaskSettings                 //the toggles TaskGrid.DatasetControl.Settings shows
@@ -277,7 +277,7 @@ IDependenciesStore   { loadDependencies(taskIds): ITaskDependency[]; createDepen
 | Hook point | Signature | Notes |
 |---|---|---|
 | `taskRuntime.hooks.ribbonCommandUi` | `(command: IUiCommand) => void` | Mutate `disabled`, `text`, `iconName`, `commands` of ribbon items |
-| `ribbon.hooks.commands` (DatasetControl part `'ribbon'`) | `(commands: ICommand[]) => void` | Push `{ id, label, icon: { name }, disabled?, onExecute }` |
+| `control.ribbon.hooks.commands` (the DatasetControl's ribbon) | `(commands: IRibbonCommand[]) => void` | Push `{ id, label, icon: { name }, disabled?, onExecute }` |
 | `grid.cells.hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, { record, columnName }) => void` | Row commands on `TASK_COMMANDS_COLUMN_KEY` |
 | `grid.cells.hooks.theme` | `(builder, { record, columnName }) => void` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')` |
 | `grid.columns.hooks.definitions` | `(colDefs: ColDef[]) => void` | At the default priority it runs after the tree's own |
@@ -289,7 +289,7 @@ IDependenciesStore   { loadDependencies(taskIds): ITaskDependency[]; createDepen
 
 ### Slots
 
-Cell slots go into `colDef.cellRendererParams.components` from a `columns.hooks.definitions` hook at the default priority:
+Cell slots go into `colDef.cellRendererParams.components` from a `columns.hooks.definitions` hook at the default priority. The components types are not exported: type one as `React.ComponentProps<typeof TaskGrid.PercentCompleteCell>['components']`.
 
 | Cell (column) | Components type | Slots |
 |---|---|---|
@@ -302,7 +302,7 @@ Module slots (`components` of the factory):
 
 | Module | Key | Slots |
 |---|---|---|
-| Lookup many | `cell` | `onRender({ className, rootRef, children })`, `onRenderPill(IPillProps)`, `onRenderOverflow({ className, count, list? })`, `onRenderOverflowList(HTMLAttributes)` |
+| Lookup many | `cell` | `onRender({ className, rootRef, children })`, `onRenderPill(props)` (the props of `TaskGrid.LookupMany.Ui.Pill`), `onRenderOverflow({ className, count, list? })`, `onRenderOverflowList(HTMLAttributes)` |
 | | `editor` | `onRender(ISelectRenderProps)`, `onRenderPill`, `onRenderOption({ reference, text })` |
 | | `editorPopup` | `onRender({ className, rootRef, children })` |
 | | `filter` | `Partial<IFilterComponents>`: `onRenderContainer`, `onRenderOperator`, `onRenderValue`, `onRenderText`, `callout`, `select`, `buttons` |
@@ -312,7 +312,7 @@ Module slots (`components` of the factory):
 | Dependencies | `count` | `onRender`, `onRenderIcon({ className })`, `onRenderArrow({ className, direction: 'predecessors' \| 'successors' })`, `onRenderCount({ className, count })` |
 | Settings | (prop) | `onRender({ className, text, isCompact, commands: IUiCommand[], disabled?, onMenuOpen? })` |
 
-`IPillProps { reference, onOpen?, onRemove?, removeText?, color?, className?, components? }`; `TaskGrid.LookupMany.Ui.Pill` takes `components={{ onRenderLabel }}`. A slot's default is a leaf under the module's `Ui`, such as `TaskGrid.LookupMany.Ui.Pills.Overflow`, `TaskGrid.LookupMany.Ui.Select.Option`, `TaskGrid.Templates.Ui.RecordSelector.List.Record`, `TaskGrid.TaskChecklist.Ui.Progress.Text` and `TaskGrid.Dependencies.Ui.Count.Arrow`.
+`React.ComponentProps<typeof TaskGrid.LookupMany.Ui.Pill>`: `{ reference, onOpen?, onRemove?, removeText?, color?, className?, components? }`; `TaskGrid.LookupMany.Ui.Pill` takes `components={{ onRenderLabel }}`. A slot's default is a leaf under the module's `Ui`, such as `TaskGrid.LookupMany.Ui.Pills.Overflow`, `TaskGrid.LookupMany.Ui.Select.Option`, `TaskGrid.Templates.Ui.RecordSelector.List.Record`, `TaskGrid.TaskChecklist.Ui.Progress.Text` and `TaskGrid.Dependencies.Ui.Count.Arrow`.
 
 ### Writing a module of your own
 
@@ -398,7 +398,7 @@ To colour cells and replace the % done bar (grid `onSetup`):
 const onSetup = (grid: IGrid) => {
     grid.columns.hooks.definitions.add(colDefs => {
         const done = colDefs.find(colDef => colDef.colId === 'done')
-        const components: IPercentCompleteCellComponents = {
+        const components: React.ComponentProps<typeof TaskGrid.PercentCompleteCell>['components'] = {
             progress: { onRender: props => <ProgressIndicator className={props.className} barHeight={5} percentComplete={props.percent / 100} /> },
         }
         if (done) done.cellRendererParams = { ...done.cellRendererParams, components }

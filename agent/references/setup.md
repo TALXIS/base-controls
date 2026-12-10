@@ -76,15 +76,14 @@ Wrap the whole application in `App` once. It gives every control below it the PC
 
 | Prop | Type | Without it |
 |---|---|---|
-| `context` | `ComponentFramework.Context<any>` | A sample context with stand-ins for the host (`state-and-layout.md`). A context you pass keeps its own surfaces; any it lacks gets a stand-in |
-| `userSettings` | `{ lcid?: number; formatInfoCultureName?: string }` | `1033` and `'en-US'`. The culture dates, numbers and money are formatted in; ignored when `context` is given |
+| `userSettings` | `{ lcid?: number; formatInfoCultureName?: string }` | `1033` and `'en-US'`. The culture dates, numbers and money are formatted in. `App` builds a PCF context with stand-ins for the host from it (`state-and-layout.md`); a PCF uses `PcfRoot` |
 | `stateStore` | `IStateStore` | A new in-memory `StateStore` for this `App` (`state-and-layout.md`) |
-| `labels` | `Labels` | English. Laid over the defaults; keys it leaves out stay English (`localization.md`) |
+| `labels` | `{ labels: Labels }` or `{ service: LabelsService }` | English. Laid over the defaults; keys it leaves out stay English (`localization.md`) |
 | `appTheme` | `ITheme` | The Fluent theme above it, else the default theme. Every control, menu, panel and dialog draws in it (`theming.md`) |
 | `className` | `string` | Put on the `div` `App` paints in the application theme |
 | `children` | `ReactNode` | |
 
-`App` is `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`. `PcfRoot` renders it for a PCF (`pcf.md`).
+`App` is `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`. `PcfRoot` renders the same layers for a PCF, the host's context through `PcfHostContextProvider` (`pcf.md`).
 
 ### The providers inside `App`
 
@@ -92,7 +91,8 @@ Each is exported on its own. Use one inside the app when only part of a page nee
 
 | Provider | Props | Inside an app, for | Without one above a control |
 |---|---|---|---|
-| `PcfContextProvider` | `context?: ComponentFramework.Context<any>`, `userSettings?: { lcid?: number; formatInfoCultureName?: string }`, `children` | Part of a page formatting values in another culture | The control throws `This component must be rendered within PcfContext.Provider.` |
+| `PcfContextProvider` | `userSettings?: { lcid?: number; formatInfoCultureName?: string }`, `children` | Part of a page formatting values in another culture | The control throws `This component must be rendered within PcfContext.Provider.` |
+| `PcfHostContextProvider` | `context: ComponentFramework.Context<any>`, `children` | A tree drawn with a host's PCF context; `PcfRoot` renders it (`pcf.md`) | as above |
 | `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), any `div` attribute, `ref` | An area whose menus and dialogs draw in another application theme; `ThemeProvider` is enough for an area's own look | The control throws `Base Controls need an AppThemeProvider above them` |
 | `StateProvider` | `store?: IStateStore`, `children` | A part that keeps its state in a store of its own, such as a parent's scope | Every control shares one page-wide in-memory `StateStore` |
 | `LabelsProvider` | `labels: Labels` **or** `service: LabelsService`, `children` | One control or area with other wording or in another language | English defaults |
@@ -107,13 +107,13 @@ To run the controls in a Power Apps PCF control (`PcfRoot`, `PcfEntry`, `createP
 
 **To use the Gantt chart:**
 ```tsx
-import { createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskDatasetControlProps, TaskGrid } from '@talxis/base-controls'
+import { createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, TaskGrid } from '@talxis/base-controls'
 import { createLibraryModule, TaskGantt } from '@talxis/base-controls/gantt'
 
 //createLibraryModule is the MIT build; createProLibraryModule takes a PRO build
 const ganttModules = [createLibraryModule()]
 
-const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskGrid.DatasetControl onLoad={props.onLoad} height='500px'>
+const Plan = (props: { onLoad: (taskRuntime: ITaskRuntime) => Promise<ITaskGridLoadResult> }) => <TaskGrid.DatasetControl onLoad={props.onLoad} height='500px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={60}>
             <TaskGrid.Root modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
@@ -135,6 +135,6 @@ const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskGri
 - **"Hooks can only be called inside of the body of a function component"** when the library is linked locally: two copies of React. Link the host's `react`/`react-dom` into the library (`npm link <path-to-react> <path-to-react-dom>`).
 - **Two copies of `@talxis/client-libraries`** (an own install beside the library's) break `instanceof` and shared caches. Import from `@talxis/base-controls/data` and do not install it yourself: `npm ls @talxis/client-libraries`.
 - **Gantt from the root import** does not exist: import `TaskGantt` and its modules from `@talxis/base-controls/gantt`, and add `createLibraryModule()` (or `createProLibraryModule`) to `TaskGantt`'s `modules`.
-- **`window.Xrm` appears out of nowhere.** Without `window.Xrm`, the first `App` or `PcfContextProvider` to render assigns a stand-in `window.Xrm`, even when handed a `context`. Its `WebApi`, `openForm` and `navigateTo` throw. Do not detect "running in Power Apps" with `!!window.Xrm` after `App` has rendered; decide before rendering.
+- **`window.Xrm` appears out of nowhere.** Without `window.Xrm`, the first `App` or `PcfContextProvider` to render assigns a stand-in `window.Xrm`. Its `WebApi`, `openForm` and `navigateTo` throw. Do not detect "running in Power Apps" with `!!window.Xrm` after `App` has rendered; decide before rendering.
 - **Controls keep what they mounted with.** Theme, culture and labels are read at mount; change them and remount the control with a new `key`.
 - **`onLoad` creates the provider on every load.** Keep the rows outside `onLoad`; a `DatasetControl` destroys the provider it returned on unmount and reload unless `destroyProviderOnUnmount={false}`.

@@ -58,8 +58,8 @@ export const BILLABLE_OPTIONS = [
 
 /** The same two answers with no colour of their own, which is what a cell draws as plain text. */
 export const APPROVED_OPTIONS = [
-    { Value: 0, Label: 'Pending' },
-    { Value: 1, Label: 'Approved' },
+    { Value: 0, Label: 'Pending', Color: '' },
+    { Value: 1, Label: 'Approved', Color: '' },
 ]
 
 /**

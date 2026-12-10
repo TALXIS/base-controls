@@ -156,7 +156,7 @@ Metadata defaults filled in when you leave them out: editable (`IsValidForUpdate
 |---|---|---|
 | `useDataProvider()` | `() => IDataProvider` | The provider of the enclosing `DatasetControl`; throws outside one |
 | `useDataProviderEvents(events)` | `(Array<keyof IDataProviderEventListeners>) => IDataProvider` | Same, and re-renders on each event; `events` read once at mount |
-| `useDatasetControl<TData>()` | `() => IDatasetControl<TData>` | The control: `provider`, `getView()`, `reload()`, `parts` |
+| `useDatasetControl<TData>()` | `() => IDatasetControl<TData>` | The control: `provider`, `getView()`, `reload()`, its parts (`ribbon`, `quickFind`, …) |
 | `useEventEmitter(emitter, event \| events, callback)` | | Subscribe to any provider (or emitter) in a component; unsubscribes on unmount |
 | `createMemoryRecord({ columns, data, metadata, save? })` | `=> IRecord` | One record in memory, for a `Form`; `save(record)` runs before the in-memory commit and blocks it on `success: false` |
 | `getSelectedOptions(value, column)` | `=> ISelectedOption[]` | `{ label, value, color? }` |

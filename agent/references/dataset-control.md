@@ -6,11 +6,11 @@
 
 ```ts
 import {
-    Grid, DatasetControl, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule, useDatasetControlRegion, useDatasetControlHeader, useCompact, useControlStateStore, createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule, App, StateStore, LabelsProvider, WrapCompactProvider, Panel, Map,
+    Grid, DatasetControl, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule, useDatasetControlRegion, useDatasetControlHeader, useCompact, useControlStateStore, createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule, App, StateStore, LabelsProvider, WrapCompactProvider, Panel, Map, DATASET_CONTROL_RIBBON_COMMAND_IDS,
 } from '@talxis/base-controls'
 import type {
     IDatasetControl, IDatasetControlStore, IDatasetControlViewsStore, IDatasetControlView, IDatasetControlViewDefinition,
-    IDatasetControlModule, IDatasetControlComponents, IUserQueriesStore, IUserQueryView, IStateDictionary, IRibbon, IRibbonCommand,
+    IDatasetControlModule, IDatasetControlComponents, IUserQueriesStore, IUserQueryView, IStateDictionary, IRibbon, IRibbonCommand, IDatasetControlRibbon,
 } from '@talxis/base-controls'
 import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/base-controls/data'
 ```
@@ -179,7 +179,7 @@ Regions: `DatasetControl.Header` (`.Start`, `.End`), `.Body`, `.Footer` (`.Start
 | Part | Props (besides `components`) | Runtime field |
 |---|---|---|
 | `DatasetControl.ViewSwitcher` | `enableSetDefault?: boolean`, `children` (e.g. `UserQueries`) | `viewSwitcher`: `getViews()`, `getView()`, `select(id)`, `isSetDefaultEnabled()`, `canSetDefault(id)`, `setDefault(id)`, `hooks.commands` |
-| `DatasetControl.Ribbon` | every `IRibbonProps` except `onSetup`/`align`: `onLoad(ribbon)`, `onReady`, `disabled`, `className`; plus `enableSave`, `enableDiscard`, `enableRefresh` (all default `true`) | `ribbon`: `hooks.commands` (after the control's own Save, Discard and Refresh, on every load), `reload()`, `services` (`ribbon`: the drawn `IRibbon`) |
+| `DatasetControl.Ribbon` | every `IRibbonProps` except `onSetup`/`align`: `onLoad(ribbon)`, `onReady`, `disabled`, `className`; plus `enableSave`, `enableDiscard`, `enableRefresh` (all default `true`) | `ribbon` (`IDatasetControlRibbon`): `hooks.commands` (after the control's own Save, Discard and Refresh, on every load), `reload()`, `services` (`ribbon`: the drawn `IRibbon`; `parameters`: the drawn adapter's latest props) |
 | `DatasetControl.QuickFind` | – | `quickFind`: `getQuery()`, `setQuery(q)`, `search()`, `clear()`, `getColumns()`, `isLikeQuery()`, `events.onQueryChanged` |
 | `DatasetControl.EditColumns` | – | `editColumns`: `open()`, `close()`, `save()`, `isOpen()`, `getSession()`, `events.onOpenChanged`, `hooks.commands`, `hooks.columnCommands` |
 | `DatasetControl.Pagination` | – | `pagination`: `getPageNumber()`, `getPageCount()`, `isPageCountLimited()`, `isLoading()`, `canMovePrevious/Next/Last()`, `moveFirst/Previous/Next/Last()`, `moveTo(n)`, `events.onPagingChanged` |

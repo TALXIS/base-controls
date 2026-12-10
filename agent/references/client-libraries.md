@@ -26,7 +26,7 @@ yours. Never write your own formatting: no `Intl.NumberFormat`, `toLocaleString`
 | A React component inside `App` (anything inside the app) | `const { formatting } = usePcfContext()` from `@talxis/base-controls` |
 | A record's own value, the way the grid and form show it | `record.getFormattedValue('amount')` |
 | A data provider (in `onLoad`, a hook, a module) | `provider.getFormatting()` |
-| Outside React and providers (a script, a test) | `getFormatting({ formatInfoCultureName: 'cs-CZ', locale: 'cs-CZ' })` from `@talxis/client-libraries`; `PcfContextFactory.createContext({ userSettings })` for a whole context |
+| Outside React and providers (a script, a test) | `getFormatting({ formatInfoCultureName: 'cs-CZ', locale: 'cs-CZ' })` from `@talxis/client-libraries`; `createPcfContext({ userSettings })` for a whole context |
 
 `usePcfContext()` throws outside `App` (or a `PcfContextProvider`). Pass `usePcfContext().formatting` as `formatting` to a
 `MemoryDataProvider` or `FetchXmlDataProvider` so its records format in the same culture as the rest of the app

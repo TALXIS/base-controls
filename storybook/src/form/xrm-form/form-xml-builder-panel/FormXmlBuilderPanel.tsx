@@ -558,13 +558,13 @@ export const FormXmlBuilderPanel = ({
         applyFormXmlUpdate((formXml) =>
             updateSectionInFormXml(formXml, dialog.tabIndex, dialog.columnIndex, dialog.sectionIndex, (current) => ({
                 ...current,
-                labelwidth: String(parsedValue),
+                labelwidth: parsedValue,
             }))
         )
         setSectionLabelWidthDialog(null)
     }
 
-    const openSectionColumnsDialog = (tabIndex: number, columnIndex: number, sectionIndex: number, currentValue: string | undefined) => {
+    const openSectionColumnsDialog = (tabIndex: number, columnIndex: number, sectionIndex: number, currentValue: number | undefined) => {
         setSectionColumnsDialog({
             tabIndex,
             columnIndex,
@@ -592,7 +592,7 @@ export const FormXmlBuilderPanel = ({
         applyFormXmlUpdate((formXml) =>
             updateSectionInFormXml(formXml, dialog.tabIndex, dialog.columnIndex, dialog.sectionIndex, (current) => ({
                 ...current,
-                columns: "1".repeat(parsedValue),
+                columns: Number("1".repeat(parsedValue)),
             }))
         )
         setSectionColumnsDialog(null)
@@ -1084,7 +1084,7 @@ export const FormXmlBuilderPanel = ({
                                     applyFormXmlUpdate((formXml) =>
                                         updateSectionInFormXml(formXml, selected.tabIndex, selected.columnIndex, selected.sectionIndex, (current) => ({
                                             ...current,
-                                            labelwidth: String(preset),
+                                            labelwidth: preset,
                                         }))
                                     )
                                     closeContextMenu()
@@ -1114,7 +1114,7 @@ export const FormXmlBuilderPanel = ({
                                     applyFormXmlUpdate((formXml) =>
                                         updateSectionInFormXml(formXml, selected.tabIndex, selected.columnIndex, selected.sectionIndex, (current) => ({
                                             ...current,
-                                            columns: "1".repeat(preset),
+                                            columns: Number("1".repeat(preset)),
                                         }))
                                     )
                                     closeContextMenu()
@@ -1261,7 +1261,7 @@ export const FormXmlBuilderPanel = ({
                                         selected.cellIndex,
                                         (cell) => ({
                                             ...cell,
-                                            colspan: String(preset),
+                                            colspan: preset,
                                         })
                                     )
                                 )
@@ -1309,7 +1309,7 @@ export const FormXmlBuilderPanel = ({
                                         selected.cellIndex,
                                         (cell) => ({
                                             ...cell,
-                                            rowspan: String(preset),
+                                            rowspan: preset,
                                         })
                                     )
                                 )
@@ -1496,12 +1496,8 @@ export const FormXmlBuilderPanel = ({
         setDragOverId(String(event.active.id))
         setDragOverSide("before")
         const activatorEvent = event.activatorEvent
-        dragStartPointerYRef.current = activatorEvent && "clientY" in activatorEvent
-            ? activatorEvent.clientY
-            : null
-        dragStartPointerXRef.current = activatorEvent && "clientX" in activatorEvent
-            ? activatorEvent.clientX
-            : null
+        dragStartPointerYRef.current = activatorEvent instanceof MouseEvent ? activatorEvent.clientY : null
+        dragStartPointerXRef.current = activatorEvent instanceof MouseEvent ? activatorEvent.clientX : null
         const activeParts = parseDragId(event.active.id)
         if (activeParts[0] !== "tab") return
 

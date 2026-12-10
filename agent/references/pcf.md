@@ -8,12 +8,12 @@ Every control runs inside Power Apps as a PCF (Power Apps Component Framework) c
 import {
     PcfRoot, IPcfRootProps, PcfEntry, IPcfEntryInputs, IPcfEntryParameters, createPcfFrame, IPcfFrameProps, PcfFrameHost,
     PcfDatasetBindingEntry, IPcfDatasetBindingEntryInputs, createPcfDatasetBindingFrame, PcfDatasetBindingGrid, IPcfDatasetBindingGridInputs,
-    IPcfDatasetBindingGridParameters, POWER_APPS_GRID_BODY, createPowerAppsInlineRibbonModule, IPcfDatasetBindingConfig,
+    IPcfDatasetBindingGridParameters, POWER_APPS_GRID_BODY, createInlineRibbonModule, IInlineRibbonParameters, IPcfDatasetBindingConfig,
     PcfFieldBindingEntry, IPcfFieldBindingEntryInputs, createPcfFieldBindingFrame, PcfFieldBindingGrid,
     IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScriptParameters,
     PcfDatasetControlGrid, createPcfDatasetControlGridModules, IPcfDatasetControlGridParameters,
     PcfXrmFormEntry, IPcfXrmFormEntryInputs, IPcfXrmFormEntryRenderProps, IFormConfig, ISaveResponse,
-    App, IAppProps, PcfContextProvider, PcfContextFactory, usePcfContext, IPcfContext, IControl,
+    App, IAppProps, PcfContextProvider, PcfHostContextProvider, createPcfContext, usePcfContext, IPcfContext, IControl, LabelsProvider,
 } from '@talxis/base-controls'
 ```
 
@@ -109,18 +109,18 @@ export class Note extends PcfEntry<IInputs, INoteFrameProps> implements Componen
 
 ### `PcfRoot`
 
-`<PcfRoot context={context} state? className?>{children}</PcfRoot>` renders `App` (`setup.md`) with what the PCF was handed, and draws `children` in the host's theme:
+`<PcfRoot context={context} state? className?>{children}</PcfRoot>` renders the layers of `App` (`setup.md`) with what the PCF was handed, and draws `children` in the host's theme:
 
 | `App` prop or layer | From |
 |---|---|
-| `context` | the PCF context; `usePcfContext()` returns it with `formatting` added |
+| `context` | the PCF context, through `PcfHostContextProvider`; `usePcfContext()` returns it with `formatting` added |
 | `stateStore` | `new StateStore({ state })` over the dictionary `init` got; without `state`, a new in-memory store |
 | `appTheme` | `context.fluentDesignLanguage.applicationTheme` when the host hands one, else the default theme (menus, dialogs, panels) |
 | `labels` | `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`; a key the resx lacks comes back as the key and is skipped (English stays) |
 | `className` | `PcfRoot`'s `className` |
 | `ThemeContext theme`, inside `App` | `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()`: the host's Fluent v9 tokens as a v8 theme for the controls |
 
-`App` also calls Fluent's `initializeIcons()` once per window. Outside Power Apps (a plain React app, a test page) render `App` yourself; `PcfRoot` needs a PCF context.
+`PcfRoot`, like `App`, calls Fluent's `initializeIcons()` once per window. Outside Power Apps (a plain React app, a test page) render `App` yourself; `PcfRoot` needs a PCF context.
 
 ### `PcfEntry` and `createPcfFrame`
 
@@ -139,10 +139,10 @@ Fields the subclass can read: `this.context`, `this.container`, `this.state`.
 
 | Name | Notes |
 |---|---|
-| `context` on `App` or `PcfContextProvider` | Reuses every surface the PCF context has (`mode`, `webAPI`, `navigation`, `utils`, `resources`, `factory`, `parameters`, `userSettings`) and adds `formatting` and `client`. Without `context` it builds stand-ins (see `state-and-layout.md`) |
+| `PcfHostContextProvider context` | Reuses every surface the PCF context has (`mode`, `webAPI`, `navigation`, `utils`, `resources`, `factory`, `parameters`, `userSettings`) and adds `formatting` (the host's own when it already is the library's). `PcfRoot` renders it. `App` and `PcfContextProvider` take no `context`: they build stand-ins (see `state-and-layout.md`) |
 | `usePcfContext()` | `IPcfContext` = `ComponentFramework.Context & { formatting: IFormatting }`; throws outside a provider |
 | `IControl<TParameters, TOutputs, TComponentProps>` | What a field control takes: `{ context: IPcfContext; parameters; state?; onNotifyOutputChanged?(outputs); onOverrideComponentProps? }`. A PCF's `context.parameters` fits `parameters` when the manifest names the bound property `value` |
-| `PcfContextFactory.createContext({ baseContext?, userSettings?, mode?, factory? })` | The same context outside React |
+| `createPcfContext({ userSettings?, xrm? })` | The stand-in context outside React |
 
 A field control calls `onNotifyOutputChanged` only when the output differs from the input it was handed; `null` and `''` are reported as `undefined`. It sizes itself from `context.mode.allocatedHeight`/`allocatedWidth` (`-1` = unset).
 
@@ -176,7 +176,7 @@ A field-bound PCF also needs one `usage="bound"` property (the host requires it)
 
 `IPcfBindingView` (the `Views` JSON): `{ id, name, group?: { id, name }, dataSource: string /*FetchXML*/ | IRawRecord[] /*Memory*/, columns?: Partial<IColumn>[] /*name required*/, data?, control?: { name: 'grid', parameters: IPcfDatasetControlGridParameters } }`.
 
-`IPcfDatasetControlGridParameters` (a view's `control.parameters`, read when the view opens): `licenseKey`, `rowHeight`, `enableEditing`, `enableAutoSave`, `enableSorting` (on unless `false`), `enableFiltering` (on unless `false`), `cellSelection` (on unless `false`), `clipboard` (on unless `false`), `grouping` (`{}` turns it on), `aggregation` (`{}` turns it on), `enableZebra`, `enableNavigation`, `enableOptionSetColors`, `selectableRows`, `colDefs`. The dataset grid adds `inlineRibbon: { commandButtonIds, columnName? }`, drawn by `createPowerAppsInlineRibbonModule({ commandButtonIds, columnName?, getRecordCommands })`. `createPcfDatasetControlGridModules(parameters)` builds the module list; `PcfDatasetControlGrid` draws a `Grid.ServerSide` keyed by view.
+`IPcfDatasetControlGridParameters` (a view's `control.parameters`, read when the view opens): `licenseKey`, `rowHeight`, `enableEditing`, `enableAutoSave`, `enableSorting` (on unless `false`), `enableFiltering` (on unless `false`), `cellSelection` (on unless `false`), `clipboard` (on unless `false`), `grouping` (`{}` turns it on), `aggregation` (`{}` turns it on), `enableZebra`, `enableNavigation`, `enableOptionSetColors`, `selectableRows`, `colDefs`. The dataset grid adds `inlineRibbon: { commandButtonIds, columnName? }`, drawn by `createInlineRibbonModule({ commandButtonIds, columnName?, getRecordCommands })`. `createPcfDatasetControlGridModules(parameters)` builds the module list; `PcfDatasetControlGrid` draws a `Grid.ServerSide` keyed by view.
 
 Strings in views, columns and `EntityMetadata` may hold:
 - `{{t 'key'}}` or `{{t 'key' name: 'value'}}`: the `Translations` text for the user's LCID, else 1033, else the first; a missing key warns once and shows the key.
@@ -303,7 +303,7 @@ export const configureDeals = (parameters: IPcfBindingScriptParameters<IPcfBindi
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import { Spinner } from '@fluentui/react'
-import { App, Form, IPcfXrmFormEntryInputs, PcfXrmFormEntry } from '@talxis/base-controls'
+import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfRoot, PcfXrmFormEntry } from '@talxis/base-controls'
 
 export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFormEntryInputs, {}> {
     private _entry = new PcfXrmFormEntry<IPcfXrmFormEntryInputs>()
@@ -313,9 +313,9 @@ export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFor
     }
 
     public updateView(context: ComponentFramework.Context<IPcfXrmFormEntryInputs>): void {
-        this._entry.updateView(context, props => ReactDOM.render(<App context={props.context} appTheme={props.theme} labels={{ labels: props.labels }}>
+        this._entry.updateView(context, props => ReactDOM.render(<PcfRoot context={props.context}><LabelsProvider labels={props.labels}>
             <Form.Xrm.Root key={props.loadVersion} onLoad={props.onLoad} onFormReady={({ formContext }) => props.onFormReady(formContext)} />
-        </App>, props.container), container => ReactDOM.render(<Spinner />, container))
+        </LabelsProvider></PcfRoot>, props.container), container => ReactDOM.render(<Spinner />, container))
     }
 
     public getOutputs() {

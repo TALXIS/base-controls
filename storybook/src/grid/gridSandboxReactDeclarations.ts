@@ -9,6 +9,7 @@ declare module 'react' {
         type FC<P = {}> = (props: P & { children?: ReactNode }) => ReactElement | null;
         type ComponentType<P = {}> = (props: P) => ReactElement | null;
         type PropsWithChildren<P = {}> = P & { children?: ReactNode };
+        type ComponentProps<T> = T extends (props: infer P, ...rest: any[]) => any ? P : any;
         type HTMLAttributes<T = any> = { [attribute: string]: any };
         type SetStateAction<S> = S | ((previous: S) => S);
         type Dispatch<A> = (value: A) => void;

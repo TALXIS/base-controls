@@ -9,11 +9,11 @@ import {
     TaskGantt, useGantt, useGanttService, useGanttModule, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS,
 } from '@talxis/base-controls/gantt'
 import type {
-    IGantt, IGanttModule, IGanttModuleMap, ITaskGanttProps, IMarker, IMarkersStore, INonWorkingDay, INonWorkingDaysStore,
-    IChipRenderProps, ILineRenderProps, IGanttSpan, IGanttZooming, IGanttTasks, IGanttSchedule, IGanttTimeline,
+    IGantt, IGanttModule, IGanttModuleMap, ITaskGanttProps, IMarker, IMarkersStore, IMemoryMarker, INonWorkingDay, INonWorkingDaysStore, IMemoryNonWorkingDay,
+    IGanttModuleServiceMap, IGanttSpan, IGanttZooming, IGanttTasks, IGanttSchedule, IGanttTimeline,
 } from '@talxis/base-controls/gantt'
 //the task side comes from the main entry
-import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field } from '@talxis/base-controls'
+import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field, MemoryTable, useProvideService } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
@@ -125,7 +125,7 @@ interface IGantt extends IRuntime {
 
 `theme`, `schedule`, `overlay` (`show(key)`, `hide(key)`, `isVisible()`), `tasks`, `timeline`, `zooming`, `dragging` and `state` are getters on `IGantt`, there from `onSetup` on, so add their hooks directly (`gantt.tasks.hooks.task.add(…)`). Their methods that move the chart work once it is drawn: check `gantt.isChartReady()` or wait for `events.onChartReady`.
 
-`gantt.services` holds only what arrives later and what modules provide: `chart` (DHTMLX `GanttStatic`, provided just before it is drawn) and `grid` (the TaskGrid's `IGrid`, once both are drawn). Read them with `gantt.services.observe(key, service => cleanup?)` in modules, or `useGanttService(key)` in components (`undefined` first, re-renders when it arrives). `useProvideGanttService(key, create)` provides one of yours from a component inside the Gantt.
+`gantt.services` holds only what arrives later and what modules provide: `chart` (DHTMLX `GanttStatic`, provided just before it is drawn) and `grid` (the TaskGrid's `IGrid`, once both are drawn). Read them with `gantt.services.observe(key, service => cleanup?)` in modules, or `useGanttService(key)` in components (`undefined` first, re-renders when it arrives). `useProvideService(useGantt().services, key, service)` (main entry) provides one of yours, declared on `IGanttModuleServiceMap`, while a component inside the Gantt is mounted.
 
 | Getter | Members |
 |---|---|
@@ -341,8 +341,8 @@ const TaskMenu = () => {
 To mark milestones and holidays:
 
 ```ts
-const milestones = new MemoryTable({ idKey: 'id', rows: [{ id: 'movein', text: 'Move-in day', date: '2026-03-27', color: '#8764b8' }] })
-const holidays = new MemoryTable({ idKey: 'id', rows: [
+const milestones = new MemoryTable<IMemoryMarker>({ idKey: 'id', rows: [{ id: 'movein', text: 'Move-in day', date: '2026-03-27', color: '#8764b8' }] })
+const holidays = new MemoryTable<IMemoryNonWorkingDay>({ idKey: 'id', rows: [
     { id: 'newyear', date: '2026-01-01', description: 'New Year', recurrence: 'FREQ=YEARLY' },
     { id: 'easter', date: '2026-04-03', endDate: '2026-04-06', description: 'Easter' },
 ] })
@@ -354,10 +354,10 @@ const ganttModules = [createLibraryModule(), createMemoryMarkersModule({ markers
 To replace one marker's chip, keeping the rest default:
 
 ```tsx
-const Chip = (props: IChipRenderProps) => {
+const Chip = (props: React.ComponentProps<typeof TaskGantt.Markers.Ui.Chip.Label>) => {
     const { marker } = useMarker()
     if (marker.id !== 'movein') return <TaskGantt.Markers.Ui.Chip.Label {...props} />
-    return <div ref={props.measureRef} className={props.className} title={props.title} style={{ background: props.color, color: 'white' }}>{props.text}</div>
+    return <span ref={props.measureRef} className={props.className} title={props.title} style={{ background: props.color, color: 'white' }}>{props.text}</span>
 }
 createMemoryMarkersModule({ markers: milestones, components: { chip: { onRender: props => <Chip {...props} /> } } })
 ```

@@ -37,17 +37,16 @@ const getDistanceFromView = (element: HTMLElement) => {
     return Math.max(0, rect.top - window.innerHeight, -rect.bottom)
 }
 
-const loadNext = () => {
+const loadNext = async () => {
     if (isLoading || !waiting.size) {
         return
     }
     const next = [...waiting].sort((a, b) => getDistanceFromView(a.root) - getDistanceFromView(b.root))[0]
     waiting.delete(next)
     isLoading = true
-    next.start().then(() => {
-        isLoading = false
-        loadNext()
-    })
+    await next.start()
+    isLoading = false
+    void loadNext()
 }
 
 const waitForFrames = (root: HTMLElement, signal: AbortSignal) => new Promise<void>(resolve => {
@@ -82,7 +81,7 @@ export const SandboxFrameGate = (props: { children: React.ReactNode }) => {
             if (entries.some(entry => entry.isIntersecting)) {
                 observer.disconnect()
                 waiting.add(example)
-                loadNext()
+                void loadNext()
             }
         }, { rootMargin: '200px' })
         observer.observe(root)

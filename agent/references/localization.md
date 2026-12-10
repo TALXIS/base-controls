@@ -190,7 +190,7 @@ const Invoice = (props: { lines: string[] }) => {
 - **`defineLabels` throws "defined twice".** Two sets used the same key with different strings. Prefix every key with the component name.
 - **Column, view and option names stay English.** They are data (`displayName`, view `name`, `OptionSet[].Label`); translate them where you define them.
 - **Dates/numbers in the wrong format.** Labels do not format values. Set `App`'s `userSettings` and pass `usePcfContext().formatting` to providers.
-- **`userSettings` ignored.** They build the sample context, so `App` and `PcfContextProvider` ignore them when handed a `context`; a PCF formats in the host user's culture.
+- **`userSettings` ignored in a PCF.** They build the sample context of `App` and `PcfContextProvider`; under `PcfRoot` (`PcfHostContextProvider`) values format in the host user's culture.
 - **`{{ name }}` shows literally.** `get` renders Liquid only when variables are passed; for a label with placeholders always pass them.
 - **Broken placeholders in a translation** render empty. Copy `{{ … }}` and filters verbatim.
 - **Not every per-language set constant is a public export** (e.g. `QUICK_FIND_LABELS_PL`, `PCF_FRAME_LABELS`, `RUNTIME_EXECUTE_ERROR_LABELS` are not); use the aggregate `POLISH_LABELS` / `HUNGARIAN_LABELS` / `SWEDISH_LABELS` / `CZECH_LABELS` maps or plain keys.

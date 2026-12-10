@@ -9,7 +9,7 @@ import {
     Ribbon, IRibbonProps, IRibbon, IRibbonCommand, IRibbonActionCommand, IRibbonMenuCommand, IRibbonCommandIcon,
     IRibbonEvents, IRibbonHooks, RibbonCommandsHook, IRibbonComponents, RibbonRuntime,
     CommandBar, ICommandBarProps, IUiCommand, toCommandBarItem, WrapCompactProvider,
-    DatasetControl, IRibbonProps, DATASET_CONTROL_RIBBON_COMMAND_IDS,
+    DatasetControl, IDatasetControl, IDatasetControlRibbon, DATASET_CONTROL_RIBBON_COMMAND_IDS,
     App,
 } from '@talxis/base-controls'
 ```
@@ -79,7 +79,7 @@ ReactDOM.render(<App><Toolbar /></App>, document.getElementById('root'))
 | `reload()` | `(): Promise<void>` | Runs `onLoad` + hooks again in place. No overlay, previous commands stay until new ones arrive, the latest call wins. No-op unless status is `rendering`/`ready`. A throw opens the error dialog and keeps the old commands. |
 | `hooks.commands` | `IHookPoint<RibbonCommandsHook>` | `add(hook, priority?)` returns its remover. |
 | `events` | `IEventSubscriber<IRibbonEvents>` | See below. |
-| `lifecycle`, `loading`, `executor`, `execute`, `parts`, `notifications` | | From `IRuntime`; see `runtime.md`. |
+| `lifecycle`, `loading`, `executor`, `execute`, `notifications` | | From `IRuntime`; see `runtime.md`. |
 
 `RibbonCommandsHook = (commands: IRibbonCommand[]) => void` — mutate the array in place (push, splice, change objects).
 
@@ -100,7 +100,7 @@ Mount events (`onStatusChanged`, `onDestroyed`, …) are on `ribbon.lifecycle.ev
 - `onExecute` throws: error dialog (`components.executeError`), commands stay, button re-enabled, `onAfterExecute` still fires.
 - Hooks run on every load, after `onLoad`, on a shallow copy of the returned array.
 
-### `DatasetControl.Ribbon` (`IRibbonProps`)
+### `DatasetControl.Ribbon`
 
 `IRibbonProps` without `onSetup`/`align`, plus:
 
@@ -110,7 +110,7 @@ Mount events (`onStatusChanged`, `onDestroyed`, …) are on `ribbon.lifecycle.ev
 | `enableSave` | `true` | Adds **Save** while the provider is dirty. |
 | `enableDiscard` | `true` | Adds **Discard changes** while dirty. |
 
-It reloads on every selection change and when the dirty state flips, is disabled while the provider loads, aligns `'end'` inside a `Header.End`/`Footer.End` region, and puts its own commands first (ids in `DATASET_CONTROL_RIBBON_COMMAND_IDS`: `save`, `discard`, `refresh`; labels `ribbon.save`, `ribbon.discard`, `ribbon.refresh`). Hook it through `control.ribbon`, there from `onSetup` on whether drawn or not: its `hooks.commands` apply to every load of the drawn ribbon, `reload()` reloads it, and `services.observe('ribbon', …)` reaches the drawn `IRibbon`.
+It reloads on every selection change and when the dirty state flips, is disabled while the provider loads, aligns `'end'` inside a `Header.End`/`Footer.End` region, and puts its own commands first (ids in `DATASET_CONTROL_RIBBON_COMMAND_IDS`: `save`, `discard`, `refresh`; labels `ribbon.save`, `ribbon.discard`, `ribbon.refresh`). Hook it through `control.ribbon` (`IDatasetControlRibbon`), there from `onSetup` on whether drawn or not: its `hooks.commands` apply to every load of the drawn ribbon, after the built-in commands, `reload()` reloads it (resolves at once while none is drawn), and `services.observe('ribbon', …)` reaches the drawn `IRibbon`. The `enable*` props are read on every load.
 
 ### Plain UI
 

@@ -61,7 +61,7 @@ const SCRATCH_CODE = `import { createDemoRecord, saves } from './record'
 
 const record = createDemoRecord()
 
-const DemoRibbon = (props: ICommandBarProps) => {
+const DemoRibbon = (props: React.ComponentProps<typeof Form.Ui.Ribbon.CommandBar>) => {
     const form = useForm()
     const [isFailing, setIsFailing] = React.useState(saves.fail)
     const commands: ICommandBarItemProps[] = [
@@ -71,7 +71,10 @@ const DemoRibbon = (props: ICommandBarProps) => {
             setIsFailing(saves.fail)
         } },
     ]
-    return <CommandBar {...props} items={[...(props.items ?? []), ...commands]} />
+    return <Stack horizontal verticalAlign='center'>
+        <Form.Ui.Ribbon.CommandBar {...props} />
+        <CommandBar items={commands} />
+    </Stack>
 }
 
 const field = (name: string) => <Form.Field key={name} name={name}><Form.Cell><Form.Control /></Form.Cell></Form.Field>

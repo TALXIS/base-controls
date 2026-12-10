@@ -158,7 +158,7 @@ Row node id = `record.getRecordId()`; `node.data` is the `IRecord`.
 | `useGridService(key)` | `gridApi` or `gridRoot`: `undefined` first, re-renders once provided. |
 | `useGridServices<TMap>()` | The registry, typed with your own service map. |
 | `useGridModule(name)` | Module instance; **throws** if the grid lacks the module. |
-| `useGridCell()` | `ICell` inside `Grid.Cell.Root` (throws elsewhere); re-renders on value change/save and `cell.render()`: `getRecord()`, `getColumnName()`, `getColDef()`, `getNode()`, `getTheme().get()`, `isLoading()`, `isLocked()`, `isBeingEdited()`, `startEditing()`, `finishEditing()`, `getField()`, `render()`. |
+| `useGridCell()` | `ICell` inside `Grid.Cell.Root` (throws elsewhere); re-renders on value change/save and `cell.render()`: `getRecord()`, `getColumnName()`, `getColDef()`, `getNode()`, `getTheme().get()`, `isLoading()`, `isLocked()`, `isBeingEdited()`, `startEditing()`, `getField()`, `render()`. |
 | `useGridField()` | `IGridField \| undefined` inside `Grid.Cell.Field`. |
 | `useGridColumnHeader()` | `IColumnHeader` inside `Grid.ColumnHeader.Root` (throws elsewhere): `getColumn()` (`undefined` for unbound), `getColDef()`, `getName()`, `getTitle()`, `isRequired()`, `getAdornments(placement?)`, `openMenu()`, `closeMenu()`, `events.onMenuVisibilityChanged`. |
 
@@ -488,6 +488,24 @@ const Weighted = () => {
 };
 columns.hooks.definitions.add(defs => defs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted', initialWidth: 140, cellRenderer: WeightedCell, valueGetter: p => p.data ? Number(p.data.getValue('value')) : null, context: { alignment: 'right' } })));
 ```
+
+**A provider column drawn your own way** (bound: `Grid.Cell.Field` around `Grid.Cell.Renderer`, so the lock, commands, error and editor stay the grid's)
+```tsx
+const Progress = () => {
+    const percent = Number(useGridField()?.getValue() ?? 0);
+    return <ProgressMeter percent={percent} text={usePcfContext().formatting.formatPercent(percent / 100, 0)} />;
+};
+const onRenderControl = (props: IGridValueRenderer, defaultRender: (props: IGridValueRenderer) => JSX.Element | null) =>
+    props.parameters.CellType.raw === 'editor' ? defaultRender(props) : <Progress />;
+const ProgressCell = (props: React.ComponentProps<typeof Grid.Cell.Renderer>) => <Grid.Cell.Field record={props.data} name={props.colDef!.colId!}>
+    <Grid.Cell.Renderer {...props} components={{ ...props.components, columnControl: { onRender: onRenderControl } }} />
+</Grid.Cell.Field>;
+columns.hooks.definitions.add(defs => {
+    const progress = defs.find(def => def.colId === 'progress');
+    if (progress) progress.cellRenderer = ProgressCell;
+});
+```
+`ProgressMeter` is your plain UI: props in, styles from `useTheme()` through a `get…Styles` factory in `styles.ts`.
 
 **Header adornment and menu section**
 ```tsx

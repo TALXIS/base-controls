@@ -648,6 +648,8 @@ interface IDataProvider extends IEventEmitter<IDataProviderEventListeners> {
     /** Takes effect on the next refresh(). */
     setSorting(sorting: ComponentFramework.PropertyHelper.DataSetApi.SortStatus[]): void;
     getSorting(): ComponentFramework.PropertyHelper.DataSetApi.SortStatus[];
+    /** The formatting the provider formats and parses its values with. */
+    getFormatting(): IFormatting;
     /** Takes effect on the next refresh(). */
     setFiltering(filtering: ComponentFramework.PropertyHelper.DataSetApi.FilterExpression | null): void;
     getFiltering(): ComponentFramework.PropertyHelper.DataSetApi.FilterExpression | null;
@@ -2196,8 +2198,17 @@ interface IFormatting {
     formatInteger(value: number): string;
     formatDateShort(value: Date, includeTime?: boolean): string;
     formatDateLong(value: Date): string;
+    formatDateLongAbbreviated(value: Date): string;
+    formatDateYearMonth(value: Date): string;
+    formatTime(value: Date, behavior?: number): string;
+    /** A fraction, such as 0.25, as a percentage. */
+    formatPercent(value: number, precision?: number): string;
     /** Minutes, such as 150, as a duration. */
     formatDuration(value: number, hoursPerDay?: number): string;
+    readonly formatInfoCultureName: string;
+    readonly locale: string;
+    readonly dateFormattingInfo: { [name: string]: any };
+    readonly numberFormattingInfo: { [name: string]: any };
 }
 
 interface IPcfUserSettings {
@@ -4457,7 +4468,7 @@ declare const LabelsProvider: (props: { labels: { [key: string]: string }; child
 /** Provides the PCF context below it; userSettings set the language and formatting outside a hosted PCF control. */
 declare const PcfContextProvider: (props: { userSettings?: { lcid?: number; formatInfoCultureName?: string }; children?: React.ReactNode }) => JSX.Element;
 /** Gives a tree the PCF context, state store, theme and strings every control needs. */
-declare const App: (props: { userSettings?: { lcid?: number; formatInfoCultureName?: string }; stateStore?: IStateStore; labels?: { [key: string]: string }; appTheme?: ITheme; className?: string; children?: React.ReactNode }) => JSX.Element;
+declare const App: (props: { userSettings?: { lcid?: number; formatInfoCultureName?: string }; stateStore?: IStateStore; labels?: { labels: { [key: string]: string } }; appTheme?: ITheme; className?: string; children?: React.ReactNode }) => JSX.Element;
 /** The Czech translation of every label. */
 declare const CZECH_LABELS: { [key: string]: string };
 

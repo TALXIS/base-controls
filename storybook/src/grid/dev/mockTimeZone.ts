@@ -153,7 +153,7 @@ export const mockTimeZone = (timeZone: string): (() => void) => {
     ZonedDateTimeFormat.prototype = OriginalDateTimeFormat.prototype
     ZonedDateTimeFormat.supportedLocalesOf = OriginalDateTimeFormat.supportedLocalesOf
 
-    window.Date = ZonedDate as DateConstructor
+    window.Date = ZonedDate as unknown as DateConstructor
     Intl.DateTimeFormat = ZonedDateTimeFormat
 
     return () => {

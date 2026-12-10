@@ -43,7 +43,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | Another language, or your own wording | `App`'s `labels` (`CZECH_LABELS` and the other label maps) and `userSettings`; `LabelsProvider` for one part | `localization.md` |
 | Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` |
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
-| A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a runtime on `RuntimeLifecycle` | `runtime.md` |
+| A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` |
 | A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfRoot`, `createPcfFrame` + `PcfEntry`, `PcfDatasetBindingEntry`, `PcfFieldBindingEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
 
 ## Build with the library's controls
@@ -78,7 +78,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 3. **Hooks.** Change one decision a control makes, such as what opening a record does or which rows are locked: `runtime.hooks.<thing>.add(hook, priority?)` inside `onSetup`. `add` returns the remover. Built-in hooks run below 0, so yours at the default priority has the last word.
 4. **Modules.** A feature you add to a control's `modules` list: the built-in ones are `create…Module()` factories; one of your own is an object with a `name` and `onLoad`, typed by augmenting the control's module map (`IGridModuleMap`, …) with `declare module '@talxis/base-controls'`.
 5. **Parts of your own.** A component placed among a control's parts (inside `DatasetControl`, beside the ribbon) that reads the control with `useDatasetControl()`, `useDataProvider()` and the like.
-6. **A runtime of your own.** Only when nothing above fits: `RuntimeHost` + `RuntimeLifecycle`.
+6. **A runtime of your own.** Only when nothing above fits: `RuntimeHost` + a `Runtime` subclass.
 
 ## Rules that prevent most bugs
 
@@ -95,7 +95,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 - Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
 - `Map.Leaflet` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
 - Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls, styled from `useTheme()` with `mergeStyleSets`; no hex colours, no other UI kit. Fluent v9 (`@fluentui/react-components`) is only for the app's navigation, its `NavDrawer` (`fluent-ui.md`).
-- Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, and its plain `Ui`; a *service* is something that reaches a runtime after it is built, or that a module provides, by key on its `services` (what a runtime builds or is given is a typed getter on it: `grid.columns`, `control.store`); a *runtime* is a control's state and logic.
+- Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, its plain `Ui` and, optionally, the object its runtime builds for it (`control.ribbon`, there from `onSetup` on); a *child control* is a control drawn inside another, by key on its `controls` (`grid` in a `DatasetControl`), reached through its own `onSetup`; a *service* is something that reaches a runtime after it is built, or that a module provides, by key on its `services` (what a runtime builds or is given is a typed getter on it: `grid.columns`, `control.store`); a *runtime* is a control's state and logic.
 
 ## Reference files
 
@@ -113,7 +113,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 | `references/form.md` | `Form`, `Form.Xrm`, field controls, validation, saving |
 | `references/map.md` | `Map`, `Map.Leaflet`, `Map.GoogleMaps`: pins, popups, viewport, slots, a map library of your own |
 | `references/ribbon.md` | `Ribbon`, commands, `hooks.commands` |
-| `references/runtime.md` | `RuntimeHost`, `RuntimeLifecycle`, parts, notifications, a control of your own |
+| `references/runtime.md` | `RuntimeHost`, `Runtime`, `RuntimeLifecycle`, parts, notifications, a control of your own |
 | `references/fluent-ui.md` | The app around the controls in Fluent UI v8: an app shell, filling the window, which component for which need, Fluent's design rules |
 | `references/theming.md` | Themes, the theme builder, colour helpers |
 | `references/localization.md` | Labels, languages, your own wording |

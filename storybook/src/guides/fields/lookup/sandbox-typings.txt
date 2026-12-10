@@ -82,6 +82,7 @@ interface ILookupOutputs {
 
 /** A record in the tag picker a Lookup draws: a command bar item. */
 interface ILookupTagProps extends import('@fluentui/react').ICommandBarItemProps {
+    key: string;
     secondaryText?: string;
     /** The pill's colour. */
     itemBackgroundColor?: string;

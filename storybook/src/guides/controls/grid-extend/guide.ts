@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Extend it',
     lead: 'Change how cells and headers draw, add columns of your own, and colour cells with hooks.',
     iconName: 'Puzzle',
-    imports: "import { Grid, IGrid, useGridCell } from '@talxis/base-controls'",
+    imports: "import { Grid, IGrid, useGridCell, useGridField } from '@talxis/base-controls'",
     knowledge: ['grid', 'extension-model'],
     usedIn: ['Sales pipeline', 'Store openings'],
     sections: [
@@ -43,6 +43,27 @@ export const guide: IGuideDefinition = {
                 ],
             },
             suggestions: ['Show the amount after discount', 'Leave the column out for paid invoices'],
+        },
+        {
+            title: 'A cell drawn your own way',
+            text: 'Compose a column\'s cell from the grid\'s parts and draw its value yourself: editing, checks and commands stay the grid\'s.',
+            example: 'progress-cell',
+            demo: {
+                highlights: [{ target: 'cell:Mobile banking app/progress', label: 'Your own cell' }],
+                steps: [
+                    { say: 'Your cell draws each progress as a meter in the colour of the project\'s health.', do: 'show', target: 'cell:Payroll migration/progress', pause: 1800 },
+                    { say: 'A hook adds a command, and your cell draws it like any other. Add 10 % to the payroll migration.', do: 'click', target: '.ag-row[row-id="p2"] .ag-cell[col-id="progress"] button', pause: 1600 },
+                    { say: 'The data warehouse is unblocked. Set its health to On track.', do: 'doubleClick', target: 'cell:Data warehouse/health', pause: 400 },
+                    { say: 'The data warehouse is unblocked. Set its health to On track.', do: 'type', text: 'On track', pause: 500 },
+                    { say: 'The data warehouse is unblocked. Set its health to On track.', do: 'press', text: 'Enter', pause: 500 },
+                    { say: 'The meter turns green with it.', do: 'show', target: 'cell:Data warehouse/progress', pause: 1600 },
+                    { say: 'Editing is the grid\'s own number input. Try 140.', do: 'doubleClick', target: 'cell:Data warehouse/progress', pause: 400 },
+                    { say: 'Editing is the grid\'s own number input. Try 140.', do: 'type', text: '140', pause: 300 },
+                    { say: 'Editing is the grid\'s own number input. Try 140.', do: 'press', text: 'Enter', pause: 400 },
+                    { say: 'The meter stops at full, and the cell keeps the grid\'s check: over 100 is marked.', do: 'show', target: 'cell:Data warehouse/progress', pause: 2400 },
+                ],
+            },
+            suggestions: ['Draw the meter in grey for projects due after March', 'Add a command that marks the project as done'],
         },
         {
             title: 'Colour cells and add commands',

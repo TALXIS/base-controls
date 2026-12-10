@@ -5,7 +5,7 @@ Cross-cutting plumbing every control relies on: the PCF context (`usePcfContext`
 ## Imports
 
 ```ts
-import { App, BreakpointCompactProvider, CompactContext, createIsolatedComponent, createIsolatedHost, DEFAULT_MAX_COMPACT_WIDTH, defineIsolatedContent, IIsolatedComponentParameters, IIsolatedComponentProps, IIsolatedFrameProps, IPcfContext, IsolatedFrame, IsolatedFrameScript, IStateDictionary, IStateStore, PcfContextFactory, PcfContextProvider, StateContext, StateProvider, StateStore, useCompact, useCompactItem, useControlStateStore, useOpenErrorDialog, usePcfContext, useResizeEffect, useStateStore, WrapCompactProvider } from '@talxis/base-controls'
+import { App, BreakpointCompactProvider, CompactContext, createIsolatedComponent, createIsolatedHost, DEFAULT_MAX_COMPACT_WIDTH, defineIsolatedContent, IIsolatedComponentParameters, IIsolatedComponentProps, IIsolatedFrameProps, IPcfContext, IsolatedFrame, IsolatedFrameScript, IStateDictionary, IStateStore, createPcfContext, PcfContextProvider, PcfHostContextProvider, StateContext, StateProvider, StateStore, useCompact, useCompactItem, useControlStateStore, useOpenErrorDialog, usePcfContext, useResizeEffect, useStateStore, WrapCompactProvider } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
@@ -62,21 +62,22 @@ ReactDOM.render(<App stateStore={store}><Notes /></App>, document.getElementById
 
 | Name | Signature | Notes |
 |---|---|---|
-| `App` | props `{ context?, userSettings?, … }` (`setup.md`) | The root of every app; renders a `PcfContextProvider` with its `context` and `userSettings` |
-| `PcfContextProvider` | props `{ context?, userSettings?: { lcid?, formatInfoCultureName? }, children }` | Rebuilds the context every render, so a `userSettings` change is seen at once by `usePcfContext()`. Inside `App`, only for a part that needs a context of its own |
+| `App` | props `{ userSettings?, … }` (`setup.md`) | The root of every app; renders a `PcfContextProvider` with its `userSettings` |
+| `PcfContextProvider` | props `{ userSettings?: { lcid?, formatInfoCultureName? }, children }` | Builds the stand-in context, again when `lcid` or `formatInfoCultureName` changes, so `usePcfContext()` sees the change. Inside `App`, only for a part that needs a context of its own |
+| `PcfHostContextProvider` | props `{ context: ComponentFramework.Context<any>, children }` | The host's PCF context with the library's `formatting`, rebuilt every render; `PcfRoot` renders it |
 | `usePcfContext()` | `() => IPcfContext` | Throws outside a provider |
 | `useOpenErrorDialog()` | `() => (error: { title: string; details: string }) => Promise` | Opens `navigation.openErrorDialog` |
-| `PcfContextFactory.createContext(parameters?)` | `({ baseContext?, userSettings?, mode?: { allocatedHeight?, allocatedWidth?, isControlDisabled?, isVisible?, label? }, factory?: { requestRender? } }) => IPcfContext` | The same context outside React (tests, scripts) |
+| `createPcfContext(parameters?)` | `({ userSettings?, xrm?: Xrm.XrmStatic }) => IPcfContext` | The stand-in context outside React (tests, scripts); `webAPI`, `navigation` and `utils` come from `xrm`, a new stand-in when left out |
 | `IPcfContext` | `ComponentFramework.Context & { formatting: IFormatting }` | |
 
-| Member | With a PCF `context` | Without (built by the provider) |
+| Member | With a PCF `context` (`PcfHostContextProvider`) | Without (built by `App` or `PcfContextProvider`) |
 |---|---|---|
 | `formatting` | Always the library's own, from `userSettings.languageId` + `formatInfoCultureName`; also written into `userSettings.numberFormattingInfo`/`dateFormattingInfo` | From `userSettings` prop (`1033`, `'en-US'` defaults): `formatDateShort(date, includeTime)`, `formatDecimal(n, precision)`, `formatCurrency(n, precision)`, ... |
 | `userSettings` | host's | `lcid`, `formatInfoCultureName`, empty user |
 | `navigation` | host's | From `window.Xrm` if present; else `openAlertDialog`/`openConfirmDialog`/`openErrorDialog` use the browser's own dialogs, the rest throw |
 | `webAPI`, `utils` | host's | From `window.Xrm` if present; else throw (load data through your own providers) |
 | `mode` | host's | Enabled, visible, `setControlState` accepted |
-| `device`, `resources`, `factory` | host's | Stand-ins: `device.*`, `resources.*` and `factory.getPopupService` throw; `factory.requestRender()` calls `PcfContextFactory`'s `factory.requestRender` when given |
+| `device`, `resources`, `factory` | host's | Stand-ins: `device.*`, `resources.*` and `factory.getPopupService` throw; `factory.requestRender()` does nothing |
 
 ### State persistence
 
@@ -136,7 +137,7 @@ The frame is same-origin (`srcdoc`): props and callbacks cross as live objects; 
 
 - `IStateStore`: implement it to back state with your own storage (only `get`, `set`, `delete`, `scope`).
 - `prepareWindow(frameWindow)`: put globals (`Xrm`, config) on a frame before its scripts run.
-- `App context={...}`: hand any object shaped like `ComponentFramework.Context` to override host surfaces (e.g. your own `navigation`) for every control.
+- `PcfHostContextProvider context={...}`: hand any object shaped like `ComponentFramework.Context` to override host surfaces (e.g. your own `navigation`) for every control below it.
 
 ## Recipes
 
@@ -205,7 +206,7 @@ const IsolatedDeals = createIsolatedHost<{ theme: ITheme }>('deals', {
 defineIsolatedContent('deals', FramedDeals)
 ```
 
-**To build a context for a test:** `const context = PcfContextFactory.createContext({ userSettings: { lcid: 1029, formatInfoCultureName: 'cs-CZ' }, mode: { isControlDisabled: true } })`.
+**To build a context for a test:** `const context = createPcfContext({ userSettings: { lcid: 1029, formatInfoCultureName: 'cs-CZ' } })`.
 
 ## Pitfalls
 
