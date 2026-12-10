@@ -232,6 +232,7 @@ Rules that ship with the package and run in the consumer's build and in pull req
 | No rule on data that the metadata could declare | Every caller sees one behavior |
 | A level above the second carries a stated reason | Code is the exception |
 
+- DO give every rule a code with the prefix `TXF`, so that a finding is matched by its code and never by its text
 - DO make a suppression carry a reason and show in review
 - DO report, for an application, the level of every screen and every suppression. The vendor's support of an upgrade
   covers what passes the rules
