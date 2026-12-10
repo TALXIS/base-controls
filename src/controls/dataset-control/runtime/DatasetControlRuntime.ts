@@ -3,7 +3,7 @@ import { IAvailableRelatedColumn, IColumn, IDataProvider, IInternalDataProvider,
 import { HookRegistry, IServiceRegistry, IStateStore, Runtime, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import type { IDatasetControlProps } from "../DatasetControl";
-import { DatasetControlSurfacesHook, IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlControlMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn, IDatasetControlSurface } from "./interfaces";
+import { DatasetControlSurfacesHook, IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlControlMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn, IDatasetControlSurface } from "./interfaces";
 import { toScopedColumn } from "../adapters/edit-columns/toScopedColumn";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 import { DatasetControlState } from "./DatasetControlState";
@@ -25,7 +25,7 @@ export interface IDatasetControlRuntimeParameters {
     theme: ITheme;
 }
 
-export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IDatasetControlModuleMap, IDatasetControl> implements IDatasetControl {
+export class DatasetControlRuntime extends Runtime<IDatasetControlModuleMap, IDatasetControl> implements IDatasetControl {
     public readonly hooks = {
         surfaces: new HookRegistry<DatasetControlSurfacesHook>(),
     };
@@ -135,6 +135,9 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
             this._state.save(this._provider, this._viewId);
             this._releaseProvider(this._provider);
         }
+        this.viewSwitcher.services.destroy();
+        this.ribbon.services.destroy();
+        this.pageSizeSwitcher.services.destroy();
         this._controls.destroy();
         this._services.destroy();
     }

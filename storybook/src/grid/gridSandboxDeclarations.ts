@@ -3579,15 +3579,6 @@ declare class RuntimeNotifications implements IRuntimeNotifications {
     getMessages(): INotificationMessage[];
 }
 
-/** The parts every runtime may have; a control's own map extends it. */
-interface IRuntimePartMap {
-    /** The notification bar, while one is drawn. */
-    notifications: IRuntimeNotifications;
-}
-
-/** The parts drawn inside a runtime, each there only while it is drawn. */
-type IRuntimeParts<TMap extends object> = Omit<IServiceRegistry<TMap>, 'destroy'>;
-
 /** What every runtime offers the code that uses it. */
 interface IRuntime {
     readonly lifecycle: IRuntimeLifecycle;
@@ -3596,8 +3587,6 @@ interface IRuntime {
     /** Runs operations that may throw; its host shows their failures. */
     readonly executor: IRuntimeExecutor;
     execute: IRuntimeExecutor['execute'];
-    /** The parts drawn inside the runtime, such as its notification bar. */
-    readonly parts: IRuntimeParts<IRuntimePartMap>;
     /** The messages its notification bar shows; there from onSetup on, drawn or not. */
     readonly notifications: IRuntimeNotifications;
 }
@@ -3707,13 +3696,12 @@ type IRibbonComponents = NonNullable<IRibbonProps['components']>;
 
 /** One mount's status, error and events; a runtime owns one, and the host drives it. */
 declare const RuntimeLifecycle: typeof import('@talxis/base-controls').RuntimeLifecycle;
-/** What a runtime is built on: its lifecycle, loading, executor, parts and modules. */
-declare abstract class Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMap, TModuleMap extends object = {}, THost = IRuntime> implements IRuntime {
+/** What a runtime is built on: its lifecycle, loading, executor, notifications and modules. */
+declare abstract class Runtime<TModuleMap extends object = {}, THost = IRuntime> implements IRuntime {
     readonly lifecycle: IRuntimeLifecycle;
     readonly loading: IRuntimeLoading;
     readonly executor: IRuntimeExecutor;
     readonly execute: IRuntimeExecutor['execute'];
-    readonly parts: IRuntimeParts<TPartMap>;
     readonly notifications: IRuntimeNotifications;
     /** The modules this mount loaded, by name. */
     get modules(): IServiceLocator<TModuleMap>;
@@ -3724,14 +3712,8 @@ declare abstract class Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMa
     /** Releases what the runtime holds, after onDestroyed and its modules have gone. */
     protected abstract onDestroy(): void;
 }
-interface IProvidePartParameters {
-    /** Provides the part after the commit, so React components observing it may set state. */
-    afterCommit?: boolean;
-}
-/** Creates a part once and provides it on the nearest runtime, if any, while the calling component is mounted. */
-declare function useProvidePart<TName extends keyof IRuntimePartMap, TPart extends IRuntimePartMap[TName]>(name: TName, create: () => TPart, parameters?: IProvidePartParameters): TPart;
-/** Creates a part once and provides it on runtime while the calling component is mounted. */
-declare function useProvidePart<TMap extends object, TName extends keyof TMap, TPart extends TMap[TName]>(runtime: { readonly parts: IRuntimeParts<TMap> } | undefined, name: TName, create: () => TPart, parameters?: IProvidePartParameters): TPart;
+/** Creates a part once and provides it on owner while the calling component is mounted. */
+declare function useProvidePart<TMap extends object, TName extends keyof TMap, TPart extends TMap[TName]>(owner: { readonly parts: IServiceRegistry<TMap> }, name: TName, create: () => TPart): TPart;
 /** The runtime of the nearest RuntimeHost; for the control's own mount component only. */
 declare const useRuntime: typeof import('@talxis/base-controls').useRuntime;
 
@@ -3825,9 +3807,6 @@ interface IPageSizeSwitcher {
     getRecordRange(): { first: number; last: string; total?: string };
 }
 
-/** The parts rendered inside the control, each there only while it is rendered. */
-interface IDatasetControlPartMap extends IRuntimePartMap { }
-
 /** The controls drawn inside the control, by key; each control adds its own entry. */
 interface IDatasetControlControlMap {
     /** The grid in the body, while one is drawn. */
@@ -3861,8 +3840,6 @@ type DatasetControlSurfacesHook = (surfaces: IDatasetControlSurface[]) => void;
 
 /** The DatasetControl as its consumer drives it; a new one for every mount. */
 interface IDatasetControl<TData = unknown> extends IRuntime {
-    /** The parts rendered inside the control. */
-    readonly parts: IRuntimeParts<IDatasetControlPartMap>;
     /** Switches between the views; there from onSetup on, drawn or not. */
     readonly viewSwitcher: IViewSwitcher;
     /** The ribbon's hooks and the drawn ribbon; there from onSetup on, drawn or not. */

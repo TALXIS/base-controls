@@ -3,7 +3,7 @@ import { ColDef, ColumnApiModule, ColumnAutoSizeModule, EventApiModule, GetRowId
 import { AgGridReactProps } from "ag-grid-react";
 import { EventEmitter, IDataProvider, IEventEmitter, IRecord, IRecordDeleteOperationResult } from "@talxis/client-libraries";
 import { ITheme } from "@theme";
-import { HookRegistry, IStateStore, IRuntimePartMap, Runtime, ServiceRegistry } from "@core";
+import { HookRegistry, IStateStore, Runtime, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import { RowLoading } from "../../adapters/row/loading";
 import { EmptyStateAdapter } from "../../adapters/overlay/empty-state";
@@ -77,7 +77,7 @@ export interface IGridRuntimeParameters {
     getLabelsService: () => LabelsService;
 }
 
-export class GridRuntime extends Runtime<IRuntimePartMap, IGridModuleMap, IGrid> implements IGrid {
+export class GridRuntime extends Runtime<IGridModuleMap, IGrid> implements IGrid {
     private _services = new ServiceRegistry<IGridServiceMap>();
     private _getProps: () => IGridProps;
     private _getLabelsService: () => LabelsService;

@@ -1,6 +1,6 @@
 import type { ITheme } from "@fluentui/react";
 import type { IColumn, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import type { IHookPoint, IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator, IServiceRegistry, IStateStore } from "@core";
+import type { IHookPoint, IRuntime, IRuntimeModule, IServiceLocator, IServiceRegistry, IStateStore } from "@core";
 import type { ILabels, ILabelSet, Labels } from "@labels";
 import type { IViewSwitcher } from "../adapters/view-switcher/ViewSwitcher";
 import type { IQuickFind } from "../adapters/quick-find/QuickFind";
@@ -62,9 +62,6 @@ export interface IDatasetControlView {
 /** A view as it is opened, with what it sets up. */
 export type IDatasetControlResolvedView<TData = unknown> = IDatasetControlView & IDatasetControlViewDefinition<TData>;
 
-/** The parts rendered inside the control, each there only while it is rendered. */
-export interface IDatasetControlPartMap extends IRuntimePartMap { }
-
 /** The modules a DatasetControl loaded, by name; each module adds its own entry. */
 export interface IDatasetControlModuleMap { }
 
@@ -91,8 +88,6 @@ export interface IDatasetControlHooks {
 
 /** The DatasetControl as its consumer drives it; a new one for every mount. */
 export interface IDatasetControl<TData = unknown> extends IRuntime {
-    /** The parts rendered inside the control. */
-    readonly parts: IRuntimeParts<IDatasetControlPartMap>;
     /** Switches between the views; there from `onSetup` on, drawn or not. */
     readonly viewSwitcher: IViewSwitcher;
     /** The ribbon's hooks and the drawn ribbon; there from `onSetup` on, drawn or not. */

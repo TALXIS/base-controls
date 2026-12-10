@@ -1,18 +1,9 @@
-import { IServiceLocator, IServiceRegistry, ServiceRegistry } from "../services";
+import type { IServiceLocator } from "../services";
 import { IRuntimeModule, ModuleLoader } from "../modules";
 import { IRuntimeLifecycle, RuntimeLifecycle } from "./RuntimeLifecycle";
 import { IRuntimeExecutor, RuntimeExecutor } from "./RuntimeExecutor";
 import { IRuntimeLoading, RuntimeLoading } from "./RuntimeLoading";
 import { IRuntimeNotifications, RuntimeNotifications } from "./RuntimeNotifications";
-
-/** The parts every runtime may have; a control's own map extends it. */
-export interface IRuntimePartMap {
-    /** The notification bar, while one is drawn. */
-    notifications: IRuntimeNotifications;
-}
-
-/** The parts drawn inside a runtime, each there only while it is drawn; the runtime ends them all with it. */
-export type IRuntimeParts<TMap extends object> = Omit<IServiceRegistry<TMap>, 'destroy'>;
 
 /** What every runtime offers the code that uses it; a control's public interface extends this. */
 export interface IRuntime {
@@ -22,17 +13,13 @@ export interface IRuntime {
     /** Runs operations that may throw; its host shows their failures. */
     readonly executor: IRuntimeExecutor;
     execute: IRuntimeExecutor['execute'];
-    /** The parts drawn inside the runtime, such as its notification bar. */
-    readonly parts: IRuntimeParts<IRuntimePartMap>;
     /** The messages its notification bar shows; there from `onSetup` on, drawn or not. */
     readonly notifications: IRuntimeNotifications;
 }
 
-/** What a runtime is built on: its lifecycle, loading, executor, parts and modules. */
-export abstract class Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMap, TModuleMap extends object = {}, THost = IRuntime> implements IRuntime {
-    private _parts = new ServiceRegistry<TPartMap>();
+/** What a runtime is built on: its lifecycle, loading, executor, notifications and modules. */
+export abstract class Runtime<TModuleMap extends object = {}, THost = IRuntime> implements IRuntime {
     private _moduleLoader = new ModuleLoader<TModuleMap, THost>();
-    public readonly parts: IRuntimeParts<TPartMap> = this._parts;
     public readonly lifecycle = new RuntimeLifecycle({ onInit: () => this._init(), onDestroy: () => this._destroy() });
     public readonly loading = new RuntimeLoading({ lifecycle: this.lifecycle });
     public readonly executor = new RuntimeExecutor({ loading: this.loading });
@@ -65,6 +52,5 @@ export abstract class Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMap
     private _destroy(): void {
         this._moduleLoader.destroy();
         this.onDestroy();
-        this._parts.destroy();
     }
 }

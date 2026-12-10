@@ -2,7 +2,7 @@ import type { GanttStatic } from "dhtmlx-gantt";
 import dayjs from "dayjs";
 import type { GridApi } from "ag-grid-community";
 import { EventEmitter, IRecord } from "@talxis/client-libraries";
-import { HookRegistry, IRuntimePartMap, IStateStore, Runtime, ServiceRegistry } from "@core";
+import { HookRegistry, IStateStore, Runtime, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import type { IRibbonCommand } from "@controls/ribbon";
 import type { GridCellCommandsHook, IGrid } from "@controls/grid";
@@ -33,7 +33,7 @@ export interface IGanttRuntimeParameters {
     getProps: () => ITaskGanttProps;
 }
 
-export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGantt> implements IGantt {
+export class GanttRuntime extends Runtime<IGanttModuleMap, IGantt> implements IGantt {
     public readonly events = new EventEmitter<IGanttEvents>();
     public readonly services = new ServiceRegistry<IGanttServiceMap>();
     public readonly theme = new GanttTheme();

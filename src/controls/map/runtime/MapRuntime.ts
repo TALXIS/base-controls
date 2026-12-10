@@ -1,5 +1,5 @@
 import { IDataProvider, IRecord } from "@talxis/client-libraries";
-import { IRuntime, IRuntimePartMap, IServiceRegistry, Runtime, ServiceRegistry } from "@core";
+import { IRuntime, IServiceRegistry, Runtime, ServiceRegistry } from "@core";
 import type { IMapModule, IMapModuleLocator, IMapModuleMap, IMapPoint, IMapProps } from "../interfaces";
 import { Viewport } from "./Viewport";
 
@@ -25,7 +25,7 @@ export interface IMapRuntimeParameters {
     getProps: () => IMapProps;
 }
 
-export class MapRuntime extends Runtime<IRuntimePartMap, IMapModuleMap, IMap> implements IMap {
+export class MapRuntime extends Runtime<IMapModuleMap, IMap> implements IMap {
     public readonly services = new ServiceRegistry<IMapServiceMap>();
     private _getProps: () => IMapProps;
     private _provider: IDataProvider;

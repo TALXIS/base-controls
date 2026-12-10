@@ -5,7 +5,7 @@ import type { IFormV2Props } from "../FormV2";
 import { Tabs, ITabs } from "../adapters/tabs/Tabs";
 import { Sections, ISections } from "../adapters/section/Sections";
 import { Controls, IControls } from "../adapters/control/Controls";
-import { FormSaveBlocker, IFormEvents, IForm, IFormModule, IFormModuleMap, IFormPartMap, IFormSaveRequest, IFormValidation } from "./interfaces";
+import { FormSaveBlocker, IFormEvents, IForm, IFormModule, IFormModuleMap, IFormSaveRequest, IFormValidation } from "./interfaces";
 
 export interface IFormRuntimeParameters {
     getProps: () => IFormV2Props;
@@ -28,7 +28,7 @@ const toRequiredLevel = (requiredLevel: Xrm.Attributes.RequirementLevel): Requir
     }
 };
 
-export class FormRuntime extends Runtime<IFormPartMap, IFormModuleMap, IForm> implements IForm {
+export class FormRuntime extends Runtime<IFormModuleMap, IForm> implements IForm {
     public readonly events = new EventEmitter<IFormEvents>();
     private _getProps: () => IFormV2Props;
     private _record?: IRecord;

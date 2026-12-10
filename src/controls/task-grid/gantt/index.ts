@@ -9,7 +9,7 @@ export * from './interfaces';
 export * from './labels';
 export type { IGanttTheme, IGanttStyles, GanttStylesHook } from './theme';
 export type { IGanttOverlay, IGanttOverlayEvents } from './overlay';
-export { useGantt, useGanttModule, useGanttService, useProvideGanttService } from './context';
+export { useGantt, useGanttModule, useGanttService } from './context';
 export type { ITaskGanttProps, ITaskGanttComponents } from './TaskGantt';
 export type {
     ITaskGanttUi,

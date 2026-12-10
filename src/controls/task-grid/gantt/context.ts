@@ -1,4 +1,4 @@
-import { createContext, useEffect, useMemo, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { useContextWithNullCheck } from "@core";
 import type { IGantt, IGanttDeferredService, IGanttModuleMap, IGanttServiceMap } from "./interfaces";
 
@@ -29,16 +29,4 @@ export const useGanttService = <TKey extends keyof IGanttServiceMap>(key: TKey):
 
     //the conditional return type is the caller's contract
     return service as any;
-};
-
-/** Creates a service once and provides it on the Gantt while the calling component is mounted. */
-export const useProvideGanttService = <TKey extends keyof IGanttServiceMap, TService extends IGanttServiceMap[TKey]>(key: TKey, create: () => TService): TService => {
-    const services = useGantt().services;
-    //provided as it is made: the modules load after the first render and may read it
-    const [service, remove] = useMemo(() => {
-        const created = create();
-        return [created, services.provide(key, created)] as const;
-    }, []);
-    useEffect(() => remove, []);
-    return service;
 };

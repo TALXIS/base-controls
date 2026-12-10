@@ -1,6 +1,6 @@
 import type { IField, IFieldValidationResult, IRecord } from "@talxis/client-libraries";
 import type { RequiredLevelEnum } from "@talxis/client-metadata";
-import type { IEventSubscriber, IRuntime, IRuntimeModule, IRuntimePartMap, IRuntimeParts, IServiceLocator } from "@core";
+import type { IEventSubscriber, IRuntime, IRuntimeModule, IServiceLocator } from "@core";
 import type { ITabs } from "../adapters/tabs/Tabs";
 import type { ISections } from "../adapters/section/Sections";
 import type { IControls } from "../adapters/control/Controls";
@@ -41,9 +41,6 @@ export interface IFormEvents {
     onSaveFailed: (message: string, error: unknown) => void;
 }
 
-/** The parts drawn once inside the form. */
-export interface IFormPartMap extends IRuntimePartMap { }
-
 /** The modules a form loaded, by name; each module adds its own entry. */
 export interface IFormModuleMap { }
 
@@ -53,8 +50,6 @@ export interface IFormModule<TName extends keyof IFormModuleMap = keyof IFormMod
 /** The form as its consumer drives it; a new one for every mount. */
 export interface IForm extends IRuntime {
     readonly events: IEventSubscriber<IFormEvents>;
-    /** The parts drawn once, such as `notifications`. */
-    readonly parts: IRuntimeParts<IFormPartMap>;
     readonly modules: IServiceLocator<IFormModuleMap>;
     /** The form's tabs. */
     readonly tabs: ITabs;
