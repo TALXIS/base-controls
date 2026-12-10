@@ -61,7 +61,8 @@
     "yalc": "npm run build && yalc publish --sig",
     "storybook": "npm --prefix ./storybook run storybook",
     "build-storybook": "npm --prefix ./storybook run build-storybook",
-    "check:layers": "node ./scripts/check-layers.mjs"
+    "check:layers": "node ./scripts/check-layers.mjs",
+    "label-catalog": "node ./scripts/generate-label-catalog.mjs"
   },
   "browserslist": {
     "production": [

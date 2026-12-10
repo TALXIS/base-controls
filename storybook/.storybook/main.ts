@@ -60,7 +60,7 @@ const libraryExportsPlugin = (): Plugin => ({
     if (id !== `\0${LIBRARY_EXPORTS_MODULE}`) {
       return undefined;
     }
-    const lines = execFileSync('node', ['scripts/list-exports.mjs'], { cwd: path.resolve(storybookDir, '../..'), encoding: 'utf8', maxBuffer: 1 << 26 });
+    const lines = execFileSync('node', [path.resolve(storybookDir, '../../scripts/list-exports.mjs')], { encoding: 'utf8', maxBuffer: 1 << 26 });
     const exports = lines.split('\n').filter(Boolean).map(line => line.split(' '));
     return `export default ${JSON.stringify(exports)};`;
   },

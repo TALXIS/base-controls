@@ -3,7 +3,36 @@ import path from 'path';
 import { globSync } from 'glob';
 
 const SRC = path.resolve('src');
-const config = JSON.parse(fs.readFileSync('scripts/layers.json', 'utf8'));
+const config = {
+    layers: ['core', 'labels', 'pcf', 'theme', 'app', 'ui', 'fields', 'data', 'controls', 'entries', 'labelSets'],
+    folders: {
+        'core/': 'core',
+        'labels/sets/': 'labelSets',
+        'labels/': 'labels',
+        'pcf/entries/': 'entries',
+        'pcf/': 'pcf',
+        'theme/': 'theme',
+        'app/': 'app',
+        'ui/': 'ui',
+        'fields/': 'fields',
+        'data/': 'data',
+        'controls/': 'controls',
+        'legacy/': 'legacy',
+    },
+    importsLegacy: ['fields', 'controls', 'entries', 'labelSets'],
+    widgets: {
+        'runtime-host': [],
+        'ribbon': ['runtime-host'],
+        'dataset-control': ['ribbon', 'runtime-host'],
+        'grid': ['dataset-control', 'ribbon', 'runtime-host'],
+        'checklist': ['grid', 'dataset-control', 'ribbon', 'runtime-host'],
+        'task-grid': ['grid', 'dataset-control', 'ribbon', 'runtime-host'],
+        'form': ['ribbon', 'runtime-host'],
+        'form-v2': ['runtime-host'],
+        'map': ['dataset-control', 'ribbon', 'runtime-host'],
+        'isolated-frame': [],
+    },
+};
 const { paths } = JSON.parse(fs.readFileSync('tsconfig.json', 'utf8')).compilerOptions;
 const isReportOnly = process.argv.includes('--report');
 
