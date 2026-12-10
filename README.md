@@ -14,6 +14,8 @@ Docs and live examples: **[Storybook](https://talxis.github.io/base-controls)**
 npm install @talxis/base-controls @fluentui/react@8.121.5
 ```
 
+Upgrading from 1.x? See [Migrating](./MIGRATING.md).
+
 ## Usage
 
 ```tsx

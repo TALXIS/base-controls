@@ -168,7 +168,7 @@ Property names are exact; the entries read them by name. `of-type` in brackets.
 | `RowHeight`, `DefaultExpandedGroupLevel` | dataset grid | `Whole.None` | |
 | `GroupingType` | dataset grid | `Enum` `nested` \| `flat` | |
 | `InlineRibbonButtonIds` | dataset grid | `SingleLine.Text` | Comma-separated host `commandButtonId`s drawn in each highlighted row |
-| `Columns` | dataset grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
+| `GridColumns` | dataset grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
 
 A field-bound PCF also needs one `usage="bound"` property (the host requires it); the entry does not read it.
 

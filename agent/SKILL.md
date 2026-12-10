@@ -1,6 +1,6 @@
 ---
 name: base-controls
-description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
+description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime, and upgrading code from base-controls 1.x to 2.x. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
 ---
 
 # @talxis/base-controls
@@ -44,6 +44,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` |
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` |
+| Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses |
 | A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfRoot`, `createPcfFrame` + `PcfEntry`, `PcfDatasetBindingEntry`, `PcfFieldBindingEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
 
 ## Build with the library's controls
@@ -100,7 +101,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 
 | File | Covers |
 |---|---|
-| `references/setup.md` | Install, peer dependencies, CSS, `App` and the providers it is made of, the `/gantt` entry |
+| `references/setup.md` | Install, peer dependencies, CSS, `App` and the providers it is made of |
 | `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each |
 | `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports |
 | `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |
@@ -117,6 +118,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 | `references/theming.md` | Themes, the theme builder, colour helpers |
 | `references/localization.md` | Labels, languages, your own wording |
 | `references/pcf.md` | Power Apps PCF controls: which entry, manifest properties, `PcfRoot`, `PcfEntry` and iframes, the dataset, field-binding and form entries, resx, state, pitfalls |
+| `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/` |
 | `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` |
 
 Live, editable demos of most of this are in the library's Storybook.

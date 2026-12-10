@@ -284,10 +284,10 @@ A module is an optional feature a runtime loads on every mount, before its own i
 | `DatasetControl` / `TaskGrid.DatasetControl` | `IDatasetControlModule[]` | `IDatasetControlModuleMap` | `control.modules`, `useDatasetControlModule(name)` |
 | `Map` (`Map.Leaflet`, …) | `IMapModule[]` (one named `library`) | `IMapModuleMap` | `map.modules`, `useMapModule(name)` |
 | `FormV2` | `IFormModule[]` | `IFormModuleMap` | `form.modules` |
-| `TaskGantt` (`/gantt`) | `IGanttModule[]` | `IGanttModuleMap` | `gantt.modules`, `useGanttModule(name)` |
+| `TaskGantt` | `IGanttModule[]` | `IGanttModuleMap` | `gantt.modules`, `useGanttModule(name)` |
 | Your own `Runtime` | from `getModules()` | your `TModuleMap` | `runtime.modules` |
 
-Built-in factories — Grid: `createRowSelectionModule`, `createEditingModule`, `createSortingModule`, `createFilteringModule`, `createAggregationModule`, `createGroupingModule`, `createCellSelectionModule`, `createClipboardModule`, `createLicenseModule`. DatasetControl: `createUserQueriesModule`, `createLocalStorageUserQueriesModule`, `createDataverseUserQueriesModule`, `createTalxisUserQueriesModule`. Map: none exported; `Map.Leaflet.Root` and `Map.GoogleMaps.Root` load their library module. TaskGrid: `createTaskEditingModule`, `createTaskDraggingModule`, `createDependenciesModule`, `createTemplatesModule`, `createProjectModule`, `createCustomColumnsModule`, `createLookupManyModule`, `createTaskChecklistModule` (+ `Memory`/`Dataverse`/`Talxis` store variants). Gantt (`/gantt`): `createLibraryModule`, `createProLibraryModule`, `createTaskDrawingModule`, `createTaskSelectionModule`, `createTaskTooltipModule`, `createBarDraggingModule`, `createLinksModule`, `createMarkersModule`, `createNonWorkingDaysModule`.
+Built-in factories — Grid: `createRowSelectionModule`, `createEditingModule`, `createSortingModule`, `createFilteringModule`, `createAggregationModule`, `createGroupingModule`, `createCellSelectionModule`, `createClipboardModule`, `createLicenseModule`. DatasetControl: `createUserQueriesModule`, `createLocalStorageUserQueriesModule`, `createDataverseUserQueriesModule`, `createTalxisUserQueriesModule`. Map: none exported; `Map.Leaflet.Root` and `Map.GoogleMaps.Root` load their library module. TaskGrid: `createTaskEditingModule`, `createTaskDraggingModule`, `createDependenciesModule`, `createTemplatesModule`, `createProjectModule`, `createCustomColumnsModule`, `createLookupManyModule`, `createTaskChecklistModule` (+ `Memory`/`Dataverse`/`Talxis` store variants). Gantt: `createLibraryModule`, `createProLibraryModule`, `createTaskDrawingModule`, `createTaskSelectionModule`, `createTaskTooltipModule`, `createBarDraggingModule`, `createLinksModule`, `createMarkersModule`, `createNonWorkingDaysModule`.
 
 ### The module interface
 
@@ -404,7 +404,7 @@ A service is something that reaches a runtime after it is built, or that a modul
 | `IDatasetControl` | `control.services` | `provider` only: `observe` or `find` it before the first page loads | `useDatasetControl().services` |
 | `ITaskRuntime` | `taskRuntime.services` | `provider` (once `onLoad` returned), `taskTree` (while the grid is drawn) | `useTaskRuntime().services` |
 | `IMap` | `map.services` | module services | `useMap().services` |
-| Gantt (`/gantt`) | `gantt.services` | `chart` (from just before it is drawn), `grid` (once both are drawn), module services | `useGanttService(key)` |
+| Gantt | `gantt.services` | `chart` (from just before it is drawn), `grid` (once both are drawn), module services | `useGanttService(key)` |
 
 Worked example — a module providing its own service to components it draws:
 ```tsx
