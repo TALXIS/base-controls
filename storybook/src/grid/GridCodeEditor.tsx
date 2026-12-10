@@ -78,7 +78,7 @@ const GUIDE_TYPINGS = Object.values(import.meta.glob('../guides/*/*/sandbox-typi
 const FLUENT_TEXT_FIELD = /^declare const TextField: .*$/m
 const getPackageDeclarations = (name: string) => name === '@talxis/base-controls' ? gridSandboxDeclarations.replace(FLUENT_TEXT_FIELD, '') : gridSandboxDeclarations
 const asPackage = (name: string) => `declare module '${name}' {\n${getPackageDeclarations(name).replace(/^declare module .*$/gm, '').replace(/^declare /gm, '')}\n${name === '@talxis/base-controls' ? gridSandboxImportOnlyDeclarations + GUIDE_TYPINGS.replace(/^declare /gm, '') : ''}\n}`
-const ENTRY_MODULES: Record<string, string> = { '.': '@talxis/base-controls', './gantt': '@talxis/base-controls/gantt', './data': '@talxis/base-controls/data' }
+const ENTRY_MODULES: Record<string, string> = { '.': '@talxis/base-controls', './data': '@talxis/base-controls/data' }
 const VALUE_DECLARATION = 'const|let|var|class|function|enum|namespace'
 const TYPE_DECLARATION = 'class|interface|type|enum'
 const isDeclared = (typings: string, name: string, keywords: string) =>

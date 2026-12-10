@@ -49,9 +49,6 @@ const importOf = name => {
     if (new RegExp(`^\\. ${name} `, 'm').test(exportsList)) {
         return '`@talxis/base-controls`';
     }
-    if (new RegExp(`^\\./gantt ${name} `, 'm').test(exportsList)) {
-        return '`@talxis/base-controls/gantt`';
-    }
     return 'not exported; translate its keys by name';
 };
 const cell = text => String(text).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');

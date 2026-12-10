@@ -1,6 +1,5 @@
 import React from 'react'
-import { createMemoryProjectModule, createTaskEditingModule, DatasetControl, IMemoryProject, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
-import { createBarDraggingModule, createLibraryModule, createMarkersModule, TaskGantt } from '@talxis/base-controls/gantt'
+import { createMemoryProjectModule, createTaskEditingModule, DatasetControl, IMemoryProject, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createBarDraggingModule, createLibraryModule, createMarkersModule, TaskGantt } from '@talxis/base-controls'
 import type { IRawRecord } from '@talxis/base-controls/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { PROJECTS } from './project'

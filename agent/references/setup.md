@@ -6,8 +6,7 @@
 
 | From | What |
 |---|---|
-| `@talxis/base-controls` | Everything except the Gantt chart: controls, providers, theming, labels, state, PCF entries |
-| `@talxis/base-controls/gantt` | `TaskGantt` and its modules (`createLibraryModule`, `createLinksModule`, ...), `GANTT_LABELS`, gantt types. Kept apart because it pulls in `dhtmlx-gantt` and its CSS |
+| `@talxis/base-controls` | Everything but the data layer: controls, the Gantt chart, providers, theming, labels, state, PCF entries |
 | `@talxis/base-controls/data` | Data providers and data types, re-exported from `@talxis/client-libraries`: `MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider`, `DataTypes`, `IColumn`, `IRecord`, `Operators`, `Type`, `TotalRow` |
 | `@fluentui/react` (v8) | Fluent components you put beside the controls |
 
@@ -35,7 +34,7 @@ CSS: none for most controls (styles are `mergeStyleSets` and AG Grid's JS theme)
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { Grid, App, DatasetControl } from '@talxis/base-controls'
+import { Grid, App, DatasetControl, createLibraryModule, TaskGantt } from '@talxis/base-controls'
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
 
 const ROWS = [
@@ -108,7 +107,6 @@ To run the controls in a Power Apps PCF control (`PcfRoot`, `PcfEntry`, `createP
 **To use the Gantt chart:**
 ```tsx
 import { createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, TaskGrid } from '@talxis/base-controls'
-import { createLibraryModule, TaskGantt } from '@talxis/base-controls/gantt'
 
 //createLibraryModule is the MIT build; createProLibraryModule takes a PRO build
 const ganttModules = [createLibraryModule()]
@@ -134,7 +132,7 @@ const Plan = (props: { onLoad: (taskRuntime: ITaskRuntime) => Promise<ITaskGridL
 - **Squares instead of icons.** Fluent's icon font is not loaded: render the app inside `App`, which loads it once per window. An isolated frame is its own window: render `App` in the frame's content too.
 - **"Hooks can only be called inside of the body of a function component"** when the library is linked locally: two copies of React. Link the host's `react`/`react-dom` into the library (`npm link <path-to-react> <path-to-react-dom>`).
 - **Two copies of `@talxis/client-libraries`** (an own install beside the library's) break `instanceof` and shared caches. Import from `@talxis/base-controls/data` and do not install it yourself: `npm ls @talxis/client-libraries`.
-- **Gantt from the root import** does not exist: import `TaskGantt` and its modules from `@talxis/base-controls/gantt`, and add `createLibraryModule()` (or `createProLibraryModule`) to `TaskGantt`'s `modules`.
+- **A blank Gantt** means no library module: add `createLibraryModule()` (or `createProLibraryModule`) to `TaskGantt`'s `modules`.
 - **`window.Xrm` appears out of nowhere.** Without `window.Xrm`, the first `App` or `PcfContextProvider` to render assigns a stand-in `window.Xrm`. Its `WebApi`, `openForm` and `navigateTo` throw. Do not detect "running in Power Apps" with `!!window.Xrm` after `App` has rendered; decide before rendering.
 - **Controls keep what they mounted with.** Theme, culture and labels are read at mount; change them and remount the control with a new `key`.
 - **`onLoad` creates the provider on every load.** Keep the rows outside `onLoad`; a `DatasetControl` destroys the provider it returned on unmount and reload unless `destroyProviderOnUnmount={false}`.

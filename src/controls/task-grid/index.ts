@@ -1,6 +1,7 @@
 import type * as TaskGridNamespace from './namespace';
 
 export * as TaskGrid from './namespace';
+export * from './gantt';
 /** The parts of the task grid, attached to the task grid itself. */
 export type ITaskGridParts = Omit<typeof TaskGridNamespace, 'Root'>;
 /** The tasks of a `TaskGrid.DatasetControl`, with the parts they are drawn from. */

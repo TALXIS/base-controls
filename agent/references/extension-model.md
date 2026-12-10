@@ -15,8 +15,8 @@ import {
     IGridModule, IGrid, useGrid, useGridModule, useGridService, useGridServices, IGridServiceMap, IGridServiceRegistry, HOOK_PRIORITY, GRID_MODULE_PRIORITY,
     IDatasetControl, IDatasetControlModule, useDatasetControl, useDatasetControlModule,
     IMapModule, useMap, useMapModule, IFormModule, useFormV2,
+    IGanttModule, useGantt, useGanttModule, useGanttService,
 } from '@talxis/base-controls'
-import { useGantt, useGanttModule, useGanttService, IGanttModule } from '@talxis/base-controls/gantt'
 import { EventEmitter } from '@talxis/base-controls/data'
 ```
 

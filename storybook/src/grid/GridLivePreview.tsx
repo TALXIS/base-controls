@@ -3,7 +3,6 @@ import React from 'react'
 import type { IDataProvider } from '@talxis/base-controls/data'
 import { Checklist as ChecklistBase, DatasetControl, Grid, IChecklistProps, IClientSideGridProps, IServerSideGridProps, IsolatedFrameScript, IDatasetControlProps, IGridProps, ITaskGridProps, TaskGrid as TaskGridBase, useDataProvider } from '@talxis/base-controls'
 import * as BaseControlsPackage from '@talxis/base-controls'
-import * as GanttPackage from '@talxis/base-controls/controls/task-grid/gantt'
 import * as ClientLibrariesPackage from '@talxis/base-controls/data'
 import { GRID_SANDBOX_IMPORT_ONLY, GRID_SANDBOX_PACKAGES, GRID_SANDBOX_SCOPE } from './gridSandboxScope'
 import { createDealsProvider } from './data'
@@ -115,9 +114,6 @@ const compileGridExample = (files: IGridExampleFile[], scope: ISandboxScope, pro
         }
         if (path === '@talxis/base-controls/data' || path === '@talxis/client-libraries') {
             return { exports: { ...ClientLibrariesPackage, ...scope } }
-        }
-        if (path === '@talxis/base-controls/gantt') {
-            return { exports: GanttPackage }
         }
         const sandboxPackage = GRID_SANDBOX_PACKAGES[path]
         if (sandboxPackage) {

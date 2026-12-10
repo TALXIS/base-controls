@@ -49,7 +49,7 @@ import { App, DatasetControl, Grid } from '@talxis/base-controls'
 | `DatasetControl` | A list with views, search, paging and commands |
 | `Grid` | A data table |
 | `TaskGrid` | A tree of tasks |
-| `TaskGantt` | A Gantt chart for a `TaskGrid` (`@talxis/base-controls/gantt`) |
+| `TaskGantt` | A Gantt chart for a `TaskGrid` |
 | `Checklist` | A to-do list |
 | `Map` | Records as pins on a map |
 | `Form` | Edits one record |

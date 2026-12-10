@@ -1,9 +1,8 @@
 import React from 'react'
-import { ContextualMenu } from '@talxis/base-controls'
-import { IGanttModule, useGantt, useGanttService } from '@talxis/base-controls/gantt'
+import { ContextualMenu, IGanttModule, useGantt, useGanttService } from '@talxis/base-controls'
 import { DirectionalHint, IContextualMenuItem } from '@fluentui/react'
 
-declare module '@talxis/base-controls/gantt' {
+declare module '@talxis/base-controls' {
     interface IGanttModuleMap {
         taskMenu: void
     }

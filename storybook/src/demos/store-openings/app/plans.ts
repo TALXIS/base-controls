@@ -1,5 +1,4 @@
-import { ILookupManyColumn, IMemoryLookupManySource, IMemoryLookupManyValues, IMemoryTaskChecklistItem, IMemoryTemplate, ITaskDependency, MemoryTable } from '@talxis/base-controls'
-import { IMemoryNonWorkingDay } from '@talxis/base-controls/gantt'
+import { ILookupManyColumn, IMemoryLookupManySource, IMemoryLookupManyValues, IMemoryTaskChecklistItem, IMemoryTemplate, ITaskDependency, MemoryTable, IMemoryNonWorkingDay } from '@talxis/base-controls'
 import { DataTypes, IColumn, IRawRecord } from '@talxis/base-controls/data'
 import dayjs from 'dayjs'
 import type { Dayjs } from 'dayjs'

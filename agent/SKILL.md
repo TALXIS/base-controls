@@ -30,7 +30,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 |---|---|---|
 | A list of records with views, search, paging, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` |
 | An editable table: sorting, filtering, grouping, totals, selection, copy | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules | `grid.md` |
-| Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid` + `TaskGantt` (from `@talxis/base-controls/gantt`) | `task-grid.md`, `gantt.md` |
+| Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid` + `TaskGantt` | `task-grid.md`, `gantt.md` |
 | A to-do list | `Checklist` inside a `DatasetControl` | `checklist.md` |
 | One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
 | A Dataverse form from FormXml | `Form.Xrm` | `form.md` |
@@ -92,7 +92,6 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 - The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/base-controls/data`, never from the root `@talxis/base-controls`, which does not export them: `import type { IRecord } from '@talxis/base-controls/data'`.
 - Columns are `IColumn` from `@talxis/base-controls/data`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
 - `isPrimary` draws the column as a link that opens the record. Set it only when a click opens something: a `Form` in a `Panel` through `grid.hooks.openRecord`, or a host's record form. Without one, no column is primary, and quick find reads `QuickFindColumns`.
-- Import `TaskGantt` and the Gantt modules from `@talxis/base-controls/gantt`, everything else from `@talxis/base-controls`.
 - `Map.Leaflet` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
 - Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls, styled from `useTheme()` with `mergeStyleSets`; no hex colours, no other UI kit. Fluent v9 (`@fluentui/react-components`) is only for the app's navigation, its `NavDrawer` (`fluent-ui.md`).
 - Words mean one thing: a *module* is an optional feature in `modules`; a *slot* is an `onRender…` function in `components`; a *hook* is a function added to a `hooks.<thing>` point (React hooks are `use…`); a *part* is a named piece of a control: its adapter, which you can place or compose, its plain `Ui` and, optionally, the object its runtime builds for it (`control.ribbon`, there from `onSetup` on); a *child control* is a control drawn inside another, by key on its `controls` (`grid` in a `DatasetControl`), reached through its own `onSetup`; a *service* is something that reaches a runtime after it is built, or that a module provides, by key on its `services` (what a runtime builds or is given is a typed getter on it: `grid.columns`, `control.store`); a *runtime* is a control's state and logic.

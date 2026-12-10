@@ -221,7 +221,7 @@ Three homes; a module in the wrong one fails to type-check or does nothing:
 |---|---|---|
 | `TaskGrid.DatasetControl.modules` | **Task modules** (data the tasks carry, whatever draws them) and DatasetControl modules (user queries) | `IDatasetControlModuleMap` in `'@talxis/base-controls'` |
 | `TaskGrid.modules` | **Grid modules**: `createTaskEditingModule()`, `createRowSelectionModule({ mode })`, `createFilteringModule()`, `createSortingModule()` | `IGridModuleMap` in `'@talxis/base-controls'` |
-| `TaskGantt.modules` | **Gantt modules** (see `gantt.md`) | `IGanttModuleMap` in `'@talxis/base-controls/gantt'` |
+| `TaskGantt.modules` | **Gantt modules** (see `gantt.md`) | `IGanttModuleMap` in `'@talxis/base-controls'` |
 
 A task module's runtime object is read with `useDatasetControlModule('dependencies')`, `datasetControl.modules.get(name)` or `.find(name)` (undefined if absent).
 

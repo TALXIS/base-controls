@@ -43,7 +43,7 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 ### How example code runs
 
 - The entry file is `GridExample.tsx` and defines `const GridExample`. Other files are imported by relative path.
-- Code may import `@talxis/base-controls`, `@talxis/base-controls/gantt`, `@talxis/base-controls/data`,
+- Code may import `@talxis/base-controls`, `@talxis/base-controls/data`,
   `@fluentui/react` and the few other packages `GridLivePreview` maps. Data types and providers come from
   `@talxis/base-controls/data`, never `@talxis/client-libraries`.
 - Storybook's own source, such as an introduction tile, is bundled by Vite, which has no `…/gantt` alias:

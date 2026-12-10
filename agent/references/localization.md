@@ -5,8 +5,7 @@ Every string a control draws is a *label*: a prefixed key such as `'quickFind.se
 ## Imports
 
 ```ts
-import { App, BASE_CONTROLS_LABEL_SETS, CZECH_LABELS, defineLabels, getDefinedLabelKeys, GRID_LABELS, HUNGARIAN_LABELS, ILabels, ILabelSet, Labels, LabelsOf, LabelsProvider, LabelsService, POLISH_LABELS, QUICK_FIND_LABELS, SWEDISH_LABELS, translateLabels, useLabels, useLabelsService } from '@talxis/base-controls'
-import { GANTT_LABELS } from '@talxis/base-controls/gantt'
+import { App, BASE_CONTROLS_LABEL_SETS, CZECH_LABELS, defineLabels, getDefinedLabelKeys, GRID_LABELS, HUNGARIAN_LABELS, ILabels, ILabelSet, Labels, LabelsOf, LabelsProvider, LabelsService, POLISH_LABELS, QUICK_FIND_LABELS, SWEDISH_LABELS, translateLabels, useLabels, useLabelsService, GANTT_LABELS } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
@@ -415,7 +414,7 @@ const Invoice = (props: { lines: string[] }) => {
 |---|---|
 | `runtimeExecuteError.title` | The action could not be completed. |
 
-#### `GANTT_LABELS` (`@talxis/base-controls/gantt`)
+#### `GANTT_LABELS` (`@talxis/base-controls`)
 
 | key | English |
 |---|---|
@@ -426,7 +425,7 @@ const Invoice = (props: { lines: string[] }) => {
 | `gantt.goToToday` | Go to today |
 | `gantt.showTask` | Show on timeline |
 
-#### `LINKS_LABELS` (`@talxis/base-controls/gantt`)
+#### `LINKS_LABELS` (`@talxis/base-controls`)
 
 | key | English |
 |---|---|
@@ -445,7 +444,7 @@ const Invoice = (props: { lines: string[] }) => {
 | `links.refusedSaving` | Wait until these tasks are saved. |
 | `links.refused` | This link cannot be drawn. |
 
-#### `MARKERS_LABELS` (`@talxis/base-controls/gantt`)
+#### `MARKERS_LABELS` (`@talxis/base-controls`)
 
 | key | English |
 |---|---|
@@ -454,7 +453,7 @@ const Invoice = (props: { lines: string[] }) => {
 | `markers.projectEnd` | Project end |
 | `markers.loadMarkersFailed` | The markers could not be loaded. |
 
-#### `NON_WORKING_DAYS_LABELS` (`@talxis/base-controls/gantt`)
+#### `NON_WORKING_DAYS_LABELS` (`@talxis/base-controls`)
 
 | key | English |
 |---|---|
@@ -462,7 +461,7 @@ const Invoice = (props: { lines: string[] }) => {
 | `nonWorkingDays.weekend` | Weekend |
 | `nonWorkingDays.loadNonWorkingDaysFailed` | The non-working days could not be loaded. |
 
-#### `TASK_TOOLTIP_LABELS` (`@talxis/base-controls/gantt`)
+#### `TASK_TOOLTIP_LABELS` (`@talxis/base-controls`)
 
 | key | English |
 |---|---|

@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
-import type { IGanttModule } from '@talxis/base-controls/gantt'
+import type { IGanttModule } from '@talxis/base-controls'
 
-declare module '@talxis/base-controls/gantt' {
+declare module '@talxis/base-controls' {
     interface IGanttModuleMap {
         chartText: void
     }

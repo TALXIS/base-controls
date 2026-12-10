@@ -12,9 +12,6 @@
   "types": "dist/index.d.ts",
   "typesVersions": {
     "*": {
-      "gantt": [
-        "./dist/controls/task-grid/gantt/index.d.ts"
-      ],
       "data": [
         "./dist/data/client-libraries/index.d.ts"
       ]
@@ -23,17 +20,10 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
       "default": "./dist/index.js"
-    },
-    "./gantt": {
-      "types": "./dist/controls/task-grid/gantt/index.d.ts",
-      "import": "./dist/controls/task-grid/gantt/index.js",
-      "default": "./dist/controls/task-grid/gantt/index.js"
     },
     "./data": {
       "types": "./dist/data/client-libraries/index.d.ts",
-      "import": "./dist/data/client-libraries/index.js",
       "default": "./dist/data/client-libraries/index.js"
     },
     "./package.json": "./package.json"
@@ -51,34 +41,23 @@
     "/README.md"
   ],
   "devDependencies": {
-    "@babel/core": "^7.16.12",
-    "@rollup/plugin-alias": "^3.1.9",
-    "@rollup/plugin-commonjs": "^21.0.1",
-    "@rollup/plugin-node-resolve": "^13.0.6",
-    "@rollup/plugin-typescript": "^8.3.0",
     "@types/google.maps": "^3.65.5",
     "@types/leaflet": "^1.9.22",
     "@types/lodash.clonedeep": "^4.5.7",
-    "@types/node": "^17.0.14",
+    "@types/node": "^24.19.5",
     "@types/react": "17.0.90",
     "@types/react-dom": "^17.0.21",
     "@types/react-window": "1.8.8",
     "@types/validator": "^13.11.9",
-    "esbuild": "^0.13.9",
-    "glob": "^11.0.0",
-    "postcss": "^8.3.11",
-    "rollup": "^2.58.1",
-    "rollup-plugin-delete": "^2.0.0",
-    "rollup-plugin-dts": "^4.0.0",
-    "rollup-plugin-esbuild": "^4.6.0",
-    "rollup-plugin-multi-input": "^1.3.1",
-    "rollup-plugin-postcss": "^4.0.1",
-    "rollup-plugin-terser": "^7.0.2",
-    "rollup-plugin-visualizer": "^5.12.0",
-    "typescript": "^5.9.3"
+    "esbuild": "^0.28.2",
+    "glob": "^15.0.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vite-plugin-dts": "^5.1.2"
   },
   "scripts": {
-    "build": "rollup -c",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "yalc": "npm run build && yalc publish --sig",
     "storybook": "npm --prefix ./storybook run storybook",
     "build-storybook": "npm --prefix ./storybook run build-storybook",
@@ -135,11 +114,6 @@
     "@fluentui/react": "<=8.121.5",
     "react": "^16.8.6 || ^17.0.2",
     "react-dom": "^16.8.6 || ^17.0.2"
-  },
-  "overrides": {
-    "rollup-plugin-dts": {
-      "typescript": "$typescript"
-    }
   },
   "bundleDependencies": [
     "@talxis/client-libraries"

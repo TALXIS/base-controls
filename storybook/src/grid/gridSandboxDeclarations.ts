@@ -5318,7 +5318,6 @@ declare namespace ComponentFramework {
 }
 declare module 'react-dom';
 declare module 'dhtmlx-gantt-pro';
-declare module '@talxis/base-controls/gantt' { export { TaskGantt, useMarker, createLibraryModule, createProLibraryModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, IGanttModule, IMarker, INonWorkingDay, IMemoryMarker, IMemoryNonWorkingDay, IGantt, IGanttSpan, IMarkersStore, INonWorkingDaysStore, useGantt, useGanttService, useGanttModule, useTaskTooltip, useLinkTooltip } from '@talxis/base-controls'; export interface IGanttModuleMap {} }
 
 /** The instances DatasetControl modules provide, by name; extend it for a module of your own. */
 interface IDatasetControlModuleMap {}

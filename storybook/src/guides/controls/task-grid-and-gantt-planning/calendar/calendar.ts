@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { IMemoryMarker, IMemoryNonWorkingDay } from '@talxis/base-controls/gantt'
+import type { IMemoryMarker, IMemoryNonWorkingDay } from '@talxis/base-controls'
 
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
 

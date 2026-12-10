@@ -1,19 +1,16 @@
 # Gantt
 
-`TaskGantt` from `@talxis/base-controls/gantt` draws the tasks of the enclosing `TaskGrid.DatasetControl` (see `task-grid.md`) as bars on a DHTMLX Gantt timeline, row for row beside a `TaskGrid`. It has a runtime of its own (`IGantt`) with services, hooks, surfaces and a theme; every feature (the DHTMLX build, bar dragging, drawing, selection, tooltip, links, markers, non-working days) is a Gantt module in `TaskGantt.modules`. It is a separate entry point because it pulls in `dhtmlx-gantt` and its CSS.
+`TaskGantt` draws the tasks of the enclosing `TaskGrid.DatasetControl` (see `task-grid.md`) as bars on a DHTMLX Gantt timeline, row for row beside a `TaskGrid`. It has a runtime of its own (`IGantt`) with services, hooks, surfaces and a theme; every feature (the DHTMLX build, bar dragging, drawing, selection, tooltip, links, markers, non-working days) is a Gantt module in `TaskGantt.modules`. It is a separate entry point because it pulls in `dhtmlx-gantt` and its CSS.
 
 ## Imports
 
 ```ts
-import {
-    TaskGantt, useGantt, useGanttService, useGanttModule, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS,
-} from '@talxis/base-controls/gantt'
 import type {
     IGantt, IGanttModule, IGanttModuleMap, ITaskGanttProps, IMarker, IMarkersStore, IMemoryMarker, INonWorkingDay, INonWorkingDaysStore, IMemoryNonWorkingDay,
     IGanttModuleServiceMap, IGanttSpan, IGanttZooming, IGanttTasks, IGanttSchedule, IGanttTimeline,
-} from '@talxis/base-controls/gantt'
+} from '@talxis/base-controls'
 //the task side comes from the main entry
-import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field, MemoryTable, useProvideService } from '@talxis/base-controls'
+import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field, MemoryTable, useProvideService, TaskGantt, useGantt, useGanttService, useGanttModule, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
@@ -22,7 +19,6 @@ import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependen
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createTaskEditingModule } from '@talxis/base-controls'
-import { createBarDraggingModule, createLibraryModule, createTaskTooltipModule, TaskGantt } from '@talxis/base-controls/gantt'
 import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
 
 const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
@@ -249,7 +245,7 @@ Link tooltip parts: `TaskGantt.Links.Renderer`, `.Callout`, `.Header`, `.Ui.Body
 ### Writing a Gantt module
 
 ```ts
-declare module '@talxis/base-controls/gantt' {
+declare module '@talxis/base-controls' {
     interface IGanttModuleMap { taskMenu: void }
 }
 const taskMenuModule: IGanttModule<'taskMenu'> = {
