@@ -8,15 +8,15 @@ Every control in `@talxis/base-controls` is extended through the same ladder, fr
 import {
     //every adapter and plain UI part is reached through its widget's namespace
     Ribbon, DatasetControl, Grid,
-    //hooks, services, parts, events
+    //hooks, services, events
     HookRegistry, IHookPoint, ServiceRegistry, IServiceRegistry, IServiceLocator, IEventSubscriber, useEventEmitter, useRerender,
-    useProvidePart, useRuntime, Runtime, RuntimeHost, IRuntime, IRuntimePartMap, IRuntimeModule,
+    useProvideService, useRuntime, Runtime, RuntimeHost, IRuntime, IRuntimeModule,
     //per-control modules and accessors
     IGridModule, IGrid, useGrid, useGridModule, useGridService, useGridServices, IGridServiceMap, IGridServiceRegistry, HOOK_PRIORITY, GRID_MODULE_PRIORITY,
     IDatasetControl, IDatasetControlModule, useDatasetControl, useDatasetControlModule,
     IMapModule, useMap, useMapModule, IFormModule, useFormV2,
 } from '@talxis/base-controls'
-import { useGantt, useGanttModule, useGanttService, useProvideGanttService, IGanttModule } from '@talxis/base-controls/gantt'
+import { useGantt, useGanttModule, useGanttService, IGanttModule } from '@talxis/base-controls/gantt'
 import { EventEmitter } from '@talxis/base-controls/data'
 ```
 
@@ -37,9 +37,9 @@ import { EventEmitter } from '@talxis/base-controls/data'
 | Reach the provider, theme, columns, cells from code or a component | Runtime getters: `grid.provider`, `grid.cells`, `useGrid().columns` | 5 |
 | Reach what arrives after the runtime is built (AG Grid api, the chart) | Services: `grid.services.observe('gridApi', …)`, `useGridService('gridApi')` | 5 |
 | Share an object between your module's pieces | `services.provide(key, service, { onDestroy })` | 5 |
-| Drive a DatasetControl piece (view switcher, ribbon, quick find, pagination, page size, Edit columns) | Runtime fields, there from `onSetup` on: `control.quickFind.setQuery(…)`, `control.ribbon.hooks.commands.add(…)` | 5 |
-| Reach a drawn piece (grid, notifications) from outside | Parts: `control.parts.observe('grid', …)` | 6 |
-| Expose a component of your own as reachable from outside | `useProvidePart(runtime, key, create)` + `declare module` part map entry | 6 |
+| Drive a part (view switcher, ribbon, quick find, pagination, page size, Edit columns, notifications) | Runtime fields, there from `onSetup` on: `control.quickFind.setQuery(…)`, `control.ribbon.hooks.commands.add(…)`, `control.notifications.add(…)` | 6 |
+| Reach the Grid or TaskGantt inside a DatasetControl | Its own `onSetup` (`<Grid.ClientSide onSetup={…} />`); from a module, `control.controls.observe('grid', …)` | 6 |
+| Make a runtime of your own reachable from its DatasetControl | `useProvideService(control.controls, key, runtime)` + `declare module` `IDatasetControlControlMap` entry | 6 |
 | React to something that happened (data loaded, command ran, status changed) | `x.events.addEventListener('on…', cb)` → returns remover | 7 |
 | Run your own code under the control's spinner + error dialog | `runtime.execute(operation, parameters)` | 7/8 |
 | A control that must load before it draws, with retry and spinner | Your own `Runtime` in a `RuntimeHost` (`runtime.md`) | 8 |
@@ -404,7 +404,7 @@ A service is something that reaches a runtime after it is built, or that a modul
 | `IDatasetControl` | `control.services` | `provider` only: `observe` or `find` it before the first page loads | `useDatasetControl().services` |
 | `ITaskRuntime` | `taskRuntime.services` | `provider` (once `onLoad` returned), `taskTree` (while the grid is drawn) | `useTaskRuntime().services` |
 | `IMap` | `map.services` | module services | `useMap().services` |
-| Gantt (`/gantt`) | `gantt.services` | `chart` (from just before it is drawn), `grid` (once both are drawn), module services | `useGanttService(key)`, `useProvideGanttService(key, create)` |
+| Gantt (`/gantt`) | `gantt.services` | `chart` (from just before it is drawn), `grid` (once both are drawn), module services | `useGanttService(key)` |
 
 Worked example — a module providing its own service to components it draws:
 ```tsx
@@ -429,41 +429,33 @@ const AuditLines = () => {
 
 A registry of your own: `new ServiceRegistry<TMap>()`; `destroy()` ends every service last-provided first and releases anything provided afterwards at once.
 
-## 6. Parts
+## 6. Parts and child controls
 
-A part is a named piece of a widget: its UI and, optionally, the runtime object it provides while it is drawn (`runtime.parts`, an `IRuntimeParts<TPartMap>` with the same `get/find/has/observe/provide` as services). Parts exist **only while drawn**: hide the quick find and `parts.get('quickFind')` throws.
+A part is a named piece of a widget whose runtime builds its object up front, so it is there from `onSetup` on, drawn or not: add hooks to it straight away.
 
-| Runtime | Part map | Keys |
-|---|---|---|
-| Every runtime | `IRuntimePartMap` | `notifications` (while a `RuntimeHost.NotificationBar` is drawn) |
-| `IDatasetControl` | `IDatasetControlPartMap` | `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns`, `grid` (while a Grid is in the body), `notifications` |
-| `IForm` (FormV2) | `IFormPartMap` | `notifications` (extend it for your own) |
+| Runtime | Parts |
+|---|---|
+| Every runtime | `notifications`: messages added while no `NotificationBar` is drawn show once one is |
+| `IDatasetControl` | `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns` |
 
-DatasetControl shortcuts (`control.quickFind`, `control.ribbon`, …) are `parts.get(…)` and throw until drawn: read them from `onReady` on, or `observe` from `onSetup`.
+A drawn adapter hands its part what it has through the part's `services`: `parameters` (its latest props) on `viewSwitcher` (`enableSetDefault`), `pageSizeSwitcher` (`pageSizes`) and `ribbon` (`enableRefresh`, `enableSave`, `enableDiscard`), and the drawn `IRibbon` as the ribbon's `ribbon`. A control draws each part's adapter once.
 
-`useProvidePart(runtime, key, create, { afterCommit }?)` creates the part once, provides it while the component is mounted and returns it; `useProvidePart(key, create)` targets the nearest host's runtime under an `IRuntimePartMap` key.
+A child control is a widget's runtime drawn inside a DatasetControl, by key on `control.controls` (`IDatasetControlControlMap`, the same `get/find/has/observe/provide` as services): `grid` while a Grid is in the body, `gantt` while a TaskGantt is. It is there only while drawn, and a remount brings a new one. Reach it through its own `onSetup`; `control.controls.observe(key, …)` is for code that cannot pass it props, such as a module.
 
-Worked example — a part of your own in a DatasetControl:
+Worked example — a module following every grid its DatasetControl draws:
 ```tsx
 declare module '@talxis/base-controls' {
-    interface IDatasetControlPartMap {
-        selectedValue: { getTotal(): number }
-    }
+    interface IDatasetControlModuleMap { rowLog: void }
 }
 
-const SelectedValue = () => {
-    const provider = useDataProviderEvents(['onRecordsSelected'])
-    const getTotal = () => provider.getSelectedRecordIds().reduce((sum, id) => sum + Number(provider.getRecordsMap()[id].getValue('value')), 0)
-    useProvidePart(useDatasetControl(), 'selectedValue', () => ({ getTotal }))
-    return <Text>Selected: {getTotal()}</Text>
-}
-
-//outside, e.g. DatasetControl onSetup: runs for every SelectedValue drawn
-const onSetup = (control: IDatasetControl) => {
-    control.parts.observe('selectedValue', part => console.log(part.getTotal()))
-    control.parts.observe('grid', grid => grid.events.addEventListener('onDataLoaded', () => console.log('rows in')))
+const rowLogModule: IDatasetControlModule<'rowLog'> = {
+    name: 'rowLog',
+    //the effect's return, the remover, runs when that grid goes
+    onLoad: control => { control.controls.observe('grid', grid => grid.events.addEventListener('onDataLoaded', () => console.log('rows in'))) },
 }
 ```
+
+To make a runtime of your own a child control, add its key to `IDatasetControlControlMap` with `declare module` and provide it from its mount component: `useProvideService(useDatasetControl().controls, 'board', runtime)`.
 
 ## 7. Events
 
@@ -556,6 +548,6 @@ To make it a full widget like `Ribbon`: take `onSetup`/`onReady`/`components` pr
 - **Untyped `modules.get('x')`**: augment the module map with `declare module '@talxis/base-controls' { interface IGridModuleMap { x: IX } }` in a file that is part of the compilation (add `export {}` if it has no other import/export).
 - **Reading another module with `get` in `onLoad`** fails when it loads in the same priority group; use `modules.observe`, or give yours a higher `priority`.
 - **`get('gridApi')` in `onLoad`/`onSetup` throws**: it is deferred; use `services.observe('gridApi', …)`.
-- **Reading a part before it is drawn throws** (`control.quickFind`, `runtime.notifications`): use `parts.observe` or `find`.
+- **`control.controls.get('grid')` throws while no grid is drawn**: reach the grid through its own `onSetup`, or `find`/`observe` it.
 - **Listeners on objects that outlive the runtime** (the data provider, `window`) leak across remounts unless removed: return the removers from an `observe` effect or remove them in `onDestroy`.
 - **Refs to a runtime go stale** after remount/Try again, and "read at mount" props such as `modules` are not re-read; re-capture refs in `onSetup`, remount to change such props.

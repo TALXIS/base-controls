@@ -103,7 +103,7 @@ Ungrouped, both show the provider's current page. A group fetches at most 5,000 
 
 ### `IGrid`
 
-Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetControl.parts.find('grid')`, or `useGrid()` inside the grid. Every mount is a new `IGrid`.
+Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetControl.controls.find('grid')`, or `useGrid()` inside the grid. Every mount is a new `IGrid`.
 
 | Member | Signature / notes |
 |---|---|
@@ -121,7 +121,7 @@ Reach it from `onSetup`/`onLoad`/`onReady`, a module's `onLoad(grid)`, `datasetC
 | `getLabels(set)` | Resolved labels of a label set. |
 | `lifecycle` | `getStatus()` (`initializing \| rendering \| ready \| failed \| destroyed`), `getError()`, `isDestroyed()`, `remount()`, `waitUntil(promise)`, `events`: `onStatusChanged(status)`, `onDestroyed()`, `onRemountRequested()`. |
 | `loading` | `show(message?) => hide`, `isLoading()`, `getMessage()` — spinner over the grid. |
-| `execute(operation)` | Runs code under the loading, shows its failure. `notifications` throws: use the `DatasetControl`'s. |
+| `execute(operation)` | Runs code under the loading, shows its failure. The grid draws no bar for its `notifications`: use the `DatasetControl`'s. |
 
 ### The grid's objects
 

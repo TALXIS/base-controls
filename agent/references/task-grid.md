@@ -326,8 +326,8 @@ declare module '@talxis/base-controls' {
 A task module: `{ name, priority?, onLoad(datasetControl, { signal }), onDestroy?(instance) }`. `onLoad` runs on every mount before the tasks load; what it returns is the module's runtime object. Get the runtime with `datasetControl.modules.get('taskRuntime')` (that module has priority -100, so it is there). Reach later things with `observe`, which calls back when they exist and runs the returned cleanup when they go:
 
 - `taskRuntime.services.observe('provider', provider => cleanup)`
-- `datasetControl.parts.observe('grid', grid => cleanup)` (while a `TaskGrid` is drawn)
-- `datasetControl.parts.observe('gantt', gantt => cleanup)`
+- `datasetControl.controls.observe('grid', grid => cleanup)` (while a `TaskGrid` is drawn)
+- `datasetControl.controls.observe('gantt', gantt => cleanup)`
 
 A module column: `provider.addRequiredColumn(column)` (always loaded), `provider.hooks.availableColumns.add(cb)` (offered in Edit columns), `provider.addColumnHandler({ isHandledColumn, loadValues?, saveValue })`, and `provider.addColumnMatcher({ isHandledColumn, isMatchingCondition, isMatchingSearch })` for filter and search. A handler's `loadValues` runs during the task load.
 
@@ -340,7 +340,7 @@ const duplicateModule: IDatasetControlModule<'duplicate'> = {
     name: 'duplicate',
     onLoad: datasetControl => {
         const taskRuntime: ITaskRuntime = datasetControl.modules.get('taskRuntime')
-        datasetControl.parts.observe('grid', grid => grid.cells.hooks.commands.add((result, { record, columnName }) => {
+        datasetControl.controls.observe('grid', grid => grid.cells.hooks.commands.add((result, { record, columnName }) => {
             const taskId = record.getRecordId()
             if (columnName !== TASK_COMMANDS_COLUMN_KEY || !taskRuntime.isCreationEnabled()) return
             result.commands.push({ key: 'duplicate', text: 'Duplicate', iconName: 'Copy', onExecute: async () => {

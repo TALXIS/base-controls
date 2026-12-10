@@ -6,8 +6,8 @@ A *runtime* is one object per mount of a control: it loads what the control need
 
 ```tsx
 import {
-    Runtime, RuntimeHost, useRuntime, useProvidePart,
-    IRuntime, IRuntimePartMap, IRuntimeModule, IRuntimeEvents, RuntimeStatus, INotificationMessage, IRuntimeNotifications,
+    Runtime, RuntimeHost, useRuntime, useProvideService, ServiceRegistry,
+    IRuntime, IRuntimeModule, IRuntimeEvents, RuntimeStatus, INotificationMessage, IRuntimeNotifications,
     IRuntimeHostComponents, IRuntimeMountErrorRenderProps, IRuntimeExecuteFailure, IHostedRuntime,
     LoadingBoundary, LoadingOverlay, ErrorMessageBar, ErrorState, NotificationMessageBar, ErrorBoundary, useErrorBoundary,
     useEventEmitter, useRerender, useControlStateStore, IStateStore, ErrorHelper,
@@ -80,19 +80,18 @@ ReactDOM.render(<App><DealSummaryCard /></App>, document.getElementById('root'))
 
 `RuntimeHost` is a namespace. Adapters, which read the nearest runtime: `RuntimeHost.LoadingOverlay`, `RuntimeHost.ExecuteError`, `RuntimeHost.NotificationBar`. Plain UI: `RuntimeHost.Ui.Container`, `RuntimeHost.Ui.ErrorDialog`, `RuntimeHost.Ui.MountError`.
 
-### `Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMap, TModuleMap extends object = {}, THost = IRuntime>` (abstract class)
+### `Runtime<TModuleMap extends object = {}, THost = IRuntime>` (abstract class)
 
 | Member | Type | Notes |
 |---|---|---|
 | constructor | `super()` | Call first; no parameters. |
 | `onInit()` | `protected abstract (): Promise<void>` | Load here; throw to fail the mount. Runs after modules loaded; skipped if destroyed meanwhile. |
-| `onDestroy()` | `protected abstract (): void` | Release what you hold. Runs after `onDestroyed` fired and modules were destroyed; parts are ended after it. |
+| `onDestroy()` | `protected abstract (): void` | Release what you hold. Runs after `onDestroyed` fired and modules were destroyed. |
 | `getModules()` | `protected (): IRuntimeModule<TModuleMap, keyof TModuleMap, THost>[]` | Default `[]`. Called on every mount, before `onInit`. Usually returns modules taken from props. |
 | `lifecycle` | `RuntimeLifecycle` | See below. |
 | `loading` | `IRuntimeLoading` | See below. |
 | `executor` / `execute` | `IRuntimeExecutor` / `execute(operation, parameters?)` | See below. |
-| `parts` | `IRuntimeParts<TPartMap>` | `get/find/has/observe/provide` of parts drawn inside. |
-| `notifications` | `IRuntimeNotifications` | `parts.get('notifications')`: throws while no `RuntimeHost.NotificationBar` is drawn. |
+| `notifications` | `IRuntimeNotifications` | There from `onSetup` on; a `RuntimeHost.NotificationBar` shows its messages, those added before it is drawn included. |
 | `modules` | `IServiceLocator<TModuleMap>` | What each module's `onLoad` returned, by name: `get/find/has/observe`. |
 
 ### `IRuntimeLifecycle` (`runtime.lifecycle`)
@@ -132,18 +131,6 @@ Outside Power Apps the default error dialog is the browser's `window.alert`.
 
 `executor.events`: `onExecuteFailed(error: unknown, title?: string)` — once per thrown error object, even across nested `execute` calls (innermost title wins). Default UI: the PCF error dialog, one failure at a time, oldest first.
 
-### Parts (`runtime.parts`: `IRuntimeParts<TMap>`)
-
-| Member | Signature | Notes |
-|---|---|---|
-| `get(key)` | `TMap[K]` | Throws while not drawn. |
-| `find(key)` | `TMap[K] \| undefined` | |
-| `has(key)` | `boolean` | |
-| `observe(key, effect)` | `(key, (part) => void \| (() => void)) => () => void` | Runs now if drawn and for every later one; the effect's return runs when that part goes. Returns stop. |
-| `provide(key, part, { onDestroy }?)` | `() => void` | Ends the part already there; returns the remover of this one only. |
-
-`useProvidePart(name, create, parameters?)` — provides on the nearest host's runtime under a key of `IRuntimePartMap` (e.g. `'notifications'`). `useProvidePart(runtime, name, create, parameters?)` — on a given runtime under its part map key. Creates once, provides during render (so it is readable before effects) and removes on unmount. `parameters.afterCommit: true` provides in a layout effect instead, so observers may set React state. Returns the part.
-
 ### Modules (`IRuntimeModule<TMap, TName extends keyof TMap, THost>`)
 
 | Member | Type | Notes |
@@ -175,7 +162,7 @@ Two or more messages fold under one summary bar (label `notificationMessageBar.g
 | Name | Signature | Notes |
 |---|---|---|
 | `useRuntime<T extends IRuntime>()` | `(): T` | Nearest `RuntimeHost`'s runtime; re-renders on status change; throws outside a host. Works in host slots (placeholder, mountError) too. |
-| `useProvidePart` | see *Parts* | |
+| `useProvideService(registry, key, service)` | `void` | Provides `service` under `key` while the component is mounted, from its first render on; the first render's value is kept. |
 | `useEventEmitter(emitter, event \| event[], callback)` | `void` | Subscribes in a layout effect; latest callback. |
 | `useRerender()` | `{ rerender, revision }` | Pair with `useEventEmitter` to redraw on an event. |
 | `useControlStateStore(stateKey)` | `IStateStore` | Scoped store that outlives runtimes; no key → throwaway store. |
@@ -253,10 +240,9 @@ To show a message that a second send replaces and the user can close (inside the
 runtime.notifications.add({ id: 'sent', text: 'Sent to finance.', level: 'SUCCESS', onDismiss: () => runtime.notifications.remove('sent') })
 ```
 
-To add a message before the bar exists (e.g. from `onSetup`), and again on every bar drawn:
+To add a message before the bar is drawn (e.g. from `onSetup`); the bar shows it once it is:
 ```tsx
-const onSetup = (runtime: DealSummaryRuntime) => runtime.parts.observe('notifications', notifications =>
-    notifications.add({ id: 'sync', text: 'Synced nightly.', level: 'INFO' }))
+const onSetup = (runtime: DealSummaryRuntime) => runtime.notifications.add({ id: 'sync', text: 'Synced nightly.', level: 'INFO' })
 ```
 
 To log every mount's status (subscribe in `onSetup`; a remount brings a new runtime):
@@ -302,7 +288,7 @@ const ratesModule: ISummaryModule = {
     },
 }
 
-class ModularRuntime extends Runtime<IRuntimePartMap, ISummaryModuleMap> {
+class ModularRuntime extends Runtime<ISummaryModuleMap> {
     constructor(private _modules: ISummaryModule[]) { super() }
     public toEur(value: number): number { return this.modules.get('rates').toEur(value) }
     protected getModules(): ISummaryModule[] { return this._modules }
@@ -311,19 +297,24 @@ class ModularRuntime extends Runtime<IRuntimePartMap, ISummaryModuleMap> {
 }
 ```
 
-To give your runtime a part that outside code can reach:
+To give your runtime a part that outside code can reach, build it in the constructor and hand it what a component has through its `services`:
 ```tsx
-interface IBoardPartMap extends IRuntimePartMap { selection: { getCount(): number } }
-class BoardRuntime extends Runtime<IBoardPartMap> {
+class Selection {
+    public readonly services = new ServiceRegistry<{ count: () => number }>()
+    public getCount(): number { return this.services.find('count')?.() ?? 0 }
+}
+class BoardRuntime extends Runtime {
+    public readonly selection = new Selection()
     protected async onInit(): Promise<void> { }
-    protected onDestroy(): void { }
+    protected onDestroy(): void { this.selection.services.destroy() }
 }
 const SelectionCounter = () => {
-    const selection = useProvidePart(useRuntime<BoardRuntime>(), 'selection', () => ({ getCount: () => 3 }))
+    const { selection } = useRuntime<BoardRuntime>()
+    useProvideService(selection.services, 'count', () => 3)
     return <Text>{selection.getCount()}</Text>
 }
-//elsewhere, e.g. in onSetup
-board.parts.observe('selection', selection => console.log(selection.getCount()))
+//elsewhere, e.g. in onSetup: there before SelectionCounter is drawn
+board.selection.getCount()
 ```
 
 To replace everything the host draws (`ProgressIndicator` from `@fluentui/react`):
@@ -362,7 +353,7 @@ const [control, setControl] = React.useState<IDatasetControl>()
 ```
 - `IDatasetControlProps`: `onSetup?(control)`, `onReady?(control)`. `IGridProps`: `onSetup?(grid)`, `onReady?(grid)`, `onLoad?(grid)` (awaited after the modules load; a throw fails only the grid, the DatasetControl still gets ready).
 - `control.loadView(viewId)` and `control.reload()` remount behind the unsaved-changes blocker: the next runtime arrives through `onSetup` again.
-- The grid inside: `control.parts.observe('grid', grid => …)`. It is provided while the grid is already `rendering`, so for the grid's `initializing` use the Grid's own `onSetup`. The ribbon: `control.ribbon.hooks`, there from `onSetup` on; the drawn `IRibbon` is `control.ribbon.services.observe('ribbon', …)`.
+- The grid inside: its own `onSetup`/`onReady` (`<Grid.ClientSide onSetup={…} />`). Code that cannot pass it props, such as a module, uses `control.controls.observe('grid', grid => …)`, which sees it only once it is `rendering`. The ribbon: `control.ribbon.hooks`, there from `onSetup` on; the drawn `IRibbon` is `control.ribbon.services.observe('ribbon', …)`.
 - `grid.events`: `onDataLoaded()` (also for the first data). `grid.rows.events`: `onRowClicked(record)`, `onHighlightedRowsChanged`.
 
 ## Pitfalls
@@ -370,7 +361,6 @@ const [control, setControl] = React.useState<IDatasetControl>()
 - **No event for the first status.** A runtime starts `initializing` without `onStatusChanged`; in `onSetup` read `runtime.lifecycle.getStatus()` once, then listen.
 
 - **No `App` above it.** `RuntimeHost` reads the PCF context (error dialog) and the theme, and throws without them. Wrap the app once in `App` (without a `context` it makes a sample context outside Power Apps).
-- **`runtime.notifications` throws** until a `RuntimeHost.NotificationBar` is drawn in that host. Read it from `onReady` on, from code that runs after render, or use `runtime.parts.observe('notifications', …)`.
 - **Stale runtime refs.** `remount()` and **Try again** create a new runtime and call `onSetup` again. Keep refs and subscriptions in `onSetup`, not in a one-time effect.
 - **State on the runtime is lost on remount.** Keep it in an `IStateStore` from `useControlStateStore(key)` held outside the host and passed to `createRuntime`.
 - **Props are not read again.** `createRuntime` is called once per mount; changing what you pass it does nothing until `runtime.lifecycle.remount()`.

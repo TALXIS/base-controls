@@ -166,8 +166,9 @@ One meaning per word, one word per meaning. A new name follows these tables; an 
 | runtime | A widget's state and logic with a lifecycle: `I<Widget>` (`IGrid`), class `<Widget>Runtime` |
 | module | An optional feature loaded through `modules`; a `modules/` folder holds only modules |
 | adapter | Reads a runtime and renders UI; a module's adapter may be its host's child, like `GoogleMapsAdapter` in `Map` |
-| part | A named piece of a widget: its UI and, optionally, the runtime object it provides |
+| part | A named piece of a widget: its UI and, optionally, the object its runtime builds for it |
 | service | Something that reaches a runtime after it is built, or that a module provides, by key on its `services` |
+| child control | A widget's runtime drawn inside another widget, by key on the host's `controls` (`grid` in `IDatasetControl`) |
 | hook | A priority-ordered function that shapes a result; React hooks are `use…` and never called "hook" |
 | slot | One replaceable piece of a `components` prop |
 | surface | Something a module draws over or inside its host |
@@ -176,6 +177,8 @@ One meaning per word, one word per meaning. A new name follows these tables; an 
 | context | Only PCF, Xrm and React contexts, and AG Grid's `colDef.context` |
 
 - What a runtime builds or is given is a typed getter on it, never a service.
+- A runtime builds its parts' objects; an adapter hands its part what it has through the part's `services`.
+- Reach a child control through its own `onSetup`; `controls.observe` is for code without its props.
 - An object takes the instances it uses; it takes the runtime only for its hooks, events, modules or services.
 
 ### Inputs

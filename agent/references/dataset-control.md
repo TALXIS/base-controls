@@ -6,7 +6,7 @@
 
 ```ts
 import {
-    Grid, DatasetControl, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule, useDatasetControlRegion, useDatasetControlHeader, useProvidePart, useCompact, useControlStateStore, createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule, App, StateStore, LabelsProvider, WrapCompactProvider, Panel, Map,
+    Grid, DatasetControl, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule, useDatasetControlRegion, useDatasetControlHeader, useCompact, useControlStateStore, createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule, App, StateStore, LabelsProvider, WrapCompactProvider, Panel, Map,
 } from '@talxis/base-controls'
 import type {
     IDatasetControl, IDatasetControlStore, IDatasetControlViewsStore, IDatasetControlView, IDatasetControlViewDefinition,
@@ -126,8 +126,8 @@ ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 | `getViews()` / `getViewId()` / `getView()` | `IDatasetControlView[]` / `string \| undefined` / `IDatasetControlResolvedView<TData> \| undefined` | `getView()` adds `columns`, `linking`, `data`, `control`. |
 | `loadView(viewId)` | `Promise<void>` | Remounts on that view; asks first if there are unsaved changes. |
 | `reload()` | `Promise<void>` | Remounts on the current view; asks first. |
-| `parts` | `get/find/has/observe(key, effect)` | By key (`IDatasetControlPartMap`); `observe` runs now and for each later part, effect may return a cleanup. |
-| `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns`, `notifications` | getters | `parts.get(key)`; **throw while the part is not drawn**. |
+| `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns`, `notifications` | fields | The parts; there from `onSetup` on, drawn or not. |
+| `controls` | `get/find/has/observe/provide(key, …)` | Child controls drawn inside (`IDatasetControlControlMap`): `grid`, `gantt`; each only while drawn. Reach one through its own `onSetup`; `observe` is for modules. |
 | `modules` | `get/find/has/observe` | Loaded modules (`IDatasetControlModuleMap`). |
 | `services` | `provider` only | There as soon as `onLoad` hands it over, before the first page. |
 | `hooks.surfaces` | `IHookPoint<(surfaces: IDatasetControlSurface[]) => void>` | Panels/dialogs drawn inside the control. |
@@ -170,21 +170,20 @@ Searching, paging, page size and ribbon Refresh do **not** remount; they reload 
 | `useDatasetControlRegion()` | `'start' \| 'end' \| undefined` (side of header/footer). |
 | `useDatasetControlHeader()` | Inside the header: `{ showOnly(), showAll() }` to give the header to one part; else `undefined`. |
 | `useCompact()` | Whether the header is compact (too narrow). |
-| `useProvidePart(control, key, create, { afterCommit? })` | Creates a part once and provides it on `control.parts[key]` while mounted. |
 | `useControlStateStore(stateKey)` | An `IStateStore` scoped under the current view's state (per view). |
 
 ## Parts and layout
 
 Regions: `DatasetControl.Header` (`.Start`, `.End`), `.Body`, `.Footer` (`.Start`, `.End`); each takes `children`, `className`, `components`. Any part (or your own content) works in any region, in written order; anything between regions (e.g. `Notifications`) sits there. `Start`/`End` set alignment. When the header's parts no longer fit on one line it turns compact: ribbon and Edit columns show icons, quick find becomes a search button; the footer's `End` wraps.
 
-| Part | Props (besides `components`) | Part key / runtime object |
+| Part | Props (besides `components`) | Runtime field |
 |---|---|---|
-| `DatasetControl.ViewSwitcher` | `enableSetDefault?: boolean` (read once), `children` (e.g. `UserQueries`) | `viewSwitcher`: `getViews()`, `getView()`, `select(id)`, `isSetDefaultEnabled()`, `canSetDefault(id)`, `setDefault(id)`, `hooks.commands` |
-| `DatasetControl.Ribbon` | every `IRibbonProps` except `onSetup`/`align`: `onLoad(ribbon)`, `onReady`, `disabled`, `className`; plus `enableSave`, `enableDiscard`, `enableRefresh` (all default `true`) | `ribbon`: `IRibbon` (`getCommands()`, `reload()`, `isRunning(id)`, `hooks.commands`, `events`) |
+| `DatasetControl.ViewSwitcher` | `enableSetDefault?: boolean`, `children` (e.g. `UserQueries`) | `viewSwitcher`: `getViews()`, `getView()`, `select(id)`, `isSetDefaultEnabled()`, `canSetDefault(id)`, `setDefault(id)`, `hooks.commands` |
+| `DatasetControl.Ribbon` | every `IRibbonProps` except `onSetup`/`align`: `onLoad(ribbon)`, `onReady`, `disabled`, `className`; plus `enableSave`, `enableDiscard`, `enableRefresh` (all default `true`) | `ribbon`: `hooks.commands` (after the control's own Save, Discard and Refresh, on every load), `reload()`, `services` (`ribbon`: the drawn `IRibbon`) |
 | `DatasetControl.QuickFind` | – | `quickFind`: `getQuery()`, `setQuery(q)`, `search()`, `clear()`, `getColumns()`, `isLikeQuery()`, `events.onQueryChanged` |
 | `DatasetControl.EditColumns` | – | `editColumns`: `open()`, `close()`, `save()`, `isOpen()`, `getSession()`, `events.onOpenChanged`, `hooks.commands`, `hooks.columnCommands` |
 | `DatasetControl.Pagination` | – | `pagination`: `getPageNumber()`, `getPageCount()`, `isPageCountLimited()`, `isLoading()`, `canMovePrevious/Next/Last()`, `moveFirst/Previous/Next/Last()`, `moveTo(n)`, `events.onPagingChanged` |
-| `DatasetControl.PageSizeSwitcher` | `pageSizes?: number[]` (default `DEFAULT_PAGE_SIZES` = 25,50,75,100,250; read once) | `pageSizeSwitcher`: `getPageSize()`, `getPageSizes()`, `setPageSize(n)`, `getRecordRange()` → `{ first, last, total? }`, `isLoading()`, `events.onPageSizeChanged(pageSize)` |
+| `DatasetControl.PageSizeSwitcher` | `pageSizes?: number[]` (default `DEFAULT_PAGE_SIZES` = 25,50,75,100,250) | `pageSizeSwitcher`: `getPageSize()`, `getPageSizes()`, `setPageSize(n)`, `getRecordRange()` → `{ first, last, total? }`, `isLoading()`, `events.onPageSizeChanged(pageSize)` |
 | `DatasetControl.Notifications` | – | `notifications`: `add({ text /*HTML*/, level: 'ERROR'\|'WARNING'\|'INFO'\|'SUCCESS', id?, onDismiss? }) => remove`, `remove(id)`, `getMessages()`, `events.onNotificationsChanged` |
 | `DatasetControl.EmptyState` | `children`: what draws the records | none; shows "No records found." when the provider has no records and is not loading |
 | `DatasetControl.UserQueries` | – (inside `ViewSwitcher`) | Manage views panel; throws without a user queries module. Its parts: `.ManageViews` (the views as a DatasetControl), `.ManageViewsRibbon`, `.Ui.ManageViewsPanel` (+`.Drawer`, `.CloseButton`) |
@@ -218,27 +217,19 @@ Ribbon specifics: built-in commands (ids in `DATASET_CONTROL_RIBBON_COMMAND_IDS`
 
 Edit columns: offers `provider.getAvailableColumns()` (plus related entities from `getAvailableRelatedColumns()` as a "column source" picker). Save writes columns/linking to the provider, clears the selection and calls `control.reload()`; the next mount restores them from state, so each view keeps the user's columns.
 
-Body options: `Grid.ClientSide` (part key `grid`), `Checklist` (`fieldMapping: { name, stackRank, completed }`; sort the provider with `sortChecklistProvider(provider, fieldMapping)` in `onLoad`), `Map.Leaflet` / `Map.GoogleMaps` (`fieldMapping: { latitude, longitude }`), a `TaskGrid` + `TaskGantt` inside `TaskGrid.DatasetControl` (see `task-grid.md`), or your own component reading `useDataProviderEvents(['onNewDataLoaded'])` wrapped in `DatasetControl.EmptyState` (grids have their own empty state).
+Body options: `Grid.ClientSide` (child control `grid`), `Checklist` (`fieldMapping: { name, stackRank, completed }`; sort the provider with `sortChecklistProvider(provider, fieldMapping)` in `onLoad`), `Map.Leaflet` / `Map.GoogleMaps` (`fieldMapping: { latitude, longitude }`), a `TaskGrid` + `TaskGantt` inside `TaskGrid.DatasetControl` (see `task-grid.md`), or your own component reading `useDataProviderEvents(['onNewDataLoaded'])` wrapped in `DatasetControl.EmptyState` (grids have their own empty state).
 
 ### A part of your own
 
-Any component inside the control is a part. Read the provider with `useDataProviderEvents`, the side with `useDatasetControlRegion()`, compactness with `useCompact()`. To make it reachable from code, provide it and type its key:
+Any component inside the control can sit among the parts. Read the provider with `useDataProviderEvents`, the side with `useDatasetControlRegion()`, compactness with `useCompact()`:
 
 ```tsx
-declare module '@talxis/base-controls' {
-    interface IDatasetControlPartMap {
-        selectedValue: { getTotal(): number }
-    }
-}
-
 const getTotal = (provider: IDataProvider) => provider.getSelectedRecordIds().reduce((sum, id) => sum + Number(provider.getRecordsMap()[id].getValue('value')), 0)
 
 const SelectedValue = () => {
     const provider = useDataProviderEvents(['onRecordsSelected'])
-    useProvidePart(useDatasetControl(), 'selectedValue', () => ({ getTotal: () => getTotal(provider) }))
     return <Text>Selected: {getTotal(provider)}</Text>
 }
-//elsewhere: control.parts.observe('selectedValue', part => console.log(part.getTotal()))
 ```
 
 A header button that goes compact with the header: `<DatasetControl.Ui.Header.Button text='Export' iconName='ExcelDocument' onClick={exportAll} />`.
@@ -287,7 +278,7 @@ Pass a `Partial`; omitted slots keep their defaults. A slot `onRender<X>` on par
 | `control.hooks.surfaces` | `(surfaces: { key: string; onRender: () => JSX.Element \| null }[]) => void` |
 | `provider.hooks.availableColumns` (client-libraries) | `(columns: IColumn[]) => void` — what views and Edit columns may use. |
 
-Parts are created per load, so add hooks through `control.parts.observe(key, part => part.hooks.x.add(...))` from `onSetup`; the remover returned by `add` becomes the observe cleanup.
+Every load builds its parts anew, so add hooks to them in `onSetup`: `control.ribbon.hooks.commands.add(...)`.
 
 `IUiCommand`: `{ key, text, secondaryText?, iconName?, iconUrl?, iconOnly?, title?, disabled?, checked?, destructive?, commands?, onRenderMenu?, onExecute?(p?: { shiftKey }) }`. `destructive: true` draws the command in the error colour: text and icon in the ribbon and its overflow menu, the icon in grid row commands.
 
@@ -336,9 +327,9 @@ Editing needs grid modules: `<Grid.ClientSide modules={[createRowSelectionModule
 
 **A message in the bar on every load**
 ```ts
-const onSetup = (control: IDatasetControl) => control.parts.observe('notifications', notifications => notifications.add({
-    id: 'sync', level: 'INFO', text: 'Synced nightly.', onDismiss: () => notifications.remove('sync'),
-}))
+const onSetup = (control: IDatasetControl) => control.notifications.add({
+    id: 'sync', level: 'INFO', text: 'Synced nightly.', onDismiss: () => control.notifications.remove('sync'),
+})
 ```
 
 **A different body per view (view `data`)**
@@ -469,9 +460,8 @@ const quickFind: React.ComponentProps<typeof DatasetControl.QuickFind>['componen
 - **View column missing** → a column the provider does not offer is dropped (console warning). Offer it via `provider.hooks.availableColumns` or give it a `dataType`.
 - **Filter/sort by an unlisted column** → list it in the view with `isHidden: true`.
 - **View changed in code, users still see old columns/sort** → kept state wins over the view. New view `id`, new `stateKey`, or `store.delete(stateKey)` before mount.
-- **`control.quickFind`/`.ribbon`/… throws in `onSetup`** → parts exist only once drawn. Use `control.parts.observe(key, part => …)` in `onSetup`, or read them from `onReady`/handlers.
 - **`control.provider` throws in `onSetup` or a module's `onLoad`** → use `control.services.observe('provider', …)` / `services.find('provider')`.
-- **Stale control ref** → every load is a new `IDatasetControl`; store refs and subscriptions in `onSetup` (`onSetup={c => { ref.current = c }}`), and add part hooks inside `parts.observe`, not once.
+- **Stale control ref** → every load is a new `IDatasetControl`; store refs and subscriptions in `onSetup` (`onSetup={c => { ref.current = c }}`), and add part hooks there too.
 - **Content must show while loading** → children are replaced by the skeleton while loading and by the error on failure; put page titles and outside buttons outside `<DatasetControl.Root>`.
 - **Later load errors invisible** → render `<DatasetControl.Notifications />`.
 - **Notification `text` is HTML** → escape untrusted text (only the provider error is escaped).

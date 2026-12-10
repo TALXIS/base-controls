@@ -119,7 +119,7 @@ A new `IMap` per mount. `Map` runs on the shared runtime host, so `IMap extends 
 | `lifecycle` | `IRuntimeLifecycle` | `getStatus()`, `getError()`, `isDestroyed()`, `remount()`, `waitUntil(promise)`, `events`. |
 | `loading` | `IRuntimeLoading` | `show(message?)` covers the map's box; returns the hide function. |
 | `execute(operation, parameters?)`, `executor` | | Runs an action under the cover; a throw opens the error dialog. |
-| `parts`, `notifications` | | `notifications` throws unless a `RuntimeHost.NotificationBar` (`DatasetControl.Notifications`) is drawn among the map's children. |
+| `notifications` | | Its messages show only where a `RuntimeHost.NotificationBar` (`DatasetControl.Notifications`) is drawn among the map's children. |
 
 ### The viewport: `map.viewport` (`Viewport`)
 

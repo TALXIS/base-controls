@@ -184,7 +184,7 @@ Strings in views, columns and `EntityMetadata` may hold:
 
 ### The config script
 
-When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfBindingScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfBindingConfig { views, metadata }` (field binding) or `IPcfDatasetBindingConfig { view: { id, name, columns, control, data }, metadata }` (dataset binding; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks with `datasetControl.parts.observe(key, part => …)` (`dataset-control.md`).
+When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfBindingScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfBindingConfig { views, metadata }` (field binding) or `IPcfDatasetBindingConfig { view: { id, name, columns, control, data }, metadata }` (dataset binding; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks to its parts straight away, such as `datasetControl.ribbon.hooks.commands.add(…)` (`dataset-control.md`).
 
 ### `PcfXrmFormEntry`
 

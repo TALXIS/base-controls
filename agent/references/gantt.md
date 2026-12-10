@@ -6,7 +6,7 @@
 
 ```ts
 import {
-    TaskGantt, useGantt, useGanttService, useGanttModule, useProvideGanttService, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS,
+    TaskGantt, useGantt, useGanttService, useGanttModule, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS,
 } from '@talxis/base-controls/gantt'
 import type {
     IGantt, IGanttModule, IGanttModuleMap, ITaskGanttProps, IMarker, IMarkersStore, INonWorkingDay, INonWorkingDaysStore,
@@ -82,7 +82,7 @@ ReactDOM.render(<App><Plan /></App>, document.getElementById('root'))
 | `onSetup` | `(gantt: IGantt) => void` | — | Each mount, before init: add hooks and subscribe |
 | `onReady` | `(gantt: IGantt) => void` | — | Once per mount when loaded and drawn |
 
-`TaskGantt` must sit inside a `TaskGrid.DatasetControl` whose `fieldMapping` has `startDate` and `endDate` (else throws "TaskGantt needs startDate and endDate in the task field mapping."). While drawn, it is the DatasetControl part `'gantt'` (`datasetControl.parts.observe('gantt', …)`). It adds ribbon commands Zoom to fit (`ganttZoomToFit`) and Go to today (`ganttGoToToday`).
+`TaskGantt` must sit inside a `TaskGrid.DatasetControl` whose `fieldMapping` has `startDate` and `endDate` (else throws "TaskGantt needs startDate and endDate in the task field mapping."). While drawn, it is the DatasetControl's child control `'gantt'` (`datasetControl.controls.observe('gantt', …)`, for code that cannot use its `onSetup`). It adds ribbon commands Zoom to fit (`ganttZoomToFit`) and Go to today (`ganttGoToToday`).
 
 Namespace parts:
 
@@ -92,7 +92,7 @@ Namespace parts:
 | `TaskGantt.ZoomSlider` | `components?: Partial<IZoomSliderComponents>` | Put in `DatasetControl.Header` |
 | `TaskGantt.Ui` | | The plain UI parts: `Chart`, `Overlay`, `Skeleton.Shimmer`, `ZoomSlider.Slider/.ZoomButton`, `Split.Group/.Pane/.Handle`, `Tooltip.Callout.Popup` |
 
-### `IGantt` (from `useGantt()`, `onSetup`, a module's `onLoad`, or `datasetControl.parts.find('gantt')`)
+### `IGantt` (from `useGantt()`, `onSetup`, a module's `onLoad`, or `datasetControl.controls.find('gantt')`)
 
 ```ts
 interface IGantt extends IRuntime {
@@ -402,7 +402,7 @@ const gantt = useGantt()
 <DefaultButton text='Today' onClick={() => gantt.timeline.jumpToToday()} />
 ```
 
-From outside the Gantt, reach it as a DatasetControl part: `datasetControl.parts.observe('gantt', gantt => gantt.events.addEventListener('onChartReady', () => gantt.zooming.zoomToFit()))`.
+From a DatasetControl module, which cannot use the Gantt's `onSetup`, reach it as a child control: `datasetControl.controls.observe('gantt', gantt => gantt.events.addEventListener('onChartReady', () => gantt.zooming.zoomToFit()))`.
 
 To use DHTMLX PRO:
 
