@@ -17,7 +17,7 @@ const GridExample = () => {
 
     return <div>
         <Toggle label='Someone else is editing this page' inlineLabel checked={isLocked} onChange={(_, checked) => setIsLocked(!!checked)} />
-        <Ribbon onLoad={loadCommands} disabled={isLocked} />
+        <Ribbon.Root onLoad={loadCommands} disabled={isLocked} />
         <Text>Last command: {lastRun}</Text>
     </div>
 }

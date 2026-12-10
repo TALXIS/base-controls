@@ -25,7 +25,7 @@ const record = createMemoryRecord({
 
 export const AccountForm = () => {
   return (
-    <Form onLoad={async () => ({ record })}>
+    <Form.Root onLoad={async () => ({ record })}>
       <Form.Notifications />
       <Form.Ribbon />
       <Form.Tabs>
@@ -46,7 +46,7 @@ export const AccountForm = () => {
           </Form.Column>
         </Form.Tab>
       </Form.Tabs>
-    </Form>
+    </Form.Root>
   );
 };
 ```
@@ -321,7 +321,7 @@ const Example = () => {
   const formApiRef = React.useRef<IFormApi | null>(null);
 
   return (
-    <Form
+    <Form.Root
       onLoad={async () => ({ record })}
       onFormReady={(api) => {
         formApiRef.current = api;
@@ -334,7 +334,7 @@ const Example = () => {
       }}
     >
       {/* layout */}
-    </Form>
+    </Form.Root>
   );
 };
 ```
@@ -351,7 +351,7 @@ const Example = () => {
   });
 
   return (
-    <Form
+    <Form.Root
       onLoad={async () => ({ record })}
       onFieldValueChanged={(fieldName, newValue) => {
         if (fieldName !== "phone") {
@@ -371,7 +371,7 @@ const Example = () => {
           <Form.Control />
         </Form.Cell>
       </Form.Field>
-    </Form>
+    </Form.Root>
   );
 };
 ```

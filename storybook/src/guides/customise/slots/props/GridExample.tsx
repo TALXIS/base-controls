@@ -23,11 +23,11 @@ const GridExample = () => {
     return <Stack tokens={{ childrenGap: 16 }}>
         <Stack>
             <Label>Default</Label>
-            <Ribbon onLoad={() => createCommands(setMessage)} />
+            <Ribbon.Root onLoad={() => createCommands(setMessage)} />
         </Stack>
         <Stack>
             <Label>Your slot: icons only</Label>
-            <Ribbon onLoad={() => createCommands(setMessage)} components={ICONS_ONLY} />
+            <Ribbon.Root onLoad={() => createCommands(setMessage)} components={ICONS_ONLY} />
         </Stack>
         <Text>{message}</Text>
     </Stack>

@@ -92,7 +92,7 @@ export const EditColumnsAdapter = (props: IEditColumnsAdapterProps) => {
             onDismiss={() => editColumns.close()}
             commands={editColumns.getCommands(session)}
             components={components.panel}>
-            <ErrorBoundary error={session.getError()} onRetry={retry} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} components={components.errorMessage} />}>
+            <ErrorBoundary error={session.getError()} onRetry={retry} fallback={error => <ErrorMessageBar.Root {...error} onOpenDetails={openErrorDialog} components={components.errorMessage} />}>
                 {session.hasScopes() && <DatasetControlUi.EditColumns.ScopeSelector
                     key={retryCount}
                     label={labels.get('editColumns.scopeSelectorLabel')}

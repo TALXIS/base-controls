@@ -5,7 +5,7 @@ import { account } from './account'
 const GridExample = () => {
     const [tab, setTab] = React.useState('summary')
 
-    return <Form onLoad={async () => ({ record: account })}>
+    return <Form.Root onLoad={async () => ({ record: account })}>
         <Form.Tabs expandedTab={tab} onTabChange={setTab}>
             <Form.Tab id='summary' label='Summary'>
                 <Form.Column>
@@ -34,5 +34,5 @@ const GridExample = () => {
                 </Form.Column>
             </Form.Tab>
         </Form.Tabs>
-    </Form>
+    </Form.Root>
 }

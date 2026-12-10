@@ -35,7 +35,7 @@ const loadCommands = async (): Promise<IRibbonCommand[]> => {
     ]
 }
 
-const Toolbar = () => <Ribbon onLoad={loadCommands} />
+const Toolbar = () => <Ribbon.Root onLoad={loadCommands} />
 
 ReactDOM.render(<App><Toolbar /></App>, document.getElementById('root'))
 ```
@@ -155,7 +155,7 @@ const InvoiceRibbon = (props: { status: 'Draft' | 'Sent', onSend: () => Promise<
     const onLoad = (): IRibbonCommand[] => props.status === 'Draft'
         ? [{ id: 'send', label: 'Send', icon: { name: 'Send' }, onExecute: props.onSend }]
         : [{ id: 'remind', label: 'Send reminder', icon: { name: 'Mail' }, onExecute: props.onSend }]
-    return <Ribbon onLoad={onLoad} onSetup={ribbon => { ribbonRef.current = ribbon }} />
+    return <Ribbon.Root onLoad={onLoad} onSetup={ribbon => { ribbonRef.current = ribbon }} />
 }
 ```
 
@@ -216,7 +216,7 @@ const components: IRibbonComponents = {
         onRender: props => <Ribbon.Ui.Shimmer.Bar {...props} width={80} />,
     },
 }
-<Ribbon onLoad={loadCommands} components={components} />
+<Ribbon.Root onLoad={loadCommands} components={components} />
 ```
 
 To act on the selected records in a DatasetControl:

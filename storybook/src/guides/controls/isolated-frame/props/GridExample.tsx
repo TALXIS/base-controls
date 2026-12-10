@@ -26,12 +26,12 @@ const OpenDealsFilter = (props: Omit<IFramedDealsProps, 'theme'>) => {
 }
 
 const FramedDeals = (props: IFramedDealsProps) => <App appTheme={props.theme}>
-    <DatasetControl onLoad={loadDeals}>
+    <DatasetControl.Root onLoad={loadDeals}>
         <OpenDealsFilter isOpenOnly={props.isOpenOnly} onCountChanged={props.onCountChanged} />
         <DatasetControl.Body>
             <Grid.ClientSide enableOptionSetColors />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 </App>
 
 const IsolatedDeals = createIsolatedComponent<IFramedDealsProps>('filtered-deals', FramedDeals, { scripts: FRAME_SCRIPTS })

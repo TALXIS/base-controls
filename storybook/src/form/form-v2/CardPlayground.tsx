@@ -12,7 +12,7 @@ const GridExample = () => {
     const [isSaved, setIsSaved] = React.useState(false)
 
     return <Stack tokens={{ childrenGap: 16 }} styles={{ root: { maxWidth: 640 } }}>
-        <Card>
+        <Card.Root>
             <Card.Header>
                 <Card.Header.Start>
                     <Icon iconName='CityNext' />
@@ -35,9 +35,9 @@ const GridExample = () => {
                     <PrimaryButton text='Save' onClick={() => setIsSaved(true)} />
                 </Card.Footer.End>
             </Card.Footer>
-        </Card>
+        </Card.Root>
 
-        <Card>
+        <Card.Root>
             <Card.Header>
                 <Card.Header.Start>
                     <Card.Title>Header and body, start only</Card.Title>
@@ -46,10 +46,10 @@ const GridExample = () => {
             <Card.Body>
                 <Text>No footer: only the pieces given are drawn.</Text>
             </Card.Body>
-        </Card>
+        </Card.Root>
 
         <Stack horizontal tokens={{ childrenGap: 16 }}>
-            <Stack.Item grow styles={{ root: { flexBasis: 0, minWidth: 0 } }}><Card>
+            <Stack.Item grow styles={{ root: { flexBasis: 0, minWidth: 0 } }}><Card.Root>
                 <Card.Header>
                     <Card.Header.Start>
                         <Card.Title>A long title that wraps onto the next line by default</Card.Title>
@@ -59,8 +59,8 @@ const GridExample = () => {
                     </Card.Header.End>
                 </Card.Header>
                 <Card.Body><Text>Wraps</Text></Card.Body>
-            </Card></Stack.Item>
-            <Stack.Item grow styles={{ root: { flexBasis: 0, minWidth: 0 } }}><Card>
+            </Card.Root></Stack.Item>
+            <Stack.Item grow styles={{ root: { flexBasis: 0, minWidth: 0 } }}><Card.Root>
                 <Card.Header>
                     <Card.Header.Start>
                         <Card.Title nowrap>A long title that stays on one line with nowrap</Card.Title>
@@ -70,10 +70,10 @@ const GridExample = () => {
                     </Card.Header.End>
                 </Card.Header>
                 <Card.Body><Text>nowrap</Text></Card.Body>
-            </Card></Stack.Item>
+            </Card.Root></Stack.Item>
         </Stack>
 
-        <Card>
+        <Card.Root>
             <Card.Body>
                 <Text>Body and a footer with its end only, which stays at the end.</Text>
             </Card.Body>
@@ -82,9 +82,9 @@ const GridExample = () => {
                     <PrimaryButton text='Done' />
                 </Card.Footer.End>
             </Card.Footer>
-        </Card>
+        </Card.Root>
 
-        <Card components={{ onRender: props => <div {...props} style={{ borderLeft: '4px solid #0078d4' }} /> }}>
+        <Card.Root components={{ onRender: props => <div {...props} style={{ borderLeft: '4px solid #0078d4' }} /> }}>
             <Card.Header>
                 <Card.Header.Start>
                     <Card.Title components={{ onRender: props => <span {...props}>★ Replaced through a slot</span> }} />
@@ -93,9 +93,9 @@ const GridExample = () => {
             <Card.Body>
                 <Text>Every piece draws through its onRender slot.</Text>
             </Card.Body>
-        </Card>
+        </Card.Root>
 
-        <Card>
+        <Card.Root>
             <Card.Header components={{ onRender: props => <TintedHeader {...props} /> }}>
                 <Card.Header.Start>
                     <Icon iconName='Color' />
@@ -108,7 +108,7 @@ const GridExample = () => {
             <Card.Body>
                 <Text>The header's onRender slot draws a ThemeProvider, so the title, icon and button take the tinted theme.</Text>
             </Card.Body>
-        </Card>
+        </Card.Root>
     </Stack>
 }
 `

@@ -1,6 +1,9 @@
+import type * as LookupManyNamespaceModule from './namespace';
+
 export * from './createLookupManyModule';
 export * from './labels';
-export type { ILookupManyNamespace } from './namespace';
+/** What the lookup-many module draws, as adapters and as plain UI. */
+export type ILookupManyNamespace = typeof LookupManyNamespaceModule;
 export type {
     ILookupManyUi, LookupManyFilterValueKind,
 } from './ui';

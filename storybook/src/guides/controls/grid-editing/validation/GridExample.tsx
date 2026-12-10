@@ -21,7 +21,7 @@ const onSetup = (grid: IGrid) => grid.validation.hooks.result.add((result, { rec
     }
 })
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />
@@ -30,4 +30,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

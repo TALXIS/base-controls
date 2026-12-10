@@ -1,5 +1,11 @@
+import type * as MapNamespace from './namespace';
+
 export * from './interfaces';
-export * from './namespace';
+export * as Map from './namespace';
+/** The parts of the map, attached to the map itself. */
+export type IMapParts = Omit<typeof MapNamespace, 'Root'>;
+/** Shows the records of the DatasetControl around it as pins, with its parts. */
+export type IMapNamespace = typeof MapNamespace;
 export type { IMapComponents } from './Map';
 export { useMap, useMapModule, useMapRecord, useMapRecords } from './adapters/root';
 export * from './runtime/MapRuntime';

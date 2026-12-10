@@ -52,7 +52,7 @@ const account = createMemoryRecord({
 
 const AccountForm = () => {
   const [tab, setTab] = React.useState('general');
-  return <Form onLoad={async () => ({ record: account })}>
+  return <Form.Root onLoad={async () => ({ record: account })}>
     <Form.Ribbon />
     <Form.Notifications />
     <Form.Tabs expandedTab={tab} onTabChange={setTab}>
@@ -72,7 +72,7 @@ const AccountForm = () => {
         </Form.Column>
       </Form.Tab>
     </Form.Tabs>
-  </Form>;
+  </Form.Root>;
 };
 
 ReactDOM.render(<App><AccountForm /></App>, document.getElementById('root'));
@@ -230,7 +230,7 @@ What it reads from FormXml: `tab` (`name`, `visible`, `showlabel`, `expanded`, l
 
 Differences from Dataverse: handlers other than OnSave get `{}` as execution context; `getFormType()` always returns `2` (Update); `save()`/`refresh()` ignore their arguments; `tab.setDisplayState()` throws (use `setFocus()`); `control.focus/addNotification/clearNotification`, `attribute.addOption/removeOption/setSubmitMode`, `ui.refreshRibbon/setFormEntityName/close` throw *is not implemented*; `process`, `navigation`, `formSelector`, `quickForms`, `footerSection` are empty. `setValue()` does not run `addOnChange` handlers (as in Dataverse): call `fireOnChange()`. `addOnSave` handlers run before every save (ribbon, auto-save, `data.save()`), only once every value is valid; `context.getEventArgs().preventDefault()` cancels; a returned promise is awaited. `data.refresh()` calls `onFormReady` again with a new `formContext`; handlers on the old one are gone.
 
-PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<Form.Xrm key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `<App context={context} appTheme={theme} labels={{ labels }}>`. Full recipe and pitfalls: `pcf.md`.
+PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<Form.Xrm.Root key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `<App context={context} appTheme={theme} labels={{ labels }}>`. Full recipe and pitfalls: `pcf.md`.
 
 ### `FormV2` (separate, experimental)
 
@@ -295,7 +295,7 @@ export const WorkshopFields = () => {
 | `Form.Tabs components` / `Form.Xrm components.tabs` | `onRender(props /* { tabs: { id; label }[]; selectedTabId; children /* open tab */; onSelect(tabId) } */)` | `Form.Ui.Tabs.Pivot` |
 | `Form.Ui.Tabs.Pivot` (inside the default tabs) | `onRender(HTMLAttributes)`, `onRenderHeaders(props: { className; tabs; selectedTabId; onSelect })`, `onRenderContent(HTMLAttributes)` | `onRenderHeaders`: `Form.Ui.Tabs.Pivot.Headers`; the rest `<div {...props} />` |
 | `Form.Ribbon components` / `Form.Xrm components.ribbon` | `onRender(props /* { className; saveState: 'save' \| 'saving' \| 'saved'; saveText; unsavedChangesText?; onSave() } */)` | `Form.Ui.Ribbon.CommandBar` (Fluent `CommandBar`) |
-| `Form.Notifications components` / `Form.Xrm components.notifications` | `onRender(props: { messages: INotificationMessage[] })` (yours, then validation) | `<NotificationMessageBar {...props} />` |
+| `Form.Notifications components` / `Form.Xrm components.notifications` | `onRender(props: { messages: INotificationMessage[] })` (yours, then validation) | `<NotificationMessageBar.Root {...props} />` |
 
 The control's error and the lock stay drawn by `Form.Control`/`Form.Cell` when you replace `onRenderControl`. `Form.Xrm`'s `control` slot gets every FormXml control: switch on `props.id` and hand the rest to `<Form.Control.Renderer {...props} />`.
 
@@ -315,7 +315,7 @@ const validatePhone = (phone: string | null) => phone && !phone.startsWith('+')
   : { error: false, errorMessage: '' };
 const AccountForm = () => {
   const [phoneValidation, setPhoneValidation] = React.useState(validatePhone(account.getValue('telephone1')));
-  return <Form onLoad={async () => ({ record: account })}
+  return <Form.Root onLoad={async () => ({ record: account })}
     onFieldValueChanged={(name, value) => name === 'telephone1' && setPhoneValidation(validatePhone(value))}>
     <Form.Ribbon /><Form.Notifications />
     <Form.Section label='Account'>
@@ -324,7 +324,7 @@ const AccountForm = () => {
       <Form.Field name='emailaddress1' requiredLevel={2}><Form.Cell><Form.Control /></Form.Cell></Form.Field>
       <Form.Field name='customersince'><Form.Cell><Form.Control disabled /></Form.Cell></Form.Field>
     </Form.Section>
-  </Form>;
+  </Form.Root>;
 };
 ```
 
@@ -339,18 +339,18 @@ save: async record => {
 },
 ```
 
-**To save as the user goes**: `<Form onLoad={…} enableAutoSave>`.
+**To save as the user goes**: `<Form.Root onLoad={…} enableAutoSave>`.
 
 **To switch records**: give `Form` a new `key`.
 ```tsx
-<Form key={recordId} onLoad={async () => ({ record: provider.getRecordsMap()[recordId] })}>…</Form>
+<Form.Root key={recordId} onLoad={async () => ({ record: provider.getRecordsMap()[recordId] })}>…</Form.Root>
 ```
 
 **To drive the form from outside**:
 ```tsx
 const apiRef = React.useRef<IFormApi>();
 <DefaultButton text='Set phone' onClick={() => apiRef.current?.getField('telephone1').setValue('+420 800 123 456')} />
-<Form onLoad={…} onFormReady={api => { apiRef.current = api; }} onAfterSave={({ success }) => console.log(success)}>…</Form>
+<Form.Root onLoad={…} onFormReady={api => { apiRef.current = api; }} onAfterSave={({ success }) => console.log(success)}>…</Form.Root>
 ```
 
 **To build a save bar inside the form, with a confirm before every save**:
@@ -440,7 +440,7 @@ const loadAccount = async () => ({
   record: createMemoryRecord({ columns: COLUMNS, data: ACCOUNT, metadata: { PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' } }),
   formXml: FORM_XML, // <form><tabs><tab name="summary">…<control id="websiteurl" datafieldname="websiteurl" />…
 });
-<Form.Xrm onLoad={loadAccount} onFormReady={({ formContext }) => {
+<Form.Xrm.Root onLoad={loadAccount} onFormReady={({ formContext }) => {
   const website = formContext.getAttribute('websiteurl');
   website.addOnChange(() => website.setIsValid(!website.getValue() || website.getValue().startsWith('https://'), 'Use https://.'));
   formContext.data.entity.addOnSave(context => {
@@ -460,12 +460,12 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
   formContext!.getAttribute('websiteurl').setRequiredLevel(on ? 'required' : 'none');
   formContext!.ui.tabs.get('details').setVisible(!on);
 }} />
-<Form.Xrm onLoad={loadAccount} onFormReady={({ formContext }) => setFormContext(formContext)} />
+<Form.Xrm.Root onLoad={loadAccount} onFormReady={({ formContext }) => setFormContext(formContext)} />
 ```
 
 **To replace one FormXml control and add a ribbon command in Form.Xrm**:
 ```tsx
-<Form.Xrm onLoad={loadAccount} components={{
+<Form.Xrm.Root onLoad={loadAccount} components={{
   control: { onRenderControl: props => props.id === 'industrycode' ? <IndustryChoice disabled={props.disabled} /> : <Form.Control.Renderer {...props} /> },
   ribbon: { onRender: props => <Stack horizontal><Form.Ui.Ribbon.CommandBar {...props} /><ActionButton text='Release hold' onClick={() => formContext?.getAttribute('creditonhold').setValue(false)} /></Stack> },
 }} />

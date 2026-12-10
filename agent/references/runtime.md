@@ -56,9 +56,9 @@ const DealSummary = () => {
     </>
 }
 
-const DealSummaryCard = () => <RuntimeHost createRuntime={() => new DealSummaryRuntime()}>
+const DealSummaryCard = () => <RuntimeHost.Root createRuntime={() => new DealSummaryRuntime()}>
     <DealSummary />
-</RuntimeHost>
+</RuntimeHost.Root>
 
 ReactDOM.render(<App><DealSummaryCard /></App>, document.getElementById('root'))
 ```
@@ -267,7 +267,7 @@ const onSetup = (runtime: DealSummaryRuntime) => {
     })
     runtime.executor.events.addEventListener('onExecuteFailed', (error, title) => console.warn(title, error))
 }
-<RuntimeHost createRuntime={() => new DealSummaryRuntime()} onSetup={onSetup}><DealSummary /></RuntimeHost>
+<RuntimeHost.Root createRuntime={() => new DealSummaryRuntime()} onSetup={onSetup}><DealSummary /></RuntimeHost.Root>
 ```
 
 To keep what the user picked across remounts:
@@ -285,7 +285,7 @@ class OwnerRuntime extends Runtime {
 export const OwnerSummary = () => {
     //outlives every runtime
     const store = useControlStateStore('ownerSummary')
-    return <RuntimeHost createRuntime={() => new OwnerRuntime(store)}><OwnerPicker /></RuntimeHost>
+    return <RuntimeHost.Root createRuntime={() => new OwnerRuntime(store)}><OwnerPicker /></RuntimeHost.Root>
 }
 ```
 
@@ -330,19 +330,19 @@ To replace everything the host draws (`ProgressIndicator` from `@fluentui/react`
 ```tsx
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-<RuntimeHost createRuntime={() => new DealSummaryRuntime()} components={{
+<RuntimeHost.Root createRuntime={() => new DealSummaryRuntime()} components={{
     container: { onRender: props => <div {...props} style={{ padding: 16, border: '1px solid #ddd' }} /> },
     placeholder: { onRenderText: props => <LoadingBoundary.Text {...props} text='Loading deals...' /> },
-    mountError: { onRender: props => <ErrorMessageBar title={props.title} details={props.details} onRetry={props.onRetry}
+    mountError: { onRender: props => <ErrorMessageBar.Root title={props.title} details={props.details} onRetry={props.onRetry}
         onOpenDetails={props.onOpenDetails && (() => props.onOpenDetails!())} /> },
     loadingOverlay: { onRenderSpinner: () => <ProgressIndicator /> },
     //inline errors in place of the dialog
-    executeError: { onRender: ({ failures, onDismiss }) => <NotificationMessageBar messages={failures.map(failure => ({
+    executeError: { onRender: ({ failures, onDismiss }) => <NotificationMessageBar.Root messages={failures.map(failure => ({
         level: 'ERROR', text: escapeHtml(`${failure.title} ${ErrorHelper.getMessageFromError(failure.error)}`), onDismiss: () => onDismiss(failure),
     }))} /> },
 }}>
     <DealSummary />
-</RuntimeHost>
+</RuntimeHost.Root>
 ```
 
 To fail the mount from an async callback in a child component:
@@ -357,7 +357,7 @@ const Child = () => {
 **To drive a library control from your page:** keep its runtime from `onSetup` and call it.
 ```tsx
 const [control, setControl] = React.useState<IDatasetControl>()
-<DatasetControl onSetup={setControl} onLoad={...}>...</DatasetControl>
+<DatasetControl.Root onSetup={setControl} onLoad={...}>...</DatasetControl.Root>
 <DefaultButton text='Delayed' onClick={() => control?.loadView('delayed')} />
 ```
 - `IDatasetControlProps`: `onSetup?(control)`, `onReady?(control)`. `IGridProps`: `onSetup?(grid)`, `onReady?(grid)`, `onLoad?(grid)` (awaited after the modules load; a throw fails only the grid, the DatasetControl still gets ready).

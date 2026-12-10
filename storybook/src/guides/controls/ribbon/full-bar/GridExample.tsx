@@ -21,7 +21,7 @@ const GridExample = () => {
     return <Stack tokens={{ childrenGap: 8 }}>
         <Slider label='Width of the page' min={200} max={760} step={10} value={width} onChange={setWidth} valueFormat={value => `${value} px`} showValue styles={{ root: { maxWidth: 420 } }} />
         <Stack styles={{ root: { width, maxWidth: '100%' } }}>
-            <Ribbon onLoad={loadCommands} />
+            <Ribbon.Root onLoad={loadCommands} />
         </Stack>
         <Text>Last command: {lastRun}</Text>
     </Stack>

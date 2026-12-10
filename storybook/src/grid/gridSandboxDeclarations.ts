@@ -11183,7 +11183,7 @@ interface IDatasetControlParts {
     /** What the modules draw in the control; the control draws it itself. */
     Surfaces: () => JSX.Element;
     /** Saving and managing the user's own views; goes inside \`ViewSwitcher\`, with the user queries module. */
-    UserQueries: ((props: IUserQueriesProps) => JSX.Element | null) & IDatasetControlUserQueriesParts;
+    UserQueries: { Root: (props: IUserQueriesProps) => JSX.Element | null } & IDatasetControlUserQueriesParts;
     /** The parts as plain UI, with no control behind them. */
     Ui: IDatasetControlUi;
 }
@@ -11738,9 +11738,9 @@ interface ITaskGanttParts {
     /** The selection band of the task selection module. */
     TaskSelection: ITaskGanttTaskSelectionNamespace;
     /** The task tooltip module's tooltip, with the parts it is composed of. */
-    TaskTooltip: (() => JSX.Element | null) & ITaskGanttTaskTooltipParts;
+    TaskTooltip: { Root: () => JSX.Element | null } & ITaskGanttTaskTooltipParts;
     /** The links module's dependency tooltip, with the parts it is composed of. */
-    Links: (() => JSX.Element | null) & ITaskGanttLinksParts;
+    Links: { Root: () => JSX.Element | null } & ITaskGanttLinksParts;
     /** The Gantt's parts as plain UI, with no runtime behind them. */
     Ui: ITaskGanttUi;
 }
@@ -11844,7 +11844,7 @@ interface IFormParts {
     /** The messages passed in, then the record's validation messages. */
     Notifications: (props: IFormNotificationsProps) => JSX.Element | null;
     /** The form laid out from a Dataverse FormXml, with a Microsoft-compatible form context. */
-    Xrm: ((props: IXrmFormProps) => JSX.Element) & IFormXrmParts;
+    Xrm: { Root: (props: IXrmFormProps) => JSX.Element } & IFormXrmParts;
     /** The form's parts as plain UI, with no record behind them. */
     Ui: IFormUi;
 }
@@ -12067,9 +12067,9 @@ interface IMapParts {
     /** Draws its children once for each record with a position, inside that record's context. */
     Markers: (props: IMapMarkersProps) => JSX.Element;
     /** A \`Map\` drawn with the Google Maps JavaScript API, with its parts. */
-    GoogleMaps: ((props: IGoogleMapsProps) => JSX.Element) & IMapGoogleMapsParts;
+    GoogleMaps: { Root: (props: IGoogleMapsProps) => JSX.Element } & IMapGoogleMapsParts;
     /** A \`Map\` drawn with Leaflet, with its parts. */
-    Leaflet: ((props: ILeafletProps) => JSX.Element) & IMapLeafletParts;
+    Leaflet: { Root: (props: ILeafletProps) => JSX.Element } & IMapLeafletParts;
     /** The map's parts as plain UI, with no map behind them. */
     Ui: IMapUi;
 }
@@ -12191,21 +12191,21 @@ interface INotificationMessageBarParts {
     List: (props: IUiCalloutRenderProps) => JSX.Element;
 }
 
-declare const Grid: ((props: IGridProps) => JSX.Element) & IGridParts;
-declare const DatasetControl: (<TData>(props: IDatasetControlProps<TData>) => JSX.Element) & IDatasetControlParts;
-declare const Ribbon: ((props: IRibbonProps) => JSX.Element) & IRibbonParts;
-declare const Checklist: ((props: IChecklistProps) => JSX.Element) & IChecklistParts;
-declare const TaskGrid: ((props: ITaskGridProps) => JSX.Element) & ITaskGridParts;
-declare const TaskGantt: ((props: ITaskGanttProps) => JSX.Element) & ITaskGanttParts;
-declare const Form: ((props: IFormProps) => JSX.Element) & IFormParts;
-declare const FormV2: ((props: IFormV2Props) => JSX.Element) & IFormV2Parts;
-declare const RuntimeHost: (<TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<TRuntime>) => JSX.Element) & IRuntimeHostParts;
-declare const Card: ((props: ICardProps) => JSX.Element | null) & ICardParts;
-declare const ErrorMessageBar: ((props: IErrorMessageBarProps) => JSX.Element | null) & IErrorMessageBarParts;
+declare const Grid: { Root: (props: IGridProps) => JSX.Element } & IGridParts;
+declare const DatasetControl: { Root: <TData>(props: IDatasetControlProps<TData>) => JSX.Element } & IDatasetControlParts;
+declare const Ribbon: { Root: (props: IRibbonProps) => JSX.Element } & IRibbonParts;
+declare const Checklist: { Root: (props: IChecklistProps) => JSX.Element } & IChecklistParts;
+declare const TaskGrid: { Root: (props: ITaskGridProps) => JSX.Element } & ITaskGridParts;
+declare const TaskGantt: { Root: (props: ITaskGanttProps) => JSX.Element } & ITaskGanttParts;
+declare const Form: { Root: (props: IFormProps) => JSX.Element } & IFormParts;
+declare const FormV2: { Root: (props: IFormV2Props) => JSX.Element } & IFormV2Parts;
+declare const RuntimeHost: { Root: <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<TRuntime>) => JSX.Element } & IRuntimeHostParts;
+declare const Card: { Root: (props: ICardProps) => JSX.Element | null } & ICardParts;
+declare const ErrorMessageBar: { Root: (props: IErrorMessageBarProps) => JSX.Element | null } & IErrorMessageBarParts;
 declare const Field: IFieldNamespace;
-declare const NotificationCard: ((props: INotificationCardProps) => JSX.Element | null) & INotificationCardParts;
-declare const NotificationMessageBar: ((props: INotificationMessageBarProps) => JSX.Element | null) & INotificationMessageBarParts;
+declare const NotificationCard: { Root: (props: INotificationCardProps) => JSX.Element | null } & INotificationCardParts;
+declare const NotificationMessageBar: { Root: (props: INotificationMessageBarProps) => JSX.Element | null } & INotificationMessageBarParts;
 `
 
 /** What only `import { … } from '@talxis/base-controls'` reaches, never a global. */
-export const gridSandboxImportOnlyDeclarations = `const Map: ((props: IMapProps) => JSX.Element) & IMapParts;`
+export const gridSandboxImportOnlyDeclarations = `const Map: { Root: (props: IMapProps) => JSX.Element } & IMapParts;`

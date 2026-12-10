@@ -5,7 +5,7 @@ import { loadDeals } from './deals'
 import { FRAME_SCRIPTS } from './frameScripts'
 import { PORTAL_CSS } from './portalCss'
 
-const Deals = () => <DatasetControl onLoad={loadDeals}>
+const Deals = () => <DatasetControl.Root onLoad={loadDeals}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind />
@@ -14,7 +14,7 @@ const Deals = () => <DatasetControl onLoad={loadDeals}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>
 
 const FramedDeals = (props: { theme: ITheme }) => <App appTheme={props.theme}><Deals /></App>
 

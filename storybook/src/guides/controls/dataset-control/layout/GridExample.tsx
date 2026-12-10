@@ -22,7 +22,7 @@ const loadStores = async (): Promise<IDatasetControlStore> => {
     return { provider }
 }
 
-const GridExample = () => <DatasetControl onLoad={loadStores} onSetup={onSetup}>
+const GridExample = () => <DatasetControl.Root onLoad={loadStores} onSetup={onSetup}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <Text variant='large'>Coffee shops</Text>
@@ -45,4 +45,4 @@ const GridExample = () => <DatasetControl onLoad={loadStores} onSetup={onSetup}>
             <DatasetControl.Pagination />
         </DatasetControl.Footer.End>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

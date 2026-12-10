@@ -31,7 +31,7 @@ const GridExample = () => {
                 onClick={() => toggle(feature.key)} />)}
         </Stack>
         {/* modules are read at mount */}
-        <DatasetControl key={enabled.join()} onLoad={onLoad} height='620px'>
+        <DatasetControl.Root key={enabled.join()} onLoad={onLoad} height='620px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />
@@ -40,6 +40,6 @@ const GridExample = () => {
             <DatasetControl.Body>
                 <Grid.ClientSide enableOptionSetColors modules={modules} />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </Stack>
 }

@@ -30,11 +30,11 @@ const loadEmployees = async (): Promise<IDatasetControlViewsStore> => ({
     getView,
 })
 
-const GridExample = () => <DatasetControl onLoad={loadEmployees} modules={[userViews]} onSetup={onSetup}>
+const GridExample = () => <DatasetControl.Root onLoad={loadEmployees} modules={[userViews]} onSetup={onSetup}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher>
-                <DatasetControl.UserQueries />
+                <DatasetControl.UserQueries.Root />
             </DatasetControl.ViewSwitcher>
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
@@ -44,4 +44,4 @@ const GridExample = () => <DatasetControl onLoad={loadEmployees} modules={[userV
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createSortingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

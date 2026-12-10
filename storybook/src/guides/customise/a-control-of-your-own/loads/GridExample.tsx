@@ -26,7 +26,7 @@ const Forecast = () => {
 const GridExample = () => {
     const [storeKey, setStoreKey] = React.useState(STORES[0].key)
 
-    return <Card>
+    return <Card.Root>
         <Card.Header>
             <Card.Header.Start>
                 <Card.Title>Footfall forecast</Card.Title>
@@ -38,10 +38,10 @@ const GridExample = () => {
             </Pivot>
             <div style={{ height: 380, marginTop: 16 }}>
                 {/* createRuntime is read once per mount */}
-                <RuntimeHost key={storeKey} createRuntime={() => new ForecastRuntime(storeKey)}>
+                <RuntimeHost.Root key={storeKey} createRuntime={() => new ForecastRuntime(storeKey)}>
                     <Forecast />
-                </RuntimeHost>
+                </RuntimeHost.Root>
             </div>
         </Card.Body>
-    </Card>
+    </Card.Root>
 }

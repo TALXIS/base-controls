@@ -40,7 +40,7 @@ const GridExample = () => {
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
+                <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
             </DatasetControl.Body>
         </TaskGrid.DatasetControl>
         <MessageBar>Last change: {lastChange}</MessageBar>

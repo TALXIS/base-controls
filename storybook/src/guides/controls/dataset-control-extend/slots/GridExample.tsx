@@ -17,7 +17,7 @@ const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({
     },
 })
 
-const GridExample = () => <DatasetControl onLoad={loadTickets}>
+const GridExample = () => <DatasetControl.Root onLoad={loadTickets}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher components={{
@@ -39,4 +39,4 @@ const GridExample = () => <DatasetControl onLoad={loadTickets}>
             },
         }} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

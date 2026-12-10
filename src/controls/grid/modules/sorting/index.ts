@@ -1,6 +1,9 @@
+import type * as SortingNamespace from './namespace';
+
 export * from './createSortingModule';
 export type { ISorting } from './Sorting';
 export type { IGridSortingIconRenderProps, IGridSortingIconComponents, IGridSortingComponents } from './components';
 export * from './labels';
-export type { ISortingNamespace } from './namespace';
+/** What the sorting module draws. */
+export type ISortingNamespace = typeof SortingNamespace;
 export type { ISortingUi } from './ui';

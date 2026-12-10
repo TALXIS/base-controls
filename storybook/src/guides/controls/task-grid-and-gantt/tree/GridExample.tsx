@@ -12,6 +12,6 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 
 const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} height='480px'>
     <DatasetControl.Body>
-        <TaskGrid defaultExpandedLevel={0} />
+        <TaskGrid.Root defaultExpandedLevel={0} />
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

@@ -12,7 +12,7 @@ const WORDING = {
 }
 
 const GridExample = () => <LabelsProvider labels={WORDING}>
-    <DatasetControl onLoad={loadProducts} height='370px'>
+    <DatasetControl.Root onLoad={loadProducts} height='370px'>
         <DatasetControl.Header>
             <DatasetControl.Header.End>
                 <DatasetControl.Ribbon />
@@ -22,5 +22,5 @@ const GridExample = () => <LabelsProvider labels={WORDING}>
         <DatasetControl.Body>
             <Grid.ClientSide enableOptionSetColors modules={[createSortingModule()]} />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 </LabelsProvider>

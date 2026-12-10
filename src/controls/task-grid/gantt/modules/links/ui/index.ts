@@ -1,12 +1,6 @@
-import { Body } from './body';
-import { Footer } from './footer';
+import type * as LinksUiNamespace from './namespace';
 
-export const LinksUi = {
-    /** Holds the fields below the header. */
-    Body,
-    /** The band at the bottom, below a divider; `Footer.Start` and `Footer.End` are its two sides. */
-    Footer,
-};
+export * as LinksUi from './namespace';
 
 /** The pieces a tooltip is built from besides its adapters. */
-export type ILinksUi = typeof LinksUi;
+export type ILinksUi = typeof LinksUiNamespace;

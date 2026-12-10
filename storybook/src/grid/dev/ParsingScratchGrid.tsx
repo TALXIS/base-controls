@@ -168,7 +168,7 @@ const ParsingGrid = (props: IParsingScratchGridProps & { culture: string, langua
 
     return <PcfContextProvider userSettings={{ formatInfoCultureName: props.culture, lcid: props.languageId }}>
         <LastChange change={change} />
-        <DatasetControl onLoad={async () => ({ provider: provider })}>
+        <DatasetControl.Root onLoad={async () => ({ provider: provider })}>
             <DatasetControl.Body>
                 <Grid.ClientSide
                     modules={createModules(props.enableAutoSave)}
@@ -176,7 +176,7 @@ const ParsingGrid = (props: IParsingScratchGridProps & { culture: string, langua
                     height='100%'
                     enableNavigation />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </PcfContextProvider>
 }
 

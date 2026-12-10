@@ -22,11 +22,11 @@ const GridExample = () => {
     }
 
     return <>
-        <DatasetControl onLoad={loadEmployees} height='260px'>
+        <DatasetControl.Root onLoad={loadEmployees} height='260px'>
             <DatasetControl.Body>
                 <Grid.ClientSide onSetup={onSetup} enableOptionSetColors />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
         <Panel isOpen={!!employee} headerText='Employee' isLightDismiss onDismiss={() => setEmployee(undefined)}>
             {employee && <Stack tokens={{ childrenGap: 24 }}>
                 <Persona

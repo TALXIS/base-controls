@@ -10,12 +10,12 @@ const COMPONENTS: Partial<IRuntimeHostComponents> = {
         onRenderText: props => <LoadingBoundary.Text {...props} text='Asking the room calendar…' />,
     },
     mountError: {
-        onRender: props => <ErrorMessageBar title={props.title} onRetry={props.onRetry} />,
+        onRender: props => <ErrorMessageBar.Root title={props.title} onRetry={props.onRetry} />,
     },
     //in the card, in place of the error dialog
     executeError: {
         onRender: props => props.failures.length === 0 ? null : <div style={{ marginTop: 12 }}>
-            <NotificationMessageBar messages={props.failures.map(failure => ({
+            <NotificationMessageBar.Root messages={props.failures.map(failure => ({
                 level: 'ERROR',
                 text: `${failure.title} ${ErrorHelper.getMessageFromError(failure.error)}`,
                 onDismiss: () => props.onDismiss(failure),
@@ -52,7 +52,7 @@ const GridExample = () => {
         setIsOnline(checked)
     }
 
-    return <Card>
+    return <Card.Root>
         <Card.Header>
             <Card.Header.Start>
                 <Card.Title>Room Vltava, today</Card.Title>
@@ -63,10 +63,10 @@ const GridExample = () => {
         </Card.Header>
         <Card.Body>
             <div style={{ minHeight: 90 }}>
-                <RuntimeHost createRuntime={() => new RoomRuntime()} components={COMPONENTS}>
+                <RuntimeHost.Root createRuntime={() => new RoomRuntime()} components={COMPONENTS}>
                     <Slots />
-                </RuntimeHost>
+                </RuntimeHost.Root>
             </div>
         </Card.Body>
-    </Card>
+    </Card.Root>
 }

@@ -22,7 +22,7 @@ const GridExample = () => {
     }))
 
     return <div>
-        <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })} onSetup={onSetup}>
+        <DatasetControl.Root onLoad={async () => ({ provider: createInvoicesProvider() })} onSetup={onSetup}>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />
@@ -31,7 +31,7 @@ const GridExample = () => {
             <DatasetControl.Body>
                 <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
         {exported && <pre><Text>{exported}</Text></pre>}
     </div>
 }

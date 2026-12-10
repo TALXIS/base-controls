@@ -2,7 +2,7 @@ import React from 'react'
 import { Grid, DatasetControl } from '@talxis/base-controls'
 import { createOrdersProvider } from './orders'
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createOrdersProvider(5) })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createOrdersProvider(5) })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
@@ -14,4 +14,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             <DatasetControl.Pagination />
         </DatasetControl.Footer.End>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

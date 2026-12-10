@@ -20,7 +20,7 @@ const GridExample = () => {
     const [opened, setOpened] = React.useState(1)
     return <>
         <DefaultButton iconProps={{ iconName: 'OpenPane' }} text='Open the list again' onClick={() => setOpened(opened + 1)} />
-        <DatasetControl key={opened} onLoad={loadStores}>
+        <DatasetControl.Root key={opened} onLoad={loadStores}>
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>
                     <DatasetControl.ViewSwitcher enableSetDefault />
@@ -29,6 +29,6 @@ const GridExample = () => {
             <DatasetControl.Body>
                 <Grid.ClientSide />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </>
 }

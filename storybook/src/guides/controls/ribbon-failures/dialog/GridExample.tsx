@@ -20,7 +20,7 @@ const GridExample = () => {
     ]
 
     return <div>
-        <Ribbon onLoad={loadCommands} />
+        <Ribbon.Root onLoad={loadCommands} />
         <Text>Invoice INV-2041: {status}</Text>
     </div>
 }

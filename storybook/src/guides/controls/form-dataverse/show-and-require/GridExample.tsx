@@ -17,4 +17,4 @@ const onFormReady = ({ formContext }: { formContext: IXrmFormContext }) => {
     showReason()
 }
 
-const GridExample = () => <Form.Xrm onLoad={async () => ({ record: account, formXml: FORM_XML })} onFormReady={onFormReady} />
+const GridExample = () => <Form.Xrm.Root onLoad={async () => ({ record: account, formXml: FORM_XML })} onFormReady={onFormReady} />

@@ -84,8 +84,8 @@ export const OpeningPlan = (props: IOpeningPlanProps) => {
         </DatasetControl.Header>
         <DatasetControl.Body>
             <TaskGantt.Split defaultGanttSize={75}>
-                <TaskGrid defaultExpandedLevel={0} modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
-                <TaskGantt modules={ganttModules} onSetup={setGantt} />
+                <TaskGrid.Root defaultExpandedLevel={0} modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
+                <TaskGantt.Root modules={ganttModules} onSetup={setGantt} />
             </TaskGantt.Split>
         </DatasetControl.Body>
     </TaskGrid.DatasetControl>

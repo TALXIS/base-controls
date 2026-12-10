@@ -39,12 +39,12 @@ const Deals = () => {
             formatting,
         }),
     })
-    return <DatasetControl onLoad={onLoad} height='300px'>
+    return <DatasetControl.Root onLoad={onLoad} height='300px'>
         <DatasetControl.Header>
             <DatasetControl.Header.End><DatasetControl.QuickFind /></DatasetControl.Header.End>
         </DatasetControl.Header>
         <DatasetControl.Body><Grid.ClientSide modules={[createSortingModule()]} /></DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 }
 
 ReactDOM.render(<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }} labels={{ labels: OWN_WORDING }}>

@@ -20,7 +20,7 @@ const GridExample = () => {
         })
     }
 
-    return <DatasetControl onLoad={loadStores}>
+    return <DatasetControl.Root onLoad={loadStores}>
         <DatasetControl.Header>
             <DatasetControl.Header.End>
                 <DatasetControl.QuickFind />
@@ -32,7 +32,7 @@ const GridExample = () => {
                     <Grid.ClientSide onSetup={onGridSetup} modules={[createRowSelectionModule({ mode: 'multiple' })]} />
                 </Stack.Item>
                 <Stack.Item grow styles={{ root: { flexBasis: 340 } }}>
-                    <Map.Leaflet
+                    <Map.Leaflet.Root
                         fieldMapping={FIELD_MAPPING}
                         height='360px'
                         onReady={map => mapRef.current = map}
@@ -40,5 +40,5 @@ const GridExample = () => {
                 </Stack.Item>
             </Stack>
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 }

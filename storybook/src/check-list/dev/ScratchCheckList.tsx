@@ -83,13 +83,13 @@ export const ScratchCheckList = () => {
                         </div>
                     ))}
                 </div>
-                <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
+                <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
                     <DatasetControl.Body>
-                        <Checklist
+                        <Checklist.Root
                             fieldMapping={FIELD_MAPPING}
                             onSetup={onSetup} />
                     </DatasetControl.Body>
-                </DatasetControl>
+                </DatasetControl.Root>
             </Stack>
         </PcfContextProvider>
     )

@@ -16,5 +16,5 @@ export interface ILicenceNoteProps {
 
 /** Notes the AG Grid licence when the files use AG Grid Enterprise. */
 export const LicenceNote = (props: ILicenceNoteProps) => props.files.some(file => AG_GRID_ENTERPRISE_PATTERN.test(file.code))
-    ? <NotificationMessageBar messages={MESSAGES} />
+    ? <NotificationMessageBar.Root messages={MESSAGES} />
     : null

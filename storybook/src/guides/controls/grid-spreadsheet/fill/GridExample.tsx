@@ -12,7 +12,7 @@ const PlannedHours = () => {
     return <Text>{planned} of the {HOURS_NEEDED} hours the shop needs: {verdict}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createRotaProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createRotaProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />
@@ -28,4 +28,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             <PlannedHours />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

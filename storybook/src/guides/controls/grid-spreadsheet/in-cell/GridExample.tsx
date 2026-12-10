@@ -14,7 +14,7 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createStoresProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createStoresProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />
@@ -23,4 +23,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
     <DatasetControl.Body>
         <Grid.ClientSide onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

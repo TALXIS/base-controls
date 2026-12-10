@@ -28,7 +28,7 @@ const GridExample = () => {
     return <Stack tokens={{ childrenGap: 8 }}>
         <TaskGrid.DatasetControl onLoad={loadTasks} onSetup={onSetup} modules={taskModules} enableEditing height='480px'>
             <DatasetControl.Body>
-                <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
+                <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
             </DatasetControl.Body>
         </TaskGrid.DatasetControl>
         <MessageBar>Last move: {lastMove}</MessageBar>

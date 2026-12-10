@@ -22,7 +22,7 @@ const CellPills = () => {
 
     const onOpen = (reference: ComponentFramework.EntityReference) => runQuietly(() => runtime.tasks.openRelatedRecord(reference, columnName));
 
-    return <ErrorBoundary error={lookupMany.getError()} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} />}>
+    return <ErrorBoundary error={lookupMany.getError()} fallback={error => <ErrorMessageBar.Root {...error} onOpenDetails={openErrorDialog} />}>
         <LookupManyUi.Pills value={field?.getValue() ?? []} onOpen={isNavigationEnabled ? onOpen : undefined} components={components} />
     </ErrorBoundary>;
 };

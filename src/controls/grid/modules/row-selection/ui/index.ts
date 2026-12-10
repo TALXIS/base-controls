@@ -1,12 +1,6 @@
-import { Checkbox } from './checkbox';
-import { HeaderCheckbox } from './header-checkbox';
+import type * as RowSelectionUiNamespace from './namespace';
 
-export const RowSelectionUi = {
-    /** A row's checkbox, with the `Checkbox` its slot draws. */
-    Checkbox,
-    /** The checkbox that selects every row, with the `Checkbox` its slot draws. */
-    HeaderCheckbox,
-};
+export * as RowSelectionUi from './namespace';
 
 /** What draws row selection, and nothing that knows which row. */
-export type IRowSelectionUi = typeof RowSelectionUi;
+export type IRowSelectionUi = typeof RowSelectionUiNamespace;

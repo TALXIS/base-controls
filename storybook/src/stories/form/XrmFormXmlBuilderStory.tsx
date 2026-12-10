@@ -467,7 +467,7 @@ export const XrmFormXmlBuilderStory = () => {
                     )}
 
                     {activeView === 'preview' && (
-                        <Form.Xrm
+                        <Form.Xrm.Root
                             key={`${previewKey}:${selectedLanguageCode}`}
                             onLoad={loadBuilderForm}
                         />

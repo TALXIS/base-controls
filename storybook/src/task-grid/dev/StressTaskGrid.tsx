@@ -70,7 +70,7 @@ const GridExample = () => {
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <DatasetControl.ViewSwitcher>
-                    <DatasetControl.UserQueries />
+                    <DatasetControl.UserQueries.Root />
                 </DatasetControl.ViewSwitcher>
             </DatasetControl.Header.Start>
             <DatasetControl.Header.End>
@@ -82,7 +82,7 @@ const GridExample = () => {
         </DatasetControl.Header>
         <DatasetControl.Notifications />
         <DatasetControl.Body>
-            <TaskGrid stateKey='stressTaskGrid' modules={modules} />
+            <TaskGrid.Root stateKey='stressTaskGrid' modules={modules} />
         </DatasetControl.Body>
         <DatasetControl.Footer>
             <DatasetControl.Footer.Start>

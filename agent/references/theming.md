@@ -34,11 +34,11 @@ const BrandedDeals = () => {
     return <App appTheme={theme}>
         <input type='color' value={colors.primary} onChange={event => setColors({ ...colors, primary: event.target.value })} />
         {/* a control reads the theme as it mounts: remount on change */}
-        <DatasetControl key={theme.id} onLoad={async () => ({ provider: createDeals() })} height='400px'>
+        <DatasetControl.Root key={theme.id} onLoad={async () => ({ provider: createDeals() })} height='400px'>
             <DatasetControl.Body>
                 <Grid.ClientSide />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </App>
 }
 

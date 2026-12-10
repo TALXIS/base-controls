@@ -51,7 +51,7 @@ const loadDeals = async (): Promise<IDatasetControlStore> => ({
     provider: new DealsProvider({ dataSource: deals, metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name', LogicalName: 'deal' }, columns }),
 });
 
-const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
+const Deals = () => <DatasetControl.Root onLoad={loadDeals} height='480px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon enableSave enableDiscard />
@@ -60,7 +60,7 @@ const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createEditingModule(), createSortingModule(), createFilteringModule()]} />
     </DatasetControl.Body>
-</DatasetControl>;
+</DatasetControl.Root>;
 
 ReactDOM.render(<App><Deals /></App>, document.getElementById('root'));
 ```

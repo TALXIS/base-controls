@@ -5,8 +5,8 @@ import { PinLegend, STORE_PINS } from './StorePin'
 
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }
 
-const GridExample = () => <DatasetControl onLoad={loadStores}>
-    <Map.Leaflet fieldMapping={FIELD_MAPPING} height='480px' components={{ marker: { pin: STORE_PINS } }}>
+const GridExample = () => <DatasetControl.Root onLoad={loadStores}>
+    <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} height='480px' components={{ marker: { pin: STORE_PINS } }}>
         <PinLegend />
-    </Map.Leaflet>
-</DatasetControl>
+    </Map.Leaflet.Root>
+</DatasetControl.Root>

@@ -32,7 +32,7 @@ const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({
     getView,
 })
 
-const GridExample = () => <DatasetControl onLoad={loadTickets}>
+const GridExample = () => <DatasetControl.Root onLoad={loadTickets}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
@@ -41,4 +41,4 @@ const GridExample = () => <DatasetControl onLoad={loadTickets}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

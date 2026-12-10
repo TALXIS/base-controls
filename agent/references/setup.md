@@ -59,11 +59,11 @@ const loadDeals = async () => ({
     }),
 })
 
-const Deals = () => <DatasetControl onLoad={loadDeals} height='400px'>
+const Deals = () => <DatasetControl.Root onLoad={loadDeals} height='400px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>
 
 ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 ```
@@ -116,8 +116,8 @@ const ganttModules = [createLibraryModule()]
 const Plan = (props: { onLoad: ITaskDatasetControlProps['onLoad'] }) => <TaskGrid.DatasetControl onLoad={props.onLoad} height='500px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={60}>
-            <TaskGrid modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
-            <TaskGantt modules={ganttModules} />
+            <TaskGrid.Root modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
+            <TaskGantt.Root modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

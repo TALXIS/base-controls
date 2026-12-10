@@ -1,6 +1,9 @@
+import type * as AggregationNamespace from './namespace';
+
 export * from './createAggregationModule';
 export type { IGridAggregation } from './GridAggregation';
 export type { IGridAggregationComponents } from './components';
 export * from './labels';
-export type { IAggregationNamespace } from './namespace';
+/** What the aggregation module draws, as adapters and as plain UI. */
+export type IAggregationNamespace = typeof AggregationNamespace;
 export type { IAggregationUi } from './ui';

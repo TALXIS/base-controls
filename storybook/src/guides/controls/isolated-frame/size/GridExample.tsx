@@ -28,12 +28,12 @@ const WonDealsFilter = (props: { isWonShown: boolean }) => {
 }
 
 const FramedDeals = (props: IFramedDealsProps) => <App appTheme={props.theme} className={FRAME_ROOT_CLASS}>
-    <DatasetControl onLoad={loadDeals} height={props.height}>
+    <DatasetControl.Root onLoad={loadDeals} height={props.height}>
         <WonDealsFilter isWonShown={props.isWonShown} />
         <DatasetControl.Body>
             <Grid.ClientSide enableOptionSetColors />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 </App>
 
 const IsolatedDeals = createIsolatedComponent<IFramedDealsProps>('sized-deals', FramedDeals, { scripts: FRAME_SCRIPTS })

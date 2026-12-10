@@ -13,7 +13,7 @@ const ChecklistProgress = () => {
     const openErrorDialog = useOpenErrorDialog();
     const items: IEntityReference<ITaskChecklistItemData>[] = field?.getValue() ?? [];
     const completedCount = items.filter(item => item.data?.isCompleted).length;
-    return <ErrorBoundary error={checklist.getError()} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} />}>
+    return <ErrorBoundary error={checklist.getError()} fallback={error => <ErrorMessageBar.Root {...error} onOpenDetails={openErrorDialog} />}>
         <TaskChecklistUi.Progress completedCount={completedCount} totalCount={items.length} components={checklist.components.progress} />
     </ErrorBoundary>;
 };

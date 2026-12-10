@@ -60,8 +60,8 @@ const Plan = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableCreation en
     </DatasetControl.Header>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={55}>
-            <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
-            <TaskGantt modules={ganttModules} />
+            <TaskGrid.Root defaultExpandedLevel={1} modules={gridModules} />
+            <TaskGantt.Root modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

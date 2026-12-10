@@ -15,11 +15,11 @@ const Roadshow = () => {
     </Stack>
 }
 
-const GridExample = () => <DatasetControl onLoad={loadVenues}>
-    <Map.Leaflet
+const GridExample = () => <DatasetControl.Root onLoad={loadVenues}>
+    <Map.Leaflet.Root
         fieldMapping={FIELD_MAPPING}
         height='480px'
         components={{ marker: { pin: { onRenderPin: props => <VenuePin {...props} /> }, popup: { onRender: () => <VenuePopup /> } } }}>
         <Roadshow />
-    </Map.Leaflet>
-</DatasetControl>
+    </Map.Leaflet.Root>
+</DatasetControl.Root>

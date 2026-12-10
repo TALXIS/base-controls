@@ -1,9 +1,6 @@
-import { TotalValue } from './total-value';
+import type * as AggregationUiNamespace from './namespace';
 
-export const AggregationUi = {
-    /** What a total reads as, with the pieces its slots draw. */
-    TotalValue,
-};
+export * as AggregationUi from './namespace';
 
 /** What draws the totals, and nothing that knows which column. */
-export type IAggregationUi = typeof AggregationUi;
+export type IAggregationUi = typeof AggregationUiNamespace;

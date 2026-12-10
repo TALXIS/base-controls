@@ -216,7 +216,7 @@ export const FormXmlBuilderPanel = ({
     }, [fieldOptions, fieldSearchTerm, showOnlyUnusedFields, usedFieldNames])
     const memoizedForm = useMemo(
         () => (
-            <Form.Xrm
+            <Form.Xrm.Root
                 key={formXmlText}
                 onLoad={onLoad}
                 components={{

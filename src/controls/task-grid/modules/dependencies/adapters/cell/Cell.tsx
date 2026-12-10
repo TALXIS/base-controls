@@ -13,7 +13,7 @@ const CellCount = () => {
     const openErrorDialog = useOpenErrorDialog();
     const direction = cell.getColumnName() === PREDECESSORS_COLUMN_NAME ? 'predecessors' : 'successors';
     const count = (field?.getValue() ?? []).length;
-    return <ErrorBoundary error={dependencies.getError()} fallback={error => <ErrorMessageBar {...error} onOpenDetails={openErrorDialog} />}>
+    return <ErrorBoundary error={dependencies.getError()} fallback={error => <ErrorMessageBar.Root {...error} onOpenDetails={openErrorDialog} />}>
         <DependenciesUi.Count direction={direction} count={count} components={dependencies.components.count} />
     </ErrorBoundary>;
 };

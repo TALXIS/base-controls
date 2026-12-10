@@ -20,10 +20,10 @@ const GridExample = () => {
                 </Stack>}
             </Stack>
         </ThemeProvider>
-        <DatasetControl onLoad={loadShipments} height='260px'>
+        <DatasetControl.Root onLoad={loadShipments} height='260px'>
             <DatasetControl.Body>
                 <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </Stack>
 }

@@ -46,5 +46,5 @@ export const Ribbon = (props: IRibbonProps) => {
         removeRef.current = runtime.parts.provide('ribbon', ribbon);
     };
 
-    return <SharedRibbon {...ribbonProps} disabled={props.disabled || provider.isLoading()} align={region === 'end' ? 'end' : 'start'} className={getClassNames([styles.datasetControlRibbon, props.className])} onSetup={onSetup} />;
+    return <SharedRibbon.Root {...ribbonProps} disabled={props.disabled || provider.isLoading()} align={region === 'end' ? 'end' : 'start'} className={getClassNames([styles.datasetControlRibbon, props.className])} onSetup={onSetup} />;
 };

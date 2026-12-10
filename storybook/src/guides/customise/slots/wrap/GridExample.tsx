@@ -19,8 +19,8 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={loadProjects} height='270px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadProjects} height='270px'>
     <DatasetControl.Body>
         <Grid.ClientSide onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

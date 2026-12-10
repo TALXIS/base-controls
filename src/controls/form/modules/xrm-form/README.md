@@ -17,7 +17,7 @@ The layout is driven from FormXml. `onLoad` resolves the record to edit and the 
 import { PcfContextProvider } from "@talxis/base-controls";
 
 <PcfContextProvider context={context}>
-  <Form.Xrm onLoad={onLoad} />
+  <Form.Xrm.Root onLoad={onLoad} />
 </PcfContextProvider>
 ```
 
@@ -40,7 +40,7 @@ const onLoad = async () => ({
 
 export const AccountXrmForm = () => {
   return (
-    <Form.Xrm
+    <Form.Xrm.Root
       onLoad={onLoad}
       onFormReady={({ formContext, api }) => {
         console.log(formContext.data.entity.getId());

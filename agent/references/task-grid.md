@@ -57,7 +57,7 @@ const Plan = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={controlM
         <DatasetControl.Header.End><TaskGrid.DatasetControl.Ribbon /><TaskGrid.DatasetControl.Settings /></DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
+        <TaskGrid.Root defaultExpandedLevel={1} modules={gridModules} />
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>
 
@@ -407,7 +407,7 @@ const onSetup = (grid: IGrid) => {
         if (Number(record.getValue('status')) === 3) builder.tint('#c19c00')
     })
 }
-<TaskGrid onSetup={onSetup} />
+<TaskGrid.Root onSetup={onSetup} />
 ```
 
 To show people in cells (`sources` maps an entity name to `{ records: MemoryTable, metadata, columns }` of the records offered):

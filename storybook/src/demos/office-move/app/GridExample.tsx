@@ -90,8 +90,8 @@ export const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} mod
     </DatasetControl.Header>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={70}>
-            <TaskGrid defaultExpandedLevel={1} modules={gridModules} />
-            <TaskGantt modules={ganttModules} />
+            <TaskGrid.Root defaultExpandedLevel={1} modules={gridModules} />
+            <TaskGantt.Root modules={ganttModules} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

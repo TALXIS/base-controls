@@ -87,9 +87,9 @@ export const StoreOpenings = () => {
     const [openedStore, setOpenedStore] = React.useState<IRecord>()
 
     return <>
-        <DatasetControl onLoad={loadStores} height='520px'>
+        <DatasetControl.Root onLoad={loadStores} height='520px'>
             <Stores onOpenStore={setOpenedStore} />
-        </DatasetControl>
+        </DatasetControl.Root>
         <Panel isOpen={!!openedStore} type={PanelType.extraLarge} headerText={openedStore?.getNamedReference().name} isLightDismiss onDismiss={() => setOpenedStore(undefined)}>
             {openedStore && <StoreForm key={openedStore.getRecordId()} store={openedStore} />}
         </Panel>

@@ -486,7 +486,7 @@ export const ScratchGrid = (props: IScratchGridProps) => {
     return <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <CommandBarButton iconProps={{ iconName: 'Refresh' }} text='Remount' styles={{ root: { alignSelf: 'flex-start', height: 32 } }} onClick={() => setMountCount(count => count + 1)} />
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-            <DatasetControl height='100%' onLoad={async () => ({ provider: provider })}>
+            <DatasetControl.Root height='100%' onLoad={async () => ({ provider: provider })}>
                 <DatasetControl.Body>
                     <RowModelGrid
                         key={key}
@@ -505,7 +505,7 @@ export const ScratchGrid = (props: IScratchGridProps) => {
                         }}
                         onReady={grid => { (window as any).__scratchGridApi = grid.services.get('gridApi') }} />
                 </DatasetControl.Body>
-            </DatasetControl>
+            </DatasetControl.Root>
         </div>
     </div>
 }

@@ -46,8 +46,8 @@ const onSetup = (grid: IGrid) => {
     }))
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createInvoicesProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createInvoicesProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

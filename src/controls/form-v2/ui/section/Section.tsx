@@ -14,7 +14,7 @@ export interface ISectionProps {
 
 const SectionRoot = (props: ISectionProps) => {
     const styles = useMemo(() => getSectionStyles(!!props.hidden), [props.hidden]);
-    return <Card className={styles.section} components={props.components}>{props.children}</Card>;
+    return <Card.Root className={styles.section} components={props.components}>{props.children}</Card.Root>;
 };
 
 /** A section's box: a card that can be hidden. */

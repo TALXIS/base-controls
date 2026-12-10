@@ -21,7 +21,7 @@ const createScope = (onProviderRendered: (provider: IDataProvider) => void): ISa
     }
     const ReportingGrid = (props: IGridProps) => {
         useReportProvider()
-        return <Grid {...props} />
+        return <Grid.Root {...props} />
     }
     const ReportingClientSideGrid = (props: IClientSideGridProps) => {
         useReportProvider()
@@ -33,20 +33,20 @@ const createScope = (onProviderRendered: (provider: IDataProvider) => void): ISa
     }
     const ReportingChecklist = (props: IChecklistProps) => {
         useReportProvider()
-        return <ChecklistBase {...props} />
+        return <ChecklistBase.Root {...props} />
     }
     const ReportingTaskGrid = (props: ITaskGridProps) => {
         useReportProvider()
-        return <TaskGridBase {...props} />
+        return <TaskGridBase.Root {...props} />
     }
     //an edit remounts the snippet, and the provider the runner hands it outlives that
-    const SandboxDatasetControl = (props: IDatasetControlProps) => <DatasetControl destroyProviderOnUnmount={false} {...props} />
+    const SandboxDatasetControl = <TData,>(props: IDatasetControlProps<TData>) => <DatasetControl.Root destroyProviderOnUnmount={false} {...props} />
     return {
         ...GRID_SANDBOX_SCOPE,
-        Grid: Object.assign(ReportingGrid, Grid, { ClientSide: ReportingClientSideGrid, ServerSide: ReportingServerSideGrid }),
-        DatasetControl: Object.assign(SandboxDatasetControl, DatasetControl),
-        Checklist: Object.assign(ReportingChecklist, ChecklistBase),
-        TaskGrid: Object.assign(ReportingTaskGrid, TaskGridBase),
+        Grid: { ...Grid, Root: ReportingGrid, ClientSide: ReportingClientSideGrid, ServerSide: ReportingServerSideGrid },
+        DatasetControl: { ...DatasetControl, Root: SandboxDatasetControl },
+        Checklist: { ...ChecklistBase, Root: ReportingChecklist },
+        TaskGrid: { ...TaskGridBase, Root: ReportingTaskGrid },
     }
 }
 

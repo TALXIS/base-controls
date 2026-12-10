@@ -56,7 +56,7 @@ const loadDeals = async (): Promise<IDatasetControlViewsStore> => {
     }
 }
 
-const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
+const Deals = () => <DatasetControl.Root onLoad={loadDeals} height='480px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start><DatasetControl.ViewSwitcher /></DatasetControl.Header.Start>
         <DatasetControl.Header.End>
@@ -73,7 +73,7 @@ const Deals = () => <DatasetControl onLoad={loadDeals} height='480px'>
         <DatasetControl.Footer.Start><DatasetControl.PageSizeSwitcher /></DatasetControl.Footer.Start>
         <DatasetControl.Footer.End><DatasetControl.Pagination /></DatasetControl.Footer.End>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>
 
 ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 ```
@@ -295,7 +295,7 @@ Parts are created per load, so add hooks through `control.parts.observe(key, par
 
 `IDatasetControlModule<TName>`: `{ name: TName; priority?: number /*lower loads first; same priority loads in parallel*/; onLoad(control, { signal }): T | Promise<T>; onDestroy?(instance) }`. Loaded on every load before `onLoad`; a throw fails the load. What `onLoad` returns is provided under `name`; declare it on `IDatasetControlModuleMap` via `declare module '@talxis/base-controls'`.
 
-User views (`'userQueries'`): **Save as new view**, **Save changes** (on a user view), **Manage views**, and the user's views under "My views" (group `USER_QUERIES_GROUP`). Put `<DatasetControl.UserQueries />` inside `ViewSwitcher`.
+User views (`'userQueries'`): **Save as new view**, **Save changes** (on a user view), **Manage views**, and the user's views under "My views" (group `USER_QUERIES_GROUP`). Put `<DatasetControl.UserQueries.Root />` inside `ViewSwitcher`.
 
 | Factory | Parameters |
 |---|---|
@@ -348,7 +348,7 @@ interface IViewData { ui: 'map' }
 const Records = () => {
     const isMap = useDatasetControl<IViewData>().getView()?.data?.ui === 'map'
     return <DatasetControl.EmptyState>
-        {isMap ? <Map.Leaflet fieldMapping={{ latitude: 'lat', longitude: 'lng' }} /> : <Grid.ClientSide />}
+        {isMap ? <Map.Leaflet.Root fieldMapping={{ latitude: 'lat', longitude: 'lng' }} /> : <Grid.ClientSide />}
     </DatasetControl.EmptyState>
 }
 ```
@@ -379,7 +379,7 @@ const onSetup = (control: IDatasetControl) => control.modules.observe('userQueri
     userQueries.saveWithView('sorting', () => control.services.find('provider')?.getSorting(), (sorting, provider) => provider.setSorting(sorting))
     userQueries.saveWithView('searchQuery', () => control.services.find('provider')?.getSearchQuery(), (query, provider) => provider.setSearchQuery(query))
 })
-//<DatasetControl modules={[userViews]} onSetup={onSetup} …><DatasetControl.ViewSwitcher><DatasetControl.UserQueries /></DatasetControl.ViewSwitcher>
+//<DatasetControl.Root modules={[userViews]} onSetup={onSetup} …><DatasetControl.ViewSwitcher><DatasetControl.UserQueries.Root /></DatasetControl.ViewSwitcher>
 ```
 Dataverse/TALXIS: `createTalxisUserQueriesModule({ entityName: 'account', ownerId: userId })`. Create the module once (module scope or `useMemo`), not per render.
 
@@ -400,7 +400,7 @@ const userViews = createUserQueriesModule({ createStore: () => new ApiViewsStore
 const saved: IStateDictionary = JSON.parse(localStorage.getItem('app.state') ?? '{}')
 const store = new StateStore({ state: saved }) //writes into `saved` in place
 const persist = () => localStorage.setItem('app.state', JSON.stringify(saved))
-//<App stateStore={store}><DatasetControl stateKey='deals' …><Grid.ClientSide stateKey='grid' /></DatasetControl></App>
+//<App stateStore={store}><DatasetControl.Root stateKey='deals' …><Grid.ClientSide stateKey='grid' /></DatasetControl.Root></App>
 ```
 Kept per view: provider columns, linking, sorting, filtering, page, page size, search, selection, plus part state (grid scroll with its own `stateKey`). Call `persist()` after the control unmounts or on a timer (see Pitfalls). Reset: new view `id`, new `stateKey`, or `store.delete('deals')` before mount.
 
@@ -442,7 +442,7 @@ const helpModule: IDatasetControlModule<'help'> = {
 ```tsx
 <DatasetControl.EmptyState components={{ onRenderText: props => <Text className={props.className}>Nothing matches. Try another search.</Text> }} />
 <DatasetControl.QuickFind components={{ callout: { columnList: { onRenderColumn: props => <Text className={props.className}>{props.text} ({props.columnName})</Text> } } }} />
-<DatasetControl components={{ skeleton: { onRender: props => <DatasetControl.Ui.Skeleton.Shimmer {...props} columns={['2 1 0', '1 1 0']} showFooter={false} /> } }} onLoad={onLoad}>…</DatasetControl>
+<DatasetControl.Root components={{ skeleton: { onRender: props => <DatasetControl.Ui.Skeleton.Shimmer {...props} columns={['2 1 0', '1 1 0']} showFooter={false} /> } }} onLoad={onLoad}>…</DatasetControl.Root>
 ```
 
 **Fluent UI v9 parts**
@@ -457,7 +457,7 @@ const quickFind: React.ComponentProps<typeof DatasetControl.QuickFind>['componen
         onChange={(_, data) => props.onTextChange(data.value)} onKeyDown={e => e.key === 'Enter' && props.onSearch()}
         onClick={props.onClick} onBlur={props.onBlur} contentAfter={<Button size='small' appearance='transparent' onClick={props.onSearch}>Search</Button>} />,
 }
-//<DatasetControl components={control} …><DatasetControl.QuickFind components={quickFind} />
+//<DatasetControl.Root components={control} …><DatasetControl.QuickFind components={quickFind} />
 ```
 `ViewSwitcher`/`PageSizeSwitcher` slots get `IUiMenuButtonRenderProps` (`groups`, `selectedKey`, `onMenuOpen`) for a v9 `Menu`; panels (`EditColumns.panel`, `UserQueries.manageViewsPanel`) map to `OverlayDrawer`. Icons arrive as Fluent v8 names (`'Save'`); map them to v9 icons or draw v8 `<Icon iconName>`.
 
@@ -472,7 +472,7 @@ const quickFind: React.ComponentProps<typeof DatasetControl.QuickFind>['componen
 - **`control.quickFind`/`.ribbon`/… throws in `onSetup`** → parts exist only once drawn. Use `control.parts.observe(key, part => …)` in `onSetup`, or read them from `onReady`/handlers.
 - **`control.provider` throws in `onSetup` or a module's `onLoad`** → use `control.services.observe('provider', …)` / `services.find('provider')`.
 - **Stale control ref** → every load is a new `IDatasetControl`; store refs and subscriptions in `onSetup` (`onSetup={c => { ref.current = c }}`), and add part hooks inside `parts.observe`, not once.
-- **Content must show while loading** → children are replaced by the skeleton while loading and by the error on failure; put page titles and outside buttons outside `<DatasetControl>`.
+- **Content must show while loading** → children are replaced by the skeleton while loading and by the error on failure; put page titles and outside buttons outside `<DatasetControl.Root>`.
 - **Later load errors invisible** → render `<DatasetControl.Notifications />`.
 - **Notification `text` is HTML** → escape untrusted text (only the provider error is escaped).
 - **`ViewSwitcher enableSetDefault` without `store.setDefaultView`** → "Set as default" still shows and fails in an error dialog. Implement `setDefaultView` and mark that view `default` in `getViews`.

@@ -39,7 +39,7 @@ const GridExample = () => {
         notifications.add({ id: 'due', text: `Due ${due}: approve it to pay on time.`, level: 'WARNING' })
     })
 
-    return <Card>
+    return <Card.Root>
         <Card.Header>
             <Card.Header.Start>
                 <Card.Title>Invoice INV-2093</Card.Title>
@@ -47,10 +47,10 @@ const GridExample = () => {
         </Card.Header>
         <Card.Body>
             <div style={{ minHeight: 220 }}>
-                <RuntimeHost createRuntime={() => new InvoiceRuntime()} onSetup={onSetup}>
+                <RuntimeHost.Root createRuntime={() => new InvoiceRuntime()} onSetup={onSetup}>
                     <Invoice />
-                </RuntimeHost>
+                </RuntimeHost.Root>
             </div>
         </Card.Body>
-    </Card>
+    </Card.Root>
 }

@@ -143,7 +143,7 @@ const FORM_SECTIONS = [
 
 /** The deal in a form, saved from its ribbon. */
 const DealForm = (props: { deal: IRecord }) => {
-    return <Form key={props.deal.getRecordId()} onLoad={async () => ({ record: props.deal })}>
+    return <Form.Root key={props.deal.getRecordId()} onLoad={async () => ({ record: props.deal })}>
         <Form.Ribbon />
         {/* why the CRM refused the last save */}
         <Form.Notifications />
@@ -154,7 +154,7 @@ const DealForm = (props: { deal: IRecord }) => {
                 </Form.Cell>
             </Form.Field>)}
         </Form.Section>)}
-    </Form>
+    </Form.Root>
 }
 
 const DealPanel = (props: { deal?: IRecord; onDismiss: () => void }) => <Panel isOpen={!!props.deal} headerText={props.deal?.getValue('name')} type={PanelType.medium} isLightDismiss onDismiss={props.onDismiss}>

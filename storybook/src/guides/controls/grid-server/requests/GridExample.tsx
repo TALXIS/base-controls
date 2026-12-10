@@ -22,7 +22,7 @@ const LastRequest = () => {
     return <Text>Last asked for {parts.filter(part => part).join(', ')}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createOrdersProvider() })} height='520px'>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createOrdersProvider() })} height='520px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind />
@@ -39,4 +39,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             <DatasetControl.Pagination />
         </DatasetControl.Footer.End>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

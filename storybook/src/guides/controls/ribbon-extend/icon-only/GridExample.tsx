@@ -19,7 +19,7 @@ const GridExample = () => {
     }
 
     return <div>
-        <Ribbon onLoad={loadCommands} components={components} />
+        <Ribbon.Root onLoad={loadCommands} components={components} />
         <Text>Message from Contoso, last command: {lastRun}</Text>
     </div>
 }

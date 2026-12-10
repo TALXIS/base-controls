@@ -9,10 +9,10 @@ const PasteBox = () => {
 }
 
 const GridExample = () => <>
-    <DatasetControl onLoad={async () => ({ provider: createSalesProvider() })}>
+    <DatasetControl.Root onLoad={async () => ({ provider: createSalesProvider() })}>
         <DatasetControl.Body>
             <Grid.ClientSide modules={[createCellSelectionModule(), createClipboardModule({ copyHeadersToClipboard: true })]} />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
     <PasteBox />
 </>

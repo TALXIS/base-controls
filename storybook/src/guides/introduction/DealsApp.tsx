@@ -11,9 +11,9 @@ const loadDeals = async () => ({
 })
 
 export const DealsApp = () => <App>
-    <DatasetControl onLoad={loadDeals} height='240px'>
+    <DatasetControl.Root onLoad={loadDeals} height='240px'>
         <DatasetControl.Body>
             <Grid.ClientSide enableOptionSetColors />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 </App>

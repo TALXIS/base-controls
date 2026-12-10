@@ -6,7 +6,7 @@ import { StepTabs } from './StepTabs'
 const GridExample = () => {
     const [tab, setTab] = React.useState('company')
 
-    return <Form onLoad={async () => ({ record: account })}>
+    return <Form.Root onLoad={async () => ({ record: account })}>
         <Form.Ribbon />
         <Form.Notifications />
         <Form.Tabs expandedTab={tab} onTabChange={setTab} components={{ onRender: props => <StepTabs {...props} /> }}>
@@ -35,5 +35,5 @@ const GridExample = () => {
                 </Form.Column>
             </Form.Tab>
         </Form.Tabs>
-    </Form>
+    </Form.Root>
 }

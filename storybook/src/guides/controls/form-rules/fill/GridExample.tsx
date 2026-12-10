@@ -22,7 +22,7 @@ const GridExample = () => {
             options={REGISTER.map(item => ({ key: item.companynumber, text: `${item.name} (${item.companynumber})` }))}
             onChange={(_, option) => option && fillFrom(String(option.key))}
             styles={{ root: { maxWidth: 360, marginBottom: 12 } }} />
-        <Form onLoad={async () => ({ record: company })} onFormReady={setApi}>
+        <Form.Root onLoad={async () => ({ record: company })} onFormReady={setApi}>
             <Form.Ribbon />
             <Form.Section label='Company' layout={{ lg: 2 }}>
                 <Form.Field name='companynumber'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
@@ -31,6 +31,6 @@ const GridExample = () => {
                 <Form.Field name='city'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='employees'><Form.Cell id='employees'><Form.Control /></Form.Cell></Form.Field>
             </Form.Section>
-        </Form>
+        </Form.Root>
     </div>
 }

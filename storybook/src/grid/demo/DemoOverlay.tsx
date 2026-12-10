@@ -161,7 +161,7 @@ export interface IDemoCaptionProps {
 export const DemoCaption = (props: IDemoCaptionProps) => {
     const styles = useStyles()
     return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.caption} role='status' aria-live='polite'>
-        <NotificationMessageBar messages={[props.error
+        <NotificationMessageBar.Root messages={[props.error
             ? { id: 'demo', level: 'ERROR', text: escapeHtml(props.error), onDismiss: props.onDismiss }
             : { id: 'demo', level: 'INFO', text: escapeHtml(props.caption) }]} />
         {!props.error && <ProgressIndicator percentComplete={(props.step + 1) / Math.max(props.total, 1)} />}

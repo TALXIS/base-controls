@@ -1,4 +1,10 @@
-export * from './namespace';
+import type * as TaskGanttNamespace from './namespace';
+
+export * as TaskGantt from './namespace';
+/** The parts of the Gantt, attached to the Gantt itself. */
+export type ITaskGanttParts = Omit<typeof TaskGanttNamespace, 'Root'>;
+/** The tasks of a `TaskGrid.DatasetControl` on a timeline, with the parts it is drawn from. */
+export type ITaskGanttNamespace = typeof TaskGanttNamespace;
 export * from './interfaces';
 export * from './labels';
 export type { IGanttTheme, IGanttStyles, GanttStylesHook } from './theme';

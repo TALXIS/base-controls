@@ -43,7 +43,7 @@ const PackButton = () => {
 const onSetup = (control: IDatasetControl) => control.parts.observe('notifications', notifications =>
     notifications.add({ id: 'courier', level: 'INFO', text: 'The courier collects packed orders at 14:00.' }))
 
-const GridExample = () => <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createOrdersProvider() })}>
+const GridExample = () => <DatasetControl.Root onSetup={onSetup} onLoad={async () => ({ provider: createOrdersProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <PackButton />
@@ -53,4 +53,4 @@ const GridExample = () => <DatasetControl onSetup={onSetup} onLoad={async () => 
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

@@ -26,7 +26,7 @@ const GridExample = () => {
     }
 
     return <Stack tokens={{ childrenGap: 8 }}>
-        <Ribbon onLoad={() => COMMANDS} onSetup={onSetup} />
+        <Ribbon.Root onLoad={() => COMMANDS} onSetup={onSetup} />
         <ProgressIndicator
             label={running.length > 0 ? `Running: ${running.join(', ')}` : 'Order SO-1187 is ready to ship'}
             percentComplete={running.length > 0 ? undefined : 0} />

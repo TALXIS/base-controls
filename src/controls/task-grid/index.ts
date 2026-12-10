@@ -1,4 +1,10 @@
-export * from './namespace';
+import type * as TaskGridNamespace from './namespace';
+
+export * as TaskGrid from './namespace';
+/** The parts of the task grid, attached to the task grid itself. */
+export type ITaskGridParts = Omit<typeof TaskGridNamespace, 'Root'>;
+/** The tasks of a `TaskGrid.DatasetControl`, with the parts they are drawn from. */
+export type ITaskGridNamespace = typeof TaskGridNamespace;
 export * from './interfaces';
 export * from './labels';
 export * from './runtime/provider';

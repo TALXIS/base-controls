@@ -11,5 +11,5 @@ export const NotificationBar = (props: INotificationBarProps) => {
     const notifications = useProvidePart('notifications', () => new RuntimeNotifications());
     const { rerender } = useRerender();
     useEventEmitter<IRuntimeNotificationsEvents>(notifications.events, 'onNotificationsChanged', rerender);
-    return <NotificationMessageBar messages={notifications.getMessages()} components={props.components} />;
+    return <NotificationMessageBar.Root messages={notifications.getMessages()} components={props.components} />;
 };

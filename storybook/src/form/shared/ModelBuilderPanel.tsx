@@ -718,7 +718,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
 
         {editorMode === "ui" && (
             <div className={styles.tableWrap}>
-                <DatasetControl onLoad={loadFields} destroyProviderOnUnmount={false} height="100%">
+                <DatasetControl.Root onLoad={loadFields} destroyProviderOnUnmount={false} height="100%">
                     <DatasetControl.Header>
                         <DatasetControl.Header.Start>
                             <DatasetControl.Ribbon
@@ -739,7 +739,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                             enableZebra
                             rowHeight={36} />
                     </DatasetControl.Body>
-                </DatasetControl>
+                </DatasetControl.Root>
             </div>
         )}
 
@@ -752,7 +752,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         >
             {selectedColumn && (
                 <div className={styles.panelSection}>
-                    <Form
+                    <Form.Root
                         key={selectedColumn.name}
                         onLoad={async () => ({ record: fieldRecord })}
                         onAfterSave={({ success }: { success: boolean }) => {
@@ -782,7 +782,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                         </Form.Column>
                         <DuplicateNameWarning columns={columns} selectedIndex={selectedIndex} />
                         <FieldMetadataSection dataType={selectedColumn.dataType} />
-                    </Form>
+                    </Form.Root>
                 </div>
             )}
         </Panel>

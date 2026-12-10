@@ -11,11 +11,11 @@ const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({
     getView,
 })
 
-const GridExample = () => <DatasetControl onLoad={loadTickets} modules={[userViews]}>
+const GridExample = () => <DatasetControl.Root onLoad={loadTickets} modules={[userViews]}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher>
-                <DatasetControl.UserQueries />
+                <DatasetControl.UserQueries.Root />
             </DatasetControl.ViewSwitcher>
         </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
@@ -25,4 +25,4 @@ const GridExample = () => <DatasetControl onLoad={loadTickets} modules={[userVie
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

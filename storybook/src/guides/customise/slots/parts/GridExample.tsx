@@ -29,8 +29,8 @@ const onSetup = (grid: IGrid) => {
     }))
 }
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='300px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadDeals} height='300px'>
     <DatasetControl.Body>
         <Grid.ClientSide onSetup={onSetup} enableZebra enableOptionSetColors modules={[createEditingModule(), createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

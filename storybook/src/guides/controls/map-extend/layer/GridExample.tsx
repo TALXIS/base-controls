@@ -20,8 +20,8 @@ const GridExample = () => {
 
     return <div>
         <Toggle label="Today's deliveries" inlineLabel checked={showDeliveries} onChange={(_, checked) => setShowDeliveries(!!checked)} />
-        <DatasetControl onLoad={loadStores}>
-            <Map.Leaflet fieldMapping={FIELD_MAPPING} height='440px' components={components} />
-        </DatasetControl>
+        <DatasetControl.Root onLoad={loadStores}>
+            <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} height='440px' components={components} />
+        </DatasetControl.Root>
     </div>
 }

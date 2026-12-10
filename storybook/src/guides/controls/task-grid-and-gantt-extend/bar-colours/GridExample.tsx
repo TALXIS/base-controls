@@ -26,8 +26,8 @@ const colourBars = (gantt: IGantt) => {
 const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='480px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={70}>
-            <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
-            <TaskGantt modules={ganttModules} onSetup={colourBars} />
+            <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
+            <TaskGantt.Root modules={ganttModules} onSetup={colourBars} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

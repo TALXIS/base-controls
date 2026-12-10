@@ -25,7 +25,7 @@ const GridExample = () => {
     }
 
     return <div>
-        <Ribbon onLoad={loadCommands} />
+        <Ribbon.Root onLoad={loadCommands} />
         <Text>Quote Q-1042, last command: {lastRun}</Text>
     </div>
 }

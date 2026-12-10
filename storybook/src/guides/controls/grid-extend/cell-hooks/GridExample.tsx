@@ -28,8 +28,8 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createShipmentsProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createShipmentsProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule({ enableAutoSave: true })]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

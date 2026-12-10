@@ -22,8 +22,8 @@ const loadItems = async () => ({
     }), FIELD_MAPPING),
 })
 
-export const ChecklistTile = () => <DatasetControl onLoad={loadItems} height='100%'>
+export const ChecklistTile = () => <DatasetControl.Root onLoad={loadItems} height='100%'>
     <DatasetControl.Body>
-        <Checklist fieldMapping={FIELD_MAPPING} />
+        <Checklist.Root fieldMapping={FIELD_MAPPING} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

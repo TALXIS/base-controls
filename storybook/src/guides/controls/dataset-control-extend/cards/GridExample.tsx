@@ -34,7 +34,7 @@ const EmployeeCards = () => {
     </div>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createEmployeesProvider(6) })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createEmployeesProvider(6) })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind />
@@ -50,4 +50,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             <DatasetControl.Pagination />
         </DatasetControl.Footer.End>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

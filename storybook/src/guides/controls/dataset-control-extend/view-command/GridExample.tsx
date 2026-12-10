@@ -23,7 +23,7 @@ const onSetup = (control: IDatasetControl) => control.parts.observe('viewSwitche
     commands.push({ key: 'summary', text: 'Summarise this view', iconName: 'BarChartVertical', onExecute: () => summarise(control) })
 }))
 
-const GridExample = () => <DatasetControl onLoad={loadStores} onSetup={onSetup}>
+const GridExample = () => <DatasetControl.Root onLoad={loadStores} onSetup={onSetup}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
@@ -33,4 +33,4 @@ const GridExample = () => <DatasetControl onLoad={loadStores} onSetup={onSetup}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

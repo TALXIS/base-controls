@@ -18,7 +18,7 @@ const SaveStatus = () => {
     return <Text>{status}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createEmployeesProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createEmployeesProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createEditingModule({ enableAutoSave: true })]} />
     </DatasetControl.Body>
@@ -27,4 +27,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             <SaveStatus />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

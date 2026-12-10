@@ -7,7 +7,7 @@ const GridExample = () => {
     const [isOpen, setIsOpen] = React.useState(true)
     return <StateProvider>
         <DefaultButton iconProps={{ iconName: isOpen ? 'ChromeClose' : 'OpenPane' }} text={isOpen ? 'Close the list' : 'Open the list'} onClick={() => setIsOpen(!isOpen)} />
-        {isOpen && <DatasetControl stateKey='employees' onLoad={async () => ({ provider: createEmployeesProvider(5) })}>
+        {isOpen && <DatasetControl.Root stateKey='employees' onLoad={async () => ({ provider: createEmployeesProvider(5) })}>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.QuickFind />
@@ -21,6 +21,6 @@ const GridExample = () => {
                     <DatasetControl.Pagination />
                 </DatasetControl.Footer.End>
             </DatasetControl.Footer>
-        </DatasetControl>}
+        </DatasetControl.Root>}
     </StateProvider>
 }

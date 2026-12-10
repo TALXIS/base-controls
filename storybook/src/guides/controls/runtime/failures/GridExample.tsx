@@ -60,7 +60,7 @@ const GridExample = () => {
             <Status name='Dataset control' runtime={control} />
             <Status name='Grid' runtime={grid} />
         </Stack>
-        <DatasetControl onSetup={onSetup} onLoad={loadInvoices}>
+        <DatasetControl.Root onSetup={onSetup} onLoad={loadInvoices}>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.QuickFind />
@@ -74,6 +74,6 @@ const GridExample = () => {
                     <DatasetControl.Pagination />
                 </DatasetControl.Footer.End>
             </DatasetControl.Footer>
-        </DatasetControl>
+        </DatasetControl.Root>
     </Stack>
 }

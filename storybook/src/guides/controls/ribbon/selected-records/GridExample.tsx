@@ -37,7 +37,7 @@ const loadInvoices = async () => {
     return { provider }
 }
 
-const GridExample = () => <DatasetControl onLoad={loadInvoices}>
+const GridExample = () => <DatasetControl.Root onLoad={loadInvoices}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <InvoicesRibbon />
@@ -46,4 +46,4 @@ const GridExample = () => <DatasetControl onLoad={loadInvoices}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

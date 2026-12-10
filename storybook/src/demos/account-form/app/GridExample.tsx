@@ -29,7 +29,7 @@ export const GridExample = () => {
         }
     }
 
-    return <Form onLoad={loadAccount} onFieldValueChanged={onFieldValueChanged}>
+    return <Form.Root onLoad={loadAccount} onFieldValueChanged={onFieldValueChanged}>
         <Form.Ribbon components={{ onRender: props => <AccountRibbon {...props} /> }} />
         {/* your messages, then what stopped the last save */}
         <Form.Notifications messages={MESSAGES} />
@@ -78,5 +78,5 @@ export const GridExample = () => {
                 </Form.Column>
             </Form.Tab>
         </Form.Tabs>
-    </Form>
+    </Form.Root>
 }

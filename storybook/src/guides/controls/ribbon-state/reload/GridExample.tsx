@@ -29,7 +29,7 @@ const GridExample = () => {
     }
 
     return <div>
-        <Ribbon onLoad={loadCommands} onSetup={ribbon => { ribbonRef.current = ribbon }} />
+        <Ribbon.Root onLoad={loadCommands} onSetup={ribbon => { ribbonRef.current = ribbon }} />
         <Text>Invoice INV-2041 is {status.toLowerCase()}.</Text>
     </div>
 }

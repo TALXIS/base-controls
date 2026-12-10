@@ -66,7 +66,7 @@ const GridExample = () => {
             </DatasetControl.Header>
             <DatasetControl.Notifications />
             <DatasetControl.Body>
-                <TaskGrid stateKey='taskGrid' modules={modules} />
+                <TaskGrid.Root stateKey='taskGrid' modules={modules} />
             </DatasetControl.Body>
             <DatasetControl.Footer>
                 <DatasetControl.Footer.Start>

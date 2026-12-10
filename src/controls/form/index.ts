@@ -1,4 +1,10 @@
-export * from './namespace';
+import type * as FormNamespace from './namespace';
+
+export * as Form from './namespace';
+/** The parts of the form, attached to the form itself. */
+export type IFormParts = Omit<typeof FormNamespace, 'Root'>;
+/** Loads the record through `onLoad` and holds the form's parts. */
+export type IFormNamespace = typeof FormNamespace;
 export type { IControlComponents, IControlRenderProps, IControlErrorRenderProps } from './adapters/control';
 export type { FormSaveState } from './adapters/ribbon';
 export type {

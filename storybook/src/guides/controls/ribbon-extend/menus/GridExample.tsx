@@ -52,7 +52,7 @@ const GridExample = () => {
     }
 
     return <Stack tokens={{ childrenGap: 8 }}>
-        <Ribbon onLoad={() => COMMANDS} components={components} />
+        <Ribbon.Root onLoad={() => COMMANDS} components={components} />
         <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 12, padding: '0 12px' }}>
             <Icon iconName='TaskSolid' styles={{ root: { color: colour.color, fontSize: 24 } }} />
             <Stack>

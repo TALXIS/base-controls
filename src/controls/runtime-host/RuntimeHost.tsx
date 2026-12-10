@@ -118,9 +118,9 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
                     error={status === 'failed' ? lifecycle.getError() : undefined}
                     onRetry={() => lifecycle.remount()}
                     fallback={error => mountError.onRender({ ...error, onOpenDetails: error.details === undefined ? undefined : () => openErrorDialog({ title: error.title, details: error.details! }) })}>
-                    <LoadingBoundary isLoading={status === 'initializing'} components={props.components?.placeholder}>
+                    <LoadingBoundary.Root isLoading={status === 'initializing'} components={props.components?.placeholder}>
                         <RuntimeStateProvider runtime={runtime}>{props.children}</RuntimeStateProvider>
-                    </LoadingBoundary>
+                    </LoadingBoundary.Root>
                 </ErrorBoundary>
                 <LoadingOverlay components={props.components?.loadingOverlay} />
                 <ExecuteError components={props.components?.executeError} />

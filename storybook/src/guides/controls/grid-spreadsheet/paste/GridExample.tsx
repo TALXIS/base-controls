@@ -9,7 +9,7 @@ const SUPPLIER_UPDATE = [
     ['1.25', '1100', '400', '2027-01-21'],
 ].map(line => line.join('\t')).join('\n')
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProductsProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createProductsProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DefaultButton iconProps={{ iconName: 'Copy' }} text="Copy the supplier's update" onClick={() => navigator.clipboard.writeText(SUPPLIER_UPDATE)} />
@@ -24,4 +24,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             modules={[createEditingModule(), createCellSelectionModule(), createClipboardModule()]}
         />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

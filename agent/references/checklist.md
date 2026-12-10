@@ -36,11 +36,11 @@ const provider = new MemoryDataProvider({
     ],
 })
 
-const LaunchChecklist = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='360px'>
+const LaunchChecklist = () => <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='360px'>
     <DatasetControl.Body>
-        <Checklist fieldMapping={FIELD_MAPPING} />
+        <Checklist.Root fieldMapping={FIELD_MAPPING} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>
 
 ReactDOM.render(<App><LaunchChecklist /></App>, document.getElementById('root'))
 ```
@@ -182,14 +182,14 @@ const provider = new ItemsProvider({ dataSource: await api.getItems(), metadata,
 To make it read-only:
 
 ```tsx
-<Checklist fieldMapping={FIELD_MAPPING} modules={[]} />
+<Checklist.Root fieldMapping={FIELD_MAPPING} modules={[]} />
 ```
 
 To save only on an explicit save:
 
 ```tsx
 const modules = [createEditingModule()]
-<Checklist fieldMapping={FIELD_MAPPING} modules={modules} />
+<Checklist.Root fieldMapping={FIELD_MAPPING} modules={modules} />
 ```
 
 To let people tick items but not rename, add or delete them (the delete column's id is `'checkListDelete'`; the checklist adds it and the new-item row before your hooks run):
@@ -210,7 +210,7 @@ const onSetup = (grid: IGrid) => {
         result.options.pinnedBottomRowData = result.options.pinnedBottomRowData?.filter(row => !(row as IRecord).isNew?.())
     })
 }
-<Checklist fieldMapping={FIELD_MAPPING} onSetup={onSetup} />
+<Checklist.Root fieldMapping={FIELD_MAPPING} onSetup={onSetup} />
 ```
 
 To replace the check with a star:
@@ -225,7 +225,7 @@ const onSetup = (grid: IGrid) => {
         completed.cellRendererParams = { ...completed.cellRendererParams, components }
     })
 }
-<Checklist fieldMapping={FIELD_MAPPING} onSetup={onSetup} />
+<Checklist.Root fieldMapping={FIELD_MAPPING} onSetup={onSetup} />
 ```
 
 To style finished names:
@@ -299,7 +299,7 @@ To show totals of an estimate column:
 
 ```tsx
 const modules = [createEditingModule({ enableAutoSave: true }), createAggregationModule()]
-<Checklist fieldMapping={FIELD_MAPPING} modules={modules} />
+<Checklist.Root fieldMapping={FIELD_MAPPING} modules={modules} />
 ```
 
 ## Pitfalls

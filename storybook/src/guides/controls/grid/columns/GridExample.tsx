@@ -27,8 +27,8 @@ const loadDeals = async (): Promise<IDatasetControlStore> => ({
     provider: new MemoryDataProvider({ dataSource: DEALS, metadata: { PrimaryIdAttribute: 'dealid', PrimaryNameAttribute: 'name', LogicalName: 'deal' }, columns: DEAL_COLUMNS }),
 })
 
-const GridExample = () => <DatasetControl onLoad={loadDeals}>
+const GridExample = () => <DatasetControl.Root onLoad={loadDeals}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

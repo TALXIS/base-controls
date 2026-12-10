@@ -75,17 +75,17 @@ const DARK_TILES = {
     attribution: 'Tiles &copy; <a href="https://www.esri.com">Esri</a>',
 }
 
-const TripMap = () => <Map.Leaflet fieldMapping={FIELD_MAPPING} components={TRIP_COMPONENTS} {...(useTheme().isInverted ? DARK_TILES : {})}>
+const TripMap = () => <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} components={TRIP_COMPONENTS} {...(useTheme().isInverted ? DARK_TILES : {})}>
     <LoadingCover />
     {/* children draw under the map */}
     <Stack horizontal wrap horizontalAlign='space-between' verticalAlign='center' tokens={{ childrenGap: 8, padding: '8px 0 0' }}>
         <Tour />
         <PinLegend />
     </Stack>
-</Map.Leaflet>
+</Map.Leaflet.Root>
 
 //the map draws the provider loadTrip returns
-export const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px' components={{ skeleton: { onRender: props => <Map.Ui.Skeleton {...props} /> } }}>
+export const GridExample = () => <DatasetControl.Root onLoad={loadTrip} height='600px' components={{ skeleton: { onRender: props => <Map.Ui.Skeleton {...props} /> } }}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
@@ -101,4 +101,4 @@ export const GridExample = () => <DatasetControl onLoad={loadTrip} height='600px
             <TripMap />
         </DatasetControl.EmptyState>
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

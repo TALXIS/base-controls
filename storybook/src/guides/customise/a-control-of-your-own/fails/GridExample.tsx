@@ -24,7 +24,7 @@ const GridExample = () => {
         setIsOnline(checked)
     }
 
-    return <Card>
+    return <Card.Root>
         <Card.Header>
             <Card.Header.Start>
                 <Card.Title>Parcel PX-48213</Card.Title>
@@ -35,10 +35,10 @@ const GridExample = () => {
         </Card.Header>
         <Card.Body>
             <div style={{ height: 250 }}>
-                <RuntimeHost createRuntime={() => new ParcelRuntime('PX-48213')}>
+                <RuntimeHost.Root createRuntime={() => new ParcelRuntime('PX-48213')}>
                     <Timeline />
-                </RuntimeHost>
+                </RuntimeHost.Root>
             </div>
         </Card.Body>
-    </Card>
+    </Card.Root>
 }

@@ -9,8 +9,8 @@ provider.aggregation.addAggregation({ columnName: 'estimate', alias: 'estimate_s
 
 const modules = [createEditingModule({ enableAutoSave: true }), createAggregationModule()]
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
     <DatasetControl.Body>
-        <Checklist fieldMapping={FIELD_MAPPING} modules={modules} />
+        <Checklist.Root fieldMapping={FIELD_MAPPING} modules={modules} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

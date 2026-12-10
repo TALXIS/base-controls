@@ -20,7 +20,7 @@ const loadShipments = async (): Promise<IDatasetControlStore> => {
     return { provider }
 }
 
-const GridExample = () => <DatasetControl onLoad={loadShipments}>
+const GridExample = () => <DatasetControl.Root onLoad={loadShipments}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
@@ -29,4 +29,4 @@ const GridExample = () => <DatasetControl onLoad={loadShipments}>
             <VanLoad />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

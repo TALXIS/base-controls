@@ -9,11 +9,11 @@ import { DealsBody } from './DealsBody'
 const GridExample = () => {
     const datasetControlModules = React.useMemo(() => [createDealUserQueriesModule(), createDealViewDataModule()], [])
 
-    return <DatasetControl modules={datasetControlModules} onLoad={loadDeals} stateKey='scratch-user-queries' height='600px'>
+    return <DatasetControl.Root modules={datasetControlModules} onLoad={loadDeals} stateKey='scratch-user-queries' height='600px'>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <DatasetControl.ViewSwitcher enableSetDefault>
-                    <DatasetControl.UserQueries />
+                    <DatasetControl.UserQueries.Root />
                 </DatasetControl.ViewSwitcher>
             </DatasetControl.Header.Start>
             <DatasetControl.Header.End>
@@ -24,7 +24,7 @@ const GridExample = () => {
         <DatasetControl.Body>
             <DealsBody />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 }
 `,
 }

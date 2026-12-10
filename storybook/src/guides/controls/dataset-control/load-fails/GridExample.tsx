@@ -19,10 +19,10 @@ const GridExample = () => {
 
     return <>
         <Toggle label='Invoice service' inlineLabel onText='Up' offText='Down' checked={isServiceUp} onChange={(_, checked) => setIsServiceUp(!!checked)} />
-        <DatasetControl onLoad={loadInvoices}>
+        <DatasetControl.Root onLoad={loadInvoices}>
             <DatasetControl.Body>
                 <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </>
 }

@@ -39,6 +39,6 @@ const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} height='54
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <TaskGrid defaultExpandedLevel={0} />
+        <TaskGrid.Root defaultExpandedLevel={0} />
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

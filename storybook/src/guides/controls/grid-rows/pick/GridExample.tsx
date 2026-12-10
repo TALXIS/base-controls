@@ -18,7 +18,7 @@ const PickedDeals = () => {
     return <Text>{count === 1 ? '1 open deal picked' : `${count} open deals picked`}</Text>
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
@@ -27,4 +27,4 @@ const GridExample = () => <DatasetControl onLoad={async () => ({ provider: creat
             <PickedDeals />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

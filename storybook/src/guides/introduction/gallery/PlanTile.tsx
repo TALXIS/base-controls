@@ -67,8 +67,8 @@ const ganttModules = [
 export const PlanTile = () => <TaskGrid.DatasetControl onLoad={loadPlan} modules={taskModules} enableEditing height='480px'>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={70}>
-            <TaskGrid defaultExpandedLevel={0} />
-            <TaskGantt modules={ganttModules} onReady={showThePlan} />
+            <TaskGrid.Root defaultExpandedLevel={0} />
+            <TaskGantt.Root modules={ganttModules} onReady={showThePlan} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

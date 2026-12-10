@@ -1,4 +1,10 @@
-export * from './namespace';
+import type * as FormV2Namespace from './namespace';
+
+export * as FormV2 from './namespace';
+/** The parts of the form, attached to the form itself. */
+export type IFormV2Parts = Omit<typeof FormV2Namespace, 'Root'>;
+/** Loads the record through `onLoad` and holds every part of the form. */
+export type IFormV2Namespace = typeof FormV2Namespace;
 export type { IFormV2Props, IFormV2Components } from './FormV2';
 export type { IForm, IFormEvents, IFormLoadResult as IFormV2LoadResult, IFormValidation, IFormSaveRequest, FormSaveBlocker, IFormPartMap, IFormModuleMap, IFormModule } from './runtime/interfaces';
 export type { ITab, ITabEvents } from './adapters/tab/Tab';

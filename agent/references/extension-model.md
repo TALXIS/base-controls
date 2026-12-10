@@ -62,7 +62,7 @@ Props cover the switches a control was built with. Feature flags are `enable<Fea
 | `modules` | Modules, see rung 4. |
 
 ```tsx
-<Ribbon onLoad={loadCommands} align='end' disabled={isReadOnly} onSetup={ribbon => { ribbonRef.current = ribbon }} />
+<Ribbon.Root onLoad={loadCommands} align='end' disabled={isReadOnly} onSetup={ribbon => { ribbonRef.current = ribbon }} />
 <Grid.ClientSide enableZebra enableOptionSetColors rowHeight={40} modules={[createSortingModule()]} />
 ```
 
@@ -75,7 +75,7 @@ Props cover the switches a control was built with. Feature flags are `enable<Fea
   - a box: `props => <div {...props} />` (typed `React.HTMLAttributes<…>`; write the element yourself);
   - a shared component passed through unchanged: `props => <MenuButton {...props} />`;
   - a **leaf**: a plain UI part whose props are exactly the slot's render props. `onRender<X>` on part `P` draws `<Widget>.Ui.P.X` (`onRenderButton` on the pagination → `DatasetControl.Ui.Pagination.Button`); a root `onRender` draws a leaf named after what it draws (`Ribbon.Ui.CommandBar.Commands`, `TaskGantt.Markers.Ui.Chip.Label`).
-- **The namespace is two mirrored trees.** Adapters read the control: `DatasetControl.Header.Start`. The same path with `.Ui` after the widget is the plain UI that takes props only: `DatasetControl.Ui.Header.Start`. A UI-only sub-part hangs off its parent (`DatasetControl.Ui.QuickFind.Callout.ColumnList`); a module hangs off its host (`Grid.Grouping.Cell`, `Grid.Grouping.Ui.Toggle`, `TaskGantt.Markers.Ui.Chip`, `Map.Leaflet`). Nothing is exported loose: no `<Part>Components` values, no `<Area>Ui<Part>` components.
+- **The namespace is two mirrored trees.** The widget itself is `<Widget>.Root` (`<DatasetControl.Root>`, `<Map.Leaflet.Root>`), so a bundler keeps only the parts you touch. Adapters read the control: `DatasetControl.Header.Start`. The same path with `.Ui` after the widget is the plain UI that takes props only: `DatasetControl.Ui.Header.Start`. A UI-only sub-part hangs off its parent (`DatasetControl.Ui.QuickFind.Callout.ColumnList`); a module hangs off its host (`Grid.Grouping.Cell`, `Grid.Grouping.Ui.Toggle`, `TaskGantt.Markers.Ui.Chip`, `Map.Leaflet`). Nothing is exported loose: no `<Part>Components` values, no `<Area>Ui<Part>` components.
 - **Source names are short; the namespace carries the path.** A part is named after its parent's last word and its own key, at most three words (`DatasetControl.Ui.EditColumns.ColumnList.Column.Text` is `ColumnText` in `…/column/text/ColumnText.tsx`), and attaches its own children: `ListColumn = Object.assign(ListColumnRoot, { Box: ColumnBox, Text: ColumnText })`. A part's class takes the plain name (`ViewSwitcher`, `IViewSwitcher`); `Runtime` is only for classes that extend `Runtime` (`GridRuntime`). An adapter sharing its class's name is `<Part>Adapter`.
 - **Merging**: every component does `const components = { ...Defaults, ...props.components }`. Within one piece, a slot you leave out keeps its default; a nested piece is merged by the child part that owns it. Types are `Partial<I…Components>`.
 
@@ -129,7 +129,7 @@ Module factories take `components` for what the module draws: `createSortingModu
 
 Composing from adapters, which read the live control:
 ```tsx
-<DatasetControl onLoad={loadTickets} height='600px'>
+<DatasetControl.Root onLoad={loadTickets} height='600px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
@@ -145,7 +145,7 @@ Composing from adapters, which read the live control:
     <DatasetControl.Footer>
         <DatasetControl.Footer.End><DatasetControl.Pagination /></DatasetControl.Footer.End>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>
 ```
 
 Composing from plain UI, the same look driven by your own state:
@@ -183,11 +183,11 @@ const components: IRibbonComponents = {
         onRender: props => <Ribbon.Ui.Shimmer.Bar {...props} width={80} />,
     },
     mountError: {
-        onRender: props => <ErrorMessageBar title={`Commands unavailable: ${props.title}`} onRetry={props.onRetry} />,
+        onRender: props => <ErrorMessageBar.Root title={`Commands unavailable: ${props.title}`} onRetry={props.onRetry} />,
     },
 }
 
-export const Commands = () => <Ribbon onLoad={loadCommands} components={components} />
+export const Commands = () => <Ribbon.Root onLoad={loadCommands} components={components} />
 ```
 
 Nested pieces (DatasetControl quick find → its callout → its column list):
@@ -381,7 +381,7 @@ const AuditButton = () => {
     const audit = useDatasetControlModule('audit')
     return <DefaultButton text='Log' onClick={() => audit.log('clicked')} />
 }
-<DatasetControl modules={[auditModule]} onLoad={loadDeals}>…</DatasetControl>
+<DatasetControl.Root modules={[auditModule]} onLoad={loadDeals}>…</DatasetControl.Root>
 ```
 
 ## 5. Services
@@ -524,9 +524,9 @@ class ForecastRuntime extends Runtime {
 
 const Forecast = () => <Text>About {useRuntime<ForecastRuntime>().getVisitors()} visitors a day</Text>
 
-export const FootfallForecast = (props: { storeId: string }) => <RuntimeHost createRuntime={() => new ForecastRuntime(props.storeId)}>
+export const FootfallForecast = (props: { storeId: string }) => <RuntimeHost.Root createRuntime={() => new ForecastRuntime(props.storeId)}>
     <Forecast />
-</RuntimeHost>
+</RuntimeHost.Root>
 ```
 
 To make it a full widget like `Ribbon`: take `onSetup`/`onReady`/`components` props and pass them to `RuntimeHost`; put state and logic in the runtime class (no rendering), the drawing in an *adapter* component that reads the runtime and renders a props-only *UI* component with its own `components` slots and `styles.ts`; expose hooks as `IHookPoint`s, events as `IEventSubscriber`, modules through `getModules()`.

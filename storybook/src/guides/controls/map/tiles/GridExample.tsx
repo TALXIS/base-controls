@@ -31,8 +31,8 @@ const GridExample = () => {
             options={OPTIONS}
             onChange={(_, option) => option && setTiles(option.key)}
             styles={{ flexContainer: { display: 'flex', gap: 16 } }} />
-        <DatasetControl onLoad={loadCities}>
-            <Map.Leaflet fieldMapping={FIELD_MAPPING} height='440px' {...TILES[tiles]} />
-        </DatasetControl>
+        <DatasetControl.Root onLoad={loadCities}>
+            <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} height='440px' {...TILES[tiles]} />
+        </DatasetControl.Root>
     </div>
 }

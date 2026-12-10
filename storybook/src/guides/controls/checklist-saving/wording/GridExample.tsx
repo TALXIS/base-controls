@@ -14,9 +14,9 @@ const LABELS = {
 }
 
 const GridExample = () => <LabelsProvider labels={LABELS}>
-    <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
+    <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
         <DatasetControl.Body>
-            <Checklist fieldMapping={FIELD_MAPPING} />
+            <Checklist.Root fieldMapping={FIELD_MAPPING} />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 </LabelsProvider>

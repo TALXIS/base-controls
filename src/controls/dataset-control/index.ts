@@ -1,4 +1,10 @@
-export * from './namespace';
+import type * as DatasetControlNamespace from './namespace';
+
+export * as DatasetControl from './namespace';
+/** The parts of the control, attached to the control itself. */
+export type IDatasetControlParts = Omit<typeof DatasetControlNamespace, 'Root'>;
+/** Loads the provider through `onLoad`, holds every part inside it and draws what fails in their place. */
+export type IDatasetControlNamespace = typeof DatasetControlNamespace;
 export type { IDatasetControlProps, IDatasetControlComponents } from './DatasetControl';
 export { createUserQueriesModule, USER_QUERIES_LABELS, USER_QUERIES_LABELS_CS, USER_QUERIES_GROUP, createTalxisUserQueriesModule, createDataverseUserQueriesModule, createLocalStorageUserQueriesModule, DataverseUserQueriesStore, LocalStorageUserQueriesStore } from './modules/user-queries';
 export type { ITalxisUserQueriesModuleParameters, IDataverseUserQueriesModuleParameters, IDataverseUserQueriesTable, ILocalStorageUserQueriesModuleParameters } from './modules/user-queries';

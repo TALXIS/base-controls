@@ -1,9 +1,6 @@
-import { Count } from './count';
+import type * as DependenciesUiNamespace from './namespace';
 
-export const DependenciesUi = {
-    /** How many dependencies a task has in one direction, with the `Icon`, `Arrow` and `Count` its slots draw. */
-    Count,
-};
+export * as DependenciesUi from './namespace';
 
 /** What the dependencies module draws, with no runtime behind it. */
-export type IDependenciesUi = typeof DependenciesUi;
+export type IDependenciesUi = typeof DependenciesUiNamespace;

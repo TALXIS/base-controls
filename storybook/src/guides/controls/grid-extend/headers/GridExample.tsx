@@ -48,8 +48,8 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProductsProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createProductsProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createSortingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

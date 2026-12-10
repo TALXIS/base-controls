@@ -1,7 +1,10 @@
+import type * as DependenciesNamespaceModule from './namespace';
+
 export * from './createDependenciesModule';
 export * from './labels';
 export * from './constants';
-export type { IDependenciesNamespace } from './namespace';
+/** What the dependencies module draws, as adapters and as plain UI. */
+export type IDependenciesNamespace = typeof DependenciesNamespaceModule;
 export type { IDependenciesUi } from './ui';
 export * from './memory';
 export * from './dataverse';

@@ -37,11 +37,11 @@ const createProvider = () => new MemoryDataProvider({
     metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name', LogicalName: 'contact' },
 })
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createProvider() })} height='480px'>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createProvider() })} height='480px'>
     <DatasetControl.Body>
         <Grid.ClientSide modules={[createEditingModule(), createSortingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>
 `
 
 const BLANK_FILES: IGridExampleFile[] = [{ name: 'GridExample.tsx', code: BLANK_CODE }]

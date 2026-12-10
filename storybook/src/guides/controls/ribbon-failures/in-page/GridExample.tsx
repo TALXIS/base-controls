@@ -36,7 +36,7 @@ const GridExample = () => {
     ]
 
     return <div>
-        <Ribbon onLoad={loadCommands} components={components} />
+        <Ribbon.Root onLoad={loadCommands} components={components} />
         <Text block styles={{ root: { marginTop: 8 } }}>Order SO-1187: {status}</Text>
     </div>
 }

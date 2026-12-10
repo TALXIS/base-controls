@@ -46,7 +46,7 @@ const GridExample = () => {
 
     return <Stack horizontal wrap tokens={{ childrenGap: 16 }}>
         <Stack.Item grow styles={{ root: { flex: '1 1 420px', minWidth: 0 } }}>
-            <DatasetControl onSetup={onSetup} onLoad={async () => {
+            <DatasetControl.Root onSetup={onSetup} onLoad={async () => {
                 await wait(400)
                 return { provider: createProductsProvider() }
             }}>
@@ -63,7 +63,7 @@ const GridExample = () => {
                         <DatasetControl.Pagination />
                     </DatasetControl.Footer.End>
                 </DatasetControl.Footer>
-            </DatasetControl>
+            </DatasetControl.Root>
         </Stack.Item>
         <Stack aria-label='Event log' tokens={{ childrenGap: 6 }} styles={{ root: {
             flex: '1 1 260px', padding: 16, borderRadius: theme.effects.roundedCorner4, boxShadow: theme.effects.elevation8, background: theme.semanticColors.bodyBackground,

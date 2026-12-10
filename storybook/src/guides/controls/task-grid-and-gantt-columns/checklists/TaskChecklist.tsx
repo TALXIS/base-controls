@@ -58,9 +58,9 @@ export const TaskChecklist = (props: ITaskChecklistProps) => {
         ],
     }, props.taskId, props.items))
 
-    return <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='320px'>
+    return <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })} height='320px'>
         <DatasetControl.Body>
-            <Checklist fieldMapping={FIELD_MAPPING} />
+            <Checklist.Root fieldMapping={FIELD_MAPPING} />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 }

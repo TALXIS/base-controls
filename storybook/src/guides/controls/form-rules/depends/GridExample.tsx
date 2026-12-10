@@ -3,8 +3,8 @@ import { Form } from '@talxis/base-controls'
 import { order } from './order'
 import { OrderFields } from './OrderFields'
 
-const GridExample = () => <Form onLoad={async () => ({ record: order })}>
+const GridExample = () => <Form.Root onLoad={async () => ({ record: order })}>
     <Form.Ribbon />
     <Form.Notifications />
     <OrderFields />
-</Form>
+</Form.Root>

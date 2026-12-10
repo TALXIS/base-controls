@@ -31,6 +31,6 @@ const gridModules = [createTaskEditingModule(), createFilteringModule()]
 
 const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} enableEditing height='480px'>
     <DatasetControl.Body>
-        <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
+        <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

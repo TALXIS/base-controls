@@ -18,8 +18,8 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={loadShipments} height='260px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadShipments} height='260px'>
     <DatasetControl.Body>
         <Grid.ClientSide onSetup={onSetup} enableOptionSetColors modules={[createEditingModule()]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

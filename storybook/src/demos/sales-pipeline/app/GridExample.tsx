@@ -15,13 +15,13 @@ export const GridExample = (props: IGridExampleProps) => {
     const { modules, frame, ...featureProps } = useFeatures(provider, props.features)
 
     return <FeatureFrame {...frame}>
-        <DatasetControl onLoad={async () => ({ provider })} height='520px'>
+        <DatasetControl.Root onLoad={async () => ({ provider })} height='520px'>
             <DatasetControl.Body>
                 <Grid.ClientSide
                     //modules are read at mount
                     key={JSON.stringify(props.features)} modules={modules}
                     {...featureProps} />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </FeatureFrame>
 }

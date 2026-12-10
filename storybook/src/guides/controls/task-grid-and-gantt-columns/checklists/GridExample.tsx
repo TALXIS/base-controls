@@ -38,7 +38,7 @@ const GridExample = () => {
     return <>
         <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} height='360px'>
             <DatasetControl.Body>
-                <TaskGrid defaultExpandedLevel={0} />
+                <TaskGrid.Root defaultExpandedLevel={0} />
             </DatasetControl.Body>
         </TaskGrid.DatasetControl>
         <Panel isOpen={!!opened} headerText={opened && tasks.getRow(opened.taskId)?.subject} isLightDismiss onDismiss={closeChecklist}>

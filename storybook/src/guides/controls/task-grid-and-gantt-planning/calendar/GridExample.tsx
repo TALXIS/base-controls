@@ -37,8 +37,8 @@ const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEdit
     </DatasetControl.Header>
     <DatasetControl.Body>
         <TaskGantt.Split defaultGanttSize={70}>
-            <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
-            <TaskGantt modules={ganttModules} onReady={showTheFitOut} />
+            <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
+            <TaskGantt.Root modules={ganttModules} onReady={showTheFitOut} />
         </TaskGantt.Split>
     </DatasetControl.Body>
 </TaskGrid.DatasetControl>

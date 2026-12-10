@@ -47,7 +47,7 @@ const GridExample = () => {
 
     return <Stack tokens={{ childrenGap: 8 }}>
         <CommandBar items={commands} farItems={[summaryItem]} styles={{ root: { padding: 0 } }} />
-        <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createShipmentsProvider(5), getViews: async () => VIEWS, getView })}>
+        <DatasetControl.Root onSetup={onSetup} onLoad={async () => ({ provider: createShipmentsProvider(5), getViews: async () => VIEWS, getView })}>
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>
                     <DatasetControl.ViewSwitcher />
@@ -64,6 +64,6 @@ const GridExample = () => {
                     <DatasetControl.Pagination />
                 </DatasetControl.Footer.End>
             </DatasetControl.Footer>
-        </DatasetControl>
+        </DatasetControl.Root>
     </Stack>
 }

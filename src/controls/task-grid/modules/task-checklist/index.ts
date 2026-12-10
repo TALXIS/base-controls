@@ -1,6 +1,9 @@
+import type * as TaskChecklistNamespaceModule from './namespace';
+
 export * from './createTaskChecklistModule';
 export * from './labels';
-export type { ITaskChecklistNamespace } from './namespace';
+/** What the task checklist module draws, as adapters and as plain UI. */
+export type ITaskChecklistNamespace = typeof TaskChecklistNamespaceModule;
 export type { ITaskChecklistUi } from './ui';
 export * from './memory';
 export * from './talxis';

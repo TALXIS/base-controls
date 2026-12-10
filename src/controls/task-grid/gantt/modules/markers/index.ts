@@ -1,7 +1,10 @@
+import type * as MarkersNamespaceModule from './namespace';
+
 export * from './createMarkersModule';
 export * from './labels';
 export * from './memory';
-export type { IMarkersNamespace } from './namespace';
+/** What the markers module draws, as adapters and as plain UI. */
+export type IMarkersNamespace = typeof MarkersNamespaceModule;
 export type {
     IMarkersUi, MarkerChipDirection, MarkerLineStyle,
 } from './ui';

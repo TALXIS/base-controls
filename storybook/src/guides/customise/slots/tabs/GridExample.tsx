@@ -12,7 +12,7 @@ const ViewTabs = (props: IUiMenuButtonRenderProps) => {
     </Pivot>
 }
 
-const GridExample = () => <DatasetControl onLoad={loadShipments} height='380px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadShipments} height='380px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher components={{ onRender: props => <ViewTabs {...props} /> }} />
@@ -21,4 +21,4 @@ const GridExample = () => <DatasetControl onLoad={loadShipments} height='380px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

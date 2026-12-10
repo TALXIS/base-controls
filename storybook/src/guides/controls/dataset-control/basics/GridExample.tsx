@@ -12,8 +12,8 @@ const loadTickets = async (): Promise<IDatasetControlStore> => ({
     }),
 })
 
-const GridExample = () => <DatasetControl onLoad={loadTickets} height='420px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadTickets} height='420px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

@@ -31,7 +31,7 @@ export const MapRoot = (props: IMapProps) => {
         </MapUi.Container>,
     };
 
-    return <RuntimeHost<MapRuntime> createRuntime={createRuntime} onSetup={map => propsRef.current.onSetup?.(map)} onReady={map => propsRef.current.onReady?.(map)} components={{ container: runtimeContainer, placeholder: loading, mountError: errorMessage }}>
+    return <RuntimeHost.Root<MapRuntime> createRuntime={createRuntime} onSetup={map => propsRef.current.onSetup?.(map)} onReady={map => propsRef.current.onReady?.(map)} components={{ container: runtimeContainer, placeholder: loading, mountError: errorMessage }}>
         <MapMount {...props} />
-    </RuntimeHost>;
+    </RuntimeHost.Root>;
 };

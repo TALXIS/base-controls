@@ -16,7 +16,7 @@ const onSetup = (control: IDatasetControl) => {
     }))
 }
 
-const GridExample = () => <DatasetControl onLoad={loadTasks} onSetup={onSetup} height='300px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadTasks} onSetup={onSetup} height='300px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.Ribbon />
@@ -25,4 +25,4 @@ const GridExample = () => <DatasetControl onLoad={loadTasks} onSetup={onSetup} h
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

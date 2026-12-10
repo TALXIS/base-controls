@@ -42,5 +42,5 @@ const PcfFrame = <TProps extends IPcfFrameProps,>(props: TProps & { content: Rea
 /** Tells the user to save the form's record before its related data can show. */
 export const PcfUnsavedRecord = () => {
     const labels = useLabels(PCF_FRAME_LABELS);
-    return <NotificationMessageBar messages={[{ level: 'INFO', text: labels.get('pcfFrame.unsavedRecord') }]} />;
+    return <NotificationMessageBar.Root messages={[{ level: 'INFO', text: labels.get('pcfFrame.unsavedRecord') }]} />;
 };

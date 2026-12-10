@@ -15,7 +15,7 @@ export const StoreForm = (props: { store: IRecord }) => {
         }
     }
 
-    return <Form onLoad={async () => ({ record: props.store })} onFieldValueChanged={onFieldValueChanged}>
+    return <Form.Root onLoad={async () => ({ record: props.store })} onFieldValueChanged={onFieldValueChanged}>
         <Form.Ribbon />
         <Form.Section label='Details' layout={{ lg: 2 }} cellLabelPosition='Top'>
             {columns.map(column => <Form.Field key={column.name} name={column.name}>
@@ -25,5 +25,5 @@ export const StoreForm = (props: { store: IRecord }) => {
         <Form.Section label='Opening plan'>
             <OpeningPlan store={props.store} openingDate={openingDate} />
         </Form.Section>
-    </Form>
+    </Form.Root>
 }

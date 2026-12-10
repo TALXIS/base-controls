@@ -38,7 +38,7 @@ const COMMANDS: IRibbonCommand[] = [
 
 const IconOnlyRibbon = (props: { width?: number; align?: 'start' | 'end' }) => <PcfContextProvider>
     <div style={{ padding: 18, width: props.width, border: '1px dashed #c8c6c4' }}>
-        <Ribbon onLoad={() => COMMANDS} align={props.align} />
+        <Ribbon.Root onLoad={() => COMMANDS} align={props.align} />
     </div>
 </PcfContextProvider>
 

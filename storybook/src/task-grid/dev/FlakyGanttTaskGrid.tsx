@@ -72,10 +72,10 @@ const GridExample = () => {
                 <DatasetControl.Body>
                     {isGanttShown
                         ? <TaskGantt.Split stateKey='ganttSplit'>
-                            <TaskGrid stateKey='taskGrid' modules={modules} />
-                            <TaskGantt stateKey='gantt' modules={ganttModules} onSetup={onGanttSetup} />
+                            <TaskGrid.Root stateKey='taskGrid' modules={modules} />
+                            <TaskGantt.Root stateKey='gantt' modules={ganttModules} onSetup={onGanttSetup} />
                         </TaskGantt.Split>
-                        : <TaskGrid stateKey='taskGrid' modules={modules} />}
+                        : <TaskGrid.Root stateKey='taskGrid' modules={modules} />}
                 </DatasetControl.Body>
             </TaskGrid.DatasetControl>
         </Stack.Item>

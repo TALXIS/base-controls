@@ -44,13 +44,13 @@ export const RibbonRoot = (props: IRibbonProps) => {
         onRender: () => <RibbonUi.Shimmer align={props.align} components={shimmer} />,
     };
     const mountError: Partial<IRuntimeMountErrorComponents> = {
-        onRender: error => <ErrorMessageBar title={error.title} details={error.details} onRetry={error.onRetry} onOpenDetails={error.onOpenDetails && (() => error.onOpenDetails!())} />,
+        onRender: error => <ErrorMessageBar.Root title={error.title} details={error.details} onRetry={error.onRetry} onOpenDetails={error.onOpenDetails && (() => error.onOpenDetails!())} />,
         ...props.components?.mountError,
     };
 
-    return <RuntimeHost<RibbonRuntime> createRuntime={createRuntime} onSetup={ribbon => propsRef.current.onSetup?.(ribbon)} onReady={ribbon => propsRef.current.onReady?.(ribbon)} className={props.className} components={{ container, mountError, placeholder, loadingOverlay, executeError }}>
+    return <RuntimeHost.Root<RibbonRuntime> createRuntime={createRuntime} onSetup={ribbon => propsRef.current.onSetup?.(ribbon)} onReady={ribbon => propsRef.current.onReady?.(ribbon)} className={props.className} components={{ container, mountError, placeholder, loadingOverlay, executeError }}>
         <RibbonMount {...props} />
-    </RuntimeHost>;
+    </RuntimeHost.Root>;
 };
 
 /** One mount of the ribbon: its commands, on a ready runtime. */

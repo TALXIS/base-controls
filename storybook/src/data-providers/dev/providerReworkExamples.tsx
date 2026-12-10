@@ -14,11 +14,11 @@ const loadDeals = async () => {
     return { provider }
 }
 
-const GridExample = () => <DatasetControl onLoad={loadDeals} height='360px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadDeals} height='360px'>
     <DatasetControl.Body>
         <Grid.ClientSide />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>
 `
 
 export const NameOnlyColumnsExample = () => <GridExampleRunner seedCode={NAME_ONLY_COLUMNS_CODE} />

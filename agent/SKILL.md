@@ -32,7 +32,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | An editable table: sorting, filtering, grouping, totals, selection, copy | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules | `grid.md` |
 | Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid` + `TaskGantt` (from `@talxis/base-controls/gantt`) | `task-grid.md`, `gantt.md` |
 | A to-do list | `Checklist` inside a `DatasetControl` | `checklist.md` |
-| One record in tabs and sections, validated and saved | `Form` (`Form`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
+| One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
 | A Dataverse form from FormXml | `Form.Xrm` | `form.md` |
 | Records with a latitude and longitude as pins | `Map.Leaflet` or `Map.GoogleMaps` inside a `DatasetControl` | `map.md` |
 | A bar of commands | `Ribbon`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |

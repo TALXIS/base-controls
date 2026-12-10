@@ -42,9 +42,9 @@ const TaskDatasetControlRoot = (props: ITaskDatasetControlProps) => {
 
     const { onLoad: _onLoad, modules = [], enableCreation, defaultCreatePosition, enableEditing, enableDeletion, children, ...datasetControlProps } = props;
 
-    return <DatasetControl {...datasetControlProps} modules={[taskRuntimeModule, ...modules]} onLoad={onLoad}>
+    return <DatasetControl.Root {...datasetControlProps} modules={[taskRuntimeModule, ...modules]} onLoad={onLoad}>
         <TaskRuntimeProvider>{children}</TaskRuntimeProvider>
-    </DatasetControl>;
+    </DatasetControl.Root>;
 };
 
 //the parts render on a ready control, so its task runtime is there

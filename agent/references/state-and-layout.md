@@ -143,9 +143,9 @@ The frame is same-origin (`srcdoc`): props and callbacks cross as live objects; 
 **To restore a list where the user left it:**
 ```tsx
 <App stateStore={store}>
-    <DatasetControl stateKey='deals' onLoad={loadDeals}>
+    <DatasetControl.Root stateKey='deals' onLoad={loadDeals}>
         <DatasetControl.Body><Grid.ClientSide stateKey='grid' /></DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 </App>
 ```
 

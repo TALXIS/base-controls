@@ -20,8 +20,8 @@ const addAssignToMe = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
     <DatasetControl.Body>
-        <Checklist fieldMapping={FIELD_MAPPING} onSetup={addAssignToMe} />
+        <Checklist.Root fieldMapping={FIELD_MAPPING} onSetup={addAssignToMe} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

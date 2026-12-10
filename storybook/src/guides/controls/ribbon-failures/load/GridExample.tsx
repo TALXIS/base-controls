@@ -20,6 +20,6 @@ const GridExample = () => {
 
     return <Stack tokens={{ childrenGap: 12 }}>
         <Checkbox label='The server answers' checked={isServerUp} onChange={(_, checked) => setIsServerUp(!!checked)} />
-        <Ribbon onLoad={loadCommands} />
+        <Ribbon.Root onLoad={loadCommands} />
     </Stack>
 }

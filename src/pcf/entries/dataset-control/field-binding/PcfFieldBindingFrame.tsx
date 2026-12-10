@@ -52,7 +52,7 @@ const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps
         };
     };
 
-    return <DatasetControl onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
+    return <DatasetControl.Root onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 {parts.enableViewSwitcher && <DatasetControl.ViewSwitcher />}
@@ -75,7 +75,7 @@ const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps
                 {parts.enablePagination && <DatasetControl.Pagination />}
             </DatasetControl.Footer.End>
         </DatasetControl.Footer>
-    </DatasetControl>;
+    </DatasetControl.Root>;
 };
 
 const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[], kind: PcfFieldBindingProviderKind, metadata: IPcfBindingConfig['metadata'], provider: IDataProvider): Promise<IDatasetControlViewDefinition<TData>> => {

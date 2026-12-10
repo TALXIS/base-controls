@@ -9,7 +9,7 @@ const GridExample = () => {
     const [status, setStatus] = React.useState('All changes saved')
 
     return <div>
-        <Form
+        <Form.Root
             enableAutoSave
             onLoad={async () => ({ record: contact })}
             onBeforeSave={() => setStatus('Saving…')}
@@ -21,7 +21,7 @@ const GridExample = () => {
                 <Form.Field name='emailaddress1'><Form.Cell id='email'><Form.Control /></Form.Cell></Form.Field>
                 <Form.Field name='description'><Form.Cell><Form.Control /></Form.Cell></Form.Field>
             </Form.Section>
-        </Form>
+        </Form.Root>
         <Text block styles={{ root: { marginTop: 12 } }}>{status}</Text>
     </div>
 }

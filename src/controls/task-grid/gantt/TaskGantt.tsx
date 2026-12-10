@@ -54,9 +54,9 @@ export const TaskGanttRoot = (props: ITaskGanttProps) => {
     const createRuntime = () => new GanttRuntime({ taskRuntime, state, getLabelsService: () => labelsServiceRef.current, getProps: () => propsRef.current });
     const placeholder = { onRender: () => <TaskGanttUi.Skeleton components={props.components?.skeleton} /> };
 
-    return <RuntimeHost<GanttRuntime> createRuntime={createRuntime} onSetup={gantt => propsRef.current.onSetup?.(gantt)} onReady={gantt => propsRef.current.onReady?.(gantt)} className={styles.runtime} components={{ placeholder }}>
+    return <RuntimeHost.Root<GanttRuntime> createRuntime={createRuntime} onSetup={gantt => propsRef.current.onSetup?.(gantt)} onReady={gantt => propsRef.current.onReady?.(gantt)} className={styles.runtime} components={{ placeholder }}>
         <GanttMount {...props} />
-    </RuntimeHost>;
+    </RuntimeHost.Root>;
 };
 
 /** One mount of the Gantt: the chart, drawn once its modules have loaded. */

@@ -49,10 +49,10 @@ const GridExample = () => {
                 selectedId={COLOURS.find(colour => colour.color === hue)?.id}
                 onChange={(_, id, color) => color && apply(true, color)} />
         </Stack>
-        <DatasetControl onLoad={loadStores} height='260px'>
+        <DatasetControl.Root onLoad={loadStores} height='260px'>
             <DatasetControl.Body>
                 <Grid.ClientSide onSetup={onSetup} />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </Stack>
 }

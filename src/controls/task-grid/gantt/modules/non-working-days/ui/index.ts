@@ -1,9 +1,6 @@
-import { Tooltip } from './tooltip';
+import type * as NonWorkingDaysUiNamespace from './namespace';
 
-export const NonWorkingDaysUi = {
-    /** The descriptions of the non-working days, one per line, with the `Popup` and `Description` its slots draw. */
-    Tooltip,
-};
+export * as NonWorkingDaysUi from './namespace';
 
 /** What the non-working days module draws, with no runtime behind it. */
-export type INonWorkingDaysUi = typeof NonWorkingDaysUi;
+export type INonWorkingDaysUi = typeof NonWorkingDaysUiNamespace;

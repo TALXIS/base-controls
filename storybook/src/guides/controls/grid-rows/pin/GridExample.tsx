@@ -9,8 +9,8 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl onLoad={async () => ({ provider: createSalesProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createSalesProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide onSetup={onSetup} />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

@@ -30,7 +30,7 @@ const GridExample = () => {
             </Stack>
             <ChoiceGroup selectedKey={mode} options={MODES} onChange={(_, option) => setMode(option?.key === 'light' ? 'light' : 'dark')} />
         </Stack>
-        <DatasetControl key={theme.id} onLoad={loadInvoices} height='390px'>
+        <DatasetControl.Root key={theme.id} onLoad={loadInvoices} height='390px'>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon onLoad={() => COMMANDS} />
@@ -40,6 +40,6 @@ const GridExample = () => {
             <DatasetControl.Body>
                 <Grid.ClientSide enableOptionSetColors enableZebra modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule()]} />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </AppThemeProvider>
 }

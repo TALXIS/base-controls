@@ -1,12 +1,6 @@
-import { Body } from './body';
-import { Footer } from './footer';
+import type * as TaskTooltipUiNamespace from './namespace';
 
-export const TaskTooltipUi = {
-    /** Holds the fields below the header. */
-    Body,
-    /** The band at the bottom, below a divider; `Footer.Start` and `Footer.End` are its two sides. */
-    Footer,
-};
+export * as TaskTooltipUi from './namespace';
 
 /** The pieces a tooltip is built from besides its adapters. */
-export type ITaskTooltipUi = typeof TaskTooltipUi;
+export type ITaskTooltipUi = typeof TaskTooltipUiNamespace;

@@ -29,11 +29,11 @@ const GridExample = () => {
 
     return <Stack horizontal wrap tokens={{ childrenGap: 16 }}>
         <Stack.Item grow styles={{ root: { flex: '1 1 460px', minWidth: 0 } }}>
-            <DatasetControl onSetup={onSetup} onLoad={async () => ({ provider: createEmployeesProvider() })}>
+            <DatasetControl.Root onSetup={onSetup} onLoad={async () => ({ provider: createEmployeesProvider() })}>
                 <DatasetControl.Body>
                     <Grid.ClientSide />
                 </DatasetControl.Body>
-            </DatasetControl>
+            </DatasetControl.Root>
         </Stack.Item>
         <EmployeeCard employee={employee} />
     </Stack>

@@ -16,7 +16,7 @@ const BRANDS = [
 
 const TeamCard = () => {
     const { palette } = useTheme()
-    return <Card>
+    return <Card.Root>
         <Card.Header>
             <Card.Header.Start>
                 <Icon iconName='People' style={{ color: palette.themePrimary, fontSize: 18 }} />
@@ -31,7 +31,7 @@ const TeamCard = () => {
                 </Stack>)}
             </Stack>
         </Card.Body>
-    </Card>
+    </Card.Root>
 }
 
 const GridExample = () => {

@@ -70,8 +70,10 @@ export const DatasetControlRoot = <TData,>(props: IDatasetControlProps<TData>) =
         onRender: () => <DatasetControlUi.Skeleton height={props.height} components={skeleton} />,
     };
 
-    return <RuntimeHost<DatasetControlRuntime> createRuntime={createRuntime} onSetup={runtime => propsRef.current.onSetup?.(runtime)} onReady={runtime => propsRef.current.onReady?.(runtime)} components={{ container: runtimeContainer, mountError, placeholder, loadingOverlay, executeError }}>
+    return RuntimeHost.Root
+
+    return <RuntimeHost.Root<DatasetControlRuntime> createRuntime={createRuntime} onSetup={runtime => propsRef.current.onSetup?.(runtime)} onReady={runtime => propsRef.current.onReady?.(runtime)} components={{ container: runtimeContainer, mountError, placeholder, loadingOverlay, executeError }}>
         {/* the mount never reads view data */}
         <DatasetControlMount {...props as IDatasetControlProps} />
-    </RuntimeHost>;
+    </RuntimeHost.Root>;
 };

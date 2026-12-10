@@ -27,10 +27,10 @@ const GridExample = () => {
 
     return <Stack tokens={{ childrenGap: 8 }}>
         <ProgressIndicator label={`${formatting.formatInteger(progress.done)} of ${formatting.formatInteger(progress.total)} done`} percentComplete={progress.total ? progress.done / progress.total : 0} />
-        <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
+        <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
             <DatasetControl.Body>
-                <Checklist fieldMapping={FIELD_MAPPING} />
+                <Checklist.Root fieldMapping={FIELD_MAPPING} />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
     </Stack>
 }

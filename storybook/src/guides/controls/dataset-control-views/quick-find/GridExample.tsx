@@ -19,7 +19,7 @@ const loadProducts = async (): Promise<IDatasetControlStore> => {
     return { provider }
 }
 
-const GridExample = () => <DatasetControl onLoad={loadProducts}>
+const GridExample = () => <DatasetControl.Root onLoad={loadProducts}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind />
@@ -33,4 +33,4 @@ const GridExample = () => <DatasetControl onLoad={loadProducts}>
             <SearchResult />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

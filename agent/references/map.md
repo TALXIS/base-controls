@@ -54,9 +54,9 @@ const loadCities = async () => ({
 
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' };
 
-const Capitals = () => <DatasetControl onLoad={loadCities}>
-  <Map.Leaflet fieldMapping={FIELD_MAPPING} height='440px' />
-</DatasetControl>;
+const Capitals = () => <DatasetControl.Root onLoad={loadCities}>
+  <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} height='440px' />
+</DatasetControl.Root>;
 
 ReactDOM.render(<App><Capitals /></App>, document.getElementById('root'));
 ```
@@ -246,7 +246,7 @@ declare module '@talxis/base-controls' {
   interface IMapModuleMap { visits: { count(): number } }
 }
 const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ count: () => map.provider.getRecords().length }) };
-// <Map.Leaflet modules={[visitsModule]} … />; then useMapModule('visits').count()
+// <Map.Leaflet.Root modules={[visitsModule]} … />; then useMapModule('visits').count()
 ```
 
 ### A map library of your own
@@ -263,22 +263,22 @@ const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ c
 **To fill the parent**: leave out `height`; give the parent a height or make it a flex column.
 ```tsx
 <div style={{ display: 'flex', flexDirection: 'column', height: 600 }}>
-  <DatasetControl onLoad={loadCities} height='100%'>
-    <Map.Leaflet fieldMapping={FIELD_MAPPING} />
-  </DatasetControl>
+  <DatasetControl.Root onLoad={loadCities} height='100%'>
+    <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} />
+  </DatasetControl.Root>
 </div>
 ```
 
 **To use other tiles** (a change remounts the map):
 ```tsx
-<Map.Leaflet fieldMapping={FIELD_MAPPING}
+<Map.Leaflet.Root fieldMapping={FIELD_MAPPING}
   tileUrl='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
   attribution='Tiles &copy; <a href="https://www.esri.com">Esri</a>' />
 ```
 
 **To use Google Maps**:
 ```tsx
-<Map.GoogleMaps fieldMapping={FIELD_MAPPING} apiKey={process.env.GOOGLE_MAPS_KEY!} mapId='your-map-id' height='440px' />
+<Map.GoogleMaps.Root fieldMapping={FIELD_MAPPING} apiKey={process.env.GOOGLE_MAPS_KEY!} mapId='your-map-id' height='440px' />
 ```
 
 **To colour pins by a record value** (option set values come back as strings):
@@ -294,7 +294,7 @@ const StarDot = (props: React.HTMLAttributes<HTMLDivElement>) =>
     ? <Icon iconName='FavoriteStarFill' style={{ color: 'white', fontSize: 12, transform: 'rotate(45deg)' }} />
     : <div {...props} />;
 const PINS: React.ComponentProps<typeof Map.Ui.Marker>['components'] = { onRenderPin: props => <RegionPin {...props} />, onRenderDot: props => <StarDot {...props} /> };
-<Map.Leaflet fieldMapping={FIELD_MAPPING} components={{ marker: { pin: PINS } }} />
+<Map.Leaflet.Root fieldMapping={FIELD_MAPPING} components={{ marker: { pin: PINS } }} />
 ```
 
 **To compose a popup from the parts**:
@@ -315,7 +315,7 @@ const Postcard = () => {
     </Map.Ui.Popup.Body>
   </>;
 };
-<Map.Leaflet fieldMapping={FIELD_MAPPING} components={{ marker: { popup: { onRender: () => <Postcard /> } } }} />
+<Map.Leaflet.Root fieldMapping={FIELD_MAPPING} components={{ marker: { popup: { onRender: () => <Postcard /> } } }} />
 ```
 
 **To draw a popup all your own** (the bubble keeps its look; `useTheme()` keeps your content in the app's theme):
@@ -361,7 +361,7 @@ const YearSlider = () => {
 **To draw something in the map's box** (re-renders on every load):
 ```tsx
 const MemberCount = () => <Text>{useMapRecords().length} member states</Text>;
-<Map.Leaflet fieldMapping={FIELD_MAPPING}><MemberCount /></Map.Leaflet>
+<Map.Leaflet.Root fieldMapping={FIELD_MAPPING}><MemberCount /></Map.Leaflet.Root>
 ```
 
 **To fly to a pin, and back to all pins**:
@@ -396,7 +396,7 @@ components={{ map: { onRender: props => <Map.Leaflet.Ui.Map.Container {...props}
 
 **To reach the library's map from outside** (`onReady` fires once it is drawn):
 ```tsx
-<Map.GoogleMaps fieldMapping={FIELD_MAPPING} apiKey={key} onReady={map => {
+<Map.GoogleMaps.Root fieldMapping={FIELD_MAPPING} apiKey={key} onReady={map => {
   const googleMaps = map.modules.get('library') as IGoogleMaps;
   googleMaps.getInstance()?.setMapTypeId('satellite');
   googleMaps.events.addEventListener('onPopupChanged', id => console.log('open popup', id));
@@ -429,15 +429,15 @@ const LoadingCover = () => {
   });
   return null;
 };
-<DatasetControl onLoad={loadTrip} height='560px' components={{ skeleton: { onRender: props => <Map.Ui.Skeleton {...props} /> } }}>
+<DatasetControl.Root onLoad={loadTrip} height='560px' components={{ skeleton: { onRender: props => <Map.Ui.Skeleton {...props} /> } }}>
   <DatasetControl.Header>
     <DatasetControl.Header.Start><DatasetControl.ViewSwitcher /></DatasetControl.Header.Start>
     <DatasetControl.Header.End><DatasetControl.Ribbon /><DatasetControl.QuickFind /></DatasetControl.Header.End>
   </DatasetControl.Header>
   <DatasetControl.Body>
-    <Map.Leaflet fieldMapping={FIELD_MAPPING}><LoadingCover /></Map.Leaflet>
+    <Map.Leaflet.Root fieldMapping={FIELD_MAPPING}><LoadingCover /></Map.Leaflet.Root>
   </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>
 // each view's getView returns the position columns with isHidden: true, so they load without showing
 ```
 
@@ -469,14 +469,14 @@ const RouteMapView = () => {
     <Map.Markers><Stop /></Map.Markers>
   </svg>;
 };
-<DatasetControl onLoad={loadCities}>
-  <Map fieldMapping={FIELD_MAPPING} modules={[routeMapLibrary]} height='480px'><RouteMapView /></Map>
-</DatasetControl>
+<DatasetControl.Root onLoad={loadCities}>
+  <Map.Root fieldMapping={FIELD_MAPPING} modules={[routeMapLibrary]} height='480px'><RouteMapView /></Map.Root>
+</DatasetControl.Root>
 ```
 
 ## Pitfalls
 
-- **No `DatasetControl` around the map** → throws. The map has no `provider` prop; there is no `DataProviderScope`. Fix: put it inside `<DatasetControl onLoad={…}>`.
+- **No `DatasetControl` around the map** → throws. The map has no `provider` prop; there is no `DataProviderScope`. Fix: put it inside `<DatasetControl.Root onLoad={…}>`.
 - **Tiles in strips or misplaced** → Leaflet's CSS is missing. Fix: `import 'leaflet/dist/leaflet.css'` once.
 - **`Map` shadows the global `Map`** → `new Map()` in that file builds nothing useful. Fix: `import { Map as BcMap }`.
 - **`useMap` name clash with react-leaflet** → the package's returns `IMap`, react-leaflet's returns `L.Map`. Fix: alias one (`useMap as useLeafletMap`) or use `useMapModule('library').getInstance()`.

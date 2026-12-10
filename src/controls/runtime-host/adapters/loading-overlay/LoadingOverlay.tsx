@@ -11,5 +11,5 @@ export const LoadingOverlay = (props: ILoadingOverlayProps) => {
     const { loading } = useRuntime<IRuntime>();
     const { rerender } = useRerender();
     useEventEmitter<IRuntimeLoadingEvents>(loading.events, 'onLoadingChanged', rerender);
-    return <SharedLoadingOverlay isLoading={loading.isLoading()} message={loading.getMessage()} components={props.components} />;
+    return <SharedLoadingOverlay.Root isLoading={loading.isLoading()} message={loading.getMessage()} components={props.components} />;
 };

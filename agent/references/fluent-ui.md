@@ -57,7 +57,7 @@ export const Shell = () => {
                 {/* the app's logo, such as <img src='/logo.svg' height={24} alt='' /> */}
                 <Text variant='large'>Sales</Text>
             </div>
-            <Ribbon className={styles.actions} align='end' onLoad={loadAppCommands} />
+            <Ribbon.Root className={styles.actions} align='end' onLoad={loadAppCommands} />
         </ThemeProvider>
         <FluentProvider theme={navTheme} className={styles.nav}>
             <NavDrawer open type='inline' selectedValue={page} onNavItemSelect={(_event, data) => setPage(data.value)}>
@@ -69,7 +69,7 @@ export const Shell = () => {
         </FluentProvider>
         <main className={styles.content}>
             <div className={styles.region}>
-                {/* the page's control, such as <DatasetControl onLoad={...} height='100%'> */}
+                {/* the page's control, such as <DatasetControl.Root onLoad={...} height='100%'> */}
             </div>
         </main>
     </div>

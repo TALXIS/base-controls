@@ -92,7 +92,7 @@ const GridExample = () => {
 
     return <Stack tokens={{ childrenGap: 12 }}>
         {form && <Toolbar form={form} log={log} />}
-        <FormV2
+        <FormV2.Root
             onLoad={() => ({ record: createRecord() })}
             onSetup={form => {
                 form.tabs.events.addEventListener('onActiveTabChanged', tab => log(\`opened tab \${tab.getName()}\`))
@@ -223,7 +223,7 @@ const GridExample = () => {
                     </FormV2.Column>
                 </FormV2.Tab>
             </FormV2.Tabs>
-        </FormV2>
+        </FormV2.Root>
         <Stack>
             {lines.map((line, index) => <Text key={index} variant='small'>{line}</Text>)}
         </Stack>

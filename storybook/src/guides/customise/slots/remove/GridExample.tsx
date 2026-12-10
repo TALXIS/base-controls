@@ -8,7 +8,7 @@ const PREVIOUS_AND_NEXT: React.ComponentProps<typeof DatasetControl.Pagination>[
     onRenderPageCount: () => null,
 }
 
-const GridExample = () => <DatasetControl onLoad={loadEmployees} height='250px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadEmployees} height='250px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
@@ -22,4 +22,4 @@ const GridExample = () => <DatasetControl onLoad={loadEmployees} height='250px'>
             <DatasetControl.Pagination components={PREVIOUS_AND_NEXT} />
         </DatasetControl.Footer.End>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>

@@ -10,7 +10,7 @@ const USERS = [{ key: 'Anna Novak', text: 'Anna Novak' }, { key: 'Ben Carter', t
 //window is the frame's own window here
 const MyDeals = () => {
     const user = getPortal(window)?.user ?? 'Nobody'
-    return <DatasetControl onLoad={() => loadDealsOf(user)}>
+    return <DatasetControl.Root onLoad={() => loadDealsOf(user)}>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <Text variant='mediumPlus'>{`Signed in as ${user}`}</Text>
@@ -19,7 +19,7 @@ const MyDeals = () => {
         <DatasetControl.Body>
             <Grid.ClientSide />
         </DatasetControl.Body>
-    </DatasetControl>
+    </DatasetControl.Root>
 }
 
 const FramedMyDeals = (props: { theme: ITheme }) => <App appTheme={props.theme}><MyDeals /></App>

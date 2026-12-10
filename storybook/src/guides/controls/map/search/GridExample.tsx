@@ -26,7 +26,7 @@ const loadOffices = async (): Promise<IDatasetControlViewsStore> => ({
     getView,
 })
 
-const GridExample = () => <DatasetControl onLoad={loadOffices} height='520px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadOffices} height='520px'>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
@@ -36,8 +36,8 @@ const GridExample = () => <DatasetControl onLoad={loadOffices} height='520px'>
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <Map.Leaflet fieldMapping={FIELD_MAPPING}>
+        <Map.Leaflet.Root fieldMapping={FIELD_MAPPING}>
             <OfficeCount />
-        </Map.Leaflet>
+        </Map.Leaflet.Root>
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

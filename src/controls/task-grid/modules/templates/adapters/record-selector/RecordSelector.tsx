@@ -32,7 +32,7 @@ export const RecordSelector = (props: IRecordSelectorProps) => {
 
     return <TemplatesUi.RecordSelector.Frame components={props.components?.frame}>
         {parts => <LabelsProvider labels={labels}>
-            <DatasetControl height='100%' onLoad={async () => ({ provider: props.createProvider() })}>
+            <DatasetControl.Root height='100%' onLoad={async () => ({ provider: props.createProvider() })}>
                 <DatasetControl.Header components={parts.header}>
                     <DatasetControl.Header.Start>
                         <DatasetControl.QuickFind components={parts.quickFind} />
@@ -48,7 +48,7 @@ export const RecordSelector = (props: IRecordSelectorProps) => {
                         <DatasetControl.Pagination />
                     </DatasetControl.Footer.End>
                 </DatasetControl.Footer>
-            </DatasetControl>
+            </DatasetControl.Root>
         </LabelsProvider>}
     </TemplatesUi.RecordSelector.Frame>;
 };

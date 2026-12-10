@@ -145,11 +145,15 @@ Every folder with labels keeps them in a `labels/` folder, never as loose files.
 
 A widget with UI parts is exported as a namespace, so consumers reach its adapters and plain UI from it:
 
-- `<Widget>.tsx` exports `<Widget>Root`; `namespace.ts` exports
-  `<Widget> = Object.assign(<Widget>Root, { …adapters, Ui })` typed `typeof <Widget>Root & I<Widget>Parts`.
-- `ui/index.ts` declares `I<Widget>Ui` and exports `<Widget>Ui` holding every UI part.
-- The widget's `index.ts` exports `./namespace` and the props type, never `<Widget>Root`.
-- Follow `dataset-control/namespace.ts` and `dataset-control/ui/index.ts`.
+- The namespace is an ES module namespace so bundlers drop the parts a consumer never touches.
+- `namespace.ts` only re-exports: `<Widget>Root as Root`, each adapter, `export * as Module from
+  './modules/<module>/namespace'`, and `<Widget>Ui as Ui`. Never build an object with `Object.assign` or `{}`.
+- A nested group (`Ui.EditColumns`) is its own `namespace.ts` in that folder, re-exported with `export * as`.
+- `ui/namespace.ts` re-exports every UI part; `ui/index.ts` does `export * as <Widget>Ui from './namespace'`.
+- The widget's `index.ts` does `export * as <Widget> from './namespace'` and types it with
+  `import type * as <Widget>Namespace`: `I<Widget>Namespace = typeof <Widget>Namespace`,
+  `I<Widget>Parts = Omit<…, 'Root'>`.
+- Consumers render `<Widget.Root>`. Follow `dataset-control/namespace.ts` and `dataset-control/index.ts`.
 
 ## Vocabulary
 

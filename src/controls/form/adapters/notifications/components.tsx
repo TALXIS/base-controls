@@ -15,5 +15,5 @@ export interface INotificationsComponents {
 
 /** The defaults for {@link INotificationsComponents}. */
 export const NotificationsComponents: INotificationsComponents = {
-    onRender: props => <NotificationMessageBar {...props} />,
+    onRender: props => <NotificationMessageBar.Root {...props} />,
 };

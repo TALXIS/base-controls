@@ -42,12 +42,12 @@ export const FormV2Root = (props: IFormV2Props) => {
         onRender: () => <FormV2Ui.Skeleton components={skeleton} />,
     };
 
-    return <RuntimeHost<FormRuntime>
+    return <RuntimeHost.Root<FormRuntime>
         createRuntime={() => new FormRuntime({ getProps: () => propsRef.current })}
         onSetup={form => propsRef.current.onSetup?.(form)}
         onReady={form => propsRef.current.onReady?.(form)}
         className={props.className}
         components={{ ...hostComponents, placeholder }}>
         <FormV2Mount>{props.children}</FormV2Mount>
-    </RuntimeHost>;
+    </RuntimeHost.Root>;
 };

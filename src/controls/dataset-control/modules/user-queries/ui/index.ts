@@ -1,9 +1,6 @@
-import { ManageViewsPanel } from './manage-views-panel';
+import type * as UserQueriesUiNamespace from './namespace';
 
-export const UserQueriesUi = {
-    /** The panel the user's views are managed in, with the pieces its slots draw. */
-    ManageViewsPanel,
-};
+export * as UserQueriesUi from './namespace';
 
 /** The user queries' UI as plain components, with no control behind them. */
-export type IUserQueriesUi = typeof UserQueriesUi;
+export type IUserQueriesUi = typeof UserQueriesUiNamespace;

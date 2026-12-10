@@ -50,14 +50,14 @@ const Summary = () => {
     </>
 }
 
-const Order = () => <DatasetControl onLoad={async () => ({ provider: createOrder() })} height='400px'>
+const Order = () => <DatasetControl.Root onLoad={async () => ({ provider: createOrder() })} height='400px'>
     <DatasetControl.Body>
         <Grid.ClientSide modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule()]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start><Summary /></DatasetControl.Footer.Start>
     </DatasetControl.Footer>
-</DatasetControl>
+</DatasetControl.Root>
 
 ReactDOM.render(<App><Order /></App>, document.getElementById('root'))
 ```
@@ -287,7 +287,7 @@ const highOnly = async () => {
     await tickets.refresh()
 }
 //the page owns the provider, so the control must not destroy it
-<DatasetControl onLoad={async () => ({ provider: tickets })} destroyProviderOnUnmount={false}>{/* ... */}</DatasetControl>
+<DatasetControl.Root onLoad={async () => ({ provider: tickets })} destroyProviderOnUnmount={false}>{/* ... */}</DatasetControl.Root>
 ```
 
 **To offer more columns in *Edit columns*:**
@@ -329,7 +329,7 @@ const draft = createMemoryRecord({
         return { recordId: record.getRecordId(), success: true, fields: [] }
     },
 })
-//<Form onLoad={async () => ({ record: draft })}> inside a <Panel>
+//<Form.Root onLoad={async () => ({ record: draft })}> inside a <Panel>
 ```
 
 **To delete records:**

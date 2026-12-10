@@ -1,4 +1,12 @@
-export * from './namespace';
+import type * as GridNamespace from './namespace';
+
+export * as Grid from './namespace';
+
+/** The grid's parts: `Grid.Root` renders it, the rest is what it is drawn from. */
+export type IGridNamespace = typeof GridNamespace;
+
+/** The parts a grid is drawn from. */
+export type IGridParts = Omit<IGridNamespace, 'Root'>;
 export type { IClientSideGridProps } from './client-side-grid';
 export type { IServerSideGridProps } from './server-side-grid';
 export { useGrid, useGridService, useGridServices } from './useGridService';

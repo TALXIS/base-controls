@@ -8,7 +8,7 @@ const Orders = (props: { language: ILanguage }) => {
     //dates and money are written in the culture of the PCF context
     const { formatting } = usePcfContext()
 
-    return <DatasetControl onLoad={() => loadOrders(props.language, formatting)} height='350px'>
+    return <DatasetControl.Root onLoad={() => loadOrders(props.language, formatting)} height='350px'>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 <DatasetControl.ViewSwitcher />
@@ -29,7 +29,7 @@ const Orders = (props: { language: ILanguage }) => {
                 <DatasetControl.Pagination />
             </DatasetControl.Footer.End>
         </DatasetControl.Footer>
-    </DatasetControl>
+    </DatasetControl.Root>
 }
 
 const GridExample = () => {

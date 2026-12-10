@@ -102,7 +102,7 @@ const Tickets = () => {
     return <Grid.ClientSide enableOptionSetColors />
 }
 
-const GridExample = () => <DatasetControl onLoad={loadTickets}>
+const GridExample = () => <DatasetControl.Root onLoad={loadTickets}>
     <DatasetControl.Header>
         <DatasetControl.Header.Start>
             <DatasetControl.ViewSwitcher />
@@ -114,4 +114,4 @@ const GridExample = () => <DatasetControl onLoad={loadTickets}>
     <DatasetControl.Body>
         <Tickets />
     </DatasetControl.Body>
-</DatasetControl>
+</DatasetControl.Root>

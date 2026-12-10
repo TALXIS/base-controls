@@ -69,7 +69,7 @@ const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameP
     };
 
     //the host draws the view switcher, quick find, column editing and commands above it
-    return <DatasetControl onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
+    return <DatasetControl.Root onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
         <DatasetControl.Notifications />
         <DatasetControl.Body>
             {props.children}
@@ -82,7 +82,7 @@ const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameP
                 {props.enablePagination && <DatasetControl.Pagination />}
             </DatasetControl.Footer.End>
         </DatasetControl.Footer>
-    </DatasetControl>;
+    </DatasetControl.Root>;
 };
 
 //the host owns the columns and quick find, so only the user's layout of the host's columns is kept

@@ -69,7 +69,7 @@ export const ScratchDatasetControl = (props: IScratchDatasetControlProps) => {
         <button onClick={() => setMountKey(key => key + 1)}>Remount</button>
         <button onClick={() => failNextLoadRef.current = true}>Fail next load</button>
         <button onClick={() => setIsThrowing(true)}>Throw while rendering</button>
-        <DatasetControl key={mountKey} stateKey='scratch-deals' onLoad={onLoad} onSetup={onSetup} height="640px">
+        <DatasetControl.Root key={mountKey} stateKey='scratch-deals' onLoad={onLoad} onSetup={onSetup} height="640px">
             <DatasetControl.Header>
                 <DatasetControl.Header.Start>
                     <DatasetControl.ViewSwitcher components={props.overrideSlots ? { onRender: switcherProps => <ViewSwitcherWithCommand {...switcherProps} /> } : undefined} />
@@ -100,6 +100,6 @@ export const ScratchDatasetControl = (props: IScratchDatasetControlProps) => {
                     <DatasetControl.Pagination />
                 </DatasetControl.Footer.End>
             </DatasetControl.Footer>
-        </DatasetControl>
+        </DatasetControl.Root>
     </PcfContextProvider>
 }

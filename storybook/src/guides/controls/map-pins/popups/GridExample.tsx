@@ -5,9 +5,9 @@ import { StorePopup } from './StorePopup'
 
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }
 
-const GridExample = () => <DatasetControl onLoad={loadStores}>
-    <Map.Leaflet
+const GridExample = () => <DatasetControl.Root onLoad={loadStores}>
+    <Map.Leaflet.Root
         fieldMapping={FIELD_MAPPING}
         height='480px'
         components={{ marker: { popup: { onRender: () => <StorePopup /> } } }} />
-</DatasetControl>
+</DatasetControl.Root>

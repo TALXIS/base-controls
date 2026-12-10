@@ -39,7 +39,7 @@ const GridExample = () => {
     return <>
         <Slider label='Width of the list in pixels' min={300} max={1200} step={20} value={width} onChange={setWidth} showValue />
         <div className={styles.frame} style={{ width }}>
-            <DatasetControl onLoad={loadTickets}>
+            <DatasetControl.Root onLoad={loadTickets}>
                 <DatasetControl.Header>
                     <DatasetControl.Header.Start>
                         <DatasetControl.ViewSwitcher />
@@ -62,7 +62,7 @@ const GridExample = () => {
                         <DatasetControl.Pagination />
                     </DatasetControl.Footer.End>
                 </DatasetControl.Footer>
-            </DatasetControl>
+            </DatasetControl.Root>
         </div>
     </>
 }

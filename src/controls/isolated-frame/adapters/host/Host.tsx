@@ -26,7 +26,7 @@ export const Host = (props: IHostProps) => {
         setAttempt(attempt => attempt + 1);
     };
 
-    return <ErrorBoundary error={loadError} onRetry={onRetry} fallback={error => <ErrorState {...error} />}>
+    return <ErrorBoundary error={loadError} onRetry={onRetry} fallback={error => <ErrorState.Root {...error} />}>
         <IsolatedFrameView key={attempt} {...props} onLoadFailed={setLoadError} />
     </ErrorBoundary>;
 };

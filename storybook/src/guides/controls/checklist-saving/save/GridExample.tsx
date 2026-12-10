@@ -19,16 +19,16 @@ const GridExample = () => {
     }), [])
 
     return <Stack tokens={{ childrenGap: 8 }}>
-        <DatasetControl onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
+        <DatasetControl.Root onLoad={async () => ({ provider: sortChecklistProvider(provider, FIELD_MAPPING) })}>
             <DatasetControl.Header>
                 <DatasetControl.Header.End>
                     <DatasetControl.Ribbon />
                 </DatasetControl.Header.End>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <Checklist fieldMapping={FIELD_MAPPING} modules={modules} />
+                <Checklist.Root fieldMapping={FIELD_MAPPING} modules={modules} />
             </DatasetControl.Body>
-        </DatasetControl>
+        </DatasetControl.Root>
         <MessageBar>Saved: {saved.length ? saved.join(', ') : 'nothing yet'}</MessageBar>
     </Stack>
 }
