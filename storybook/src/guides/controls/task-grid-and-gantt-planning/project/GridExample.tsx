@@ -28,7 +28,7 @@ const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={t
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
-        <TaskGantt.Split defaultGanttSize={60}>
+        <TaskGantt.Split defaultGanttSize={70}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>

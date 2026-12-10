@@ -34,7 +34,7 @@ const GridExample = () => {
                 </DatasetControl.Header.Start>
             </DatasetControl.Header>
             <DatasetControl.Body>
-                <TaskGantt.Split defaultGanttSize={55}>
+                <TaskGantt.Split defaultGanttSize={70}>
                     <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
                     <TaskGantt modules={ganttModules} />
                 </TaskGantt.Split>

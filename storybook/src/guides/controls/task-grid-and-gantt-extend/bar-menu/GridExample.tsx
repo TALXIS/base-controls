@@ -17,7 +17,7 @@ const ganttModules = [createLibraryModule(), createBarDraggingModule(), taskMenu
 
 const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableCreation enableEditing enableDeletion height='480px'>
     <DatasetControl.Body>
-        <TaskGantt.Split defaultGanttSize={55}>
+        <TaskGantt.Split defaultGanttSize={70}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>

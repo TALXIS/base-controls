@@ -21,7 +21,7 @@ const ganttModules = [
 
 const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='440px'>
     <DatasetControl.Body>
-        <TaskGantt.Split defaultGanttSize={50}>
+        <TaskGantt.Split defaultGanttSize={70}>
             <TaskGrid defaultExpandedLevel={0} modules={gridModules} />
             <TaskGantt modules={ganttModules} />
         </TaskGantt.Split>
