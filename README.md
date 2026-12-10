@@ -2,95 +2,71 @@
 
 [![npm](https://img.shields.io/npm/v/@talxis/base-controls)](https://www.npmjs.com/package/@talxis/base-controls)
 
-A set of React components made specifically to work with the [Power Apps Component Framework (PCF)](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview). Each supported PCF binding datatype has its own React component, so you can render fully functional Power Apps controls—like Lookups, DateTimes, and Decimals—as standard React components in both Portal and Power Apps.
+React controls for business apps that run in any React app and plug straight into Power Apps as
+[PCF controls](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview) or as part of a
+[code app](https://learn.microsoft.com/en-us/power-apps/developer/code-apps/overview). Built on Fluent UI v8.
 
-## Why Base Controls?
+Docs and live examples: **[Storybook](https://talxis.github.io/base-controls)**
 
-Before this package, embedding a nested `Lookup` or other native control inside your PCF required the Nested PCF API, which didn't support binding updates and was cumbersome to work with. With Base Controls you simply render a React component and update its props to trigger a rerender:
-
-```jsx
-<Lookup
-    context={context}
-    parameters={{
-        value: {
-            raw: [{ entityType: 'account', id: '000', name: 'Account 1' }],
-            attributes: { Targets: ['account'] },
-            getAllViews: async (entityName) => {
-                return [{ viewId: '000', viewName: 'View 1', isDefault: true }];
-            }
-        }
-    }}
-/>
-```
-
-More sophisticated controls like `Lookup` or `DateTime` also expose custom hooks, so you can use the business logic while building your own presentation layer.
-
-Base Controls handle the many small details that are easy to overlook—number formatting from User Settings, decimal/group separators, precision, error states, translations, and more—so every control behaves consistently without extra effort.
-
-## Available Controls
-
-| Control | Description |
-|---|---|
-| `Decimal` | Decimal, currency and whole number fields |
-| `DateTime` | Date and time picker |
-| `Lookup` | Entity lookup field |
-| `OptionSet` | Single-select option set |
-| `MultiSelectOptionSet` | Multi-select option set |
-| `TwoOptions` | Boolean / two-option toggle |
-| `TextField` | Single-line and multi-line text |
-| `Duration` | Duration field |
-| `Grid` | Data grid |
-| `DatasetControl` | Dataset-based control |
-| `Form` | React-composed form runtime for building record-driven forms out of the field controls above, plus a FormXml-driven variant for model-driven app forms |
-
-## Quick Start
-
-Install the package:
+## Install
 
 ```bash
-npm install @talxis/base-controls
+npm install @talxis/base-controls @fluentui/react@8.121.5
 ```
 
-Then import and use a control:
+## Usage
 
 ```tsx
-import { Decimal } from '@talxis/base-controls';
+import { App, DatasetControl, Grid } from '@talxis/base-controls'
 
-const [value, setValue] = React.useState<number | null>(3000);
-
-return (
-    <Decimal
-        context={context}
-        onNotifyOutputChanged={(outputs) => setValue(outputs.value ?? null)}
-        parameters={{
-            value: { raw: value, type: 'Decimal' }
-        }}
-    />
-);
+<App>
+    <DatasetControl.Root onLoad={loadRecords}>
+        <DatasetControl.Body>
+            <Grid.ClientSide />
+        </DatasetControl.Body>
+    </DatasetControl.Root>
+</App>
 ```
 
-See the [Usage Guide](./docs/usage.md) for detailed examples covering precision, error handling, translations, component prop overrides, and context method overrides.
+## Fields
 
-## Documentation
+| Control | What it does |
+|---|---|
+| `TextField` | Text, email, phone and URL |
+| `Decimal` | Numbers and currency |
+| `DateTime` | Date, or date and time |
+| `Duration` | A length of time |
+| `Lookup` | Picks records from other tables |
+| `OptionSet` | One value from a list |
+| `MultiSelectOptionSet` | Several values from a list |
+| `TwoOptions` | Yes or no |
+| `NestedControlRenderer` | Renders a field control or a custom PCF by name |
 
-- [**Usage Guide**](./docs/usage.md) — How to use Base Controls in your PCF, including extensibility and advanced examples
-- [**Developing**](./docs/developing.md) — Running a local build in PCF or Portal, and troubleshooting
-- [**Releasing**](./docs/releasing.md) — How to create a new release and publish to NPM
+## Widgets
 
-## Storybook
+| Widget | What it does |
+|---|---|
+| `DatasetControl` | A list with views, search, paging and commands |
+| `Grid` | A data table |
+| `TaskGrid` | A tree of tasks |
+| `TaskGantt` | A Gantt chart for a `TaskGrid` (`@talxis/base-controls/gantt`) |
+| `Checklist` | A to-do list |
+| `Map` | Records as pins on a map |
+| `Form` | Edits one record |
+| `Ribbon` | A command bar |
 
-[talxis.github.io/base-controls](https://talxis.github.io/base-controls) has a page for every field and control, each showing it working one feature at a time with code you can edit and copy, a guide to each way of customising them, and example apps built from them. Every example can be changed by asking the built-in AI assistant. The assistant hands a prompt with the library's manual and your code to the AI chat you already use and applies the reply you paste back, so it needs no key.
-
-## Building with a coding agent
-
-The package ships a knowledge base for coding agents in `agent/`: every control, its props, slots, hooks and modules, with recipes and pitfalls. Install it into your project:
+## Coding agents
 
 ```bash
 npx base-controls-agent
 ```
 
-This adds it as a Claude Code skill in `.claude/skills/base-controls` and a section in `AGENTS.md` that points other agents (Copilot, Cursor, Codex) at it. Run it again after upgrading the package. `npx base-controls-agent --help` lists the options.
+Installs the library's agent skill into your project.
+
+## Contributing
+
+- [Releasing](./docs/releasing.md)
 
 ## License
 
-See [LICENSE.md](./LICENSE.md) for details.
+[LICENSE.md](./LICENSE.md)
