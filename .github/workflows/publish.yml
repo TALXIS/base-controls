@@ -70,6 +70,12 @@ jobs:
       - run: npm install
       - run: npm run build
       - run: npm publish --tag "$DIST_TAG"
+      # The app it creates depends on the library version it carries itself
+      - name: Publish @talxis/create-base-controls
+        working-directory: ./create
+        run: |
+          npm version --no-git-tag-version "$VERSION"
+          npm publish --access public --tag "$DIST_TAG"
       - if: env.DIST_TAG == 'latest'
         run: npm --prefix ./storybook install
       - if: env.DIST_TAG == 'latest'
