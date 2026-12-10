@@ -78,13 +78,11 @@
     "typescript": "^5.9.3"
   },
   "scripts": {
-    "build": "rollup -c && node ./scripts/resolve-dts-aliases.mjs && rollup -c rollup.dts.config.js && node ./scripts/unwrap-dts-augmentations.mjs && node ./scripts/link-subpath-dts.mjs",
+    "build": "rollup -c && node ./scripts/build-dts.mjs",
     "yalc": "npm run build && yalc publish --sig",
     "storybook": "npm --prefix ./storybook run storybook",
     "build-storybook": "npm --prefix ./storybook run build-storybook",
-    "check:layers": "node ./scripts/check-layers.mjs",
-    "check:hooks": "node ./scripts/check-hooks.mjs",
-    "check:consumer": "tsc -p ./scripts/consumer-smoke/tsconfig.json"
+    "check:layers": "node ./scripts/check-layers.mjs"
   },
   "browserslist": {
     "production": [
