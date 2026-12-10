@@ -78,7 +78,7 @@
     "typescript": "^5.9.3"
   },
   "scripts": {
-    "build": "rollup -c && node ./scripts/build-dts.mjs",
+    "build": "rollup -c",
     "yalc": "npm run build && yalc publish --sig",
     "storybook": "npm --prefix ./storybook run storybook",
     "build-storybook": "npm --prefix ./storybook run build-storybook",
