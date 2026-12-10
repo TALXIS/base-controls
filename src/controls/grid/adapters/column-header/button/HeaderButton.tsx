@@ -1,20 +1,20 @@
 import { useGridColumnHeader } from "../root/context";
-import { IHeaderContainerComponents } from "../../../ui/column-header/container";
+import { IHeaderButtonComponents } from "../../../ui/column-header/button";
 import { GridUi } from "../../../ui";
 
-export interface IHeaderContainerProps {
+export interface IHeaderButtonProps {
     children?: React.ReactNode;
-    components?: Partial<IHeaderContainerComponents>;
+    components?: Partial<IHeaderButtonComponents>;
 }
 
-/** What the header is drawn in: wrap it around the name and the adornments. */
-export const HeaderContainer = (props: IHeaderContainerProps) => {
+/** What the header opens its menu with: wrap it around the name and the adornments. */
+export const HeaderButton = (props: IHeaderButtonProps) => {
     const header = useGridColumnHeader();
 
-    return <GridUi.ColumnHeader.Container
+    return <GridUi.ColumnHeader.Button
         title={header.getTitle()}
         onOpenMenu={() => header.openMenu()}
         components={props.components}>
         {props.children}
-    </GridUi.ColumnHeader.Container>;
+    </GridUi.ColumnHeader.Button>;
 };

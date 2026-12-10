@@ -4,7 +4,6 @@ import { useEventEmitter } from "@core/hooks/useEventEmitter";
 import { useGrid } from "../../../../useGridService";
 import { useGridModule } from "../../../../useGridModule";
 import { HeaderRoot, IColumnHeaderParams } from "../../../../adapters/column-header/root/HeaderRoot";
-import { HeaderThemeAdapter } from "../../../../adapters/column-header/theme/HeaderThemeAdapter";
 import { IGridRowSelectionState } from "../../RowSelection";
 import { IHeaderComponents } from "./components";
 import { RowSelectionUi } from "../../ui";
@@ -39,15 +38,13 @@ export const Header = (props: IHeaderProps) => {
         provider.clearSelectedRecordIds();
     };
 
-    //no container: it draws the menu button this column lacks
+    //no button: the column has no menu
     return <HeaderRoot {...props}>
-        <HeaderThemeAdapter>
-            <RowSelectionUi.HeaderCheckbox
-                state={getCheckboxState()}
-                //drawn only in multiple mode and while there is something to select
-                isCheckboxVisible={selection.getMode() === 'multiple' && (provider.getSortedRecordIds().length > 0 || provider.isLoading())}
-                onChange={onChange}
-                components={props.components?.headerCheckbox} />
-        </HeaderThemeAdapter>
+        <RowSelectionUi.HeaderCheckbox
+            state={getCheckboxState()}
+            //drawn only in multiple mode and while there is something to select
+            isCheckboxVisible={selection.getMode() === 'multiple' && (provider.getSortedRecordIds().length > 0 || provider.isLoading())}
+            onChange={onChange}
+            components={props.components?.headerCheckbox} />
     </HeaderRoot>;
 };

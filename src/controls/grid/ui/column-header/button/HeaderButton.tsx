@@ -1,23 +1,23 @@
 import { useMemo } from "react";
-import { HeaderContainerComponents, IHeaderContainerComponents } from "./components";
-import { getHeaderContainerStyles } from "./styles";
-import { ContainerButton } from "./button";
+import { HeaderButtonComponents, IHeaderButtonComponents } from "./components";
+import { getHeaderButtonStyles } from "./styles";
+import { CommandBarButton } from "./command-bar-button";
 
-export interface IHeaderContainerProps {
+export interface IHeaderButtonProps {
     title?: string;
     children?: React.ReactNode;
     onOpenMenu: () => void;
-    components?: Partial<IHeaderContainerComponents>;
+    components?: Partial<IHeaderButtonComponents>;
 }
 
-const HeaderContainerRoot = (props: IHeaderContainerProps) => {
-    const components = { ...HeaderContainerComponents, ...props.components };
-    const styles = useMemo(() => getHeaderContainerStyles(), []);
+const HeaderButtonRoot = (props: IHeaderButtonProps) => {
+    const components = { ...HeaderButtonComponents, ...props.components };
+    const styles = useMemo(() => getHeaderButtonStyles(), []);
 
-    return components.onRender({ className: styles.columnHeaderContainer, title: props.title, onOpenMenu: props.onOpenMenu, children: props.children });
+    return components.onRender({ className: styles.columnHeaderButton, title: props.title, onOpenMenu: props.onOpenMenu, children: props.children });
 };
 
-/** What a column header is drawn in: wrap it around the name and what stands beside it. */
-export const HeaderContainer = Object.assign(HeaderContainerRoot, {
-    Button: ContainerButton,
+/** What a column header opens its menu with: wrap it around the name and what stands beside it. */
+export const HeaderButton = Object.assign(HeaderButtonRoot, {
+    CommandBarButton,
 });

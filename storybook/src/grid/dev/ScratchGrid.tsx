@@ -1,5 +1,5 @@
 import React from 'react'
-import { CommandBarButton, Icon, keyframes, mergeStyleSets, PrimaryButton, Text } from '@fluentui/react'
+import { CommandBarButton, css, Icon, keyframes, mergeStyleSets, PrimaryButton, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
 import { getTextColorForBackground, IGridModule, createCellSelectionModule, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, Callout, Grid, GridValidationHook, IColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, IAddControlNotificationOptions, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
@@ -294,7 +294,7 @@ const SummaryCell = (props: IGridCellParams) => {
 }
 
 const payloadHeaderStyles = mergeStyleSets({
-    container: {
+    button: {
         background: 'linear-gradient(90deg, #0050c80f, #8764b80f)',
         borderBottom: '2px solid #0050c8',
     },
@@ -317,21 +317,19 @@ const payloadHeaderStyles = mergeStyleSets({
 
 /** The payload column's header, laid out its own way from the grid's parts, so its icons and menu still work. */
 const PayloadHeader = (props: React.ComponentProps<typeof Grid.ColumnHeader.Renderer>) => <Grid.ColumnHeader.Root {...props}>
-    <Grid.ColumnHeader.Theme>
-        <Grid.ColumnHeader.Container components={{
-            onRender: buttonProps => <CommandBarButton {...buttonProps} className={payloadHeaderStyles.container} />,
-        }}>
-            <Grid.ColumnHeader.Prefix />
-            <span className={payloadHeaderStyles.braces}>{'{ }'}</span>
-            <Grid.ColumnHeader.Content>
-                <Grid.ColumnHeader.Label />
-                <Grid.ColumnHeader.RequiredMarker />
-            </Grid.ColumnHeader.Content>
-            <span className={payloadHeaderStyles.badge}>JSON</span>
-            <Grid.ColumnHeader.Suffix />
-        </Grid.ColumnHeader.Container>
-        <Grid.ColumnHeader.Menu />
-    </Grid.ColumnHeader.Theme>
+    <Grid.ColumnHeader.Button components={{
+        onRender: buttonProps => <Grid.Ui.ColumnHeader.Button.CommandBarButton {...buttonProps} className={css(buttonProps.className, payloadHeaderStyles.button)} />,
+    }}>
+        <Grid.ColumnHeader.Prefix />
+        <span className={payloadHeaderStyles.braces}>{'{ }'}</span>
+        <Grid.ColumnHeader.Content>
+            <Grid.ColumnHeader.Label />
+            <Grid.ColumnHeader.RequiredMarker />
+        </Grid.ColumnHeader.Content>
+        <span className={payloadHeaderStyles.badge}>JSON</span>
+        <Grid.ColumnHeader.Suffix />
+    </Grid.ColumnHeader.Button>
+    <Grid.ColumnHeader.Menu />
 </Grid.ColumnHeader.Root>
 
 /** The summary column's header: its name, marked as what a model writes. */

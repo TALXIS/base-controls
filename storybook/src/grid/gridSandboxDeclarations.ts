@@ -2646,13 +2646,16 @@ interface IGridCellParams extends ICellRendererParams<IRecord> {
 
 
 
-/** The replaceable pieces of what a column header is drawn in. */
+/** The replaceable pieces of the element a column header's content is drawn in. */
 interface IGridUiColumnHeaderContainerComponents {
-    /** What the header is drawn in, and what opens its menu. */
-    onRender: (props: IColumnHeaderUiContainerRenderProps) => JSX.Element | null;
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
-/** What a column header's box is handed. */
-interface IColumnHeaderUiContainerRenderProps {
+/** The replaceable pieces of the button a column header opens its menu with. */
+interface IGridUiColumnHeaderButtonComponents {
+    onRender: (props: IColumnHeaderUiButtonRenderProps) => JSX.Element | null;
+}
+/** What a column header's menu button is handed. */
+interface IColumnHeaderUiButtonRenderProps {
     className: string;
     title?: string;
     children?: React.ReactNode;
@@ -2724,6 +2727,7 @@ interface IUiCommandGroup {
 /** The replaceable pieces of a column header, by the part they belong to. */
 interface IGridColumnHeaderRendererComponents {
     container?: Partial<IGridUiColumnHeaderContainerComponents>;
+    button?: Partial<IGridUiColumnHeaderButtonComponents>;
     prefix?: Partial<IGridUiColumnHeaderPrefixComponents>;
     content?: Partial<IGridUiColumnHeaderContentComponents>;
     label?: Partial<IGridUiColumnHeaderLabelComponents>;
@@ -5619,18 +5623,23 @@ interface IGridCellLegacyNestedControlProps {
     control: IGridControl;
 }
 
-/** What a column header's box is handed. */
-interface IGridColumnHeaderRendererHeaderContainerRenderProps {
+/** What a column header's menu button is handed. */
+interface IGridColumnHeaderRendererHeaderButtonRenderProps {
     className: string;
     title?: string;
     children?: React.ReactNode;
     onOpenMenu: () => void;
 }
 
-/** The replaceable pieces of what a column header is drawn in. */
+/** The replaceable pieces of the button a column header opens its menu with. */
+interface IGridColumnHeaderRendererHeaderButtonComponents {
+    /** Defaults to \`Grid.Ui.ColumnHeader.Button.CommandBarButton\`. */
+    onRender: (props: IGridColumnHeaderRendererHeaderButtonRenderProps) => JSX.Element | null;
+}
+
+/** The replaceable pieces of the element a column header's content is drawn in. */
 interface IGridColumnHeaderRendererHeaderContainerComponents {
-    /** What opens the menu; defaults to \`Grid.Ui.ColumnHeader.Container.Button\`. */
-    onRender: (props: IGridColumnHeaderRendererHeaderContainerRenderProps) => JSX.Element | null;
+    onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
 /** The replaceable pieces of what a column header draws before what names it. */
@@ -5691,8 +5700,10 @@ interface IGridColumnHeaderRendererHeaderMenuComponents {
 
 /** The replaceable pieces of a column header, by the part they belong to. */
 interface IGridColumnHeaderRendererComponents2 {
-    /** What the header is drawn in. */
+    /** The element the header's content is drawn in. */
     container?: Partial<IGridColumnHeaderRendererHeaderContainerComponents>;
+    /** What the header opens its menu with. */
+    button?: Partial<IGridColumnHeaderRendererHeaderButtonComponents>;
     /** What the modules draw before the name. */
     prefix?: Partial<IGridColumnHeaderRendererHeaderPrefixComponents>;
     /** What the header says the column is, drawn in. */
@@ -5717,18 +5728,15 @@ interface IHeaderRendererParameters {
 interface IGridColumnHeaderRendererProps extends IColumnHeaderParams, IHeaderRendererParameters {}
 
 interface IGridColumnHeaderRootProps extends IColumnHeaderParams {
-    children?: React.ReactNode;
-}
-
-interface IGridColumnHeaderThemeAdapterProps {
     /** The seed the header's theme is generated from, in place of the grid's own. */
     theme?: ITheme;
+    components?: { container?: Partial<IGridColumnHeaderRendererHeaderContainerComponents> };
     children?: React.ReactNode;
 }
 
-interface IGridColumnHeaderContainerProps {
+interface IGridColumnHeaderButtonProps {
     children?: React.ReactNode;
-    components?: Partial<IGridColumnHeaderRendererHeaderContainerComponents>;
+    components?: Partial<IGridColumnHeaderRendererHeaderButtonComponents>;
 }
 
 interface IGridColumnHeaderPrefixProps {
@@ -6496,11 +6504,15 @@ interface IGridUiCellLockIconProps {
     components?: Partial<IGridCellLockIconComponents>;
 }
 
-interface IGridUiColumnHeaderContainerProps {
+interface IGridUiColumnHeaderContainerProps extends React.HTMLAttributes<HTMLDivElement> {
+    components?: Partial<IGridColumnHeaderRendererHeaderContainerComponents>;
+}
+
+interface IGridUiColumnHeaderButtonProps {
     title?: string;
     children?: React.ReactNode;
     onOpenMenu: () => void;
-    components?: Partial<IGridColumnHeaderRendererHeaderContainerComponents>;
+    components?: Partial<IGridColumnHeaderRendererHeaderButtonComponents>;
 }
 
 interface IGridUiColumnHeaderContentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -10488,12 +10500,10 @@ interface IGridCellNamespace {
 interface IGridColumnHeaderNamespace {
     /** A column's header, with what the grid's own parts add to it: \`colDef.headerComponent\`. */
     Renderer: (props: IGridColumnHeaderRendererProps) => JSX.Element;
-    /** What makes everything inside it one column's header. */
+    /** The element a header is drawn in: everything inside it belongs to one column. */
     Root: (props: IGridColumnHeaderRootProps) => JSX.Element;
-    /** What the header and everything in it is drawn in. */
-    Theme: (props: IGridColumnHeaderThemeAdapterProps) => JSX.Element;
-    /** The element the header is drawn in. */
-    Container: (props: IGridColumnHeaderContainerProps) => JSX.Element;
+    /** What the header opens its menu with, around the name and the adornments. */
+    Button: (props: IGridColumnHeaderButtonProps) => JSX.Element;
     /** What the modules draw before what names the column. */
     Prefix: (props: IGridColumnHeaderPrefixProps) => JSX.Element;
     /** What the header says the column is, drawn in. */
@@ -10792,9 +10802,9 @@ interface IGridUiCellNamespace {
     LockIcon: ((props: IGridUiCellLockIconProps) => JSX.Element | null) & IGridUiCellLockIconParts;
 }
 
-/** What the header is drawn in, with the \`Button\` its slot draws. */
-interface IGridUiColumnHeaderContainerParts {
-    Button: (props: IGridColumnHeaderRendererHeaderContainerRenderProps) => JSX.Element;
+/** What the header opens its menu with, with the \`CommandBarButton\` its slot draws. */
+interface IGridUiColumnHeaderButtonParts {
+    CommandBarButton: (props: IGridColumnHeaderRendererHeaderButtonRenderProps) => JSX.Element;
 }
 
 /** What the column is called, with the \`Text\` its slot draws. */
@@ -10814,8 +10824,10 @@ interface IGridUiColumnHeaderMenuParts {
 
 /** What draws a column header, and nothing that knows which column. */
 interface IGridUiColumnHeaderNamespace {
-    /** What the header is drawn in, with the \`Button\` its slot draws. */
-    Container: ((props: IGridUiColumnHeaderContainerProps) => JSX.Element | null) & IGridUiColumnHeaderContainerParts;
+    /** The element the header is drawn in. */
+    Container: (props: IGridUiColumnHeaderContainerProps) => JSX.Element | null;
+    /** What the header opens its menu with, with the \`CommandBarButton\` its slot draws. */
+    Button: ((props: IGridUiColumnHeaderButtonProps) => JSX.Element | null) & IGridUiColumnHeaderButtonParts;
     /** What the header says the column is, drawn in. */
     Content: (props: IGridUiColumnHeaderContentProps) => JSX.Element | null;
     /** What the column is called, with the \`Text\` its slot draws. */

@@ -1,5 +1,5 @@
 import { IColumnHeaderParams, HeaderRoot } from "../root/HeaderRoot";
-import { HeaderContainer } from "../container/HeaderContainer";
+import { HeaderButton } from "../button/HeaderButton";
 import { IHeaderRendererComponents } from "./components";
 import { HeaderContent } from "../content/HeaderContent";
 import { HeaderLabel } from "../label/HeaderLabel";
@@ -8,7 +8,6 @@ import { RequiredMarker } from "../required-marker/RequiredMarker";
 import { HeaderPrefix } from "../prefix/HeaderPrefix";
 import { HeaderSuffix } from "../suffix/HeaderSuffix";
 import { ITheme } from "@theme";
-import { HeaderThemeAdapter } from "../theme/HeaderThemeAdapter";
 
 /** What a consumer sets through `colDef.headerComponentParams` to change a column's header. */
 export interface IHeaderRendererParameters {
@@ -23,18 +22,16 @@ export interface IHeaderRendererProps extends IColumnHeaderParams, IHeaderRender
 export const HeaderRenderer = (props: IHeaderRendererProps) => {
     const components = props.components ?? {};
 
-    return <HeaderRoot {...props}>
-        <HeaderThemeAdapter theme={props.theme}>
-            <HeaderContainer components={components.container}>
-                <HeaderPrefix components={components.prefix} />
-                <HeaderContent components={components.content}>
-                    <HeaderLabel components={components.label} />
-                    <RequiredMarker components={components.requiredMarker} />
-                </HeaderContent>
-                <HeaderSuffix components={components.suffix} />
-            </HeaderContainer>
-            {/* outside the container: what it opens is drawn over the grid */}
-            <HeaderMenu components={components.menu} />
-        </HeaderThemeAdapter>
+    return <HeaderRoot {...props} components={components}>
+        <HeaderButton components={components.button}>
+            <HeaderPrefix components={components.prefix} />
+            <HeaderContent components={components.content}>
+                <HeaderLabel components={components.label} />
+                <RequiredMarker components={components.requiredMarker} />
+            </HeaderContent>
+            <HeaderSuffix components={components.suffix} />
+        </HeaderButton>
+        {/* outside the button: what it opens is drawn over the grid */}
+        <HeaderMenu components={components.menu} />
     </HeaderRoot>;
 };

@@ -13,18 +13,16 @@ export const ColumnHeader = (props: ComponentProps<typeof Grid.ColumnHeader.Rend
 
     useEventEmitter<ILookupManyEvents>(lookupMany.events, 'onFilterChanged', rerender);
 
-    return <Grid.ColumnHeader.Root {...props}>
-        <Grid.ColumnHeader.Theme theme={props.theme}>
-            <Grid.ColumnHeader.Container components={components.container}>
-                <Grid.ColumnHeader.Prefix components={components.prefix} />
-                <Grid.ColumnHeader.Content components={components.content}>
-                    <Grid.ColumnHeader.Label components={components.label} />
-                    <Grid.ColumnHeader.RequiredMarker components={components.requiredMarker} />
-                </Grid.ColumnHeader.Content>
-                <Grid.ColumnHeader.Suffix components={components.suffix} />
-            </Grid.ColumnHeader.Container>
-            <Grid.ColumnHeader.Menu components={components.menu} />
-            {lookupMany.getOpenFilter() === props.column.getColId() && <FilterCallout />}
-        </Grid.ColumnHeader.Theme>
+    return <Grid.ColumnHeader.Root {...props} components={components}>
+        <Grid.ColumnHeader.Button components={components.button}>
+            <Grid.ColumnHeader.Prefix components={components.prefix} />
+            <Grid.ColumnHeader.Content components={components.content}>
+                <Grid.ColumnHeader.Label components={components.label} />
+                <Grid.ColumnHeader.RequiredMarker components={components.requiredMarker} />
+            </Grid.ColumnHeader.Content>
+            <Grid.ColumnHeader.Suffix components={components.suffix} />
+        </Grid.ColumnHeader.Button>
+        <Grid.ColumnHeader.Menu components={components.menu} />
+        {lookupMany.getOpenFilter() === props.column.getColId() && <FilterCallout />}
     </Grid.ColumnHeader.Root>;
 };

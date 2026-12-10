@@ -7,6 +7,7 @@ import { CommandBar } from './cell/commands/command-bar';
 import { CellLoading } from './cell/loading';
 import { LockIcon } from './cell/lock-icon';
 import { HeaderContainer } from './column-header/container';
+import { HeaderButton } from './column-header/button';
 import { HeaderContent } from './column-header/content';
 import { HeaderLabel } from './column-header/label';
 import { RequiredMarker } from './column-header/required-marker';
@@ -40,8 +41,10 @@ export const GridUi = {
     },
     /** What draws a column header, and nothing that knows which column. */
     ColumnHeader: {
-        /** What the header is drawn in, with the `Button` its slot draws. */
+        /** The element the header is drawn in. */
         Container: HeaderContainer,
+        /** What the header opens its menu with, with the `CommandBarButton` its slot draws. */
+        Button: HeaderButton,
         /** What the header says the column is, drawn in. */
         Content: HeaderContent,
         /** What the column is called, with the `Text` its slot draws. */

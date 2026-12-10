@@ -1,7 +1,7 @@
 import { mergeStyleSets } from "@fluentui/react";
 
-export const getHeaderContainerStyles = () => mergeStyleSets({
-    columnHeaderContainer: {
+export const getHeaderButtonStyles = () => mergeStyleSets({
+    columnHeaderButton: {
         width: '100%',
         height: 42,
         paddingLeft: 10,

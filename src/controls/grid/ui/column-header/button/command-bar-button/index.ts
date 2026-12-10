@@ -1,1 +1,1 @@
-export * from './ContainerButton';
+export * from './CommandBarButton';

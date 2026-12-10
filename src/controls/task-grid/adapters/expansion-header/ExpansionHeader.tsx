@@ -23,17 +23,15 @@ export const ExpansionHeader = (props: IExpansionHeaderProps) => {
     useEventEmitter<ITaskExpansionEvents>(expansion.events, 'onExpansionChanged', rerender);
     useEventEmitter<ITaskDataProviderEvents>(provider.taskEvents, 'onTreeChanged', rerender);
 
-    //the column has no menu to make room for
+    //no button: the column has no menu
     return <Grid.ColumnHeader.Root {...props}>
-        <Grid.ColumnHeader.Theme>
-            <Grid.Grouping.Ui.ExpandCollapse
-                expandTitle={labels.get('taskGrid.expandLevel')}
-                collapseTitle={labels.get('taskGrid.collapseLevel')}
-                canExpand={expansion.canExpandLevel()}
-                canCollapse={expansion.canCollapseLevel()}
-                onExpand={() => expansion.expandLevel()}
-                onCollapse={() => expansion.collapseLevel()}
-                components={components.expandCollapse} />
-        </Grid.ColumnHeader.Theme>
+        <Grid.Grouping.Ui.ExpandCollapse
+            expandTitle={labels.get('taskGrid.expandLevel')}
+            collapseTitle={labels.get('taskGrid.collapseLevel')}
+            canExpand={expansion.canExpandLevel()}
+            canCollapse={expansion.canCollapseLevel()}
+            onExpand={() => expansion.expandLevel()}
+            onCollapse={() => expansion.collapseLevel()}
+            components={components.expandCollapse} />
     </Grid.ColumnHeader.Root>;
 };

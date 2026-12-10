@@ -16,8 +16,7 @@ import { NestedRoot } from './adapters/cell/nested-root';
 import { LegacyNestedControl } from './adapters/cell/legacy-nested-control';
 import { HeaderRenderer } from './adapters/column-header/renderer';
 import { HeaderRoot } from './adapters/column-header/root';
-import { HeaderThemeAdapter } from './adapters/column-header/theme';
-import { HeaderContainer } from './adapters/column-header/container';
+import { HeaderButton } from './adapters/column-header/button';
 import { HeaderPrefix } from './adapters/column-header/prefix';
 import { HeaderContent } from './adapters/column-header/content';
 import { HeaderLabel } from './adapters/column-header/label';
@@ -76,12 +75,10 @@ export const Grid = Object.assign(GridRoot, {
     ColumnHeader: {
         /** A column's header, with what the grid's own parts add to it: `colDef.headerComponent`. */
         Renderer: HeaderRenderer,
-        /** What makes everything inside it one column's header. */
+        /** The element a header is drawn in: everything inside it belongs to one column. */
         Root: HeaderRoot,
-        /** What the header and everything in it is drawn in. */
-        Theme: HeaderThemeAdapter,
-        /** The element the header is drawn in. */
-        Container: HeaderContainer,
+        /** What the header opens its menu with, around the name and the adornments. */
+        Button: HeaderButton,
         /** What the modules draw before what names the column. */
         Prefix: HeaderPrefix,
         /** What the header says the column is, drawn in. */

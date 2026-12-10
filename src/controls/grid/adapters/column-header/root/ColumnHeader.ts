@@ -4,7 +4,7 @@ import { IAlignment, IEventSubscriber } from "@core";
 import type { ITheme } from "@theme";
 import type { IColumnHeaders } from "./ColumnHeaders";
 import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
-import { HeaderTheme, IHeaderTheme } from "../theme/HeaderTheme";
+import { HeaderTheme, IHeaderTheme } from "./HeaderTheme";
 import { IColumnHeaderAdornment, IColumnMenuSection } from "./ColumnHeaders";
 
 export interface IColumnHeaderEvents {

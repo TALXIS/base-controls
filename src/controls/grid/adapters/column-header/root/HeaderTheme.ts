@@ -1,6 +1,6 @@
 import { createThemeBuilder, ITheme } from "@theme";
-import type { IColumnHeaders } from "../root/ColumnHeaders";
-import { IColumnHeader } from "../root/ColumnHeader";
+import type { IColumnHeaders } from "./ColumnHeaders";
+import { IColumnHeader } from "./ColumnHeader";
 
 export interface IHeaderThemeParameters {
     headers: IColumnHeaders;
