@@ -79,7 +79,7 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 ### The words on a page
 
 - Show, then say. A section is a heading, one sentence, and the control working. No walls of text.
-- A `lead` or a section `text` is at most 100 characters; `npm run check:docs` enforces it.
+- A `lead` or a section `text` is at most 100 characters; `npm --prefix storybook run check:docs` enforces it.
 - Write for a consumer who has never seen the library: what it does and when to use it, not how it works.
 - Short sentences, plain words, British spelling (`colour`, `customise`), no contractions.
 - Never mention PCF. Say "app", "control" and "Dataverse".
@@ -169,7 +169,7 @@ the panel as the last step. The sweep reports anything else as `left-open`.
   Vocabulary in `CLAUDE.md`.
 - Typecheck every code block. Map `@talxis/base-controls` to `src/index.ts` in a scratch tsconfig.
 - When `src/` changes a public API, update the reference that covers it in the same change.
-- A new reference file goes into the index table in `SKILL.md`. `npm run check:docs` checks both ways.
+- A new reference file goes into the index table in `SKILL.md`. `npm --prefix storybook run check:docs` checks both ways.
 - A pitfall you hit while writing a demo belongs in the reference for that area.
 - Write for an agent that has never seen the library: state the contract and the pitfall, skip the history.
 
@@ -177,14 +177,14 @@ the panel as the last step. The sweep reports anything else as `left-open`.
 
 Never open the browser pane. Check in headless Playwright.
 
-1. `npm run check:docs` and `npm run check:layers`.
+1. `npm --prefix storybook run check:docs` and `npm run check:layers`.
 2. `npx tsc --noEmit -p storybook`, filtered to your files. Its known noise: the missing
    `@storybook/react-vite` and `@storybook/addon-docs` types, `stories/`, `grid/dev/` and the form XML builder
    panels.
-3. Play every demo on the pages you changed with `npm run play:demos`, filtered by story id:
+3. Play every demo on the pages you changed with `npm --prefix storybook run play:demos`, filtered by story id:
 
    ```bash
-   FILTER='controls-grid' OUT=<scratch dir> npm run play:demos
+   FILTER='controls-grid' OUT=<scratch dir> npm --prefix storybook run play:demos
    ```
 
    It plays each demo, screenshots every caption and the end, and fails on an error caption, a timeout, a page

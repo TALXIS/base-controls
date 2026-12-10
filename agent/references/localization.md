@@ -71,7 +71,7 @@ ReactDOM.render(<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' 
 
 ### Shipped translations
 
-| Map | Language | LCID in resx |
+| Map | Language | LCID |
 |---|---|---|
 | (defaults) | English | 1033 |
 | `CZECH_LABELS` | Czech | 1029 |
@@ -98,19 +98,13 @@ Keys are `<prefix>.<name>`, e.g. `grid.noRecordsFound`, `gridSorting.sortTextAsc
 
 Label strings are Liquid templates (`liquidjs`): `{{ total }}`, filters such as `{{ count | plus: 1 }}`. Keep every placeholder and filter in a translation.
 
-### Resx tool (`base-controls-labels-resx`)
+### Resx
 
-The package ships `dist/resx/base-controls.<lcid>.resx` (1033, 1029, 1045, 1038, 1053) and a bin that merges the labels your PCF bundle actually uses into its resx files:
-
-```bash
-npx base-controls-labels-resx --bundle out/controls/MyControl/bundle.js [--prefix translations] strings
-```
-
-For each LCID it rewrites `<folder>/<prefix>.<lcid>.resx` (default prefix `translations`), keeping your own `<data>` entries and replacing every base-controls key with those found in the bundle. A target file that does not exist is skipped with a warning. `PcfRoot` (and so `PcfEntry` frames) reads them back through `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`.
+Under `PcfRoot` (and so `PcfEntry` frames), a label key found in the PCF's own resx files wins: it is read through `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`. Add the keys you want to translate to `strings/translations.<lcid>.resx`; every key and its English text is under "Every label key".
 
 ## Extension points
 
-- Your own component's labels: `defineLabels` in `labels/en.ts`, translations with `translateLabels` in `labels/cs.ts`, read with `useLabels`. They then flow through the same `LabelsProvider` and resx pipeline.
+- Your own component's labels: `defineLabels` in `labels/en.ts`, translations with `translateLabels` in `labels/cs.ts`, read with `useLabels`. They then flow through the same `LabelsProvider` and resx lookup.
 - A runtime you write receives strings through `useLabelsService()` → `service.getLabels(SET)`.
 
 ## Recipes
@@ -194,7 +188,6 @@ const Invoice = (props: { lines: string[] }) => {
 - **`{{ name }}` shows literally.** `get` renders Liquid only when variables are passed; for a label with placeholders always pass them.
 - **Broken placeholders in a translation** render empty. Copy `{{ … }}` and filters verbatim.
 - **Not every per-language set constant is a public export** (e.g. `QUICK_FIND_LABELS_PL`, `PCF_FRAME_LABELS`, `RUNTIME_EXECUTE_ERROR_LABELS` are not); use the aggregate `POLISH_LABELS` / `HUNGARIAN_LABELS` / `SWEDISH_LABELS` / `CZECH_LABELS` maps or plain keys.
-- **resx tool wrote nothing.** It only writes into `<prefix>.<lcid>.resx` files that already exist, and only keys present as string literals in the given bundle.
 
 ## Every label key
 

@@ -4,7 +4,9 @@
   "version": "0.0.1",
   "scripts": {
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "check:docs": "node ./scripts/check-docs.mjs",
+    "play:demos": "node ./scripts/play-demos.cjs"
   },
   "dependencies": {
     "@babel/standalone": "^7.29.7",

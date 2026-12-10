@@ -1,13 +1,6 @@
 const fs = require('fs')
 const path = require('path')
 
-const loadPlaywright = () => {
-    try {
-        return require('playwright')
-    } catch {
-        return require(path.join(__dirname, '../storybook/node_modules/@playwright/test'))
-    }
-}
 
 const BASE = process.env.STORYBOOK_URL || 'http://localhost:6006'
 const CONCURRENCY = Number(process.env.CONCURRENCY || 3)
@@ -106,7 +99,7 @@ const main = async () => {
         .filter(entry => entry.type === 'story' && /^(fields|controls|customise|example-apps)/.test(entry.id))
         .map(entry => entry.id)
         .filter(id => !FILTER || FILTER.test(id))
-    const { chromium } = loadPlaywright()
+    const { chromium } = require('@playwright/test')
     const browser = await chromium.launch()
     const demos = await findDemos(browser, ids)
     console.log(`${ids.length} pages, ${demos.length} demos`)

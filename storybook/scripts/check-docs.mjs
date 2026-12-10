@@ -2,11 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { globSync } from 'glob';
 import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
 
-const STORYBOOK = path.resolve('storybook');
+const STORYBOOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEMOS = path.join(STORYBOOK, 'src/demos');
 const PAGES = path.join(STORYBOOK, 'src/pages');
-const AGENT = path.resolve('agent');
+const AGENT = path.resolve(STORYBOOK, '../agent');
 
 const problems = [];
 const report = (where, message) => problems.push(`${where}: ${message}`);
@@ -201,7 +202,7 @@ for (const topic of topics) {
     }
 }
 
-const labelCatalog = spawnSync(process.execPath, [path.resolve('scripts/generate-label-catalog.mjs'), '--check'], { encoding: 'utf8' });
+const labelCatalog = spawnSync(process.execPath, [path.resolve(STORYBOOK, '../scripts/generate-label-catalog.mjs'), '--check'], { encoding: 'utf8' });
 if (labelCatalog.status !== 0) {
     problems.push(labelCatalog.stderr.trim() || 'agent/references/localization.md: the label catalog check failed');
 }

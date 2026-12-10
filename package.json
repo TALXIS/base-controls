@@ -40,12 +40,10 @@
   },
   "sideEffects": false,
   "bin": {
-    "base-controls-labels-resx": "scripts/merge-labels-resx.mjs",
     "base-controls-agent": "scripts/install-agent.mjs"
   },
   "files": [
     "/dist",
-    "/scripts/merge-labels-resx.mjs",
     "/agent/SKILL.md",
     "/agent/references",
     "/scripts/install-agent.mjs",
@@ -58,11 +56,7 @@
     "@rollup/plugin-commonjs": "^21.0.1",
     "@rollup/plugin-node-resolve": "^13.0.6",
     "@rollup/plugin-typescript": "^8.3.0",
-    "@testing-library/jest-dom": "^5.16.1",
-    "@testing-library/react": "^12.1.2",
-    "@testing-library/user-event": "^13.5.0",
     "@types/google.maps": "^3.65.5",
-    "@types/jest": "^27.4.0",
     "@types/leaflet": "^1.9.22",
     "@types/lodash.clonedeep": "^4.5.7",
     "@types/node": "^17.0.14",
@@ -70,7 +64,6 @@
     "@types/react-dom": "^17.0.21",
     "@types/react-window": "1.8.8",
     "@types/validator": "^13.11.9",
-    "babel-loader": "^8.2.3",
     "esbuild": "^0.13.9",
     "glob": "^11.0.0",
     "postcss": "^8.3.11",
@@ -82,20 +75,15 @@
     "rollup-plugin-postcss": "^4.0.1",
     "rollup-plugin-terser": "^7.0.2",
     "rollup-plugin-visualizer": "^5.12.0",
-    "typescript": "^5.9.3",
-    "web-vitals": "^2.1.4",
-    "webpack": "^5.68.0"
+    "typescript": "^5.9.3"
   },
   "scripts": {
-    "build": "rollup -c && node ./scripts/resolve-dts-aliases.mjs && rollup -c rollup.dts.config.js && node ./scripts/unwrap-dts-augmentations.mjs && node ./scripts/link-subpath-dts.mjs && node ./scripts/write-labels-resx.mjs",
+    "build": "rollup -c && node ./scripts/resolve-dts-aliases.mjs && rollup -c rollup.dts.config.js && node ./scripts/unwrap-dts-augmentations.mjs && node ./scripts/link-subpath-dts.mjs",
     "yalc": "npm run build && yalc publish --sig",
     "storybook": "npm --prefix ./storybook run storybook",
     "build-storybook": "npm --prefix ./storybook run build-storybook",
     "check:layers": "node ./scripts/check-layers.mjs",
-    "check:exports": "node ./scripts/check-exports.mjs",
     "check:hooks": "node ./scripts/check-hooks.mjs",
-    "check:docs": "node ./scripts/check-docs.mjs",
-    "play:demos": "node ./scripts/play-demos.cjs",
     "check:consumer": "tsc -p ./scripts/consumer-smoke/tsconfig.json"
   },
   "browserslist": {

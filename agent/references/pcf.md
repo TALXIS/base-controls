@@ -329,7 +329,7 @@ export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFor
 ```
 The config function, in the web resource: `export const config = ({ setConfig }) => setConfig({ formXml, columns, metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name' }, data, onSave: async ({ updatedData, recordId }) => ({ success: true }) })`.
 
-**To translate the controls through resx:** list one `<resx path="strings/translations.<lcid>.resx" />` per language in the manifest, create the files, then fill them after each build with `npx base-controls-labels-resx --bundle out/controls/<Control>/bundle.js strings` (`localization.md`, "Resx tool"). `PcfRoot` reads them back. Every key and its English text is in `localization.md`, "Every label key".
+**To translate the controls through resx:** list one `<resx path="strings/translations.<lcid>.resx" />` per language in the manifest, and add to them the label keys you translate (`localization.md`, "Resx"). `PcfRoot` reads them back. Every key and its English text is in `localization.md`, "Every label key".
 
 **To follow the host's theme:** nothing to do under `PcfRoot`: it builds the controls' theme from `context.fluentDesignLanguage`. Outside it, `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()` (`theming.md`).
 
@@ -343,7 +343,7 @@ The config function, in the web resource: `export const config = ({ setConfig })
 - **`PcfEntry` has no `getOutputs`.** Add it in the subclass, keep `notifyOutputChanged` from `init`, and hand the content a callback through `getFrameProps`.
 - **A field control reports nothing.** It writes only a value that differs from its input, on blur for text, number, date and duration fields.
 - **State lost on reopen.** Keep the `state` dictionary from `init`, unmount React first, then `context.mode.setControlState(state)` in `destroy`; `PcfEntry` does this. Power Apps keeps it for the session only.
-- **Strings stay English.** The resx files must exist and be listed in the manifest; the resx tool skips missing files and writes only keys found in the bundle.
+- **Strings stay English.** The resx files must exist, be listed in the manifest and hold the label keys.
 - **Two spellings of the web resource property**: the binding entries read `ClientApiWebresourceName`, `PcfXrmFormEntry` reads `ClientApiWebResourceName`. Name the manifest property to match the entry.
 - **`Xrm.Utility.executeFunction` is not in the documented Dataverse client API.** The config scripts (both bindings and `PcfXrmFormEntry`) need a host that provides it.
 - **`ClientApiFunctionName` without `ClientApiWebresourceName`** throws *The "ClientApiWebresourceName" parameter is required…*; a script that never calls `setConfig` leaves the control loading.
