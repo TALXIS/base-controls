@@ -7,19 +7,20 @@ guidance for agents that ships with the package and is not repeated here.
 
 ## Structure
 
-```text
- hosts          first-party host | TALXIS host | custom application, hosted or not | test harness | local host
- ---------------------------------------------------------------------------------------------------------
- host services  data, metadata, navigation, control and script loading, routing; the client API built from them
- shell          layout, navigation, app switching, notifications, panels
- pages          form page, view page, dialog, dashboard, control page
- composites     form, dataset control, grids, command bar, map, gantt
- fields         one control for each column type
- ui             drawing only: takes props, knows nothing
- data           records, datasets, providers, FetchXML, formatting, metadata provider
- theme, labels  tokens and themes; texts and their languages
- core           the internals of a control: hooks, services, events, state
-```
+From the top down:
+
+| Layer | Holds |
+|---|---|
+| Hosts | The first-party host, the TALXIS host, a custom application (hosted or not), the test harness, the local host |
+| Host services | Data, metadata, navigation, control and script loading, routing, and the client API built from them |
+| Shell | Layout, navigation, app switching, notifications, panels |
+| Pages | Form page, view page, dialog, dashboard, control page |
+| Composites | Form, dataset control, grids, command bar, map, gantt |
+| Fields | One control for each column type |
+| UI | Drawing only: takes props, knows nothing |
+| Data | Records, datasets, providers, FetchXML, formatting, the metadata provider |
+| Theme, labels | Tokens and themes; texts and their languages |
+| Core | The internals of a control: hooks, services, events, state |
 
 A layer imports from the layers beneath it and never from one above. A check in the build enforces it.
 
