@@ -25,15 +25,11 @@ const DueIn = () => {
 }
 
 const DueInCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
-    <Grid.Cell.Theme>
-        <Grid.Cell.Container>
-            <Grid.Cell.Loading>
-                <Grid.Cell.Control>
-                    <DueIn />
-                </Grid.Cell.Control>
-            </Grid.Cell.Loading>
-        </Grid.Cell.Container>
-    </Grid.Cell.Theme>
+    <Grid.Cell.Loading>
+        <Grid.Cell.Control>
+            <DueIn />
+        </Grid.Cell.Control>
+    </Grid.Cell.Loading>
 </Grid.Cell.Root>
 
 const onSetup = (grid: IGrid) => {

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useRerender } from "@core";
 import { useGrid } from "../../../useGridService";
-import { useIsInsideCellContainer } from "../container/context";
 import { useGridCell } from "../root/context";
 import { IResizeGripComponents } from "../../../ui/cell/resize-grip";
 import { GridUi } from "../../../ui";
@@ -15,7 +14,6 @@ export interface IResizeGripProps {
 export const ResizeGrip = (props: IResizeGripProps) => {
     const { children } = props;
     const cell = useGridCell();
-    const hasContainerAbove = useIsInsideCellContainer();
     const rows = useGrid().rows;
     const node = cell.getNode();
     const { rerender } = useRerender();
@@ -29,9 +27,5 @@ export const ResizeGrip = (props: IResizeGripProps) => {
 
     const onResize = (height: number) => rows.setRowHeight(cell.getRecord(), height);
 
-    //the container sits inside the element the drag grows
-    if (hasContainerAbove) {
-        throw new Error('Grid.Cell.ResizeGrip has to be drawn around Grid.Cell.Container rather than inside it.');
-    }
     return <GridUi.Cell.ResizeGrip height={node?.rowHeight ?? undefined} onResize={onResize} components={props.components}>{children}</GridUi.Cell.ResizeGrip>;
 };

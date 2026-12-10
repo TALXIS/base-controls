@@ -5463,15 +5463,20 @@ interface IGridCellEmptyRendererProps extends ICellRendererParams {
 
 interface IGridCellFieldRendererProps extends IGridCellRendererProps {}
 
+/** The replaceable pieces of the element a cell is drawn in. */
+interface IGridCellRootComponents {
+    /** The element the cell's content is drawn in. */
+    container?: Partial<IGridCellContainerComponents>;
+    /** What a row is dragged taller by. */
+    resizeGrip?: Partial<IGridCellResizeGripComponents>;
+}
+
 interface IGridCellRootProps extends ICellRendererParams {
     /** Whether the cell's control takes input instead of showing the value. */
     takesInput?: boolean;
-    children?: React.ReactNode;
-}
-
-interface IGridCellThemeAdapterProps {
-    /** The seed the cell's theme is generated from, in place of the grid's striped one. */
+    /** The seed the cell's theme is generated from, in place of the grid's own striped by row. */
     theme?: ITheme;
+    components?: IGridCellRootComponents;
     children?: React.ReactNode;
 }
 
@@ -5480,10 +5485,6 @@ interface IGridCellContainerComponents {
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
 }
 
-interface IGridCellContainerProps {
-    children?: React.ReactNode;
-    components?: Partial<IGridCellContainerComponents>;
-}
 
 /** What a waiting cell's placeholder is handed. */
 type IGridCellLoadingRenderProps = IUiShimmerRenderProps;
@@ -5598,11 +5599,6 @@ interface IGridCellResizeGripComponents {
     onRender: (props: IGridCellResizeGripRenderProps) => JSX.Element | null;
     /** What the drag is started from; defaults to \`Grid.Ui.Cell.ResizeGrip.Grip\`. */
     onRenderGrip: (props: IGridCellResizeGripHandleRenderProps) => JSX.Element | null;
-}
-
-interface IGridCellResizeGripProps {
-    children?: React.ReactNode;
-    components?: Partial<IGridCellResizeGripComponents>;
 }
 
 interface IGridCellFieldProps {
@@ -5816,11 +5812,7 @@ interface IGridAggregationUiTotalValueProps {
 }
 
 /** The pieces every cell is built from, drawn whether it is being edited or not. */
-interface IGridCellComponents {
-    /** What a row is dragged taller by. */
-    resizeGrip?: Partial<IGridCellResizeGripComponents>;
-    /** The element the cell's content is drawn in. */
-    container?: Partial<IGridCellContainerComponents>;
+interface IGridCellComponents extends IGridCellRootComponents {
     /** What is drawn while the cell waits. */
     loading?: Partial<IGridCellLoadingComponents>;
     /** The room the cell's value is drawn in. */
@@ -10470,12 +10462,8 @@ interface IGridCellNamespace {
     EmptyRenderer: (props: IGridCellEmptyRendererProps) => JSX.Element;
     /** The cell of a record's column: bound to the field, and drawing what that field holds. */
     FieldRenderer: (props: IGridCellFieldRendererProps) => JSX.Element;
-    /** What makes everything inside it one cell. */
+    /** The element a cell is drawn in: everything inside it belongs to one cell. */
     Root: (props: IGridCellRootProps) => JSX.Element;
-    /** What a cell and everything drawn in it is drawn in. */
-    Theme: (props: IGridCellThemeAdapterProps) => JSX.Element;
-    /** The element and surface a cell's content is drawn on. */
-    Container: (props: IGridCellContainerProps) => JSX.Element;
     /** What stands in for the content it wraps while the cell waits. */
     Loading: (props: IGridCellLoadingProps) => JSX.Element;
     /** What the cell says when the record refuses the value. */
@@ -10488,8 +10476,6 @@ interface IGridCellNamespace {
     ColumnControl: (props: IGridCellColumnControlProps) => JSX.Element;
     /** What the cell offers to do. */
     Commands: (props: IGridCellCommandsProps) => JSX.Element | null;
-    /** What a row is dragged taller by, around the cell that is dragged. */
-    ResizeGrip: (props: IGridCellResizeGripProps) => JSX.Element;
     /** What binds everything drawn inside it to one record's column. */
     Field: (props: IGridCellFieldProps) => JSX.Element;
     /** A root of its own so its handlers answer a key before the grid does. */

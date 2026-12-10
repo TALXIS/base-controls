@@ -1,18 +1,13 @@
 import { ICellCommandsComponents } from "../../../ui/cell/commands";
-import { ICellContainerComponents } from "../../../ui/cell/container";
 import { ICellControlComponents } from "../../../ui/cell/control";
 import { IFieldErrorComponents } from "../../../ui/cell/field-error";
 import { ICellLoadingComponents } from "../../../ui/cell/loading";
 import { ILockIconComponents } from "../../../ui/cell/lock-icon";
-import { IResizeGripComponents } from "../../../ui/cell/resize-grip";
 import { IColumnControlComponents } from "../column-control/components";
+import { ICellRootComponents } from "../root/CellRoot";
 
 /** The pieces every cell is built from, drawn whether it is being edited or not. */
-export interface IGridCellComponents {
-    /** What a row is dragged taller by. */
-    resizeGrip?: Partial<IResizeGripComponents>;
-    /** The element the cell's content is drawn in. */
-    container?: Partial<ICellContainerComponents>;
+export interface IGridCellComponents extends ICellRootComponents {
     /** What is drawn while the cell waits. */
     loading?: Partial<ICellLoadingComponents>;
     /** The room the cell's value is drawn in. */

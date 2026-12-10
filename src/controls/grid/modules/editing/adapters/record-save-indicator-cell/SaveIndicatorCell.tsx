@@ -1,8 +1,6 @@
 import { ICellRendererParams } from "ag-grid-community";
 import { ITheme } from "@theme";
 import { CellRoot } from "../../../../adapters/cell/root/CellRoot";
-import { CellThemeAdapter } from "../../../../adapters/cell/theme/CellThemeAdapter";
-import { CellContainer } from "../../../../adapters/cell/container/CellContainer";
 import { EmptyRenderer } from "../../../../adapters/cell/empty-renderer/EmptyRenderer";
 import { RecordSaveIndicator } from "../record-save-indicator/RecordSaveIndicator";
 import { IRecordSaveIndicatorComponents } from "../record-save-indicator/components";
@@ -21,11 +19,7 @@ export const SaveIndicatorCell = (props: ISaveIndicatorCellProps) => {
     if (props.node.rowPinned) {
         return <EmptyRenderer {...props} />;
     }
-    return <CellRoot {...props}>
-        <CellThemeAdapter theme={props.theme}>
-            <CellContainer components={components.container}>
-                <RecordSaveIndicator components={components} />
-            </CellContainer>
-        </CellThemeAdapter>
+    return <CellRoot {...props} components={components}>
+        <RecordSaveIndicator components={components} />
     </CellRoot>;
 };

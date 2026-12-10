@@ -287,13 +287,9 @@ const SummaryCell = (props: IGridCellParams) => {
         return <Grid.Cell.EmptyRenderer {...props} />
     }
     return <Grid.Cell.Root {...props}>
-        <Grid.Cell.Theme>
-            <Grid.Cell.Container>
-                <Grid.Cell.Control>
-                    <RecordSummary record={props.data} />
-                </Grid.Cell.Control>
-            </Grid.Cell.Container>
-        </Grid.Cell.Theme>
+        <Grid.Cell.Control>
+            <RecordSummary record={props.data} />
+        </Grid.Cell.Control>
     </Grid.Cell.Root>
 }
 

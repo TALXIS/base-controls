@@ -82,13 +82,9 @@ const StoredCell = (props: IGridCellParams) => {
         return <Grid.Cell.EmptyRenderer {...props} />
     }
     return <Grid.Cell.Root {...props}>
-        <Grid.Cell.Theme>
-            <Grid.Cell.Container>
-                <Grid.Cell.Control>
-                    <ValuePills values={getStoredValues(props.data)} />
-                </Grid.Cell.Control>
-            </Grid.Cell.Container>
-        </Grid.Cell.Theme>
+        <Grid.Cell.Control>
+            <ValuePills values={getStoredValues(props.data)} />
+        </Grid.Cell.Control>
     </Grid.Cell.Root>
 }
 

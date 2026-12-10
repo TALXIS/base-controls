@@ -2,8 +2,6 @@ import { ICellRendererParams } from "ag-grid-community";
 import { IRecord } from "@talxis/client-libraries";
 import { ITheme } from "@theme";
 import { CellRoot } from "../../../../adapters/cell/root/CellRoot";
-import { CellThemeAdapter } from "../../../../adapters/cell/theme/CellThemeAdapter";
-import { CellContainer } from "../../../../adapters/cell/container/CellContainer";
 import { EmptyRenderer } from "../../../../adapters/cell/empty-renderer/EmptyRenderer";
 import { Checkbox } from "../../../row-selection/adapters/checkbox/Checkbox";
 import type { ICheckboxComponents } from "../../../row-selection/ui/checkbox";
@@ -28,13 +26,9 @@ export const SaveSelectionCell = (props: ISaveSelectionCellProps) => {
     if (props.node.rowPinned) {
         return <EmptyRenderer {...props} />;
     }
-    return <CellRoot {...props}>
-        <CellThemeAdapter theme={props.theme}>
-            <CellContainer components={components.container}>
-                <RecordSaveIndicator components={components}>
-                    <Checkbox components={components.checkbox} />
-                </RecordSaveIndicator>
-            </CellContainer>
-        </CellThemeAdapter>
+    return <CellRoot {...props} components={components}>
+        <RecordSaveIndicator components={components}>
+            <Checkbox components={components.checkbox} />
+        </RecordSaveIndicator>
     </CellRoot>;
 };

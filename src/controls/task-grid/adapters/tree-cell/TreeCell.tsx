@@ -38,21 +38,17 @@ export const TreeCell = (props: ITreeCellProps) => {
     }, [node]);
 
     return <Grid.Cell.Field record={record} name={props.colDef!.colId!}>
-        <Grid.Cell.Root {...props}>
-            <Grid.Cell.Theme>
-                <Grid.Cell.Container components={components.container}>
-                    <Grid.Cell.Loading components={components.loading}>
-                        <TaskGridUi.TreeCell.Indent level={isFlatList ? 0 : node.level} hasToggle={hasToggle || isFlatList} components={components.indent} />
-                        {hasToggle && <Grid.Grouping.Ui.Toggle isExpanded={!!node.expanded} expandText={labels.get('gridGrouping.expand')} collapseText={labels.get('gridGrouping.collapse')} onToggle={() => expansion.toggle(record.getRecordId())} components={components.toggle} />}
-                        <Grid.Cell.LockIcon components={components.lockIcon} />
-                        <Grid.Cell.Control components={components.control}>
-                            <Grid.Cell.ColumnControl components={components.columnControl} />
-                        </Grid.Cell.Control>
-                        <Grid.Cell.Commands components={components.commands} />
-                        <Grid.Cell.FieldError components={components.fieldError} />
-                    </Grid.Cell.Loading>
-                </Grid.Cell.Container>
-            </Grid.Cell.Theme>
+        <Grid.Cell.Root {...props} components={components}>
+            <Grid.Cell.Loading components={components.loading}>
+                <TaskGridUi.TreeCell.Indent level={isFlatList ? 0 : node.level} hasToggle={hasToggle || isFlatList} components={components.indent} />
+                {hasToggle && <Grid.Grouping.Ui.Toggle isExpanded={!!node.expanded} expandText={labels.get('gridGrouping.expand')} collapseText={labels.get('gridGrouping.collapse')} onToggle={() => expansion.toggle(record.getRecordId())} components={components.toggle} />}
+                <Grid.Cell.LockIcon components={components.lockIcon} />
+                <Grid.Cell.Control components={components.control}>
+                    <Grid.Cell.ColumnControl components={components.columnControl} />
+                </Grid.Cell.Control>
+                <Grid.Cell.Commands components={components.commands} />
+                <Grid.Cell.FieldError components={components.fieldError} />
+            </Grid.Cell.Loading>
         </Grid.Cell.Root>
     </Grid.Cell.Field>;
 };

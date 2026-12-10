@@ -5,7 +5,7 @@ import { IControlHostCell } from "@pcf";
 import type { IGrid } from "../../../runtime/grid";
 import { getColumnContext, IGridColumnContext } from "../../../runtime/columns/colDef";
 import { IGridCellCommands, IGridCellLoading } from "./Cells";
-import { CellTheme, ICellTheme } from "../theme/CellTheme";
+import { CellTheme, ICellTheme } from "./CellTheme";
 import { IGridField } from "../../../runtime/fields";
 import { GridControl, IGridControl } from "../control/GridControl";
 

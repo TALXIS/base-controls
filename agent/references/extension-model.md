@@ -105,13 +105,9 @@ When the control has no slot for what you need, such as a column that is not in 
 
 ```tsx
 const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
-    <Grid.Cell.Theme>
-        <Grid.Cell.Container>
-            <Grid.Cell.Loading>
-                <Grid.Cell.Control><WeightedValue /></Grid.Cell.Control>
-            </Grid.Cell.Loading>
-        </Grid.Cell.Container>
-    </Grid.Cell.Theme>
+    <Grid.Cell.Loading>
+        <Grid.Cell.Control><WeightedValue /></Grid.Cell.Control>
+    </Grid.Cell.Loading>
 </Grid.Cell.Root>
 
 const WeightedValue = () => {

@@ -5,15 +5,12 @@ import { CellRenderer } from './adapters/cell/renderer';
 import { EmptyRenderer } from './adapters/cell/empty-renderer';
 import { FieldRenderer } from './adapters/cell/field-renderer';
 import { CellRoot } from './adapters/cell/root';
-import { CellThemeAdapter } from './adapters/cell/theme';
-import { CellContainer } from './adapters/cell/container';
 import { CellLoading } from './adapters/cell/loading';
 import { FieldError } from './adapters/cell/field-error';
 import { LockIcon } from './adapters/cell/lock-icon';
 import { CellControl } from './adapters/cell/control';
 import { ColumnControl } from './adapters/cell/column-control';
 import { CellCommands } from './adapters/cell/commands';
-import { ResizeGrip } from './adapters/cell/resize-grip';
 import { CellField } from './adapters/cell/field';
 import { NestedRoot } from './adapters/cell/nested-root';
 import { LegacyNestedControl } from './adapters/cell/legacy-nested-control';
@@ -54,12 +51,8 @@ export const Grid = Object.assign(GridRoot, {
         EmptyRenderer,
         /** The cell of a record's column: bound to the field, and drawing what that field holds. */
         FieldRenderer,
-        /** What makes everything inside it one cell. */
+        /** The element a cell is drawn in: everything inside it belongs to one cell. */
         Root: CellRoot,
-        /** What a cell and everything drawn in it is drawn in. */
-        Theme: CellThemeAdapter,
-        /** The element and surface a cell's content is drawn on. */
-        Container: CellContainer,
         /** What stands in for the content it wraps while the cell waits. */
         Loading: CellLoading,
         /** What the cell says when the record refuses the value. */
@@ -72,8 +65,6 @@ export const Grid = Object.assign(GridRoot, {
         ColumnControl,
         /** What the cell offers to do. */
         Commands: CellCommands,
-        /** What a row is dragged taller by, around the cell that is dragged. */
-        ResizeGrip,
         /** What binds everything drawn inside it to one record's column. */
         Field: CellField,
         /** A root of its own so its handlers answer a key before the grid does. */

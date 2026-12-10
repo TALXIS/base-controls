@@ -13,7 +13,7 @@ export type { IGridServiceMap, IGridServiceRegistry, IGridDeferredService } from
 export type { ICells, ICellsEvents, IGridCellsRenderParameters, IGridCellHookParameters, IGridControlHookParameters, GridCellRow, GridCellRowHook, IGridCellRowResult, GridControlHook, IGridCellControl, GridCellThemeHook, IGridCellLoading, IGridCellCommands, GridCellCommandsHook, GridCellLoadingHook } from './adapters/cell/root/Cells';
 export type { ICell, ICellEvents } from './adapters/cell/root/Cell';
 export type { IFieldControl } from './adapters/cell/control/FieldControl';
-export type { ICellTheme } from './adapters/cell/theme/CellTheme';
+export type { ICellTheme } from './adapters/cell/root/CellTheme';
 export type { IGridControl } from './adapters/cell/control/GridControl';
 export type { IColumnHeaders, IColumnHeaderAdornment, IColumnMenuSection, GridColumnMenuSectionsHook, GridColumnHeaderThemeHook, GridColumnHeaderAdornmentsHook } from './adapters/column-header/root/ColumnHeaders';
 export type { IColumnHeader, IColumnHeaderEvents } from './adapters/column-header/root/ColumnHeader';
@@ -30,7 +30,6 @@ export type { ISettings } from './runtime/settings';
 export type { IKeyboard } from './runtime/keyboard';
 export type { IGridCellRendererComponents, IGridCellComponents } from './adapters/cell/renderer';
 export { useGridCell } from './adapters/cell/root';
-export { useIsInsideCellContainer } from './adapters/cell/container';
 export { hasResizeGrip } from './adapters/cell/resize-grip';
 export { useGridField } from './adapters/cell/field';
 export type { IHeaderRendererParameters } from './adapters/column-header/renderer';

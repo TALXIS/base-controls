@@ -314,10 +314,10 @@ Listeners on the grid, its objects and its modules die with the mount; the provi
 ### Parts (`Grid.*`)
 
 - `Grid.ClientSide`, `Grid.ServerSide`: the grid with its row model (see Components and row models).
-- `Grid.Cell`: `Renderer`, `EmptyRenderer`, `FieldRenderer`, `Root` (AG Grid params + `takesInput?`; outermost, cannot nest), `Theme` (`theme?`), `Container`, `Loading`, `LockIcon`, `Control`, `ColumnControl`, `Commands`, `FieldError`, `ResizeGrip`, `Field` (`{ record, name }`, binds `useGridField`), `NestedRoot`, `LegacyNestedControl`.
-  `Grid.Cell.Renderer` composes: `Root > Theme > [ResizeGrip] > Container > Loading > (LockIcon, Control > ColumnControl, Commands, FieldError)`. Provider columns use it wrapped in `Field`.
+- `Grid.Cell`: `Renderer`, `EmptyRenderer`, `FieldRenderer`, `Root` (AG Grid params + `takesInput?`, `theme?`, `components?: { container, resizeGrip }`; the themed element the cell is drawn in, with the resize grip on resizable columns outside pinned rows; outermost, cannot nest), `Loading`, `LockIcon`, `Control`, `ColumnControl`, `Commands`, `FieldError`, `Field` (`{ record, name }`, binds `useGridField`), `NestedRoot`, `LegacyNestedControl`.
+  `Grid.Cell.Renderer` composes: `Root > Loading > (LockIcon, Control > ColumnControl, Commands, FieldError)`. Provider columns use it wrapped in `Field`.
 - `Grid.ColumnHeader`: `Renderer`, `Root`, `Theme`, `Container`, `Prefix`, `Content`, `Label`, `RequiredMarker`, `Suffix`, `Menu` (sibling of `Container`). `Grid.Overlay.EmptyState`; `Grid.Row.{Loading, Error}`; `Grid.Surfaces`.
-- `Grid.Editing.Cell.Editor`: the editor cell (`Root takesInput > Theme > [ResizeGrip] > Container > Loading > Control > ColumnControl`); `Grid.Editing.Cell.FieldEditor` binds it to a field.
+- `Grid.Editing.Cell.Editor`: the editor cell (`Root takesInput > Loading > Control > ColumnControl`); `Grid.Editing.Cell.FieldEditor` binds it to a field.
 - Module cells (drawn by the modules; usable in your own renderers): `Grid.Grouping.Cell`, `Grid.Aggregation.AggregateCell`, `Grid.Aggregation.TotalCell`, `Grid.RowSelection.Cell`, `Grid.RowSelection.Header`, `Grid.Grouping.ExpansionHeader`, `Grid.Editing.RecordSaveIndicatorCell`, `Grid.Editing.RecordSaveSelectionCell`, `Grid.Editing.RecordLockIndicatorCell`; each takes `{ theme?, components? }`. Other module parts: `Grid.Grouping.Count`, `Grid.Aggregation.TotalValue`, `Grid.RowSelection.Checkbox`, `Grid.Filtering.{Callout, CalloutHost, DatasetColumnFiltering}`, `Grid.Editing.{RecordSaveIndicator, RecordLockIcon}`.
 - `Grid.ValueRenderer`: PCF-style control `{ context, parameters: IGridValueRendererParameters, className?, components? }`.
 - `Grid.Ui`: the plain UI, no grid behind it. `Grid.Ui.Cell.*`, `Grid.Ui.ColumnHeader.*`, `Grid.Ui.Row.*` mirror the adapters; `Grid.Ui.ValueRenderer` with `AffixIcon`, `Text`, `Link`, `Lookup`, `File`, `OptionSet` (+ `Option`). A module's plain UI is `Grid.<Module>.Ui` (`Grid.Grouping.Ui.Toggle`, `Grid.Filtering.Ui.Callout`, `Grid.Sorting.Ui.Icon`…).
@@ -479,8 +479,8 @@ Without a slot, `cells.hooks.control` sets the same parameter per cell: `result.
 
 **Column of your own (unbound)**
 ```tsx
-const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}><Grid.Cell.Theme><Grid.Cell.Container><Grid.Cell.Loading><Grid.Cell.Control>
-    <Weighted /></Grid.Cell.Control></Grid.Cell.Loading></Grid.Cell.Container></Grid.Cell.Theme></Grid.Cell.Root>;
+const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}><Grid.Cell.Loading><Grid.Cell.Control>
+    <Weighted /></Grid.Cell.Control></Grid.Cell.Loading></Grid.Cell.Root>;
 const Weighted = () => {
     const record = useGridCell().getRecord();
     const text = usePcfContext().formatting.formatCurrency(Number(record.getValue('value')) * Number(record.getValue('probability')) / 100, 2);

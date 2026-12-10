@@ -5,8 +5,6 @@ import { IAlignment } from "@core";
 import { IGridValueRenderer } from "../../../../adapters/value-renderer";
 import { CellField } from "../../../../adapters/cell/field/CellField";
 import { CellRoot } from "../../../../adapters/cell/root/CellRoot";
-import { CellThemeAdapter } from "../../../../adapters/cell/theme/CellThemeAdapter";
-import { CellContainer } from "../../../../adapters/cell/container/CellContainer";
 import { CellLoading } from "../../../../adapters/cell/loading/CellLoading";
 import { CellControl } from "../../../../adapters/cell/control/CellControl";
 import { ColumnControl } from "../../../../adapters/cell/column-control/ColumnControl";
@@ -37,17 +35,13 @@ export const AggregateCell = (props: IAggregateCellProps) => {
     };
 
     return <CellField record={record} name={aggregation.getAggregateValueColumnName(record, props.colDef!.colId!)}>
-        <CellRoot {...props}>
-            <CellThemeAdapter theme={props.theme}>
-                <CellContainer components={components.container}>
-                    <CellLoading components={components.loading}>
-                        <CellControl components={components.control}>
-                            <ColumnControl components={{ onRender: onRenderRightAligned }} />
-                        </CellControl>
-                        <CellCommands components={components.commands} />
-                    </CellLoading>
-                </CellContainer>
-            </CellThemeAdapter>
+        <CellRoot {...props} components={components}>
+            <CellLoading components={components.loading}>
+                <CellControl components={components.control}>
+                    <ColumnControl components={{ onRender: onRenderRightAligned }} />
+                </CellControl>
+                <CellCommands components={components.commands} />
+            </CellLoading>
         </CellRoot>
     </CellField>;
 };
