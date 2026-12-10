@@ -13,7 +13,7 @@ Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what the
 
 Scope:
 
-- one published package under its lasting name, with an entry point for each heavy family
+- one published package under its lasting name, `@talxis/frontend`, with entry points by kind
 - the source of every layer in this repository, the data layer included
 - layers and the public API enforced by checks
 - unit and component tests
@@ -40,7 +40,7 @@ Scope:
 Exit criteria:
 
 - an application made of a table, forms, views, commands, a sitemap and an app renders with no code of its own
-- a declaration the client does not support shows as a placeholder that names it
+- a declaration the frontend does not support shows as a placeholder that names it
 - one acceptance scenario passes in the first-party host and here, for every declaration both render
 - in the first-party host, the control of a column, a subgrid, the grid of a view and a form are each replaced by a
   binding, with no code in the application
@@ -69,7 +69,7 @@ Exit criteria:
 Scope:
 
 - the metadata provider over the metadata API of the reference platform
-- the transport against [platform-runtime](https://github.com/TALXIS/platform-runtime)
+- the transport against the backend, [TALXIS/backend](https://github.com/TALXIS/backend)
 - provider interfaces free of the wire shapes of the reference platform
 - following changes of metadata
 
@@ -78,7 +78,7 @@ Exit criteria:
 - with no network, a local host renders an application from solution source on disk, served by a local back end
 - a changed label, a moved field and an added view appear on the running screen within the budget, with the route,
   the record and unsaved input kept
-- the same application runs against the reference platform with no change in the client
+- the same application runs against the reference platform with no change in the frontend
 - a provider for a source that does not speak the protocol of the reference platform is added, and no composite, page
   or part of the shell changes
 
@@ -173,7 +173,7 @@ Exit criteria:
 
 | Repository | Relation |
 |---|---|
-| [TALXIS/platform-metadata](https://github.com/TALXIS/platform-metadata) | Declares what the client renders; validates it; serves it as effective metadata |
-| [TALXIS/platform-runtime](https://github.com/TALXIS/platform-runtime) | The back end of a local host: data API, metadata API, change feed |
-| [TALXIS/tools-testkit-ui](https://github.com/TALXIS/tools-testkit-ui) | Acceptance scenarios that run against every host |
+| [TALXIS/metadata](https://github.com/TALXIS/metadata) | Declares what the frontend renders; validates it; serves it as effective metadata |
+| [TALXIS/backend](https://github.com/TALXIS/backend) | The back end of a local host: data API, metadata API, change feed |
+| [TALXIS/testkit](https://github.com/TALXIS/testkit) | Acceptance scenarios that run against every host |
 | [TALXIS/lab](https://github.com/TALXIS/lab) | The end-to-end demonstration. Its checkpoints are where the exit criteria above are shown to hold together with the other repositories |

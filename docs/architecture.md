@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the intended structure of the client: its layers, what a host is, how declarations become
+This document describes the intended structure of the frontend: its layers, what a host is, how declarations become
 screens, how code extends them, and the look. The principles are in [direction.md](direction.md). The extension model
 of a single control, with its vocabulary (controller, module, part, service, hook, slot, surface, adapter), is in the
 guidance for agents that ships with the package and is not repeated here.
@@ -45,10 +45,10 @@ A host is the page a component runs in. It provides the context of the component
 | Host | Shell and pages | Host services | Back end |
 |---|---|---|---|
 | First-party host | Its own | Its own | The reference platform |
-| TALXIS host | From this repository | From this repository | The reference platform or platform-runtime, behind the deployment's own gateway |
+| TALXIS host | From this repository | From this repository | The reference platform or the backend, behind the deployment's own gateway |
 | Custom application | Its own layout, pages from this repository where wanted | From this repository | The same |
 | Hosted custom application | Its own layout, as a custom application | From this repository, mounted by the application | The reference platform, through the data client its host supplies |
-| Local host | From this repository | From this repository | platform-runtime on the same machine, or an in-memory provider |
+| Local host | From this repository | From this repository | The backend on the same machine, or an in-memory provider |
 | Test harness | None | From this repository, over an in-memory provider | None |
 
 - DO build the TALXIS host and the local host from the same shell, pages and host services. Such a host adds its
@@ -73,7 +73,7 @@ A host is the page a component runs in. It provides the context of the component
 
 ### Replacement in the first-party host
 
-The first-party host lets a control be bound where its own would be drawn. The client uses that to replace first-party
+The first-party host lets a control be bound where its own would be drawn. The frontend uses that to replace first-party
 parts one at a time, in an application that stays where it is.
 
 | Replaced | Bound as | Declared in | Vendor's documentation |
@@ -91,9 +91,9 @@ parts one at a time, in an application that stays where it is.
 - DO have a fallback where one exists: a control that the host will not open as a page is placed on a page the host
   does open
 
-- DO deliver the controls of the client as a solution as well, so that an environment registers them and a binding
+- DO deliver the controls of the frontend as a solution as well, so that an environment registers them and a binding
   can name them
-- DO make a replacement equal in behavior to what it replaces before it is offered, and better where the client's
+- DO make a replacement equal in behavior to what it replaces before it is offered, and better where the frontend's
   design differs. A difference is documented with the control
 - DO keep a replacement free of code in the application: the binding and its parameters are all there is
 - DO report, for an application, which parts are still first-party ones. When none are left, the application runs in the
@@ -129,7 +129,7 @@ parts one at a time, in an application that stays where it is.
 
 - DO resolve the control of a cell from the declaration: the control the form names, else the standard control of the
   column type. A cell without a column, such as a subgrid, a quick view or a web resource, is resolved the same way
-- DO render a declaration the client does not support as a visible placeholder that names it, and report it. Nothing
+- DO render a declaration the frontend does not support as a visible placeholder that names it, and report it. Nothing
   is dropped silently
 - DO keep one implementation of each renderer. Two generations of one composite coexist only for the length of a
   migration, and the older one is not exported
@@ -246,7 +246,7 @@ Rules that ship with the package and run in the consumer's build and in pull req
 | Layouts | A fixed set of shell layouts and page layouts, chosen by declaration |
 | Density | A property of the theme and of the user, not of a component |
 | Icons | One set, by name |
-| Texts | Through labels, in every language the client supports; a consumer adds or rewords a text, it does not edit a component |
+| Texts | Through labels, in every language the frontend supports; a consumer adds or rewords a text, it does not edit a component |
 | Accessibility | Keyboard, focus, contrast and screen reader support are properties of each component and are tested there |
 
 - DO make a component work on any surface and in a dark theme. A component assumes no background
@@ -260,9 +260,9 @@ Rules that ship with the package and run in the consumer's build and in pull req
   platform turns a query into FetchXML or OData and an answer into records, and nothing above it sees either
 - DO keep the provider interface free of any one protocol, so that a provider is written for an API of a customer, for
   a protocol of the project's own, or for a connector
-- CONSIDER a provider over connectors, where the host supplies them as a hosted custom application does. Data that
-  should obey the application's rules is better reached through the back end, which can present a remote source as a
-  table
+- DO provide a provider over the connector gateway of the planned connectors repository, usable in an application
+  that has nothing else of ours. Data that should obey the application's rules is better reached through the back end,
+  which can present a remote source as a table
 - DO provide an in-memory provider that answers the same query and metadata contract as every other provider, over
   sample records. Stories, tests and prototypes use it
 - DO provide a stand-in for the protocol of the reference platform beneath its provider: it evaluates FetchXML and
@@ -272,17 +272,17 @@ Rules that ship with the package and run in the consumer's build and in pull req
   platform; one that uses a composed service of a deployment is an optimization with the same results
 - DO cache metadata by version and refetch what changed when the back end reports a change. A running screen keeps
   its route, its record and its unsaved input
-- DO NOT keep a second description of tables, forms or views in the client. Sample data is data; it comes in the
+- DO NOT keep a second description of tables, forms or views in the frontend. Sample data is data; it comes in the
   format the data migration tools use
 
-What the client asks of a back end is listed, request by request, in the reference of
-[platform-runtime](https://github.com/TALXIS/platform-runtime).
+What the frontend asks of a back end is listed, request by request, in the reference of
+[TALXIS/backend](https://github.com/TALXIS/backend).
 
 ## Logic on a screen
 
 | Kind | Standing |
 |---|---|
-| Constraints on data: what is valid, allowed and required of every caller | Declared in metadata and enforced by the back end. The client shows them and may check early |
+| Constraints on data: what is valid, allowed and required of every caller | Declared in metadata and enforced by the back end. The frontend shows them and may check early |
 | Behavior of a form: visible, read-only, default, required on the form | Rendered from metadata. The reference platform applies these on a form only; one that must hold for every caller is declared as a constraint |
 | Command rules | Evaluated by the command bar from their definitions |
 | Form scripts and command scripts | Loaded and run for compatibility, with the form context. The last choice for new work |
@@ -299,15 +299,18 @@ A person at a screen is one caller among several.
   availability, views with their columns
 - DO give every field, command, tab and view a stable address taken from the metadata, present in the rendered
   page, for tests and for agents
-- DO keep the step bindings of [TALXIS/tools-testkit-ui](https://github.com/TALXIS/tools-testkit-ui) passing against
+- DO keep the step bindings of [TALXIS/testkit](https://github.com/TALXIS/testkit) passing against
   every host. A scenario written once runs on all of them
 - CONSIDER rendering the same declarations in a conversation: a form as questions, a view as a result, a command as
   an action. The application contract of the kernel is the source, not the screen
 
 ## Packaging
 
-- DO publish one package. Entry points: the base for fields and forms, and one for each heavy or separately licensed
-  family such as the grid, the gantt and the maps
+- DO publish one package, `@talxis/frontend`. Entry points by kind: the root for the provider stack, theme and
+  labels; `fields`, `ui`, `data`, `pages`, `shell`, `host`, `pcf` and `testing`; one path for each composite under
+  `composites/<name>`, with an engine or separately licensed module one level below it, such as
+  `composites/grid/enterprise`. A provider has its own path under `data/<provider>`
+- DO make the first level a fixed list. A new control or provider adds a path below it, never a new key
 - DO take React and the design system as peers, in the versions the hosts supply
 - DO keep the source of every layer in this repository. Nothing is consumed as a prebuilt archive
 - DO ship the guidance for agents, the lint rules and the label resources in the package

@@ -1,8 +1,8 @@
 # Direction
 
 This document states the purpose of the repository, what it owns, its principles and the checklist for reviewing a
-change. It describes the intended design; what is implemented is in the code and the issue tracker. The name of the
-package is expected to change. Nothing here depends on it; the text says "the client".
+change. It describes the intended design; what is implemented is in the code and the issue tracker. The repository is
+to be renamed `frontend`, and the package `@talxis/frontend`; the text says "the frontend".
 
 - DO read this document before starting work on an issue or a pull request
 
@@ -12,15 +12,15 @@ package is expected to change. Nothing here depends on it; the text says "the cl
 | [roadmap.md](roadmap.md) | Milestones in order |
 | [gaps.md](gaps.md) | What the design asks for and the code does not do |
 
-The client is one of three parts. The other two come first where they overlap.
+The frontend is one of three parts. The other two come first where they overlap.
 
 | Part | Repository | Subject |
 |---|---|---|
-| Kernel | [TALXIS/platform-metadata](https://github.com/TALXIS/platform-metadata) | What solutions mean: components, layers, effective metadata, validation |
-| Back end | [TALXIS/platform-runtime](https://github.com/TALXIS/platform-runtime) | The data API and the metadata API over the wire, compatible with the reference platform |
-| Client | this repository | Rendering an application from its metadata, and the components for everything beyond |
+| Kernel | [TALXIS/metadata](https://github.com/TALXIS/metadata) | What solutions mean: components, layers, effective metadata, validation |
+| Backend | [TALXIS/backend](https://github.com/TALXIS/backend) | The data API and the metadata API over the wire, compatible with the reference platform |
+| Frontend | this repository | Rendering an application from its metadata, and the components for everything beyond |
 
-The back end and the client together are the runtime: what an application is deployed to and does not modify, the
+The backend and the frontend together are the runtime: what an application is deployed to and does not modify, the
 code a platform provides to run it. An application is the metadata and, where needed, the code in its own repository.
 It reaches the runtime through declarations and the levels of extension, and changes nothing in it.
 
@@ -34,7 +34,7 @@ format, a protocol or an identifier has to be exact. Elsewhere the documents use
 
 | Term | Stands for |
 |---|---|
-| Reference platform | Microsoft Dataverse with its solution framework: the declarations, the data API and the metadata API the client is compatible with |
+| Reference platform | Microsoft Dataverse with its solution framework: the declarations, the data API and the metadata API the frontend is compatible with |
 | First-party host | The host of model-driven applications that Microsoft ships, the Unified Interface |
 | Component contract | The Power Apps component framework (PCF): the lifecycle, the manifest and the context of a control |
 | Client API | The Xrm client API that scripts and controls call |
@@ -42,7 +42,7 @@ format, a protocol or an identifier has to be exact. Elsewhere the documents use
 
 ## Purpose
 
-The client renders an application from its metadata, and is the set of components from which anything
+The frontend renders an application from its metadata, and is the set of components from which anything
 the metadata cannot express is built.
 
 | Subject | Decision |
@@ -68,7 +68,7 @@ The same description serves callers that never open a screen: an API client, an 
 
 ## Rationale for declarations
 
-React makes a screen quick to write, and a coding agent makes it quicker. This section says why the client still puts
+React makes a screen quick to write, and a coding agent makes it quicker. This section says why the frontend still puts
 a declaration first and code second. It is the part of this document most open to argument, so it is long.
 
 ### A program and a description
@@ -120,7 +120,7 @@ with a schema. From then on applications declare it, and composition stays for t
 The reasons for keeping FormXml, saved queries and sitemaps do not depend on how the formats are designed:
 
 - the applications that exist are written in them and run today
-- the first-party host renders them, so an application adopts the client one control at a time and can leave the same
+- the first-party host renders them, so an application adopts the frontend one control at a time and can leave the same
   way
 - validation, layering, deployment, tools and people for them exist
 - a second format for a form means two forms
@@ -129,7 +129,7 @@ Their formats stay at the edge. A reader turns FormXml into the typed definition
 component handles XML. The same holds for the client API and the Web API: they are supported in full at the edge and
 kept out of everything else, so that a protocol the project controls can be added later ([principle
 4](#4-external-contracts-at-the-edge)). Where the reference platform declares nothing, for a task plan, a map or the
-setup of a list, the client defines the declaration, as a component type of the kernel's open meta model.
+setup of a list, the frontend defines the declaration, as a component type of the kernel's open meta model.
 
 ### Work done by agents
 
@@ -142,28 +142,29 @@ agent to the first and require a decision for the second.
 
 | Concern | Owner |
 |---|---|
-| Field controls, forms, grids and other dataset controls, the command bar | client |
-| Pages: form, view, dialog, dashboard, a control as a page | client |
-| Shell: layout, navigation from the sitemap, app switching, notifications, panels | client |
-| Host services: the context of the component contract and the client API over a back end, loading of controls and scripts, routing | client |
-| The look: tokens, themes, density, layouts | client |
-| Data access in the browser: records, datasets, providers, building FetchXML, formatting | client |
-| Reading metadata in the browser, through one provider interface | client |
-| Guardrails for code that extends the client: public API, lint rules, guidance for agents | client |
+| Field controls, forms, grids and other dataset controls, the command bar | frontend |
+| Pages: form, view, dialog, dashboard, a control as a page | frontend |
+| Shell: layout, navigation from the sitemap, app switching, notifications, panels | frontend |
+| Host services: the context of the component contract and the client API over a back end, loading of controls and scripts, routing | frontend |
+| The look: tokens, themes, density, layouts | frontend |
+| Data access in the browser: records, datasets, providers, building FetchXML, formatting | frontend |
+| Reading metadata in the browser, through one provider interface | frontend |
+| Guardrails for code that extends the frontend: public API, lint rules, guidance for agents | frontend |
+| The TALXIS host: shell, pages and host services assembled into one application, deployable as a static web app | frontend |
 | Forms, views, sitemaps, apps, commands and themes as components; their validation, layering and merge | kernel |
 | Declared rules that hold for every caller, and the application contract | kernel declares, back end enforces |
-| The data API, the metadata API over the wire, security, sign-in, files | back end: the reference platform or platform-runtime |
+| The data API, the metadata API over the wire, security, sign-in, files | back end: the reference platform or the backend |
 | One deployment of a host: its addresses, identity provider and tenant settings | the application that deploys it |
 | Scaffolding, command line, design and prototype tools | their own repositories |
-| Acceptance test bindings | [TALXIS/tools-testkit-ui](https://github.com/TALXIS/tools-testkit-ui) |
+| Acceptance test bindings | [TALXIS/testkit](https://github.com/TALXIS/testkit) |
 
 Three rules follow from the table.
 
 - DO render in this repository only. A tool that shows an application, a prototype included, uses the shell and the
   components from here and contains no renderer of its own
 - DO reach data and metadata through host services. A component contains no address, no token and no HTTP request
-- DO NOT put into the client a rule that an API client or an agent would have to obey as well. It is declared in the
-  metadata and enforced by the back end; the client shows it
+- DO NOT put into the frontend a rule that an API client or an agent would have to obey as well. It is declared in the
+  metadata and enforced by the back end; the frontend shows it
 
 ## Principles
 
@@ -188,7 +189,7 @@ Test: an application made only of solution components renders completely, in eve
 
 ### 2. One look
 
-The client prescribes how an application looks, without exception.
+The frontend prescribes how an application looks, without exception.
 
 - DO draw the same thing the same way on every screen, in every application and in every host
 - DO take every color, size, space and font from tokens. A component has no literal of its own
@@ -275,7 +276,7 @@ Test: for any screen, the level of each of its parts can be listed by a tool.
   misleads
 - DO make every field control and every composite bindable in the first-party host in place of the first-party ones:
   for a column, for a subgrid or a view, for a form, for a page
-- DO let an application that runs in the first-party host adopt the client one binding at a time. A replacement is a
+- DO let an application that runs in the first-party host adopt the frontend one binding at a time. A replacement is a
   control binding in the metadata, level 2, and is undone the same way
 - DO NOT require a move to another host for the use of a component
 - DO use what the first-party host makes possible, whether its vendor documents it or not, and mark where the
@@ -290,13 +291,15 @@ with every replaceable part replaced looks and behaves as it does in the TALXIS 
 ### 7. Any back end
 
 - DO reach a back end through a data provider and a metadata provider. The first ones speak the data API and the
-  metadata API of the reference platform, which the reference platform and platform-runtime both answer
-- DO run unchanged against the reference platform, against platform-runtime and against an in-memory provider with
+  metadata API of the reference platform, which the reference platform and the backend both answer
+- DO run unchanged against the reference platform, against the backend and against an in-memory provider with
   sample data
 - DO read metadata through one provider interface. A service that composes metadata for one host is an optimization
   behind that interface, not the contract
-- CONSIDER providers for other sources: a protocol of the project's own, an API of a customer, a connector where the
-  host supplies connectors as a hosted custom application does. A rule on such data is still the back end's to enforce
+- DO offer a provider over the connector gateway of the planned connectors repository, so that an application reads
+  and writes another system's data with no back end of ours. What a caller may do is decided in the gateway
+- CONSIDER providers for other sources: a protocol of the project's own, an API of a customer. A rule on such data is
+  still the back end's to enforce
 - DO NOT parse solution files, merge layers or validate declarations in the browser. A form arrives from the API as
   the kernel resolved it
 - DO follow changes: when the metadata changes, a running application refetches the changed components and keeps the
@@ -323,13 +326,13 @@ Test: what a user can do on a screen can be listed and done without the screen.
 
 ### 9. Use by agents
 
-Most code that uses the client will be written by coding agents.
+Most code that uses the frontend will be written by coding agents.
 
 - DO keep a public API that is small, typed, documented with a runnable example for each entry and stable across
   minor versions
 - DO offer each composite at more than one tier: a strict one that takes a definition and switches, and a free one
   that exposes its parts. Guidance and tooling for agents point at the strict tier
-- DO check code that extends the client with lint rules that ship with it: public entry points only, no styling past
+- DO check code that extends the frontend with lint rules that ship with it: public entry points only, no styling past
   the tokens, no global access, no data access past the host
 - DO make a bypass explicit and visible in review. Code that bypasses a check is outside what the vendor supports on
   upgrade
@@ -347,6 +350,8 @@ screen, it produces a change to a declaration.
 - DO ship one package with one version. Entry points separate what an application pays for; layers separate what
   code may know
 - DO put a heavy or separately licensed dependency behind its own entry point
+- DO name entry points by kind, not by control: fields, composites, data, ui, pages, shell, host, pcf, testing. A
+  composite has one path under `composites/`, and a new control adds no entry point at the first level
 - DO enforce the layers by a check: a lower layer never imports a higher one
 - DO NOT split a package to express a boundary. A second package is justified by a different license, a different
   release cadence or a consumer that must not receive the rest
@@ -357,10 +362,10 @@ Test: an application that uses only field controls loads no grid, no chart and n
 ### 11. Operation
 
 - DO prefer the application with fewer customizations. It is cheaper to run, to support and to upgrade
-- DO let an application take a new version of the client without a change to its metadata
+- DO let an application take a new version of the frontend without a change to its metadata
 - DO version by the public API. A breaking change comes with the rewrite for consumers, preferably automated
 - DO NOT generate a project into a customer's repository for what the shell can render from metadata
-- DO NOT let an application modify the runtime: no patched copy of the client, no import past the public API, no
+- DO NOT let an application modify the runtime: no patched copy of the frontend, no import past the public API, no
   change to the shell. It gets a fix or a feature by taking a new version
 
 Test: an application at level 1 or 2 moves to a new version with no work.
