@@ -20,13 +20,13 @@ export interface IZoomSliderProps {
 export const ZoomSlider = (props: IZoomSliderProps) => {
     const datasetControl = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
-    const [gantt, setGantt] = useState<IGantt | undefined>(() => datasetControl.parts.find('gantt'));
+    const [gantt, setGantt] = useState<IGantt | undefined>(() => datasetControl.controls.find('gantt'));
     const zooming = gantt?.isChartReady() ? gantt.zooming : undefined;
     const { rerender } = useRerender();
     const labels = useLabels(GANTT_LABELS);
 
     //the header renders before the body that holds the Gantt
-    useEffect(() => datasetControl.parts.observe('gantt', gantt => {
+    useEffect(() => datasetControl.controls.observe('gantt', gantt => {
         setGantt(gantt);
         return () => setGantt(undefined);
     }), []);

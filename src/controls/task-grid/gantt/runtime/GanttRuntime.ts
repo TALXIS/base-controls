@@ -140,7 +140,7 @@ export class GanttRuntime extends Runtime<IRuntimePartMap, IGanttModuleMap, IGan
 
     /** Draws the chart into the container once the grid beside it is ready. */
     public mount(container: HTMLElement): void {
-        this._unsubscribes.push(this._datasetControl.parts.observe('grid', grid => {
+        this._unsubscribes.push(this._datasetControl.controls.observe('grid', grid => {
             const taskGrid = grid as IGrid<ITaskGridServiceMap>;
             return taskGrid.services.observe('gridApi', gridApi => {
                 if (!this.services.has('chart')) {

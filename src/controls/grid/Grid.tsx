@@ -4,9 +4,9 @@ import { AgGridReact } from "ag-grid-react";
 import { IRecord } from "@talxis/client-libraries";
 
 import { useDatasetControl } from "@controls/dataset-control/adapters/root";
-import { RuntimeHost, useProvidePart, useRuntime } from "@controls/runtime-host";
+import { RuntimeHost, useRuntime } from "@controls/runtime-host";
 import { BaseControls, usePcfContext } from "@pcf";
-import { getClassNames, useControlStateStore, useLatest } from "@core";
+import { getClassNames, useControlStateStore, useLatest, useProvideService } from "@core";
 import { useLabelsService } from "@labels";
 import { defineBaseControl } from "@fields";
 import { IGridProps } from "./interfaces";
@@ -54,7 +54,7 @@ export const GridRoot = (props: IGridProps) => {
 const GridMount = (props: IGridProps) => {
     const runtime = useRuntime<GridRuntime>();
     //provided before AG Grid reads its initial options below, so the control's modules add to them
-    useProvidePart(useDatasetControl(), 'grid', () => runtime);
+    useProvideService(useDatasetControl().controls, 'grid', runtime);
     const settings = runtime.settings;
     const rowHeight = settings.getDefaultRowHeight();
     const maxVisibleRows = settings.getMaxVisibleRows();

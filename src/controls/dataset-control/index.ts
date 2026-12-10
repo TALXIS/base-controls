@@ -11,7 +11,7 @@ export type { ITalxisUserQueriesModuleParameters, IDataverseUserQueriesModulePar
 export type { IUserQueriesModule, IUserQueriesStore, IUserQueryListItem, IUserQueryColumn, IUserQueryView, IUserQuerySavedValueMap, IUserQueriesModuleParameters, UserQueries, IUserQueriesNamespace, IUserQueriesParts, IUserQueriesProps, IUserQueriesComponents, IUserQueriesUi } from './modules/user-queries';
 export type { IDatasetControlSurface, IDatasetControlHooks, DatasetControlSurfacesHook } from './runtime/interfaces';
 export type {
-    IDatasetControl, IDatasetControlPartMap, IDatasetControlStore, IDatasetControlSingleViewStore, IDatasetControlViewsStore,
+    IDatasetControl, IDatasetControlPartMap, IDatasetControlServiceMap, IDatasetControlControlMap, IDatasetControlStore, IDatasetControlSingleViewStore, IDatasetControlViewsStore,
     IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewControl, IDatasetControlResolvedView, IDatasetControlViewGroup, IDatasetControlProviderState, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlModuleLocator,
 } from './runtime';
 export { useDatasetControl, useDatasetControlModule, useDataProvider, useDataProviderEvents } from './adapters/root';

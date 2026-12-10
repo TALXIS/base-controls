@@ -33,8 +33,8 @@ export class SplitSync {
         const datasetControl = this._taskRuntime.datasetControl;
         this._removers = [
             datasetControl.modules.observe('userQueries', userQueries => userQueries.saveWithView('ganttSplitSize', () => this._state.get<number>(GANTT_SIZE_STATE_KEY))),
-            datasetControl.parts.observe('grid', this._onGridAvailable),
-            datasetControl.parts.observe('gantt', this._onGanttAvailable),
+            datasetControl.controls.observe('grid', this._onGridAvailable),
+            datasetControl.controls.observe('gantt', this._onGanttAvailable),
         ];
     }
 

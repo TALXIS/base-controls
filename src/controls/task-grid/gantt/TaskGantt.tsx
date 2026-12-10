@@ -1,11 +1,11 @@
 import { useTheme } from "@theme";
-import { Fragment, useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
 import type { Dayjs } from "dayjs";
 import { useControlStateStore, useEventEmitter, useLatest, useRerender } from "@core";
 import { useLabelsService } from "@labels";
 import { useDatasetControl } from "@controls/dataset-control/adapters/root";
-import { RuntimeHost, useProvidePart, useRuntime } from "@controls/runtime-host";
+import { RuntimeHost, useRuntime } from "@controls/runtime-host";
 import { useTaskRuntime } from "../adapters/dataset-control/context";
 import { GanttRuntime } from "./runtime";
 import { GanttContext } from "./context";
@@ -61,9 +61,10 @@ export const TaskGanttRoot = (props: ITaskGanttProps) => {
 
 /** One mount of the Gantt: the chart, drawn once its modules have loaded. */
 const GanttMount = (props: ITaskGanttProps) => {
-    const runtime = useRuntime<GanttRuntime>();
-    //the header's zoom slider observes it
-    const gantt = useProvidePart(useDatasetControl(), 'gantt', () => runtime, { afterCommit: true });
+    const gantt = useRuntime<GanttRuntime>();
+    const datasetControl = useDatasetControl();
+    //after the commit: the header's zoom slider sets its state when the Gantt arrives
+    useLayoutEffect(() => datasetControl.controls.provide('gantt', gantt), []);
     const containerRef = useRef<HTMLDivElement>(null);
     const theme = useTheme();
     const { rerender } = useRerender();

@@ -13,7 +13,7 @@ export const SkeletonLayer = (props: ISkeletonLayerProps) => {
     const gantt = useGantt();
     const [grid, setGrid] = useState<IGrid>();
 
-    useEffect(() => gantt.getTaskRuntime().datasetControl.parts.observe('grid', grid => grid.services.observe('gridApi', () => {
+    useEffect(() => gantt.getTaskRuntime().datasetControl.controls.observe('grid', grid => grid.services.observe('gridApi', () => {
         setGrid(grid);
         return () => setGrid(undefined);
     })), []);

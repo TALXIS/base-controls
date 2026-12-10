@@ -108,7 +108,7 @@ declare module "@controls/dataset-control/modules/user-queries/interfaces" {
 }
 
 declare module "@controls/dataset-control/runtime/interfaces" {
-    interface IDatasetControlPartMap {
+    interface IDatasetControlControlMap {
         /** The `TaskGantt` in the body, while one is drawn. */
         gantt: IGantt;
     }

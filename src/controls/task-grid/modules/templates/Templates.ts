@@ -78,7 +78,7 @@ export class Templates implements ITemplates {
         this._store = parameters.createStore(taskRuntime);
         taskRuntime.datasetControl.ribbon.hooks.commands.add(this._addCommands, TASK_GRID_PRIORITY.templates);
         taskRuntime.hooks.ribbonCommandUi.add(this._onRibbonCommandUi, HOOK_PRIORITY.module);
-        taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
+        taskRuntime.datasetControl.controls.observe('grid', this._onGridAvailable);
     }
 
     private get _labels(): LabelsOf<typeof TEMPLATES_LABELS> {

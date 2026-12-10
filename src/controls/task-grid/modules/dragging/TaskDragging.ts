@@ -68,7 +68,7 @@ export class TaskDragging implements ITaskDragging {
 
     constructor(taskRuntime: ITaskRuntime) {
         this._taskRuntime = taskRuntime;
-        taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
+        taskRuntime.datasetControl.controls.observe('grid', this._onGridAvailable);
     }
 
     private _onGridAvailable = (taskGrid: IGrid): (() => void) => {

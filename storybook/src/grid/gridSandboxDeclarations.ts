@@ -3826,8 +3826,11 @@ interface IPageSizeSwitcher {
 }
 
 /** The parts rendered inside the control, each there only while it is rendered. */
-interface IDatasetControlPartMap extends IRuntimePartMap {
-    /** The grid in the body, while it is rendered. */
+interface IDatasetControlPartMap extends IRuntimePartMap { }
+
+/** The controls drawn inside the control, by key; each control adds its own entry. */
+interface IDatasetControlControlMap {
+    /** The grid in the body, while one is drawn. */
     grid: IGrid;
 }
 
@@ -3880,6 +3883,8 @@ interface IDatasetControl<TData = unknown> extends IRuntime {
     };
     /** What the control provides by key; observe provider to reach it before its first page loads. */
     readonly services: IServiceRegistry<{ provider: IDataProvider }>;
+    /** The controls drawn inside the control, such as the grid; each is there only while it is drawn. */
+    readonly controls: IServiceRegistry<IDatasetControlControlMap>;
     /** The provider shown; throws until onLoad has handed it over, so read it from onReady on. */
     readonly provider: IDataProvider;
     /** The store onLoad returned; throws until it has returned, so read it from onReady on. */
@@ -5229,7 +5234,7 @@ declare const useTaskTooltip: () => {
 };
 /** The dependency a link tooltip part is drawn for. */
 declare const useLinkTooltip: () => { gantt: IGantt; dependency: ITaskDependency; predecessor?: IRecord; successor?: IRecord; target: { x: number; y: number } };
-interface IDatasetControlPartMap {
+interface IDatasetControlControlMap {
     /** The TaskGantt in the body, while one is drawn. */
     gantt: IGantt;
 }

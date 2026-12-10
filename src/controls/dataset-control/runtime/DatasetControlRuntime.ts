@@ -1,9 +1,9 @@
 import type { ITheme } from "@fluentui/react";
 import { IAvailableRelatedColumn, IColumn, IDataProvider, IInternalDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import { HookRegistry, IStateStore, Runtime, ServiceRegistry } from "@core";
+import { HookRegistry, IServiceRegistry, IStateStore, Runtime, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import type { IDatasetControlProps } from "../DatasetControl";
-import { DatasetControlSurfacesHook, IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn, IDatasetControlSurface } from "./interfaces";
+import { DatasetControlSurfacesHook, IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlControlMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn, IDatasetControlSurface } from "./interfaces";
 import { toScopedColumn } from "../adapters/edit-columns/toScopedColumn";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 import { DatasetControlState } from "./DatasetControlState";
@@ -30,6 +30,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         surfaces: new HookRegistry<DatasetControlSurfacesHook>(),
     };
     private _services = new ServiceRegistry<IDatasetControlServiceMap>();
+    private _controls = new ServiceRegistry<IDatasetControlControlMap>();
     public readonly viewSwitcher: IViewSwitcher;
     public readonly ribbon: IDatasetControlRibbon;
     public readonly quickFind: IQuickFind;
@@ -65,6 +66,10 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
 
     public get services(): IDatasetControlServiceRegistry {
         return this._services;
+    }
+
+    public get controls(): IServiceRegistry<IDatasetControlControlMap> {
+        return this._controls;
     }
 
     public get provider(): IDataProvider {
@@ -130,6 +135,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
             this._state.save(this._provider, this._viewId);
             this._releaseProvider(this._provider);
         }
+        this._controls.destroy();
         this._services.destroy();
     }
 

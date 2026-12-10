@@ -145,7 +145,7 @@ export class TaskRuntime implements ITaskRuntime {
         if (!record) {
             return true;
         }
-        const locks = this._datasetControl.parts.find('grid')?.modules.find('editing')?.locks;
+        const locks = this._datasetControl.controls.find('grid')?.modules.find('editing')?.locks;
         return locks ? locks.isRowLocked(record) : !this.isEditingEnabled() || !record.isActive();
     }
 

@@ -130,7 +130,7 @@ export class Dependencies implements IDependencies {
             errorMessage: () => this._labels.get('dependencies.loadDependenciesFailed'),
         });
         taskRuntime.services.observe('provider', this._onProviderAvailable);
-        taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
+        taskRuntime.datasetControl.controls.observe('grid', this._onGridAvailable);
         taskRuntime.savingChains.hooks.links.add(this._addDependencyLinks, HOOK_PRIORITY.module);
     }
 

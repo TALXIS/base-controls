@@ -110,6 +110,8 @@ export interface IDatasetControl<TData = unknown> extends IRuntime {
     readonly hooks: IDatasetControlHooks;
     /** What the control provides by key; observe `provider` to reach it before its first page loads. */
     readonly services: IDatasetControlServiceRegistry;
+    /** The controls drawn inside the control, such as the grid; each is there only while it is drawn. */
+    readonly controls: IServiceRegistry<IDatasetControlControlMap>;
     /** The provider shown; throws until `onLoad` has handed it over, so read it from `onReady` on. */
     readonly provider: IDataProvider;
     /** The store `onLoad` returned; throws until it has returned, so read it from `onReady` on. */
@@ -142,3 +144,6 @@ export interface IDatasetControlServiceMap {
 }
 
 export type IDatasetControlServiceRegistry = IServiceRegistry<IDatasetControlServiceMap>;
+
+/** The controls drawn inside the control, by key; each control adds its own entry. */
+export interface IDatasetControlControlMap { }

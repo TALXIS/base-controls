@@ -80,7 +80,7 @@ export interface IGrid<TServices extends IGridServiceMap = IGridServiceMap> exte
 }
 
 declare module "@controls/dataset-control/runtime/interfaces" {
-    interface IDatasetControlPartMap {
+    interface IDatasetControlControlMap {
         /** The Grid in the body, while one is drawn. */
         grid: IGrid;
     }

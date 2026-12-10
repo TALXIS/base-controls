@@ -76,7 +76,7 @@ export class TaskChecklist implements ITaskChecklist {
             errorMessage: () => this._labels.get('taskChecklist.loadChecklistFailed'),
         });
         taskRuntime.services.observe('provider', this._onProviderAvailable);
-        taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
+        taskRuntime.datasetControl.controls.observe('grid', this._onGridAvailable);
     }
 
     private get _labels(): LabelsOf<typeof TASK_CHECKLIST_LABELS> {

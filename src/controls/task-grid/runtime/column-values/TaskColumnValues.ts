@@ -28,7 +28,7 @@ export class TaskColumnValues {
     constructor(parameters: ITaskColumnValuesParameters) {
         this._parameters = parameters;
         parameters.taskRuntime.services.observe('provider', this._onProviderAvailable);
-        parameters.taskRuntime.datasetControl.parts.observe('grid', this._onGridAvailable);
+        parameters.taskRuntime.datasetControl.controls.observe('grid', this._onGridAvailable);
     }
 
     public isLoading(): boolean {
