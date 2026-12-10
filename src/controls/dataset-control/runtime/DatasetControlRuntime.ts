@@ -1,6 +1,6 @@
 import type { ITheme } from "@fluentui/react";
 import { IAvailableRelatedColumn, IColumn, IDataProvider, IInternalDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import { HookRegistry, IStateStore, Runtime, ServiceRegistry, IRuntimeNotifications } from "@core";
+import { HookRegistry, IStateStore, Runtime, ServiceRegistry } from "@core";
 import { ILabels, ILabelSet, Labels, LabelsService } from "@labels";
 import type { IDatasetControlProps } from "../DatasetControl";
 import { DatasetControlSurfacesHook, IDatasetControl, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlPartMap, IDatasetControlServiceRegistry, IDatasetControlServiceMap, IDatasetControlView, IDatasetControlResolvedView, IDatasetControlViewColumn, IDatasetControlSurface } from "./interfaces";
@@ -193,7 +193,7 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
                 return;
             }
             this._provider = provider;
-            this._stopProviderNotifications = this.parts.observe('notifications', notifications => this._attachProviderError(provider, notifications));
+            this._stopProviderNotifications = this._attachProviderError(provider);
             this._viewId = viewId;
             this._state.setViewId(viewId);
         }
@@ -257,7 +257,8 @@ export class DatasetControlRuntime extends Runtime<IDatasetControlPartMap, IData
         return (this._views.find(view => view.requested) ?? this._views.find(view => view.default) ?? firstUserView ?? this._views[0])?.id;
     }
 
-    private _attachProviderError(provider: IDataProvider, notifications: IRuntimeNotifications): () => void {
+    private _attachProviderError(provider: IDataProvider): () => void {
+        const notifications = this.notifications;
         const showError = () => {
             if (provider.isError()) {
                 notifications.add({ text: this._escape(provider.getErrorMessage()), level: 'ERROR', id: PROVIDER_ERROR_NOTIFICATION_ID });

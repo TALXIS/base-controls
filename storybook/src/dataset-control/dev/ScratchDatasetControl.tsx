@@ -50,7 +50,7 @@ export const ScratchDatasetControl = (props: IScratchDatasetControlProps) => {
     const onSetup = (control: IDatasetControl) => {
         Object.assign(window, { datasetControl: control })
         if (props.overrideSlots) {
-            control.parts.observe('notifications', notifications => notifications.add({ text: 'Deals sync nightly.', level: 'INFO' }))
+            control.notifications.add({ text: 'Deals sync nightly.', level: 'INFO' })
         }
     }
 

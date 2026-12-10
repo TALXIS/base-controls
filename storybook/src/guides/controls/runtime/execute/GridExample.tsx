@@ -40,8 +40,7 @@ const PackButton = () => {
     return <PrimaryButton text={orders.length === 0 ? 'Pack orders' : `Pack ${count}`} iconProps={{ iconName: 'Package' }} disabled={orders.length === 0} onClick={onClick} />
 }
 
-const onSetup = (control: IDatasetControl) => control.parts.observe('notifications', notifications =>
-    notifications.add({ id: 'courier', level: 'INFO', text: 'The courier collects packed orders at 14:00.' }))
+const onSetup = (control: IDatasetControl) => control.notifications.add({ id: 'courier', level: 'INFO', text: 'The courier collects packed orders at 14:00.' })
 
 const GridExample = () => <DatasetControl.Root onSetup={onSetup} onLoad={async () => ({ provider: createOrdersProvider() })}>
     <DatasetControl.Header>

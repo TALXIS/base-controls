@@ -3571,7 +3571,7 @@ interface IRuntimeNotifications {
     getMessages(): INotificationMessage[];
 }
 
-/** The notifications part as RuntimeNotificationBar makes it. */
+/** The messages a runtime's notification bar shows. */
 declare class RuntimeNotifications implements IRuntimeNotifications {
     readonly events: IEventSubscriber<IRuntimeNotificationsEvents>;
     add(message: INotificationMessage): () => void;
@@ -3598,7 +3598,7 @@ interface IRuntime {
     execute: IRuntimeExecutor['execute'];
     /** The parts drawn inside the runtime, such as its notification bar. */
     readonly parts: IRuntimeParts<IRuntimePartMap>;
-    /** The notifications part; throws while no notification bar is drawn, so read it from onReady on. */
+    /** The messages its notification bar shows; there from onSetup on, drawn or not. */
     readonly notifications: IRuntimeNotifications;
 }
 
@@ -3714,7 +3714,7 @@ declare abstract class Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMa
     readonly executor: IRuntimeExecutor;
     readonly execute: IRuntimeExecutor['execute'];
     readonly parts: IRuntimeParts<TPartMap>;
-    get notifications(): IRuntimeNotifications;
+    readonly notifications: IRuntimeNotifications;
     /** The modules this mount loaded, by name. */
     get modules(): IServiceLocator<TModuleMap>;
     /** The modules to load on every mount, before onInit. */

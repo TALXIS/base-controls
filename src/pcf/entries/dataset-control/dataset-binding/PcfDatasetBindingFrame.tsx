@@ -2,7 +2,7 @@ import React from 'react';
 import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider, IFormatting } from '@talxis/client-libraries';
 import { DatasetControl, IDatasetControl, IDatasetControlStore } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
-import { IRuntimeNotifications, IStateStore, useStateStore } from '@core';
+import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
 import { createPcfFrame, IPcfFrameProps, PcfFrameHost } from '../../root';
 import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfDatasetControlEntry';
@@ -59,7 +59,7 @@ const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameP
         const { view, metadata } = await props.onLoadConfig(control);
         const provider = new FetchXmlDataProvider({ fetchXml: '', formatting });
         props.onProviderCreated(provider);
-        control.parts.observe('notifications', notifications => attachCommandRecordsLimit(control, provider, notifications, formatting));
+        showCommandRecordsLimit(control, provider, formatting);
         const keptView = keepState(view, stateStore, props.hostQueryKey);
         return {
             provider,
@@ -104,7 +104,8 @@ const keepState = <TData,>(view: IPcfBindingView<TData>, stateStore: IStateStore
 const getColumnLayout = ({ visualSizeFactor, grouping, aggregation }: IColumn): Partial<IColumn> => ({ visualSizeFactor, grouping, aggregation });
 
 //the bridge hands the host only the first selected records
-const attachCommandRecordsLimit = (control: IDatasetControl, provider: IDataProvider, notifications: IRuntimeNotifications, formatting: IFormatting): () => void => {
+const showCommandRecordsLimit = (control: IDatasetControl, provider: IDataProvider, formatting: IFormatting): void => {
+    const { notifications } = control;
     const showLimit = () => {
         const count = provider.getSelectedRecordIds().length;
         if (count <= MAX_COMMAND_RECORDS) {
@@ -117,10 +118,6 @@ const attachCommandRecordsLimit = (control: IDatasetControl, provider: IDataProv
             text: control.getLabels(PCF_DATASET_BINDING_LABELS).get('pcfDatasetBinding.commandRecordsLimit', { max: formatting.formatInteger(MAX_COMMAND_RECORDS), count: formatting.formatInteger(count) }),
         });
     };
-    const removeListener = provider.addEventListener('onRecordsSelected', showLimit);
+    provider.addEventListener('onRecordsSelected', showLimit);
     showLimit();
-    return () => {
-        removeListener();
-        notifications.remove(COMMAND_RECORDS_LIMIT_NOTIFICATION_ID);
-    };
 };

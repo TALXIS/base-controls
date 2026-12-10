@@ -8,13 +8,12 @@ const SelectedCount = () => {
     return <Text>{provider.getSelectedRecordIds().length} of {provider.getRecords().length} selected</Text>
 }
 
-//runs for the notifications part of every load
-const onSetup = (control: IDatasetControl) => control.parts.observe('notifications', notifications => notifications.add({
+const onSetup = (control: IDatasetControl) => control.notifications.add({
     id: 'sync',
     level: 'INFO',
     text: 'Opening hours come from the tills every night.',
-    onDismiss: () => notifications.remove('sync'),
-}))
+    onDismiss: () => control.notifications.remove('sync'),
+})
 
 const loadStores = async (): Promise<IDatasetControlStore> => {
     const provider = createStoresProvider()

@@ -1,14 +1,14 @@
-import { IRuntimeNotificationsEvents, RuntimeNotifications, useEventEmitter, useRerender } from "@core";
+import { IRuntimeNotificationsEvents, useEventEmitter, useRerender } from "@core";
 import { INotificationMessageBarComponents, NotificationMessageBar } from "@ui/notifications";
-import { useProvidePart } from "../root";
+import { useRuntime } from "../root";
 
 export interface INotificationBarProps {
     components?: Partial<INotificationMessageBarComponents>;
 }
 
-/** Provides the runtime's `notifications` part and draws its messages. */
+/** Draws the messages of the runtime's `notifications`. */
 export const NotificationBar = (props: INotificationBarProps) => {
-    const notifications = useProvidePart('notifications', () => new RuntimeNotifications());
+    const { notifications } = useRuntime();
     const { rerender } = useRerender();
     useEventEmitter<IRuntimeNotificationsEvents>(notifications.events, 'onNotificationsChanged', rerender);
     return <NotificationMessageBar.Root messages={notifications.getMessages()} components={props.components} />;

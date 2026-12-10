@@ -3,7 +3,7 @@ import { IRuntimeModule, ModuleLoader } from "../modules";
 import { IRuntimeLifecycle, RuntimeLifecycle } from "./RuntimeLifecycle";
 import { IRuntimeExecutor, RuntimeExecutor } from "./RuntimeExecutor";
 import { IRuntimeLoading, RuntimeLoading } from "./RuntimeLoading";
-import type { IRuntimeNotifications } from "./RuntimeNotifications";
+import { IRuntimeNotifications, RuntimeNotifications } from "./RuntimeNotifications";
 
 /** The parts every runtime may have; a control's own map extends it. */
 export interface IRuntimePartMap {
@@ -24,7 +24,7 @@ export interface IRuntime {
     execute: IRuntimeExecutor['execute'];
     /** The parts drawn inside the runtime, such as its notification bar. */
     readonly parts: IRuntimeParts<IRuntimePartMap>;
-    /** The `notifications` part; throws while no notification bar is drawn, so read it from `onReady` on. */
+    /** The messages its notification bar shows; there from `onSetup` on, drawn or not. */
     readonly notifications: IRuntimeNotifications;
 }
 
@@ -37,10 +37,7 @@ export abstract class Runtime<TPartMap extends IRuntimePartMap = IRuntimePartMap
     public readonly loading = new RuntimeLoading({ lifecycle: this.lifecycle });
     public readonly executor = new RuntimeExecutor({ loading: this.loading });
     public readonly execute = this.executor.execute.bind(this.executor);
-
-    public get notifications(): IRuntimeNotifications {
-        return this.parts.get('notifications');
-    }
+    public readonly notifications: IRuntimeNotifications = new RuntimeNotifications();
 
     /** The modules this mount loaded, by name. */
     public get modules(): IServiceLocator<TModuleMap> {

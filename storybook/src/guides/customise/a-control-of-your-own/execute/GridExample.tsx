@@ -33,11 +33,10 @@ const Invoice = () => {
 const GridExample = () => {
     const { formatting } = usePcfContext()
 
-    //the bar is drawn after setup, so its first message waits for it
-    const onSetup = (runtime: InvoiceRuntime) => runtime.parts.observe('notifications', notifications => {
+    const onReady = (runtime: InvoiceRuntime) => {
         const due = formatting.formatDateLongAbbreviated(runtime.getInvoice().due)
-        notifications.add({ id: 'due', text: `Due ${due}: approve it to pay on time.`, level: 'WARNING' })
-    })
+        runtime.notifications.add({ id: 'due', text: `Due ${due}: approve it to pay on time.`, level: 'WARNING' })
+    }
 
     return <Card.Root>
         <Card.Header>
@@ -47,7 +46,7 @@ const GridExample = () => {
         </Card.Header>
         <Card.Body>
             <div style={{ minHeight: 220 }}>
-                <RuntimeHost.Root createRuntime={() => new InvoiceRuntime()} onSetup={onSetup}>
+                <RuntimeHost.Root createRuntime={() => new InvoiceRuntime()} onReady={onReady}>
                     <Invoice />
                 </RuntimeHost.Root>
             </div>
