@@ -3,8 +3,8 @@ import { DeepPartial } from "@talxis/client-libraries";
 import { createThemeBuilder, ITheme } from "@theme";
 import { getJustifyContent, IAlignment } from "@core";
 import type { ISettings } from "../../../runtime/settings";
-import type { ICell } from "../root/Cell";
-import type { ICells } from "../root/Cells";
+import type { ICell } from "./Cell";
+import type { ICells } from "./Cells";
 
 //the component styles depend only on the column alignment
 const componentStylesByAlignment = new Map<IAlignment, DeepPartial<ITheme>['components']>();
