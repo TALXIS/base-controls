@@ -1,12 +1,12 @@
 # Releasing
 
 Every release of `@talxis/base-controls` starts as a [GitHub Release](https://github.com/TALXIS/base-controls/releases/new).
-Publishing one runs the [Publish Release](../.github/workflows/publish.yml) workflow, which builds the package,
+Publishing one runs the [Publish Release](./.github/workflows/publish.yml) workflow, which builds the package,
 publishes it to npm under the right dist-tag and, for a new latest version, redeploys the
 [Storybook](https://talxis.github.io/base-controls/). You never edit `package.json`'s version; the workflow takes it
 from the release tag.
 
-The same release publishes [`@talxis/create-base-controls`](../create) at the same version and dist-tag, so
+The same release publishes [`@talxis/create-base-controls`](./create) at the same version and dist-tag, so
 `npm create @talxis/base-controls` always scaffolds an app on the library it shipped with.
 
 ## Versioning

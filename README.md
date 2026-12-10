@@ -65,7 +65,7 @@ Installs the library's agent skill into your project.
 
 ## Contributing
 
-- [Releasing](./docs/releasing.md)
+- [Releasing](./RELEASING.md)
 
 ## License
 
