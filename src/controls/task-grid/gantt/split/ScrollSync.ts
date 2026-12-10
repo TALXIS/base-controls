@@ -109,11 +109,23 @@ export class ScrollSync {
         if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
             return;
         }
-        event.preventDefault();
         event.stopPropagation();
+        if (!this._canGridScroll(event.deltaY)) {
+            return;
+        }
+        event.preventDefault();
         const lineHeight = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? this._gridScroller.clientHeight : WHEEL_LINE_HEIGHT;
         this._gridScroller.scrollTop += event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? event.deltaY : event.deltaY * lineHeight;
     };
+
+    //at either end the wheel is left to scroll the page
+    private _canGridScroll(deltaY: number): boolean {
+        const scroller = this._gridScroller;
+        if (deltaY < 0) {
+            return scroller.scrollTop > 0;
+        }
+        return scroller.scrollTop < scroller.scrollHeight - scroller.clientHeight - 1;
+    }
 
     //cancelling `wheel` does not stop the chart scrolling on the legacy event
     private _onChartLegacyWheel = (event: Event): void => {
