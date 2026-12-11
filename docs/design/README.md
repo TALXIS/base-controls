@@ -6,6 +6,9 @@ reviews every change against them.
 Each topic answers one question, with the same headings: Example, How it works, Rules, How Dataverse does it,
 Acceptance, Related.
 
+<!-- F003 -->
+- DO read this document before starting work on an issue or a pull request
+
 ## Start here
 
 - [Purpose](purpose.md): why the frontend exists, who uses it, and where it will end up.

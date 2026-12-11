@@ -1,21 +1,17 @@
+<!-- F501 -->
 # Gaps
 
 This document lists what the design asks for and the code does not do, by milestone of the [roadmap](roadmap.md).
 
+<!-- F502 -->
 This is the only document here that describes the code as it is. The code was read on the branch
 `users/dominik.brych/grid-gantt` at `f87107d`, which becomes the next major npm package version, and on the TALXIS host
 as deployed. Rows were checked by reading and searching the source code, not by running it.
 
-## Rules
-
-- DO remove a row in the pull request that closes its gap. This document gets shorter
-- DO add a row when the design gains something the code lacks
-- DO say what the code does, naming the code that does it. `None` means there is no code
-- DO NOT write here who works on a gap or when. That is in the issue tracker; an issue names the row
-- DO refer to a row by its identifier. An identifier is not reused
-
+<!-- F555 -->
 ## 1. One npm package that installs
 
+<!-- F508 F509 F510 F511 F512 F513 F514 -->
 | Id | Design | Code |
 |---|---|---|
 | C101 | A new project installs the published npm package | The data tier is a dependency on a file path inside the repository, which the packed npm package does not carry |
@@ -26,8 +22,10 @@ as deployed. Rows were checked by reading and searching the source code, not by 
 | C106 | What is on the default branch is what is published | The composites this document describes exist on one long-lived branch only |
 | C107 | The word runtime names what a workload is deployed to. The object that holds the state of one control is its controller | The code and the guidance for agents name the controller `Runtime`, with `RuntimeHost` and `useRuntime` |
 
+<!-- F555 -->
 ## 2. Rendering of declarations
 
+<!-- F515 F516 F517 F518 F519 F520 F521 F522 F523 F524 -->
 | Id | Design | Code |
 |---|---|---|
 | C201 | The control of a cell comes from the declaration | `XrmForm` picks the control by the attribute type. The class identifier is parsed and not used |
@@ -41,8 +39,10 @@ as deployed. Rows were checked by reading and searching the source code, not by 
 | C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry point needs a script of the workload to supply the FormXml, the attributes and the entity metadata, and a callback to save. The controls built on the entry points are packaged outside this repository |
 | C210 | For a workload, a report lists which pieces of its screens the first-party host still draws | No report |
 
+<!-- F555 -->
 ## 3. Host services and shell
 
+<!-- F525 F526 F527 F528 F529 F530 F531 F532 -->
 | Id | Design | Code |
 |---|---|---|
 | C301 | The client API and the context of the code component contract are implemented in this repository, over a transport | The shapes exist (`createXrm`, `createPcfContext`). Web API, entity metadata and navigation calls throw "not implemented" |
@@ -54,8 +54,10 @@ as deployed. Rows were checked by reading and searching the source code, not by 
 | C307 | A prototype tool contains no renderer | One prototype tool carries its own shell, pages, in-memory Xrm and solution reader |
 | C308 | A hosted code app mounts the host services of this repository | The starter for a hosted code app writes its own slice of the context of the code component contract, and reads data through generated services outside the host services |
 
+<!-- F555 -->
 ## 4. Any back end
 
+<!-- F533 F534 F535 F536 F537 -->
 | Id | Design | Code |
 |---|---|---|
 | C401 | Metadata comes through one metadata provider over the data API and the metadata API of the reference platform | Two metadata providers: one over the client API of the first-party host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
@@ -64,8 +66,10 @@ as deployed. Rows were checked by reading and searching the source code, not by 
 | C404 | The wire shapes of the reference platform stay inside its data providers and metadata provider, and the shapes of the client API inside its implementation | Records travel in the Web API's shape with its annotations (`IRawRecord`), entity metadata in the Xrm shape, views as FetchXML text. Composites read the context of the code component contract directly |
 | C405 | The context of the code component contract is built from host services this repository owns | The context of the code component contract is the interface of the host services; no interface lies beneath it |
 
+<!-- F555 -->
 ## 5. One look
 
+<!-- F538 F539 F540 F541 F542 F543 -->
 | Id | Design | Code |
 |---|---|---|
 | C501 | Every drawn value is a token | Styles are written per UI component against a theme object. No tokens |
@@ -75,29 +79,37 @@ as deployed. Rows were checked by reading and searching the source code, not by 
 | C505 | One generation of the design system in a page | Two are loaded side by side in the TALXIS host |
 | C506 | The look is verified by comparing rendered Storybook stories | Not done |
 
+<!-- F555 -->
 ## 6. Guardrails
 
+<!-- F544 F545 F546 -->
 | Id | Design | Code |
 |---|---|---|
 | C601 | Lint rules ship with the npm package | None. The checks that exist run only in this repository |
 | C602 | Every composite has a strict mode | None has one yet. `XrmForm` comes closest and still takes a callback that supplies the FormXml and the record. The others take callbacks for what a declaration says |
 | C603 | The level of every screen of a workload can be listed | No report |
 
+<!-- F555 -->
 ## 7. Current platform libraries
 
+<!-- F547 -->
 | Id | Design | Code |
 |---|---|---|
 | C701 | Installs beside a current React | The peer dependency range ends at React 17 and at one minor npm package version of the design system. A hosted code app on React 18 installs it with an override |
 
+<!-- F555 -->
 ## 8. Other channels
 
+<!-- F548 F549 -->
 | Id | Design | Code |
 |---|---|---|
 | C801 | The structure of a page is available as data | Not exposed |
 | C802 | Fields, commands, tabs and views carry stable automation names from the metadata | No documented scheme |
 
+<!-- F555 -->
 ## 9. Declared composites
 
+<!-- F550 F551 F552 F553 F554 -->
 | Id | Design | Code |
 |---|---|---|
 | C901 | Every composite publishes the JSON schema of its composite definition | The TypeScript types exist. No JSON schema is published |
