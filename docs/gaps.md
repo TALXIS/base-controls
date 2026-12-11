@@ -14,11 +14,11 @@ deployed. Rows were checked by reading and searching the source code, not by run
 - DO NOT write here who works on a gap or when. That is in the issue tracker; an issue names the row
 - DO refer to a row by its identifier. An identifier is not reused
 
-## 1. One package that installs
+## 1. One npm package that installs
 
 | Id | Design | Code |
 |---|---|---|
-| C101 | A new project installs the published package | The data tier is a dependency on a file path inside the repository, which the packed package does not carry |
+| C101 | A new project installs the published npm package | The data tier is a dependency on a file path inside the repository, which the packed npm package does not carry |
 | C102 | The source code of every tier is in this repository | The data tier is a prebuilt archive under `vendor/`. `./data` re-exports it |
 | C103 | Tests on every pull request | No unit or UI component tests. Checks exist for tiers, exports, documentation and a consumer build |
 | C104 | One implementation of each composite among the exports | `Form` and `FormV2` are both exported. An older FetchXML data provider and newer strategies coexist. `legacy/` is exported |
@@ -79,7 +79,7 @@ deployed. Rows were checked by reading and searching the source code, not by run
 
 | Id | Design | Code |
 |---|---|---|
-| C601 | Lint rules ship with the package | None. The checks that exist run only in this repository |
+| C601 | Lint rules ship with the npm package | None. The checks that exist run only in this repository |
 | C602 | Every composite has a strict mode | None has one yet. `XrmForm` comes closest and still takes a callback that supplies the FormXml and the record. The others take callbacks for what a declaration says |
 | C603 | The level of every screen of an application can be listed | No report |
 

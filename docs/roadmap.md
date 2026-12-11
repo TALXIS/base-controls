@@ -9,11 +9,11 @@ in flight is in the issue tracker.
 
 Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on and can overlap.
 
-## 1. One package that installs
+## 1. One npm package that installs
 
 Scope:
 
-- one published package under its lasting name, `@talxis/frontend`, with entry points by kind
+- one published npm package under its lasting name, `@talxis/frontend`, with entry points by kind
 - the source code of every tier in this repository, the data tier included
 - tiers and the public API enforced by checks
 - unit and UI component tests
@@ -21,7 +21,7 @@ Scope:
 
 Exit criteria:
 
-- a new project installs the published package and builds against every documented entry point
+- a new project installs the published npm package and builds against every documented entry point
 - nothing is consumed as a prebuilt archive
 - a change to an exported name fails a check until it is recorded
 - tests run on every pull request
@@ -103,7 +103,7 @@ Exit criteria:
 
 Scope:
 
-- the lint rules of [architecture.md](architecture.md#guardrails), shipped in the package
+- the lint rules of [architecture.md](architecture.md#guardrails), shipped in the npm package
 - a strict mode for every composite
 - guidance for agents checked against the code
 - a report of levels and suppressions for an application
@@ -123,7 +123,7 @@ Scope:
 
 Exit criteria:
 
-- the package installs beside a current React without an override, in a hosted custom application as well
+- the npm package installs beside a current React without an override, in a hosted custom application as well
 - a control built today loads in every host
 
 ## 8. Other channels
@@ -146,7 +146,7 @@ Follows milestone 6, and needs declared component types in the kernel.
 
 Scope:
 
-- the JSON schema of the composite definition of every composite, published with the package
+- the JSON schema of the composite definition of every composite, published with the npm package
 - those schemas registered with the kernel as component types
 - the strict mode of each composite rendering a component instance of its type
 - a change for one person as a personal layer

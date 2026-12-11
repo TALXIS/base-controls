@@ -2,7 +2,7 @@
 
 This document states the purpose of the repository, what it owns, its principles and the checklist for reviewing a
 change. It describes the intended design; what is implemented is in the code and the issue tracker. The repository is
-to be renamed `frontend`, and the package `@talxis/frontend`; the text says "the frontend".
+to be renamed `frontend`, and the npm package `@talxis/frontend`; the text says "the frontend".
 
 - DO read this document before starting work on an issue or a pull request
 
@@ -349,16 +349,16 @@ Most code that uses the frontend will be written by coding agents.
 Test: an agent that follows the shipped guidance produces code that passes the shipped rules. Asked to rearrange a
 screen, it produces a change to a declaration.
 
-### 10. One package, in tiers
+### 10. One npm package, in tiers
 
-- DO ship one package with one version. Entry points separate what an application pays for; tiers separate what
+- DO ship one npm package with one version. Entry points separate what an application pays for; tiers separate what
   code may know
 - DO put a heavy or separately licensed dependency behind its own entry point
 - DO name entry points by kind, not by control: fields, composites, data, ui, pages, shell, host, pcf, testing. A
   composite has one path under `composites/`, and a new control adds no entry point at the first level
 - DO enforce the tiers by a check: a lower tier never imports a higher one
-- DO NOT split a package to express a boundary. A second package is justified by a different license, a different
-  release cadence or a consumer that must not receive the rest
+- DO NOT split an npm package to express a boundary. A second npm package is justified by a different license, a
+  different release cadence or a consumer that must not receive the rest
 - DO delete what a consolidation replaces, in the same change
 
 Test: an application that uses only field controls loads no grid, no chart and no map.

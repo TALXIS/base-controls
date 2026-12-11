@@ -3,7 +3,7 @@
 This document describes the intended structure of the frontend: its tiers, what a host is, how declarations become
 screens, how code extends them, and the look. The principles are in [direction.md](direction.md). The extension model
 of a single control, with its vocabulary (controller, module, UI part, service, hook, slot, surface, adapter), is in
-the guidance for agents that ships with the package and is not repeated here.
+the guidance for agents that ships with the npm package and is not repeated here.
 
 ## Structure
 
@@ -152,7 +152,7 @@ composite definition and nothing else.
 | A component instance of a declared component type | The reference platform declares nothing for it, or the composite definition is shared, layered or large | A task plan, the views and modules of a list |
 
 - DO publish, for every composite, the JSON schema of its composite definition, generated from its TypeScript types
-  and shipped with the package
+  and shipped with the npm package
 - DO register each schema with the kernel as a declared component type. The kernel then reads its component instances,
   checks them against the schema and against the entities and attributes they name, merges their solution layers, and
   serves them as it does a form or a view: as records of their entity through the data API, projected from the
@@ -227,7 +227,7 @@ reached.
 
 ### Guardrails
 
-Rules that ship with the package and run in the consumer's build and in pull request checks.
+Rules that ship with the npm package and run in the consumer's build and in pull request checks.
 
 | Rule | Purpose |
 |---|---|
@@ -313,14 +313,14 @@ A person at a screen is one caller among several.
 
 ## Packaging
 
-- DO publish one package, `@talxis/frontend`. Entry points by kind: the root for the React contexts, theme and
+- DO publish one npm package, `@talxis/frontend`. Entry points by kind: the root for the React contexts, theme and
   labels; `fields`, `ui`, `data`, `pages`, `shell`, `host`, `pcf` and `testing`; one path for each composite under
   `composites/<name>`, with an engine or separately licensed module one level below it, such as
   `composites/grid/enterprise`. A data provider has its own path under `data/<provider>`
 - DO make the first level a fixed list. A new control or data provider adds a path below it, never a new key
 - DO take React and the design system as peers, in the versions the hosts supply
 - DO keep the source code of every tier in this repository. Nothing is consumed as a prebuilt archive
-- DO ship the guidance for agents, the lint rules and the label resources in the package
+- DO ship the guidance for agents, the lint rules and the label resources in the npm package
 - DO state the license of each entry point and of what it depends on. A dependency that needs a key takes it from the
   host
 
@@ -332,4 +332,4 @@ A person at a screen is one caller among several.
 | UI component tests on in-memory data and metadata providers | A composite renders a declaration and reacts to input |
 | Rendered stories compared by image | The look, in each theme and density |
 | Acceptance scenarios | The same behavior in every host |
-| A consumer build of the packed package | It installs and its documented entry points resolve |
+| A consumer build of the packed npm package | It installs and its documented entry points resolve |
