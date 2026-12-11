@@ -2,8 +2,8 @@
 
 This document describes the intended structure of the frontend: its tiers, what a host is, how declarations become
 screens, how code extends them, and the look. The principles are in [direction.md](direction.md). The extension model
-of a single control, with its vocabulary (controller, module, part, service, hook, slot, surface, adapter), is in the
-guidance for agents that ships with the package and is not repeated here.
+of a single control, with its vocabulary (controller, module, UI part, service, hook, slot, surface, adapter), is in
+the guidance for agents that ships with the package and is not repeated here.
 
 ## Structure
 
@@ -11,14 +11,14 @@ From the top down:
 
 | Tier | Holds |
 |---|---|
-| Hosts | The first-party host, the TALXIS host, a custom application (hosted or not), the test harness, the local host |
+| Hosts, test harness | The first-party host, the TALXIS host, a custom application (hosted or not), the local host; the test harness |
 | Host services | Data, metadata, navigation, control and script loading, routing, and the client API built from them |
 | Shell | Layout, navigation, app switching, notifications, panels |
 | Pages | Form page, view page, dialog, dashboard, control page |
 | Composites | Form, dataset control, grids, command bar, map, gantt |
-| Fields | One control for each column type |
+| Fields | One control for each attribute type |
 | UI | Drawing only: takes props, knows nothing |
-| Data | Records, datasets, providers, FetchXML, formatting, the metadata provider |
+| Data | Records, datasets, data providers, FetchXML, formatting, the metadata provider |
 | Theme, labels | Tokens and themes; texts and their languages |
 | Core | The internals of a control: hooks, services, events, state |
 
@@ -27,8 +27,8 @@ A tier imports from the tiers beneath it and never from one above. A check in th
 | Tier | May know | May not know |
 |---|---|---|
 | core, theme, labels | Nothing of the reference platform | Anything above |
-| data | Its own records, columns, types and queries. The protocol of the reference platform only inside its providers | Any UI component, any host |
-| ui | Tokens and its own props | Data, metadata, the context |
+| data | Its own records, attributes, types and queries. The protocol of the reference platform only inside its data providers and its metadata provider | Any UI component, any host |
+| ui | Tokens and its own props | Data, metadata, the context of the code component contract |
 | fields | The data tier; the code component contract at the entry point of a control | Forms, grids, pages |
 | composites | Fields, data, the declaration they render | Pages, the shell, a host |
 | pages | Composites, the page input | The shell, a back end |
@@ -42,7 +42,8 @@ A tier imports from the tiers beneath it and never from one above. A check in th
 ## Hosts
 
 A host is the page a UI component runs in. It provides the context of the code component contract and the client
-API.
+API. A test harness is not a host: it runs UI components in tests over the host services of this repository and
+in-memory data and metadata providers, with no shell, no pages and no back end.
 
 | Host | Shell and pages | Host services | Back end |
 |---|---|---|---|
@@ -50,8 +51,7 @@ API.
 | TALXIS host | From this repository | From this repository | The reference platform or the backend, behind the deployment's own gateway |
 | Custom application | Its own layout, pages from this repository where wanted | From this repository | The same |
 | Hosted custom application | Its own layout, as a custom application | From this repository, mounted by the application | The reference platform, through the data client its host supplies |
-| Local host | From this repository | From this repository | The backend on the same machine, or an in-memory provider |
-| Test harness | None | From this repository, over an in-memory provider | None |
+| Local host | From this repository | From this repository | The backend on the same machine, or in-memory data and metadata providers |
 
 - DO build the TALXIS host and the local host from the same shell, pages and host services. Such a host adds its
   addresses, its sign-in and its deployment, and nothing a user sees
@@ -80,8 +80,8 @@ elements one at a time, in an application that stays where it is.
 
 | Replaced | Bound as | Declared in | Vendor's documentation |
 |---|---|---|---|
-| The control of a column | A field control | The form | Covers it |
-| A subgrid or the grid of a view | A dataset control | The form, or the control configuration of the table | Covers it |
+| The control of an attribute | A field control | The form | Covers it |
+| A subgrid or the grid of a view | A dataset control | The form, or the control configuration of the entity | Covers it |
 | The body of a form | The form composite as one control on a form that holds nothing else. The host's form still loads and saves the record and keeps its command bar | The form | Does not cover it |
 | A page | A control opened as a page | The sitemap entry or the navigation call | Does not cover it |
 | Navigation, command bar, dialogs of the host | Not replaceable there | Available in the TALXIS host | |
@@ -93,11 +93,11 @@ elements one at a time, in an application that stays where it is.
 - DO have a fallback where one exists: a control that the host will not open as a page is placed on a page the host
   does open
 
-- DO deliver the controls of the frontend as a solution as well, so that an environment registers them and a control
-  binding can name them
+- DO deliver the controls of the frontend as a solution as well, so that an environment registers them and a
+  control binding can name them
 - DO make a replacement equal in behavior to what it replaces before it is offered, and better where the frontend's
   design differs. A difference is documented with the control
-- DO keep a replacement free of code in the application: the binding and its parameters are all there is
+- DO keep a replacement free of code in the application: the control binding and its parameters are all there is
 - DO report, for an application, which elements are still first-party ones. When none are left, the application runs in
   the TALXIS host unchanged
 
@@ -106,8 +106,8 @@ elements one at a time, in an application that stays where it is.
 | Service | Responsibility |
 |---|---|
 | Transport | The only code that sends a request. The first one speaks the data API and the metadata API of the reference platform; others can be added, an in-memory one among them |
-| Data | Data providers over a transport: records, queries in the data tier's own model, actions, files. `Xrm.WebApi` and `context.webAPI` are offered from the provider for the reference platform |
-| Metadata | Tables, columns, forms, views, apps, sitemaps, commands, control manifests, through one provider interface with a cache that follows changes |
+| Data | Data providers over a transport: records, queries in the data tier's own model, actions, files. `Xrm.WebApi` and `context.webAPI` are offered from the data provider for the reference platform |
+| Metadata | Entities, attributes, forms, views, apps, sitemaps, commands, control manifests, through one metadata provider interface with a cache that follows changes |
 | Navigation | `Xrm.Navigation` and `context.navigation`: pages, dialogs, panels, lookups, errors. A page input is the route |
 | Control loader | Resolves the control of a cell or a view to an implementation, reads its manifest, builds its context and parameters, loads its bundle and resources |
 | Script loader | Loads the libraries a form or a command names and runs their handlers with the form context, isolated from the host |
@@ -120,7 +120,7 @@ elements one at a time, in an application that stays where it is.
 |---|---|---|
 | App | Shell | Which sitemap, which component instances, which theme |
 | Sitemap | Navigation | Areas, groups, subareas; each subarea is a page input |
-| Form, as FormXml | Form composite, on a form page or in a dialog | Header, tabs, columns, sections, rows, cells, footer; events and libraries; every form type |
+| Form, as FormXml | Form composite, on a form page or in a dialog | Header, tabs, form columns, sections, form rows, cells, footer; events and libraries; every form type |
 | Control binding in a form cell or a view | Control loader | The class identifier or the custom control name selects the control; its parameters come from the declaration |
 | View, as a saved query | Dataset control, on a view page or as a subgrid | Query and layout; quick find, lookup and associated views; personal views |
 | Commands declared in metadata | Command bar | Buttons, flyouts, rules; on a form, a view, a subgrid and the app |
@@ -129,63 +129,66 @@ elements one at a time, in an application that stays where it is.
 | Theme | Theme service | |
 | Labels | Labels | Every text a UI component draws, in the languages of the user |
 
-- DO resolve the control of a cell from the declaration: the control the form names, else the standard control of the
-  column type. A cell without a column, such as a subgrid, a quick view or a web resource, is resolved the same way
+- DO resolve the control of a cell from the declaration: the control the form names, else the standard control of
+  the attribute type. A cell without an attribute, such as a subgrid, a quick view or a web resource, is resolved the
+  same way
 - DO render a declaration the frontend does not support as a visible placeholder that names it, and report it. Nothing
   is dropped silently
 - DO keep one implementation of each renderer. Two generations of one composite coexist only for the length of a
   migration, and the older one is not exported
 - DO accept the form as the API delivers it. The typed reader of FormXml in this repository reads that one document;
-  it does not validate, merge or layer
+  it neither validates it nor merges solution layers
 
-## Definitions
+## Composite definitions
 
-A composite definition is the data in a composite's API: its structure, its switches, the tables, columns and views
-it shows, and the names of the code it uses. It has a JSON schema. The strict mode of a composite takes a composite
-definition and nothing else.
+A composite definition is the data in a composite's API: its structure, its switches, the entities, attributes and
+views it shows, and the names of the code it uses. It has a JSON schema. The strict mode of a composite takes a
+composite definition and nothing else.
 
 | Carrier | Used when | Example |
 |---|---|---|
 | A component instance of the reference platform | The reference platform declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
 | Parameters of a control binding | The composite definition is small and belongs to one place of use | The switches of a grid on a subgrid |
-| A component instance of a declared component type | The reference platform declares nothing for it, or the definition is shared, layered or large | A task plan, the views and modules of a list |
+| A component instance of a declared component type | The reference platform declares nothing for it, or the composite definition is shared, layered or large | A task plan, the views and modules of a list |
 
 - DO publish, for every composite, the JSON schema of its composite definition, generated from its TypeScript types
   and shipped with the package
 - DO register each schema with the kernel as a declared component type. The kernel then reads its component instances,
-  checks them against the schema and against the tables and columns they name, layers them, and serves them as it
-  does a form or a view: as rows of their table through the data API, projected from the effective metadata
+  checks them against the schema and against the entities and attributes they name, merges their solution layers, and
+  serves them as it does a form or a view: as records of their entity through the data API, projected from the
+  effective metadata
 - DO keep a composite definition free of code. It names a slot implementation, a hook or a module by a registered name,
   and the code behind the name ships as a control
-- DO keep composition and definition equivalent. What the strict mode renders from a definition can be written as a
-  composition in the free mode, and a composition that uses only data can be written out as a definition
-- DO NOT carry a definition as text inside a parameter once it is shared, layered or large. Nothing checks JSON in a
-  string
-- DO express a change made for one person, or by an agent on their behalf, as a layer over the definition. It can be
-  inspected, switched off and removed
+- DO keep composition and composite definition equivalent. What the strict mode renders from a composite definition
+  can be written as a composition in the free mode, and a composition that uses only data can be written out as a
+  composite definition
+- DO NOT carry a composite definition as text inside a parameter once it is shared, layered or large. Nothing checks
+  JSON in a string
+- DO express a change made for one person, or by an agent on their behalf, as a personal layer over the
+  composite definition. It can be inspected, switched off and removed
 
 One composite definition serves a person, as rendered UI components; an agent, as the description of what the screen
 holds and allows; a test, as the names it addresses; and a conversation.
 
 | Composite | Data in its API | Carrier to aim for |
 |---|---|---|
-| Form | Tabs, columns, sections, fields, events | The form component instance of the reference platform |
-| List | Views with their columns, grouping and data source; switches; modules with their parameters | The saved query for query and layout; a declared type for the rest |
-| Grid | Switches, sizes, modules | Parameters of the binding |
-| Task plan with its chart | Its columns and settings | A declared type |
-| Map | The columns that hold a position, the map provider | Parameters of the binding |
+| Form | Tabs, form columns, sections, fields, events | The form component instance of the reference platform |
+| List | Views with their dataset columns, grouping and data source; switches; modules with their parameters | The saved query for query and layout; a declared type for the rest |
+| Grid | Switches, sizes, modules | Parameters of the control binding |
+| Task plan with its chart | Its grid columns and settings | A declared type |
+| Map | The attributes that hold a position, the map service | Parameters of the control binding |
 | Command bar | Commands and their rules | The commands as the reference platform declares them |
 | Theme | Brand colors, regions | The theme component instance |
 | Labels | Texts by language | Localized labels |
-| What a user left behind | Selected view, column widths, filters | A layer of that person |
+| What a user left behind | Selected view, grid column widths, filters | A personal layer |
 
 The table is a starting point, to be worked out with whoever maintains each composite.
 
 ## Pages and navigation
 
 A page is addressed by a page input, a type this repository owns: a record, a list, a dashboard, a web resource, a
-custom page, a control. It covers what `Xrm.Navigation.navigateTo` accepts, and the client API's navigation is an
-adapter that maps to it.
+custom page, a control. It covers what `Xrm.Navigation.navigateTo` accepts, and the navigation calls of the client
+API are mapped to it.
 
 - DO make the page input the only way to open a page, from a sitemap entry, a command, a script or a link. The
   address in the browser is that input
@@ -201,7 +204,7 @@ reached.
 
 | Level | Where the change is written | How the host finds it |
 |---|---|---|
-| 1 Declared | A component instance | The data API, as a row of its table; the metadata API for tables and columns |
+| 1 Declared | A component instance | The data API, as a record of its entity; the metadata API for entities and attributes |
 | 2 Configured | A control binding with parameters, in a form or a view | The control loader |
 | 3 Extended | A control that wraps a standard composite and uses its slots, hooks and modules | Registered as a control; bound at level 2 |
 | 4 Custom control | A control with a manifest | The same |
@@ -210,14 +213,14 @@ reached.
 
 - DO ship code at levels 3 to 5 as a control with a manifest, so that every host, the first-party one included, loads
   it the same way and the metadata says where it is used
-- DO expose the parts of a composite as slots, with each default exported, so that replacing one part does not mean
-  copying the rest
+- DO expose the UI parts of a composite as slots, with each default exported, so that replacing one UI part does not
+  mean copying the rest
 - DO give each composite two modes of entry
 
 | Mode | Takes | Gives up |
 |---|---|---|
-| Strict | A composite definition, control bindings, switches for features | Access to the drawn parts |
-| Free | The same parts, composed by the caller | Nothing |
+| Strict | A composite definition, control bindings, switches for features | Access to the UI parts |
+| Free | The same UI parts, composed by the caller | Nothing |
 
 - DO point guidance, examples and tooling for agents at the strict mode
 - DO keep everything not exported from a documented entry point private, and check it
@@ -260,23 +263,23 @@ Rules that ship with the package and run in the consumer's build and in pull req
 
 ## Data and metadata
 
-- DO read and write records through data providers. A provider owns its protocol: the provider for the reference
-  platform turns a query into FetchXML or OData and an answer into records, and nothing above it sees either
-- DO keep the provider interface free of any one protocol, so that a provider is written for an API of a customer, for
-  a protocol of the project's own, or for a connector
-- DO provide a provider over the connector gateway of the planned connectors repository, usable in an application
+- DO read and write records through data providers. A data provider owns its protocol: the data provider for the
+  reference platform turns a query into FetchXML or OData and an answer into records, and nothing above it sees either
+- DO keep the data provider interface free of any one protocol, so that a data provider is written for an API of a
+  customer, for a protocol of the project's own, or for a connector
+- DO provide a data provider over the connector gateway of the planned connectors repository, usable in an application
   that has nothing else of ours. Data that should obey the application's rules is better reached through the back end,
-  which can present a remote data source as a table
-- DO provide an in-memory provider that answers the same query and metadata contract as every other provider, over
-  sample records. Stories, tests and prototypes use it
-- DO provide a stand-in for the protocol of the reference platform beneath its provider: it evaluates FetchXML and
-  OData and answers in the platform's shapes. It serves tests of that provider and controls written against the
-  client API, and nothing else depends on it
+  which can present a remote data source as a virtual entity
+- DO provide in-memory data and metadata providers that answer the same queries and metadata requests as every
+  other data provider and metadata provider, over sample records. Stories, tests and prototypes use them
+- DO provide a stand-in for the protocol of the reference platform beneath its data provider: it evaluates FetchXML
+  and OData and answers in the platform's shapes. It serves tests of that data provider and controls written against
+  the client API, and nothing else depends on it
 - DO read metadata through the metadata provider. An implementation exists for the data API and the metadata API of the
   reference platform; one that uses a composed service of a deployment is an optimization with the same results
 - DO cache metadata by version and refetch what changed when the back end reports a change. A running screen keeps
   its route, its record and its unsaved input
-- DO NOT keep a second description of tables, forms or views in the frontend. Sample data is data; it comes in the
+- DO NOT keep a second description of entities, forms or views in the frontend. Sample data is data; it comes in the
   format the data migration tools use
 
 What the frontend asks of a back end is listed, request by request, in the reference of
@@ -295,28 +298,28 @@ What the frontend asks of a back end is listed, request by request, in the refer
 - DO run scripts isolated from the host's own globals
 - DO report, for an application, the logic that exists only in scripts and controls. Other callers will not have it
 
-## Other surfaces
+## Other channels
 
 A person at a screen is one caller among several.
 
 - DO expose, for the page a user is on, its structure as data: fields with their state, commands with their
-  availability, views with their columns
-- DO give every field, command, tab and view a stable address taken from the metadata, present in the rendered
-  page, for tests and for agents
+  availability, views with their dataset columns
+- DO give every field, command, tab and view a stable automation name taken from the metadata, present in the
+  rendered page, for tests and for agents
 - DO keep the step bindings of [TALXIS/testkit](https://github.com/TALXIS/testkit) passing against
   every host. A scenario written once runs on all of them
 - CONSIDER rendering the same declarations in a conversation: a form as questions, a view as a result, a command as
-  an action. The application contract of the kernel is the source, not the screen
+  an action. It is rendered from the application contract of the kernel, not from the screen
 
 ## Packaging
 
-- DO publish one package, `@talxis/frontend`. Entry points by kind: the root for the provider stack, theme and
+- DO publish one package, `@talxis/frontend`. Entry points by kind: the root for the React contexts, theme and
   labels; `fields`, `ui`, `data`, `pages`, `shell`, `host`, `pcf` and `testing`; one path for each composite under
   `composites/<name>`, with an engine or separately licensed module one level below it, such as
-  `composites/grid/enterprise`. A provider has its own path under `data/<provider>`
-- DO make the first level a fixed list. A new control or provider adds a path below it, never a new key
+  `composites/grid/enterprise`. A data provider has its own path under `data/<provider>`
+- DO make the first level a fixed list. A new control or data provider adds a path below it, never a new key
 - DO take React and the design system as peers, in the versions the hosts supply
-- DO keep the source of every tier in this repository. Nothing is consumed as a prebuilt archive
+- DO keep the source code of every tier in this repository. Nothing is consumed as a prebuilt archive
 - DO ship the guidance for agents, the lint rules and the label resources in the package
 - DO state the license of each entry point and of what it depends on. A dependency that needs a key takes it from the
   host
@@ -326,7 +329,7 @@ A person at a screen is one caller among several.
 | Kind | Proves |
 |---|---|
 | Unit tests of the data, core and host services tiers | Behavior without a browser |
-| UI component tests on the in-memory provider | A composite renders a declaration and reacts to input |
+| UI component tests on in-memory data and metadata providers | A composite renders a declaration and reacts to input |
 | Rendered stories compared by image | The look, in each theme and density |
 | Acceptance scenarios | The same behavior in every host |
 | A consumer build of the packed package | It installs and its documented entry points resolve |

@@ -4,7 +4,7 @@ This document lists the milestones by which the [direction](direction.md) is rea
 its exit criteria. It carries no dates and no status. What each milestone still lacks is in [gaps.md](gaps.md); work
 in flight is in the issue tracker.
 
-- DO reach every milestone through a thin slice first: one table with one form and one view, through every tier,
+- DO reach every milestone through a thin slice first: one entity with one form and one view, through every tier,
   then wider
 
 Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on and can overlap.
@@ -14,7 +14,7 @@ Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what the
 Scope:
 
 - one published package under its lasting name, `@talxis/frontend`, with entry points by kind
-- the source of every tier in this repository, the data tier included
+- the source code of every tier in this repository, the data tier included
 - tiers and the public API enforced by checks
 - unit and UI component tests
 - one implementation of each composite among the exports
@@ -39,11 +39,11 @@ Scope:
 
 Exit criteria:
 
-- an application made of a table, forms, views, commands, a sitemap and an app renders with no code of its own
+- an application made of an entity, forms, views, commands, a sitemap and an app renders with no code of its own
 - a declaration the frontend does not support shows as a placeholder that names it
 - one acceptance scenario passes in the first-party host and here, for every declaration both render
-- in the first-party host, the control of a column, a subgrid, the grid of a view and a form are each replaced by a
-  control binding, with no code in the application
+- in the first-party host, the control of an attribute, a subgrid, the grid of a view and a form are each replaced by
+  a control binding, with no code in the application
 
 ## 3. Host services and shell
 
@@ -52,7 +52,7 @@ Scope:
 - the context of the code component contract and the client API implemented over a replaceable transport
 - the control loader and the script loader
 - shell and pages, taken from the TALXIS host and freed of its addresses, sign-in and globals
-- an in-memory provider that evaluates queries over sample records and answers metadata requests
+- an in-memory data provider that evaluates queries over sample records, and an in-memory metadata provider
 
 Exit criteria:
 
@@ -70,17 +70,18 @@ Scope:
 
 - the metadata provider over the data API and the metadata API of the reference platform
 - the transport against the backend, [TALXIS/backend](https://github.com/TALXIS/backend)
-- provider interfaces free of the wire shapes of the reference platform
+- data provider and metadata provider interfaces free of the wire shapes of the reference platform
 - following changes of metadata
 
 Exit criteria:
 
-- with no network, a local host renders an application from solution source on disk, served by a local back end
+- with no network, a local host renders an application from the source files of its solutions on disk, served by a
+  local back end
 - a changed label, a moved field and an added view appear on the running screen within the budget, with the route,
   the record and unsaved input kept
 - the same application runs against the reference platform with no change in the frontend
-- a provider for a data source that does not speak the protocol of the reference platform is added, and nothing in the
-  composites, the pages or the shell changes
+- a data provider for a data source that does not speak the protocol of the reference platform is added, and nothing
+  in the composites, the pages or the shell changes
 
 ## 5. One look
 
@@ -125,12 +126,12 @@ Exit criteria:
 - the package installs beside a current React without an override, in a hosted custom application as well
 - a control built today loads in every host
 
-## 8. Other surfaces
+## 8. Other channels
 
 Scope:
 
 - the structure of the current page as data
-- stable addresses for fields, commands, tabs and views
+- stable automation names for fields, commands, tabs and views
 - rendering of declarations in a conversation
 
 Exit criteria:
@@ -148,15 +149,16 @@ Scope:
 - the JSON schema of the composite definition of every composite, published with the package
 - those schemas registered with the kernel as component types
 - the strict mode of each composite rendering a component instance of its type
-- a change for one person as a layer
+- a change for one person as a personal layer
 
 Exit criteria:
 
 - a task plan, a map and a list with its views are added to an application as component instances, with no code
-- a composite definition that names a column that does not exist fails validation before anything renders
-- a composition that uses only data is written out as a definition and renders the same
-- an agent asked to rearrange a screen produces a change to a definition, and removing the change restores the screen
-- an agent is told what a screen holds and allows from its definition, without a browser
+- a composite definition that names an attribute that does not exist fails validation before anything renders
+- a composition that uses only data is written out as a composite definition and renders the same
+- an agent asked to rearrange a screen produces a change to a composite definition, and removing the change restores
+  the screen
+- an agent is told what a screen holds and allows from its composite definition, without a browser
 
 ## Budgets
 

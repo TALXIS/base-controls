@@ -4,7 +4,7 @@ This document lists what the design asks for and the code does not do, by milest
 
 This is the only document here that describes the code as it is. The code was read on the branch
 `users/dominik.brych/grid-gantt` at `f87107d`, which becomes the next major version, and on the TALXIS host as
-deployed. Rows were checked by reading and searching the source, not by running it.
+deployed. Rows were checked by reading and searching the source code, not by running it.
 
 ## Rules
 
@@ -19,37 +19,37 @@ deployed. Rows were checked by reading and searching the source, not by running 
 | Id | Design | Code |
 |---|---|---|
 | C101 | A new project installs the published package | The data tier is a dependency on a file path inside the repository, which the packed package does not carry |
-| C102 | The source of every tier is in this repository | The data tier is a prebuilt archive under `vendor/`. `./data` re-exports it |
+| C102 | The source code of every tier is in this repository | The data tier is a prebuilt archive under `vendor/`. `./data` re-exports it |
 | C103 | Tests on every pull request | No unit or UI component tests. Checks exist for tiers, exports, documentation and a consumer build |
-| C104 | One implementation of each composite among the exports | `Form` and `FormV2` are both exported. An older FetchXML provider and newer strategies coexist. `legacy/` is exported |
+| C104 | One implementation of each composite among the exports | `Form` and `FormV2` are both exported. An older FetchXML data provider and newer strategies coexist. `legacy/` is exported |
 | C105 | A small public API | The root entry point exports implementation classes beside UI components |
 | C106 | What is on the default branch is what is published | The composites below exist on one long-lived branch only |
-| C107 | Runtime names what an application is deployed to. The object that holds the state of one control is its controller | The code and the guidance for agents call that object a runtime (`Runtime`, `RuntimeHost`, `useRuntime`) |
+| C107 | Runtime names what an application is deployed to. The object that holds the state of one control is its controller | The code and the guidance for agents name the controller `Runtime`, with `RuntimeHost` and `useRuntime` |
 
 ## 2. Rendering of declarations
 
 | Id | Design | Code |
 |---|---|---|
-| C201 | The control of a cell comes from the declaration | `XrmForm` picks the control by the data type of the column. The class identifier is parsed and not used |
-| C202 | A cell without a column is a control like any other | A subgrid, a quick view or a web resource shows a fixed bar |
+| C201 | The control of a cell comes from the declaration | `XrmForm` picks the control by the data type of the attribute. The class identifier is parsed and not used |
+| C202 | A cell without an attribute is a control like any other | A subgrid, a quick view or a web resource shows a fixed bar |
 | C203 | Header, footer, events, libraries, form selection | Not drawn, not run |
 | C204 | A view renders from a saved query | Views are handed in as objects by a callback. No composite takes a saved query |
 | C205 | The command bar renders commands declared in metadata | `Ribbon` takes commands from a callback |
 | C206 | Navigation from a sitemap; the app | None in this repository |
 | C207 | Dashboards and charts | None |
 | C208 | An unsupported declaration shows as a placeholder that names it | Dropped or replaced by a generic bar |
-| C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry needs a script of the application to supply the FormXml, the columns and the table metadata, and a callback to save. The controls built on the entry points are packaged outside this repository |
+| C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry needs a script of the application to supply the FormXml, the attributes and the entity metadata, and a callback to save. The controls built on the entry points are packaged outside this repository |
 | C210 | An application reports which of its elements are still first-party ones | No report |
 
 ## 3. Host services and shell
 
 | Id | Design | Code |
 |---|---|---|
-| C301 | The client API and the context are implemented here, over a transport | The shapes exist (`createXrm`, `createPcfContext`). Web API, table metadata and navigation calls throw "not implemented" |
+| C301 | The client API and the context are implemented here, over a transport | The shapes exist (`createXrm`, `createPcfContext`). Web API, entity metadata and navigation calls throw "not implemented" |
 | C302 | Shell and pages are in this repository | They are in the TALXIS host, tied to its addresses, its sign-in and its globals |
 | C303 | Control loader and script loader are in this repository | In the TALXIS host. Here a nested control can be loaded by manifest for the data type of a field only |
 | C304 | No UI component reads a global or tests for a host | `window.Xrm` is read directly in about fifteen places. The data tier tests for one particular host |
-| C305 | The in-memory provider evaluates queries and answers metadata requests | It applies one level of filter conditions. There is no FetchXML evaluator and no in-memory Xrm; consumers wrote their own |
+| C305 | An in-memory data provider evaluates queries, and an in-memory metadata provider answers metadata requests | The in-memory data provider applies one level of filter conditions. There is no FetchXML evaluator and no in-memory Xrm; consumers wrote their own |
 | C306 | A call the host does not implement fails by name | Several return nothing |
 | C307 | A prototype tool contains no renderer | One carries its own shell, pages, in-memory Xrm and solution reader |
 | C308 | A hosted custom application mounts the host services of this repository | The starter for one writes its own slice of the context, and reads data through generated services outside the host services |
@@ -58,10 +58,10 @@ deployed. Rows were checked by reading and searching the source, not by running 
 
 | Id | Design | Code |
 |---|---|---|
-| C401 | Metadata comes through one provider over the data API and the metadata API of the reference platform | Two providers: one over the client API of the first-party host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
+| C401 | Metadata comes through one metadata provider over the data API and the metadata API of the reference platform | Two metadata providers: one over the client API of the first-party host, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
 | C402 | The transport can be replaced | One seam exists in the newer strategies (`IDataverseTransport`); the rest calls `Xrm.WebApi` or `context.webAPI` directly |
 | C403 | A running screen follows changes of metadata | No mechanism |
-| C404 | The wire shapes of the reference platform and the shapes of the client API stay inside its providers and adapters | Records travel in the Web API's shape with its annotations (`IRawRecord`), table metadata in the Xrm shape, views as FetchXML text. Composites read the context of the code component contract directly |
+| C404 | The wire shapes of the reference platform stay inside its data providers and metadata provider, and the shapes of the client API inside its implementation | Records travel in the Web API's shape with its annotations (`IRawRecord`), entity metadata in the Xrm shape, views as FetchXML text. Composites read the context of the code component contract directly |
 | C405 | The context of the code component contract is built from host services this repository owns | The context is the service interface; there is none beneath it |
 
 ## 5. One look
@@ -89,19 +89,19 @@ deployed. Rows were checked by reading and searching the source, not by running 
 |---|---|---|
 | C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system. A hosted custom application on React 18 installs it with an override |
 
-## 8. Other surfaces
+## 8. Other channels
 
 | Id | Design | Code |
 |---|---|---|
 | C801 | The structure of a page is available as data | Not exposed |
-| C802 | Fields, commands, tabs and views carry stable addresses from the metadata | No documented scheme |
+| C802 | Fields, commands, tabs and views carry stable automation names from the metadata | No documented scheme |
 
 ## 9. Declared composites
 
 | Id | Design | Code |
 |---|---|---|
 | C901 | Every composite publishes the JSON schema of its composite definition | The types exist in TypeScript. No JSON schema is published |
-| C902 | A composite definition the reference platform has no component type for is a component instance of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, table metadata, translations), or it is code |
-| C903 | A composition that uses only data can be written out as a definition | No export |
+| C902 | A composite definition the reference platform has no component type for is a component instance of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, entity metadata, translations), or it is code |
+| C903 | A composition that uses only data can be written out as a composite definition | No export |
 | C904 | An agent that changes a screen produces a declaration | The agent skill and the assistant in Storybook produce React code |
-| C905 | A change for one person is a layer | State is kept under a key in a state store |
+| C905 | A change for one person is a personal layer | State is kept under a key in a state store |
