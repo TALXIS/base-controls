@@ -10,6 +10,7 @@ import { MapTile } from './introduction/gallery/MapTile'
 import { FormTile } from './introduction/gallery/FormTile'
 import { ChecklistTile } from './introduction/gallery/ChecklistTile'
 import { DealsApp } from './introduction/DealsApp'
+import { LazyMount } from './introduction/lazy-mount'
 import DEALS_APP from './introduction/DealsApp.tsx?raw'
 
 const INSTALL = 'npm install @talxis/base-controls'
@@ -101,7 +102,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
         <section className={styles.section} aria-label='The controls'>
             <h2 className={styles.sectionTitle}>The controls</h2>
             {TILES.map(tile => <div key={tile.title} className={styles.tile}>
-                <div className={[styles.tilePreview, tile.isScrolling && styles.tileScroll, tile.isTall && styles.tileTall].filter(Boolean).join(' ')}><tile.Preview /></div>
+                <div className={[styles.tilePreview, tile.isScrolling && styles.tileScroll, tile.isTall && styles.tileTall].filter(Boolean).join(' ')}><LazyMount><tile.Preview /></LazyMount></div>
                 <a className={styles.tileFooter} href={storyHref(guideId('Controls', tile.guide))} target='_top'>
                     <span className={styles.iconSquare}><Icon iconName={tile.iconName} /></span>
                     <span className={styles.tileText}>
@@ -176,7 +177,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                     </div>
                     <pre className={styles.code}>{highlight(DEALS_APP)}</pre>
                 </div>
-                <div className={styles.startPreview}><DealsApp /></div>
+                <div className={styles.startPreview}><LazyMount><DealsApp /></LazyMount></div>
             </div>
         </section>
 

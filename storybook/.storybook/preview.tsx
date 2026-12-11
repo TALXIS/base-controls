@@ -90,6 +90,8 @@ const preview: Preview = {
   },
   initialGlobals: {
     [THEME_GLOBAL]: 'system',
+    //axe blocks the main thread for seconds on the larger pages
+    a11y: { manual: true },
   },
   parameters: {
     layout: 'fullscreen',
