@@ -35,15 +35,15 @@ Scope:
   libraries, form selection
 - a view rendered from a saved query, as a page and as a subgrid
 - the command bar from commands declared in metadata
-- navigation from a sitemap, and the app
+- navigation from a sitemap, and the app module
 
 Exit criteria:
 
-- an application made of an entity, forms, views, commands, a sitemap and an app renders with no code of its own
+- a workload made of an entity, forms, views, commands, a sitemap and an app module renders with no code of its own
 - a declaration the frontend does not support shows as a placeholder that names it
 - one acceptance scenario passes in the first-party host and here, for every declaration both render
 - in the first-party host, the control of an attribute, a subgrid, the grid of a view and a form are each replaced by
-  a control binding, with no code in the application
+  a control binding, with no code in the workload
 
 ## 3. Host services and shell
 
@@ -61,7 +61,7 @@ Exit criteria:
 - a local host is the same code with other addresses
 - a prototype tool contains no shell, no page, no Xrm implementation and no query evaluator
 - a control runs unchanged in the first-party host, in the TALXIS host and in the test harness
-- a hosted custom application mounts the host services of this repository and writes no context of its own
+- a hosted code app mounts the host services of this repository and writes no context of its own
 - no UI component reads a global or tests for a host
 
 ## 4. Any back end
@@ -75,11 +75,11 @@ Scope:
 
 Exit criteria:
 
-- with no network, a local host renders an application from the source files of its solutions on disk, served by a
+- with no network, a local host renders a workload from the source files of its solutions on disk, served by a
   local back end
 - a changed label, a moved field and an added view appear on the running screen within the budget, with the route,
   the record and unsaved input kept
-- the same application runs against the reference platform with no change in the frontend
+- the same workload runs against the reference platform with no change in the frontend
 - a data provider for a data source that does not speak the protocol of the reference platform is added, and nothing
   in the composites, the pages or the shell changes
 
@@ -88,15 +88,15 @@ Exit criteria:
 Scope:
 
 - tokens under every UI component
-- the theme as a component instance of a declared component type: brand, logo, navigation layout, density, width
+- the theme as a component instance of a configured component type: brand, logo, navigation layout, density, width
 - every UI component in any region, light and dark
 - rendered stories compared on every change
 
 Exit criteria:
 
 - no UI component holds a literal value for anything a token covers
-- changing the theme of a running application changes every screen completely
-- two applications with the same theme cannot be told apart by their shell
+- changing the theme of a running workload changes every screen completely
+- two workloads with the same theme cannot be told apart by their shell
 - a visual difference from a change shows in its pull request
 
 ## 6. Guardrails
@@ -106,12 +106,12 @@ Scope:
 - the lint rules of [architecture.md](architecture.md#guardrails), shipped in the npm package
 - a strict mode for every composite
 - guidance for agents checked against the code
-- a report of levels and suppressions for an application
+- a report of levels and suppressions for a workload
 
 Exit criteria:
 
 - an agent that follows the shipped guidance produces code that passes the shipped rules
-- the level of every screen of an application can be listed
+- the level of every screen of a workload can be listed
 - a breaking change ships with its rewrite for consumers
 
 ## 7. Current platform libraries
@@ -123,7 +123,7 @@ Scope:
 
 Exit criteria:
 
-- the npm package installs beside a current React without an override, in a hosted custom application as well
+- the npm package installs beside a current React without an override, in a hosted code app as well
 - a control built today loads in every host
 
 ## 8. Other channels
@@ -142,18 +142,18 @@ Exit criteria:
 
 ## 9. Declared composites
 
-Follows milestone 6, and needs declared component types in the kernel.
+Follows milestone 6, and needs configured component types in the kernel.
 
 Scope:
 
 - the JSON schema of the composite definition of every composite, published with the npm package
 - those schemas registered with the kernel as component types
 - the strict mode of each composite rendering a component instance of its type
-- a change for one person as a personal layer
+- a change for one person as a user layer
 
 Exit criteria:
 
-- a task plan, a map and a list with its views are added to an application as component instances, with no code
+- a task plan, a map and a list with its views are added to a workload as component instances, with no code
 - a composite definition that names an attribute that does not exist fails validation before anything renders
 - a composition that uses only data is written out as a composite definition and renders the same
 - an agent asked to rearrange a screen produces a change to a composite definition, and removing the change restores
@@ -165,8 +165,8 @@ Exit criteria:
 | Measure | Budget |
 |---|---|
 | A change of metadata, to the running screen | under 1 s |
-| Code written for an application made only of declarations | none |
-| Grid, chart or map code loaded by an application that uses none | none |
+| Code written for a workload made only of declarations | none |
+| Grid, chart or map code loaded by a workload that uses none | none |
 
 - DO set a number for the first render of a page and for the size of the base entry point when they are first
   measured, and keep both from growing

@@ -24,7 +24,7 @@ deployed. Rows were checked by reading and searching the source code, not by run
 | C104 | One implementation of each composite among the exports | `Form` and `FormV2` are both exported. An older FetchXML data provider and newer strategies coexist. `legacy/` is exported |
 | C105 | A small public API | The root entry point exports implementation classes beside UI components |
 | C106 | What is on the default branch is what is published | The composites below exist on one long-lived branch only |
-| C107 | Runtime names what an application is deployed to. The object that holds the state of one control is its controller | The code and the guidance for agents name the controller `Runtime`, with `RuntimeHost` and `useRuntime` |
+| C107 | Runtime names what a workload is deployed to. The object that holds the state of one control is its controller | The code and the guidance for agents name the controller `Runtime`, with `RuntimeHost` and `useRuntime` |
 
 ## 2. Rendering of declarations
 
@@ -35,11 +35,11 @@ deployed. Rows were checked by reading and searching the source code, not by run
 | C203 | Header, footer, events, libraries, form selection | Not drawn, not run |
 | C204 | A view renders from a saved query | Views are handed in as objects by a callback. No composite takes a saved query |
 | C205 | The command bar renders commands declared in metadata | `Ribbon` takes commands from a callback |
-| C206 | Navigation from a sitemap; the app | None in this repository |
+| C206 | Navigation from a sitemap; the app module | None in this repository |
 | C207 | Dashboards and charts | None |
 | C208 | An unsupported declaration shows as a placeholder that names it | Dropped or replaced by a generic bar |
-| C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry needs a script of the application to supply the FormXml, the attributes and the entity metadata, and a callback to save. The controls built on the entry points are packaged outside this repository |
-| C210 | An application reports which of its elements are still first-party ones | No report |
+| C209 | Every composite is bindable in the first-party host and delivered as a solution | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry needs a script of the workload to supply the FormXml, the attributes and the entity metadata, and a callback to save. The controls built on the entry points are packaged outside this repository |
+| C210 | A workload reports which of its elements are still first-party ones | No report |
 
 ## 3. Host services and shell
 
@@ -52,7 +52,7 @@ deployed. Rows were checked by reading and searching the source code, not by run
 | C305 | An in-memory data provider evaluates queries, and an in-memory metadata provider answers metadata requests | The in-memory data provider applies one level of filter conditions. There is no FetchXML evaluator and no in-memory Xrm; consumers wrote their own |
 | C306 | A call the host does not implement fails by name | Several return nothing |
 | C307 | A prototype tool contains no renderer | One carries its own shell, pages, in-memory Xrm and solution reader |
-| C308 | A hosted custom application mounts the host services of this repository | The starter for one writes its own slice of the context, and reads data through generated services outside the host services |
+| C308 | A hosted code app mounts the host services of this repository | The starter for one writes its own slice of the context, and reads data through generated services outside the host services |
 
 ## 4. Any back end
 
@@ -81,13 +81,13 @@ deployed. Rows were checked by reading and searching the source code, not by run
 |---|---|---|
 | C601 | Lint rules ship with the npm package | None. The checks that exist run only in this repository |
 | C602 | Every composite has a strict mode | None has one yet. `XrmForm` comes closest and still takes a callback that supplies the FormXml and the record. The others take callbacks for what a declaration says |
-| C603 | The level of every screen of an application can be listed | No report |
+| C603 | The level of every screen of a workload can be listed | No report |
 
 ## 7. Current platform libraries
 
 | Id | Design | Code |
 |---|---|---|
-| C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system. A hosted custom application on React 18 installs it with an override |
+| C701 | Installs beside a current React | The peer range ends at React 17 and at one minor of the design system. A hosted code app on React 18 installs it with an override |
 
 ## 8. Other channels
 
@@ -101,7 +101,7 @@ deployed. Rows were checked by reading and searching the source code, not by run
 | Id | Design | Code |
 |---|---|---|
 | C901 | Every composite publishes the JSON schema of its composite definition | The types exist in TypeScript. No JSON schema is published |
-| C902 | A composite definition the reference platform has no component type for is a component instance of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, entity metadata, translations), or it is code |
+| C902 | A composite definition the reference platform has no component type for is a component instance of a configured component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, entity metadata, translations), or it is code |
 | C903 | A composition that uses only data can be written out as a composite definition | No export |
 | C904 | An agent that changes a screen produces a declaration | The agent skill and the assistant in Storybook produce React code |
-| C905 | A change for one person is a personal layer | State is kept under a key in a state store |
+| C905 | A change for one person is a user layer | State is kept under a key in a state store |

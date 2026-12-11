@@ -11,9 +11,9 @@ From the top down:
 
 | Tier | Holds |
 |---|---|
-| Hosts, test harness | The first-party host, the TALXIS host, a custom application (hosted or not), the local host; the test harness |
+| Hosts, test harness | The first-party host, the TALXIS host, a code app (hosted or not), the local host; the test harness |
 | Host services | Data, metadata, navigation, control and script loading, routing, and the client API built from them |
-| Shell | Layout, navigation, app switching, notifications, panels |
+| Shell | Layout, navigation, switching between app modules, notifications, panels |
 | Pages | Form page, view page, dialog, dashboard, control page |
 | Composites | Form, dataset control, grids, command bar, map, gantt |
 | Fields | One control for each attribute type |
@@ -32,7 +32,7 @@ A tier imports from the tiers beneath it and never from one above. A check in th
 | fields | The data tier; the code component contract at the entry point of a control | Forms, grids, pages |
 | composites | Fields, data, the declaration they render | Pages, the shell, a host |
 | pages | Composites, the page input | The shell, a back end |
-| shell | Pages, the sitemap, the app | A back end |
+| shell | Pages, the sitemap, the app module | A back end |
 | host services | Everything beneath, and one transport | A particular deployment |
 
 - DO keep a host out of every tier beneath host services. The first-party host supplies its own shell, pages
@@ -49,19 +49,19 @@ in-memory data and metadata providers, with no shell, no pages and no back end.
 |---|---|---|---|
 | First-party host | Its own | Its own | The reference platform |
 | TALXIS host | From this repository | From this repository | The reference platform or the backend, behind the deployment's own gateway |
-| Custom application | Its own layout, pages from this repository where wanted | From this repository | The same |
-| Hosted custom application | Its own layout, as a custom application | From this repository, mounted by the application | The reference platform, through the data client its host supplies |
+| Code app | Its own layout, pages from this repository where wanted | From this repository | The same |
+| Hosted code app | Its own layout, as a code app | From this repository, mounted by the code app | The reference platform, through the data client its host supplies |
 | Local host | From this repository | From this repository | The backend on the same machine, or in-memory data and metadata providers |
 
 - DO build the TALXIS host and the local host from the same shell, pages and host services. Such a host adds its
   addresses, its sign-in and its deployment, and nothing a user sees
-- DO give a custom application and the test harness the same host services. The shell is not required of them: a
-  custom application has its own layout, and the test harness has none
+- DO give a code app and the test harness the same host services. The shell is not required of them: a code app has
+  its own layout, and the test harness has none
 - DO NOT write a second shell for prototypes, demos or tests. The local host is the product on another back end
-- DO keep a hosted custom application working as a host. It is not the first choice for building an application, and it
-  is where someone who comes from the reference platform starts: the same UI components, the same host services with a
+- DO keep a hosted code app working as a host. It is not the first choice for building a workload, and it is where
+  someone who comes from the reference platform starts: the same UI components, the same host services with a
   transport over the data client its host supplies, types generated from the same metadata
-- DO NOT make a hosted custom application write its own context or stand-in for the client API. It mounts the host
+- DO NOT make a hosted code app write its own context or stand-in for the client API. It mounts the host
   services of this repository
 - DO offer host services through interfaces of this repository, and build the context of the code component contract and
   the client API from them, for controls and scripts written for the first-party host: `context.webAPI`,
@@ -76,7 +76,7 @@ in-memory data and metadata providers, with no shell, no pages and no back end.
 ### Replacement in the first-party host
 
 The first-party host lets a control be bound where its own would be drawn. The frontend uses that to replace first-party
-elements one at a time, in an application that stays where it is.
+elements one at a time, in a workload that stays where it is.
 
 | Replaced | Bound as | Declared in | Vendor's documentation |
 |---|---|---|---|
@@ -97,33 +97,33 @@ elements one at a time, in an application that stays where it is.
   control binding can name them
 - DO make a replacement equal in behavior to what it replaces before it is offered, and better where the frontend's
   design differs. A difference is documented with the control
-- DO keep a replacement free of code in the application: the control binding and its parameters are all there is
-- DO report, for an application, which elements are still first-party ones. When none are left, the application runs in
-  the TALXIS host unchanged
+- DO keep a replacement free of code in the workload: the control binding and its parameters are all there is
+- DO report, for a workload, which elements are still first-party ones. When none are left, the workload runs in the
+  TALXIS host unchanged
 
 ### Host services
 
 | Service | Responsibility |
 |---|---|
 | Transport | The only code that sends a request. The first one speaks the data API and the metadata API of the reference platform; others can be added, an in-memory one among them |
-| Data | Data providers over a transport: records, queries in the data tier's own model, actions, files. `Xrm.WebApi` and `context.webAPI` are offered from the data provider for the reference platform |
-| Metadata | Entities, attributes, forms, views, apps, sitemaps, commands, control manifests, through one metadata provider interface with a cache that follows changes |
+| Data | Data providers over a transport: records, queries in the data tier's own query model, actions, files. `Xrm.WebApi` and `context.webAPI` are offered from the data provider for the reference platform |
+| Metadata | Entities, attributes, forms, views, app modules, sitemaps, commands, control manifests, through one metadata provider interface with a cache that follows changes |
 | Navigation | `Xrm.Navigation` and `context.navigation`: pages, dialogs, panels, lookups, errors. A page input is the route |
 | Control loader | Resolves the control of a cell or a view to an implementation, reads its manifest, builds its context and parameters, loads its bundle and resources |
 | Script loader | Loads the libraries a form or a command names and runs their handlers with the form context, isolated from the host |
 | Settings | User settings, languages, formatting, organization settings, environment variables |
-| Theme | Resolves the theme of the app into tokens and into `fluentDesignLanguage` |
+| Theme | Resolves the theme of the app module into tokens and into `fluentDesignLanguage` |
 
 ## Declarations and renderers
 
 | Declaration | Renderer | Notes |
 |---|---|---|
-| App | Shell | Which sitemap, which component instances, which theme |
+| App module | Shell | Which sitemap, which component instances, which theme |
 | Sitemap | Navigation | Areas, groups, subareas; each subarea is a page input |
 | Form, as FormXml | Form composite, on a form page or in a dialog | Header, tabs, form columns, sections, form rows, cells, footer; events and libraries; every form type |
 | Control binding in a form cell or a view | Control loader | The class identifier or the custom control name selects the control; its parameters come from the declaration |
 | View, as a saved query | Dataset control, on a view page or as a subgrid | Query and layout; quick find, lookup and associated views; personal views |
-| Commands declared in metadata | Command bar | Buttons, flyouts, rules; on a form, a view, a subgrid and the app |
+| Commands declared in metadata | Command bar | Buttons, flyouts, rules; on a form, a view, a subgrid and the app module |
 | Dashboard | Dashboard page | |
 | Chart | Chart control | |
 | Theme | Theme service | |
@@ -149,11 +149,11 @@ composite definition and nothing else.
 |---|---|---|
 | A component instance of the reference platform | The reference platform declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
 | Parameters of a control binding | The composite definition is small and belongs to one place of use | The switches of a grid on a subgrid |
-| A component instance of a declared component type | The reference platform declares nothing for it, or the composite definition is shared, layered or large | A task plan, the views and modules of a list |
+| A component instance of a configured component type | The reference platform declares nothing for it, or the composite definition is shared, layered or large | A task plan, the views and modules of a list |
 
 - DO publish, for every composite, the JSON schema of its composite definition, generated from its TypeScript types
   and shipped with the npm package
-- DO register each schema with the kernel as a declared component type. The kernel then reads its component instances,
+- DO register each schema with the kernel as a configured component type. The kernel then reads its component instances,
   checks them against the schema and against the entities and attributes they name, merges their solution layers, and
   serves them as it does a form or a view: as records of their entity through the data API, projected from the
   effective metadata
@@ -164,7 +164,7 @@ composite definition and nothing else.
   composite definition
 - DO NOT carry a composite definition as text inside a parameter once it is shared, layered or large. Nothing checks
   JSON in a string
-- DO express a change made for one person, or by an agent on their behalf, as a personal layer over the
+- DO express a change made for one person, or by an agent on their behalf, as a user layer over the
   composite definition. It can be inspected, switched off and removed
 
 One composite definition serves a person, as rendered UI components; an agent, as the description of what the screen
@@ -173,14 +173,14 @@ holds and allows; a test, as the names it addresses; and a conversation.
 | Composite | Data in its API | Carrier to aim for |
 |---|---|---|
 | Form | Tabs, form columns, sections, fields, events | The form component instance of the reference platform |
-| List | Views with their dataset columns, grouping and data source; switches; modules with their parameters | The saved query for query and layout; a declared type for the rest |
+| List | Views with their dataset columns, grouping and data source; switches; modules with their parameters | The saved query for query and layout; a configured component type for the rest |
 | Grid | Switches, sizes, modules | Parameters of the control binding |
-| Task plan with its chart | Its grid columns and settings | A declared type |
+| Task plan with its chart | Its grid columns and settings | A configured component type |
 | Map | The attributes that hold a position, the map service | Parameters of the control binding |
 | Command bar | Commands and their rules | The commands as the reference platform declares them |
 | Theme | Brand colors, regions | The theme component instance |
 | Labels | Texts by language | Localized labels |
-| What a user left behind | Selected view, grid column widths, filters | A personal layer |
+| What a user left behind | Selected view, grid column widths, filters | A user layer |
 
 The table is a starting point, to be worked out with whoever maintains each composite.
 
@@ -209,7 +209,7 @@ reached.
 | 3 Extended | A control that wraps a standard composite and uses its slots, hooks and modules | Registered as a control; bound at level 2 |
 | 4 Custom control | A control with a manifest | The same |
 | 5 Control page | A control opened as a page | A page input |
-| 6 Custom application | An application that mounts the host services and composes UI components | Its own entry point |
+| 6 Code app | A code app that mounts the host services and composes UI components | Its own entry point |
 
 - DO ship code at levels 3 to 5 as a control with a manifest, so that every host, the first-party one included, loads
   it the same way and the metadata says where it is used
@@ -240,7 +240,7 @@ Rules that ship with the npm package and run in the consumer's build and in pull
 
 - DO give every rule a code with the prefix `TXF`, so that a finding is matched by its code and never by its text
 - DO make a suppression carry a reason and show in review
-- DO report, for an application, the level of every screen and every suppression. The vendor's support of an upgrade
+- DO report, for a workload, the level of every screen and every suppression. The vendor's support of an upgrade
   covers what passes the rules
 
 ## Look
@@ -248,7 +248,7 @@ Rules that ship with the npm package and run in the consumer's build and in pull
 | Element | Decision |
 |---|---|
 | Tokens | Every drawn value is a token: color, type, space, size, radius, elevation, motion. UI components reference tokens, never values |
-| Theme | A component instance of a declared component type that sets brand colors, logo, favicon, navigation layout, density and content width. It resolves to tokens once, in the theme service |
+| Theme | A component instance of a configured component type that sets brand colors, logo, favicon, navigation layout, density and content width. It resolves to tokens once, in the theme service |
 | Regions | The regions of the shell: navigation, command bar, page, form header, panel. A theme colors a region; a UI component reads the region it is on |
 | Layouts | A fixed set of shell layouts and page layouts, chosen by declaration |
 | Density | A property of the theme and of the user, not of a UI component |
@@ -267,8 +267,8 @@ Rules that ship with the npm package and run in the consumer's build and in pull
   reference platform turns a query into FetchXML or OData and an answer into records, and nothing above it sees either
 - DO keep the data provider interface free of any one protocol, so that a data provider is written for an API of a
   customer, for a protocol of the project's own, or for a connector
-- DO provide a data provider over the connector gateway of the planned connectors repository, usable in an application
-  that has nothing else of ours. Data that should obey the application's rules is better reached through the back end,
+- DO provide a data provider over the connector gateway of the planned connectors repository, usable in a workload
+  that has nothing else of ours. Data that should obey the workload's rules is better reached through the back end,
   which can present a remote data source as a virtual entity
 - DO provide in-memory data and metadata providers that answer the same queries and metadata requests as every
   other data provider and metadata provider, over sample records. Stories, tests and prototypes use them
@@ -296,7 +296,7 @@ What the frontend asks of a back end is listed, request by request, in the refer
 | Logic inside a custom control | Allowed for presentation. A rule about data belongs in the metadata |
 
 - DO run scripts isolated from the host's own globals
-- DO report, for an application, the logic that exists only in scripts and controls. Other callers will not have it
+- DO report, for a workload, the logic that exists only in scripts and controls. Other callers will not have it
 
 ## Other channels
 
@@ -309,7 +309,7 @@ A person at a screen is one caller among several.
 - DO keep the step bindings of [TALXIS/testkit](https://github.com/TALXIS/testkit) passing against
   every host. A scenario written once runs on all of them
 - CONSIDER rendering the same declarations in a conversation: a form as questions, a view as a result, a command as
-  an action. It is rendered from the application contract of the kernel, not from the screen
+  an action. It is rendered from the workload contract of the kernel, not from the screen
 
 ## Packaging
 
