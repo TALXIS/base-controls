@@ -13,8 +13,7 @@ to be renamed `frontend`, and the package `@talxis/frontend`; the text says "the
 | [gaps.md](gaps.md) | What the design asks for and the code does not do |
 
 - DO use the terms of the kernel's [glossary](https://github.com/TALXIS/metadata/blob/master/docs/glossary.md), in
-  prose and in the names of code. The kernel's script `eng/check-terms.mjs` checks these documents against it, with
-  `--repository frontend`
+  prose and in the names of code. The lint rules of this repository hold the names of code to it
 
 The frontend is one of three repositories. The other two come first where they overlap.
 
