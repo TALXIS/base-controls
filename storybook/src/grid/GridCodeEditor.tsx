@@ -79,20 +79,41 @@ const FLUENT_TEXT_FIELD = /^declare const TextField: .*$/m
 const getPackageDeclarations = (name: string) => name === '@talxis/base-controls' ? gridSandboxDeclarations.replace(FLUENT_TEXT_FIELD, '') : gridSandboxDeclarations
 const asPackage = (name: string) => `declare module '${name}' {\n${getPackageDeclarations(name).replace(/^declare module .*$/gm, '').replace(/^declare /gm, '')}\n${name === '@talxis/base-controls' ? gridSandboxImportOnlyDeclarations + GUIDE_TYPINGS.replace(/^declare /gm, '') : ''}\n}`
 const ENTRY_MODULES: Record<string, string> = { '.': '@talxis/base-controls', './data': '@talxis/base-controls/data' }
-const VALUE_DECLARATION = 'const|let|var|class|function|enum|namespace'
-const TYPE_DECLARATION = 'class|interface|type|enum'
-const isDeclared = (typings: string, name: string, keywords: string) =>
-    new RegExp(`\\b(?:${keywords})\\s+${name}\\b|export\\s*\\{[^}]*\\b${name}\\b`).test(typings)
+const VALUE_DECLARATION = new Set(['const', 'let', 'var', 'class', 'function', 'enum', 'namespace'])
+const TYPE_DECLARATION = new Set(['class', 'interface', 'type', 'enum'])
+const DECLARATION = /\b(const|let|var|class|function|enum|namespace|interface|type)(?=\s+(\w+))/g
+const EXPORT_LIST = /export\s*\{([^}]*)\}/g
+const getDeclaredNames = (typings: string) => {
+    const keywordsByName = new Map<string, Set<string>>()
+    const listedNames = new Set<string>()
+    for (const [, keyword, name] of typings.matchAll(DECLARATION)) {
+        keywordsByName.set(name, (keywordsByName.get(name) ?? new Set()).add(keyword))
+    }
+    for (const [, list] of typings.matchAll(EXPORT_LIST)) {
+        list.match(/\w+/g)?.forEach(name => listedNames.add(name))
+    }
+    return (name: string, keywords: Set<string>) =>
+        listedNames.has(name) || [...keywordsByName.get(name) ?? []].some(keyword => keywords.has(keyword))
+}
 //loose typings for the exports the hand-written ones lack
-const getUndeclaredExports = (typings: string) => Object.entries(ENTRY_MODULES).map(([entry, module]) => {
-    const declarations = LIBRARY_EXPORTS.filter(([exportEntry]) => exportEntry === entry).flatMap(([, name, kind]) => [
-        kind !== 'type' && !isDeclared(typings, name, VALUE_DECLARATION) ? `export const ${name}: any;` : '',
-        kind !== 'value' && !isDeclared(typings, name, TYPE_DECLARATION) ? `export type ${name}<A = any, B = any, C = any, D = any> = any;` : '',
-    ])
-    return `declare module '${module}' {\n${declarations.filter(Boolean).join('\n')}\n}`
-}).join('\n')
-const DECLARED_TYPINGS = [gridSandboxDeclarations, gridSandboxReactDeclarations, ...SANDBOX_PACKAGES.map(asPackage)].join('\n')
-const SANDBOX_TYPINGS = [DECLARED_TYPINGS, getUndeclaredExports(DECLARED_TYPINGS)].join('\n')
+const getUndeclaredExports = (typings: string) => {
+    const isDeclared = getDeclaredNames(typings)
+    return Object.entries(ENTRY_MODULES).map(([entry, module]) => {
+        const declarations = LIBRARY_EXPORTS.filter(([exportEntry]) => exportEntry === entry).flatMap(([, name, kind]) => [
+            kind !== 'type' && !isDeclared(name, VALUE_DECLARATION) ? `export const ${name}: any;` : '',
+            kind !== 'value' && !isDeclared(name, TYPE_DECLARATION) ? `export type ${name}<A = any, B = any, C = any, D = any> = any;` : '',
+        ])
+        return `declare module '${module}' {\n${declarations.filter(Boolean).join('\n')}\n}`
+    }).join('\n')
+}
+let sandboxTypings: string | undefined
+const getSandboxTypings = () => {
+    if (sandboxTypings === undefined) {
+        const declaredTypings = [gridSandboxDeclarations, gridSandboxReactDeclarations, ...SANDBOX_PACKAGES.map(asPackage)].join('\n')
+        sandboxTypings = [declaredTypings, getUndeclaredExports(declaredTypings)].join('\n')
+    }
+    return sandboxTypings
+}
 
 //Monaco's typings do not name ModuleDetectionKind.Force
 const MODULE_DETECTION_FORCE = 3
@@ -148,7 +169,7 @@ export const GridCodeEditor = (props: IGridCodeEditorProps) => {
         typescriptDefaults.setCompilerOptions({ ...typescriptDefaults.getCompilerOptions(), moduleDetection: MODULE_DETECTION_FORCE })
         //the worker only sees models in an editor otherwise, so imports between example files fail
         typescriptDefaults.setEagerModelSync(true)
-        registerExtraLibs(monaco, SANDBOX_TYPINGS, 'file:///sandbox/grid-runtime.d.ts')
+        registerExtraLibs(monaco, getSandboxTypings(), 'file:///sandbox/grid-runtime.d.ts')
         syncModels()
     }
 
