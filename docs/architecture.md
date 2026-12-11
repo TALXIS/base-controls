@@ -118,7 +118,7 @@ elements one at a time, in an application that stays where it is.
 
 | Declaration | Renderer | Notes |
 |---|---|---|
-| App | Shell | Which sitemap, which components, which theme |
+| App | Shell | Which sitemap, which component instances, which theme |
 | Sitemap | Navigation | Areas, groups, subareas; each subarea is a page input |
 | Form, as FormXml | Form composite, on a form page or in a dialog | Header, tabs, columns, sections, rows, cells, footer; events and libraries; every form type |
 | Control binding in a form cell or a view | Control loader | The class identifier or the custom control name selects the control; its parameters come from the declaration |
@@ -146,13 +146,13 @@ definition and nothing else.
 
 | Carrier | Used when | Example |
 |---|---|---|
-| A component of the reference platform | The reference platform declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
+| A component instance of the reference platform | The reference platform declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
 | Parameters of a control binding | The composite definition is small and belongs to one place of use | The switches of a grid on a subgrid |
-| A component of a declared component type | The reference platform declares nothing for it, or the definition is shared, layered or large | A task plan, the views and modules of a list |
+| A component instance of a declared component type | The reference platform declares nothing for it, or the definition is shared, layered or large | A task plan, the views and modules of a list |
 
 - DO publish, for every composite, the JSON schema of its composite definition, generated from its TypeScript types
   and shipped with the package
-- DO register each schema with the kernel as a declared component type. The kernel then reads its components,
+- DO register each schema with the kernel as a declared component type. The kernel then reads its component instances,
   checks them against the schema and against the tables and columns they name, layers them, and serves them as it
   does a form or a view: as rows of their table through the data API, projected from the effective metadata
 - DO keep a composite definition free of code. It names a slot implementation, a hook or a module by a registered name,
@@ -169,13 +169,13 @@ holds and allows; a test, as the names it addresses; and a conversation.
 
 | Composite | Data in its API | Carrier to aim for |
 |---|---|---|
-| Form | Tabs, columns, sections, fields, events | The form component of the reference platform |
+| Form | Tabs, columns, sections, fields, events | The form component instance of the reference platform |
 | List | Views with their columns, grouping and data source; switches; modules with their parameters | The saved query for query and layout; a declared type for the rest |
 | Grid | Switches, sizes, modules | Parameters of the binding |
 | Task plan with its chart | Its columns and settings | A declared type |
 | Map | The columns that hold a position, the map provider | Parameters of the binding |
 | Command bar | Commands and their rules | The commands as the reference platform declares them |
-| Theme | Brand colors, regions | The theme component |
+| Theme | Brand colors, regions | The theme component instance |
 | Labels | Texts by language | Localized labels |
 | What a user left behind | Selected view, column widths, filters | A layer of that person |
 
@@ -201,7 +201,7 @@ reached.
 
 | Level | Where the change is written | How the host finds it |
 |---|---|---|
-| 1 Declared | A solution component | The data API, as a row of its table; the metadata API for tables and columns |
+| 1 Declared | A component instance | The data API, as a row of its table; the metadata API for tables and columns |
 | 2 Configured | A control binding with parameters, in a form or a view | The control loader |
 | 3 Extended | A control that wraps a standard composite and uses its slots, hooks and modules | Registered as a control; bound at level 2 |
 | 4 Custom control | A control with a manifest | The same |
@@ -245,7 +245,7 @@ Rules that ship with the package and run in the consumer's build and in pull req
 | Element | Decision |
 |---|---|
 | Tokens | Every drawn value is a token: color, type, space, size, radius, elevation, motion. UI components reference tokens, never values |
-| Theme | A component of a declared component type that sets brand colors, logo, favicon, navigation layout, density and content width. It resolves to tokens once, in the theme service |
+| Theme | A component instance of a declared component type that sets brand colors, logo, favicon, navigation layout, density and content width. It resolves to tokens once, in the theme service |
 | Regions | The regions of the shell: navigation, command bar, page, form header, panel. A theme colors a region; a UI component reads the region it is on |
 | Layouts | A fixed set of shell layouts and page layouts, chosen by declaration |
 | Density | A property of the theme and of the user, not of a UI component |

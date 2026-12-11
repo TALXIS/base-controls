@@ -87,7 +87,7 @@ Exit criteria:
 Scope:
 
 - tokens under every UI component
-- the theme as a component of a declared component type: brand, logo, navigation layout, density, width
+- the theme as a component instance of a declared component type: brand, logo, navigation layout, density, width
 - every UI component in any region, light and dark
 - rendered stories compared on every change
 
@@ -147,12 +147,12 @@ Scope:
 
 - the JSON schema of the composite definition of every composite, published with the package
 - those schemas registered with the kernel as component types
-- the strict mode of each composite rendering a component of its type
+- the strict mode of each composite rendering a component instance of its type
 - a change for one person as a layer
 
 Exit criteria:
 
-- a task plan, a map and a list with its views are added to an application as solution components, with no code
+- a task plan, a map and a list with its views are added to an application as component instances, with no code
 - a composite definition that names a column that does not exist fails validation before anything renders
 - a composition that uses only data is written out as a definition and renders the same
 - an agent asked to rearrange a screen produces a change to a definition, and removing the change restores the screen

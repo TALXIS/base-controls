@@ -16,7 +16,7 @@ The frontend is one of three repositories. The other two come first where they o
 
 | Repository | Location | Subject |
 |---|---|---|
-| Kernel | [TALXIS/metadata](https://github.com/TALXIS/metadata) | What solutions mean: components, layers, effective metadata, validation |
+| Kernel | [TALXIS/metadata](https://github.com/TALXIS/metadata) | What solutions mean: component instances, layers, effective metadata, validation |
 | Backend | [TALXIS/backend](https://github.com/TALXIS/backend) | The data API and the metadata API over the wire, compatible with the reference platform |
 | Frontend | this repository | Rendering an application from its metadata, and the UI components for everything beyond |
 
@@ -151,7 +151,7 @@ agent to the first and require a decision for the second.
 | Reading metadata in the browser, through one provider interface | frontend |
 | Guardrails for code that extends the frontend: public API, lint rules, guidance for agents | frontend |
 | The TALXIS host: shell, pages and host services assembled into one web app, deployable as a static web app | frontend |
-| Forms, views, sitemaps, apps, commands and themes as components; their validation, layering and merge | kernel |
+| Forms, views, sitemaps, apps, commands and themes as component instances; their validation, layering and merge | kernel |
 | Declared rules that hold for every caller, and the application contract | kernel declares, back end enforces |
 | The data API, the metadata API over the wire, security, sign-in, files | back end: the reference platform or the backend |
 | One deployment of a host: its addresses, identity provider and tenant settings | the application that deploys it |
@@ -176,7 +176,7 @@ A screen that can be declared is declared.
   sitemap, forms from FormXml, views from saved queries, commands from their declarations, the look from a theme
 - DO use the declarations of the reference platform as they are. An extension is an addition that the first-party host
   ignores, such as a control parameter, never a second format for something the reference platform already describes
-- DO NOT introduce a file or a table that describes an application beside its solution components
+- DO NOT introduce a file or a table that describes an application beside its component instances
 - DO treat every callback that hands a UI component what a declaration already says as a gap in the renderer
 - DO give every composite a declarative entry: it takes a composite definition and its control binding and needs
   nothing else
@@ -185,7 +185,7 @@ A screen that can be declared is declared.
 - DO introduce a concept that the reference platform does not declare as a composition first. Once it has proved
   itself, give it a composite definition and declare it as a component type of the kernel's open meta model
 
-Test: an application made only of solution components renders completely, in every host, with no code of its own.
+Test: an application made only of component instances renders completely, in every host, with no code of its own.
 
 ### 2. One look
 
@@ -194,7 +194,7 @@ The frontend prescribes how an application looks, without exception.
 - DO draw the same thing the same way on every screen, in every application and in every host
 - DO take every color, size, space and font from tokens. A UI component has no literal of its own
 - DO express what a customer may change as a theme: brand colors, logo, navigation layout, density. A theme is a
-  component of a declared component type, not code and not a style sheet
+  component instance of a declared component type, not code and not a style sheet
 - DO NOT offer styling for one screen. A need for it is a missing option of the theme or a missing UI component
 - DO treat accessibility, keyboard use and localization as part of the look, with the same rule: built once, in the
   UI component
@@ -302,8 +302,8 @@ with everything replaceable replaced looks and behaves as it does in the TALXIS 
   is still the back end's to enforce
 - DO NOT parse solution files, merge layers or validate declarations in the browser. A form arrives from the API as
   the kernel resolved it
-- DO follow changes: when the metadata changes, a running application refetches the changed components and keeps the
-  route, the open record and what the user typed
+- DO follow changes: when the metadata changes, a running application refetches the changed component instances and
+  keeps the route, the open record and what the user typed
 
 Test: a host pointed at a local back end renders an application from source on disk, and a changed label appears
 without a reload.

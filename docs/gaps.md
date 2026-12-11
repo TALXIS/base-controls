@@ -101,7 +101,7 @@ deployed. Rows were checked by reading and searching the source, not by running 
 | Id | Design | Code |
 |---|---|---|
 | C901 | Every composite publishes the JSON schema of its composite definition | The types exist in TypeScript. No JSON schema is published |
-| C902 | A composite definition the reference platform has no component type for is a component of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, table metadata, translations), or it is code |
+| C902 | A composite definition the reference platform has no component type for is a component instance of a declared component type | It is JSON in the text parameters of a control (`IPcfBindingConfig`: views, table metadata, translations), or it is code |
 | C903 | A composition that uses only data can be written out as a definition | No export |
 | C904 | An agent that changes a screen produces a declaration | The agent skill and the assistant in Storybook produce React code |
 | C905 | A change for one person is a layer | State is kept under a key in a state store |
