@@ -23,7 +23,7 @@ Exit criteria:
 
 - a new project installs the published npm package and builds against every documented entry point
 - nothing is consumed as a prebuilt archive
-- a change to an exported name fails a check until it is recorded
+- a change to an exported name fails a check until the list of the public API that the check compares against is updated
 - tests run on every pull request
 - no consumer carries a patched copy of this repository
 
@@ -31,17 +31,18 @@ Exit criteria:
 
 Scope:
 
-- the form composite complete: header, footer, every cell kind, controls chosen by the declaration, events and
+- the form composite complete: header, footer, every kind of cell, controls chosen by the declaration, events and script
   libraries, form selection
-- a view rendered from a saved query, as a page and as a subgrid
+- a view rendered from a saved query, as a view page and as a subgrid
 - the command bar from commands declared in metadata
-- navigation from a sitemap, and the app module
+- navigation from a sitemap, and the shell from the app module
 
 Exit criteria:
 
 - a workload made of an entity, forms, views, commands, a sitemap and an app module renders with no code of its own
 - a declaration the frontend does not support shows as a placeholder that names it
-- one acceptance scenario passes in the first-party host and here, for every declaration both render
+- one acceptance scenario passes in the first-party host and in a host of this repository, for every declaration both
+  render
 - in the first-party host, the control of an attribute, a subgrid, the grid of a view and a form are each replaced by
   a control binding, with no code in the workload
 
@@ -51,18 +52,19 @@ Scope:
 
 - the context of the code component contract and the client API implemented over a replaceable transport
 - the control loader and the script loader
-- shell and pages, taken from the TALXIS host and freed of its addresses, sign-in and globals
+- shell and pages, taken from the TALXIS host and freed of its addresses, sign-in and global variables
 - an in-memory data provider that evaluates queries over sample records, and an in-memory metadata provider
 
 Exit criteria:
 
 - the TALXIS host is built from the shell, the pages and the host services of this repository and has no renderer of
   its own
-- a local host is the same code with other addresses
+- a local host is the same code as the TALXIS host, with other addresses
 - a prototype tool contains no shell, no page, no Xrm implementation and no query evaluator
 - a control runs unchanged in the first-party host, in the TALXIS host and in the test harness
-- a hosted code app mounts the host services of this repository and writes no context of its own
-- no UI component reads a global or tests for a host
+- a hosted code app mounts the host services of this repository and writes no context of its own for the code component
+  contract
+- no UI component reads a global variable or tests for a host
 
 ## 4. Any back end
 
@@ -77,7 +79,7 @@ Exit criteria:
 
 - with no network, a local host renders a workload from the source files of its solutions on disk, served by a
   local back end
-- a changed label, a moved field and an added view appear on the running screen within the budget, with the route,
+- a changed label, a moved field and an added view appear on the running screen within the budget below, with the route,
   the record and unsaved input kept
 - the same workload runs against the reference platform with no change in the frontend
 - a data provider for a data source that does not speak the protocol of the reference platform is added, and nothing
@@ -90,7 +92,7 @@ Scope:
 - tokens under every UI component
 - the theme as a component instance of a configured component type: brand, logo, navigation layout, density, width
 - every UI component in any region, light and dark
-- rendered stories compared on every change
+- rendered Storybook stories compared on every change
 
 Exit criteria:
 
@@ -106,20 +108,20 @@ Scope:
 - the lint rules of [architecture.md](architecture.md#guardrails), shipped in the npm package
 - a strict mode for every composite
 - guidance for agents checked against the code
-- a report of levels and suppressions for a workload
+- a report of the levels of extension and the suppressions of a workload
 
 Exit criteria:
 
-- an agent that follows the shipped guidance produces code that passes the shipped rules
-- the level of every screen of a workload can be listed
+- an agent that follows the shipped guidance produces code that passes the shipped lint rules
+- a tool can list the level of extension of every screen of a workload
 - a breaking change ships with its rewrite for consumers
 
 ## 7. Current platform libraries
 
 Scope:
 
-- the versions of React and of the design system that each host supplies, the current ones included
-- one generation of the design system in a page
+- the npm package versions of React and of the design system that each host supplies, the current ones included
+- one generation of the design system in a browser page
 
 Exit criteria:
 
@@ -147,14 +149,15 @@ Follows milestone 6, and needs configured component types in the kernel.
 Scope:
 
 - the JSON schema of the composite definition of every composite, published with the npm package
-- those schemas registered with the kernel as component types
-- the strict mode of each composite rendering a component instance of its type
+- those schemas registered with the kernel as configured component types
+- the strict mode of each composite rendering a component instance of its configured component type
 - a change for one person as a user layer
 
 Exit criteria:
 
 - a task plan, a map and a list with its views are added to a workload as component instances, with no code
-- a composite definition that names an attribute that does not exist fails validation before anything renders
+- a composite definition that names an attribute that does not exist fails the kernel's validation before anything
+  renders
 - a composition that uses only data is written out as a composite definition and renders the same
 - an agent asked to rearrange a screen produces a change to a composite definition, and removing the change restores
   the screen
@@ -168,7 +171,7 @@ Exit criteria:
 | Code written for a workload made only of declarations | none |
 | Grid, chart or map code loaded by a workload that uses none | none |
 
-- DO set a number for the first render of a page and for the size of the base entry point when they are first
+- DO set a number for the first render of a page and for the size of the root entry point when they are first
   measured, and keep both from growing
 
 ## Related repositories
