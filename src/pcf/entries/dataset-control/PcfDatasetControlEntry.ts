@@ -1,14 +1,14 @@
 import type { DeepPartial, IColumn, IDataProvider, IRawRecord } from '@talxis/client-libraries';
 import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewGroup } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn, IDatasetControlViewGrouping } from '@controls/dataset-control/runtime/interfaces';
-import type { IPcfEntryInputs } from '../root';
+import type { IPcfReactEntryInputs } from '../root';
 import { PcfDatasetControlTranslations, renderOverride } from './PcfDatasetControlTranslations';
 
 type StringProperty = ComponentFramework.PropertyTypes.StringProperty;
 type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
 
 /** The inputs both binding entries read. */
-export interface IPcfBindingEntryInputs extends IPcfEntryInputs {
+export interface IPcfBindingEntryInputs extends IPcfReactEntryInputs {
     /** JSON entity metadata, set on the provider. */
     EntityMetadata?: StringProperty;
     /** JSON `PcfDatasetControlTranslationDictionary`, which `{{t 'key'}}` in the bindings is looked up in. */
@@ -142,3 +142,10 @@ export const showColumn = (column: IDatasetControlViewColumn, loaded: IDatasetCo
 
 //where and how a view shows the column is the view's own
 const toColumnDefinition = ({ isHidden, order, grouping, aggregation, ...definition }: IDatasetControlViewColumn): IColumn => definition as IColumn;
+
+/** Whether the PCF sits on a record form whose record is not saved yet. */
+export const isNewForm = (context: ComponentFramework.Context<unknown>): boolean => {
+    const contextInfo = (context.mode as ComponentFramework.Mode & { contextInfo?: { entityId?: string } }).contextInfo;
+    //a home page names its table too, so only a record form counts
+    return Xrm.Utility.getPageContext().input.pageType === 'entityrecord' && !contextInfo?.entityId;
+};

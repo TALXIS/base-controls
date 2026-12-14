@@ -34,7 +34,7 @@ List each one that applies in the report, so the user checks it in the running a
 
 | Change | Applies when | Details |
 |---|---|---|
-| Labels no longer follow the user's language by themselves: without a label set the controls show English | Always | Pass `CZECH_LABELS` (or another set) to `App`/`PcfRoot`, or give the PCF resx entries; `core.md` Recipe 5 |
+| Labels no longer follow the user's language by themselves: without a label set the controls show English | Always | Pass `CZECH_LABELS` (or another set) to `App`/`PcfApp`, or give the PCF resx entries; `core.md` Recipe 5 |
 | The theme's primary colour comes from a different host token, so brand colours can shift slightly | A PCF themed from the host | `core.md` Recipe 2 |
 | `onError` receives `(message, details)`, the other way round | The form or the task grid handles errors | `form.md`, `task-grid.md` |
 | Deleting a task always deletes its subtree; only `canDeleteTask` can refuse | The task grid deletes tasks | `task-grid.md` |
@@ -70,16 +70,16 @@ listed, import the same names from `@talxis/base-controls` and look them up in t
 
 | 1.x path | 2.x | Area |
 |---|---|---|
-| `@talxis/base-controls/utils` (`PcfContextProvider`, `usePcfContext`) | `@talxis/base-controls`: `PcfRoot`, `usePcfContext` | [`core`](migration/core.md) |
-| `@talxis/base-controls/utils/adapters/pcf-context/PcfContextProvider` | `@talxis/base-controls`: `PcfRoot` | [`core`](migration/core.md) |
+| `@talxis/base-controls/utils` (`PcfContextProvider`, `usePcfContext`) | `@talxis/base-controls`: `PcfApp`, `usePcfContext` | [`core`](migration/core.md) |
+| `@talxis/base-controls/utils/adapters/pcf-context/PcfContextProvider` | `@talxis/base-controls`: `PcfApp` | [`core`](migration/core.md) |
 | `@talxis/base-controls/utils/adapters/pcf-context/factory/PcfContextFactory` | `@talxis/base-controls`: `PcfHostContextProvider` / `createPcfContext` | [`core`](migration/core.md) |
 | `@talxis/base-controls/utils/dataset-control` (`DatasetControl`, `IDatasetControl`) | Class removed: `DatasetControl.Root` builds the runtime; `IDatasetControl` type from `@talxis/base-controls`, reached in `onSetup`/`onLoad`/`useDatasetControl()`. `getDataset()` → `control.provider`, `requestRemount()` → `control.reload()`, `editColumns` → `control.editColumns`, `setInterceptor('onInitialize')` → async `onLoad` or a module | [`dataset`](migration/dataset.md) |
 | `@talxis/base-controls/hooks` (`useControlTheme`) | `@talxis/base-controls`: `useTheme` | [`core`](migration/core.md) |
 | `@talxis/base-controls/components` (`DatasetControl`, `Grid`) | `@talxis/base-controls` | [`dataset`](migration/dataset.md) |
 | `@talxis/base-controls/legacy/react-components` (`ICommandBarItemProps`) | `IRibbonCommand` (ribbon `onLoad`) or `IUiCommand` (slots, hooks) from `@talxis/base-controls`; for your own Fluent bar `ICommandBarItemProps` from `@fluentui/react` (`toCommandBarItem` converts) | [`dataset`](migration/dataset.md) |
-| `@talxis/base-controls/dist/utils` (`PcfContextProvider`, `useControlThemeGenerator`) | `@talxis/base-controls`: `PcfRoot`, `useThemeBuilder` | [`core`](migration/core.md) |
+| `@talxis/base-controls/dist/utils` (`PcfContextProvider`, `useControlThemeGenerator`) | `@talxis/base-controls`: `PcfApp`, `useThemeBuilder` | [`core`](migration/core.md) |
 | `@talxis/base-controls/dist/utils/dataset-control` (`DatasetControl`, `IDatasetControl`) | Class removed: `DatasetControl.Root` builds the runtime; `IDatasetControl` type from `@talxis/base-controls`, reached in `onSetup`/`onLoad`/`useDatasetControl()`. `getDataset()` → `control.provider`, `requestRemount()` → `control.reload()`, `editColumns` → `control.editColumns`, `setInterceptor('onInitialize')` → async `onLoad` or a module | [`dataset`](migration/dataset.md) |
-| `@talxis/base-controls/dist/utils/adapters/pcf-context` (`PcfContextProvider`) | `@talxis/base-controls`: `PcfRoot` | [`core`](migration/core.md) |
+| `@talxis/base-controls/dist/utils/adapters/pcf-context` (`PcfContextProvider`) | `@talxis/base-controls`: `PcfApp` | [`core`](migration/core.md) |
 | `@talxis/base-controls/dist/utils/adapters/xrm` (`XrmFactory`) | `@talxis/base-controls`: `installXrm` | [`core`](migration/core.md) |
 | `@talxis/base-controls/dist/utils/theme/hooks/useControlTheme` | `@talxis/base-controls`: `useTheme` | [`core`](migration/core.md) |
 | `@talxis/base-controls/dist/hooks` (`useControlTheme`) | `@talxis/base-controls`: `useTheme` | [`core`](migration/core.md) |

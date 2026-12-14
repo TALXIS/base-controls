@@ -1,6 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ErrorBoundary, IRuntime, IRuntimeEvents, IStateStore, RuntimeLifecycle, StateContext, useEventEmitter, useLatest, useRerender, useStateStore } from "@core";
-import { useOpenErrorDialog } from "@pcf";
 import { ILoadingBoundaryComponents, LoadingBoundary } from "@ui/loading-boundary";
 import type { ILoadingOverlayComponents } from "@ui/loading";
 import { RuntimeContext, RuntimeStatusContext } from "./adapters/root";
@@ -82,7 +81,6 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
     const runtime = useMemo(() => props.createRuntime(), []);
     const { lifecycle } = runtime;
     const { rerender } = useRerender();
-    const openErrorDialog = useOpenErrorDialog();
     const mountError = { ...MOUNT_ERROR_COMPONENTS, ...props.components?.mountError };
 
     //subscribed in the commit, before the init below starts
@@ -117,7 +115,7 @@ const RuntimeMount = <TRuntime extends IHostedRuntime>(props: IRuntimeHostProps<
                 <ErrorBoundary
                     error={status === 'failed' ? lifecycle.getError() : undefined}
                     onRetry={() => lifecycle.remount()}
-                    fallback={error => mountError.onRender({ ...error, onOpenDetails: error.details === undefined ? undefined : () => openErrorDialog({ title: error.title, details: error.details! }) })}>
+                    fallback={({ onOpenDetails, ...error }) => mountError.onRender({ ...error, onOpenDetails: onOpenDetails && error.details !== undefined ? () => onOpenDetails({ title: error.title, details: error.details! }) : undefined })}>
                     <LoadingBoundary.Root isLoading={status === 'initializing'} components={props.components?.placeholder}>
                         <RuntimeStateProvider runtime={runtime}>{props.children}</RuntimeStateProvider>
                     </LoadingBoundary.Root>

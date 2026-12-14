@@ -176,7 +176,7 @@ Two or more messages fold under one summary bar (label `notificationMessageBar.g
 | `ErrorState` | `title`, `details?`, `onRetry?`, `onOpenDetails?`, `components: { onRender, onRenderBody, onRenderHeading, onRenderMessage, illustration, actions }`; also `ErrorState.Illustration` (`.Icon`), `ErrorState.Heading`, `ErrorState.Message`, `ErrorState.Actions` (`.Action`) |
 | `ErrorMessageBar` | `title`, `details?`, `onRetry?`, `onOpenDetails?(error)`, `components: { onRender, onRenderTitle, onRenderCommands }`; also `ErrorMessageBar.Bar`, `ErrorMessageBar.Title`, `ErrorMessageBar.Commands` |
 | `NotificationMessageBar` | `messages?: INotificationMessage[]`, `components` (see below); also `NotificationMessageBar.Group`, `.MessageBar`, `.Message`, `.ToggleButton`, `.List` |
-| `ErrorBoundary` | `fallback(error: IBoundaryError)`, `error?`, `onRetry?`; `useErrorBoundary().showError(e)` throws an async error into it |
+| `ErrorBoundary` | `fallback(error: IBoundaryError)`, `error?`, `onRetry?`; under a PCF context `error.onOpenDetails` opens the PCF error dialog, so `<ErrorMessageBar.Root {...error} />` gets *Details*; `useErrorBoundary().showError(e)` throws an async error into it |
 
 ## Extension points
 

@@ -109,9 +109,9 @@ const Items = () => <DatasetControl.Root onLoad={onLoad} height='480px' stateKey
     </DatasetControl.Footer>
 </DatasetControl.Root>
 // in a PCF's updateView
-ReactDOM.render(<PcfRoot context={context} state={this._state}><Items /></PcfRoot>, container)
+ReactDOM.render(<PcfApp context={context} state={this._state}><Items /></PcfApp>, container)
 ```
-Watch: create the provider inside `onLoad` (the control destroys it on reload/unmount) or pass `destroyProviderOnUnmount={false}`. A 1.x `new Dataset(provider)` wrapper is dropped: set sorting/filtering on the provider; `onDatasetItemOpened` → `grid.hooks.openRecord`. Kept state (columns, sort, page, search, selection) moved from `state.DatasetControlState` to `stateKey` under `PcfRoot state`; call `context.mode.setControlState(state)` in `destroy` after unmounting.
+Watch: create the provider inside `onLoad` (the control destroys it on reload/unmount) or pass `destroyProviderOnUnmount={false}`. A 1.x `new Dataset(provider)` wrapper is dropped: set sorting/filtering on the provider; `onDatasetItemOpened` → `grid.hooks.openRecord`. Kept state (columns, sort, page, search, selection) moved from `state.DatasetControlState` to `stateKey` under `PcfApp state`; call `context.mode.setControlState(state)` in `destroy` after unmounting.
 
 | 1.x parameter | 2.x |
 |---|---|
@@ -225,7 +225,7 @@ const Items = (props: IItemsProps) => {
         </DatasetControl.Root>
     </LabelsProvider>
 }
-// in the PCF: <PcfRoot context={context}><Items … /></PcfRoot>
+// in the PCF: <PcfApp context={context}><Items … /></PcfApp>
 ```
 Watch: the `completed` column must be `TwoOptions` (`isCompleted` compares `'1'`); `enableEditing={false}` → `modules={[]}`; `licenseKey` → `modules={[createEditingModule({ enableAutoSave: true }), createLicenseModule({ key })]}`; `controlId` and `onReady(api)` are gone (`onSetup(grid)` / `onReady(grid)` hand the grid).
 

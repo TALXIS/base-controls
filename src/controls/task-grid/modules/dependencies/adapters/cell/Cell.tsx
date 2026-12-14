@@ -1,5 +1,4 @@
 import { useDatasetControlModule } from "@controls/dataset-control";
-import { useOpenErrorDialog } from "@pcf";
 import { ErrorBoundary } from "@core";
 import { ErrorMessageBar } from "@ui";
 import { Grid, IGridCellParams, useGridCell, useGridField } from "@controls/grid";
@@ -10,10 +9,9 @@ const CellCount = () => {
     const cell = useGridCell();
     const field = useGridField();
     const dependencies = useDatasetControlModule('dependencies');
-    const openErrorDialog = useOpenErrorDialog();
     const direction = cell.getColumnName() === PREDECESSORS_COLUMN_NAME ? 'predecessors' : 'successors';
     const count = (field?.getValue() ?? []).length;
-    return <ErrorBoundary error={dependencies.getError()} fallback={error => <ErrorMessageBar.Root {...error} onOpenDetails={openErrorDialog} />}>
+    return <ErrorBoundary error={dependencies.getError()} fallback={error => <ErrorMessageBar.Root {...error} />}>
         <DependenciesUi.Count direction={direction} count={count} components={dependencies.components.count} />
     </ErrorBoundary>;
 };

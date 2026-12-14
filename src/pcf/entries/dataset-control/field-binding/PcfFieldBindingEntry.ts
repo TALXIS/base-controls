@@ -1,6 +1,6 @@
 import type { IDatasetControl } from '@controls/dataset-control';
-import { PcfEntry } from '../../root';
-import { createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isPartEnabled, parseMetadata, runConfigScript } from '../PcfDatasetControlEntry';
+import { IPcfReactEntryUnavailableParameters, PcfReactEntry } from '../../root';
+import { createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isNewForm, isPartEnabled, parseMetadata, runConfigScript } from '../PcfDatasetControlEntry';
 import type { IPcfFieldBindingFrameProps, IPcfFieldBindingParts, PcfFieldBindingFrameHost, PcfFieldBindingProviderKind } from './PcfFieldBindingFrame';
 
 type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
@@ -18,17 +18,19 @@ export interface IPcfFieldBindingEntryInputs extends IPcfBindingEntryInputs {
 export interface IPcfFieldBindingEntryParameters<TData = unknown> {
     /** Made by `createPcfFieldBindingFrame` at module level. */
     frame: PcfFieldBindingFrameHost<TData>;
+    /** Laid over the default, which shows `PcfUnavailable` on a new form. */
+    unavailable?: Partial<IPcfReactEntryUnavailableParameters>;
 }
 
 /** The entry of a PCF bound to a field, showing the views its `Views` binding lists. */
-export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, TData = unknown> extends PcfEntry<IInputs, IPcfFieldBindingFrameProps<TData>> {
+export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfFieldBindingFrameProps<TData>> {
     private _config?: IPcfBindingConfig<TData>;
 
     constructor(parameters: IPcfFieldBindingEntryParameters<TData>) {
-        super({ frame: parameters.frame, title: 'Dataset control' });
+        super({ frameProps: { frame: parameters.frame, title: 'Dataset control' }, unavailable: { isUnavailable: isNewForm, ...parameters.unavailable } });
     }
 
-    protected getFrameProps(context: ComponentFramework.Context<IInputs>) {
+    protected getContentProps(context: ComponentFramework.Context<IInputs>) {
         return {
             providerKind: context.parameters.DataProvider.raw ?? 'Memory',
             parts: this._getParts(context),

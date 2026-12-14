@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { useOpenErrorDialog } from "@pcf";
 import { ErrorBoundary } from "@core";
 import { ErrorMessageBar } from "@ui";
 import { useDatasetControlModule } from "@controls/dataset-control";
@@ -15,14 +14,13 @@ const CellPills = () => {
     const isNavigationEnabled = useGrid().settings.isNavigationEnabled();
     const runtime = useTaskRuntime();
     const lookupMany = useDatasetControlModule('lookupMany');
-    const openErrorDialog = useOpenErrorDialog();
     const columnName = cell.getColumnName();
     const appearance = lookupMany.getColumn(columnName)?.appearance;
     const components = useMemo(() => ({ onRenderPill: getLookupManyAppearanceComponents(appearance).onRenderPill, ...lookupMany.components.cell }), [appearance]);
 
     const onOpen = (reference: ComponentFramework.EntityReference) => runQuietly(() => runtime.tasks.openRelatedRecord(reference, columnName));
 
-    return <ErrorBoundary error={lookupMany.getError()} fallback={error => <ErrorMessageBar.Root {...error} onOpenDetails={openErrorDialog} />}>
+    return <ErrorBoundary error={lookupMany.getError()} fallback={error => <ErrorMessageBar.Root {...error} />}>
         <LookupManyUi.Pills value={field?.getValue() ?? []} onOpen={isNavigationEnabled ? onOpen : undefined} components={components} />
     </ErrorBoundary>;
 };

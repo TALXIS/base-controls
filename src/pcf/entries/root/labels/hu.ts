@@ -1,6 +1,6 @@
 import { translateLabels } from "@labels";
-import { PCF_FRAME_LABELS } from "./en";
+import { PCF_REACT_ENTRY_LABELS } from "./en";
 
-export const PCF_FRAME_LABELS_HU = translateLabels(PCF_FRAME_LABELS, {
-    'pcfFrame.unsavedRecord': 'Az adatok megtekintéséhez mentse a rekordot.',
+export const PCF_REACT_ENTRY_LABELS_HU = translateLabels(PCF_REACT_ENTRY_LABELS, {
+    'pcfReactEntry.unavailable': 'Az adatok megtekintéséhez mentse a rekordot.',
 });

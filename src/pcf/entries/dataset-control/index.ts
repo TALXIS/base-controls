@@ -1,4 +1,5 @@
 export * from './PcfDatasetControlGrid';
+export { isNewForm } from './PcfDatasetControlEntry';
 export type { IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScript, IPcfBindingScriptParameters } from './PcfDatasetControlEntry';
 export * from './field-binding/PcfFieldBindingEntry';
 export * from './field-binding/PcfFieldBindingFrame';

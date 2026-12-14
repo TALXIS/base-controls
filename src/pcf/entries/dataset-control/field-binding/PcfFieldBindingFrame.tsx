@@ -3,7 +3,7 @@ import { FetchXmlDataProvider, IDataProvider, IFormatting, IMemoryProviderEntity
 import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewDefinition } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
 import { usePcfContext } from '@pcf';
-import { createPcfFrame, IPcfFrameProps, PcfFrameHost } from '../../root';
+import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../../root';
 import { addColumnDefinitions, applyMetadata, DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView, showColumn } from '../PcfDatasetControlEntry';
 
 /** The provider every view of a field-bound PCF uses. */
@@ -20,7 +20,7 @@ export interface IPcfFieldBindingParts {
 }
 
 /** What the field binding entry hands its frame. */
-export interface IPcfFieldBindingFrameProps<TData = unknown> extends IPcfFrameProps {
+export interface IPcfFieldBindingFrameProps<TData = unknown> extends IPcfReactEntryProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfBindingConfig<TData>>;
     providerKind: PcfFieldBindingProviderKind;
     parts: IPcfFieldBindingParts;

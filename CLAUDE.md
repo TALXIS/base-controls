@@ -119,6 +119,7 @@ If not, delete it.
 - A widget's `modules/` may use any widget; a widget's own code follows the order above.
 - Within a layer import by relative path; across layers or widgets use the alias (`@core`, `@controls/grid/...`).
 - Never import your own layer's or widget's barrel.
+- Any layer may read the PCF context (`pcf/context`, `pcf/interfaces`); a host provides it above every app.
 
 ### Adapter and UI
 

@@ -1,7 +1,7 @@
 import type { IDataProvider } from '@talxis/client-libraries';
 import type { IDatasetControl } from '@controls/dataset-control';
-import { PcfEntry } from '../../root';
-import { getPcfBindingScript, IPcfBindingEntryInputs, isPartEnabled } from '../PcfDatasetControlEntry';
+import { IPcfReactEntryUnavailableParameters, PcfReactEntry } from '../../root';
+import { getPcfBindingScript, IPcfBindingEntryInputs, isNewForm, isPartEnabled } from '../PcfDatasetControlEntry';
 import { IPcfDatasetBindingBody, PcfDatasetBinding } from './PcfDatasetBinding';
 import type { IPcfDatasetBindingFrameConfig, IPcfDatasetBindingFrameProps, PcfDatasetBindingFrameHost } from './PcfDatasetBindingFrame';
 import { IPowerAppsDatasetInputs, PowerAppsDatasetBridge } from './power-apps/PowerAppsDatasetBridge';
@@ -16,17 +16,19 @@ export interface IPcfDatasetBindingEntryParameters<TData = unknown> {
     frame: PcfDatasetBindingFrameHost<TData>;
     /** How the frame's body is set up from the PCF's bindings, such as `POWER_APPS_GRID_BODY`. */
     body: IPcfDatasetBindingBody;
+    /** Laid over the default, which shows `PcfUnavailable` on a new form. */
+    unavailable?: Partial<IPcfReactEntryUnavailableParameters>;
 }
 
 /** The entry of a PCF bound to a data-set, showing the host view its `Dataset` holds. */
-export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInputs, TData = unknown> extends PcfEntry<IInputs, IPcfDatasetBindingFrameProps<TData>> {
+export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfDatasetBindingFrameProps<TData>> {
     private _body: IPcfDatasetBindingBody;
     private _bridge!: PowerAppsDatasetBridge;
     private _hostQueryKey?: string;
     private _binding!: PcfDatasetBinding<TData>;
 
     constructor(parameters: IPcfDatasetBindingEntryParameters<TData>) {
-        super({ frame: parameters.frame, title: 'Dataset control' });
+        super({ frameProps: { frame: parameters.frame, title: 'Dataset control' }, unavailable: { isUnavailable: isNewForm, ...parameters.unavailable } });
         this._body = parameters.body;
     }
 
@@ -53,7 +55,7 @@ export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInput
         this._bridge.destroy();
     }
 
-    protected getFrameProps(context: ComponentFramework.Context<IInputs>) {
+    protected getContentProps(context: ComponentFramework.Context<IInputs>) {
         return {
             enablePagination: isPartEnabled(context.parameters.EnablePagination),
             enablePageSizeSwitcher: isPartEnabled(context.parameters.EnablePageSizeSwitcher),
@@ -62,12 +64,6 @@ export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInput
             onProviderCreated: (provider: IDataProvider) => this._bridge.attach(provider),
             getRecordCommands: (recordIds: string[], commandButtonIds: string[]) => this._bridge.getRecordCommands(recordIds, commandButtonIds),
         };
-    }
-
-    //a home page names its table too, so only a record form counts
-    protected isUnsavedRecord(context: ComponentFramework.Context<IInputs>): boolean {
-        const contextInfo = (context.mode as ComponentFramework.Mode & { contextInfo?: { entityId?: string } }).contextInfo;
-        return Xrm.Utility.getPageContext().input.pageType === 'entityrecord' && !contextInfo?.entityId;
     }
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfDatasetBindingFrameConfig<TData>> => {

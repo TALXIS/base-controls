@@ -20,6 +20,8 @@ const config = {
         'legacy/': 'legacy',
     },
     importsLegacy: ['fields', 'controls', 'entries', 'labelSets'],
+    //the PCF context sits above every app, so any layer may read it
+    readableByAll: ['pcf/context/', 'pcf/interfaces/'],
     widgets: {
         'runtime-host': [],
         'ribbon': ['runtime-host'],
@@ -77,7 +79,7 @@ for (const file of globSync('src/**/*.{ts,tsx}').map(file => path.resolve(file))
         }
         const to = layerOf(target);
         const where = `${relative(file)} -> ${specifier}`;
-        if (!to) {
+        if (!to || config.readableByAll.some(folder => relative(target).startsWith(folder))) {
             continue;
         }
         if (to === 'legacy') {

@@ -2,7 +2,7 @@
 
 - 1.x `Form` / `XrmForm` become 2.x **`Form`** (`Form.Root`, `Form.Xrm.Root`). It keeps 1.x's parts (`Tabs`, `Tab`, `Column`, `Section`, `Field`, `Cell`, `Control`, `Ribbon`, `Notifications`), hooks and `IFormApi`.
 - Strategies are gone. `strategy={new MemoryStrategy(…)}` → `onLoad={async () => ({ record })}`, the record built by `createMemoryRecord({ columns, data, metadata, save? })` or taken from any provider. Saving runs through the record (`save`), not `strategy.onSave`.
-- `XrmForm` is `Form.Xrm.Root`; its `onLoad` returns `{ record, formXml }` (was `strategy.onGetFormXml()`). `PcfXrmFormAdapter` is `PcfXrmFormEntry` and renders under `PcfRoot` + `LabelsProvider`.
+- `XrmForm` is `Form.Xrm.Root`; its `onLoad` returns `{ record, formXml }` (was `strategy.onGetFormXml()`). `PcfXrmFormAdapter` is `PcfXrmFormEntry` and renders under `PcfApp` + `LabelsProvider`.
 - Slots are renamed to `onRender…` and get plain render props, not Fluent props (`onRenderCommandBar` → `onRender`, `onRenderTabs` → `onRender`, `onRenderNotifications` → `onRender`). The `labels` prop is gone: use `LabelsProvider` with `form.*` keys. Plain UI moved under `Form.Ui`.
 
 | 1.x | 2.x | Do |
@@ -230,15 +230,15 @@ this._adapter.updateView(context, ({ strategy, strategyVersion, labels, theme, o
     </ThemeProvider></PcfContextProvider>, this._container), () => ReactDOM.render(<Skeleton />, this._container))
 
 // 2.x
-import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfRoot, PcfXrmFormEntry } from '@talxis/base-controls'
+import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfApp, PcfXrmFormEntry } from '@talxis/base-controls'
 private _entry = new PcfXrmFormEntry<IInputs>()
-this._entry.updateView(context, props => ReactDOM.render(<PcfRoot context={props.context}>
+this._entry.updateView(context, props => ReactDOM.render(<PcfApp context={props.context}>
     <LabelsProvider labels={props.labels}>
         <Form.Xrm.Root key={props.loadVersion} onLoad={props.onLoad}
             onFormReady={({ formContext }) => props.onFormReady(formContext)}
             components={enableRibbon ? undefined : { ribbon: { onRender: () => null } }} />
     </LabelsProvider>
-</PcfRoot>, props.container), container => ReactDOM.render(<Form.Ui.Skeleton />, container))
+</PcfApp>, props.container), container => ReactDOM.render(<Form.Ui.Skeleton />, container))
 ```
 
-Watch: `init`/`destroy` and the manifest inputs (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, `ClientApiFormContextFunctionName`, `Height`) are unchanged; the web resource's `setConfig(IFormConfig)` is unchanged. Drop the `ThemeProvider`: `PcfRoot` themes from `context.fluentDesignLanguage`. Full recipe: `pcf.md`.
+Watch: `init`/`destroy` and the manifest inputs (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, `ClientApiFormContextFunctionName`, `Height`) are unchanged; the web resource's `setConfig(IFormConfig)` is unchanged. Drop the `ThemeProvider`: `PcfApp` themes from `context.fluentDesignLanguage`. Full recipe: `pcf.md`.

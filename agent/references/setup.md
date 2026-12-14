@@ -75,14 +75,14 @@ Wrap the whole application in `App` once. It gives every control below it the PC
 
 | Prop | Type | Without it |
 |---|---|---|
-| `userSettings` | `{ lcid?: number; formatInfoCultureName?: string }` | `1033` and `'en-US'`. The culture dates, numbers and money are formatted in. `App` builds a PCF context with stand-ins for the host from it (`state-and-layout.md`); a PCF uses `PcfRoot` |
+| `userSettings` | `{ lcid?: number; formatInfoCultureName?: string }` | `1033` and `'en-US'`. The culture dates, numbers and money are formatted in. `App` builds a PCF context with stand-ins for the host from it (`state-and-layout.md`); a PCF uses `PcfApp` |
 | `stateStore` | `IStateStore` | A new in-memory `StateStore` for this `App` (`state-and-layout.md`) |
 | `labels` | `{ labels: Labels }` or `{ service: LabelsService }` | English. Laid over the defaults; keys it leaves out stay English (`localization.md`) |
 | `appTheme` | `ITheme` | The Fluent theme above it, else the default theme. Every control, menu, panel and dialog draws in it (`theming.md`) |
 | `className` | `string` | Put on the `div` `App` paints in the application theme |
 | `children` | `ReactNode` | |
 
-`App` is `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`. `PcfRoot` renders the same layers for a PCF, the host's context through `PcfHostContextProvider` (`pcf.md`).
+`App` is `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`. `PcfApp` renders the same layers for a PCF, the host's context through `PcfHostContextProvider` (`pcf.md`).
 
 ### The providers inside `App`
 
@@ -91,7 +91,7 @@ Each is exported on its own. Use one inside the app when only part of a page nee
 | Provider | Props | Inside an app, for | Without one above a control |
 |---|---|---|---|
 | `PcfContextProvider` | `userSettings?: { lcid?: number; formatInfoCultureName?: string }`, `children` | Part of a page formatting values in another culture | The control throws `This component must be rendered within PcfContext.Provider.` |
-| `PcfHostContextProvider` | `context: ComponentFramework.Context<any>`, `children` | A tree drawn with a host's PCF context; `PcfRoot` renders it (`pcf.md`) | as above |
+| `PcfHostContextProvider` | `context: ComponentFramework.Context<any>`, `children` | A tree drawn with a host's PCF context; `PcfApp` renders it (`pcf.md`) | as above |
 | `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), any `div` attribute, `ref` | An area whose menus and dialogs draw in another application theme; `ThemeProvider` is enough for an area's own look | The control throws `Base Controls need an AppThemeProvider above them` |
 | `StateProvider` | `store?: IStateStore`, `children` | A part that keeps its state in a store of its own, such as a parent's scope | Every control shares one page-wide in-memory `StateStore` |
 | `LabelsProvider` | `labels: Labels` **or** `service: LabelsService`, `children` | One control or area with other wording or in another language | English defaults |
@@ -100,7 +100,7 @@ Details: [state-and-layout.md](state-and-layout.md) (PCF context, state), [themi
 
 ### PCF
 
-To run the controls in a Power Apps PCF control (`PcfRoot`, `PcfEntry`, `createPcfFrame`, the dataset, field-binding and form entries, the manifest, resx), read `pcf.md`.
+To run the controls in a Power Apps PCF control (`PcfApp`, `PcfReactEntry`, `createPcfFrame`, the dataset, field-binding and form entries, the manifest, resx), read `pcf.md`.
 
 ## Recipes
 

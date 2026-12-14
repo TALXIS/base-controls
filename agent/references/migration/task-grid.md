@@ -193,7 +193,7 @@ const gridModules = [createTaskEditingModule(), createSortingModule(), createLic
 </TaskGrid.DatasetControl>
 ```
 
-Watch: `onLoad` runs on every mount (view switch, Edit columns save); keep the `MemoryTable` and the module arrays at module scope or in `useMemo`, never inside `onLoad`. Render under `App` / `PcfRoot`.
+Watch: `onLoad` runs on every mount (view switch, Edit columns save); keep the `MemoryTable` and the module arrays at module scope or in `useMemo`, never inside `onLoad`. Render under `App` / `PcfApp`.
 
 | `ITaskGridParameters` / descriptor | 2.x |
 |---|---|
@@ -366,4 +366,4 @@ const onSetup = (control: IDatasetControl<ITaskViewData>) => control.modules.obs
 const taskRuntime = useTaskRuntime(); taskRuntime.datasetControl.modules.find('dependencies')?.getDependencies()
 ```
 
-Watch: label keys are prefixed and renamed (`'taskGrid.…'`, module sets such as `DEPENDENCIES_LABELS`); resx keys must be renamed too (`localization.md`, "Resx"); in a PCF, `PcfRoot` reads every key itself, so drop the `Object.keys(TASK_GRID_LABELS)` loop. `services.get('x')` → `taskRuntime.getProvider()`, `.datasetControl`, `.pcfContext`, `.getFieldMapping()`, `.getLabels(TASK_GRID_LABELS)`; `services.find('<x>Module')` → `datasetControl.modules.find('<name>')`. `onBeforeDestroy` is not needed: a `MemoryTable` keeps the edits.
+Watch: label keys are prefixed and renamed (`'taskGrid.…'`, module sets such as `DEPENDENCIES_LABELS`); resx keys must be renamed too (`localization.md`, "Resx"); in a PCF, `PcfApp` reads every key itself, so drop the `Object.keys(TASK_GRID_LABELS)` loop. `services.get('x')` → `taskRuntime.getProvider()`, `.datasetControl`, `.pcfContext`, `.getFieldMapping()`, `.getLabels(TASK_GRID_LABELS)`; `services.find('<x>Module')` → `datasetControl.modules.find('<name>')`. `onBeforeDestroy` is not needed: a `MemoryTable` keeps the edits.

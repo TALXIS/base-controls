@@ -1,22 +1,21 @@
 import { mergeStyleSets } from "@fluentui/react";
 
 export const getErrorMessageBarStyles = () => mergeStyleSets({
-    errorMessageBar: {
-        selectors: {
-            '.ms-MessageBar-content': { alignItems: 'center' },
-            '.ms-MessageBar-actions': { margin: 0 },
-        },
-    },
+    errorMessageBar: {},
     title: {
+        flex: '1 1 200px',
+        //centres the first line on the error icon
+        padding: '6px 12px 6px 0',
+        lineHeight: 20,
+        display: '-webkit-box',
+        WebkitBoxOrient: 'vertical',
+        WebkitLineClamp: '4',
+        overflow: 'hidden',
+        overflowWrap: 'anywhere',
         fontWeight: 600,
     },
     commands: {
-        selectors: {
-            '.ms-CommandBar': {
-                padding: 0,
-                //the height of a single-line message bar
-                height: 32,
-            },
-        },
+        flex: '0 0 auto',
+        marginLeft: 'auto',
     },
 });

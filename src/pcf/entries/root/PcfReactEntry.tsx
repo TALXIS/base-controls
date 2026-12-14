@@ -1,30 +1,70 @@
-import { createElement } from 'react';
+import React from 'react';
 import ReactDOM from 'react-dom';
-import type { IIsolatedComponentProps } from '@controls/isolated-frame';
-import type { IPcfFrameProps, PcfFrameHost } from './PcfFrame';
-import { getPcfFrameStyles } from './styles';
+import { getClassNames } from '@core';
+import type { IIsolatedFrameProps } from '@controls/isolated-frame';
+import type { PcfFrameHost } from './PcfFrame';
+import { IPcfAppProps, PcfApp } from './PcfApp';
+import { getPcfReactEntryStyles } from './styles';
+import { IPcfUnavailableProps, PcfUnavailable } from './unavailable';
 
-/** The inputs every `PcfEntry` reads. */
-export interface IPcfEntryInputs {
-    /** The frame's height, or `100%` to fill the form section. */
+/** The inputs every `PcfReactEntry` reads. */
+export interface IPcfReactEntryInputs {
+    /** The content's height, or `100%` to fill the form section. */
     Height?: ComponentFramework.PropertyTypes.StringProperty;
 }
 
-export interface IPcfEntryParameters<TProps extends IPcfFrameProps = IPcfFrameProps> {
-    /** Made by `createPcfFrame` at module level. */
-    frame: PcfFrameHost<TProps>;
-    /** The iframe's title, read by assistive technology. */
-    title: string;
+/** What `PcfReactEntry` hands every content. */
+export interface IPcfReactEntryProps<TInputs = unknown, TOutputs = Record<string, never>> {
+    context: ComponentFramework.Context<TInputs>;
+    /** The PCF's `Height` input. */
+    height?: string;
+    /** Where the controls keep their state, such as the open view, for the next mount. */
+    state?: ComponentFramework.Dictionary;
+    /** Hands the PCF's outputs to the host. */
+    onNotifyOutputChanged: (outputs: TOutputs) => void;
 }
 
-/** Renders a PCF's frame and keeps its state for the session. */
-export class PcfEntry<TInputs extends IPcfEntryInputs, TProps extends IPcfFrameProps = IPcfFrameProps> implements ComponentFramework.StandardControl<TInputs, Record<string, never>> {
+interface IPcfReactEntryRenderParameters<TProps> {
+    /** Draws the PCF in place under `PcfApp`. */
+    onRender: (props: TProps) => JSX.Element | null;
+}
+
+/** The iframe a PCF draws in; laid over the height the `Height` input sets. */
+export interface IPcfReactEntryFrameProps<TProps extends IPcfReactEntryProps<any, any>> extends IIsolatedFrameProps {
+    /** Made by `createPcfFrame` at module level. */
+    frame: PcfFrameHost<TProps>;
+}
+
+interface IPcfReactEntryFrameParameters<TProps extends IPcfReactEntryProps<any, any>> {
+    frameProps: IPcfReactEntryFrameProps<TProps>;
+}
+
+/** When a PCF shows `PcfUnavailable` instead of its content, and how it looks. */
+export interface IPcfReactEntryUnavailableParameters<TInputs = unknown> {
+    isUnavailable: (context: ComponentFramework.Context<TInputs>) => boolean;
+    components?: IPcfUnavailableProps['components'];
+}
+
+/** How the error the PCF's content throws looks. */
+export interface IPcfReactEntryErrorParameters {
+    components?: IPcfAppProps['errorComponents'];
+}
+
+export type IPcfReactEntryParameters<TInputs, TProps extends IPcfReactEntryProps<any, any>> = (IPcfReactEntryRenderParameters<TProps> | IPcfReactEntryFrameParameters<TProps>) & {
+    unavailable?: IPcfReactEntryUnavailableParameters<TInputs>;
+    error?: IPcfReactEntryErrorParameters;
+};
+
+/** Renders a PCF's React content, in place or in a frame, and keeps its state for the session. */
+export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps extends IPcfReactEntryProps<any, TOutputs> = IPcfReactEntryProps<TInputs, TOutputs>> implements ComponentFramework.StandardControl<TInputs, TOutputs> {
     protected context!: ComponentFramework.Context<TInputs>;
     protected container!: HTMLDivElement;
     protected state: ComponentFramework.Dictionary = {};
-    private _parameters: IPcfEntryParameters<TProps>;
+    private _parameters: IPcfReactEntryParameters<TInputs, TProps>;
+    private _notifyOutputChanged!: () => void;
+    private _outputs = {} as TOutputs;
 
-    constructor(parameters: IPcfEntryParameters<TProps>) {
+    constructor(parameters: IPcfReactEntryParameters<TInputs, TProps>) {
         this._parameters = parameters;
     }
 
@@ -32,21 +72,20 @@ export class PcfEntry<TInputs extends IPcfEntryInputs, TProps extends IPcfFrameP
         this.context = context;
         this.container = container;
         this.state = state ?? {};
-        container.classList.add(getPcfFrameStyles().container);
+        this._notifyOutputChanged = notifyOutputChanged;
     }
 
     public updateView(context: ComponentFramework.Context<TInputs>): void {
         this.context = context;
-        const height = context.parameters.Height?.raw?.trim() || undefined;
-        const props = {
-            ...this.getFrameProps(context),
-            context,
-            height,
-            state: this.state,
-            isUnsavedRecord: this.isUnsavedRecord(context),
-            frame: { height, title: this._parameters.title, className: height === '100%' ? getPcfFrameStyles().frame : undefined },
-        } as TProps & IIsolatedComponentProps;
-        ReactDOM.render(createElement(this._parameters.frame, props), this.container);
+        const height = (context.parameters as IPcfReactEntryInputs).Height?.raw?.trim() || undefined;
+        const styles = getPcfReactEntryStyles(height);
+        const fills = height === '100%';
+        this.container.classList.toggle(styles.container, fills);
+        ReactDOM.render(this._render(context, height, fills ? styles.fill : undefined, height && !fills ? styles.fixedHeight : undefined), this.container);
+    }
+
+    public getOutputs(): TOutputs {
+        return this._outputs;
     }
 
     public destroy(): void {
@@ -56,14 +95,29 @@ export class PcfEntry<TInputs extends IPcfEntryInputs, TProps extends IPcfFrameP
         this.context.mode.setControlState(this.state);
     }
 
-    /** What the frame gets beside the props every frame gets. */
-    protected getFrameProps(context: ComponentFramework.Context<TInputs>): Omit<TProps, keyof IPcfFrameProps> {
-        return {} as Omit<TProps, keyof IPcfFrameProps>;
+    /** What the content gets beside the props every content gets. */
+    protected getContentProps(context: ComponentFramework.Context<TInputs>): Omit<TProps, keyof IPcfReactEntryProps<TInputs, TOutputs>> {
+        return {} as Omit<TProps, keyof IPcfReactEntryProps<TInputs, TOutputs>>;
     }
 
-    /** Whether the form's record is not saved yet. */
-    protected isUnsavedRecord(context: ComponentFramework.Context<TInputs>): boolean {
-        const contextInfo = (context.mode as ComponentFramework.Mode & { contextInfo?: { entityTypeName?: string; entityId?: string } }).contextInfo;
-        return !!contextInfo?.entityTypeName && !contextInfo.entityId;
+    private _render(context: ComponentFramework.Context<TInputs>, height: string | undefined, fillClassName: string | undefined, fixedHeightClassName: string | undefined): React.ReactElement {
+        const parameters = this._parameters;
+        if (parameters.unavailable?.isUnavailable(context)) {
+            return <PcfApp context={context} state={this.state}><PcfUnavailable components={parameters.unavailable.components} /></PcfApp>;
+        }
+        const props = { ...this.getContentProps(context), context, height, state: this.state, onNotifyOutputChanged: this._onNotifyOutputChanged } as TProps;
+        if ('frameProps' in parameters) {
+            const { frame: Frame, ...frameProps } = parameters.frameProps;
+            return <Frame {...props} errorComponents={parameters.error?.components} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
+        }
+        return <PcfApp context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} errorComponents={parameters.error?.components}><PcfReactEntryContent onRender={parameters.onRender} contentProps={props} /></PcfApp>;
     }
+
+    private _onNotifyOutputChanged = (outputs: TOutputs) => {
+        this._outputs = outputs;
+        this._notifyOutputChanged();
+    };
 }
+
+//a component of its own, so hooks called in onRender have one to belong to
+const PcfReactEntryContent = <TProps,>(props: { onRender: (props: TProps) => JSX.Element | null; contentProps: TProps }) => props.onRender(props.contentProps);

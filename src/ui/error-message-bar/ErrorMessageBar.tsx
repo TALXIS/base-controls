@@ -11,7 +11,7 @@ export interface IErrorMessageBarProps {
     title: string;
     /** Shown by the *Details* command. */
     details?: string;
-    /** Adds a *Details* command when there are details, such as `useOpenErrorDialog()`. */
+    /** Adds a *Details* command when there are details, such as `ErrorBoundary`'s `onOpenDetails`. */
     onOpenDetails?: (error: { title: string; details: string }) => void;
     /** Adds a *Try again* command that calls this. */
     onRetry?: () => void;

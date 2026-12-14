@@ -2,7 +2,6 @@ import { useState } from "react";
 import { DatasetConstants, IAvailableRelatedColumn, IColumn } from "@talxis/client-libraries";
 import { ErrorBoundary, useEventEmitter, useRerender } from "@core";
 import { useLabels } from "@labels";
-import { useOpenErrorDialog } from "@pcf";
 import { ErrorMessageBar, IErrorMessageBarComponents } from "@ui/error-message-bar";
 import { IHeaderButtonComponents } from "../../ui/header/button";
 import { IColumnsPanelComponents } from "../../ui/edit-columns/panel";
@@ -43,7 +42,6 @@ export const EditColumnsAdapter = (props: IEditColumnsAdapterProps) => {
     const { editColumns } = useDatasetControl();
     const provider = useDataProviderEvents(['onLoading']);
     const labels = useLabels(EDIT_COLUMNS_LABELS);
-    const openErrorDialog = useOpenErrorDialog();
     const components = props.components ?? NO_COMPONENTS;
     const { rerender } = useRerender();
     const [scopeVersion, setScopeVersion] = useState(0);
@@ -90,7 +88,7 @@ export const EditColumnsAdapter = (props: IEditColumnsAdapterProps) => {
             onDismiss={() => editColumns.close()}
             commands={editColumns.getCommands(session)}
             components={components.panel}>
-            <ErrorBoundary error={session.getError()} onRetry={retry} fallback={error => <ErrorMessageBar.Root {...error} onOpenDetails={openErrorDialog} components={components.errorMessage} />}>
+            <ErrorBoundary error={session.getError()} onRetry={retry} fallback={error => <ErrorMessageBar.Root {...error} components={components.errorMessage} />}>
                 {session.hasScopes() && <DatasetControlUi.EditColumns.ScopeSelector
                     key={retryCount}
                     label={labels.get('editColumns.scopeSelectorLabel')}

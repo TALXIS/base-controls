@@ -1,7 +1,7 @@
 # Fields
 
-- Same nine field controls, same names, same `parameters` and outputs. `context` must be an `IPcfContext`: take it from `usePcfContext()` under `PcfRoot`, not the raw PCF context.
-- A field no longer themes itself from `context.fluentDesignLanguage` (overriding it does nothing): it draws in the nearest `ThemeProvider`/`PcfRoot` theme, and its dropdowns and callouts in `useAppTheme()`.
+- Same nine field controls, same names, same `parameters` and outputs. `context` must be an `IPcfContext`: take it from `usePcfContext()` under `PcfApp`, not the raw PCF context.
+- A field no longer themes itself from `context.fluentDesignLanguage` (overriding it does nothing): it draws in the nearest `ThemeProvider`/`PcfApp` theme, and its dropdowns and callouts in `useAppTheme()`.
 - `translations` props are gone: wording comes from label sets (`LOOKUP_LABELS`, `DATE_TIME_LABELS`, `DURATION_LABELS`, `TWO_OPTIONS_LABELS`, `NESTED_CONTROL_RENDERER_LABELS`) through `LabelsProvider`; day and month names come from the context's culture.
 
 | 1.x | 2.x | Do |
@@ -59,7 +59,7 @@
     translations={{ placeholder: { 1033: 'Find a tag', 1029: 'Najít štítek' } }} onNotifyOutputChanged={onChange} />
 ```
 ```tsx
-//2.x, under PcfRoot (core.md Recipe 1)
+//2.x, under PcfApp (core.md Recipe 1)
 import { LabelsProvider, Lookup, usePcfContext } from '@talxis/base-controls'
 
 const context = usePcfContext()
@@ -67,7 +67,7 @@ const context = usePcfContext()
     <Lookup context={context} parameters={params} getOnCreateFormParameters={getCreateParameters} onNotifyOutputChanged={onChange} />
 </LabelsProvider>
 ```
-Watch: passing the PCF's own `context` is a type error (`formatting` is not `IFormatting`). Same for `NestedControlRenderer` rendered straight from `updateView`: wrap it in `PcfRoot` and pass `usePcfContext()`.
+Watch: passing the PCF's own `context` is a type error (`formatting` is not `IFormatting`). Same for `NestedControlRenderer` rendered straight from `updateView`: wrap it in `PcfApp` and pass `usePcfContext()`.
 
 ## Recipe 2: a field in its own colours (`useControlThemeGenerator` → `useThemeBuilder`)
 

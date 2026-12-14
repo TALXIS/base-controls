@@ -4,7 +4,7 @@ import { DatasetControl, IDatasetControl, IDatasetControlStore } from '@controls
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
-import { createPcfFrame, IPcfFrameProps, PcfFrameHost } from '../../root';
+import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../../root';
 import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfDatasetControlEntry';
 import type { IInlineRibbonParameters } from './InlineRibbon';
 import { MAX_COMMAND_RECORDS } from './power-apps/PowerAppsDatasetBridge';
@@ -18,7 +18,7 @@ export interface IPcfDatasetBindingFrameConfig<TData = unknown> {
 }
 
 /** What the dataset binding entry hands its frame. */
-export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfFrameProps {
+export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfReactEntryProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfDatasetBindingFrameConfig<TData>>;
     enablePagination: boolean;
     enablePageSizeSwitcher: boolean;

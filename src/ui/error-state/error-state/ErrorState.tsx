@@ -12,7 +12,7 @@ export interface IErrorStateProps {
     title: string;
     /** Shown by the *Details* button. */
     details?: string;
-    /** Adds a *Details* button when there are details, such as `useOpenErrorDialog()`. */
+    /** Adds a *Details* button when there are details, such as `ErrorBoundary`'s `onOpenDetails`. */
     onOpenDetails?: (error: { title: string; details: string }) => void;
     /** Adds a *Try again* button that calls this. */
     onRetry?: () => void;

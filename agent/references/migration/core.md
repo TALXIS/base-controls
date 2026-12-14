@@ -1,19 +1,19 @@
 # Core: PCF context, theme, labels, utilities
 
-- One root per tree: a PCF renders `PcfRoot context state` (context + state store + host theme + app theme + resx labels + icons); a React app renders `App`. `PcfContextProvider` + `ThemeWrapper`/`useControlTheme` + `initializeIcons()` collapse into it. 2.x `PcfContextProvider` takes no `context`: it builds a stand-in from `userSettings`.
-- Theme is ambient, not derived per component from `context.fluentDesignLanguage`: `useTheme()` reads the nearest theme (under `PcfRoot`, the host's), `useAppTheme()` the theme menus and dialogs draw in. `ControlTheme`/`useControlThemeGenerator` → the theme builder (`createThemeBuilder`, `useThemeBuilder`).
+- One root per tree: a PCF renders `PcfApp context state` (context + state store + host theme + app theme + resx labels + icons); a React app renders `App`. `PcfContextProvider` + `ThemeWrapper`/`useControlTheme` + `initializeIcons()` collapse into it. 2.x `PcfContextProvider` takes no `context`: it builds a stand-in from `userSettings`.
+- Theme is ambient, not derived per component from `context.fluentDesignLanguage`: `useTheme()` reads the nearest theme (under `PcfApp`, the host's), `useAppTheme()` the theme menus and dialogs draw in. `ControlTheme`/`useControlThemeGenerator` → the theme builder (`createThemeBuilder`, `useThemeBuilder`).
 - Strings are labels: flat prefixed keys (`'lookup.placeholder'`) declared with `defineLabels`, read with `useLabels(SET).get(key, vars)`, overridden with `LabelsProvider`/`App labels`. Per-LCID `translations` props, `useControlLabels` and `LocalizationService` are gone. Nothing switches language by LCID on its own: pass `CZECH_LABELS` etc. or put the keys in the PCF's resx.
-- Controls take `IPcfContext` (`ComponentFramework.Context` + `formatting: IFormatting`), which a raw PCF context does not satisfy: get it from `usePcfContext()` under `PcfRoot`.
+- Controls take `IPcfContext` (`ComponentFramework.Context` + `formatting: IFormatting`), which a raw PCF context does not satisfy: get it from `usePcfContext()` under `PcfApp`.
 
 | 1.x | 2.x | Do |
 |---|---|---|
-| `useControlTheme(fdl)` | `useTheme()` | see Recipe 2; outside `PcfRoot` see Recipe 3 |
-| `PcfContextProvider` (`context`) | `PcfRoot` | in a PCF: see Recipe 1. Without `context` (React app): `App userSettings`, Recipe 4 |
-| `usePcfContext` | `usePcfContext` | same; returns `IPcfContext`; throws without `PcfRoot`/`App` above |
+| `useControlTheme(fdl)` | `useTheme()` | see Recipe 2; outside `PcfApp` see Recipe 3 |
+| `PcfContextProvider` (`context`) | `PcfApp` | in a PCF: see Recipe 1. Without `context` (React app): `App userSettings`, Recipe 4 |
+| `usePcfContext` | `usePcfContext` | same; returns `IPcfContext`; throws without `PcfApp`/`App` above |
 | `StackRank` | `StackRank` | same |
 | `BaseControls` | `BaseControls` | same, except `GridCellRenderer` → `GridValueRenderer`; `GridColumnHeader`, `Ribbon`, `GridInlineRibbon` removed |
 | `ILookupProperty` | `ILookupProperty` | same |
-| `ThemeWrapper` | — | removed: `PcfRoot` + `ThemeProvider className`, see Recipe 1 |
+| `ThemeWrapper` | — | removed: `PcfApp` + `ThemeProvider className`, see Recipe 1 |
 | `VirtualDatasetAdapter` | `PcfFieldBindingEntry` + `createPcfFieldBindingFrame` | see Recipe 6 |
 | `ControlTheme` | `createThemeBuilder` | `GetV8ThemeFromFluentDesignLanguage(fdl)` → Recipe 3; `GenerateFluentDesignLanguage(p, b, t)` → `createThemeBuilder({ colors: { primary, background, text } }).getTheme()` (an `ITheme`, not a design state) |
 | `ErrorHelper` | `ErrorHelper` | same |
@@ -56,12 +56,12 @@ Names some projects took from pre-release 2.x builds (not in 1.x root):
 
 | Pre-release | 2.x | Do |
 |---|---|---|
-| `PcfContextProvider context={ctx}` | `PcfRoot`, or `PcfHostContextProvider context` | `PcfContextProvider` no longer takes `context` |
+| `PcfContextProvider context={ctx}` | `PcfApp`, or `PcfHostContextProvider context` | `PcfContextProvider` no longer takes `context` |
 | `PcfContextFactory.createContext({ baseContext })` | `PcfHostContextProvider context` | in React; `mode`, `factory`, `fluentDesignLanguage` parameters have no equivalent |
 | `PcfContextFactory.createContext({ userSettings })` | `createPcfContext({ userSettings, xrm? })` | stand-in context outside React |
 | `XrmFactory.createXrm({ userSettings })` | `installXrm(userSettings)` | same behaviour: the page's `window.Xrm`, else a stand-in assigned to it |
-| hand-built `StateProvider` > `AppThemeProvider` > `LabelsProvider` stacks reading resx via `BASE_CONTROLS_LABEL_SETS` | `PcfRoot` / `App` | see Recipe 4 |
-| `PcfRoot`, `PcfHostContextProvider`, `StateProvider`, `StateStore`, `IStateStore`, `IStateDictionary`, `useStateStore`, `useControlStateStore`, `LabelsProvider`, `LabelsService`, `Labels`, `defineLabels`, `CZECH_LABELS`/`POLISH_LABELS`/`HUNGARIAN_LABELS`/`SWEDISH_LABELS`, `BASE_CONTROLS_LABEL_SETS`, `ThemeBuilder`, `createThemeBuilder`, `useThemeBuilder`, `IThemeColors`, `ThemeProvider`, `ThemeContext`, `AppThemeProvider`, `AppThemeContext`, `useTheme`, `useAppTheme`, `initializeAppIcons`, `installXrm`, `createPcfFrame`, `IPcfFrameProps`, `PcfEntry`, `createPcfFieldBindingFrame`, `PcfFieldBindingGrid`, `PcfFieldBindingEntry`, `createIsolatedComponent` | same names | exported from the root; `initializeAppIcons()` is redundant under `App`/`PcfRoot` |
+| hand-built `StateProvider` > `AppThemeProvider` > `LabelsProvider` stacks reading resx via `BASE_CONTROLS_LABEL_SETS` | `PcfApp` / `App` | see Recipe 4 |
+| `PcfApp`, `PcfHostContextProvider`, `StateProvider`, `StateStore`, `IStateStore`, `IStateDictionary`, `useStateStore`, `useControlStateStore`, `LabelsProvider`, `LabelsService`, `Labels`, `defineLabels`, `CZECH_LABELS`/`POLISH_LABELS`/`HUNGARIAN_LABELS`/`SWEDISH_LABELS`, `BASE_CONTROLS_LABEL_SETS`, `ThemeBuilder`, `createThemeBuilder`, `useThemeBuilder`, `IThemeColors`, `ThemeProvider`, `ThemeContext`, `AppThemeProvider`, `AppThemeContext`, `useTheme`, `useAppTheme`, `initializeAppIcons`, `installXrm`, `createPcfFrame`, `IPcfReactEntryProps`, `PcfReactEntry`, `createPcfFieldBindingFrame`, `PcfFieldBindingGrid`, `PcfFieldBindingEntry`, `createIsolatedComponent` | same names | exported from the root; `initializeAppIcons()` is redundant under `App`/`PcfApp` |
 
 ## Recipe 1: PCF bootstrap (`PcfContextProvider` / `ThemeWrapper` in `updateView`)
 
@@ -75,7 +75,7 @@ public updateView(context: ComponentFramework.Context<IInputs>): void {
 ```
 ```tsx
 //2.x
-import { PcfRoot, ThemeProvider } from '@talxis/base-controls'
+import { PcfApp, ThemeProvider } from '@talxis/base-controls'
 
 public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
     this._container = container
@@ -83,15 +83,15 @@ public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: (
 }
 public updateView(context: ComponentFramework.Context<IInputs>): void {
     this._context = context
-    //React.createElement(PcfRoot, { context, state: this._state }, React.createElement(Root)) in a .ts file
-    ReactDOM.render(<PcfRoot context={context} state={this._state}><ThemeProvider className={className}><Root /></ThemeProvider></PcfRoot>, this._container)
+    //React.createElement(PcfApp, { context, state: this._state }, React.createElement(Root)) in a .ts file
+    ReactDOM.render(<PcfApp context={context} state={this._state}><ThemeProvider className={className}><Root /></ThemeProvider></PcfApp>, this._container)
 }
 public destroy(): void {
     ReactDOM.unmountComponentAtNode(this._container)
     this._context.mode.setControlState(this._state)
 }
 ```
-Watch: `Root` reads the context with `usePcfContext()` instead of a `context` prop; drop Fluent `initializeIcons()`. `PcfRoot`'s own `className` sits on the app-theme box, so `ThemeWrapper`'s `className` moves to an inner `ThemeProvider`. For iframe isolation from host CSS use `createPcfFrame` + `PcfEntry` (`pcf.md`).
+Watch: `Root` reads the context with `usePcfContext()` instead of a `context` prop; drop Fluent `initializeIcons()`. `PcfApp`'s own `className` sits on the app-theme box, so `ThemeWrapper`'s `className` moves to an inner `ThemeProvider`. For iframe isolation from host CSS use `createPcfFrame` + `PcfReactEntry` (`pcf.md`).
 
 ## Recipe 2: `useControlTheme` in a component
 
@@ -116,9 +116,9 @@ const InfoCard = () => {
     return <ThemeProvider className={styles.root}>…</ThemeProvider>
 }
 ```
-Watch: needs `PcfRoot` or `App` above (else *Base Controls need an AppThemeProvider above them*). Import `useTheme`/`ThemeProvider` from `@talxis/base-controls`, not Fluent; the base-controls `ThemeProvider` takes the theme above, so drop `theme={theme}`. The primary colour now comes from the host's `colorBrandBackground` (1.x: `colorCompoundBrandForeground1`).
+Watch: needs `PcfApp` or `App` above (else *Base Controls need an AppThemeProvider above them*). Import `useTheme`/`ThemeProvider` from `@talxis/base-controls`, not Fluent; the base-controls `ThemeProvider` takes the theme above, so drop `theme={theme}`. The primary colour now comes from the host's `colorBrandBackground` (1.x: `colorCompoundBrandForeground1`).
 
-## Recipe 3: host theme outside `PcfRoot` (`ControlTheme`, `useControlTheme` drop-in)
+## Recipe 3: host theme outside `PcfApp` (`ControlTheme`, `useControlTheme` drop-in)
 
 ```ts
 //1.x
@@ -132,7 +132,7 @@ import { createThemeBuilder } from '@talxis/base-controls'
 this._theme = createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()
 const theme = React.useMemo(() => createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme(), [context.fluentDesignLanguage])
 ```
-Watch: only for code that cannot sit under `PcfRoot`; under it, `useTheme()` returns the same theme. Without `fluentDesignLanguage` it builds the default theme (`#0078d4` on white).
+Watch: only for code that cannot sit under `PcfApp`; under it, `useTheme()` returns the same theme. Without `fluentDesignLanguage` it builds the default theme (`#0078d4` on white).
 
 ## Recipe 4: app root and hand-built provider stacks
 
@@ -146,11 +146,11 @@ Watch: only for code that cannot sit under `PcfRoot`; under it, `useTheme()` ret
 ```
 ```tsx
 //2.x
-import { App, CZECH_LABELS, LabelsProvider, PcfRoot } from '@talxis/base-controls'
+import { App, CZECH_LABELS, LabelsProvider, PcfApp } from '@talxis/base-controls'
 
 <App userSettings={{ lcid, formatInfoCultureName }} appTheme={theme} stateStore={store} labels={{ service: labelsService }}>{children}</App>
 //in a PCF: the host's context, state, themes and resx labels
-<PcfRoot context={context} state={state}><LabelsProvider labels={CZECH_LABELS}>{children}</LabelsProvider></PcfRoot>
+<PcfApp context={context} state={state}><LabelsProvider labels={CZECH_LABELS}>{children}</LabelsProvider></PcfApp>
 ```
 Watch: render `App` once at the root; inner providers only for an area that differs (`setup.md`). Without `App`, `PcfContextProvider` alone leaves controls without an `AppThemeProvider`.
 
@@ -172,7 +172,7 @@ const labels = useLabels(PICKER_LABELS)
 labels.get('colorPicker.selected', { count: 2 })
 <LabelsProvider labels={{ 'twoOptions.yes': 'Ano' }}><TwoOptions context={context} parameters={parameters} /></LabelsProvider>
 ```
-Watch: keys are globally unique and prefixed; a key defined twice with different text throws. Language comes from the provider, not the LCID: give `App`/`LabelsProvider` `CZECH_LABELS`, or under `PcfRoot` add the keys to `strings/translations.<lcid>.resx` (`localization.md`).
+Watch: keys are globally unique and prefixed; a key defined twice with different text throws. Language comes from the provider, not the LCID: give `App`/`LabelsProvider` `CZECH_LABELS`, or under `PcfApp` add the keys to `strings/translations.<lcid>.resx` (`localization.md`).
 
 ## Recipe 6: `VirtualDatasetAdapter` / `DatasetAdapter`
 

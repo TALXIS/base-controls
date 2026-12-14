@@ -99,7 +99,7 @@ Label strings are Liquid templates (`liquidjs`): `{{ total }}`, filters such as 
 
 ### Resx
 
-Under `PcfRoot` (and so `PcfEntry` frames), a label key found in the PCF's own resx files wins: it is read through `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`. Add the keys you want to translate to `strings/translations.<lcid>.resx`; every key and its English text is under "Every label key".
+Under `PcfApp` (and so every `PcfReactEntry`), a label key found in the PCF's own resx files wins: it is read through `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`. Add the keys you want to translate to `strings/translations.<lcid>.resx`; every key and its English text is under "Every label key".
 
 ## Extension points
 
@@ -183,10 +183,10 @@ const Invoice = (props: { lines: string[] }) => {
 - **`defineLabels` throws "defined twice".** Two sets used the same key with different strings. Prefix every key with the component name.
 - **Column, view and option names stay English.** They are data (`displayName`, view `name`, `OptionSet[].Label`); translate them where you define them.
 - **Dates/numbers in the wrong format.** Labels do not format values. Set `App`'s `userSettings` and pass `usePcfContext().formatting` to providers.
-- **`userSettings` ignored in a PCF.** They build the sample context of `App` and `PcfContextProvider`; under `PcfRoot` (`PcfHostContextProvider`) values format in the host user's culture.
+- **`userSettings` ignored in a PCF.** They build the sample context of `App` and `PcfContextProvider`; under `PcfApp` (`PcfHostContextProvider`) values format in the host user's culture.
 - **`{{ name }}` shows literally.** `get` renders Liquid only when variables are passed; for a label with placeholders always pass them.
 - **Broken placeholders in a translation** render empty. Copy `{{ … }}` and filters verbatim.
-- **Not every per-language set constant is a public export** (e.g. `QUICK_FIND_LABELS_PL`, `PCF_FRAME_LABELS`, `RUNTIME_EXECUTE_ERROR_LABELS` are not); use the aggregate `POLISH_LABELS` / `HUNGARIAN_LABELS` / `SWEDISH_LABELS` / `CZECH_LABELS` maps or plain keys.
+- **Not every per-language set constant is a public export** (e.g. `QUICK_FIND_LABELS_PL`, `PCF_REACT_ENTRY_LABELS`, `RUNTIME_EXECUTE_ERROR_LABELS` are not); use the aggregate `POLISH_LABELS` / `HUNGARIAN_LABELS` / `SWEDISH_LABELS` / `CZECH_LABELS` maps or plain keys.
 
 ## Every label key
 
@@ -610,11 +610,11 @@ const Invoice = (props: { lines: string[] }) => {
 |---|---|
 | `pcfDatasetBinding.commandRecordsLimit` | Commands act only on the first {{max}} of the {{count}} selected records. |
 
-#### `PCF_FRAME_LABELS` (not exported; translate its keys by name)
+#### `PCF_REACT_ENTRY_LABELS` (not exported; translate its keys by name)
 
 | key | English |
 |---|---|
-| `pcfFrame.unsavedRecord` | Save the record to see this data. |
+| `pcfReactEntry.unavailable` | Save the record to see this data. |
 
 #### `ERROR_MESSAGE_BAR_LABELS` (`@talxis/base-controls`)
 

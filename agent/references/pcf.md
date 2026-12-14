@@ -1,12 +1,12 @@
 # PCF
 
-Every control runs inside Power Apps as a PCF (Power Apps Component Framework) control. A PCF class (`index.ts`) gets a `context` and a `container` from the host; this library turns them into the `App` its controls need (`PcfRoot`), draws them in an isolated iframe away from the host page's CSS (`createPcfFrame` + `PcfEntry`), and ships finished entries for the common cases: a grid over the host's view, a list of views from JSON, and a FormXml form. Read `setup.md` first for packages and `App`.
+Every control runs inside Power Apps as a PCF (Power Apps Component Framework) control. A PCF class (`index.ts`) gets a `context` and a `container` from the host; this library turns them into the `App` its controls need (`PcfApp`), renders your React content from one base entry, in place or in an isolated iframe away from the host page's CSS (`PcfReactEntry`, `createPcfFrame`), and ships finished entries for the common cases: a grid over the host's view, a list of views from JSON, and a FormXml form. Read `setup.md` first for packages and `App`.
 
 ## Imports
 
 ```ts
 import {
-    PcfRoot, IPcfRootProps, PcfEntry, IPcfEntryInputs, IPcfEntryParameters, createPcfFrame, IPcfFrameProps, PcfFrameHost,
+    PcfApp, IPcfAppProps, PcfReactEntry, IPcfReactEntryInputs, IPcfReactEntryParameters, IPcfReactEntryProps, PcfUnavailable, createPcfFrame, PcfFrameHost, isNewForm,
     PcfDatasetBindingEntry, IPcfDatasetBindingEntryInputs, createPcfDatasetBindingFrame, PcfDatasetBindingGrid, IPcfDatasetBindingGridInputs,
     IPcfDatasetBindingGridParameters, POWER_APPS_GRID_BODY, createInlineRibbonModule, IInlineRibbonParameters, IPcfDatasetBindingConfig,
     PcfFieldBindingEntry, IPcfFieldBindingEntryInputs, createPcfFieldBindingFrame, PcfFieldBindingGrid,
@@ -21,18 +21,18 @@ import {
 
 | The PCF shows | Use | The class |
 |---|---|---|
-| Your own UI (any controls), in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfEntry` | `class X extends PcfEntry<IInputs>` |
-| Your own UI, drawn straight into the host's container | `PcfRoot` in your own `StandardControl` | `ReactDOM.render(<PcfRoot …>)` in `updateView` |
+| Your own UI, drawn straight into the host's container | `PcfReactEntry` with `{ onRender }` | `class X extends PcfReactEntry<IInputs, IOutputs>` |
+| Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ frameProps: { frame, title } }` | `class X extends PcfReactEntry<IInputs>` |
 | The host's view (subgrid, home page) as the library's grid | `createPcfDatasetBindingFrame(key, PcfDatasetBindingGrid)` + `PcfDatasetBindingEntry` + `POWER_APPS_GRID_BODY` | `class X extends PcfDatasetBindingEntry<IInputs>` |
 | Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `createPcfFieldBindingFrame(key, PcfFieldBindingGrid)` + `PcfFieldBindingEntry` | `class X extends PcfFieldBindingEntry<IInputs>` |
 | A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
-| One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) under `PcfRoot` | your own `StandardControl` with `getOutputs` |
+| One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) as the content | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 
 Every entry is a standard control (`control-type="standard"`) that mounts with `ReactDOM.render`: bundle `react`/`react-dom` 16.8–17 and `@fluentui/react` ≤ 8.121.5 into the PCF.
 
 ## Minimal usage
 
-A field-bound control that edits a text column with the library's `TextField`, drawn in an iframe.
+A field-bound control that edits a text column with the library's `TextField`.
 
 `ControlManifest.Input.xml`:
 
@@ -59,57 +59,26 @@ A field-bound control that edits a text column with the library's `TextField`, d
 
 ```tsx
 import * as React from 'react'
-import { createPcfFrame, IPcfFrameProps, PcfEntry, TextField, usePcfContext } from '@talxis/base-controls'
+import { PcfReactEntry, TextField } from '@talxis/base-controls'
 import { IInputs, IOutputs } from './generated/ManifestTypes'
 
-interface INoteFrameProps extends IPcfFrameProps {
-    onValueChange: (value: string | undefined) => void
-}
-
-//runs inside the iframe, under PcfRoot
-const NoteField = (props: INoteFrameProps) => {
-    const context = usePcfContext()
-    return <TextField context={context} parameters={context.parameters} onNotifyOutputChanged={outputs => props.onValueChange(outputs.value ?? undefined)} />
-}
-
-//module level: the bundle runs again inside the frame and registers the content there
-const NoteFrame = createPcfFrame<INoteFrameProps>('note', NoteField)
-
-export class Note extends PcfEntry<IInputs, INoteFrameProps> implements ComponentFramework.StandardControl<IInputs, IOutputs> {
-    private _notifyOutputChanged!: () => void
-    private _value?: string
-
+export class Note extends PcfReactEntry<IInputs, IOutputs> {
     constructor() {
-        super({ frame: NoteFrame, title: 'Note' })
-    }
-
-    public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
-        super.init(context, notifyOutputChanged, state, container)
-        this._notifyOutputChanged = notifyOutputChanged
-    }
-
-    public getOutputs(): IOutputs {
-        return { value: this._value }
-    }
-
-    protected getFrameProps() {
-        return { onValueChange: this._onValueChange }
-    }
-
-    private _onValueChange = (value: string | undefined): void => {
-        this._value = value
-        this._notifyOutputChanged()
+        super({
+            //runs under PcfApp, which PcfReactEntry renders around it
+            onRender: props => <TextField context={props.context} parameters={props.context.parameters} onNotifyOutputChanged={outputs => props.onNotifyOutputChanged({ value: outputs.value ?? undefined })} />,
+        })
     }
 }
 ```
 
-`PcfEntry` already does `init`, `updateView` (renders the frame with `context`, `height`, `state`) and `destroy` (unmounts, then `context.mode.setControlState(state)`). A PCF that only shows data needs nothing but the constructor.
+`PcfReactEntry` does `init`, `updateView` (renders `onRender` under `PcfApp` with `context`, `height`, `state`, `onNotifyOutputChanged`), `getOutputs` (the last outputs the content reported) and `destroy` (unmounts, then `context.mode.setControlState(state)`).
 
 ## API
 
-### `PcfRoot`
+### `PcfApp`
 
-`<PcfRoot context={context} state? className?>{children}</PcfRoot>` renders the layers of `App` (`setup.md`) with what the PCF was handed, and draws `children` in the host's theme:
+`<PcfApp context={context} state? className? errorComponents?>{children}</PcfApp>` renders the layers of `App` (`setup.md`) with what the PCF was handed, and draws `children` in the host's theme:
 
 | `App` prop or layer | From |
 |---|---|
@@ -117,21 +86,25 @@ export class Note extends PcfEntry<IInputs, INoteFrameProps> implements Componen
 | `stateStore` | `new StateStore({ state })` over the dictionary `init` got; without `state`, a new in-memory store |
 | `appTheme` | `context.fluentDesignLanguage.applicationTheme` when the host hands one, else the default theme (menus, dialogs, panels) |
 | `labels` | `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`; a key the resx lacks comes back as the key and is skipped (English stays) |
-| `className` | `PcfRoot`'s `className` |
+| `className` | `PcfApp`'s `className` |
 | `ThemeContext theme`, inside `App` | `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()`: the host's Fluent v9 tokens as a v8 theme for the controls |
 
-`PcfRoot`, like `App`, calls Fluent's `initializeIcons()` once per window. Outside Power Apps (a plain React app, a test page) render `App` yourself; `PcfRoot` needs a PCF context.
+What `children` throw while rendering shows as an `ErrorMessageBar` with *Details* (the PCF error dialog) and *Try again*, which mounts them anew; `errorComponents` goes to that bar.
 
-### `PcfEntry` and `createPcfFrame`
+`PcfApp`, like `App`, calls Fluent's `initializeIcons()` once per window. Outside Power Apps (a plain React app, a test page) render `App` yourself; `PcfApp` needs a PCF context.
+
+### `PcfReactEntry` and `createPcfFrame`
 
 | Name | Signature | Notes |
 |---|---|---|
-| `createPcfFrame(key, Content)` | `<TProps extends IPcfFrameProps>(string, ComponentType<TProps>) => PcfFrameHost<TProps>` | Call at module level; `key` unique in the bundle. Draws `Content` under `PcfRoot` in a same-origin iframe; copies the page's `window.Xrm` into the frame before its scripts run |
-| `IPcfFrameProps` | `{ context, height?, state?, isUnsavedRecord? }` | What every frame content gets |
-| `PcfEntry<TInputs extends IPcfEntryInputs, TProps>` | `new PcfEntry({ frame, title })` | `StandardControl` with `init`, `updateView`, `destroy`; no `getOutputs` (add it in a subclass) |
-| `getFrameProps(context)` | protected, returns `Omit<TProps, keyof IPcfFrameProps>` | Override to hand the content more props, such as callbacks |
-| `isUnsavedRecord(context)` | protected | True on a form whose record is not saved yet: the frame shows *Save the record to see this data.* (`pcfFrame.unsavedRecord`) instead of the content |
-| `IPcfEntryInputs` | `{ Height?: StringProperty }` | `'400px'` sets the frame's height; `'100%'` fills the form section; unset follows the content's height |
+| `PcfReactEntry<TInputs, TOutputs, TProps>` | `new PcfReactEntry({ onRender \| frameProps, unavailable?, error? })` | `StandardControl` with `init`, `updateView`, `getOutputs`, `destroy`. `onRender` draws in place under `PcfApp`, and may call hooks; `frameProps` (`frame` from `createPcfFrame`, `title`, `height`, `className`) draws in an iframe |
+| `IPcfReactEntryProps<TInputs, TOutputs>` | `{ context, height?, state?, onNotifyOutputChanged(outputs) }` | What every content gets; `context` is typed by the entry's `TInputs`, so `onRender` reads its inputs without a cast; `onNotifyOutputChanged` stores the outputs for `getOutputs` and tells the host |
+| `unavailable` | `{ isUnavailable(context) => boolean, components? }` | While `isUnavailable` returns `true`, `PcfUnavailable` (*Save the record to see this data.*, `pcfReactEntry.unavailable`) is drawn instead of the content, and no frame loads. `components` goes to the `NotificationMessageBar` that draws the message |
+| `error` | `{ components? }` | Handed to `PcfApp` as `errorComponents`, in place and inside the frame |
+| `isNewForm(context)` | `=> boolean` | True on a record form whose record is not saved yet; both binding entries use it as `isUnavailable`, and their own `unavailable` parameter is laid over it |
+| `getContentProps(context)` | protected, returns `Omit<TProps, keyof IPcfReactEntryProps>` | Override to hand the content more props, such as callbacks |
+| `IPcfReactEntryInputs` | `{ Height?: StringProperty }` | Optional. `'400px'` sets the content's height; `'100%'` fills the form section; unset follows the content's height |
+| `createPcfFrame(key, Content)` | `<TProps extends IPcfReactEntryProps>(string, ComponentType<TProps>) => PcfFrameHost<TProps>` | Call at module level; `key` unique in the bundle. Draws `Content` under `PcfApp` in a same-origin iframe; copies the page's `window.Xrm` into the frame before its scripts run |
 
 Fields the subclass can read: `this.context`, `this.container`, `this.state`.
 
@@ -139,7 +112,7 @@ Fields the subclass can read: `this.context`, `this.container`, `this.state`.
 
 | Name | Notes |
 |---|---|
-| `PcfHostContextProvider context` | Reuses every surface the PCF context has (`mode`, `webAPI`, `navigation`, `utils`, `resources`, `factory`, `parameters`, `userSettings`) and adds `formatting` (the host's own when it already is the library's). `PcfRoot` renders it. `App` and `PcfContextProvider` take no `context`: they build stand-ins (see `state-and-layout.md`) |
+| `PcfHostContextProvider context` | Reuses every surface the PCF context has (`mode`, `webAPI`, `navigation`, `utils`, `resources`, `factory`, `parameters`, `userSettings`) and adds `formatting` (the host's own when it already is the library's). `PcfApp` renders it. `App` and `PcfContextProvider` take no `context`: they build stand-ins (see `state-and-layout.md`) |
 | `usePcfContext()` | `IPcfContext` = `ComponentFramework.Context & { formatting: IFormatting }`; throws outside a provider |
 | `IControl<TParameters, TOutputs, TComponentProps>` | What a field control takes: `{ context: IPcfContext; parameters; state?; onNotifyOutputChanged?(outputs); onOverrideComponentProps? }`. A PCF's `context.parameters` fits `parameters` when the manifest names the bound property `value` |
 | `createPcfContext({ userSettings?, xrm? })` | The stand-in context outside React |
@@ -205,7 +178,7 @@ A helper, not a `StandardControl`: call `init(context, container)`, `updateView(
 ```tsx
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
-import { PcfRoot } from '@talxis/base-controls'
+import { PcfApp } from '@talxis/base-controls'
 import { IInputs, IOutputs } from './generated/ManifestTypes'
 import { DealsPage } from './DealsPage'
 
@@ -223,7 +196,7 @@ export class Deals implements ComponentFramework.StandardControl<IInputs, IOutpu
 
     public updateView(context: ComponentFramework.Context<IInputs>): void {
         this._context = context
-        ReactDOM.render(<PcfRoot context={context} state={this._state}><DealsPage /></PcfRoot>, this._container)
+        ReactDOM.render(<PcfApp context={context} state={this._state}><DealsPage /></PcfApp>, this._container)
     }
 
     public getOutputs(): IOutputs {
@@ -241,11 +214,11 @@ Inside `DealsPage`, a list remembers its view, sort and columns with a `stateKey
 
 **To show any app of yours in an iframe:**
 ```tsx
-const Frame = createPcfFrame('deals', (props: IPcfFrameProps) => <DealsApp height={props.height} />)
+const Frame = createPcfFrame('deals', (props: IPcfReactEntryProps) => <DealsApp height={props.height} />)
 
-export class Deals extends PcfEntry<IInputs> {
+export class Deals extends PcfReactEntry<IInputs> {
     constructor() {
-        super({ frame: Frame, title: 'Deals' })
+        super({ frameProps: { frame: Frame, title: 'Deals' } })
     }
 }
 ```
@@ -303,7 +276,7 @@ export const configureDeals = (parameters: IPcfBindingScriptParameters<IPcfBindi
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import { Spinner } from '@fluentui/react'
-import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfRoot, PcfXrmFormEntry } from '@talxis/base-controls'
+import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfApp, PcfXrmFormEntry } from '@talxis/base-controls'
 
 export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFormEntryInputs, {}> {
     private _entry = new PcfXrmFormEntry<IPcfXrmFormEntryInputs>()
@@ -313,9 +286,9 @@ export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFor
     }
 
     public updateView(context: ComponentFramework.Context<IPcfXrmFormEntryInputs>): void {
-        this._entry.updateView(context, props => ReactDOM.render(<PcfRoot context={props.context}><LabelsProvider labels={props.labels}>
+        this._entry.updateView(context, props => ReactDOM.render(<PcfApp context={props.context}><LabelsProvider labels={props.labels}>
             <Form.Xrm.Root key={props.loadVersion} onLoad={props.onLoad} onFormReady={({ formContext }) => props.onFormReady(formContext)} />
-        </LabelsProvider></PcfRoot>, props.container), container => ReactDOM.render(<Spinner />, container))
+        </LabelsProvider></PcfApp>, props.container), container => ReactDOM.render(<Spinner />, container))
     }
 
     public getOutputs() {
@@ -329,20 +302,19 @@ export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFor
 ```
 The config function, in the web resource: `export const config = ({ setConfig }) => setConfig({ formXml, columns, metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name' }, data, onSave: async ({ updatedData, recordId }) => ({ success: true }) })`.
 
-**To translate the controls through resx:** list one `<resx path="strings/translations.<lcid>.resx" />` per language in the manifest, and add to them the label keys you translate (`localization.md`, "Resx"). `PcfRoot` reads them back. Every key and its English text is in `localization.md`, "Every label key".
+**To translate the controls through resx:** list one `<resx path="strings/translations.<lcid>.resx" />` per language in the manifest, and add to them the label keys you translate (`localization.md`, "Resx"). `PcfApp` reads them back. Every key and its English text is in `localization.md`, "Every label key".
 
-**To follow the host's theme:** nothing to do under `PcfRoot`: it builds the controls' theme from `context.fluentDesignLanguage`. Outside it, `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()` (`theming.md`).
+**To follow the host's theme:** nothing to do under `PcfApp`: it builds the controls' theme from `context.fluentDesignLanguage`. Outside it, `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()` (`theming.md`).
 
 **To call Dataverse from inside the frame:** use `window.Xrm` (copied from the page) or `usePcfContext().webAPI`; a `FetchXmlDataProvider` built inside the frame uses them.
 
 ## Pitfalls
 
-- **The frame throws *The frame has no script to load; pass `scripts`.*** `createPcfFrame` reloads the script the bundle ran from (`document.currentScript.src` when the module loaded). When the bundle was not loaded from a `<script src>`, build the frame with `createIsolatedComponent(key, Content, { scripts, prepareWindow })` and draw `PcfRoot` in `Content` yourself.
+- **The frame throws *The frame has no script to load; pass `scripts`.*** `createPcfFrame` reloads the script the bundle ran from (`document.currentScript.src` when the module loaded). When the bundle was not loaded from a `<script src>`, build the frame with `createIsolatedComponent(key, Content, { scripts, prepareWindow })` and draw `PcfApp` in `Content` yourself.
 - **Module-level code runs twice**: once on the page and once in each frame. Keep it to declarations; `createPcfFrame` keys must be unique in the bundle.
 - **A provider made on the page does not work in the frame.** The frame runs its own copy of the libraries; create providers, records and anything checked with `instanceof` inside the frame content.
-- **`PcfEntry` has no `getOutputs`.** Add it in the subclass, keep `notifyOutputChanged` from `init`, and hand the content a callback through `getFrameProps`.
 - **A field control reports nothing.** It writes only a value that differs from its input, on blur for text, number, date and duration fields.
-- **State lost on reopen.** Keep the `state` dictionary from `init`, unmount React first, then `context.mode.setControlState(state)` in `destroy`; `PcfEntry` does this. Power Apps keeps it for the session only.
+- **State lost on reopen.** Keep the `state` dictionary from `init`, unmount React first, then `context.mode.setControlState(state)` in `destroy`; `PcfReactEntry` does this. Power Apps keeps it for the session only.
 - **Strings stay English.** The resx files must exist, be listed in the manifest and hold the label keys.
 - **Two spellings of the web resource property**: the binding entries read `ClientApiWebresourceName`, `PcfXrmFormEntry` reads `ClientApiWebResourceName`. Name the manifest property to match the entry.
 - **`Xrm.Utility.executeFunction` is not in the documented Dataverse client API.** The config scripts (both bindings and `PcfXrmFormEntry`) need a host that provides it.

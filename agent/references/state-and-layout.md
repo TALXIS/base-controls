@@ -64,7 +64,7 @@ ReactDOM.render(<App stateStore={store}><Notes /></App>, document.getElementById
 |---|---|---|
 | `App` | props `{ userSettings?, … }` (`setup.md`) | The root of every app; renders a `PcfContextProvider` with its `userSettings` |
 | `PcfContextProvider` | props `{ userSettings?: { lcid?, formatInfoCultureName? }, children }` | Builds the stand-in context, again when `lcid` or `formatInfoCultureName` changes, so `usePcfContext()` sees the change. Inside `App`, only for a part that needs a context of its own |
-| `PcfHostContextProvider` | props `{ context: ComponentFramework.Context<any>, children }` | The host's PCF context with the library's `formatting`, rebuilt every render; `PcfRoot` renders it |
+| `PcfHostContextProvider` | props `{ context: ComponentFramework.Context<any>, children }` | The host's PCF context with the library's `formatting`, rebuilt every render; `PcfApp` renders it |
 | `usePcfContext()` | `() => IPcfContext` | Throws outside a provider |
 | `useOpenErrorDialog()` | `() => (error: { title: string; details: string }) => Promise` | Opens `navigation.openErrorDialog` |
 | `createPcfContext(parameters?)` | `({ userSettings?, xrm?: Xrm.XrmStatic }) => IPcfContext` | The stand-in context outside React (tests, scripts); `webAPI`, `navigation` and `utils` come from `xrm`, a new stand-in when left out |
@@ -160,7 +160,7 @@ window.addEventListener('pagehide', () => localStorage.setItem('app-state', JSON
 ReactDOM.render(<App stateStore={store}><Deals /></App>, document.getElementById('root'))
 ```
 
-**To keep state for the session in a PCF:** build `new StateStore({ state })` over the dictionary `init` receives; in `destroy`, unmount React first, then `context.mode.setControlState(state)` (see pcf.md). `PcfEntry` does this.
+**To keep state for the session in a PCF:** build `new StateStore({ state })` over the dictionary `init` receives; in `destroy`, unmount React first, then `context.mode.setControlState(state)` (see pcf.md). `PcfReactEntry` does this.
 
 **To nest a child's state inside its parent's entry:**
 ```tsx
@@ -183,7 +183,7 @@ formatting.formatDateShort(new Date('2026-03-15T14:30'), true)
 formatting.formatCurrency(12480.5, 2)
 ```
 
-**To isolate a control from the page's CSS (one bundle):** in a PCF prefer `createPcfFrame` + `PcfEntry` (pcf.md), which render `PcfRoot` in the frame.
+**To isolate a control from the page's CSS (one bundle):** in a PCF prefer `PcfReactEntry`, `createPcfFrame` (pcf.md), which render `PcfApp` in the frame.
 ```tsx
 import { mergeStyles } from '@fluentui/react'
 

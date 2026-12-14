@@ -119,7 +119,7 @@ The grid draws the colour through `getTintColors`, so a light hue still reads on
 ```tsx
 const theme = React.useMemo(() => createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme(), [context.fluentDesignLanguage])
 ```
-`PcfRoot` does this for you.
+`PcfApp` does this for you.
 
 **To tint an area by a hue:**
 ```tsx
