@@ -33,8 +33,8 @@ export interface IPcfDatasetControlGridParameters {
 }
 
 export interface IPcfDatasetControlGridProps {
-    /** Built from the open view; read when the view mounts. */
-    modules: IGridModule[];
+    /** Read when the view mounts; defaults to the ones the open view's `control.parameters` turn on. */
+    modules?: IGridModule[];
 }
 
 /** The grid a PCF's dataset control frame draws, set up by the open view's `control.parameters`. */
@@ -44,7 +44,7 @@ export const PcfDatasetControlGrid = (props: IPcfDatasetControlGridProps) => {
     return <Grid.ServerSide
         key={view?.id}
         stateKey="grid"
-        modules={props.modules}
+        modules={props.modules ?? createPcfDatasetControlGridModules(parameters)}
         rowHeight={parameters.rowHeight}
         enableZebra={parameters.enableZebra}
         enableNavigation={parameters.enableNavigation}

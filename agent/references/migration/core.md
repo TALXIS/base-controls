@@ -14,14 +14,14 @@
 | `BaseControls` | `BaseControls` | same, except `GridCellRenderer` → `GridValueRenderer`; `GridColumnHeader`, `Ribbon`, `GridInlineRibbon` removed |
 | `ILookupProperty` | `ILookupProperty` | same |
 | `ThemeWrapper` | — | removed: `PcfApp` + `ThemeProvider className`, see Recipe 1 |
-| `VirtualDatasetAdapter` | `PcfFieldBindingEntry` + `createPcfFieldBindingFrame` | see Recipe 6 |
+| `VirtualDatasetAdapter` | `PcfDatasetControlEntry` | see Recipe 6 |
 | `ControlTheme` | `createThemeBuilder` | `GetV8ThemeFromFluentDesignLanguage(fdl)` → Recipe 3; `GenerateFluentDesignLanguage(p, b, t)` → `createThemeBuilder({ colors: { primary, background, text } }).getTheme()` (an `ITheme`, not a design state) |
 | `ErrorHelper` | `ErrorHelper` | same |
 | `IFluentDesignState` | `IThemeBuilderFluentDesignState` | `v8FluentOverrides` kept; `applicationTheme` → `useAppTheme()` |
 | `useControlThemeGenerator` | `useThemeBuilder` | returns an `ITheme`; wrap the control in `ThemeProvider`, see `fields.md` Recipe 2 |
 | `useIsLoading` | — | removed: inline `useState` + `try/finally` |
 | `BaseControl` | `BaseControl` | same, union follows `BaseControls` |
-| `DatasetAdapter` | `PcfDatasetBindingEntry` + `createPcfDatasetBindingFrame` + `POWER_APPS_GRID_BODY` | see Recipe 6 |
+| `DatasetAdapter` | `PcfHostDatasetEntry` + `createPcfHostDatasetFrame` + `POWER_APPS_GRID_BODY` | see Recipe 6 |
 | `IContext` | `IPcfContext` | rename; adds `formatting`; `fluentDesignLanguage` is the plain PCF type |
 | `IControl<P, O, T, C>` | `IControl<P, O, C>` | drop the `TTranslations` type argument; `translations` prop removed; `context: IPcfContext` |
 | `IControlController<T, O>` | `IControlController<O>` | `labels` and `theme` removed: `useLabels`, `useTheme` |
@@ -61,7 +61,7 @@ Names some projects took from pre-release 2.x builds (not in 1.x root):
 | `PcfContextFactory.createContext({ userSettings })` | `createPcfContext({ userSettings, xrm? })` | stand-in context outside React |
 | `XrmFactory.createXrm({ userSettings })` | `installXrm(userSettings)` | same behaviour: the page's `window.Xrm`, else a stand-in assigned to it |
 | hand-built `StateProvider` > `AppThemeProvider` > `LabelsProvider` stacks reading resx via `BASE_CONTROLS_LABEL_SETS` | `PcfApp` / `App` | see Recipe 4 |
-| `PcfApp`, `PcfHostContextProvider`, `StateProvider`, `StateStore`, `IStateStore`, `IStateDictionary`, `useStateStore`, `useControlStateStore`, `LabelsProvider`, `LabelsService`, `Labels`, `defineLabels`, `CZECH_LABELS`/`POLISH_LABELS`/`HUNGARIAN_LABELS`/`SWEDISH_LABELS`, `BASE_CONTROLS_LABEL_SETS`, `ThemeBuilder`, `createThemeBuilder`, `useThemeBuilder`, `IThemeColors`, `ThemeProvider`, `ThemeContext`, `AppThemeProvider`, `AppThemeContext`, `useTheme`, `useAppTheme`, `initializeAppIcons`, `installXrm`, `createPcfFrame`, `IPcfReactEntryProps`, `PcfReactEntry`, `createPcfFieldBindingFrame`, `PcfFieldBindingGrid`, `PcfFieldBindingEntry`, `createIsolatedComponent` | same names | exported from the root; `initializeAppIcons()` is redundant under `App`/`PcfApp` |
+| `PcfApp`, `PcfHostContextProvider`, `StateProvider`, `StateStore`, `IStateStore`, `IStateDictionary`, `useStateStore`, `useControlStateStore`, `LabelsProvider`, `LabelsService`, `Labels`, `defineLabels`, `CZECH_LABELS`/`POLISH_LABELS`/`HUNGARIAN_LABELS`/`SWEDISH_LABELS`, `BASE_CONTROLS_LABEL_SETS`, `ThemeBuilder`, `createThemeBuilder`, `useThemeBuilder`, `IThemeColors`, `ThemeProvider`, `ThemeContext`, `AppThemeProvider`, `AppThemeContext`, `useTheme`, `useAppTheme`, `initializeAppIcons`, `installXrm`, `createPcfFrame`, `IPcfReactEntryProps`, `PcfReactEntry`, `PcfDatasetControlEntry`, `createPcfDatasetControlFrame`, `createIsolatedComponent` | same names | exported from the root; `initializeAppIcons()` is redundant under `App`/`PcfApp` |
 
 ## Recipe 1: PCF bootstrap (`PcfContextProvider` / `ThemeWrapper` in `updateView`)
 
@@ -184,14 +184,13 @@ public updateView(context) { this._adapter.updateView(context, props => ReactDOM
 ```
 ```ts
 //2.x
-import { createPcfDatasetBindingFrame, createPcfFieldBindingFrame, IPcfDatasetBindingEntryInputs, IPcfDatasetBindingGridInputs, IPcfFieldBindingEntryInputs, PcfDatasetBindingEntry, PcfDatasetBindingGrid, PcfFieldBindingEntry, PcfFieldBindingGrid, POWER_APPS_GRID_BODY } from '@talxis/base-controls'
+import { createPcfHostDatasetFrame, IPcfDatasetControlEntryInputs, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfDatasetControlEntry, PcfDatasetControlGrid, PcfHostDatasetEntry, PcfHostDatasetGrid, POWER_APPS_GRID_BODY } from '@talxis/base-controls'
 
-const ViewsFrame = createPcfFieldBindingFrame('views', PcfFieldBindingGrid)
-export class VirtualGrid extends PcfFieldBindingEntry<IPcfFieldBindingEntryInputs> {
-    constructor() { super({ frame: ViewsFrame }) }
+export class VirtualGrid extends PcfDatasetControlEntry<IPcfDatasetControlEntryInputs> {
+    constructor() { super({ onRenderControl: () => <PcfDatasetControlGrid /> }) }
 }
-const GridFrame = createPcfDatasetBindingFrame('grid', PcfDatasetBindingGrid)
-export class HostGrid extends PcfDatasetBindingEntry<IPcfDatasetBindingEntryInputs & IPcfDatasetBindingGridInputs> {
+const GridFrame = createPcfHostDatasetFrame('grid', PcfHostDatasetGrid)
+export class HostGrid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
     constructor() { super({ frame: GridFrame, body: POWER_APPS_GRID_BODY }) }
 }
 ```

@@ -45,7 +45,7 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` |
 | Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses |
-| A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfApp`, `PcfReactEntry`, `createPcfFrame`, `PcfDatasetBindingEntry`, `PcfFieldBindingEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
+| A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfApp`, `PcfReactEntry`, `createPcfFrame`, `PcfHostDatasetEntry`, `PcfDatasetControlEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
 
 ## Build with the library's controls
 
@@ -117,7 +117,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 | `references/fluent-ui.md` | The app around the controls in Fluent UI v8: an app shell, filling the window, which component for which need, Fluent's design rules |
 | `references/theming.md` | Themes, the theme builder, colour helpers |
 | `references/localization.md` | Labels, languages, your own wording |
-| `references/pcf.md` | Power Apps PCF controls: which entry, manifest properties, `PcfApp`, `PcfReactEntry` and iframes, the dataset, field-binding and form entries, resx, state, pitfalls |
+| `references/pcf.md` | Power Apps PCF controls: which entry, manifest properties, `PcfApp`, `PcfReactEntry` and iframes, the host data-set, dataset control and form entries, resx, state, pitfalls |
 | `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/` |
 | `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` |
 

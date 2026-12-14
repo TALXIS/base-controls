@@ -3,32 +3,32 @@ import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewDe
 import type { IDatasetControlViewColumn, IDatasetControlViewGrouping } from '@controls/dataset-control/runtime/interfaces';
 import {
     addColumnDefinitions, applyMetadata, createTranslations, IPcfBindingConfig, IPcfBindingScript, IPcfBindingView, parseMetadata, runConfigScript, showColumn,
-} from '../PcfDatasetControlEntry';
+} from '../PcfBindings';
 
 /** A binding's value as the host holds it: `'true'` and `'false'` or the value itself. */
-export type PcfDatasetBindingValue = string | number | boolean | null | undefined;
+export type PcfHostDatasetValue = string | number | boolean | null | undefined;
 
 /** Reads a binding of the PCF by name. */
-export type PcfDatasetBindingGetter = (name: string) => PcfDatasetBindingValue;
+export type PcfHostDatasetGetter = (name: string) => PcfHostDatasetValue;
 
 /** How the part drawing the records is set up from the PCF's bindings. */
-export interface IPcfDatasetBindingBody {
+export interface IPcfHostDatasetBody {
     /** Its setup in the view's `control`, which a script may change. */
-    getControl: (getBinding: PcfDatasetBindingGetter) => IDatasetControlViewControl;
+    getControl: (getBinding: PcfHostDatasetGetter) => IDatasetControlViewControl;
     /** The setup it is drawn with, after a script set it. */
     getFinalControl?: (control: IDatasetControlViewControl) => IDatasetControlViewControl;
 }
 
-export interface IPcfDatasetBindingParameters {
-    getBinding: PcfDatasetBindingGetter;
+export interface IPcfHostDatasetParameters {
+    getBinding: PcfHostDatasetGetter;
     script: IPcfBindingScript;
     /** Which language `{{t 'key'}}` markers are read in. */
     languageId: number;
-    body: IPcfDatasetBindingBody;
+    body: IPcfHostDatasetBody;
 }
 
 /** A view as the host shows it. */
-export interface IPcfDatasetBindingHostView {
+export interface IPcfHostView {
     id: string;
     name: string;
     /** In the host's order. */
@@ -36,7 +36,7 @@ export interface IPcfDatasetBindingHostView {
 }
 
 /** The host's view, with the bindings' columns and the body's setup. */
-export interface IPcfDatasetBindingView<TData = unknown> extends Pick<IPcfBindingView<TData>, 'columns' | 'grouping' | 'control' | 'data'> {
+export interface IPcfHostDatasetView<TData = unknown> extends Pick<IPcfBindingView<TData>, 'columns' | 'grouping' | 'control' | 'data'> {
     /** The host's; a script cannot change it. */
     id: string;
     /** The host's; a script cannot change it. */
@@ -44,29 +44,29 @@ export interface IPcfDatasetBindingView<TData = unknown> extends Pick<IPcfBindin
 }
 
 /** What a client API script reads and sets. */
-export interface IPcfDatasetBindingConfig<TData = unknown> {
-    view: IPcfDatasetBindingView<TData>;
+export interface IPcfHostDatasetConfig<TData = unknown> {
+    view: IPcfHostDatasetView<TData>;
     metadata?: IPcfBindingConfig['metadata'];
 }
 
 /** What a dataset-bound PCF's bindings mean, the same in every host: the view they set up, its script and its texts. */
-export class PcfDatasetBinding<TData = unknown> {
-    private _parameters: IPcfDatasetBindingParameters;
-    private _configs = new Map<string, IPcfDatasetBindingConfig<TData>>();
+export class PcfHostDataset<TData = unknown> {
+    private _parameters: IPcfHostDatasetParameters;
+    private _configs = new Map<string, IPcfHostDatasetConfig<TData>>();
 
-    constructor(parameters: IPcfDatasetBindingParameters) {
+    constructor(parameters: IPcfHostDatasetParameters) {
         this._parameters = parameters;
     }
 
     /** The view the bindings set up over the host's, before a script changes it. */
-    public getConfig(hostView: IPcfDatasetBindingHostView): IPcfDatasetBindingConfig<TData> {
+    public getConfig(hostView: IPcfHostView): IPcfHostDatasetConfig<TData> {
         const { getBinding, body } = this._parameters;
         const control = body.getControl(getBinding);
         return { view: { id: hostView.id, name: hostView.name, columns: this._getColumns(hostView), grouping: toGrouping(getBinding('GroupingType')), control }, metadata: parseMetadata(getBinding('EntityMetadata') as string) };
     }
 
     /** The view the control opens: the script's last config for it, or the bindings', translated. */
-    public async load(datasetControl: IDatasetControl<TData>, hostView: IPcfDatasetBindingHostView): Promise<IPcfDatasetBindingConfig<TData>> {
+    public async load(datasetControl: IDatasetControl<TData>, hostView: IPcfHostView): Promise<IPcfHostDatasetConfig<TData>> {
         const { script, getBinding, languageId, body } = this._parameters;
         //kept untranslated, so a script sees the markers on every mount
         const config = await runConfigScript(script, datasetControl, this._configs.get(hostView.id) ?? this.getConfig(hostView));
@@ -80,7 +80,7 @@ export class PcfDatasetBinding<TData = unknown> {
     }
 
     //the Columns binding redefines the host's columns by name
-    private _getColumns(hostView: IPcfDatasetBindingHostView): IDatasetControlViewColumn[] {
+    private _getColumns(hostView: IPcfHostView): IDatasetControlViewColumn[] {
         const value = this._parameters.getBinding('Columns');
         const settings: IDatasetControlViewColumn[] = value ? JSON.parse(String(value)) : [];
         const settingsByName = new Map(settings.map(column => [column.name, column]));
@@ -97,7 +97,7 @@ export class PcfDatasetBinding<TData = unknown> {
  *
  * @param dataSource Left out when the host has set the provider's already.
  */
-export const resolvePcfDatasetBindingView = async <TData,>(provider: IDataProvider, config: IPcfDatasetBindingConfig<TData>, dataSource?: string): Promise<IDatasetControlViewDefinition<TData>> => {
+export const resolvePcfHostDatasetView = async <TData,>(provider: IDataProvider, config: IPcfHostDatasetConfig<TData>, dataSource?: string): Promise<IDatasetControlViewDefinition<TData>> => {
     const columns = config.view.columns ?? [];
     //Dataverse knows the rest
     addColumnDefinitions(provider, columns, columns.filter(column => column.isVirtual));
@@ -114,4 +114,4 @@ export const resolvePcfDatasetBindingView = async <TData,>(provider: IDataProvid
     return { columns: [...shownColumns, ...hiddenColumns], grouping: config.view.grouping, data: config.view.data, control: config.view.control };
 };
 
-const toGrouping = (value: PcfDatasetBindingValue): IDatasetControlViewGrouping | undefined => value === 'nested' || value === 'flat' ? { type: value } : undefined;
+const toGrouping = (value: PcfHostDatasetValue): IDatasetControlViewGrouping | undefined => value === 'nested' || value === 'flat' ? { type: value } : undefined;

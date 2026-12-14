@@ -3,14 +3,14 @@ import { FetchXmlDataProvider, IDataProvider, IFormatting, IMemoryProviderEntity
 import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewDefinition } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
 import { usePcfContext } from '@pcf';
-import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../../root';
-import { addColumnDefinitions, applyMetadata, DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView, showColumn } from '../PcfDatasetControlEntry';
+import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../root';
+import { addColumnDefinitions, applyMetadata, DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView, showColumn } from './PcfBindings';
 
-/** The provider every view of a field-bound PCF uses. */
-export type PcfFieldBindingProviderKind = 'Memory' | 'FetchXml';
+/** The provider every view of a `PcfDatasetControlEntry` uses. */
+export type PcfDatasetControlProviderKind = 'Memory' | 'FetchXml';
 
-/** The dataset control's parts a field-bound PCF draws. */
-export interface IPcfFieldBindingParts {
+/** The dataset control's parts a `PcfDatasetControlEntry` draws. */
+export interface IPcfDatasetControlParts {
     enableViewSwitcher: boolean;
     enableQuickFind: boolean;
     enableCommandBar: boolean;
@@ -19,31 +19,37 @@ export interface IPcfFieldBindingParts {
     enablePageSizeSwitcher: boolean;
 }
 
-/** What the field binding entry hands its frame. */
-export interface IPcfFieldBindingFrameProps<TData = unknown> extends IPcfReactEntryProps {
+/** What `PcfDatasetControlEntry` hands its content, in place or in a frame. */
+export interface IPcfDatasetControlProps<TData = unknown> extends IPcfReactEntryProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfBindingConfig<TData>>;
-    providerKind: PcfFieldBindingProviderKind;
-    parts: IPcfFieldBindingParts;
+    providerKind: PcfDatasetControlProviderKind;
+    parts: IPcfDatasetControlParts;
 }
 
-export type PcfFieldBindingFrameHost<TData = unknown> = PcfFrameHost<IPcfFieldBindingFrameProps<TData>>;
+export interface IPcfDatasetControlRenderProps<TData = unknown> extends IPcfDatasetControlProps<TData> {
+    /** Draws the control inside `DatasetControl.Body`, such as `PcfDatasetControlGrid`. */
+    onRenderControl: () => JSX.Element | null;
+}
+
+export type PcfDatasetControlFrameHost<TData = unknown> = PcfFrameHost<IPcfDatasetControlProps<TData>>;
 
 /**
- * Declares the frame a field-bound PCF renders its dataset control in; call it at module level.
+ * Declares the frame a `PcfDatasetControlEntry` renders its dataset control in; call it at module level.
  *
  * @param key Unique within the bundle.
- * @param Body Draws the records inside `DatasetControl.Body`, such as `PcfFieldBindingGrid`.
+ * @param onRenderControl Draws the control inside `DatasetControl.Body`, such as `PcfDatasetControlGrid`.
  */
-export const createPcfFieldBindingFrame = <TData = unknown,>(key: string, Body: React.ComponentType): PcfFieldBindingFrameHost<TData> =>
-    createPcfFrame<IPcfFieldBindingFrameProps<TData>>(key, props => <PcfFieldBindingDatasetControl {...props}><Body /></PcfFieldBindingDatasetControl>);
+export const createPcfDatasetControlFrame = <TData = unknown,>(key: string, onRenderControl: () => JSX.Element | null): PcfDatasetControlFrameHost<TData> =>
+    createPcfFrame<IPcfDatasetControlProps<TData>>(key, props => <PcfDatasetControl {...props} onRenderControl={onRenderControl} />);
 
-//the frame runs its own copy of the libraries, so the provider has to be created in it
-const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps<TData> & { children: React.ReactNode }) => {
+/** The dataset control a `PcfDatasetControlEntry` draws, with views from its bindings. */
+export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<TData>) => {
     const { formatting } = usePcfContext();
     const { parts } = props;
 
     const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlStore<TData>> => {
         const { views = [], metadata } = await props.onLoadConfig(control);
+        //in a frame, the provider has to come from the frame's own copy of the libraries
         const provider = createProvider(props.providerKind, metadata, formatting);
         return {
             provider,
@@ -65,7 +71,7 @@ const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps
         </DatasetControl.Header>
         <DatasetControl.Notifications />
         <DatasetControl.Body>
-            {props.children}
+            {props.onRenderControl()}
         </DatasetControl.Body>
         <DatasetControl.Footer>
             <DatasetControl.Footer.Start>
@@ -78,7 +84,7 @@ const PcfFieldBindingDatasetControl = <TData,>(props: IPcfFieldBindingFrameProps
     </DatasetControl.Root>;
 };
 
-const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[], kind: PcfFieldBindingProviderKind, metadata: IPcfBindingConfig['metadata'], provider: IDataProvider): Promise<IDatasetControlViewDefinition<TData>> => {
+const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[], kind: PcfDatasetControlProviderKind, metadata: IPcfBindingConfig['metadata'], provider: IDataProvider): Promise<IDatasetControlViewDefinition<TData>> => {
     //every mount creates its provider, so it describes the columns as the open view does
     addViewColumns(provider, kind, view, views);
     provider.setDataSource(view.dataSource);
@@ -94,7 +100,7 @@ const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBind
     return { columns: [...columns.values()], grouping: view.grouping, data: view.data, control: view.control };
 };
 
-const createProvider = (kind: PcfFieldBindingProviderKind, metadata: IPcfBindingConfig['metadata'], formatting: IFormatting): IDataProvider => {
+const createProvider = (kind: PcfDatasetControlProviderKind, metadata: IPcfBindingConfig['metadata'], formatting: IFormatting): IDataProvider => {
     if (kind === 'FetchXml') {
         //its metadata is set once Dataverse's has loaded, so the binding can read Dataverse's values
         return new FetchXmlDataProvider({ fetchXml: '', formatting });
@@ -103,7 +109,7 @@ const createProvider = (kind: PcfFieldBindingProviderKind, metadata: IPcfBinding
 };
 
 //the open view's definitions win, then the other views add what the provider lacks
-const addViewColumns = <TData,>(provider: IDataProvider, kind: PcfFieldBindingProviderKind, view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[]): void => {
+const addViewColumns = <TData,>(provider: IDataProvider, kind: PcfDatasetControlProviderKind, view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[]): void => {
     const viewColumns = [view, ...views.filter(other => other !== view)].flatMap(other => other.columns ?? []);
     //Dataverse knows the rest
     const addable = kind === 'FetchXml' ? viewColumns.filter(column => column.isVirtual) : viewColumns;

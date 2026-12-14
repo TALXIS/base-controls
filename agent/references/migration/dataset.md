@@ -3,7 +3,7 @@
 - `<DatasetControl parameters={{ Grid: dataset, Enable…: { raw } }}>` (or `onGetDatasetControlInstance` + `onGetControlComponent`) → `<DatasetControl.Root onLoad={() => ({ provider })}>` composed of parts (`Header`, `Ribbon`, `QuickFind`, `EditColumns`, `Notifications`, `Body`, `Footer`, `Pagination`, `PageSizeSwitcher`). A part shows because you render it; every `Enable…` visibility flag is gone. `onLoad` gets an `IDataProvider`, not an `IDataset`, and runs on every load (mount, view switch, reload).
 - `<Grid parameters={{ EnableEditing, EnableSorting, SelectableRows, LicenseKey, … }}>` → `<Grid.ClientSide modules={[…]}>` (or `Grid.ServerSide`) inside `DatasetControl.Body`. Every feature is a module (`createEditingModule`, `createSortingModule`, `createLicenseModule`…); a grid without the module has no sorting, filtering, selection or editing. AG Grid props from `onOverrideComponentProps` → hooks on the grid runtime (`grid.hooks.agGridOptions`, `grid.columns.hooks.definitions`, `grid.cells.hooks.*`). The grid no longer reads `record.expressions.ui.*` (formatting, loading, control parameters, custom control): use cell hooks.
 - `onOverrideComponentProps` render-prop chains (`onRender` → `onRenderHeader` → `onRenderRibbonQuickFindWrapper` → `onRenderRibbon` → `onRenderCommandBar`) → compose the parts yourself, change commands with `DatasetControl.Ribbon onLoad` / `control.ribbon.hooks.commands`, restyle with each part's `components` slots.
-- A PCF over the host's view or JSON views no longer wires `DatasetAdapter`/`VirtualDatasetAdapter` + `DatasetControl` + `Grid`: extend `PcfDatasetBindingEntry` / `PcfFieldBindingEntry` (`pcf.md`). `CheckList` and `Map` are now bodies inside a `DatasetControl` that read its provider. `IGrid` and `IMap` now name the runtimes; their props are `IGridProps` / `IMapProps`.
+- A PCF over the host's view or JSON views no longer wires `DatasetAdapter`/`VirtualDatasetAdapter` + `DatasetControl` + `Grid`: extend `PcfHostDatasetEntry` / `PcfDatasetControlEntry` (`pcf.md`). `CheckList` and `Map` are now bodies inside a `DatasetControl` that read its provider. `IGrid` and `IMap` now name the runtimes; their props are `IGridProps` / `IMapProps`.
 
 | 1.x | 2.x | Do |
 |---|---|---|
@@ -23,7 +23,7 @@
 | `IGrid` | `IGridProps` | Rename the props type; 2.x `IGrid` is the grid runtime (`onSetup(grid)`) |
 | `CHECK_LIST_LABELS` | `CHECKLIST_LABELS` | Keys gain a prefix (`newItemPlaceholder` → `checklist.newItemPlaceholder`); override with `LabelsProvider` or PCF resx, not a `labels` prop |
 | `GridCellRenderer` | `Grid.ValueRenderer` | Rarely rendered yourself now: change a cell with `cells.hooks.control` / the `columnControl` slot (Recipe 5); a custom link click → `grid.hooks.openRecord` |
-| `GridInlineRibbon` | `createInlineRibbonModule` | Grid module drawing host commands as row commands; the dataset binding entry adds it from `InlineRibbonButtonIds`. Restyle via the cell's `commands.onRenderCommandBar` slot |
+| `GridInlineRibbon` | `createInlineRibbonModule` | Grid module drawing host commands as row commands; `PcfHostDatasetEntry` adds it from `InlineRibbonButtonIds`. Restyle via the cell's `commands.onRenderCommandBar` slot |
 | `IDatasetControlProps` | `IDatasetControlProps` | Same name, new shape: `onLoad`, `children`, `modules`, `height`, `stateKey`, `components`, `onSetup`, `onReady`, `destroyProviderOnUnmount` |
 | `IGridInlineRibbon` | `IInlineRibbonParameters` | `{ commandButtonIds: string[], columnName?, getRecordCommands }` |
 | `CheckListDatasetControl` | — | Removed (internal) |
@@ -72,22 +72,22 @@ updateView(context) {
         onGetControlComponent={p => <Grid {...p} parameters={{ ...p.parameters, LicenseKey: { raw: KEY } }} />} />, this._container))
 }
 // 2.x
-import { createPcfDatasetBindingFrame, IPcfDatasetBindingEntryInputs, IPcfDatasetBindingGridInputs, PcfDatasetBindingEntry, PcfDatasetBindingGrid, POWER_APPS_GRID_BODY,
-    createInlineRibbonModule, createPcfDatasetControlGridModules, IPcfDatasetBindingBodyProps, IPcfDatasetBindingGridParameters, PcfDatasetControlGrid, useDatasetControl } from '@talxis/base-controls'
-const GridFrame = createPcfDatasetBindingFrame('grid', PcfDatasetBindingGrid)
-export class Grid extends PcfDatasetBindingEntry<IPcfDatasetBindingEntryInputs & IPcfDatasetBindingGridInputs> {
+import { createPcfHostDatasetFrame, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfHostDatasetEntry, PcfHostDatasetGrid, POWER_APPS_GRID_BODY,
+    createInlineRibbonModule, createPcfDatasetControlGridModules, IPcfHostDatasetBodyProps, IPcfHostDatasetGridParameters, PcfDatasetControlGrid, useDatasetControl } from '@talxis/base-controls'
+const GridFrame = createPcfHostDatasetFrame('grid', PcfHostDatasetGrid)
+export class Grid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
     constructor() { super({ frame: GridFrame, body: POWER_APPS_GRID_BODY }) }
 }
-// licence key: a body of your own instead of PcfDatasetBindingGrid
-const LicensedGrid = (props: IPcfDatasetBindingBodyProps) => {
-    const parameters = (useDatasetControl().getView()?.control?.parameters ?? {}) as IPcfDatasetBindingGridParameters
+// licence key: a body of your own instead of PcfHostDatasetGrid
+const LicensedGrid = (props: IPcfHostDatasetBodyProps) => {
+    const parameters = (useDatasetControl().getView()?.control?.parameters ?? {}) as IPcfHostDatasetGridParameters
     const modules = createPcfDatasetControlGridModules({ ...parameters, licenseKey: KEY })
     if (parameters.inlineRibbon) modules.push(createInlineRibbonModule({ ...parameters.inlineRibbon, getRecordCommands: props.getRecordCommands }))
     return <PcfDatasetControlGrid modules={modules} />
 }
-const LicensedGridFrame = createPcfDatasetBindingFrame('grid', LicensedGrid)
+const LicensedGridFrame = createPcfHostDatasetFrame('grid', LicensedGrid)
 ```
-Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `EnableRecordCount`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfFieldBindingEntry` with a `Views` binding (`pcf.md`).
+Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `EnableRecordCount`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfDatasetControlEntry` with a `Views` binding (`pcf.md`).
 
 ## Recipe 2: a `DatasetControl` + `Grid` with parameters → composition
 

@@ -100,7 +100,7 @@ Details: [state-and-layout.md](state-and-layout.md) (PCF context, state), [themi
 
 ### PCF
 
-To run the controls in a Power Apps PCF control (`PcfApp`, `PcfReactEntry`, `createPcfFrame`, the dataset, field-binding and form entries, the manifest, resx), read `pcf.md`.
+To run the controls in a Power Apps PCF control (`PcfApp`, `PcfReactEntry`, `createPcfFrame`, the host data-set, dataset control and form entries, the manifest, resx), read `pcf.md`.
 
 ## Recipes
 

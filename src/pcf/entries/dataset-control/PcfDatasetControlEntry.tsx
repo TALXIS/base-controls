@@ -1,33 +1,54 @@
+import React from 'react';
 import type { IDatasetControl } from '@controls/dataset-control';
-import { IPcfReactEntryUnavailableParameters, PcfReactEntry } from '../../root';
-import { createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isNewForm, isPartEnabled, parseMetadata, runConfigScript } from '../PcfDatasetControlEntry';
-import type { IPcfFieldBindingFrameProps, IPcfFieldBindingParts, PcfFieldBindingFrameHost, PcfFieldBindingProviderKind } from './PcfFieldBindingFrame';
+import { IPcfReactEntryErrorParameters, IPcfReactEntryFrameProps, IPcfReactEntryMock, IPcfReactEntryParameters, IPcfReactEntryUnavailableParameters, PcfReactEntry } from '../root';
+import { createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isNewForm, isPartEnabled, parseMetadata, runConfigScript } from './PcfBindings';
+import { IPcfDatasetControlParts, IPcfDatasetControlProps, PcfDatasetControl, PcfDatasetControlProviderKind } from './PcfDatasetControl';
 
 type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
 
-export interface IPcfFieldBindingEntryInputs extends IPcfBindingEntryInputs {
+export interface IPcfDatasetControlEntryInputs extends IPcfBindingEntryInputs {
     /** JSON `IPcfBindingView[]`. */
     Views?: ComponentFramework.PropertyTypes.StringProperty;
-    DataProvider: ComponentFramework.PropertyTypes.EnumProperty<PcfFieldBindingProviderKind>;
+    DataProvider: ComponentFramework.PropertyTypes.EnumProperty<PcfDatasetControlProviderKind>;
     EnableViewSwitcher?: TwoOptionsProperty;
     EnableQuickFind?: TwoOptionsProperty;
     EnableCommandBar?: TwoOptionsProperty;
     EnableEditColumns?: TwoOptionsProperty;
 }
 
-export interface IPcfFieldBindingEntryParameters<TData = unknown> {
-    /** Made by `createPcfFieldBindingFrame` at module level. */
-    frame: PcfFieldBindingFrameHost<TData>;
-    /** Laid over the default, which shows `PcfUnavailable` on a new form. */
-    unavailable?: Partial<IPcfReactEntryUnavailableParameters>;
+interface IPcfDatasetControlEntryRenderParameters {
+    /** Draws the control inside `DatasetControl.Body`, such as `PcfDatasetControlGrid`. */
+    onRenderControl: () => JSX.Element | null;
 }
 
-/** The entry of a PCF bound to a field, showing the views its `Views` binding lists. */
-export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfFieldBindingFrameProps<TData>> {
+interface IPcfDatasetControlEntryFrameParameters<TData> {
+    /** The frame comes from `createPcfDatasetControlFrame`, which takes the control. */
+    frameProps: IPcfReactEntryFrameProps<IPcfDatasetControlProps<TData>>;
+}
+
+export type IPcfDatasetControlEntryParameters<TData = unknown> = (IPcfDatasetControlEntryRenderParameters | IPcfDatasetControlEntryFrameParameters<TData>) & {
+    /** Laid over the default, which shows `PcfUnavailable` on a new form. */
+    unavailable?: Partial<IPcfReactEntryUnavailableParameters>;
+    error?: IPcfReactEntryErrorParameters;
+    /** Such as `createPcfDatasetControlMock`. */
+    mock?: IPcfReactEntryMock<IPcfDatasetControlEntryInputs>;
+};
+
+const toReactEntryParameters = <TData,>(parameters: IPcfDatasetControlEntryParameters<TData>): IPcfReactEntryParameters<IPcfDatasetControlEntryInputs, IPcfDatasetControlProps<TData>> => {
+    const unavailable = { isUnavailable: isNewForm, ...parameters.unavailable };
+    if ('frameProps' in parameters) {
+        return { ...parameters, unavailable };
+    }
+    const { onRenderControl } = parameters;
+    return { ...parameters, unavailable, onRender: props => <PcfDatasetControl {...props} onRenderControl={onRenderControl} /> };
+};
+
+/** The entry of a PCF that draws our dataset control, with views from its `Views` binding. */
+export class PcfDatasetControlEntry<IInputs extends IPcfDatasetControlEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfDatasetControlProps<TData>> {
     private _config?: IPcfBindingConfig<TData>;
 
-    constructor(parameters: IPcfFieldBindingEntryParameters<TData>) {
-        super({ frameProps: { frame: parameters.frame, title: 'Dataset control' }, unavailable: { isUnavailable: isNewForm, ...parameters.unavailable } });
+    constructor(parameters: IPcfDatasetControlEntryParameters<TData>) {
+        super(toReactEntryParameters(parameters));
     }
 
     protected getContentProps(context: ComponentFramework.Context<IInputs>) {
@@ -53,7 +74,7 @@ export class PcfFieldBindingEntry<IInputs extends IPcfFieldBindingEntryInputs, T
         return { views: Views?.raw ? JSON.parse(Views.raw) : [], metadata: parseMetadata(this.context.parameters.EntityMetadata?.raw) };
     }
 
-    private _getParts(context: ComponentFramework.Context<IInputs>): IPcfFieldBindingParts {
+    private _getParts(context: ComponentFramework.Context<IInputs>): IPcfDatasetControlParts {
         const { parameters } = context;
         return {
             enableViewSwitcher: isPartEnabled(parameters.EnableViewSwitcher),

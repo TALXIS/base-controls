@@ -1,33 +1,33 @@
 import type { IDataProvider } from '@talxis/client-libraries';
 import type { IDatasetControl } from '@controls/dataset-control';
 import { IPcfReactEntryUnavailableParameters, PcfReactEntry } from '../../root';
-import { getPcfBindingScript, IPcfBindingEntryInputs, isNewForm, isPartEnabled } from '../PcfDatasetControlEntry';
-import { IPcfDatasetBindingBody, PcfDatasetBinding } from './PcfDatasetBinding';
-import type { IPcfDatasetBindingFrameConfig, IPcfDatasetBindingFrameProps, PcfDatasetBindingFrameHost } from './PcfDatasetBindingFrame';
+import { getPcfBindingScript, IPcfBindingEntryInputs, isNewForm, isPartEnabled } from '../PcfBindings';
+import { IPcfHostDatasetBody, PcfHostDataset } from './PcfHostDataset';
+import type { IPcfHostDatasetFrameConfig, IPcfHostDatasetFrameProps, PcfHostDatasetFrameHost } from './PcfHostDatasetFrame';
 import { IPowerAppsDatasetInputs, PowerAppsDatasetBridge } from './power-apps/PowerAppsDatasetBridge';
 
-export interface IPcfDatasetBindingEntryInputs extends IPcfBindingEntryInputs, IPowerAppsDatasetInputs {
+export interface IPcfHostDatasetEntryInputs extends IPcfBindingEntryInputs, IPowerAppsDatasetInputs {
     /** JSON column definitions, laid over the host's columns by name. */
     Columns?: ComponentFramework.PropertyTypes.StringProperty;
 }
 
-export interface IPcfDatasetBindingEntryParameters<TData = unknown> {
-    /** Made by `createPcfDatasetBindingFrame` at module level. */
-    frame: PcfDatasetBindingFrameHost<TData>;
+export interface IPcfHostDatasetEntryParameters<TData = unknown> {
+    /** Made by `createPcfHostDatasetFrame` at module level. */
+    frame: PcfHostDatasetFrameHost<TData>;
     /** How the frame's body is set up from the PCF's bindings, such as `POWER_APPS_GRID_BODY`. */
-    body: IPcfDatasetBindingBody;
+    body: IPcfHostDatasetBody;
     /** Laid over the default, which shows `PcfUnavailable` on a new form. */
     unavailable?: Partial<IPcfReactEntryUnavailableParameters>;
 }
 
 /** The entry of a PCF bound to a data-set, showing the host view its `Dataset` holds. */
-export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfDatasetBindingFrameProps<TData>> {
-    private _body: IPcfDatasetBindingBody;
+export class PcfHostDatasetEntry<IInputs extends IPcfHostDatasetEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfHostDatasetFrameProps<TData>> {
+    private _body: IPcfHostDatasetBody;
     private _bridge!: PowerAppsDatasetBridge;
     private _hostQueryKey?: string;
-    private _binding!: PcfDatasetBinding<TData>;
+    private _binding!: PcfHostDataset<TData>;
 
-    constructor(parameters: IPcfDatasetBindingEntryParameters<TData>) {
+    constructor(parameters: IPcfHostDatasetEntryParameters<TData>) {
         super({ frameProps: { frame: parameters.frame, title: 'Dataset control' }, unavailable: { isUnavailable: isNewForm, ...parameters.unavailable } });
         this._body = parameters.body;
     }
@@ -35,7 +35,7 @@ export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInput
     public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
         super.init(context, notifyOutputChanged, state, container);
         this._bridge = new PowerAppsDatasetBridge({ context });
-        this._binding = new PcfDatasetBinding<TData>({
+        this._binding = new PcfHostDataset<TData>({
             getBinding: name => (this.context.parameters as unknown as Record<string, ComponentFramework.PropertyTypes.Property | undefined>)[name]?.raw,
             script: getPcfBindingScript(context),
             languageId: context.userSettings.languageId,
@@ -66,7 +66,7 @@ export class PcfDatasetBindingEntry<IInputs extends IPcfDatasetBindingEntryInput
         };
     }
 
-    private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfDatasetBindingFrameConfig<TData>> => {
+    private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfHostDatasetFrameConfig<TData>> => {
         const query = this._bridge.getQuery();
         const { view, metadata } = await this._binding.load(datasetControl, { id: query.viewId, name: query.title, columns: query.columns });
         return { view: { ...view, dataSource: query.fetchXml }, metadata };

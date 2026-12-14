@@ -604,11 +604,11 @@ const Invoice = (props: { lines: string[] }) => {
 | `twoOptions.yes` | Yes |
 | `twoOptions.no` | No |
 
-#### `PCF_DATASET_BINDING_LABELS` (not exported; translate its keys by name)
+#### `PCF_HOST_DATASET_LABELS` (not exported; translate its keys by name)
 
 | key | English |
 |---|---|
-| `pcfDatasetBinding.commandRecordsLimit` | Commands act only on the first {{max}} of the {{count}} selected records. |
+| `pcfHostDataset.commandRecordsLimit` | Commands act only on the first {{max}} of the {{count}} selected records. |
 
 #### `PCF_REACT_ENTRY_LABELS` (not exported; translate its keys by name)
 

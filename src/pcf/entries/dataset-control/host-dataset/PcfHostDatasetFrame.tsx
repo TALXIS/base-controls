@@ -5,21 +5,21 @@ import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetCo
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
 import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../../root';
-import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfDatasetControlEntry';
+import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfBindings';
 import type { IInlineRibbonParameters } from './InlineRibbon';
 import { MAX_COMMAND_RECORDS } from './power-apps/PowerAppsDatasetBridge';
-import { PCF_DATASET_BINDING_LABELS } from './labels';
-import { resolvePcfDatasetBindingView } from './PcfDatasetBinding';
+import { PCF_HOST_DATASET_LABELS } from './labels';
+import { resolvePcfHostDatasetView } from './PcfHostDataset';
 
 /** The host's view as the frame resolves it. */
-export interface IPcfDatasetBindingFrameConfig<TData = unknown> {
+export interface IPcfHostDatasetFrameConfig<TData = unknown> {
     view: IPcfBindingView<TData>;
     metadata?: IPcfBindingConfig['metadata'];
 }
 
-/** What the dataset binding entry hands its frame. */
-export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfReactEntryProps {
-    onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfDatasetBindingFrameConfig<TData>>;
+/** What `PcfHostDatasetEntry` hands its frame. */
+export interface IPcfHostDatasetFrameProps<TData = unknown> extends IPcfReactEntryProps {
+    onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfHostDatasetFrameConfig<TData>>;
     enablePagination: boolean;
     enablePageSizeSwitcher: boolean;
     /** Identifies the host's query as the PCF mounted; state kept for another one comes back only in part. */
@@ -30,8 +30,8 @@ export interface IPcfDatasetBindingFrameProps<TData = unknown> extends IPcfReact
     getRecordCommands: (recordIds: string[], commandButtonIds: string[]) => Promise<ICommand[]>;
 }
 
-/** What the dataset binding frame hands the body it draws. */
-export interface IPcfDatasetBindingBodyProps {
+/** What the host data-set frame hands the body it draws. */
+export interface IPcfHostDatasetBodyProps {
     getRecordCommands: IInlineRibbonParameters['getRecordCommands'];
 }
 
@@ -39,19 +39,19 @@ const HOST_QUERY_KEY_STATE_KEY = 'hostQueryKey';
 
 const COMMAND_RECORDS_LIMIT_NOTIFICATION_ID = 'command-records-limit';
 
-export type PcfDatasetBindingFrameHost<TData = unknown> = PcfFrameHost<IPcfDatasetBindingFrameProps<TData>>;
+export type PcfHostDatasetFrameHost<TData = unknown> = PcfFrameHost<IPcfHostDatasetFrameProps<TData>>;
 
 /**
  * Declares the frame a data-set-bound PCF renders its dataset control in; call it at module level.
  *
  * @param key Unique within the bundle.
- * @param Body Draws the records inside `DatasetControl.Body`, such as `PcfDatasetBindingGrid`.
+ * @param Body Draws the records inside `DatasetControl.Body`, such as `PcfHostDatasetGrid`.
  */
-export const createPcfDatasetBindingFrame = <TData = unknown,>(key: string, Body: React.ComponentType<IPcfDatasetBindingBodyProps>): PcfDatasetBindingFrameHost<TData> =>
-    createPcfFrame<IPcfDatasetBindingFrameProps<TData>>(key, props => <PcfDatasetBindingDatasetControl {...props}><Body getRecordCommands={props.getRecordCommands} /></PcfDatasetBindingDatasetControl>);
+export const createPcfHostDatasetFrame = <TData = unknown,>(key: string, Body: React.ComponentType<IPcfHostDatasetBodyProps>): PcfHostDatasetFrameHost<TData> =>
+    createPcfFrame<IPcfHostDatasetFrameProps<TData>>(key, props => <PcfHostDatasetControl {...props}><Body getRecordCommands={props.getRecordCommands} /></PcfHostDatasetControl>);
 
 //the frame runs its own copy of the libraries, so the provider has to be created in it
-const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameProps<TData> & { children: React.ReactNode }) => {
+const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<TData> & { children: React.ReactNode }) => {
     const { formatting } = usePcfContext();
     const stateStore = useStateStore();
 
@@ -64,7 +64,7 @@ const PcfDatasetBindingDatasetControl = <TData,>(props: IPcfDatasetBindingFrameP
         return {
             provider,
             getViews: async () => [{ id: keptView.id, name: keptView.name }],
-            getView: async (_viewId, provider) => await resolvePcfDatasetBindingView(provider, { view: keptView, metadata }, keptView.dataSource as string),
+            getView: async (_viewId, provider) => await resolvePcfHostDatasetView(provider, { view: keptView, metadata }, keptView.dataSource as string),
         };
     };
 
@@ -115,7 +115,7 @@ const showCommandRecordsLimit = (control: IDatasetControl, provider: IDataProvid
         notifications.add({
             id: COMMAND_RECORDS_LIMIT_NOTIFICATION_ID,
             level: 'WARNING',
-            text: control.getLabels(PCF_DATASET_BINDING_LABELS).get('pcfDatasetBinding.commandRecordsLimit', { max: formatting.formatInteger(MAX_COMMAND_RECORDS), count: formatting.formatInteger(count) }),
+            text: control.getLabels(PCF_HOST_DATASET_LABELS).get('pcfHostDataset.commandRecordsLimit', { max: formatting.formatInteger(MAX_COMMAND_RECORDS), count: formatting.formatInteger(count) }),
         });
     };
     provider.addEventListener('onRecordsSelected', showLimit);

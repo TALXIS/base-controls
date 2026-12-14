@@ -50,9 +50,18 @@ export interface IPcfReactEntryErrorParameters {
     components?: IPcfAppProps['errorComponents'];
 }
 
+/** Stands in for the host where there is none, such as `createPcfHarnessMock` in the PCF test harness. */
+export interface IPcfReactEntryMock<TInputs = unknown> {
+    /** Runs before the entry's own `init`. */
+    onInit?: (context: ComponentFramework.Context<TInputs>, container: HTMLDivElement) => void;
+    /** Runs before the entry reads the context on every `updateView`. */
+    onUpdateView?: (context: ComponentFramework.Context<TInputs>) => void;
+}
+
 export type IPcfReactEntryParameters<TInputs, TProps extends IPcfReactEntryProps<any, any>> = (IPcfReactEntryRenderParameters<TProps> | IPcfReactEntryFrameParameters<TProps>) & {
     unavailable?: IPcfReactEntryUnavailableParameters<TInputs>;
     error?: IPcfReactEntryErrorParameters;
+    mock?: IPcfReactEntryMock<TInputs>;
 };
 
 /** Renders a PCF's React content, in place or in a frame, and keeps its state for the session. */
@@ -69,6 +78,7 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
     }
 
     public init(context: ComponentFramework.Context<TInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
+        this._parameters.mock?.onInit?.(context, container);
         this.context = context;
         this.container = container;
         this.state = state ?? {};
@@ -76,6 +86,7 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
     }
 
     public updateView(context: ComponentFramework.Context<TInputs>): void {
+        this._parameters.mock?.onUpdateView?.(context);
         this.context = context;
         const height = (context.parameters as IPcfReactEntryInputs).Height?.raw?.trim() || undefined;
         const styles = getPcfReactEntryStyles(height);
@@ -111,7 +122,7 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
             const { frame: Frame, ...frameProps } = parameters.frameProps;
             return <Frame key="available" {...props} errorComponents={parameters.error?.components} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
         }
-        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} errorComponents={parameters.error?.components}><PcfReactEntryContent onRender={parameters.onRender} contentProps={props} /></PcfApp>;
+        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} errorComponents={parameters.error?.components}>{parameters.onRender(props)}</PcfApp>;
     }
 
     private _onNotifyOutputChanged = (outputs: TOutputs) => {
@@ -119,6 +130,3 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
         this._notifyOutputChanged();
     };
 }
-
-//a component of its own, so hooks called in onRender have one to belong to
-const PcfReactEntryContent = <TProps,>(props: { onRender: (props: TProps) => JSX.Element | null; contentProps: TProps }) => props.onRender(props.contentProps);

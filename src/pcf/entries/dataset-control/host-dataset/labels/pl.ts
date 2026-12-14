@@ -1,6 +1,6 @@
 import { translateLabels } from "@labels";
-import { PCF_DATASET_BINDING_LABELS } from "./en";
+import { PCF_HOST_DATASET_LABELS } from "./en";
 
-export const PCF_DATASET_BINDING_LABELS_PL = translateLabels(PCF_DATASET_BINDING_LABELS, {
-    'pcfDatasetBinding.commandRecordsLimit': 'Polecenia zostaną wykonane tylko dla pierwszych {{max}} z {{count}} wybranych rekordów.',
+export const PCF_HOST_DATASET_LABELS_PL = translateLabels(PCF_HOST_DATASET_LABELS, {
+    'pcfHostDataset.commandRecordsLimit': 'Polecenia zostaną wykonane tylko dla pierwszych {{max}} z {{count}} wybranych rekordów.',
 });

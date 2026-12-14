@@ -9,7 +9,8 @@ const aliases = Object.entries(paths).map(([alias, [target]]) => alias.endsWith(
     : { find: new RegExp(`^${alias}$`), replacement: path.resolve(target) });
 
 const isAlias = (id: string) => aliases.some(({ find }) => find.test(id));
-const isExternal = (id: string) => !id.startsWith('.') && !id.startsWith('\0') && !path.isAbsolute(id) && !isAlias(id);
+//an ?inline asset is built into dist as a string
+const isExternal = (id: string) => !id.startsWith('.') && !id.startsWith('\0') && !path.isAbsolute(id) && !isAlias(id) && !id.endsWith('?inline');
 
 export default defineConfig({
     resolve: { alias: aliases },

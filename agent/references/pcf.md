@@ -7,9 +7,10 @@ Every control runs inside Power Apps as a PCF (Power Apps Component Framework) c
 ```ts
 import {
     PcfApp, IPcfAppProps, PcfReactEntry, IPcfReactEntryInputs, IPcfReactEntryParameters, IPcfReactEntryProps, PcfUnavailable, createPcfFrame, PcfFrameHost, isNewForm,
-    PcfDatasetBindingEntry, IPcfDatasetBindingEntryInputs, createPcfDatasetBindingFrame, PcfDatasetBindingGrid, IPcfDatasetBindingGridInputs,
-    IPcfDatasetBindingGridParameters, POWER_APPS_GRID_BODY, createInlineRibbonModule, IInlineRibbonParameters, IPcfDatasetBindingConfig,
-    PcfFieldBindingEntry, IPcfFieldBindingEntryInputs, createPcfFieldBindingFrame, PcfFieldBindingGrid,
+    PcfHostDatasetEntry, IPcfHostDatasetEntryInputs, createPcfHostDatasetFrame, PcfHostDatasetGrid, IPcfHostDatasetGridInputs,
+    IPcfHostDatasetGridParameters, POWER_APPS_GRID_BODY, createInlineRibbonModule, IInlineRibbonParameters, IPcfHostDatasetConfig,
+    PcfDatasetControlEntry, IPcfDatasetControlEntryInputs, IPcfDatasetControlEntryParameters, PcfDatasetControl, createPcfDatasetControlFrame,
+    createPcfHarnessMock, createPcfDatasetControlMock, IPcfReactEntryMock,
     IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScriptParameters,
     PcfDatasetControlGrid, createPcfDatasetControlGridModules, IPcfDatasetControlGridParameters,
     PcfXrmFormEntry, IPcfXrmFormEntryInputs, IPcfXrmFormEntryRenderProps, IFormConfig, ISaveResponse,
@@ -23,8 +24,8 @@ import {
 |---|---|---|
 | Your own UI, drawn straight into the host's container | `PcfReactEntry` with `{ onRender }` | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 | Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ frameProps: { frame, title } }` | `class X extends PcfReactEntry<IInputs>` |
-| The host's view (subgrid, home page) as the library's grid | `createPcfDatasetBindingFrame(key, PcfDatasetBindingGrid)` + `PcfDatasetBindingEntry` + `POWER_APPS_GRID_BODY` | `class X extends PcfDatasetBindingEntry<IInputs>` |
-| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `createPcfFieldBindingFrame(key, PcfFieldBindingGrid)` + `PcfFieldBindingEntry` | `class X extends PcfFieldBindingEntry<IInputs>` |
+| The host's view (subgrid, home page) as the library's grid | `createPcfHostDatasetFrame(key, PcfHostDatasetGrid)` + `PcfHostDatasetEntry` + `POWER_APPS_GRID_BODY` | `class X extends PcfHostDatasetEntry<IInputs>` |
+| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfDatasetControlEntry` with `{ onRenderControl }`, or `{ frameProps: { frame: createPcfDatasetControlFrame(key, onRenderControl) } }` | `class X extends PcfDatasetControlEntry<IInputs>` |
 | A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
 | One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) as the content | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 
@@ -97,10 +98,11 @@ What `children` throw while rendering shows as an `ErrorMessageBar` with *Detail
 
 | Name | Signature | Notes |
 |---|---|---|
-| `PcfReactEntry<TInputs, TOutputs, TProps>` | `new PcfReactEntry({ onRender \| frameProps, unavailable?, error? })` | `StandardControl` with `init`, `updateView`, `getOutputs`, `destroy`. `onRender` draws in place under `PcfApp`, and may call hooks; `frameProps` (`frame` from `createPcfFrame`, `title`, `height`, `className`) draws in an iframe |
+| `PcfReactEntry<TInputs, TOutputs, TProps>` | `new PcfReactEntry({ onRender \| frameProps, unavailable?, error?, mock? })` | `StandardControl` with `init`, `updateView`, `getOutputs`, `destroy`. `onRender` returns the element drawn in place under `PcfApp`; `frameProps` (`frame` from `createPcfFrame`, `title`, `height`, `className`) draws in an iframe |
 | `IPcfReactEntryProps<TInputs, TOutputs>` | `{ context, height?, state?, onNotifyOutputChanged(outputs) }` | What every content gets; `context` is typed by the entry's `TInputs`, so `onRender` reads its inputs without a cast; `onNotifyOutputChanged` stores the outputs for `getOutputs` and tells the host |
 | `unavailable` | `{ isUnavailable(context) => boolean, components? }` | While `isUnavailable` returns `true`, `PcfUnavailable` (*Save the record to see this data.*, `pcfReactEntry.unavailable`) is drawn instead of the content, and no frame loads. `components` goes to the `NotificationMessageBar` that draws the message |
 | `error` | `{ components? }` | Handed to `PcfApp` as `errorComponents`, in place and inside the frame |
+| `mock` | `IPcfReactEntryMock { onInit?, onUpdateView? }` | Stands in for the host; `createPcfHarnessMock` does nothing on a page that has `Xrm` |
 | `isNewForm(context)` | `=> boolean` | True on a record form whose record is not saved yet; both binding entries use it as `isUnavailable`, and their own `unavailable` parameter is laid over it |
 | `getContentProps(context)` | protected, returns `Omit<TProps, keyof IPcfReactEntryProps>` | Override to hand the content more props, such as callbacks |
 | `IPcfReactEntryInputs` | `{ Height?: StringProperty }` | Optional. `'400px'` sets the content's height; `'100%'` fills the form section; unset follows the content's height |
@@ -126,24 +128,24 @@ Property names are exact; the entries read them by name. `of-type` in brackets.
 | Property | Entries | Type | Read as |
 |---|---|---|---|
 | `Height` | all | `SingleLine.Text` | Frame height, `'100%'` fills the section |
-| `EntityMetadata` | both bindings | `Multiple` | JSON entity metadata laid over the provider's (`DeepPartial<Xrm.Metadata.EntityMetadata>`) |
-| `Translations` | both bindings | `Multiple` | JSON `{ "<key>": { "<lcid>": "text" } }` for `{{t 'key'}}` markers |
-| `ClientApiWebresourceName`, `ClientApiFunctionName` | both bindings | `SingleLine.Text` | The config script (below); the function needs the web resource |
-| `EnablePagination`, `EnablePageSizeSwitcher` | both bindings | `TwoOptions` | Footer parts; on unless `false` |
-| `Views` | field binding | `Multiple` | JSON `IPcfBindingView[]` |
-| `DataProvider` | field binding | `Enum` `Memory` \| `FetchXml` | Provider of every view; `Memory` when unset |
-| `EnableViewSwitcher`, `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns` | field binding | `TwoOptions` | Header parts; on unless `false` |
-| `Dataset` | dataset binding | `<data-set>` | The host's view: its FetchXML, columns, sorting, paging, selection and commands |
-| `CommandRecords` | dataset binding | `<data-set>`, optional | Same table in a view without filters, so host commands work on rows outside the host's page |
-| `Columns` | dataset binding | `Multiple` | JSON array of columns (`IColumn` fields, `name` required) laid over the host's columns by `name`; new names are appended |
-| `EnableEditing`, `EnableAutoSave`, `EnableSorting`, `EnableFiltering`, `EnableNavigation`, `EnableOptionSetColors`, `EnableZebra`, `EnableGrouping`, `EnableGroupedColumnsPinning`, `EnableAggregation` | dataset grid | `Enum` `true` \| `false` | Grid flags (`IPcfDatasetBindingGridInputs`); unset keeps the grid's default |
+| `EntityMetadata` | both dataset entries | `Multiple` | JSON entity metadata laid over the provider's (`DeepPartial<Xrm.Metadata.EntityMetadata>`) |
+| `Translations` | both dataset entries | `Multiple` | JSON `{ "<key>": { "<lcid>": "text" } }` for `{{t 'key'}}` markers |
+| `ClientApiWebresourceName`, `ClientApiFunctionName` | both dataset entries | `SingleLine.Text` | The config script (below); the function needs the web resource |
+| `EnablePagination`, `EnablePageSizeSwitcher` | both dataset entries | `TwoOptions` | Footer parts; on unless `false` |
+| `Views` | dataset control | `Multiple` | JSON `IPcfBindingView[]` |
+| `DataProvider` | dataset control | `Enum` `Memory` \| `FetchXml` | Provider of every view; `Memory` when unset |
+| `EnableViewSwitcher`, `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns` | dataset control | `TwoOptions` | Header parts; on unless `false` |
+| `Dataset` | host data-set | `<data-set>` | The host's view: its FetchXML, columns, sorting, paging, selection and commands |
+| `CommandRecords` | host data-set | `<data-set>`, optional | Same table in a view without filters, so host commands work on rows outside the host's page |
+| `Columns` | host data-set | `Multiple` | JSON array of columns (`IColumn` fields, `name` required) laid over the host's columns by `name`; new names are appended |
+| `EnableEditing`, `EnableAutoSave`, `EnableSorting`, `EnableFiltering`, `EnableNavigation`, `EnableOptionSetColors`, `EnableZebra`, `EnableGrouping`, `EnableGroupedColumnsPinning`, `EnableAggregation` | dataset grid | `Enum` `true` \| `false` | Grid flags (`IPcfHostDatasetGridInputs`); unset keeps the grid's default |
 | `SelectableRows` | dataset grid | `Enum` `none` \| `single` \| `multiple` | Row selection |
 | `RowHeight`, `DefaultExpandedGroupLevel` | dataset grid | `Whole.None` | |
 | `GroupingType` | dataset grid | `Enum` `nested` \| `flat` | |
 | `InlineRibbonButtonIds` | dataset grid | `SingleLine.Text` | Comma-separated host `commandButtonId`s drawn in each highlighted row |
 | `GridColumns` | dataset grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
 
-A field-bound PCF also needs one `usage="bound"` property (the host requires it); the entry does not read it.
+A `PcfDatasetControlEntry` PCF also needs one `usage="bound"` property (the host requires it); the entry does not read it.
 
 ### Views, grid setup and translations
 
@@ -157,7 +159,7 @@ Strings in views, columns and `EntityMetadata` may hold:
 
 ### The config script
 
-When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfBindingScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfBindingConfig { views, metadata }` (field binding) or `IPcfDatasetBindingConfig { view: { id, name, columns, control, data }, metadata }` (dataset binding; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks to its parts straight away, such as `datasetControl.ribbon.hooks.commands.add(…)` (`dataset-control.md`).
+When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfBindingScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfBindingConfig { views, metadata }` (`PcfDatasetControlEntry`) or `IPcfHostDatasetConfig { view: { id, name, columns, control, data }, metadata }` (`PcfHostDatasetEntry`; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks to its parts straight away, such as `datasetControl.ribbon.hooks.commands.add(…)` (`dataset-control.md`).
 
 ### `PcfXrmFormEntry`
 
@@ -225,14 +227,14 @@ export class Deals extends PcfReactEntry<IInputs> {
 
 **To ship the grid over the host's view (subgrid or home page):**
 ```tsx
-import { createPcfDatasetBindingFrame, IPcfDatasetBindingEntryInputs, IPcfDatasetBindingGridInputs, PcfDatasetBindingEntry, PcfDatasetBindingGrid, POWER_APPS_GRID_BODY } from '@talxis/base-controls'
+import { createPcfHostDatasetFrame, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfHostDatasetEntry, PcfHostDatasetGrid, POWER_APPS_GRID_BODY } from '@talxis/base-controls'
 
-const Frame = createPcfDatasetBindingFrame('grid', PcfDatasetBindingGrid)
+const Frame = createPcfHostDatasetFrame('grid', PcfHostDatasetGrid)
 
 //the manifest declares these property names
-type IInputs = IPcfDatasetBindingEntryInputs & IPcfDatasetBindingGridInputs
+type IInputs = IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs
 
-export class Grid extends PcfDatasetBindingEntry<IInputs> {
+export class Grid extends PcfHostDatasetEntry<IInputs> {
     constructor() {
         super({ frame: Frame, body: POWER_APPS_GRID_BODY })
     }
@@ -242,16 +244,16 @@ The host keeps drawing its own view switcher, search, column editing and command
 
 **To ship views from JSON with their own header:**
 ```tsx
-import { createPcfFieldBindingFrame, IPcfFieldBindingEntryInputs, PcfFieldBindingEntry, PcfFieldBindingGrid } from '@talxis/base-controls'
+import { IPcfDatasetControlEntryInputs, PcfDatasetControlEntry, PcfDatasetControlGrid } from '@talxis/base-controls'
 
-const Frame = createPcfFieldBindingFrame('views', PcfFieldBindingGrid)
-
-export class Views extends PcfFieldBindingEntry<IPcfFieldBindingEntryInputs> {
+export class Views extends PcfDatasetControlEntry<IPcfDatasetControlEntryInputs> {
     constructor() {
-        super({ frame: Frame })
+        //draws the control inside the dataset control's body
+        super({ onRenderControl: () => <PcfDatasetControlGrid /> })
     }
 }
 ```
+In an iframe: `super({ frameProps: { frame: createPcfDatasetControlFrame('views', onRenderControl) } })` with the frame made at module level. `unavailable` and `error` work as on `PcfReactEntry`; `PcfUnavailable` shows on a new form by default.
 `Views` binding:
 ```json
 [{ "id": "open", "name": "{{t 'deals.open'}}",
@@ -270,6 +272,20 @@ export const configureDeals = (parameters: IPcfBindingScriptParameters<IPcfBindi
     })
 }
 ```
+
+**To run a dataset control PCF in the PCF test harness** (`npm start`):
+```tsx
+import { createPcfDatasetControlMock, PcfDatasetControlEntry, PcfDatasetControlGrid } from '@talxis/base-controls'
+import { loadDemoConfig } from './local-dev/demo'
+
+export class Views extends PcfDatasetControlEntry<IInputs> {
+    constructor() {
+        //the demo views reach the bundle only through this import
+        super({ onRenderControl: () => <PcfDatasetControlGrid />, mock: createPcfDatasetControlMock({ onLoadConfig: loadDemoConfig }) })
+    }
+}
+```
+Only where the page has no `Xrm`, the mock installs a stand-in `Xrm`, runs `onLoadConfig` as the config script, sets `DataProvider` to `Memory` and `Height` to `100%` over the harness's `"val"` inputs, and stretches the harness's boxes. `inputs` lays other values over those. Any other entry takes `createPcfHarnessMock({ inputs, functions })`, where `functions` are what `Xrm.Utility.executeFunction` calls by name.
 
 **To host a FormXml form:**
 ```tsx
@@ -317,7 +333,7 @@ The config function, in the web resource: `export const config = ({ setConfig })
 - **State lost on reopen.** Keep the `state` dictionary from `init`, unmount React first, then `context.mode.setControlState(state)` in `destroy`; `PcfReactEntry` does this. Power Apps keeps it for the session only.
 - **Strings stay English.** The resx files must exist, be listed in the manifest and hold the label keys.
 - **Two spellings of the web resource property**: the binding entries read `ClientApiWebresourceName`, `PcfXrmFormEntry` reads `ClientApiWebResourceName`. Name the manifest property to match the entry.
-- **`Xrm.Utility.executeFunction` is not in the documented Dataverse client API.** The config scripts (both bindings and `PcfXrmFormEntry`) need a host that provides it.
+- **`Xrm.Utility.executeFunction` is not in the documented Dataverse client API.** The config scripts (both dataset entries and `PcfXrmFormEntry`) need a host that provides it.
 - **`ClientApiFunctionName` without `ClientApiWebresourceName`** throws *The "ClientApiWebresourceName" parameter is required…*; a script that never calls `setConfig` leaves the control loading.
 - **Field binding with `DataProvider` `Memory`**: `EntityMetadata` must hold at least `PrimaryIdAttribute`, and each view's `dataSource` is the records array.
 - **`PcfXrmFormEntry` labels** come from plain resx keys `save`, `saving`, `saved`, `unsavedChanges`, `groupedNotificationsSummary`, not the label keys, and its `theme` is the default theme, not the host's.
