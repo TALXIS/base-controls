@@ -12,7 +12,7 @@ export type { IUserQueriesModule, IUserQueriesStore, IUserQueryListItem, IUserQu
 export type { IDatasetControlSurface, IDatasetControlHooks, DatasetControlSurfacesHook } from './runtime/interfaces';
 export type {
     IDatasetControl, IDatasetControlServiceMap, IDatasetControlControlMap, IDatasetControlStore, IDatasetControlSingleViewStore, IDatasetControlViewsStore,
-    IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewControl, IDatasetControlResolvedView, IDatasetControlViewGroup, IDatasetControlProviderState, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlModuleLocator,
+    IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewControl, IDatasetControlViewParameters, IDatasetControlResolvedView, IDatasetControlViewGroup, IDatasetControlProviderState, IDatasetControlModule, IDatasetControlModuleMap, IDatasetControlModuleLocator,
 } from './runtime';
 export { useDatasetControl, useDatasetControlModule, useDataProvider, useDataProviderEvents } from './adapters/root';
 export { useDatasetControlHeader } from './ui/header';

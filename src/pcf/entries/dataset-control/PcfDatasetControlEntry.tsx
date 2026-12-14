@@ -1,19 +1,13 @@
 import React from 'react';
 import type { IDatasetControl } from '@controls/dataset-control';
 import { IPcfReactEntryErrorParameters, IPcfReactEntryFrameProps, IPcfReactEntryMock, IPcfReactEntryParameters, IPcfReactEntryUnavailableParameters, PcfReactEntry } from '../root';
-import { createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isNewForm, isPartEnabled, parseMetadata, runConfigScript } from './PcfBindings';
-import { IPcfDatasetControlParts, IPcfDatasetControlProps, PcfDatasetControl, PcfDatasetControlProviderKind } from './PcfDatasetControl';
-
-type TwoOptionsProperty = ComponentFramework.PropertyTypes.TwoOptionsProperty;
+import { createTranslations, getPcfBindingScript, IPcfBindingEntryInputs, IPcfBindingConfig, isNewForm, parseMetadata, runConfigScript } from './PcfBindings';
+import { IPcfDatasetControlProps, PcfDatasetControl, PcfDatasetControlProviderKind } from './PcfDatasetControl';
 
 export interface IPcfDatasetControlEntryInputs extends IPcfBindingEntryInputs {
     /** JSON `IPcfBindingView[]`. */
     Views?: ComponentFramework.PropertyTypes.StringProperty;
     DataProvider: ComponentFramework.PropertyTypes.EnumProperty<PcfDatasetControlProviderKind>;
-    EnableViewSwitcher?: TwoOptionsProperty;
-    EnableQuickFind?: TwoOptionsProperty;
-    EnableCommandBar?: TwoOptionsProperty;
-    EnableEditColumns?: TwoOptionsProperty;
 }
 
 interface IPcfDatasetControlEntryRenderParameters {
@@ -54,7 +48,6 @@ export class PcfDatasetControlEntry<IInputs extends IPcfDatasetControlEntryInput
     protected getContentProps(context: ComponentFramework.Context<IInputs>) {
         return {
             providerKind: context.parameters.DataProvider.raw ?? 'Memory',
-            parts: this._getParts(context),
             onLoadConfig: this._loadConfig,
         };
     }
@@ -72,17 +65,5 @@ export class PcfDatasetControlEntry<IInputs extends IPcfDatasetControlEntryInput
     private _getBindingConfig(): IPcfBindingConfig<TData> {
         const { Views } = this.context.parameters;
         return { views: Views?.raw ? JSON.parse(Views.raw) : [], metadata: parseMetadata(this.context.parameters.EntityMetadata?.raw) };
-    }
-
-    private _getParts(context: ComponentFramework.Context<IInputs>): IPcfDatasetControlParts {
-        const { parameters } = context;
-        return {
-            enableViewSwitcher: isPartEnabled(parameters.EnableViewSwitcher),
-            enableQuickFind: isPartEnabled(parameters.EnableQuickFind),
-            enableCommandBar: isPartEnabled(parameters.EnableCommandBar),
-            enableEditColumns: isPartEnabled(parameters.EnableEditColumns),
-            enablePagination: isPartEnabled(parameters.EnablePagination),
-            enablePageSizeSwitcher: isPartEnabled(parameters.EnablePageSizeSwitcher),
-        };
     }
 }

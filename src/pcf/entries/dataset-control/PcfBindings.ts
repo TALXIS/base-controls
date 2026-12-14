@@ -1,5 +1,5 @@
 import type { DeepPartial, IColumn, IDataProvider, IRawRecord } from '@talxis/client-libraries';
-import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewGroup } from '@controls/dataset-control';
+import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewGroup, IDatasetControlViewParameters } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn, IDatasetControlViewGrouping } from '@controls/dataset-control/runtime/interfaces';
 import type { IPcfReactEntryInputs } from '../root';
 import { PcfDatasetControlTranslations, renderOverride } from './PcfDatasetControlTranslations';
@@ -16,8 +16,6 @@ export interface IPcfBindingEntryInputs extends IPcfReactEntryInputs {
     ClientApiWebresourceName?: StringProperty;
     /** Called with `IPcfBindingScriptParameters` on every mount, before the data loads. */
     ClientApiFunctionName?: StringProperty;
-    EnablePagination?: TwoOptionsProperty;
-    EnablePageSizeSwitcher?: TwoOptionsProperty;
 }
 
 export interface IPcfBindingView<TData = unknown> {
@@ -33,6 +31,8 @@ export interface IPcfBindingView<TData = unknown> {
     data?: TData;
     /** What the PCF's body reads through `getView().control`. */
     control?: IDatasetControlViewControl;
+    /** Which parts the dataset control draws while this view is open. */
+    parameters?: IDatasetControlViewParameters;
 }
 
 export interface IPcfBindingConfig<TData = unknown> {

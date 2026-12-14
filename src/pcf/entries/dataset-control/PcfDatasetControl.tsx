@@ -1,6 +1,6 @@
 import React from 'react';
 import { FetchXmlDataProvider, IDataProvider, IFormatting, IMemoryProviderEntityMetadata, MemoryDataProvider } from '@talxis/client-libraries';
-import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewDefinition } from '@controls/dataset-control';
+import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewDefinition, useDatasetControl } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
 import { usePcfContext } from '@pcf';
 import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../root';
@@ -9,21 +9,10 @@ import { addColumnDefinitions, applyMetadata, DATASET_CONTROL_STATE_KEY, IPcfBin
 /** The provider every view of a `PcfDatasetControlEntry` uses. */
 export type PcfDatasetControlProviderKind = 'Memory' | 'FetchXml';
 
-/** The dataset control's parts a `PcfDatasetControlEntry` draws. */
-export interface IPcfDatasetControlParts {
-    enableViewSwitcher: boolean;
-    enableQuickFind: boolean;
-    enableCommandBar: boolean;
-    enableEditColumns: boolean;
-    enablePagination: boolean;
-    enablePageSizeSwitcher: boolean;
-}
-
 /** What `PcfDatasetControlEntry` hands its content, in place or in a frame. */
 export interface IPcfDatasetControlProps<TData = unknown> extends IPcfReactEntryProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfBindingConfig<TData>>;
     providerKind: PcfDatasetControlProviderKind;
-    parts: IPcfDatasetControlParts;
 }
 
 export interface IPcfDatasetControlRenderProps<TData = unknown> extends IPcfDatasetControlProps<TData> {
@@ -45,7 +34,6 @@ export const createPcfDatasetControlFrame = <TData = unknown,>(key: string, onRe
 /** The dataset control a `PcfDatasetControlEntry` draws, with views from its bindings. */
 export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<TData>) => {
     const { formatting } = usePcfContext();
-    const { parts } = props;
 
     const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlStore<TData>> => {
         const { views = [], metadata } = await props.onLoadConfig(control);
@@ -59,14 +47,22 @@ export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<T
     };
 
     return <DatasetControl.Root onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
+        <PcfDatasetControlParts onRenderControl={props.onRenderControl} />
+    </DatasetControl.Root>;
+};
+
+//the open view's parameters pick the parts
+const PcfDatasetControlParts = (props: { onRenderControl: () => JSX.Element | null }) => {
+    const parameters = useDatasetControl().getView()?.parameters ?? {};
+    return <>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
-                {parts.enableViewSwitcher && <DatasetControl.ViewSwitcher />}
+                {parameters.enableViewSwitcher && <DatasetControl.ViewSwitcher />}
             </DatasetControl.Header.Start>
             <DatasetControl.Header.End>
-                {parts.enableCommandBar && <DatasetControl.Ribbon enableRefresh />}
-                {parts.enableEditColumns && <DatasetControl.EditColumns />}
-                {parts.enableQuickFind && <DatasetControl.QuickFind />}
+                {parameters.enableCommandBar && <DatasetControl.Ribbon enableRefresh />}
+                {parameters.enableEditColumns && <DatasetControl.EditColumns />}
+                {parameters.enableQuickFind && <DatasetControl.QuickFind />}
             </DatasetControl.Header.End>
         </DatasetControl.Header>
         <DatasetControl.Notifications />
@@ -75,13 +71,13 @@ export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<T
         </DatasetControl.Body>
         <DatasetControl.Footer>
             <DatasetControl.Footer.Start>
-                {parts.enablePageSizeSwitcher && <DatasetControl.PageSizeSwitcher />}
+                {parameters.enablePageSizeSwitcher && <DatasetControl.PageSizeSwitcher />}
             </DatasetControl.Footer.Start>
             <DatasetControl.Footer.End>
-                {parts.enablePagination && <DatasetControl.Pagination />}
+                {parameters.enablePagination && <DatasetControl.Pagination />}
             </DatasetControl.Footer.End>
         </DatasetControl.Footer>
-    </DatasetControl.Root>;
+    </>;
 };
 
 const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBindingView<TData>[], kind: PcfDatasetControlProviderKind, metadata: IPcfBindingConfig['metadata'], provider: IDataProvider): Promise<IDatasetControlViewDefinition<TData>> => {
@@ -97,7 +93,7 @@ const resolveView = async <TData,>(view: IPcfBindingView<TData>, views: IPcfBind
     for (const column of view.columns ?? []) {
         columns.set(column.name, showColumn(column, columns.get(column.name)));
     }
-    return { columns: [...columns.values()], grouping: view.grouping, data: view.data, control: view.control };
+    return { columns: [...columns.values()], grouping: view.grouping, data: view.data, control: view.control, parameters: view.parameters };
 };
 
 const createProvider = (kind: PcfDatasetControlProviderKind, metadata: IPcfBindingConfig['metadata'], formatting: IFormatting): IDataProvider => {

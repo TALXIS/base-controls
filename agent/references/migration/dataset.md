@@ -72,20 +72,12 @@ updateView(context) {
         onGetControlComponent={p => <Grid {...p} parameters={{ ...p.parameters, LicenseKey: { raw: KEY } }} />} />, this._container))
 }
 // 2.x
-import { createPcfHostDatasetFrame, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfHostDatasetEntry, PcfHostDatasetGrid, POWER_APPS_GRID_BODY,
-    createInlineRibbonModule, createPcfDatasetControlGridModules, IPcfHostDatasetBodyProps, IPcfHostDatasetGridParameters, PcfDatasetControlGrid, useDatasetControl } from '@talxis/base-controls'
-const GridFrame = createPcfHostDatasetFrame('grid', PcfHostDatasetGrid)
+import { createPcfHostDatasetFrame, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfHostDatasetEntry, PcfHostDatasetGrid, getPcfHostDatasetGridParameters } from '@talxis/base-controls'
+const GridFrame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />)
 export class Grid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
-    constructor() { super({ frame: GridFrame, body: POWER_APPS_GRID_BODY }) }
+    //licence key: add `licenseKey: KEY` beside enableAutoSave
+    constructor() { super({ frameProps: { frame: GridFrame }, onGetControlParameters: context => ({ ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true }) }) }
 }
-// licence key: a body of your own instead of PcfHostDatasetGrid
-const LicensedGrid = (props: IPcfHostDatasetBodyProps) => {
-    const parameters = (useDatasetControl().getView()?.control?.parameters ?? {}) as IPcfHostDatasetGridParameters
-    const modules = createPcfDatasetControlGridModules({ ...parameters, licenseKey: KEY })
-    if (parameters.inlineRibbon) modules.push(createInlineRibbonModule({ ...parameters.inlineRibbon, getRecordCommands: props.getRecordCommands }))
-    return <PcfDatasetControlGrid modules={modules} />
-}
-const LicensedGridFrame = createPcfHostDatasetFrame('grid', LicensedGrid)
 ```
 Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `EnableRecordCount`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfDatasetControlEntry` with a `Views` binding (`pcf.md`).
 

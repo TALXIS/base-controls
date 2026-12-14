@@ -1,9 +1,9 @@
 import React from 'react';
-import { IDatasetControlViewControl, useDatasetControl } from '@controls/dataset-control';
+import { useDatasetControl } from '@controls/dataset-control';
 import type { IGridColDef } from '@controls/grid';
 import { createPcfDatasetControlGridModules, IPcfDatasetControlGridParameters, PcfDatasetControlGrid } from '../PcfDatasetControlGrid';
 import type { IPcfHostDatasetBodyProps } from './PcfHostDatasetFrame';
-import type { PcfHostDatasetGetter, PcfHostDatasetValue } from './PcfHostDataset';
+import type { PcfHostDatasetValue } from './PcfHostDataset';
 import { createInlineRibbonModule, IInlineRibbonParameters } from './InlineRibbon';
 
 /** The grid's setup a view of the host data-set carries in `control.parameters`. */
@@ -36,19 +36,11 @@ export interface IPcfHostDatasetGridInputs {
     GridColumns?: ComponentFramework.PropertyTypes.StringProperty;
 }
 
-/** The names of the grid bindings. */
-export type PcfHostDatasetGridBinding = 'EnableEditing' | 'EnableAutoSave' | 'EnableSorting' | 'EnableFiltering' | 'EnableNavigation' | 'EnableOptionSetColors'
-    | 'EnableZebra' | 'SelectableRows' | 'RowHeight' | 'EnableGrouping' | 'GroupingType' | 'EnableGroupedColumnsPinning' | 'DefaultExpandedGroupLevel'
-    | 'EnableAggregation' | 'InlineRibbonButtonIds' | 'GridColumns';
-
-/**
- * The grid's setup in a view's `control.parameters`, from the grid PCF's bindings.
- *
- * @param getBinding The value a binding has, as the host hands it: `'true'` and `'false'` or the value itself.
- */
-export const getPcfHostDatasetGridParameters = (getBinding: (name: PcfHostDatasetGridBinding) => PcfHostDatasetValue): IPcfHostDatasetGridParameters => {
-    const flag = (name: PcfHostDatasetGridBinding) => toFlag(getBinding(name));
-    const number = (name: PcfHostDatasetGridBinding) => toNumber(getBinding(name));
+/** The grid's setup in a view's `control.parameters`, from the grid PCF's bindings. */
+export const getPcfHostDatasetGridParameters = (inputs: IPcfHostDatasetGridInputs): IPcfHostDatasetGridParameters => {
+    const getBinding = (name: keyof IPcfHostDatasetGridInputs): PcfHostDatasetValue => inputs[name]?.raw;
+    const flag = (name: keyof IPcfHostDatasetGridInputs) => toFlag(getBinding(name));
+    const number = (name: keyof IPcfHostDatasetGridInputs) => toNumber(getBinding(name));
     const commandButtonIds = String(getBinding('InlineRibbonButtonIds') ?? '').split(',').map(id => id.trim()).filter(Boolean);
     return withoutUnset({
         enableEditing: flag('EnableEditing'),
@@ -69,9 +61,6 @@ export const getPcfHostDatasetGridParameters = (getBinding: (name: PcfHostDatase
         colDefs: toColDefs(getBinding('GridColumns')),
     });
 };
-
-/** The grid's setup in a view's `control`, from the grid PCF's bindings. */
-export const getPcfHostDatasetGridControl = (getBinding: PcfHostDatasetGetter): IDatasetControlViewControl => ({ name: 'grid', parameters: { ...getPcfHostDatasetGridParameters(getBinding) } });
 
 const isUnset = (value: PcfHostDatasetValue): value is null | undefined | '' => value === null || value === undefined || value === '';
 

@@ -185,7 +185,7 @@ export class UserQueries {
         const provider = this._datasetControl.services.find('provider');
         const columns = (provider?.getColumns() ?? []).map(({ name, isHidden, isPersistent, order, visualSizeFactor, grouping, aggregation }): IUserQueryColumn => ({ name, isHidden, isPersistent, order, visualSizeFactor, grouping, aggregation }));
         const view = this._datasetControl.getView();
-        return { columns, linking: this._getUsedLinking(provider?.getLinking() ?? [], columns), grouping: view?.grouping, data: this._getSavedValues(), control: view?.control };
+        return { columns, linking: this._getUsedLinking(provider?.getLinking() ?? [], columns), grouping: view?.grouping, data: this._getSavedValues(), control: view?.control, parameters: view?.parameters };
     }
 
     private _getSavedValues(): SavedValues | undefined {

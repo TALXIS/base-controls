@@ -21,7 +21,7 @@
 | `useControlThemeGenerator` | `useThemeBuilder` | returns an `ITheme`; wrap the control in `ThemeProvider`, see `fields.md` Recipe 2 |
 | `useIsLoading` | — | removed: inline `useState` + `try/finally` |
 | `BaseControl` | `BaseControl` | same, union follows `BaseControls` |
-| `DatasetAdapter` | `PcfHostDatasetEntry` + `createPcfHostDatasetFrame` + `POWER_APPS_GRID_BODY` | see Recipe 6 |
+| `DatasetAdapter` | `PcfHostDatasetEntry` + `createPcfHostDatasetFrame` + `getPcfHostDatasetGridParameters` | see Recipe 6 |
 | `IContext` | `IPcfContext` | rename; adds `formatting`; `fluentDesignLanguage` is the plain PCF type |
 | `IControl<P, O, T, C>` | `IControl<P, O, C>` | drop the `TTranslations` type argument; `translations` prop removed; `context: IPcfContext` |
 | `IControlController<T, O>` | `IControlController<O>` | `labels` and `theme` removed: `useLabels`, `useTheme` |
@@ -184,14 +184,14 @@ public updateView(context) { this._adapter.updateView(context, props => ReactDOM
 ```
 ```ts
 //2.x
-import { createPcfHostDatasetFrame, IPcfDatasetControlEntryInputs, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfDatasetControlEntry, PcfDatasetControlGrid, PcfHostDatasetEntry, PcfHostDatasetGrid, POWER_APPS_GRID_BODY } from '@talxis/base-controls'
+import { createPcfHostDatasetFrame, IPcfDatasetControlEntryInputs, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfDatasetControlEntry, PcfDatasetControlGrid, PcfHostDatasetEntry, PcfHostDatasetGrid, getPcfHostDatasetGridParameters } from '@talxis/base-controls'
 
 export class VirtualGrid extends PcfDatasetControlEntry<IPcfDatasetControlEntryInputs> {
     constructor() { super({ onRenderControl: () => <PcfDatasetControlGrid /> }) }
 }
-const GridFrame = createPcfHostDatasetFrame('grid', PcfHostDatasetGrid)
+const GridFrame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />)
 export class HostGrid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
-    constructor() { super({ frame: GridFrame, body: POWER_APPS_GRID_BODY }) }
+    constructor() { super({ frameProps: { frame: GridFrame }, onGetControlParameters: context => ({ ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true }) }) }
 }
 ```
 Watch: the manifest changes. Virtual: `Data` + `Columns` → `Views` JSON `[{ id, name, dataSource, columns }]`. Dataset: the data-set property `Grid` → `Dataset`. `onInitialize` → the config script (`ClientApiFunctionName`, `setConfig`). Property names and types: `pcf.md`, "Binding entries: manifest properties".

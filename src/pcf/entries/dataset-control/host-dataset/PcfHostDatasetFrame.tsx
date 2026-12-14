@@ -1,6 +1,6 @@
 import React from 'react';
 import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider, IFormatting } from '@talxis/client-libraries';
-import { DatasetControl, IDatasetControl, IDatasetControlStore } from '@controls/dataset-control';
+import { DatasetControl, IDatasetControl, IDatasetControlStore, useDatasetControl } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
@@ -20,8 +20,6 @@ export interface IPcfHostDatasetFrameConfig<TData = unknown> {
 /** What `PcfHostDatasetEntry` hands its frame. */
 export interface IPcfHostDatasetFrameProps<TData = unknown> extends IPcfReactEntryProps {
     onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPcfHostDatasetFrameConfig<TData>>;
-    enablePagination: boolean;
-    enablePageSizeSwitcher: boolean;
     /** Identifies the host's query as the PCF mounted; state kept for another one comes back only in part. */
     hostQueryKey: string;
     /** Fires when a mount creates its provider, before it loads. */
@@ -45,13 +43,13 @@ export type PcfHostDatasetFrameHost<TData = unknown> = PcfFrameHost<IPcfHostData
  * Declares the frame a data-set-bound PCF renders its dataset control in; call it at module level.
  *
  * @param key Unique within the bundle.
- * @param Body Draws the records inside `DatasetControl.Body`, such as `PcfHostDatasetGrid`.
+ * @param onRenderControl Draws the control inside `DatasetControl.Body`, such as `PcfHostDatasetGrid`.
  */
-export const createPcfHostDatasetFrame = <TData = unknown,>(key: string, Body: React.ComponentType<IPcfHostDatasetBodyProps>): PcfHostDatasetFrameHost<TData> =>
-    createPcfFrame<IPcfHostDatasetFrameProps<TData>>(key, props => <PcfHostDatasetControl {...props}><Body getRecordCommands={props.getRecordCommands} /></PcfHostDatasetControl>);
+export const createPcfHostDatasetFrame = <TData = unknown,>(key: string, onRenderControl: (props: IPcfHostDatasetBodyProps) => JSX.Element | null): PcfHostDatasetFrameHost<TData> =>
+    createPcfFrame<IPcfHostDatasetFrameProps<TData>>(key, props => <PcfHostDatasetControl {...props}>{onRenderControl({ getRecordCommands: props.getRecordCommands })}</PcfHostDatasetControl>);
 
 //the frame runs its own copy of the libraries, so the provider has to be created in it
-const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<TData> & { children: React.ReactNode }) => {
+export const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<TData> & { children: React.ReactNode }) => {
     const { formatting } = usePcfContext();
     const stateStore = useStateStore();
 
@@ -74,15 +72,21 @@ const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<TData> &
         <DatasetControl.Body>
             {props.children}
         </DatasetControl.Body>
-        <DatasetControl.Footer>
-            <DatasetControl.Footer.Start>
-                {props.enablePageSizeSwitcher && <DatasetControl.PageSizeSwitcher />}
-            </DatasetControl.Footer.Start>
-            <DatasetControl.Footer.End>
-                {props.enablePagination && <DatasetControl.Pagination />}
-            </DatasetControl.Footer.End>
-        </DatasetControl.Footer>
+        <PcfHostDatasetFooter />
     </DatasetControl.Root>;
+};
+
+//the open view's parameters pick the parts
+const PcfHostDatasetFooter = () => {
+    const parameters = useDatasetControl().getView()?.parameters ?? {};
+    return <DatasetControl.Footer>
+        <DatasetControl.Footer.Start>
+            {parameters.enablePageSizeSwitcher && <DatasetControl.PageSizeSwitcher />}
+        </DatasetControl.Footer.Start>
+        <DatasetControl.Footer.End>
+            {parameters.enablePagination && <DatasetControl.Pagination />}
+        </DatasetControl.Footer.End>
+    </DatasetControl.Footer>;
 };
 
 //the host owns the columns and quick find, so only the user's layout of the host's columns is kept

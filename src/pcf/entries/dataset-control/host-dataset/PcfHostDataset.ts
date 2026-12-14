@@ -1,5 +1,5 @@
 import type { IDataProvider } from '@talxis/client-libraries';
-import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewDefinition } from '@controls/dataset-control';
+import type { IDatasetControl, IDatasetControlViewControl, IDatasetControlViewDefinition, IDatasetControlViewParameters } from '@controls/dataset-control';
 import type { IDatasetControlViewColumn, IDatasetControlViewGrouping } from '@controls/dataset-control/runtime/interfaces';
 import {
     addColumnDefinitions, applyMetadata, createTranslations, IPcfBindingConfig, IPcfBindingScript, IPcfBindingView, parseMetadata, runConfigScript, showColumn,
@@ -11,20 +11,13 @@ export type PcfHostDatasetValue = string | number | boolean | null | undefined;
 /** Reads a binding of the PCF by name. */
 export type PcfHostDatasetGetter = (name: string) => PcfHostDatasetValue;
 
-/** How the part drawing the records is set up from the PCF's bindings. */
-export interface IPcfHostDatasetBody {
-    /** Its setup in the view's `control`, which a script may change. */
-    getControl: (getBinding: PcfHostDatasetGetter) => IDatasetControlViewControl;
-    /** The setup it is drawn with, after a script set it. */
-    getFinalControl?: (control: IDatasetControlViewControl) => IDatasetControlViewControl;
-}
-
 export interface IPcfHostDatasetParameters {
     getBinding: PcfHostDatasetGetter;
     script: IPcfBindingScript;
     /** Which language `{{t 'key'}}` markers are read in. */
     languageId: number;
-    body: IPcfHostDatasetBody;
+    /** The control's setup in the view before a script changes it. */
+    getControl: () => IDatasetControlViewControl;
 }
 
 /** A view as the host shows it. */
@@ -33,10 +26,12 @@ export interface IPcfHostView {
     name: string;
     /** In the host's order. */
     columns: IDatasetControlViewColumn[];
+    /** The host's starting values, which a script may change. */
+    parameters?: IDatasetControlViewParameters;
 }
 
 /** The host's view, with the bindings' columns and the body's setup. */
-export interface IPcfHostDatasetView<TData = unknown> extends Pick<IPcfBindingView<TData>, 'columns' | 'grouping' | 'control' | 'data'> {
+export interface IPcfHostDatasetView<TData = unknown> extends Pick<IPcfBindingView<TData>, 'columns' | 'grouping' | 'control' | 'data' | 'parameters'> {
     /** The host's; a script cannot change it. */
     id: string;
     /** The host's; a script cannot change it. */
@@ -60,21 +55,20 @@ export class PcfHostDataset<TData = unknown> {
 
     /** The view the bindings set up over the host's, before a script changes it. */
     public getConfig(hostView: IPcfHostView): IPcfHostDatasetConfig<TData> {
-        const { getBinding, body } = this._parameters;
-        const control = body.getControl(getBinding);
-        return { view: { id: hostView.id, name: hostView.name, columns: this._getColumns(hostView), grouping: toGrouping(getBinding('GroupingType')), control }, metadata: parseMetadata(getBinding('EntityMetadata') as string) };
+        const { getBinding, getControl } = this._parameters;
+        const control = getControl();
+        return { view: { id: hostView.id, name: hostView.name, columns: this._getColumns(hostView), grouping: toGrouping(getBinding('GroupingType')), control, parameters: hostView.parameters }, metadata: parseMetadata(getBinding('EntityMetadata') as string) };
     }
 
     /** The view the control opens: the script's last config for it, or the bindings', translated. */
     public async load(datasetControl: IDatasetControl<TData>, hostView: IPcfHostView): Promise<IPcfHostDatasetConfig<TData>> {
-        const { script, getBinding, languageId, body } = this._parameters;
+        const { script, getBinding, languageId } = this._parameters;
         //kept untranslated, so a script sees the markers on every mount
         const config = await runConfigScript(script, datasetControl, this._configs.get(hostView.id) ?? this.getConfig(hostView));
         this._configs.set(hostView.id, config);
         const translations = createTranslations(getBinding('Translations') as string, languageId);
-        const control = config.view.control && (body.getFinalControl?.(config.view.control) ?? config.view.control);
         return {
-            view: translations.translateView({ ...config.view, id: hostView.id, name: hostView.name, control }),
+            view: translations.translateView({ ...config.view, id: hostView.id, name: hostView.name }),
             metadata: translations.translateMetadata(config.metadata),
         };
     }
@@ -111,7 +105,7 @@ export const resolvePcfHostDatasetView = async <TData,>(provider: IDataProvider,
     const shownNames = new Set(shownColumns.map(column => column.name));
     //the provider loads the fetchXml's own attributes hidden
     const hiddenColumns = [...loadedColumns.values()].filter(column => !shownNames.has(column.name));
-    return { columns: [...shownColumns, ...hiddenColumns], grouping: config.view.grouping, data: config.view.data, control: config.view.control };
+    return { columns: [...shownColumns, ...hiddenColumns], grouping: config.view.grouping, data: config.view.data, control: config.view.control, parameters: config.view.parameters };
 };
 
 const toGrouping = (value: PcfHostDatasetValue): IDatasetControlViewGrouping | undefined => value === 'nested' || value === 'flat' ? { type: value } : undefined;

@@ -21,6 +21,15 @@ export interface IDatasetControlViewGroup {
 export type IDatasetControlViewColumn = Pick<IColumn, 'name'> & Partial<IColumn>;
 
 /** Which control draws a view's records, and how. */
+/** Which parts a dataset control draws around a view's records; a part left unset is hidden. */
+export interface IDatasetControlViewParameters {
+    enableViewSwitcher?: boolean;
+    enableQuickFind?: boolean;
+    enableCommandBar?: boolean;
+    enableEditColumns?: boolean;
+    enablePagination?: boolean;
+    enablePageSizeSwitcher?: boolean;
+}
 export interface IDatasetControlViewControl {
     name: string;
     parameters?: { [name: string]: unknown };
@@ -43,6 +52,8 @@ export interface IDatasetControlViewDefinition<TData = unknown> {
     data?: TData;
     /** Read through `getView().control`; a user view saves it with its columns. */
     control?: IDatasetControlViewControl;
+    /** Read through `getView().parameters`; a user view saves it with its columns. */
+    parameters?: IDatasetControlViewParameters;
 }
 
 /** A view the user can switch to; the store opens it. */

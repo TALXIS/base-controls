@@ -1,5 +1,5 @@
 import type { IColumn, IDataProvider, ILinkEntityExposedExpression } from "@talxis/client-libraries";
-import type { IDatasetControlModule, IDatasetControlViewControl, IDatasetControlViewGrouping } from "../../runtime/interfaces";
+import type { IDatasetControlModule, IDatasetControlViewControl, IDatasetControlViewGrouping, IDatasetControlViewParameters } from "../../runtime/interfaces";
 
 /** What a user view keeps of a column; the provider fills in the rest. */
 export type IUserQueryColumn = Pick<IColumn, 'name' | 'isHidden' | 'isPersistent' | 'order' | 'visualSizeFactor' | 'grouping' | 'aggregation'>;
@@ -12,6 +12,7 @@ export interface IUserQueryView<TData = unknown> {
     grouping?: IDatasetControlViewGrouping;
     data?: TData;
     control?: IDatasetControlViewControl;
+    parameters?: IDatasetControlViewParameters;
 }
 
 /** What a user view saves beside its columns, by key; each part adds the keys it saves. */
