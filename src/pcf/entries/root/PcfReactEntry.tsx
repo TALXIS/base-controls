@@ -102,15 +102,16 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
 
     private _render(context: ComponentFramework.Context<TInputs>, height: string | undefined, fillClassName: string | undefined, fixedHeightClassName: string | undefined): React.ReactElement {
         const parameters = this._parameters;
+        //a fresh tree once the PCF becomes available, such as when a new record is saved
         if (parameters.unavailable?.isUnavailable(context)) {
-            return <PcfApp context={context} state={this.state}><PcfUnavailable components={parameters.unavailable.components} /></PcfApp>;
+            return <PcfApp key="unavailable" context={context} state={this.state}><PcfUnavailable components={parameters.unavailable.components} /></PcfApp>;
         }
         const props = { ...this.getContentProps(context), context, height, state: this.state, onNotifyOutputChanged: this._onNotifyOutputChanged } as TProps;
         if ('frameProps' in parameters) {
             const { frame: Frame, ...frameProps } = parameters.frameProps;
-            return <Frame {...props} errorComponents={parameters.error?.components} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
+            return <Frame key="available" {...props} errorComponents={parameters.error?.components} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
         }
-        return <PcfApp context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} errorComponents={parameters.error?.components}><PcfReactEntryContent onRender={parameters.onRender} contentProps={props} /></PcfApp>;
+        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} errorComponents={parameters.error?.components}><PcfReactEntryContent onRender={parameters.onRender} contentProps={props} /></PcfApp>;
     }
 
     private _onNotifyOutputChanged = (outputs: TOutputs) => {
