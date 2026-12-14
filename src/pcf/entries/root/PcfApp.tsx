@@ -14,8 +14,8 @@ export interface IPcfAppProps {
     state?: ComponentFramework.Dictionary;
     /** Put on the box painted in the application's theme. */
     className?: string;
-    /** Handed to the `ErrorMessageBar` that draws what `children` throw. */
-    errorComponents?: Partial<IErrorMessageBarComponents>;
+    /** `error` is handed to the `ErrorMessageBar` that draws what `children` throw. */
+    components?: { error?: Partial<IErrorMessageBarComponents> };
     children?: React.ReactNode;
 }
 
@@ -34,7 +34,7 @@ export const PcfApp = (props: IPcfAppProps) => {
             <AppThemeProvider theme={applicationTheme} className={getClassNames([styles.pcfApp, props.className])}>
                 <LabelsProvider labels={labels}>
                     <ThemeContext theme={theme}>
-                        <ErrorBoundary fallback={error => <ErrorMessageBar.Root {...error} components={props.errorComponents} />}>
+                        <ErrorBoundary fallback={error => <ErrorMessageBar.Root {...error} components={props.components?.error} />}>
                             {props.children}
                         </ErrorBoundary>
                     </ThemeContext>

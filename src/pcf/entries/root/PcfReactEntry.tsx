@@ -47,7 +47,7 @@ export interface IPcfReactEntryUnavailableParameters<TInputs = unknown> {
 
 /** How the error the PCF's content throws looks. */
 export interface IPcfReactEntryErrorParameters {
-    components?: IPcfAppProps['errorComponents'];
+    components?: NonNullable<IPcfAppProps['components']>['error'];
 }
 
 /** Stands in for the host where there is none, such as `createPcfHarnessMock` in the PCF test harness. */
@@ -120,9 +120,9 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
         const props = { ...this.getContentProps(context), context, height, state: this.state, onNotifyOutputChanged: this._onNotifyOutputChanged } as TProps;
         if ('frameProps' in parameters) {
             const { frame: Frame, ...frameProps } = parameters.frameProps;
-            return <Frame key="available" {...props} errorComponents={parameters.error?.components} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
+            return <Frame key="available" {...props} components={{ error: parameters.error?.components }} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
         }
-        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} errorComponents={parameters.error?.components}>{parameters.onRender(props)}</PcfApp>;
+        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} components={{ error: parameters.error?.components }}>{parameters.onRender(props)}</PcfApp>;
     }
 
     private _onNotifyOutputChanged = (outputs: TOutputs) => {
