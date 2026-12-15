@@ -37,8 +37,8 @@ deployed. That branch becomes the next major npm package version.
 | GF207 | [FRN-1](design/rendering/renderers.md#frn-1): dashboards and charts | None |
 | GF208 | [FRN-5](design/rendering/renderers.md#frn-5) | Dropped or replaced by a generic bar |
 | GF209 | [FUI-1](design/hosting/unified-interface.md#fui-1), [FUI-7](design/hosting/unified-interface.md#fui-7), [FUI-10](design/hosting/unified-interface.md#fui-10) | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry point needs a script of the workload to supply the FormXml, the attributes and the entity metadata, and a callback to save. The controls on the entry points are packaged outside this repository |
-| C210 | [FUI-9](design/hosting/unified-interface.md#fui-9) | No report |
-| C211 | [FRN-3](design/rendering/renderers.md#frn-3), [FHS-5](design/hosting/host-services.md#fhs-5) | The lookup field control parses the FetchXML of its lookup view with `DOMParser` and `FetchXmlBuilder` to add the search text (`useFetchXml`). Checked on `master` at `5580759` |
+| GF210 | [FUI-9](design/hosting/unified-interface.md#fui-9) | No report |
+| GF211 | [FRN-3](design/rendering/renderers.md#frn-3), [FHS-5](design/hosting/host-services.md#fhs-5) | The lookup field control parses the FetchXML of its lookup view with `DOMParser` and `FetchXmlBuilder` to add the search text (`useFetchXml`). Checked on `master` at `5580759` |
 
 ## 3. Host services and shell
 
@@ -53,7 +53,7 @@ deployed. That branch becomes the next major npm package version.
 | GF307 | [FPR-1](design/principles.md#fpr-1), [FDP-6](design/data/data-providers.md#fdp-6) | One prototype tool carries its own shell, pages, in-memory Xrm and solution reader |
 | GF308 | [FHO-6](design/hosting/hosts.md#fho-6) | The starter for a hosted code app writes its own slice of the context of the code component contract, and reads data through generated services outside the host services |
 | GF309 | [FTS-1](design/structure/testing.md#fts-1): UI component tests | None |
-| C310 | [FHS-7](design/hosting/host-services.md#fhs-7): settings as [FS05](design/hosting/host-services.md#how-dataverse-does-it) resolves them | No `getCurrentAppSetting`. Checked on `master` at `5580759` |
+| GF310 | [FHS-7](design/hosting/host-services.md#fhs-7): settings as [FS05](design/hosting/host-services.md#how-dataverse-does-it) resolves them | No `getCurrentAppSetting`. Checked on `master` at `5580759` |
 
 ## 4. Any back end
 
