@@ -21,22 +21,24 @@ implementation of each composite.
 
 | Topic | Part this milestone adds |
 |---|---|
-| [npm package](design/structure/npm-package.md) | Entry points, tiers, source code, the public API |
+| [npm package](design/structure/npm-package.md) | Entry points, tiers, licenses, source code and the public API |
 | [Renderers](design/rendering/renderers.md) | One implementation of each renderer |
-| [Testing](design/structure/testing.md) | Tests on every pull request, and a consumer build of the packed npm package |
+| [Testing](design/structure/testing.md) | Unit tests and the consumer build on every pull request |
 
 ## 2. Rendering of declarations
 
 A workload made only of declarations renders with no code of its own: forms, views, commands, navigation and the shell.
+Needs the kernel in the browser (the kernel's milestone 6).
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Renderers](design/rendering/renderers.md) | The form composite complete, views from saved queries, the command bar, placeholders |
+| [Renderers](design/rendering/renderers.md) | The rest of the topic |
 | [Declarations](design/rendering/declarations.md) | All |
 | [Pages and navigation](design/rendering/pages-and-navigation.md) | Navigation from the sitemap, the shell from the app module |
 | [Logic on a screen](design/channels/logic-on-a-screen.md) | Form events, script libraries and command rules |
 | [Unified Interface](design/hosting/unified-interface.md) | All |
-| [Hosts](design/hosting/hosts.md) | One acceptance scenario in Unified Interface and in a host of this repository |
+| [Hosts](design/hosting/hosts.md) | One scenario in Unified Interface and in a host of this repository |
+| [Testing](design/structure/testing.md) | Scenarios of TALXIS/testkit |
 
 ## 3. Host services and shell
 
@@ -46,14 +48,17 @@ global variables.
 | Topic | Part this milestone adds |
 |---|---|
 | [Host services](design/hosting/host-services.md) | All |
-| [Hosts](design/hosting/hosts.md) | The TALXIS host, the local host, code apps and the test harness |
-| [Pages and navigation](design/rendering/pages-and-navigation.md) | Pages and page inputs |
-| [Data providers](design/data/data-providers.md) | In-memory data and metadata providers |
+| [Hosts](design/hosting/hosts.md) | The TALXIS host, the local host, Power Apps code apps and the test harness |
+| [Pages and navigation](design/rendering/pages-and-navigation.md) | Page inputs, and pages in the main area, a dialog or a side pane |
+| [Data providers](design/data/data-providers.md) | The in-memory data provider and metadata provider |
+| [Testing](design/structure/testing.md) | UI component tests |
+| [Performance](design/structure/performance.md) | The baselines of the first render and of the root entry point |
 
 ## 4. Any back end
 
 The same workload runs against Dataverse and against the backend, and a running screen follows changes of metadata.
-Needs the data API of TALXIS/backend's milestone 2.
+Needs the data API of TALXIS/backend (its milestone 2) and the kernel's change feed and metadata snapshots (the kernel's
+milestone 6).
 
 | Topic | Part this milestone adds |
 |---|---|
@@ -66,28 +71,29 @@ Every UI component draws with tokens, and a theme changes every screen completel
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Design system](design/look/design-system.md) | All but the generation of the design system |
+| [Design system](design/look/design-system.md) | All but the generations of Fluent UI |
 | [Testing](design/structure/testing.md) | Stories compared by image |
 
 ## 6. Guardrails
 
-Code that uses the frontend is checked by the lint rules it ships, and every composite has a strict mode.
+Code that uses the frontend is checked by the lint rules it ships, and every composite has a strict mode and a free
+mode.
 
 | Topic | Part this milestone adds |
 |---|---|
 | [Guardrails](design/extending/guardrails.md) | All |
 | [Extension levels](design/extending/extension-levels.md) | All |
 | [npm package](design/structure/npm-package.md) | Guidance for agents, checked against the code |
-| [Logic on a screen](design/channels/logic-on-a-screen.md) | The report of logic only in scripts and controls |
+| [Logic on a screen](design/channels/logic-on-a-screen.md) | The report of logic in scripts and controls |
 
 ## 7. Current platform libraries
 
-The npm package installs beside the npm package versions of React and of the design system that each host supplies.
+The npm package installs beside the npm package versions of React and Fluent UI that each host supplies.
 
 | Topic | Part this milestone adds |
 |---|---|
 | [npm package](design/structure/npm-package.md) | Peer dependencies |
-| [Design system](design/look/design-system.md) | One generation of the design system in a page |
+| [Design system](design/look/design-system.md) | One generation of Fluent UI in a page |
 
 ## 8. Other channels
 
@@ -99,8 +105,9 @@ An agent, a test or a conversation gets what a person sees on a screen, as data.
 
 ## 9. Declared composites
 
-Composites take their composite definitions as data, checked by the kernel. Follows milestone 6, and needs the kernel's
-configured component types.
+Composites take their composite definitions as data that the kernel checks, and a person changes a screen for themselves
+in a user layer. Follows milestone 6. Needs the kernel's configured component types and user layers (the kernel's
+milestones 2 and 8).
 
 | Topic | Part this milestone adds |
 |---|---|

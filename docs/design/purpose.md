@@ -27,8 +27,9 @@ In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design
 | The command bar | The commands declared in the metadata |
 | Colors and logo | The theme |
 
-The same screens run in the TALXIS host and in Unified Interface. A test scenario addresses `sd_priority` by that name
-in both.
+In Unified Interface, controls of the frontend replace what Unified Interface draws, one control binding at a time
+([Unified Interface](hosting/unified-interface.md)). A test scenario addresses `sd_priority` by that name in either
+host.
 
 ## What it takes and gives
 
@@ -42,8 +43,8 @@ in both.
 
 People use a workload through the frontend in whichever host it runs: Unified Interface, the TALXIS host or a code app.
 Developers and coding agents build with its npm package, at the lowest
-[level of extension](extending/extension-levels.md) that meets the need. Test scenarios and prototypes run the same
-UI components.
+[level of extension](extending/extension-levels.md) that meets the need. Prototypes run the same UI components in the
+local host, on a local environment with sample data.
 
 A program that calls the API, an agent and a conversation get the same workload from the same metadata, without a screen
 ([other channels](channels/other-channels.md)).
@@ -51,7 +52,8 @@ A program that calls the API, an agent and a conversation get the same workload 
 ## Out of scope
 
 The frontend doesn't interpret solutions, reach data except through its host, or own a rule that every caller must obey.
-The kernel resolves and checks the metadata, and the back end stores records and enforces rules
+The kernel resolves and checks the metadata, in the browser too, behind the metadata provider
+([data providers](data/data-providers.md)). The back end stores records and enforces rules
 ([logic on a screen](channels/logic-on-a-screen.md)).
 [Platform overview](https://github.com/TALXIS/metadata/blob/master/docs/platform/overview.md) names the repository that
 owns each concern.

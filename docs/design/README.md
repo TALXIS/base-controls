@@ -28,60 +28,60 @@ Metadata becomes a screen in steps:
 
 | Step | Done by |
 |---|---|
-| 1. Records and metadata come from a back end | [Data providers](data/data-providers.md) |
-| 2. Each declaration, such as a form or a view, is read into the composite definition of its composite | [Renderers](rendering/renderers.md) |
+| 1. Records and metadata come from Dataverse, the backend or a metadata snapshot | [Data providers](data/data-providers.md) |
+| 2. The kernel parses and resolves each declaration behind the metadata provider, and a renderer maps it into the composite definition of its composite | [Renderers](rendering/renderers.md) |
 | 3. Composites draw UI components with the tokens of the theme | [Composite definitions](rendering/composite-definitions.md), [Design system](look/design-system.md) |
 | 4. Pages and the shell put composites on the screen and let a person move between them | [Pages and navigation](rendering/pages-and-navigation.md) |
-| 5. The host gives every UI component navigation, data, metadata and settings | [Host services](hosting/host-services.md), [Hosts](hosting/hosts.md) |
+| 5. The host gives every UI component data, metadata, navigation, settings and the theme | [Host services](hosting/host-services.md), [Hosts](hosting/hosts.md) |
 
 ## Rendering
 
 | Topic | Covers |
 |---|---|
-| [Declarations](rendering/declarations.md) | What a declaration is, such as a form or a view described as metadata, and why it comes before code |
-| [Renderers](rendering/renderers.md) | How a declaration becomes a screen, the same way in every host |
-| [Composite definitions](rendering/composite-definitions.md) | The data that configures a composite, such as a map or a list, and where it is stored |
-| [Pages and navigation](rendering/pages-and-navigation.md) | The shell, the pages, and how a person moves between them |
-| [User layers](rendering/user-layers.md) | How a person changes, switches and resets their own changes to forms and views |
+| [Declarations](rendering/declarations.md) | What a declaration is, such as a form in FormXml or a view as a saved query, and why it comes before code |
+| [Renderers](rendering/renderers.md) | How each kind of declaration becomes UI components, the same way in every host |
+| [Composite definitions](rendering/composite-definitions.md) | The data that configures a composite, such as a list, a map or a task plan, and which carrier holds it |
+| [Pages and navigation](rendering/pages-and-navigation.md) | Pages, page inputs and the shell, and how a person moves between pages |
+| [User layers](rendering/user-layers.md) | Where a person makes, switches off and removes changes to a screen for themselves, and how user layers apply on Dataverse |
 
 ## Hosting
 
 | Topic | Covers |
 |---|---|
-| [Hosts](hosting/hosts.md) | Where a UI component runs: Unified Interface, the TALXIS host, a code app, the local host and the test harness |
-| [Unified Interface](hosting/unified-interface.md) | How a control of the frontend takes the place of one that Unified Interface draws |
-| [Host services](hosting/host-services.md) | What a host gives a UI component: data, metadata, navigation, settings, the theme, and the Client API made from them |
+| [Hosts](hosting/hosts.md) | Where a UI component runs: Unified Interface, the TALXIS host, the local host and code apps, and the test harness |
+| [Unified Interface](hosting/unified-interface.md) | How a control of the frontend replaces what Unified Interface draws, one control binding at a time |
+| [Host services](hosting/host-services.md) | What a host gives a UI component, and the code component context and the Client API made from it |
 
 ## Extending
 
 | Topic | Covers |
 |---|---|
-| [Extension levels](extending/extension-levels.md) | The levels of extension, from a declaration to a code app, and which to try first |
-| [Guardrails](extending/guardrails.md) | The lint rules that keep code using the frontend within what an upgrade supports |
+| [Extension levels](extending/extension-levels.md) | The six levels of extension, from metadata to a code app, and the strict mode and the free mode of a composite |
+| [Guardrails](extending/guardrails.md) | The lint rules that ship in the npm package, their suppressions, and the report of a workload's levels of extension |
 
 ## Look
 
 | Topic | Covers |
 |---|---|
-| [Design system](look/design-system.md) | How every screen looks the same: tokens, themes, regions, density and accessibility |
+| [Design system](look/design-system.md) | How the frontend draws: Fluent UI, tokens, themes, regions, density, texts and accessibility |
 
 ## Data
 
 | Topic | Covers |
 |---|---|
-| [Data providers](data/data-providers.md) | Where records and metadata come from: Dataverse, the backend, a connector gateway, or in-memory sample records |
+| [Data providers](data/data-providers.md) | Where records and metadata come from: Dataverse, the backend, a metadata snapshot, a connector gateway, or sample records for stories and tests |
 
 ## Channels
 
 | Topic | Covers |
 |---|---|
 | [Logic on a screen](channels/logic-on-a-screen.md) | Form logic that runs while a person edits, and why rules for every caller belong to the back end |
-| [Other channels](channels/other-channels.md) | The same workload for an agent, a test or a conversation, without the screen |
+| [Other channels](channels/other-channels.md) | A screen as data for agents and tests, automation names from the metadata, and declarations in a conversation |
 
 ## Structure
 
 | Topic | Covers |
 |---|---|
-| [npm package](structure/npm-package.md) | How the frontend ships: one npm package, its entry points and tiers, and its public API |
-| [Testing](structure/testing.md) | How the frontend is tested: unit tests, UI component tests, stories compared by image, and acceptance scenarios |
-| [Performance](structure/performance.md) | The budgets a screen meets |
+| [npm package](structure/npm-package.md) | How the frontend ships: one npm package, its entry points and tiers, its public API and its package versions |
+| [Testing](structure/testing.md) | The kinds of test and what each proves, from unit tests to scenarios in every host |
+| [Performance](structure/performance.md) | The budgets a screen meets: a change of metadata, the first render of a page, the size of the root entry point |

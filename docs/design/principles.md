@@ -19,18 +19,20 @@ too. The frontend relies most on these:
 
 ## The frontend's stances
 
+Each stance is decided in the topics its rules belong to.
+
 | Stance | Means | Rules |
 |---|---|---|
-| Declarations first | A screen that can be declared is declared. Code is for what no declaration can say | [Declarations](rendering/declarations.md#rules), [Renderers](rendering/renderers.md#rules), [Composite definitions](rendering/composite-definitions.md#rules) |
+| Declarations first | A screen that can be declared is declared. Code is for what no declaration can say | [FDC-1](rendering/declarations.md#fdc-1) to [FDC-3](rendering/declarations.md#fdc-3), [FRN-1](rendering/renderers.md#frn-1), [FRN-2](rendering/renderers.md#frn-2) |
 | One look | The frontend prescribes how a workload looks, without exception | [Design system](look/design-system.md#rules) |
-| The host provides | A UI component gets navigation, data, metadata, dialogs, formatting, settings and the theme from its host, and reimplements none of it | [Host services](hosting/host-services.md#rules) |
-| Same UI component in every host | A UI component runs unchanged in Unified Interface, the TALXIS host, a code app and the test harness | [Hosts](hosting/hosts.md#rules), [Unified Interface](hosting/unified-interface.md#rules) |
-| Dataverse's contracts at the edge | The code component contract, the Client API and the Web API are supported in full at the edge. The rest of the code depends only on interfaces of this repository, so a protocol of TALXIS's own can be added later | [Host services](hosting/host-services.md#rules), [npm package](structure/npm-package.md#rules) |
-| Any back end | Dataverse, the backend and in-memory data and metadata providers answer through the same data provider and metadata provider interfaces | [Data providers](data/data-providers.md#rules) |
-| No rule only on a screen | A rule that a program calling the API must obey too is declared in the metadata and enforced by the back end. The frontend shows it | [Logic on a screen](channels/logic-on-a-screen.md#rules), [Other channels](channels/other-channels.md#rules) |
-| Code is the exception | Each level of extension costs more to own than the one before. A workload with fewer customizations is cheaper to run, support and upgrade | [Extension levels](extending/extension-levels.md#rules), [Guardrails](extending/guardrails.md#rules) |
-| Built for agents | Most code that uses the frontend is written by coding agents. Its public API, guidance and lint rules lead them to a declaration first | [npm package](structure/npm-package.md#rules), [Guardrails](extending/guardrails.md#rules) |
-| One npm package | One npm package version. Entry points separate what a workload pays for, and tiers what code may know | [npm package](structure/npm-package.md#rules) |
+| The host provides | A UI component gets navigation, data, metadata, dialogs, formatting, settings and the theme from its host, and reimplements none of it | [FHS-1](hosting/host-services.md#fhs-1) to [FHS-4](hosting/host-services.md#fhs-4) |
+| Same UI component in every host | A UI component runs unchanged in Unified Interface, the TALXIS host, a code app and the test harness | [FHO-1](hosting/hosts.md#fho-1), [FHO-2](hosting/hosts.md#fho-2), [FUI-3](hosting/unified-interface.md#fui-3) |
+| Dataverse's contracts at the edge | The code component context, the Client API and the Web API are supported in full at the edge. The rest of the code depends only on interfaces of this repository, so a protocol of TALXIS's own can be added later | [FHS-5](hosting/host-services.md#fhs-5) to [FHS-7](hosting/host-services.md#fhs-7), [FNP-8](structure/npm-package.md#fnp-8) |
+| Any back end | Dataverse, the backend and the in-memory data and metadata providers answer through the same interfaces | [FDP-1](data/data-providers.md#fdp-1) to [FDP-3](data/data-providers.md#fdp-3) |
+| No rule only on a screen | A rule that a program calling the API must obey too is declared in the metadata and enforced by the back end. The frontend shows it | [FLS-1](channels/logic-on-a-screen.md#fls-1), [FLS-2](channels/logic-on-a-screen.md#fls-2), [FOC-1](channels/other-channels.md#foc-1) |
+| Code is the exception | Each level of extension costs more to own than the one below it. A workload with fewer customizations is cheaper to run, support and upgrade | [FEL-1](extending/extension-levels.md#fel-1) to [FEL-3](extending/extension-levels.md#fel-3), [FGR-3](extending/guardrails.md#fgr-3) |
+| Built for agents | Most code that uses the frontend is written by coding agents. The public API, the guidance for agents and the lint rules lead them to a declaration first | [FDC-3](rendering/declarations.md#fdc-3), [FGR-4](extending/guardrails.md#fgr-4), [FNP-10](structure/npm-package.md#fnp-10), [FNP-17](structure/npm-package.md#fnp-17) |
+| One npm package | One npm package with one package version. Entry points separate what a workload pays for, and tiers what code may know | [FNP-1](structure/npm-package.md#fnp-1), [FNP-2](structure/npm-package.md#fnp-2), [FNP-7](structure/npm-package.md#fnp-7) |
 
 ## The runtime and its workloads
 
@@ -38,8 +40,8 @@ The backend and the frontend together are the TALXIS
 [runtime](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#runtime). A workload is deployed to
 it and changes nothing in it.
 
-Example: the support desk needs a map of tickets. It binds the frontend's map composite to the view "Active tickets",
-and gets a fix to the map by taking a new npm package version.
+Example: the support desk shows open tickets on the frontend's map composite. A fix to the map reaches it in a new
+npm package version, never as a patched copy of the frontend.
 
 - <a id="fpr-1"></a>FPR-1 DO keep all rendering in this repository. A tool that shows a workload, a prototype tool
   included, uses this repository's shell and UI components and no renderer of its own
