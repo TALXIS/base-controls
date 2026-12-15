@@ -28,7 +28,7 @@ implementation of each composite.
 ## 2. Rendering of declarations
 
 A workload made only of declarations renders with no code of its own: forms, views, commands, navigation and the shell.
-Needs the kernel in the browser (the kernel's milestone 6).
+Needs the kernel in the browser (kernel milestone 4, Offline loop).
 
 | Topic | Part this milestone adds |
 |---|---|
@@ -37,7 +37,8 @@ Needs the kernel in the browser (the kernel's milestone 6).
 | [Pages and navigation](design/rendering/pages-and-navigation.md) | Navigation from the sitemap, the shell from the app module |
 | [Logic on a screen](design/channels/logic-on-a-screen.md) | Form events, script libraries and command rules |
 | [Unified Interface](design/hosting/unified-interface.md) | All |
-| [Hosts](design/hosting/hosts.md) | One scenario in Unified Interface and in a host of this repository |
+| [Data providers](design/data/data-providers.md) | The kernel in the browser, with the metadata of a Dataverse environment |
+| [Hosts](design/hosting/hosts.md) | One scenario in Unified Interface |
 | [Testing](design/structure/testing.md) | Scenarios of TALXIS/testkit |
 
 ## 3. Host services and shell
@@ -57,12 +58,13 @@ global variables.
 ## 4. Any back end
 
 The same workload runs against Dataverse and against the backend, and a running screen follows changes of metadata.
-Needs the data API of TALXIS/backend (its milestone 2) and the kernel's change feed and metadata snapshots (the kernel's
-milestone 6).
+Needs the data API of TALXIS/backend (its milestone 2), the kernel's change feed (kernel milestone 3, Feedback on edit)
+and metadata snapshots (kernel milestone 6, Metadata as a service).
 
 | Topic | Part this milestone adds |
 |---|---|
 | [Data providers](design/data/data-providers.md) | The rest of the topic |
+| [Hosts](design/hosting/hosts.md) | The scenarios of milestone 2 in the TALXIS host and the local host |
 | [Performance](design/structure/performance.md) | The budget of a change of metadata |
 
 ## 5. One look
@@ -106,8 +108,8 @@ An agent, a test or a conversation gets what a person sees on a screen, as data.
 ## 9. Declared composites
 
 Composites take their composite definitions as data that the kernel checks, and a person changes a screen for themselves
-in a user layer. Follows milestone 6. Needs the kernel's configured component types and user layers (the kernel's
-milestones 2 and 8).
+in a user layer. Follows milestone 6. Needs the kernel's configured component types and user layers (kernel milestones 2
+and 8), and the storage for user layers of TALXIS/backend (its milestone 6).
 
 | Topic | Part this milestone adds |
 |---|---|

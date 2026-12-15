@@ -8,10 +8,12 @@ the back end, which enforces the
 
 ## Example
 
-In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a ticket with
-priority Critical needs a description. A business rule scoped to the entity `sd_ticket` says so. The main form of
-tickets shows the description as required once `sd_priority` is Critical. The backend refuses a ticket without one,
-whether it comes from the form, the data API or an agent.
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a business rule
+scoped to the entity `sd_ticket` shows an error when `sd_priority` is Critical and the description is empty, and marks
+the description required. The main form of tickets shows the description as required once `sd_priority` is Critical. The
+error is what the server enforces: the backend refuses a ticket without a description, whether it comes from the form,
+the data API or an AI agent (kernel
+[W02](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md#how-dataverse-does-it)).
 
 A form script that hides the section "SLA" for tickets with priority Low is form logic. Only the form has it, so the
 report of [FLS-3](#fls-3) lists it.
@@ -22,19 +24,16 @@ report of [FLS-3](#fls-3) lists it.
 
 | Kind | Declared in | Holds for |
 |---|---|---|
-| Constraint on data: what is valid, allowed and required | Metadata that the back end enforces, such as a business rule scoped to the entity | Every caller. The frontend shows it and may check it early |
-| Form logic: visible, read-only, default, required on the form | The form, a business rule scoped to forms, a business-required attribute | The form only |
+| Constraint on data: what is valid, allowed and required | Metadata that the back end enforces, such as a business rule scoped to the entity that shows an error (kernel W02) | Every caller |
+| Form logic: visible, read-only, default, required on the form | The form, a business rule scoped to forms, a business-required attribute (kernel W03), and what a business rule scoped to the entity locks, hides or requires (kernel W02) | The form only |
 | Command rules | The declaration of the command | The command bar, which evaluates them |
 | Form scripts and command scripts | The script libraries that a form or a command names | The form or the command. The script loader runs them for compatibility ([host services](../hosting/host-services.md)) |
 | Logic inside a control | The code of the control | Its presentation |
 
-A business-required attribute is form logic on Dataverse, because its APIs don't enforce it (FL01). A requirement that
-must hold for every caller is declared as a constraint on data.
-
 ## Rules
 
-- <a id="fls-1"></a>FLS-1 DO NOT put into the frontend a rule that a program calling the API, or an agent, must obey as
-  well. Declare it in metadata that the back end enforces, and show it on the form
+- <a id="fls-1"></a>FLS-1 DO NOT put into the frontend a rule that a program calling the API, or an AI agent, must obey
+  as well. Declare it in metadata that the back end enforces, and show it on the form
 - <a id="fls-2"></a>FLS-2 DO prefer a declared rule to a script. Form scripts and command scripts are the last choice,
   kept for compatibility
 - <a id="fls-3"></a>FLS-3 DO report, for a workload, the form scripts, command scripts and controls that hold logic of
@@ -49,8 +48,8 @@ rows W01 to W04.
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FL01 | A business-required attribute doesn't block a save when it is hidden, sits on a hidden tab or section, has its requirement level lowered by a script, or is saved through the API. For data integrity, Learn points to business rules scoped to the entity and to plug-ins | Documentation: [troubleshoot form issues](https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms) |
-| FL02 | `setRequiredLevel` changes the requirement level on the form only. Lowering it for an attribute that the server requires makes the save fail | Documentation: [setRequiredLevel](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setrequiredlevel) |
+| FL01 | A business-required attribute doesn't block a save on a form when it is hidden, sits on a hidden tab or section, or has its requirement level lowered by a script | Documentation: [troubleshoot form issues](https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms) |
+| FL02 | `setRequiredLevel` changes the requirement level on the form only. Lowering it for an attribute that the server requires makes the save fail when the value is empty | Documentation: [setRequiredLevel](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setrequiredlevel) |
 | FL03 | A classic command has enable rules and display rules, which every user's browser downloads and evaluates. A custom rule may return a promise; one that doesn't resolve within 10 seconds counts as false | Documentation: [ribbon commands](https://learn.microsoft.com/power-apps/developer/model-driven-apps/define-ribbon-commands), [enable rules](https://learn.microsoft.com/power-apps/developer/model-driven-apps/define-ribbon-enable-rules) |
 | FL04 | A modern command decides its visibility with a Power Fx formula, and may run JavaScript as its action | Documentation: [Power Fx with commands](https://learn.microsoft.com/power-apps/maker/model-driven-apps/commanding-use-powerfx), [command designer](https://learn.microsoft.com/power-apps/maker/model-driven-apps/use-command-designer) |
 
