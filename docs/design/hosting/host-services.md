@@ -19,7 +19,7 @@ service:
 
 | The control calls | Answered by |
 |---|---|
-| `context.webAPI.retrieveMultipleRecords("sd_ticket", "?$select=title,sd_priority")` | Data, through the data provider for the Web API |
+| `context.webAPI.retrieveMultipleRecords("sd_ticket", "?$select=sd_priority,sd_duedate")` | Data, through the data provider for the Web API |
 | `context.navigation.openForm({ entityName: "sd_ticket", entityId: id })` | Navigation, which opens the main form of tickets |
 | `context.userSettings.languageId` | Settings |
 | `context.fluentDesignLanguage.tokenTheme` | Theme |

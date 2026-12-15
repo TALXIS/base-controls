@@ -50,8 +50,8 @@ source files of a workload, with no renderer of its own ([principles](../princip
 
 A [code app](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#code-app) is the last level of
 extension ([extension levels](../extending/extension-levels.md)). A Power Apps code app gets the same UI components and
-the host services of this repository, with a transport over the Power Apps client library for code apps. Its
-TypeScript types are generated from the same metadata
+host services, with a transport over the Power Apps client library for code apps. Its TypeScript types are generated
+from the same metadata
 ([kernel: code generation](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/code-generation.md)).
 
 ## Rules

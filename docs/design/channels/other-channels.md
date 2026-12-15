@@ -31,7 +31,7 @@ of TALXIS/testkit finds the same field and command the same way, in every host.
 | An agent beside that person | The structure of the current page as data ([FOC-1](#foc-1)) |
 | A test, or an agent that drives the page | Automation names taken from the metadata ([FOC-2](#foc-2)) |
 | A conversation | Forms as questions, views as results and commands as actions ([FOC-3](#foc-3)) |
-| An agent without a browser, a program that calls the API | Nothing: it uses the workload contract through the backend |
+| An agent without a browser, a program that calls the API | Nothing. It uses the workload contract through the back end |
 
 ## Rules
 
@@ -46,7 +46,7 @@ of TALXIS/testkit finds the same field and command the same way, in every host.
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FO01 | Unified Interface marks the control of a field with a `data-id` that starts with the attribute's logical name, such as `sd_priority.fieldControl-text-box-text`. Microsoft's UI test samples find fields by it, read and set values through the form context by logical name, and click commands by their labels | Documentation: [UI tests through the form context](https://learn.microsoft.com/power-platform/developer/playwright-samples/api-testing) |
+| FO01 | Unified Interface marks the control of a field with a `data-id` that starts with the attribute's logical name, such as `<logical name>.fieldControl-text-box-text` for a text attribute. Microsoft's UI test samples find fields by it, read and set values through the form context by logical name, and click commands by their labels | Documentation: [UI tests through the form context](https://learn.microsoft.com/power-platform/developer/playwright-samples/api-testing) |
 | FO02 | Dataverse's MCP server gives an agent tools to search metadata and records, describe entities and records, run queries in Dataverse SQL, change records and entities, and call custom APIs | Documentation: [Dataverse's MCP server](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-mcp) |
 
 ## Acceptance
