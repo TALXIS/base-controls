@@ -7,9 +7,9 @@ checks. An upgrade of the frontend is supported for code that passes them.
 
 ## Example
 
-In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a coding agent writes
-the countdown cell of the grid of tickets ([extension levels](extension-levels.md#example)). The build of its first
-draft fails with three findings:
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a coding agent
+writes the countdown cell of the grid of tickets ([extension levels](extension-levels.md#example)). The build of its
+first draft fails with three findings:
 
 | In the draft | The lint rule | The fix |
 |---|---|---|
@@ -51,8 +51,8 @@ above check consumers' code.
 
 ### Guidance for agents
 
-The guidance for agents ships in the npm package beside the lint rules ([FGR-4](#fgr-4)). The strict mode of a
-composite yields a composite definition that the kernel checks; the free mode yields code that the workload owns.
+The guidance for agents ships in the npm package beside the lint rules ([FGR-4](#fgr-4)). The strict mode of a composite
+yields a composite definition that the kernel checks; the free mode yields code that the workload owns.
 
 ## Rules
 

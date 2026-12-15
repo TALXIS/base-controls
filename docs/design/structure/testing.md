@@ -34,9 +34,9 @@ sample data, as a prototype does. The test harness that runs UI component tests 
 [hosts](../hosting/hosts.md#the-test-harness).
 
 Open: how a control written for the Client API gets its data in a UI component test. Its calls to `Xrm.WebApi` and
-`context.webAPI` carry OData or FetchXML, which the in-memory data provider doesn't answer. Either the transport
-replays [recordings](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#recording) from
-Dataverse, or each such call fails with an error that names it ([FHS-8](../hosting/host-services.md#fhs-8)).
+`context.webAPI` carry OData or FetchXML, which the in-memory data provider doesn't answer. Either the transport replays
+[recordings](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#recording) from Dataverse, or each
+such call fails with an error that names it ([FHS-8](../hosting/host-services.md#fhs-8)).
 
 ## Rules
 

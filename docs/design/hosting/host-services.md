@@ -5,7 +5,7 @@ Host services are what a [host](https://github.com/TALXIS/metadata/blob/master/d
 navigation, the loading of controls and scripts, settings and the theme. The frontend implements them once, behind
 interfaces it owns.
 
-Dataverse's contracts with existing code are stable and documented: the context of a
+Dataverse's contracts with existing code are documented: the context of a
 [code component](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#code-component), the
 [Client API](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#client-api) and the Web API. The
 frontend supports them in full at its edge and builds them from the host services. So a control written for Unified
@@ -37,9 +37,9 @@ In the test harness, which has no pages, the call to `openForm` fails with an er
 | Data | Reads and writes records through [data providers](../data/data-providers.md), with queries in the query model of the data tier. `Xrm.WebApi` and `context.webAPI` come from the data provider for the Web API |
 | Metadata | Reads entities, attributes, forms, views, app modules, sitemaps, commands and control manifests through the metadata provider, and follows changes of metadata |
 | Navigation | Opens pages, dialogs, panels and lookups, and shows errors, for `Xrm.Navigation` and `context.navigation`. A page input is the route ([pages and navigation](../rendering/pages-and-navigation.md)) |
-| Control loader | Finds the control that a cell or a view names, reads its manifest, builds its context and parameters, and loads its bundle and resources |
-| Script loader | Loads the script libraries that a form or a command names, and runs their event handlers with the form context (FS03) |
-| Settings | User settings, languages, formatting, organization settings, environment variables |
+| Control loader | Finds the control that a cell or a view names, reads its manifest, builds its context and parameters, loads its bundle and resources, and calls its lifecycle methods (FS06) |
+| Script loader | Loads the script libraries that a form or a command names, and runs their event handlers with the form context (FS03, FS07) |
+| Settings | User settings, languages, formatting, organization settings, environment variables, and the value of each setting for the app module (FS05) |
 | Theme | Turns the theme of the app module into tokens and into `fluentDesignLanguage` ([design system](../look/design-system.md)) |
 
 ### The edge
@@ -69,7 +69,7 @@ composite definitions and host service interfaces.
 - <a id="fhs-6"></a>FHS-6 DO build the code component context and the Client API from the host services, never the host
   services from them. Otherwise every host would have to imitate Unified Interface
 - <a id="fhs-7"></a>FHS-7 DO implement every member of the code component context and the Client API that FS01 and FS02
-  list
+  list, with the behavior that FS03 and FS05 to FS07 describe
 - <a id="fhs-8"></a>FHS-8 DO make a call that a host doesn't implement fail with an error that names the call. A call
   that returns nothing looks like an empty answer
 - <a id="fhs-9"></a>FHS-9 DO put each addition to the Client API in one documented namespace of its own
@@ -81,10 +81,13 @@ composite definitions and host service interfaces.
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FS01 | The context of a code component has `client`, `copilot`, `device`, `events`, `factory`, `formatting`, `mode`, `navigation`, `parameters`, `resources`, `updatedProperties`, `userSettings`, `utils`, `webAPI` and `fluentDesignLanguage`. `webAPI`, `navigation` and `utils` are documented for Unified Interface only, not for canvas apps | Documentation: [context](https://learn.microsoft.com/power-apps/developer/component-framework/reference/context), [API reference](https://learn.microsoft.com/power-apps/developer/component-framework/reference/), [theming](https://learn.microsoft.com/power-apps/developer/component-framework/reference/theming) |
+| FS01 | The context of a code component has `client`, `copilot`, `device`, `events`, `factory`, `formatting`, `mode`, `navigation`, `parameters`, `resources`, `updatedProperties`, `userSettings`, `utils`, `webAPI` and `fluentDesignLanguage`, which the theming reference documents. Learn's pages for `webAPI`, `navigation` and `utils` name app modules as their host (`webAPI` portals too), while the API index lists `navigation` for canvas apps as well. The theming guide also uses `context.appSettings`, which the context reference doesn't list | Documentation: [context](https://learn.microsoft.com/power-apps/developer/component-framework/reference/context), [API reference](https://learn.microsoft.com/power-apps/developer/component-framework/reference/), [theming](https://learn.microsoft.com/power-apps/developer/component-framework/reference/theming) |
 | FS02 | The Client API has the namespaces `Xrm.App`, `Xrm.Copilot`, `Xrm.Device`, `Xrm.Encoding`, `Xrm.Navigation`, `Xrm.Panel`, `Xrm.Utility` and `Xrm.WebApi`. A form script gets the form context from the execution context with `getFormContext()`. `Xrm.Page` is deprecated | Documentation: [Xrm object](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/clientapi-xrm), [form context](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context) |
 | FS03 | A form names its script libraries, which are JavaScript web resources, and its event handlers. Each event handler names an event, such as OnLoad, OnSave or OnChange, a library and a function, and says whether the execution context is the first parameter | Documentation: [configure form event handlers](https://learn.microsoft.com/power-apps/maker/model-driven-apps/configure-event-handlers-legacy), [execution context](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/clientapi-execution-context) |
 | FS04 | In the designer of a custom page, a code component's calls to `webAPI` and `navigation` fail with the message "Method not implemented". Once the custom page is published, they work | Documentation: [code components on a custom page](https://learn.microsoft.com/power-apps/maker/model-driven-apps/page-code-components) |
+| FS05 | A setting has a default value. An environment value and a value for one app module may override it, as the setting allows. `getCurrentAppSetting` returns the value for the current app module, else the environment value, else the default; a setting that allows no override returns its default | Documentation: [settings](https://learn.microsoft.com/power-apps/maker/data-platform/create-edit-configure-settings), [getCurrentAppSetting](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/get-update-setting-value-using-code) |
+| FS06 | A code component implements `init`, `updateView` and `destroy`, and optionally `getOutputs`. The host calls `updateView` whenever a value of the property bag changes: an attribute value, a dataset, the size of the container once `trackContainerResize(true)` asked for it, or the control's label and visibility. The code component calls `notifyOutputChanged`, and the host then calls `getOutputs` | Documentation: [code components](https://learn.microsoft.com/power-apps/developer/component-framework/custom-controls-overview#component-implementation), [StandardControl](https://learn.microsoft.com/power-apps/developer/component-framework/reference/control), [trackContainerResize](https://learn.microsoft.com/power-apps/developer/component-framework/reference/mode/trackcontainerresize) |
+| FS07 | The Client API raises events on the form (`OnLoad`, `Loaded`, `OnSave`), on its data (`OnLoad`), on attributes (`OnChange`), on tabs (`TabStateChange`), on lookups (`PreSearch`, `OnLookupTagClick`), on grids and subgrids, on IFRAMEs, on code components (`OnOutputChange`) and on business process flows. An `OnSave` handler can cancel the save through its event arguments. Handlers of `OnLoad` and `OnSave` may return a promise, which the form waits for up to a timeout once a setting of the app module turns this on | Documentation: [events](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events), [OnSave](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave), [asynchronous handlers](https://learn.microsoft.com/power-apps/maker/model-driven-apps/design-performant-forms#async-support-in-form-onload-and-form-onsave-events) |
 
 ## Acceptance
 

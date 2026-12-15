@@ -50,10 +50,10 @@ schema, and workloads declare it from then on. Composition stays for what isn't 
 | Records of an entity | Users or administrators change it at runtime ([CT-12](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-12)) |
 | A user layer | One person changes it for themselves |
 
-A composite definition held as a component instance is one record of its entity. Its top solution layer wins as a
-whole. Parts that must layer on their own are child records of their own
+A composite definition held as a component instance is one record of its entity. The data API serves it as a record,
+and the metadata provider reads it as it reads a form. Its top solution layer wins as a whole. Parts that need
+solution layers of their own are child records of their own
 ([kernel: component types](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md)).
-The data API serves it as a record, and the metadata provider reads it as it reads a form.
 
 Open: whether all composite definitions held as component instances share one configured component type, or each
 composite has its own. Dataverse makes each solution-aware entity a component type of its own
@@ -112,4 +112,5 @@ Open: each row, with the maintainer of the composite.
 - [Extension levels](../extending/extension-levels.md): the strict mode and the free mode
 - [Design system](../look/design-system.md): where a theme is carried
 - [Kernel: component types](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md):
-  when a configured component type is allowed, how the kernel checks its component instances, and how they layer
+  when a configured component type is allowed, how the kernel checks its component instances, and how their
+  solution layers combine

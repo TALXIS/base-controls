@@ -22,12 +22,12 @@ backend's budget for the whole path.
 
 A baseline is the number of the first measurement. A change may lower it.
 
-The budget for the whole path of a change, from a saved source file to the running screen, belongs to TALXIS/backend,
-for a local environment that follows a workspace. The frontend's share is the first row: the
+The budget for the whole path of a change, from a saved source file to the running screen, belongs to TALXIS/backend. It
+covers a local environment that follows a workspace. The frontend's share is the first row: the
 [metadata provider](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-provider)
 refetches only what changed ([FDP-4](../data/data-providers.md#fdp-4)), and the screen redraws. On Dataverse the row
-doesn't apply. Dataverse sends no event when metadata changes
-([FA03](../data/data-providers.md#how-dataverse-does-it)), and a change arrives by import and publish.
+doesn't apply. Dataverse sends no event when metadata changes ([FA03](../data/data-providers.md#how-dataverse-does-it)),
+and a change arrives by import and publish.
 
 What a workload loads also depends on its entry points ([npm package](npm-package.md)). The kernel runs in the browser
 behind the metadata provider, within its own
@@ -35,8 +35,8 @@ behind the metadata provider, within its own
 
 ## Rules
 
-- <a id="fpf-1"></a>FPF-1 DO check every row of [Budgets](#budgets) by a test in continuous integration that fails
-  when a change makes it worse than its checked-in baseline
+- <a id="fpf-1"></a>FPF-1 DO check every row of [Budgets](#budgets) by a test in continuous integration. The test fails
+  when a change makes the row worse than its baseline
 
 ## Related
 

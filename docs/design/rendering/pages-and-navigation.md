@@ -8,8 +8,8 @@ the sitemap and the command bar.
 
 ## Example
 
-In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a support
-engineer moves through three pages:
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a support engineer
+moves through three pages:
 
 | The support engineer | Page input | Where it opens |
 |---|---|---|
@@ -37,11 +37,11 @@ The host services map the navigation calls of the
 
 ### Where a page opens
 
-`navigateTo` opens a page in the main area or in a dialog (FP02). A side pane is a separate call, whose `navigate`
-takes the same page input (FP05).
+`navigateTo` opens a page in the main area or in a dialog (FP02). A side pane is a separate call, whose `navigate` takes
+the same page input (FP05).
 
 A page can open without the host's navigation and command bar. Dataverse hides them with parameters of the address
-(FP04), and a form hides its command bar, the body of its header and its tabs with form display options
+(FP04). A form hides its command bar, the body of its header and its tabs with form display options
 ([FI03](../hosting/unified-interface.md#how-dataverse-does-it)).
 
 ## Rules
@@ -65,7 +65,7 @@ A page can open without the host's navigation and command bar. Dataverse hides t
 | FP02 | `navigateTo` opens a page inline or in a dialog, and a dialog in the center or on the far side. An entity list opens only inline. A record opened in create mode in a dialog returns the saved record; a generative page in a dialog returns its output value | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto#return-value) |
 | FP03 | The address `main.aspx` names an app module by `appid` or `appname`, never both, and a page by `pagetype`, `etn`, `id`, `viewid` and `viewtype`. `viewtype` is 1039 for a saved query and 4230 for a user query. `extraqs` passes parameters to a form, a `formid` among them | Documentation: [open forms and views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url) |
 | FP04 | The parameters `navbar=off` and `cmdbar=false` of the address hide the navigation bar and the command bar; `navbar=entity` shows only the navigation to related entities on a form. `navbar` has no effect in multisession app modules | Documentation: [open forms and views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url#url-addressable-forms-and-views) |
-| FP05 | `Xrm.App.sidePanes.createPane` creates an app side pane, and the pane's `navigate` shows a page; it takes the page input of `navigateTo`. Side panes run in web browsers only | Documentation: [app side panes](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/create-app-side-panes), [AppSidePane](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-appsidepane) |
+| FP05 | `Xrm.App.sidePanes.createPane` creates a side pane, and the pane's `navigate` shows a page; it takes the page input of `navigateTo`. Side panes run in web browsers only | Documentation: [side panes](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/create-app-side-panes), [AppSidePane](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-appsidepane) |
 
 ## Acceptance
 

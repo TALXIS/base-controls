@@ -72,16 +72,16 @@ Beside the code, the npm package carries the guidance for agents, the lint rules
 - <a id="fnp-10"></a>FNP-10 DO keep the public API small and typed, with a runnable example for each entry point
 - <a id="fnp-11"></a>FNP-11 DO check the exports of every entry point against a checked-in list of the public API. What
   no documented entry point exports stays private
-- <a id="fnp-12"></a>FNP-12 DO let a workload take any new npm package version, a major one included, with no change
-  to its metadata, and one within its major package version with no change to its code. A breaking change touches
-  only the public API, which only code uses
+- <a id="fnp-12"></a>FNP-12 DO let a workload take any new package version with no change to its metadata. Within its
+  major package version, its code needs no change either. A breaking change touches only the public API, which only code
+  uses
 - <a id="fnp-13"></a>FNP-13 DO ship the change for consumers that
   [CN-16](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-16) requires as a script that
   rewrites their code, where it can be one
 - <a id="fnp-14"></a>FNP-14 DO remove from the exports what a consolidation replaces, in the change that consolidates.
   During a migration, the older code may stay inside the npm package
-- <a id="fnp-15"></a>FNP-15 DO take React and Fluent UI as peer dependencies, in package versions that cover both what a
-  manifest declares and what the host loads (FN01)
+- <a id="fnp-15"></a>FNP-15 DO take React and Fluent UI as peer dependencies, covering the package versions that
+  manifests declare and that hosts load (FN01)
 - <a id="fnp-16"></a>FNP-16 DO keep the source code of every tier in this repository, and consume none of it as a
   prebuilt archive
 - <a id="fnp-17"></a>FNP-17 DO ship the guidance for agents in the package version whose code it describes, checked
@@ -91,7 +91,7 @@ Beside the code, the npm package carries the guidance for agents, the lint rules
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FN01 | A React code component (`control-type` `virtual`) declares React and Fluent UI as platform libraries in its manifest, and its bundle leaves them out; a standard code component bundles its own. The manifest allows React 16.14.0; model-driven apps load React 17.0.2, canvas apps 16.14.0. It allows Fluent UI 8.29.0, 8.121.1 or 9.4.0 to 9.46.2, and Fluent UI 9.68.0 is loaded. The host may load a higher compatible version. A code component names Fluent UI v8 or v9, never both | Documentation: [platform libraries](https://learn.microsoft.com/power-apps/developer/component-framework/react-controls-platform-libraries#supported-platform-libraries-list) |
+| FN01 | A React code component (`control-type` `virtual`) declares React and Fluent UI as platform libraries in its manifest, and its bundle leaves them out; a standard code component bundles its own. The manifest allows React 16.14.0; app modules load React 17.0.2, canvas apps 16.14.0. It allows Fluent UI 8.29.0, 8.121.1 or 9.4.0 to 9.46.2, and Fluent UI 9.68.0 is loaded. The host may load a higher compatible package version. A code component names Fluent UI v8 or v9, never both | Documentation: [platform libraries](https://learn.microsoft.com/power-apps/developer/component-framework/react-controls-platform-libraries#supported-platform-libraries-list) |
 
 ## Acceptance
 

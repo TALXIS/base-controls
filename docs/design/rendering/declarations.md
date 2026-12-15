@@ -16,8 +16,8 @@ screen, the same change is code that runs only in the host it was written for. T
 ### A program and a description
 
 A tree of [UI components](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) is a
-program: what a screen holds is known only when it runs. A declaration is data that the kernel, tools and agents read
-without running it.
+program: what a screen holds is known only when it runs. A declaration is data that the kernel, tools, coding agents and
+AI agents read without running it.
 
 | Concern | The screen is a declaration | The screen is code |
 |---|---|---|

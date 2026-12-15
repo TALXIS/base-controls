@@ -38,8 +38,8 @@ host. Nobody wrote code for it:
 
 A renderer never reads XML. The
 [metadata provider](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-provider) gives it
-each form, view and sitemap as the kernel parsed and resolved them, solution layers and
-[user layers](user-layers.md) included. Where that happens in the browser, the kernel runs behind the metadata provider
+each form, view and sitemap as the kernel parsed and resolved them, solution layers and [user layers](user-layers.md)
+included. Where that happens in the browser, the kernel runs behind the metadata provider
 ([FDP-3](../data/data-providers.md#fdp-3)). The renderer maps the result into the typed
 [composite definition](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#composite-definition)
 that its composite takes.
@@ -51,9 +51,9 @@ that its composite takes.
   renderer. Each workload would otherwise write that callback again
 - <a id="frn-3"></a>FRN-3 DO take forms, views and sitemaps as the kernel parsed and resolved them
   ([PR-11](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#pr-11))
-- <a id="frn-4"></a>FRN-4 DO resolve the control of a cell to the code component the form names, else to the standard
-  control for its attribute type (FR01, FR02). A cell without an attribute, such as a subgrid, a quick view or a web
-  resource, resolves by its `classid`
+- <a id="frn-4"></a>FRN-4 DO resolve a cell's control to the code component the form names, else to the standard control
+  for its attribute type (FR01, FR02). A cell without an attribute, such as a subgrid, a quick view or a web resource,
+  resolves by its `classid`
 - <a id="frn-5"></a>FRN-5 DO render a declaration the frontend doesn't support as a visible placeholder that names it,
   and report it
 - <a id="frn-6"></a>FRN-6 DO keep one implementation of each renderer, and a second generation of a composite only
@@ -67,7 +67,7 @@ that its composite takes.
 | FR01 | A form cell holds a `<control>` XML element with the XML attributes `id` and `classid`, and `<parameters>` that configure the control, such as the views of a subgrid | Documentation: [FormXML of dashboards](https://learn.microsoft.com/power-apps/developer/model-driven-apps/understand-dashboards-dashboard-components-formxml#formxml-elements-supported-for-dashboards), [Form XML schema](https://learn.microsoft.com/power-apps/developer/model-driven-apps/form-xml-schema) |
 | FR02 | A form binds a code component to an attribute for each client: web, phone or tablet. Each property of the code component gets a static value or an attribute | Documentation: [add code components to a column](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity) |
 | FR03 | A client that doesn't support the code component shows the standard control instead. With "Hide Default Control" set, it shows neither | Documentation: [add code components to a column](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity) |
-| FR04 | System views are saved queries of kinds such as public, quick find, advanced find, associated and lookup. Personal views are user queries, owned by a user or a team and shareable | Documentation: [understand views](https://learn.microsoft.com/power-apps/maker/model-driven-apps/create-edit-views), [open views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url#query-string-parameters-for-the-mainaspx-page) |
+| FR04 | Views the organization owns are saved queries of kinds such as public, quick find, advanced find, associated and lookup. Personal views are user queries, owned by a user or a team and shareable | Documentation: [understand views](https://learn.microsoft.com/power-apps/maker/model-driven-apps/create-edit-views), [open views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url#query-string-parameters-for-the-mainaspx-page) |
 | FR05 | A modern command belongs to one location: main grid, main form, subgrid view or associated view. Its scope is one app module, one entity in every app module, or every entity. The first five commands of the main grid also show as quick actions. Other locations use classic ribbon commands | Documentation: [command bar locations](https://learn.microsoft.com/power-apps/maker/model-driven-apps/command-designer-overview#command-bar-locations), [scopes](https://learn.microsoft.com/power-apps/maker/model-driven-apps/commanding-scopes) |
 | FR06 | The first form shown for a record is the one whose id the call or the address gives, else the one the user last chose in the form selector, else the first in the form order. Only a form that the user's security roles allow and the app module contains is shown. With none, the entity's fallback form is shown | Documentation: [default form](https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms#why-an-expected-default-form-isnt-shown-by-default), [form settings](https://learn.microsoft.com/power-apps/maker/model-driven-apps/control-access-forms) |
 

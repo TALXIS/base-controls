@@ -3,13 +3,13 @@
 A [user layer](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#user-layer) holds the changes
 that one person or team makes to forms, views, navigation or commands for themselves. Its design is the kernel's
 ([kernel: user layers](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md)). This topic
-covers the frontend's part: where a person makes, chooses and removes such a change, and how user layers apply on
-Dataverse, which knows nothing of them.
+covers the frontend's part: where a person makes, chooses and removes such a change. It also covers how user layers
+apply on Dataverse, which knows nothing of them.
 
 ## Example
 
-In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a support
-engineer works in the view "Active tickets":
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a support engineer
+works in the view "Active tickets":
 
 | The support engineer | The frontend |
 |---|---|
@@ -26,17 +26,16 @@ without doing anything.
 ### What a person leaves behind
 
 What a person changes on a screen for themselves goes into their user layer, as far as the kernel allows
-([UL-5](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-5)): for a view, its
-columns, their order and its filter. An AI agent that acts for a person changes the screen the
-same way. Nothing is generated or deployed.
+([UL-5](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-5)). For a view, that is
+its columns, their order and its filter. An AI agent that acts for a person changes the screen the same way. Nothing is
+generated or deployed.
 
-Open: the view a person selected for an entity. The kernel's list doesn't hold it, so it goes into a user layer once
-the kernel allows it. Until then the frontend keeps it as Unified Interface does (FU02, FU04).
+Open: the view a person selected for an entity. The kernel's list doesn't hold it, so it goes into a user layer once the
+kernel allows it. Until then the frontend keeps it as Unified Interface does (FU02, FU04).
 
-Dataverse keeps a person's grid changes only while the page is open (FU01), and the view last selected in a subarea
+Dataverse keeps a person's grid changes only while the page is open (FU01). It keeps the view last selected in a subarea
 until the browser closes (FU04). A personal default view and hidden views hold in every app module and on every device
-(FU02, FU03, FU05). A personal view is a user query: a copy of the view
-([FR04](renderers.md#how-dataverse-does-it)).
+(FU02, FU03, FU05). A personal view is a user query: a copy of the view ([FR04](renderers.md#how-dataverse-does-it)).
 
 ### Where user layers are applied
 
@@ -54,17 +53,16 @@ metadata snapshot holds no user layers
 ([MS-7](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-snapshots.md#ms-7)).
 
 Open: where Dataverse stores user layers. The direction is a configured component type for each of user-defined
-attributes, forms and sitemaps, first built in TALXIS, later well-known component types of the kernel. Until then,
-nothing stores general user layers on Dataverse.
+attributes, forms and sitemaps. They come first in TALXIS's own solutions, later as well-known component types of the
+kernel. Until then, nothing stores general user layers on Dataverse.
 
 Open: who edits the user layer of a team, and who sets the team's priority
 ([UL-11](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-11)).
 
 ## Rules
 
-- <a id="ful-1"></a>FUL-1 DO save what a person, or an AI agent on their behalf, changes on a screen for themselves
-  into that person's user layer
-  ([UL-1](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-1))
+- <a id="ful-1"></a>FUL-1 DO save what a person, or an AI agent for them, changes on a screen for themselves into their
+  user layer ([UL-1](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-1))
 - <a id="ful-2"></a>FUL-2 DO let a person see what their user layer changes, choose among their variants
   ([UL-6](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-6)) and remove a
   user layer
@@ -77,7 +75,7 @@ Open: who edits the user layer of a team, and who sets the team's priority
 |---|---|---|
 | FU01 | A change to the columns, filter, sort or column widths of a view on a grid page stays unsaved. Switching the view or leaving the page reverts it. To keep it, the person saves a new personal view, or overwrites a view they may write | Documentation: [save your view](https://learn.microsoft.com/power-apps/user/grid-filters-advanced#save-your-view) |
 | FU02 | A person can set a view as their default for an entity, in every app module of the environment, and reset it to the default the administrator set | Documentation: [change the default view](https://learn.microsoft.com/power-apps/user/grid-filters-advanced#change-the-default-view) |
-| FU03 | A person can hide views in the view selector for themselves, in every app module and on every device. It needs modern advanced find, and for system views the environment setting "Allow users to hide system views". The default view can't be hidden | Documentation: [hide views](https://learn.microsoft.com/power-apps/user/grid-filters-advanced#manage-and-share-personal-views), [feature settings](https://learn.microsoft.com/power-platform/admin/settings-features#advanced-find-options) |
+| FU03 | A person can hide views in the view selector for themselves, in every app module and on every device. It needs modern advanced find, and for views the organization owns the environment setting "Allow users to hide system views". The default view can't be hidden | Documentation: [hide views](https://learn.microsoft.com/power-apps/user/grid-filters-advanced#manage-and-share-personal-views), [feature settings](https://learn.microsoft.com/power-platform/admin/settings-features#advanced-find-options) |
 | FU04 | In a subarea whose address names a view, the view selector stays, and the app module remembers the view a person last selected until the browser closes | Documentation: [open forms and views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url#display-a-view-in-the-application-navigation-using-the-site-map) |
 | FU05 | Dataverse keeps a user's view personalization on the server, in the `userentityuisettings` table, and stamps its last change on the user's `usersettings` | Documentation: [usersettings](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/usersettings#writable-columns-attributes) |
 

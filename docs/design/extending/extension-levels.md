@@ -34,8 +34,8 @@ Levels 1 and 2 are metadata. Levels 3 to 5 are code shipped as a
 
 In Unified Interface, levels 2 to 4 are code components bound on a form or a view
 ([FI01, FI02](../hosting/unified-interface.md#how-dataverse-does-it)). Unified Interface opens no control as a page
-([FP01](../rendering/pages-and-navigation.md#how-dataverse-does-it)), so a control page sits on a custom page there (FE02).
-A code app shows in an app module only in an iframe (FE04).
+([FP01](../rendering/pages-and-navigation.md#how-dataverse-does-it)), so a control page sits on a custom page there
+(FE02). A code app shows in an app module only in an iframe (FE04).
 
 ### Strict mode and free mode
 
