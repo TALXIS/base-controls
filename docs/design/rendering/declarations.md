@@ -9,7 +9,8 @@ In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design
 `sd_priority` at the top of the main form of tickets. In the declaration, the change moves one cell in the form's
 FormXml. The [kernel](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#kernel) checks it within
 a second, Unified Interface and the TALXIS host both render it, and a test finds the field by the name `sd_priority`. As
-a React screen, the same change is code that runs only in the host it was written for, and the team owns it from then on.
+a React screen, the same change is code that runs only in the host it was written for, and the team owns it from then
+on.
 
 ## How it works
 
