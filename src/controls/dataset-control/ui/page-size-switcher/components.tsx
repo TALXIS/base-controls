@@ -1,15 +1,10 @@
-import { IUiMenuButtonRenderProps, MenuButton } from "@ui";
-
-/** What the page size switcher is handed. */
-export type IPageSizeSwitcherRenderProps = IUiMenuButtonRenderProps;
+import type { IMenuButtonComponents } from "./menu-button";
+import type { IRecordCountComponents } from "./record-count";
 
 /** The replaceable pieces of the page size switcher. */
 export interface IPageSizeSwitcherComponents {
-    /** The menu button; its one group holds the page sizes. */
-    onRender: (props: IPageSizeSwitcherRenderProps) => JSX.Element | null;
+    /** The slots of the button drawn while the page size can be changed. */
+    menuButton?: Partial<IMenuButtonComponents>;
+    /** The slots of the text drawn while it cannot. */
+    recordCount?: Partial<IRecordCountComponents>;
 }
-
-/** The defaults for {@link IPageSizeSwitcherComponents}. */
-export const PageSizeSwitcherComponents: IPageSizeSwitcherComponents = {
-    onRender: props => <MenuButton {...props} />,
-};

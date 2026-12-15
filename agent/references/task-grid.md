@@ -79,7 +79,7 @@ Takes every `DatasetControl` prop (`height`, `stateKey`, `onSetup`, `onReady`, `
 | `enableDeletion` | `boolean` | `false` | Delete in the ribbon, `tasks.delete` |
 | `defaultCreatePosition` | `'first' \| 'last'` | `'first'` | Where a task created without `position` goes among its siblings |
 
-Namespace parts: `TaskGrid.DatasetControl.Ribbon` (the props of `DatasetControl.Ribbon`; New / Edit / Delete / Refresh), `TaskGrid.DatasetControl.Settings`, `TaskGrid.DatasetControl.PageSizeSwitcher` (always disabled: every task loads at once).
+Namespace parts: `TaskGrid.DatasetControl.Ribbon` (the props of `DatasetControl.Ribbon`; New / Edit / Delete / Refresh), `TaskGrid.DatasetControl.Settings`, `TaskGrid.DatasetControl.PageSizeSwitcher` (the task count as plain text, since every task loads at once; slot `recordCount`).
 
 ### `ITaskGridLoadResult`
 

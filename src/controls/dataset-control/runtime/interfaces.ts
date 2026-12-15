@@ -29,6 +29,7 @@ export interface IDatasetControlViewParameters {
     enableEditColumns?: boolean;
     enablePagination?: boolean;
     enablePageSizeSwitcher?: boolean;
+    enableRecordCount?: boolean;
 }
 export interface IDatasetControlViewControl {
     name?: string;

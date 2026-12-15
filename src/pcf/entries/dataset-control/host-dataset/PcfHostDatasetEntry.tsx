@@ -14,6 +14,8 @@ export interface IPcfHostDatasetEntryInputs extends IPcfBindingEntryInputs, IPow
     EnablePagination?: ComponentFramework.PropertyTypes.TwoOptionsProperty;
     /** The view's starting `parameters.enablePageSizeSwitcher`. */
     EnablePageSizeSwitcher?: ComponentFramework.PropertyTypes.TwoOptionsProperty;
+    /** The view's starting `parameters.enableRecordCount`. */
+    EnableRecordCount?: ComponentFramework.PropertyTypes.TwoOptionsProperty;
     /** JSON column definitions, laid over the host's columns by name. */
     Columns?: ComponentFramework.PropertyTypes.StringProperty;
 }
@@ -113,8 +115,12 @@ export class PcfHostDatasetEntry<IInputs extends IPcfHostDatasetEntryInputs, TDa
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfHostDatasetFrameConfig<TData>> => {
         const query = this._bridge!.getQuery();
-        const { EnablePagination, EnablePageSizeSwitcher } = this.context.parameters;
-        const parameters = { enablePagination: isPartEnabled(EnablePagination), enablePageSizeSwitcher: isPartEnabled(EnablePageSizeSwitcher) };
+        const { EnablePagination, EnablePageSizeSwitcher, EnableRecordCount } = this.context.parameters;
+        const parameters = {
+            enablePagination: isPartEnabled(EnablePagination),
+            enablePageSizeSwitcher: isPartEnabled(EnablePageSizeSwitcher),
+            enableRecordCount: isPartEnabled(EnableRecordCount),
+        };
         const { view, metadata } = await this._binding!.load(datasetControl, { id: query.viewId, name: query.title, columns: query.columns, parameters });
         return { view: { ...view, dataSource: query.fetchXml }, metadata };
     };

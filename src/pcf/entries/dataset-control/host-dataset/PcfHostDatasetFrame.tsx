@@ -80,13 +80,17 @@ export const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<T
 //the open view's parameters pick the parts
 const PcfHostDatasetFooter = () => {
     const parameters = useDatasetControl().getView()?.parameters ?? {};
+    const isFooterStartShown = parameters.enablePageSizeSwitcher || parameters.enableRecordCount;
+    if (!isFooterStartShown && !parameters.enablePagination) {
+        return null;
+    }
     return <DatasetControl.Footer>
-        <DatasetControl.Footer.Start>
-            {parameters.enablePageSizeSwitcher && <DatasetControl.PageSizeSwitcher />}
-        </DatasetControl.Footer.Start>
-        <DatasetControl.Footer.End>
-            {parameters.enablePagination && <DatasetControl.Pagination />}
-        </DatasetControl.Footer.End>
+        {isFooterStartShown && <DatasetControl.Footer.Start>
+            <DatasetControl.PageSizeSwitcher enablePageSizeChange={!!parameters.enablePageSizeSwitcher} enableRecordCount={!!parameters.enableRecordCount} />
+        </DatasetControl.Footer.Start>}
+        {parameters.enablePagination && <DatasetControl.Footer.End>
+            <DatasetControl.Pagination />
+        </DatasetControl.Footer.End>}
     </DatasetControl.Footer>;
 };
 

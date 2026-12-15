@@ -183,7 +183,7 @@ Regions: `DatasetControl.Header` (`.Start`, `.End`), `.Body`, `.Footer` (`.Start
 | `DatasetControl.QuickFind` | – | `quickFind`: `getQuery()`, `setQuery(q)`, `search()`, `clear()`, `getColumns()`, `isLikeQuery()`, `events.onQueryChanged` |
 | `DatasetControl.EditColumns` | – | `editColumns`: `open()`, `close()`, `save()`, `isOpen()`, `getSession()`, `events.onOpenChanged`, `hooks.commands`, `hooks.columnCommands` |
 | `DatasetControl.Pagination` | – | `pagination`: `getPageNumber()`, `getPageCount()`, `isPageCountLimited()`, `isLoading()`, `canMovePrevious/Next/Last()`, `moveFirst/Previous/Next/Last()`, `moveTo(n)`, `events.onPagingChanged` |
-| `DatasetControl.PageSizeSwitcher` | `pageSizes?: number[]` (default `DEFAULT_PAGE_SIZES` = 25,50,75,100,250) | `pageSizeSwitcher`: `getPageSize()`, `getPageSizes()`, `setPageSize(n)`, `getRecordRange()` → `{ first, last, total? }`, `isLoading()`, `events.onPageSizeChanged(pageSize)` |
+| `DatasetControl.PageSizeSwitcher` | `pageSizes?: number[]` (default `DEFAULT_PAGE_SIZES` = 25,50,75,100,250), `enableRecordCount?: boolean` (default `true`; `false` leaves the total out), `enablePageSizeChange?: boolean` (default `true`; `false` shows the range as plain text) | `pageSizeSwitcher`: `getPageSize()`, `getPageSizes()`, `setPageSize(n)`, `getRecordRange()` → `{ first, last, total? }`, `isLoading()`, `events.onPageSizeChanged(pageSize)` |
 | `DatasetControl.Notifications` | – | `notifications`: `add({ text /*HTML*/, level: 'ERROR'\|'WARNING'\|'INFO'\|'SUCCESS', id?, onDismiss? }) => remove`, `remove(id)`, `getMessages()`, `events.onNotificationsChanged` |
 | `DatasetControl.EmptyState` | `children`: what draws the records | none; shows "No records found." when the provider has no records and is not loading |
 | `DatasetControl.UserQueries` | – (inside `ViewSwitcher`) | Manage views panel; throws without a user queries module. Its parts: `.ManageViews` (the views as a DatasetControl), `.ManageViewsRibbon`, `.Ui.ManageViewsPanel` (+`.Drawer`, `.CloseButton`) |
@@ -203,7 +203,7 @@ DatasetControl.Ui
   QuickFind          .Box  .TextField  .CompactButton (.IconButton)
     .Callout         .Popup  .ColumnList (.Description  .Column)  .LikeWarning (.Icon  .Text)
   Pagination         .Button  .PageNumberField (.TextField)
-  PageSizeSwitcher
+  PageSizeSwitcher   .MenuButton  .RecordCount
   EmptyState         .Icon  .Text
   EditColumns        (a group, no component of its own)
     .Panel           .Drawer  .Commands  .Footer (.SaveButton  .CancelButton)
@@ -263,7 +263,8 @@ Pass a `Partial`; omitted slots keep their defaults. A slot `onRender<X>` on par
 | `Notifications` | top | `onRenderGroup`, `onRenderMessageBar({ className, variant: 'single'\|'group'\|'child', level, children, actions?, onDismiss? })`, `onRenderMessage({ html })`, `onRenderToggleButton({ className, isUnfolded })`, `onRenderList(IUiCalloutRenderProps)`. |
 | `EmptyState` | top | `onRender(HTMLAttributes<div>)`, `onRenderIcon({ className })` → `EmptyState.Icon`, `onRenderText({ className, text })` → `EmptyState.Text`. |
 | `Pagination` | top | `onRender`, `onRenderButton({ className, target: 'first'\|'previous'\|'next'\|'last', title, disabled, onMove() })` → `Pagination.Button`, `onRenderPageNumber`, `onRenderPageText`, `onRenderPageCount`; `pageNumberField: { onRender({ className, text, pageNumber, ariaLabel, disabled?, onTextChange(t), onCommit(), onCancel() }) }` → `Pagination.PageNumberField.TextField`. |
-| `PageSizeSwitcher` | top | `onRender(IUiMenuButtonRenderProps)` — one group holding the sizes; default `<MenuButton {...props} />`. |
+| `PageSizeSwitcher` | `menuButton` | `onRender(IUiMenuButtonRenderProps)` — one group holding the sizes; default `<MenuButton {...props} />`. |
+| | `recordCount` | `onRender({ className, text })` — drawn instead of the button with `enablePageSizeChange={false}`. |
 | `UserQueries` | `manageViewsPanel` | `onRender({ className, title, children?, footer, onDismiss() })`, `onRenderCloseButton({ text, onClose() })`; defaults `DatasetControl.UserQueries.Ui.ManageViewsPanel.Drawer/.CloseButton`. |
 | | `manageViews` | `{ datasetControl?: IDatasetControlComponents & { header?, body?, footer?, ribbon?, quickFind?, pagination? }, grid?: IGridComponents }` |
 

@@ -9,8 +9,12 @@ import { DatasetControlUi } from "../../ui";
 export interface IPageSizeSwitcherAdapterProps {
     /** The sizes the menu offers. */
     pageSizes?: number[];
+    /** `false` shows the range as plain text, with no sizes to pick; defaults to `true`. */
+    enablePageSizeChange?: boolean;
+    /** Whether the total follows the range; defaults to `true`. */
+    enableRecordCount?: boolean;
     /** Replacements for the switcher's slots. */
-    components?: Partial<IPageSizeSwitcherComponents>;
+    components?: IPageSizeSwitcherComponents;
 }
 
 /** Which records the page shows, and how many a page holds. */
@@ -24,7 +28,7 @@ export const PageSizeSwitcherAdapter = (props: IPageSizeSwitcherAdapterProps) =>
 
     const getText = (): string => {
         const text = labels.get('pageSizeSwitcher.recordRange', { start: range.first, end: range.last });
-        return range.total === undefined ? text : `${text} ${labels.get('pageSizeSwitcher.recordTotal', { total: range.total })}`;
+        return props.enableRecordCount === false || range.total === undefined ? text : `${text} ${labels.get('pageSizeSwitcher.recordTotal', { total: range.total })}`;
     };
 
     return <DatasetControlUi.PageSizeSwitcher
@@ -32,6 +36,7 @@ export const PageSizeSwitcherAdapter = (props: IPageSizeSwitcherAdapterProps) =>
         title={labels.get('pageSizeSwitcher.pageSizeTooltip')}
         pageSize={pageSizeSwitcher.getPageSize()}
         pageSizes={pageSizeSwitcher.getPageSizes()}
+        canChangePageSize={props.enablePageSizeChange ?? true}
         disabled={pageSizeSwitcher.isLoading()}
         onPageSizeChange={pageSize => pageSizeSwitcher.setPageSize(pageSize)}
         components={props.components} />;

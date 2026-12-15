@@ -57,7 +57,7 @@ const TaskRuntimeProvider = (props: { children: React.ReactNode }) => {
 export const TaskDatasetControl = Object.assign(TaskDatasetControlRoot, {
     /** A menu of the task grid's toggles, such as Show hierarchy. */
     Settings: ControlSettings,
-    /** `DatasetControl.PageSizeSwitcher` showing the task count, always disabled. */
+    /** `DatasetControl.PageSizeSwitcher` showing the task count as text. */
     PageSizeSwitcher,
     /** `DatasetControl.Ribbon`, its items passed through `hooks.ribbonCommandUi`. */
     Ribbon: ControlRibbon,

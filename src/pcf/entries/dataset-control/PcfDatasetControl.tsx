@@ -60,6 +60,7 @@ export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<T
 //the open view's parameters pick the parts
 const PcfDatasetControlParts = (props: { onRenderControl: () => JSX.Element | null }) => {
     const parameters = useDatasetControl().getView()?.parameters ?? {};
+    const isFooterStartShown = parameters.enablePageSizeSwitcher || parameters.enableRecordCount;
     return <>
         <DatasetControl.Header>
             <DatasetControl.Header.Start>
@@ -75,14 +76,14 @@ const PcfDatasetControlParts = (props: { onRenderControl: () => JSX.Element | nu
         <DatasetControl.Body>
             {props.onRenderControl()}
         </DatasetControl.Body>
-        <DatasetControl.Footer>
-            <DatasetControl.Footer.Start>
-                {parameters.enablePageSizeSwitcher && <DatasetControl.PageSizeSwitcher />}
-            </DatasetControl.Footer.Start>
-            <DatasetControl.Footer.End>
-                {parameters.enablePagination && <DatasetControl.Pagination />}
-            </DatasetControl.Footer.End>
-        </DatasetControl.Footer>
+        {(isFooterStartShown || parameters.enablePagination) && <DatasetControl.Footer>
+            {isFooterStartShown && <DatasetControl.Footer.Start>
+                <DatasetControl.PageSizeSwitcher enablePageSizeChange={!!parameters.enablePageSizeSwitcher} enableRecordCount={!!parameters.enableRecordCount} />
+            </DatasetControl.Footer.Start>}
+            {parameters.enablePagination && <DatasetControl.Footer.End>
+                <DatasetControl.Pagination />
+            </DatasetControl.Footer.End>}
+        </DatasetControl.Footer>}
     </>;
 };
 

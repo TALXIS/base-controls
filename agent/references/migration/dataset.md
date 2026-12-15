@@ -110,7 +110,7 @@ Watch: create the provider inside `onLoad` (the control destroys it on reload/un
 | `Grid` (dataset) | `onLoad` returns `{ provider }` |
 | `Height`, `DestroyDatasetOnUnmount` | `DatasetControl.Root` `height`, `destroyProviderOnUnmount` |
 | `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `EnablePagination`, `EnablePageSizeSwitcher` | render `QuickFind`, `Ribbon`, `EditColumns`, `Pagination`, `PageSizeSwitcher` |
-| `EnableRecordCount` | the record range is in `DatasetControl.PageSizeSwitcher` |
+| `EnableRecordCount` | `DatasetControl.PageSizeSwitcher` `enableRecordCount`; `enablePageSizeChange={false}` shows the count without the menu |
 | `EnableEditing`, `EnableAutoSave` | `createEditingModule({ enableAutoSave })` |
 | `EnableSorting`, `EnableFiltering` | `createSortingModule()`, `createFilteringModule()` (off unless added) |
 | `SelectableRows` | `createRowSelectionModule({ mode: 'single' \| 'multiple' })`; `'none'` = leave it out |

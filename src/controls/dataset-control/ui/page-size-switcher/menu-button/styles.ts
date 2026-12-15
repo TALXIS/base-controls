@@ -1,9 +1,9 @@
 import { mergeStyleSets } from "@fluentui/react";
 import { SELECTED_COMMAND_CLASS } from "@ui";
 import { ITheme } from "@theme";
-import { HEADER_PART_HEIGHT } from "../layout";
+import { HEADER_PART_HEIGHT } from "../../layout";
 
-export const getPageSizeSwitcherStyles = (theme: ITheme) => mergeStyleSets({
+export const getMenuButtonStyles = (theme: ITheme) => mergeStyleSets({
     datasetControlPageSizeSwitcher: {
         height: HEADER_PART_HEIGHT,
     },
