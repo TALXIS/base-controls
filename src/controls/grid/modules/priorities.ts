@@ -10,7 +10,7 @@ export const GRID_MODULE_PRIORITY = {
     //its checkbox column is the first column
     rowSelection: module + 20,
     editingSelectionColumn: module + 21,
-    cellSelection: module + 30,
+    cellRangeSelection: module + 30,
     sorting: module + 40,
     filtering: module + 50,
     grouping: module + 60,

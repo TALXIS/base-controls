@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, createCellSelectionModule, createClipboardModule, createEditingModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
 import { createRotaProvider, ROTA_DAYS } from './rota'
 
 const HOURS_NEEDED = 120
@@ -20,7 +20,7 @@ const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: 
     </DatasetControl.Header>
     <DatasetControl.Body>
         <Grid.ClientSide
-            modules={[createEditingModule(), createCellSelectionModule({ handle: { mode: 'fill' } }), createClipboardModule()]}
+            modules={[createEditingModule(), createCellRangeSelectionModule({ handle: { mode: 'fill' } }), createClipboardModule()]}
         />
     </DatasetControl.Body>
     <DatasetControl.Footer>

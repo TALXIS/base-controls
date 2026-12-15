@@ -1,6 +1,6 @@
 import React from 'react'
 import { TextField } from '@fluentui/react'
-import { Grid, createCellSelectionModule, createClipboardModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createCellRangeSelectionModule, createClipboardModule, DatasetControl } from '@talxis/base-controls'
 import { createSalesProvider } from './sales'
 
 const PasteBox = () => {
@@ -11,7 +11,7 @@ const PasteBox = () => {
 const GridExample = () => <>
     <DatasetControl.Root onLoad={async () => ({ provider: createSalesProvider() })}>
         <DatasetControl.Body>
-            <Grid.ClientSide modules={[createCellSelectionModule(), createClipboardModule({ copyHeadersToClipboard: true })]} />
+            <Grid.ClientSide modules={[createCellRangeSelectionModule(), createClipboardModule({ copyHeadersToClipboard: true })]} />
         </DatasetControl.Body>
     </DatasetControl.Root>
     <PasteBox />

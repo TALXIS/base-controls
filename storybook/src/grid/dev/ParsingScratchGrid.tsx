@@ -1,7 +1,7 @@
 import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
-import { createCellSelectionModule, createClipboardModule, createEditingModule, Grid, IGrid, IGridCellParams, IColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/base-controls'
+import { createCellRangeSelectionModule, createClipboardModule, createEditingModule, Grid, IGrid, IGridCellParams, IColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/base-controls'
 import { createFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { COLUMNS, DATE_COLUMN_NAMES, getDataSource, PRIMARY_ID } from './parsingScratchData'
 import { mockTimeZone } from './mockTimeZone'
@@ -111,7 +111,7 @@ const onSetup = (grid: IGrid) => {
 const createModules = (autoSave: boolean): IGridModule[] => [
     createEditingModule({ enableAutoSave: autoSave }),
     createClipboardModule(),
-    createCellSelectionModule(),
+    createCellRangeSelectionModule(),
 ]
 
 export interface IParsingScratchGridProps {

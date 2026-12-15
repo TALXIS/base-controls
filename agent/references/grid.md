@@ -7,7 +7,7 @@
 All from `@talxis/base-controls` unless noted.
 
 - Components: `Grid` (namespace + bare grid), `Grid.ClientSide`, `Grid.ServerSide`, `Grid.Editing.Cell`, `Grid.ValueRenderer`, `Grid.Ui.ValueRenderer.OptionSet`, module cells (see Parts).
-- Module factories: `createClientSideRowModelModule`, `createServerSideRowModelModule`, `createEditingModule`, `createRowSelectionModule`, `createCellSelectionModule`, `createClipboardModule`, `createSortingModule`, `createFilteringModule`, `createGroupingModule`, `createAggregationModule`, `createLicenseModule`.
+- Module factories: `createClientSideRowModelModule`, `createServerSideRowModelModule`, `createEditingModule`, `createRowSelectionModule`, `createCellRangeSelectionModule`, `createClipboardModule`, `createSortingModule`, `createFilteringModule`, `createGroupingModule`, `createAggregationModule`, `createLicenseModule`.
 - React hooks: `useGrid`, `useGridService`, `useGridServices`, `useGridModule`, `useGridCell`, `useGridField`, `useGridColumnHeader`.
 - Constants: `HOOK_PRIORITY`, `GRID_MODULE_PRIORITY`, `RECORD_SAVE_COLUMN_KEY`, `RECORD_LOCK_COLUMN_KEY`, `LOCKED_RECORD_ROW_CLASS`, `SELECTION_COLUMN_KEY`, `GROUP_EXPANSION_COLUMN_KEY`, `DEFAULT_COLUMN_WIDTH` (200).
 - Helpers: `getColumnContext(colDef)`, `listenToGridApi(gridApi, listeners) => remove` (safe after AG Grid is destroyed).
@@ -222,7 +222,7 @@ Group rows and the totals row are records too; hooks and events run for them. `r
 | `createServerSideRowModelModule()` | `rowModel` | yes | Server-side row model (`type: 'serverSide'`). |
 | `createEditingModule({ enableAutoSave? = false })` | `editing` | no | Editors, `oneClickEdit`, save status, locks, paste/fill writes. |
 | `createRowSelectionModule({ mode: 'single' \| 'multiple' })` | `rowSelection` | no | Checkbox column; selection lives on the provider. |
-| `createCellSelectionModule(options?)` | `cellSelection` | yes | Range highlighting; AG Grid `CellSelectionOptions` (`suppressMultiRanges`, `handle: { mode: 'range' \| 'fill', direction? }`, `enableHeaderHighlight`). |
+| `createCellRangeSelectionModule(options?)` | `cellRangeSelection` | yes | Range highlighting; AG Grid `CellSelectionOptions` (`suppressMultiRanges`, `handle: { mode: 'range' \| 'fill', direction? }`, `enableHeaderHighlight`). The fill handle shows only with `editing`, on provider columns of every data type but File, Image, Enum and Object (a later `definitions` hook can set `suppressFillHandle` to hide it on more); no other column is filled: number, currency and duration columns copy one value and continue a series from several, date columns do the same by the step between the dates (Alt swaps: one value counts up, by a day for dates, several repeat), other columns repeat their source cells, and a fill into a column of another type reads the shown text like a paste, skipping cells it does not fit. `handle.setFillValue` replaces this and returns the value itself, not text to parse. |
 | `createClipboardModule(options?)` | `clipboard` | yes | Copy; paste/cut/Delete with editing. `IGridClipboardOptions` = AG Grid's clipboard grid options (`clipboardDelimiter`, `copyHeadersToClipboard`, `suppressClipboardPaste`, `processCellForClipboard`, `processCellFromClipboard`, …). |
 | `createSortingModule({ components? })` | `sorting` | no | Sort section in column menus (Shift = add level), arrow adornment. |
 | `createFilteringModule({ components? })` | `filtering` | no | *Filter By* callout per column, funnel adornment. |
@@ -237,13 +237,13 @@ Without a licence AG Grid logs a console message and watermarks every grid on ho
 
 ### Module instances (`grid.modules.get(name)`, `useGridModule(name)`; types `IGrid<Name>`)
 
-- **editing**: `isEditing(record, col)`, `start(cell)`, `finish(cell)`, `isAutoSaveEnabled()`, `locks`, `events.onEditedCellChanged(previous?, next?)` (`{ recordId, columnName }`).
+- **editing**: `isEditing(record, col)`, `start(cell)`, `finish(cell)`, `isAutoSaveEnabled()`, `parse(text, col)` (text in the user's culture as a value of the column), `locks`, `events.onEditedCellChanged(previous?, next?)` (`{ recordId, columnName }`).
 - **rowSelection**: `getMode()`, `selectRecords(provider, ids)`, `toggleRecord(record)`, `hooks.{selectRecords, selectionState}`. Its click gate is a `columns.addMouseEventSuppressor`, so a column you add is covered too. Selection lives in `provider.getSelectedRecordIds()` / `setSelectedRecordIds(ids)` (bypasses the hooks).
 - **sorting**: `sortColumn(col, descending?, appendToExisting?)`, `clearColumnSorting(col)`, `isSorted(column)`, `isSortedDescending(column)`, `getSorting()`.
 - **filtering**: `openFilter(col, target?)` (target = header element), `closeFilter()`, `isFiltered(column)`, `getColumnFilter(col)`, `removeColumnFilter(col, saveToDataset?)`, `getFiltering()`, `hooks.filterControlParameters`, `events`.
 - **grouping**: `setExpandedLevel(level)`, `getExpandedLevel()`, `getDeepestLevel()` (-1 ungrouped, 0 flat), `toggleColumnGroup(col)`, `toggleGroup(node)`, `isGroupRow(node)`, `isColumnGrouped(column)`, `getGroupedCount(record, col)`.
 - **aggregation**: `addAggregation(col, fn)` (names the alias), `removeAggregation(alias)`, `canAggregateColumn(column)`.
-- **rowModel**: `type`, `refresh()`. **cellSelection**, **clipboard**: nothing public.
+- **rowModel**: `type`, `refresh()`. **cellRangeSelection**, **clipboard**: nothing public.
 
 Grouped columns move first, are pinned and locked; zebra is off while grouped; a group-row checkbox selects the whole group. Grouping and totals are provider state: preset them with `provider.grouping.addGroupBy({ columnName, alias: '<col>_group' })` and `provider.aggregation.addAggregation({ columnName, alias: '<col>_<fn>', aggregationFunction })` after the provider has its columns; ungroup with `provider.grouping.removeGroupBy(alias)`. Totals cover the whole filtered list and saved values; they change after load/save/delete.
 
@@ -253,7 +253,7 @@ Sorting/filtering are provider state too: preset with the provider's sorting/fil
 
 ### Hooks
 
-`IHookPoint<THook>.add(hook, priority = 0) => remove`; ascending priority, then insertion order; a hook mutates its first argument. Every built-in hook runs below 0 (`HOOK_PRIORITY` = `{ core: -3000, module: -2000, extension: -1000 }`), so a hook at the default 0 runs after every module and has the last word: overriding a module needs no priority. Modules add theirs at `GRID_MODULE_PRIORITY`, in the module band in this order: `rowModel`, `editing`, `rowSelection`, `editingSelectionColumn`, `cellSelection`, `sorting`, `filtering`, `grouping`, `aggregation`, `clipboard`. Pass a lower number only to run before one, such as `GRID_MODULE_PRIORITY.grouping - 1`.
+`IHookPoint<THook>.add(hook, priority = 0) => remove`; ascending priority, then insertion order; a hook mutates its first argument. Every built-in hook runs below 0 (`HOOK_PRIORITY` = `{ core: -3000, module: -2000, extension: -1000 }`), so a hook at the default 0 runs after every module and has the last word: overriding a module needs no priority. Modules add theirs at `GRID_MODULE_PRIORITY`, in the module band in this order: `rowModel`, `editing`, `rowSelection`, `editingSelectionColumn`, `cellRangeSelection`, `sorting`, `filtering`, `grouping`, `aggregation`, `clipboard`. Pass a lower number only to run before one, such as `GRID_MODULE_PRIORITY.grouping - 1`.
 
 | Hook point | Signature | Decides |
 |---|---|---|

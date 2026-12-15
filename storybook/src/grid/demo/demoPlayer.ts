@@ -17,6 +17,8 @@ export interface IDemoStep {
     text?: string
     /** How far a drag moves, in pixels. */
     by?: { x: number; y: number }
+    /** The key held down during a drag. */
+    hold?: 'Alt'
     /** How long the caption stays after the action, in milliseconds. */
     pause?: number
 }
@@ -355,21 +357,22 @@ export const playDemo = async (parameters: IDemoPlayParameters) => {
             }
             case 'drag': {
                 const by = step.by ?? { x: 0, y: 0 }
+                const modifiers = { altKey: step.hold === 'Alt' }
                 const restoreCapture = emulatePointerCapture()
                 try {
                     onFrame({ cursor: { ...cursor, pressed: true } })
-                    mouse('pointerdown', cursor, { buttons: 1 })
-                    mouse('mousedown', cursor, { buttons: 1 })
+                    mouse('pointerdown', cursor, { buttons: 1, ...modifiers })
+                    mouse('mousedown', cursor, { buttons: 1, ...modifiers })
                     const start = cursor
                     for (let frame = 1; frame <= 12; frame++) {
                         cursor = { x: start.x + by.x * frame / 12, y: start.y + by.y * frame / 12 }
                         onFrame({ cursor: { ...cursor, pressed: true } })
-                        mouse('pointermove', cursor, { buttons: 1 })
-                        mouse('mousemove', cursor, { buttons: 1 })
+                        mouse('pointermove', cursor, { buttons: 1, ...modifiers })
+                        mouse('mousemove', cursor, { buttons: 1, ...modifiers })
                         await sleep(40, signal)
                     }
-                    mouse('pointerup', cursor)
-                    mouse('mouseup', cursor)
+                    mouse('pointerup', cursor, modifiers)
+                    mouse('mouseup', cursor, modifiers)
                 }
                 finally {
                     restoreCapture()

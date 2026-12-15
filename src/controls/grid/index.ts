@@ -65,6 +65,6 @@ export { createLicenseModule } from './modules/license';
 export type { ILicenseModule, ILicenseModuleParameters } from './modules/license';
 export { createClipboardModule } from './modules/clipboard';
 export type { IClipboardModule, IGridClipboardOptions } from './modules/clipboard';
-export { createCellSelectionModule } from './modules/cell-selection';
-export type { ICellSelectionModule, IGridCellSelectionOptions } from './modules/cell-selection';
+export { createCellRangeSelectionModule } from './modules/cell-range-selection';
+export type { ICellRangeSelectionModule, IGridCellRangeSelectionOptions } from './modules/cell-range-selection';
 export { GRID_MODULE_PRIORITY } from './modules/priorities';

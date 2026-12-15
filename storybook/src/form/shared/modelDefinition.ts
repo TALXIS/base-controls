@@ -1,4 +1,4 @@
-import { DataProvider, DataTypes, IColumn } from "@talxis/base-controls/data"
+import { DataTypes, IColumn } from "@talxis/base-controls/data"
 
 export type TSupportedModelDataType =
     | typeof DataTypes.SingleLineText
@@ -163,11 +163,6 @@ export const modelTypeDefinitions: IModelTypeDefinition[] = [
 ]
 
 export const modelTypeDefinitionMap = new Map(modelTypeDefinitions.map((definition) => [definition.key, definition]))
-
-export const ribbonColumn: IColumn = {
-    name: DataProvider.CONST.RIBBON_BUTTONS_COLUMN_NAME,
-    dataType: DataTypes.SingleLineText,
-}
 
 export const getModelTypeDefinition = (dataType: string | undefined) => {
     return dataType ? modelTypeDefinitionMap.get(dataType as TSupportedModelDataType) : undefined

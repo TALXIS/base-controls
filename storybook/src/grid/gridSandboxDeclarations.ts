@@ -545,16 +545,6 @@ interface ICommand {
     execute(): Promise<void>;
 }
 
-interface IRetrieveRecordCommandOptions {
-    recordIds?: string[];
-    specificCommands?: string[];
-    filterByPriority?: boolean;
-    useNestedFormat?: boolean;
-    refreshAllRules?: boolean;
-    isInline?: boolean;
-    isGrouped?: boolean;
-}
-
 interface IAvailableColumnOptions {
     entityName?: string;
 }
@@ -601,7 +591,6 @@ interface IDataProviderEventListeners {
     onAfterRecordSaved: (result: IRecordSaveOperationResult) => void;
     /** The legacy client API module redraws the cells and headers on it. */
     onRenderRequested: () => void;
-    onRecordCommandsRetrieved: (commands: ICommand[], options?: IRetrieveRecordCommandOptions) => void;
     /** Fired once save() has saved every record. */
     onAfterSaved: (results: IRecordSaveOperationResult[]) => void;
     /** Fired once deleteRecords() has deleted the records. */
@@ -614,7 +603,6 @@ interface IDataProviderInterceptors {
     onOpenDatasetItem: (entityReference: ComponentFramework.EntityReference, context?: IOpenDatasetItemContext) => void;
     /** Resolve success: false with errors to report a failure. */
     onRecordSave: (record: IRecord) => Promise<IRecordSaveOperationResult>;
-    onRetrieveRecordCommand: (options?: IRetrieveRecordCommandOptions) => Promise<ICommand[]>;
     onGetAvailableColumns: (options?: IAvailableColumnOptions) => Promise<IColumn[]>;
     onGetAvailableRelatedColumns: () => Promise<IAvailableRelatedColumn[]>;
     /** Has to return copies of the columns it changes. */
@@ -624,10 +612,8 @@ interface IDataProviderInterceptors {
 interface IDataProviderProperties {
     /** Overridden by the grouping module's type. */
     groupingType: 'flat' | 'nested';
-    autoSave?: boolean;
     isStandalone?: boolean;
     allowAggregationWithoutGrouping?: boolean;
-    inlineRibbonButtonsIds?: Set<string>;
     hasPreviousState?: boolean;
 }
 
@@ -732,7 +718,6 @@ interface IDataProvider extends IEventEmitter<IDataProviderEventListeners> {
     destroy(): void;
     /** Fires onRenderRequested. */
     requestRender(): void;
-    retrieveRecordCommand(options?: IRetrieveRecordCommandOptions): Promise<ICommand[]>;
     aggregation: IAggregation;
     grouping: IGrouping;
     getParentRecordId(): string;
@@ -809,19 +794,7 @@ declare abstract class DataProvider {
         GROUP_PREFIX: string;
         DEFAULT_PAGE_SIZE_SUBGRID: number;
         DEFAULT_PAGE_SIZE_GRID: number;
-        RIBBON_BUTTONS_COLUMN_NAME: string;
-        SAVE_COMMAND_ID: string;
-        DELETE_COMMAND_ID: string;
-        EDIT_COMMAND_ID: string;
-        NEW_COMMAND_ID: string;
-        REFRESH_COMMAND_ID: string;
-        CLEAR_CHANGES_COMMAND_ID: string;
-        POWERAPPS_DATASET_MAX_SELECTED_RECORDS: number;
         CUSTOM_COLUMN_NAME_SUFFIX: string;
-        PLATFORM_COMMAND_IDS: string[];
-        NATIVE_COMMAND_IDS: string[];
-        NATIVE_COMMAND_IDS_SET: Set<string>;
-        PLATFORM_COMMAND_IDS_SET: Set<string>;
     };
     constructor(args: any);
     abstract onRecordSave(record: IRecord): Promise<IRecordSaveOperationResult>;
@@ -1438,7 +1411,7 @@ interface GridOptions<TData = any> {
     suppressDragLeaveHidesColumns?: boolean;
     pinnedTopRowData?: any[];
     pinnedBottomRowData?: any[];
-    cellSelection?: boolean | IGridCellSelectionOptions;
+    cellSelection?: boolean | IGridCellRangeSelectionOptions;
     activeOverlay?: any;
     suppressOverlays?: ('loading' | 'noRows' | 'noMatchingRows' | 'exporting')[];
     theme?: AgGridTheme | 'legacy';
@@ -2288,7 +2261,7 @@ interface IModuleLoadParameters {
 interface IGridModuleMap {
     rowModel: any;
     rowSelection: any;
-    cellSelection: any;
+    cellRangeSelection: any;
     clipboard: any;
     editing: any;
     sorting: any;
@@ -2330,7 +2303,7 @@ declare const GRID_MODULE_PRIORITY: {
     readonly editing: -1985;
     readonly rowSelection: -1980;
     readonly editingSelectionColumn: -1979;
-    readonly cellSelection: -1970;
+    readonly cellRangeSelection: -1970;
     readonly sorting: -1960;
     readonly filtering: -1950;
     readonly grouping: -1940;
@@ -2891,7 +2864,7 @@ interface IRowSelectionModuleParameters {
     mode: 'single' | 'multiple';
 }
 
-interface IGridCellSelectionOptions {
+interface IGridCellRangeSelectionOptions {
     suppressMultiRanges?: boolean;
     /** The fill handle does not change records. */
     handle?: { mode: 'range' } | { mode: 'fill'; direction?: 'x' | 'y' | 'xy'; suppressClearOnFillReduction?: boolean };
@@ -3211,7 +3184,7 @@ declare function createLicenseModule(options: ILicenseModuleParameters): IGridMo
 /** Lets rows be selected from a checkbox column. */
 declare function createRowSelectionModule(options: IRowSelectionModuleParameters): IGridModule;
 /** An AG Grid Enterprise module for highlighting ranges of cells. */
-declare function createCellSelectionModule(options?: IGridCellSelectionOptions): IGridModule;
+declare function createCellRangeSelectionModule(options?: IGridCellRangeSelectionOptions): IGridModule;
 /** AG Grid Enterprise copying, with no paste into records. */
 declare function createClipboardModule(options?: IGridClipboardOptions): IGridModule;
 /** Lets the cells be edited, and saves each edit with enableAutoSave. */

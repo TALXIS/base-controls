@@ -70,7 +70,6 @@ ReactDOM.render(<App><Order /></App>, document.getElementById('root'))
 |---|---|---|---|
 | `new MemoryDataProvider(options)` | An array (`dataSource`) | In the browser | Back into the array |
 | `new FetchXmlDataProvider({ fetchXml, loadAllRecords?, formatting? })` | A Dataverse table via FetchXML; needs `window.Xrm` (model-driven app or PCF) | Dataverse | Dataverse |
-| `PowerAppsDatasetProvider` | A PCF `Dataset` binding (`{ onGetContext }`); used by the PCF entries | Host | Dataverse |
 | `class X extends MemoryDataProvider` | Array, override `onRecordSave` etc. for your API | Browser | Your API |
 | `class X extends DataProvider` | Your API, implement every abstract member | Your API | Your API |
 
@@ -180,7 +179,6 @@ Metadata defaults filled in when you leave them out: editable (`IsValidForUpdate
 | `onBeforeRecordSaved` / `onAfterRecordSaved` | `(record) => void` / `(result: IRecordSaveOperationResult) => void` |
 | `onAfterSaved` | `(results: IRecordSaveOperationResult[]) => void` |
 | `onAfterRecordsDeleted` | `(results: IRecordDeleteOperationResult[]) => void` |
-| `onRecordCommandsRetrieved` | `(commands: ICommand[], options?) => void` |
 | `onRenderRequested`, `onNestedProviderPagingLimitReached`, `onDestroyed` | `() => void` |
 
 Load order: `onBeforeFirstDataLoaded` (first only) → `onLoading(true)` → `onBeforeNewDataLoaded` (records and their changes dropped) → `getDataAsync` → `onRecordLoaded` per row → `onLoading(false)` → `onFirstDataLoaded` (first only) → `onNewDataLoaded`.
@@ -198,7 +196,6 @@ Load order: `onBeforeFirstDataLoaded` (first only) → `onLoading(true)` → `on
 | `onRecordRawDataUpdate` | `(recordId, rawData) => void` |
 | `onIsRecordActive` | `(recordId) => boolean` (inactive = read-only) |
 | `onOpenDatasetItem` | `(entityReference, context?) => void` |
-| `onRetrieveRecordCommand` | `(defaultAction, options?) => Promise<ICommand[]>` |
 | `onGetQuickFindColumns` | `() => IColumn[]` |
 | `onBulkEdit` | `(records) => Promise<boolean>` |
 | `onGetAvailableColumns` | `(options?) => Promise<IColumn[]>` |
@@ -257,7 +254,6 @@ class ServerProvider extends DataProvider {
     public getDataSync(): IRetrievedData { throw new Error('Not supported.') }
     public async onPreload() { }
     public onGetQuickFindColumns() { return this.getColumns().filter(column => column.isPrimary) }
-    public async onRetrieveRecordCommand(defaultAction: any, options?: any) { return defaultAction(options) }
     public onIsRecordActive() { return true }
     public onOpenDatasetItem() { }
     public async onGetAvailableColumns() { return this.getColumns() }

@@ -1,4 +1,4 @@
-import { createCellSelectionModule, createClipboardModule, createEditingModule, IGridModule } from '@talxis/base-controls'
+import { createCellRangeSelectionModule, createClipboardModule, createEditingModule, IGridModule } from '@talxis/base-controls'
 import type { IFeature } from './features'
 
 //a little roomier than Excel's 20 pixels
@@ -20,7 +20,8 @@ export const SPREADSHEET: { [feature: string]: IFeature } = {
     editing: ({ switches }) => ({
         modules: [createEditingModule({ enableAutoSave: !!switches.autoSave }), recurringSwitch],
     }),
-    cellSelection: () => ({ modules: [createCellSelectionModule()] }),
+    //the Fill handle switch is the cell selection module's handle option
+    cellRangeSelection: ({ switches }) => ({ modules: [createCellRangeSelectionModule(switches.fillHandle ? { handle: { mode: 'fill' } } : undefined)] }),
     clipboard: () => ({ modules: [createClipboardModule()] }),
     compactRows: () => ({ rowHeight: COMPACT_ROW_HEIGHT }),
 }

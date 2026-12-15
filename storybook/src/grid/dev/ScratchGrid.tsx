@@ -1,7 +1,7 @@
 import React from 'react'
 import { CommandBarButton, css, Icon, keyframes, mergeStyleSets, PrimaryButton, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
-import { getTextColorForBackground, IGridModule, createCellSelectionModule, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, Callout, Grid, GridValidationHook, IColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
+import { getTextColorForBackground, IGridModule, createCellRangeSelectionModule, createClipboardModule, createEditingModule, createRowSelectionModule, createFilteringModule, createSortingModule, createAggregationModule, createGroupingModule, Callout, Grid, GridValidationHook, IColumns, IGridCellParams, DatasetControl } from '@talxis/base-controls'
 import { DataTypes, IAddControlNotificationOptions, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
 import { COLUMNS, DEFAULT_ROW_COUNT, getDataSource, PRIMARY_ID } from './scratchGridData'
 
@@ -376,7 +376,7 @@ const changeScratchColumns = (columnDefs: ColDef<IRecord>[], columns: IColumns) 
 export interface IScratchGridProps {
     rowModel: 'clientSide' | 'serverSide'
     clipboard: boolean
-    cellSelection: boolean
+    cellRangeSelection: boolean
     enableEditing: boolean
     /** How tall a row is, in pixels. */
     rowHeight?: number
@@ -468,11 +468,11 @@ export const ScratchGrid = (props: IScratchGridProps) => {
     const [mountCount, setMountCount] = React.useState(0)
 
     //remounted on every change: modules are read once, which is the contract this story holds to
-    const key = `${mountCount}-${props.rowModel}-${props.enableEditing}-${props.enableAutoSave}-${props.clipboard}-${props.cellSelection}-${props.selectableRows}-${props.sorting}-${props.filtering}-${props.grouping}-${props.aggregation}-${props.heatmap}`
+    const key = `${mountCount}-${props.rowModel}-${props.enableEditing}-${props.enableAutoSave}-${props.clipboard}-${props.cellRangeSelection}-${props.selectableRows}-${props.sorting}-${props.filtering}-${props.grouping}-${props.aggregation}-${props.heatmap}`
     const modules = React.useMemo<IGridModule[]>(() => [
         ...(props.enableEditing ? [createEditingModule({ enableAutoSave: props.enableAutoSave })] : []),
         ...(props.clipboard ? [createClipboardModule()] : []),
-        ...(props.cellSelection ? [createCellSelectionModule()] : []),
+        ...(props.cellRangeSelection ? [createCellRangeSelectionModule()] : []),
         ...(props.selectableRows === 'none' ? [] : [createRowSelectionModule({ mode: props.selectableRows })]),
         ...(props.sorting ? [createSortingModule()] : []),
         ...(props.filtering ? [createFilteringModule()] : []),

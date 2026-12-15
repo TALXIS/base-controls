@@ -2,23 +2,23 @@ import { CellSelectionOptions } from "ag-grid-community";
 import { CellSelectionModule } from "ag-grid-enterprise";
 import { IRecord } from "@talxis/client-libraries";
 import { IGridModule } from "../../interfaces";
-import { CellSelection } from "./CellSelection";
+import { CellRangeSelection } from "./CellRangeSelection";
 
 /** The cell-range options AG Grid takes, as a caller may set them. */
-export type IGridCellSelectionOptions = CellSelectionOptions<IRecord>;
+export type IGridCellRangeSelectionOptions = CellSelectionOptions<IRecord>;
 
-export interface ICellSelectionModule extends IGridModule<'cellSelection'> { }
+export interface ICellRangeSelectionModule extends IGridModule<'cellRangeSelection'> { }
 
 declare module "../../interfaces" {
     interface IGridModuleMap {
         /** Highlighting cells by dragging across them. */
-        cellSelection: CellSelection;
+        cellRangeSelection: CellRangeSelection;
     }
 }
 
 /** Builds the module that lets cells be highlighted by dragging across them. */
-export const createCellSelectionModule = (options?: IGridCellSelectionOptions): ICellSelectionModule => ({
-    name: 'cellSelection',
+export const createCellRangeSelectionModule = (options?: IGridCellRangeSelectionOptions): ICellRangeSelectionModule => ({
+    name: 'cellRangeSelection',
     agGridModules: [CellSelectionModule],
-    onLoad: grid => new CellSelection({ grid, options }),
+    onLoad: grid => new CellRangeSelection({ grid, options }),
 });

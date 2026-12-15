@@ -132,14 +132,14 @@ step. Steps are `{ say, do, target, text, by, pause }`, typed in `grid/demo/demo
   `field:<label>`, `text:<visible text>` (also found in menus and callouts outside the preview), or a CSS
   selector. Prefer the named forms; a selector is the last resort.
 - Actions: `click`, `doubleClick`, `hover`, `type` (replaces the focused input's text), `press` (a key with
-  modifiers, such as `Control+C` or `Shift+ArrowDown`), `drag` (by `{ x, y }` pixels) and `show`.
+  modifiers, such as `Control+C` or `Shift+ArrowDown`), `drag` (by `{ x, y }` pixels, with `hold: 'Alt'` to keep Alt down) and `show`.
 - Dates in example data are relative to today, so a target worked out from a date works on any day.
 
 ### What the player cannot do
 
 Write around these; never caption something the demo does not show.
 
-- No right-click, and no click or drag with a key held: drawing a task with Alt, or a bar's context menu.
+- No right-click, so no bar's context menu, and no click with a key held.
 - No answer to a native `window.confirm`, `prompt` or `alert`; the library uses them for checklist delete, the
   unsaved-changes guard, naming a saved view and ribbon errors.
 - No CSS `:hover`: a button that appears only on hover cannot be clicked.

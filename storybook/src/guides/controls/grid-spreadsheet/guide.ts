@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Work like a spreadsheet',
     lead: 'Select, copy, paste and fill blocks of cells, and type straight into a cell.',
     iconName: 'ExcelDocument',
-    imports: "import { Grid, createCellSelectionModule, createClipboardModule, createEditingModule } from '@talxis/base-controls'",
+    imports: "import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule } from '@talxis/base-controls'",
     knowledge: ['grid', 'extension-model'],
     usedIn: ['Sales pipeline'],
     sections: [
@@ -44,6 +44,23 @@ export const guide: IGuideDefinition = {
                 ],
             },
             suggestions: ['Let the handle fill only downwards', 'Stop a fill that takes a day past 10 hours'],
+        },
+        {
+            title: 'Continue a series',
+            text: 'Numbers and dates carry on by their own step. Alt (Option on a Mac) counts up from one cell.',
+            example: 'series',
+            demo: {
+                steps: [
+                    { say: 'Two deliveries are planned, a week apart. Select their dates, bags and drivers.', do: 'click', target: 'cell:Week 1/delivery', pause: 500 },
+                    { say: 'Two deliveries are planned, a week apart. Select their dates, bags and drivers.', do: 'press', text: 'Shift+ArrowRight', pause: 300 },
+                    { say: 'Two deliveries are planned, a week apart. Select their dates, bags and drivers.', do: 'press', text: 'Shift+ArrowRight', pause: 300 },
+                    { say: 'Two deliveries are planned, a week apart. Select their dates, bags and drivers.', do: 'press', text: 'Shift+ArrowDown', pause: 900 },
+                    { say: 'Drag the corner down: a delivery every week, five more bags each time, drivers in turn.', do: 'drag', target: '.ag-fill-handle', by: { x: 0, y: 240 }, pause: 2800 },
+                    { say: 'Only the first order has a number.', do: 'click', target: 'cell:Week 1/order', pause: 900 },
+                    { say: 'Hold Alt and drag: the numbers count up from 101.', do: 'drag', target: '.ag-fill-handle', by: { x: 0, y: 282 }, hold: 'Alt', pause: 2600 },
+                ],
+            },
+            suggestions: ['Let the handle fill only downwards', 'Copy the last value instead of continuing a series'],
         },
         {
             title: 'Type straight into a cell',

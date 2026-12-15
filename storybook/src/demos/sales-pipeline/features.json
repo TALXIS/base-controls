@@ -34,10 +34,16 @@
           ]
         },
         {
-          "key": "cellSelection",
+          "key": "cellRangeSelection",
           "isEnterprise": true,
           "label": "Cell ranges",
           "hint": "Drag across a block of cells to highlight it, as in a spreadsheet."
+        },
+        {
+          "key": "fillHandle",
+          "isEnterprise": true,
+          "label": "Fill handle",
+          "hint": "Turn on Editing and Cell ranges too, then drag the corner of a cell down to copy it. Two Close dates carry on by the days between them, and holding Alt (Option on a Mac) counts up from one."
         },
         {
           "key": "clipboard",
@@ -160,7 +166,8 @@
         "editing",
         "autoSave",
         "rowSelection",
-        "cellSelection",
+        "cellRangeSelection",
+        "fillHandle",
         "clipboard",
         "sorting",
         "filtering",
@@ -192,10 +199,11 @@
       "key": "sheet",
       "label": "Spreadsheet",
       "iconName": "Table",
-      "description": "Edit in place, highlight ranges and copy them out.",
+      "description": "Edit in place, copy and paste ranges, and drag a corner to fill.",
       "features": [
         "editing",
-        "cellSelection",
+        "cellRangeSelection",
+        "fillHandle",
         "clipboard",
         "sorting",
         "compactRows"
@@ -237,7 +245,8 @@
     "editing": true,
     "autoSave": true,
     "rowSelection": "multiple",
-    "cellSelection": true,
+    "cellRangeSelection": true,
+    "fillHandle": true,
     "clipboard": true,
     "sorting": true,
     "filtering": true,
