@@ -1,9 +1,9 @@
 import React from 'react'
-import { IPersonaStyleProps, IPersonaStyles, Persona, PersonaSize } from '@fluentui/react'
+import { Persona, PersonaSize } from '@fluentui/react'
 import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 
-const getPersonaStyles = ({ theme }: IPersonaStyleProps): Partial<IPersonaStyles> => ({
+const getPersonaStyles: React.ComponentProps<typeof Persona>['styles'] = ({ theme }) => ({
     secondaryText: { color: theme.semanticColors.bodyText },
     tertiaryText: { color: theme.semanticColors.bodyText },
 })

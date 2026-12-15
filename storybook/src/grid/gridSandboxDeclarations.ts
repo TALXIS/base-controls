@@ -5123,6 +5123,18 @@ interface IGantt extends IRuntime {
     render(): void;
 }
 
+/** The instances Gantt modules provide, by name; extend it for a module of your own. */
+interface IGanttModuleMap {
+    library: any;
+    markers: any;
+    nonWorkingDays: any;
+    barDragging: any;
+    taskTooltip: any;
+    taskSelection: any;
+    links: any;
+    taskDrawing: any;
+}
+
 interface IGanttModule<TName extends string = string> {
     name: string;
     /** Lower loads first; modules of the same priority load at the same time. Defaults to 0. */
@@ -7038,21 +7050,41 @@ interface IDatasetControlPaginationAdapterProps {
     components?: Partial<IDatasetControlPaginationComponents>;
 }
 
-/** What the page size switcher is handed. */
-type IDatasetControlPageSizeSwitcherRenderProps = IUiMenuButtonRenderProps;
+/** The replaceable pieces of the page size menu button. */
+interface IDatasetControlPageSizeSwitcherMenuButtonComponents {
+    /** The button; its one group holds the page sizes. */
+    onRender: (props: IUiMenuButtonRenderProps) => JSX.Element | null;
+}
+
+/** What the record count is handed. */
+interface IDatasetControlRecordCountRenderProps {
+    className: string;
+    text: string;
+}
+
+/** The replaceable pieces of the record count. */
+interface IDatasetControlRecordCountComponents {
+    onRender: (props: IDatasetControlRecordCountRenderProps) => JSX.Element | null;
+}
 
 /** The replaceable pieces of the page size switcher. */
 interface IDatasetControlPageSizeSwitcherComponents {
-    /** The menu button; its one group holds the page sizes. */
-    onRender: (props: IDatasetControlPageSizeSwitcherRenderProps) => JSX.Element | null;
+    /** The slots of the button drawn while the page size can be changed. */
+    menuButton?: Partial<IDatasetControlPageSizeSwitcherMenuButtonComponents>;
+    /** The slots of the text drawn while it cannot. */
+    recordCount?: Partial<IDatasetControlRecordCountComponents>;
 }
 
 /** Props for \`DatasetControl.PageSizeSwitcher\`. */
 interface IDatasetControlPageSizeSwitcherAdapterProps {
     /** The sizes the menu offers. */
     pageSizes?: number[];
+    /** \`false\` shows the range as plain text, with no sizes to pick; defaults to \`true\`. */
+    enablePageSizeChange?: boolean;
+    /** Whether the total follows the range; defaults to \`true\`. */
+    enableRecordCount?: boolean;
     /** Replacements for the switcher's slots. */
-    components?: Partial<IDatasetControlPageSizeSwitcherComponents>;
+    components?: IDatasetControlPageSizeSwitcherComponents;
 }
 
 /** What the empty state's icon is handed. */
@@ -7643,8 +7675,10 @@ interface IDatasetControlUiPageSizeSwitcherProps {
     disabled?: boolean;
     /** Called with the size the user picked. */
     onPageSizeChange: (pageSize: number) => void;
+    /** Whether the text opens the menu; defaults to \`true\`. */
+    canChangePageSize?: boolean;
     /** Replacements for its slots. */
-    components?: Partial<IDatasetControlPageSizeSwitcherComponents>;
+    components?: IDatasetControlPageSizeSwitcherComponents;
 }
 
 /** Props for the empty state, as plain UI. */
@@ -11124,8 +11158,11 @@ interface IDatasetControlUi {
     QuickFind: ((props: IDatasetControlUiQuickFindProps) => JSX.Element | null) & IDatasetControlUiQuickFindParts;
     /** The page buttons, with the pieces its slots draw. */
     Pagination: ((props: IDatasetControlUiPaginationProps) => JSX.Element | null) & IDatasetControlUiPaginationParts;
-    /** The record range and the page size menu. */
-    PageSizeSwitcher: (props: IDatasetControlUiPageSizeSwitcherProps) => JSX.Element | null;
+    /** The record range, opening a menu of page sizes when they can be changed. */
+    PageSizeSwitcher: ((props: IDatasetControlUiPageSizeSwitcherProps) => JSX.Element) & {
+        MenuButton: (props: Omit<IDatasetControlUiPageSizeSwitcherProps, 'canChangePageSize' | 'components'> & { components?: Partial<IDatasetControlPageSizeSwitcherMenuButtonComponents> }) => JSX.Element | null;
+        RecordCount: (props: { text: string; components?: Partial<IDatasetControlRecordCountComponents> }) => JSX.Element | null;
+    };
     /** The empty state, with the pieces its slots draw. */
     EmptyState: ((props: IDatasetControlUiEmptyStateProps) => JSX.Element | null) & IDatasetControlUiEmptyStateParts;
     /** The column editor's pieces. */

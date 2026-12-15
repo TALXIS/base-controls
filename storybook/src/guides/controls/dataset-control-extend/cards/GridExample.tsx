@@ -1,5 +1,5 @@
 import React from 'react'
-import { DocumentCard, DocumentCardDetails, IPersonaStyleProps, IPersonaStyles, mergeStyleSets, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
+import { DocumentCard, DocumentCardDetails, mergeStyleSets, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
 import { DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
 import { createEmployeesProvider } from './employees'
 
@@ -16,7 +16,7 @@ const styles = mergeStyleSets({
     },
 })
 
-const getPersonaStyles = ({ theme }: IPersonaStyleProps): Partial<IPersonaStyles> => ({
+const getPersonaStyles: React.ComponentProps<typeof Persona>['styles'] = ({ theme }) => ({
     secondaryText: { color: theme.semanticColors.bodyText },
 })
 
