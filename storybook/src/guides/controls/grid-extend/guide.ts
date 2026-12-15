@@ -46,7 +46,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'A cell drawn your own way',
-            text: 'Compose a column\'s cell from the grid\'s parts and draw its value yourself: editing, checks and commands stay the grid\'s.',
+            text: 'Draw a column\'s value yourself inside the grid\'s cell parts, and editing and checks still work.',
             example: 'progress-cell',
             demo: {
                 highlights: [{ target: 'cell:Mobile banking app/progress', label: 'Your own cell' }],

@@ -57,5 +57,22 @@ export const guide: IGuideDefinition = {
             },
             suggestions: ['Start with 10 orders a page', 'Offer 50 orders a page as well'],
         },
+        {
+            title: 'A count without a pager',
+            text: 'Leave the pager out and fix the page size: the footer keeps a count that follows the search.',
+            example: 'footer',
+            demo: {
+                steps: [
+                    { say: 'The third floor closes for a refit. How many rooms go with it?', do: 'click', target: 'input[placeholder^="Search"]', pause: 200 },
+                    { say: 'The third floor closes for a refit. How many rooms go with it?', do: 'type', text: 'Floor 3', pause: 200 },
+                    { say: 'The third floor closes for a refit. How many rooms go with it?', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'Four, the footer says. Plain text: no pager, no page size to pick.', do: 'show', target: 'text:1 - 4 of 4', pause: 2400 },
+                    { say: 'Clear the search: the count is back to all twelve rooms.', do: 'type', text: '', pause: 200 },
+                    { say: 'Clear the search: the count is back to all twelve rooms.', do: 'press', text: 'Enter', pause: 1200 },
+                    { say: 'Clear the search: the count is back to all twelve rooms.', do: 'show', target: 'text:1 - 12 of 12', pause: 2000 },
+                ],
+            },
+            suggestions: ['Hide the total and show only the range', 'Add a pager and five rooms a page'],
+        },
     ],
 }

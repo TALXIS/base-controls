@@ -28,8 +28,8 @@ Data questions (where records come from, how they save, how a value is typed, fo
 
 | To build | Use | Read |
 |---|---|---|
-| A list of records with views, search, paging, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` |
-| An editable table: sorting, filtering, grouping, totals, selection, copy | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules | `grid.md` |
+| A list of records with views, search, paging and a record count, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` |
+| An editable table: sorting, filtering, grouping, totals, row selection, cell ranges with a fill handle, copy and paste | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules (`createCellRangeSelectionModule`, `createClipboardModule` for ranges and the clipboard) | `grid.md` |
 | Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid` + `TaskGantt` | `task-grid.md`, `gantt.md` |
 | A to-do list | `Checklist` inside a `DatasetControl` | `checklist.md` |
 | One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |

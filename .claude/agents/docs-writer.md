@@ -46,8 +46,8 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 - Code may import `@talxis/base-controls`, `@talxis/base-controls/data`,
   `@fluentui/react` and the few other packages `GridLivePreview` maps. Data types and providers come from
   `@talxis/base-controls/data`, never `@talxis/client-libraries`.
-- Storybook's own source, such as an introduction tile, is bundled by Vite, which has no `…/gantt` alias:
-  import `@talxis/base-controls/controls/task-grid/gantt` there.
+- `TaskGantt` and the Gantt modules are exported from the root `@talxis/base-controls`; there is no `…/gantt`
+  entry.
 - Every story is wrapped in `App` with the light or dark theme. A guide example that shows how to start an app
   wraps itself in `App` too, because that is the setup consumers should copy.
 - Code that mentions `SANDBOX_FRAME_SCRIPTS` runs inside an isolated frame, one frame at a time on a page.
@@ -105,8 +105,8 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 - Custom UI starts from what the control draws. Call a slot's exported default (`<Part>Components.onRender`,
   the grid's `defaultRender`, a field's `onOverrideComponentProps`) with changed props, wrap it, or leave it
   out; replace a slot only when the piece must look like something else entirely. A piece the control has
-  no slot for, such as a new cell, is composed from the widget's adapters (`Grid.Cell.Root > Theme >
-  Container > Loading > Control`), never from raw markup or AG Grid params. See
+  no slot for, such as a new cell, is composed from the widget's adapters (`Grid.Cell.Root >
+  Loading > Control`), never from raw markup or AG Grid params. See
   `agent/references/extension-model.md`.
 - Follow the comment rules in `CLAUDE.md`: few comments, one line each, no change narration.
 - Give an element a demo needs to reach an `id` or a label, rather than a deep selector.
@@ -114,7 +114,7 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 ## Demos
 
 A demo plays only when the reader presses Play demo. It moves a cursor over the live example and captions each
-step. Steps are `{ say, do, target, text, by, pause }`, typed in `grid/demo/demoPlayer.ts`.
+step. Steps are `{ say, do, target, text, by, hold, pause }`, typed in `grid/demo/demoPlayer.ts`.
 
 ### A demo tells a story
 

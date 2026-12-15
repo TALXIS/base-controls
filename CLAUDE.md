@@ -110,7 +110,7 @@ If not, delete it.
 | `ui` | UI that takes only props, shared by more than one widget |
 | `fields` | Field controls and the nested control renderer |
 | `data` | Data provider context |
-| `controls` | Widgets: `ribbon` → `dataset-control` → `grid` → `checklist`/`task-grid`; `form`, `map`, `isolated-frame` |
+| `controls` | Widgets: `runtime-host` → `ribbon` → `dataset-control` → `grid` → `checklist`/`task-grid`; `form`, `form-v2`, `map`, `isolated-frame` |
 | `pcf/entries` | PCF entry points that render the controls from a PCF's `init`/`updateView` |
 | `labels/sets` | Every part's label sets gathered (`BASE_CONTROLS_LABEL_SETS`, `CZECH_LABELS`); the top layer |
 
@@ -136,9 +136,9 @@ If not, delete it.
 | `adapters/<part>/` | The part's adapter, which renders its UI, beside the runtime class of that part |
 | `ui/<part>/` | `<Part>.tsx`, `styles.ts`, `components.tsx` |
 | `modules/<module>/` | The same split, without `runtime/`: the module's classes and factory sit at its root |
+| `labels/` | `en.ts` defines the labels, one file per translation (`cs.ts`), `index.ts` exports them |
 
 - An adapter's `index.ts` exports only what was public; runtime code imports a part's class by its file.
-| `labels/` | `en.ts` defines the labels, one file per translation (`cs.ts`), `index.ts` exports them |
 
 Every folder with labels keeps them in a `labels/` folder, never as loose files.
 
@@ -190,7 +190,7 @@ One meaning per word, one word per meaning. A new name follows these tables; an 
 | What a slot is handed | `I<Component>RenderProps`, `props` |
 | Any other input bag: constructor, factory, hook arguments, control inputs | `I<Thing>Parameters`, `parameters` |
 | `Options` | Only Dataverse option sets and AG Grid's `GridOptions` |
-| `Settings` | Only a runtime's resolved flags (`IGridSettings`) |
+| `Settings` | Only a runtime's resolved flags (the grid's `ISettings`) |
 | `Config` | Only dhtmlx's `gantt.config` |
 | `Params` | Only AG Grid's own `…Params` and types that extend them (`IGridCellParams`) |
 
@@ -313,7 +313,7 @@ export * from './ComponentName';
 ### Slot props
 
 A slot draws from its props alone: a replacement must be able to render everything without the component's
-scope. Follow `ui/pagination/page-number-field`.
+scope. Follow `controls/dataset-control/ui/pagination/page-number-field`.
 
 - Type what a slot is handed as `I<Component>RenderProps`, declared in `components.tsx` beside the slot.
 - Hand it the look as one `className`, the data to show, and the current state's values (`text`, `disabled`).
