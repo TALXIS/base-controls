@@ -5,7 +5,7 @@ documents carry no status, so this is the one document that describes the code a
 
 Each row links the rule it misses, or a row under "How Dataverse does it" in a topic, and doesn't repeat it. The Code
 column says what the code does instead.
-[CN-23 to CN-27](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#documents) are the rules
+[CN-24 to CN-28](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#documents) are the rules
 for this file.
 
 The code was read, not run, on the branch `users/dominik.brych/grid-gantt` at `f87107d` and on the TALXIS host as
@@ -30,7 +30,7 @@ deployed. That branch becomes the next major npm package version.
 |---|---|---|
 | GF201 | [FRN-4](design/rendering/renderers.md#frn-4) | `XrmForm` picks the control by the attribute type. The `classid` is parsed and not used |
 | GF202 | [FRN-4](design/rendering/renderers.md#frn-4): a cell without an attribute | A subgrid, a quick view or a web resource shows a fixed bar |
-| GF203 | [FRN-1](design/rendering/renderers.md#frn-1): header, footer, events, script libraries, form selection | Not drawn, not run |
+| GF203 | [FRN-1](design/rendering/renderers.md#frn-1): header, footer, events, script libraries; [FRN-7](design/rendering/renderers.md#frn-7): form selection | Not drawn, not run |
 | GF204 | [FRN-1](design/rendering/renderers.md#frn-1): views from saved queries | Views are handed in as objects by a callback. No composite takes a saved query |
 | GF205 | [FRN-1](design/rendering/renderers.md#frn-1): commands | `Ribbon` takes commands from a callback |
 | GF206 | [FRN-1](design/rendering/renderers.md#frn-1): navigation from the sitemap, the shell from the app module | None in this repository |
@@ -62,7 +62,7 @@ deployed. That branch becomes the next major npm package version.
 | GF401 | [FDP-2](design/data/data-providers.md#fdp-2) | Two metadata providers: one over the Client API of Unified Interface, one over a composed service of the TALXIS host. Neither uses the metadata API directly |
 | GF402 | [FHS-4](design/hosting/host-services.md#fhs-4) | One seam exists in the newer strategies (`IDataverseTransport`); the rest calls `Xrm.WebApi` or `context.webAPI` directly |
 | GF403 | [FDP-4](design/data/data-providers.md#fdp-4) | No mechanism |
-| GF404 | [FHS-5](design/hosting/host-services.md#fhs-5), [FDP-1](design/data/data-providers.md#fdp-1), [FNP-8](design/structure/npm-package.md#fnp-8) | Records travel in the Web API's shape with its annotations (`IRawRecord`), entity metadata in the Xrm shape, views as FetchXML text. Composites read the context of the code component contract directly |
+| GF404 | [FHS-5](design/hosting/host-services.md#fhs-5), [FDP-1](design/data/data-providers.md#fdp-1) | Records travel in the Web API's shape with its annotations (`IRawRecord`), entity metadata in the Xrm shape, views as FetchXML text. Composites read the context of the code component contract directly |
 | GF405 | [FHS-6](design/hosting/host-services.md#fhs-6) | The context of the code component contract is the interface of the host services; no interface lies beneath it |
 | GF406 | [FDP-11](design/data/data-providers.md#fdp-11) | No kernel runs in the browser. Checked on `master` at `5580759` |
 | GF407 | [FDP-12](design/data/data-providers.md#fdp-12) | `UserSettings` in `src/utils/adapters/xrm` gives no user id and no security roles. Checked on `master` at `5580759` |

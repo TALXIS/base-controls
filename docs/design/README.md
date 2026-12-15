@@ -4,7 +4,7 @@ The frontend's design documents describe where the frontend will end up. The cod
 every pull request checks the change against their rules ([Review](review.md)).
 
 Each topic answers one question under the headings of
-[CN-29](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-29). Each rule has an anchor
+[CN-30](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-30). Each rule has an anchor
 that a review comment cites, such as [FPR-1](principles.md#fpr-1).
 
 The documents describe the target, never the code as it is. What the code still lacks is in [Gaps](../gaps.md), and the

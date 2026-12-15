@@ -8,7 +8,7 @@ The roadmap carries no dates and no status. What the code still lacks is in [Gap
 flight is in the issue tracker.
 
 Each milestone starts with a thin slice
-([CN-22](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-22)).
+([CN-23](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-23)).
 
 Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on, and can overlap.
 
@@ -58,8 +58,8 @@ global variables.
 ## 4. Any back end
 
 The same workload runs against Dataverse and against the backend, and a running screen follows changes of metadata.
-Needs the data API of TALXIS/backend (its milestone 2), the kernel's change feed (kernel milestone 3, Feedback on edit)
-and metadata snapshots (kernel milestone 6, Metadata as a service).
+Needs the data API of TALXIS/backend (its milestone 2). From the kernel it needs the change feed (kernel milestone 3,
+Feedback on edit) and metadata snapshots (kernel milestone 6, Metadata as a service).
 
 | Topic | Part this milestone adds |
 |---|---|

@@ -36,14 +36,9 @@ Interface, the tiers from composites down run as controls, inside a shell and ho
 ### The test harness
 
 The test harness is not a host. It runs UI components in tests over the host services of this repository and the
-in-memory data provider and metadata provider. It has no shell, no pages and no back end
-([testing](../structure/testing.md)). The Power Platform CLI has a test harness of the same kind for code components
-(FH02).
-
-Open: whether a control written for the Client API gets its calls to `Xrm.WebApi` and `context.webAPI` answered in the
-test harness from recordings that the transport replays, or fails them with an error that names the call
-([FHS-8](host-services.md#fhs-8)). The frontend has no evaluator of FetchXML or OData to answer them
-([FDP-8](../data/data-providers.md#fdp-8)).
+in-memory data provider and metadata provider. It has no shell, no pages and no back end. How a control written for the
+Client API gets its data there is open ([testing](../structure/testing.md#how-it-works)). The Power Platform CLI has a
+test harness of the same kind for code components (FH02).
 
 ### Prototypes
 

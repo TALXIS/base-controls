@@ -22,7 +22,7 @@ first draft fails with three findings:
 ### The lint rules
 
 Each lint rule enforces a rule of another topic in the consumer's code. Its code has the prefix `TXF`
-([CN-19](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-19)). A suppression or a report
+([CN-20](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-20)). A suppression or a report
 matches a lint rule by its code, never by its message.
 
 | Lint rule | Enforces |

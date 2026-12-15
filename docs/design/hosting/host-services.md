@@ -69,7 +69,7 @@ composite definitions and host service interfaces.
 - <a id="fhs-6"></a>FHS-6 DO build the code component context and the Client API from the host services, never the host
   services from them. Otherwise every host would have to imitate Unified Interface
 - <a id="fhs-7"></a>FHS-7 DO implement every member of the code component context and the Client API that FS01 and FS02
-  list, with the behavior that FS03 and FS05 to FS07 describe
+  list. Each behaves as FS03 and FS05 to FS07 describe
 - <a id="fhs-8"></a>FHS-8 DO make a call that a host doesn't implement fail with an error that names the call. A call
   that returns nothing looks like an empty answer
 - <a id="fhs-9"></a>FHS-9 DO put each addition to the Client API in one documented namespace of its own

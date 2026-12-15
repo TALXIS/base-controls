@@ -27,15 +27,14 @@ FHS-2 is a DO NOT rule, so the finding fails the check
 
 The reviewer asks the questions every TALXIS repository shares
 ([What to check](https://github.com/TALXIS/metadata/blob/master/docs/platform/review.md#what-to-check)), then each
-question of this table that applies to the change. The description of a pull request is a short reading guide and
-doesn't answer them.
+question of this table that applies to the change.
 
 | Subject | Question | Rules |
 |---|---|---|
 | Declarations | Does it let something be declared that needed code before, or the reverse? Does a UI component take from a callback what a declaration says? | [FRN-1](rendering/renderers.md#frn-1), [FRN-2](rendering/renderers.md#frn-2), [FCD-1](rendering/composite-definitions.md#fcd-1) |
 | Dataverse's formats | Does it use Dataverse's declaration as it is? Is each addition one that Unified Interface ignores? Does the frontend's own code parse a declaration? | [FDC-1](rendering/declarations.md#fdc-1), [FDC-2](rendering/declarations.md#fdc-2), [FRN-3](rendering/renderers.md#frn-3) |
 | Look | Does every value it draws with come from a token? Can any screen now differ from another? | [FDS-1](look/design-system.md#fds-1), [FDS-3](look/design-system.md#fds-3) |
-| Host | Does a UI component gain knowledge of a host, a global variable or an address? Does a composite, a page or the shell gain a TypeScript type of PCF or the Client API? | [FHS-1](hosting/host-services.md#fhs-1), [FHS-2](hosting/host-services.md#fhs-2), [FNP-8](structure/npm-package.md#fnp-8) |
+| Host | Does a UI component gain knowledge of a host, a global variable or an address? Does a composite, a page or the shell gain a TypeScript type of PCF or the Client API? | [FHS-1](hosting/host-services.md#fhs-1), [FHS-2](hosting/host-services.md#fhs-2), [FHS-5](hosting/host-services.md#fhs-5) |
 | Every host | Does it hold in each host that renders the declaration: Unified Interface, the TALXIS host, a code app and the test harness? | [FHO-1](hosting/hosts.md#fho-1), [FHO-2](hosting/hosts.md#fho-2), [FUI-3](hosting/unified-interface.md#fui-3) |
 | Any back end | Does it hold against Dataverse and the backend? Do the in-memory data and metadata providers stay in stories and tests of single UI components? Does cached metadata hold for one resolution context only? | [FDP-1](data/data-providers.md#fdp-1), [FDP-4](data/data-providers.md#fdp-4), [FDP-6](data/data-providers.md#fdp-6) |
 | Rules on data | Does it add a rule that a program calling the API wouldn't see? | [FLS-1](channels/logic-on-a-screen.md#fls-1) |

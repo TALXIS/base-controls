@@ -9,11 +9,11 @@ the back end, which enforces the
 ## Example
 
 In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a business rule
-scoped to the entity `sd_ticket` shows an error when `sd_priority` is Critical and the description is empty, and marks
-the description required. The main form of tickets shows the description as required once `sd_priority` is Critical. The
-error is what the server enforces: the backend refuses a ticket without a description, whether it comes from the form,
-the data API or an AI agent (kernel
+scoped to the entity `sd_ticket` shows an error when `sd_priority` is Critical and the description is empty. It also
+marks the description required. The main form of tickets shows the description as required once `sd_priority` is
+Critical. The error is what the server enforces (kernel
 [W02](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md#how-dataverse-does-it)).
+The backend refuses a ticket without a description, whether it comes from the form, the data API or an AI agent.
 
 A form script that hides the section "SLA" for tickets with priority Low is form logic. Only the form has it, so the
 report of [FLS-3](#fls-3) lists it.

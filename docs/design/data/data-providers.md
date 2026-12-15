@@ -27,7 +27,7 @@ opens the view "Active tickets" in the local host:
 | Data provider for the Web API | Dataverse, or the Web API of the backend | Every host |
 | Metadata provider over the metadata API | The metadata API, and the records of forms, views and other component instances in the data API, of Dataverse or the backend | Every host |
 | Metadata provider over a metadata snapshot | Files in static storage ([kernel: metadata snapshots](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-snapshots.md)) | A host whose deployment publishes a metadata snapshot |
-| Data provider over a connector gateway | The API of another service, through the connector gateway of the connectors repository (planned), which decides what a caller may do | A workload with nothing else from TALXIS |
+| Data provider over a connector gateway | The API of another service, through the [connector gateway](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#connector-gateway) of the connectors repository (planned), which decides what a caller may do | A workload with nothing else from TALXIS |
 | In-memory data provider and metadata provider | Sample records and sample metadata | Stories and tests of single UI components |
 
 Each data provider and metadata provider owns its protocol. The data provider for the Web API turns a query into
@@ -71,7 +71,7 @@ metadata provider names this
 | User | The id of the signed-in user (FA07) |
 | Teams and security roles | The user's teams, and the security roles of the user and of those teams, read through the data API. Unified Interface gives the security roles in its user settings (FA07) |
 
-A back end that resolves metadata itself, such as the backend, gets the app module with each request and takes the user
+A back end that resolves metadata itself, such as the backend, gets the app module with each request. It takes the user
 from the request's token.
 
 ### Following changes of metadata
@@ -80,7 +80,7 @@ The metadata provider caches effective metadata by
 [metadata version](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-version) and
 resolution context. The backend reports what changed in its
 [change feed](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#change-feed). Dataverse sends no
-such event (FA03). The metadata provider asks `RetrieveMetadataChanges` what changed since its last stamp, and reads
+such event (FA03). The metadata provider asks `RetrieveMetadataChanges` what changed since its last stamp. It reads
 again the records of forms, views and sitemaps that the screen uses, which no stamp covers (FA06). Against a
 metadata snapshot, it reads the file that names the metadata version the environment runs
 ([MS-8](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-snapshots.md#ms-8)).
@@ -98,9 +98,8 @@ Dataverse's Configuration Migration tool, which a local environment imports
   protocol. A new back end is then a new data provider and transport, with no change to a composite, a page or the shell
 - <a id="fdp-2"></a>FDP-2 DO read metadata through one metadata provider interface. A service that composes metadata for
   one host is an optimization behind it, with the same results
-- <a id="fdp-3"></a>FDP-3 DO NOT parse solution files, merge solution layers, validate, or keep a description of
-  entities, forms or views of its own in the frontend's code. Where the browser needs one of these, the kernel does it
-  behind the metadata provider
+- <a id="fdp-3"></a>FDP-3 DO NOT parse solution files, merge solution layers, validate or describe entities, forms and
+  views in the frontend's own code. The kernel does it behind the metadata provider
 - <a id="fdp-4"></a>FDP-4 DO cache metadata by metadata version and resolution context, and refetch the changed
   component instances when the metadata version changes. A running screen keeps its route, its open record and the
   unsaved input
@@ -116,11 +115,10 @@ Dataverse's Configuration Migration tool, which a local environment imports
 - <a id="fdp-10"></a>FDP-10 CONSIDER a data provider for another data source, such as a customer's API or the connectors
   of a Power Apps code app. Data that must obey the workload's rules goes through the back end instead, as a virtual
   entity
-- <a id="fdp-11"></a>FDP-11 DO fetch every input of the kernel in the browser in the metadata provider, and hand the
-  answers to the kernel as Dataverse sent them. The kernel parses them with the same code as on a server
-- <a id="fdp-12"></a>FDP-12 DO name the resolution context of the signed-in user in every request for effective
-  metadata: the app module of the page, the user, the user's teams and their security roles. Without it, a person sees a
-  form assigned to other security roles
+- <a id="fdp-11"></a>FDP-11 DO fetch every input of the kernel in the browser in the metadata provider, and hand over
+  the answers as Dataverse sent them. The kernel parses them as on a server
+- <a id="fdp-12"></a>FDP-12 DO name the signed-in user's resolution context in every request for effective metadata:
+  app module, user, teams and security roles. Without it, a person sees a form assigned to other security roles
   ([E02](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/effective-metadata.md#how-dataverse-does-it))
 
 ## How Dataverse does it
@@ -129,7 +127,7 @@ Dataverse's Configuration Migration tool, which a local environment imports
 |---|---|---|
 | FA01 | `Xrm.WebApi.retrieveMultipleRecords` and `context.webAPI.retrieveMultipleRecords` take the OData query options `$select`, `$top`, `$filter`, `$expand` and `$orderby`, or a FetchXML query. They return the records and, for OData, a `nextLink`; for FetchXML, a paging cookie. A page holds 5,000 records at most, 500 for elastic entities. `context.webAPI` has only create, retrieve, retrieve multiple, update and delete | Documentation: [Xrm.WebApi.retrieveMultipleRecords](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrievemultiplerecords), [context.webAPI](https://learn.microsoft.com/power-apps/developer/component-framework/reference/webapi) |
 | FA03 | Dataverse sends no event when metadata changes | Documentation: [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data#detect-changes) |
-| FA06 | `RetrieveMetadataChanges` and its version stamp cover entity definitions with their attributes, relationships, alternate keys and option sets. Forms, views, sitemaps and app modules are records of the data API, and Learn documents no stamp for their changes | Documentation: [query schema definitions](https://learn.microsoft.com/power-apps/developer/data-platform/query-schema-definitions#process-data-returned), [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data). Assumed: publishing a form doesn't change the stamp |
+| FA06 | `RetrieveMetadataChanges` and its `ServerVersionStamp` cover entity definitions with their attributes, relationships, alternate keys and option sets. Forms, views, sitemaps and app modules are records of the data API, and Learn documents no stamp for their changes | Documentation: [query the schema](https://learn.microsoft.com/power-apps/developer/data-platform/query-schema-definitions#process-data-returned), [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data). Assumed: publishing a form doesn't change the stamp |
 | FA07 | `Xrm.Utility.getGlobalContext().userSettings` gives the user's id and `roles`: the security roles assigned to the user and to the teams the user belongs to, each with its id and name. `roles` exists in Unified Interface only | Documentation: [userSettings](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-utility/getglobalcontext/usersettings) |
 
 ## Acceptance
@@ -140,8 +138,8 @@ Dataverse's Configuration Migration tool, which a local environment imports
   [performance](../structure/performance.md)
 - The view "Active tickets" renders the same against Dataverse and against a local environment, with no change in the
   frontend
-- Two people whose security roles differ open the main form of tickets in the TALXIS host on Dataverse, one after the
-  other in one browser. Each gets the form their security roles allow
+- In one browser, two people with different security roles open the main form of tickets in turn, in the TALXIS host on
+  Dataverse. Each gets the form their security roles allow
 
 ## Related
 
