@@ -30,12 +30,12 @@ Data questions (where records come from, how they save, how a value is typed, fo
 |---|---|---|
 | A list of records with views, search, paging and a record count, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` |
 | An editable table: sorting, filtering, grouping, totals, row selection, cell ranges with a fill handle, copy and paste | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules (`createCellRangeSelectionModule`, `createClipboardModule` for ranges and the clipboard) | `grid.md` |
-| Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid` + `TaskGantt` | `task-grid.md`, `gantt.md` |
-| A to-do list | `Checklist` inside a `DatasetControl` | `checklist.md` |
+| Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid.Root` + `TaskGantt.Root` | `task-grid.md`, `gantt.md` |
+| A to-do list | `Checklist.Root` inside a `DatasetControl` | `checklist.md` |
 | One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
-| A Dataverse form from FormXml | `Form.Xrm` | `form.md` |
+| A Dataverse form from FormXml | `Form.Xrm.Root` | `form.md` |
 | Records with a latitude and longitude as pins | `Map.Leaflet` or `Map.GoogleMaps` inside a `DatasetControl` | `map.md` |
-| A bar of commands | `Ribbon`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
+| A bar of commands | `Ribbon.Root`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
 | Records from memory, Dataverse or your own API | `MemoryDataProvider`, `FetchXmlDataProvider`, or a `DataProvider` subclass | `data-providers.md` |
 | An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parser`), `record.getFormattedValue` | `client-libraries.md` |
 | The app around the controls: navigation, header, page layout, tabs, buttons, empty states | Fluent UI v8: `Stack`, `Text`, `Pivot`, `PrimaryButton`, base-controls' `CommandBar`; a brand-coloured top bar with a `Ribbon`, and Fluent v9's `NavDrawer` for the navigation, built by hand until the library has an app shell | `fluent-ui.md` |
