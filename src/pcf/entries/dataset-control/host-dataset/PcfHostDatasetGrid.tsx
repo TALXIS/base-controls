@@ -30,6 +30,10 @@ export interface IPcfHostDatasetGridInputs {
     EnableGroupedColumnsPinning?: Flag;
     DefaultExpandedGroupLevel?: ComponentFramework.PropertyTypes.WholeNumberProperty;
     EnableAggregation?: Flag;
+    EnableCellRangeSelection?: Flag;
+    EnableClipboard?: Flag;
+    /** Turns cell selection on as well; the handle shows only with editing. */
+    EnableFillHandle?: Flag;
     /** Comma-separated ids of the host's commands shown in the rows. */
     InlineRibbonButtonIds?: ComponentFramework.PropertyTypes.StringProperty;
     /** JSON AG Grid column definitions, laid by `colId` over how the grid draws its columns. */
@@ -57,6 +61,8 @@ export const getPcfHostDatasetGridParameters = (inputs: IPcfHostDatasetGridInput
             defaultExpandedLevel: number('DefaultExpandedGroupLevel'),
         }) : undefined,
         aggregation: flag('EnableAggregation') ? {} : undefined,
+        cellRangeSelection: flag('EnableFillHandle') ? { handle: { mode: 'fill' } } : flag('EnableCellRangeSelection') ? {} : undefined,
+        clipboard: flag('EnableClipboard') ? {} : undefined,
         inlineRibbon: commandButtonIds.length > 0 ? { commandButtonIds } : undefined,
         colDefs: toColDefs(getBinding('GridColumns')),
     });

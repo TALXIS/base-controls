@@ -1,8 +1,8 @@
 import React from 'react';
 import { useDatasetControl } from '@controls/dataset-control';
 import {
-    Grid, createAggregationModule, createCellSelectionModule, createClipboardModule, createEditingModule, createFilteringModule, createGroupingModule,
-    createLicenseModule, createRowSelectionModule, createSortingModule, IGrid, IGridCellSelectionOptions, IGridClipboardOptions, IGridColDef,
+    Grid, createAggregationModule, createCellRangeSelectionModule, createClipboardModule, createEditingModule, createFilteringModule, createGroupingModule,
+    createLicenseModule, createRowSelectionModule, createSortingModule, IGrid, IGridCellRangeSelectionOptions, IGridClipboardOptions, IGridColDef,
     IGridColumnContext, IGridColumnModeControl, IGridModule, IAggregationModuleParameters, IGroupingModuleParameters,
 } from '@controls/grid';
 
@@ -16,10 +16,10 @@ export interface IPcfDatasetControlGridParameters {
     enableAutoSave?: boolean;
     enableSorting?: boolean;
     enableFiltering?: boolean;
-    /** Highlighting cells by dragging across them; on unless `false`. */
-    cellSelection?: false | IGridCellSelectionOptions;
-    /** Copying and pasting cells; on unless `false`. */
-    clipboard?: false | Pick<IGridClipboardOptions, 'clipboardDelimiter' | 'copyHeadersToClipboard' | 'copyGroupHeadersToClipboard' | 'suppressCutToClipboard' | 'suppressClipboardPaste' | 'suppressClipboardApi' | 'suppressLastEmptyLineOnPaste'>;
+    /** Turns selecting cells by dragging across them on; `{}` selects with the defaults. */
+    cellRangeSelection?: IGridCellRangeSelectionOptions;
+    /** Turns copying and pasting cells on; `{}` copies with the defaults. */
+    clipboard?: Pick<IGridClipboardOptions, 'clipboardDelimiter' | 'copyHeadersToClipboard' | 'copyGroupHeadersToClipboard' | 'suppressCutToClipboard' | 'suppressClipboardPaste' | 'suppressClipboardApi' | 'suppressLastEmptyLineOnPaste'>;
     /** Turns grouping on, set up by these options; `{}` groups with the defaults. */
     grouping?: Omit<IGroupingModuleParameters, 'components'>;
     /** Turns the totals on, set up by these options; `{}` totals with the defaults. */
@@ -87,10 +87,10 @@ export const createPcfDatasetControlGridModules = (parameters: IPcfDatasetContro
     if (parameters.licenseKey) {
         modules.push(createLicenseModule({ key: parameters.licenseKey }));
     }
-    if (parameters.cellSelection !== false) {
-        modules.push(createCellSelectionModule(parameters.cellSelection));
+    if (parameters.cellRangeSelection) {
+        modules.push(createCellRangeSelectionModule(parameters.cellRangeSelection));
     }
-    if (parameters.clipboard !== false) {
+    if (parameters.clipboard) {
         modules.push(createClipboardModule(parameters.clipboard));
     }
     if (parameters.selectableRows && parameters.selectableRows !== 'none') {

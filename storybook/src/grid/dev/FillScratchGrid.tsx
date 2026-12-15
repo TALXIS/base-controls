@@ -1,6 +1,6 @@
 import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text, Toggle } from '@fluentui/react'
-import { createCellRangeSelectionModule, createClipboardModule, createEditingModule, DatasetControl, Grid, IGridModule, PcfContextProvider } from '@talxis/base-controls'
+import { createAggregationModule, createCellRangeSelectionModule, createClipboardModule, createEditingModule, createGroupingModule, DatasetControl, Grid, IGridModule, PcfContextProvider } from '@talxis/base-controls'
 import { createFormatting, DataType, DataTypes, getLocaleFromLanguageId, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult, MemoryDataProvider, Operators } from '@talxis/base-controls/data'
 import { COLUMNS as SCRATCH_COLUMNS, getDataSource as getScratchDataSource, PRIMARY_ID } from './scratchGridData'
 
@@ -14,6 +14,7 @@ const ROW_COUNT = 30
 const LOG_SIZE = 8
 
 const getMetadata = (dataType: DataType) => ({
+    CanBeGrouped: true,
     IsValidForGrid: true,
     IsValidForUpdate: true,
     SupportedFilterConditionOperators: Operators.GetOperatorsForDataType(dataType).map(operator => operator.Value),
@@ -36,7 +37,7 @@ const LOOKUP_NAMES = ['Contoso', 'Fabrikam', 'Northwind']
 
 //beside the column they are filled from or into
 const ADDED_COLUMNS: { [after: string]: IColumn } = {
-    estimate: { name: 'estimate2', dataType: DataTypes.Decimal, displayName: 'Estimate 2', metadata: { ...getMetadata(DataTypes.Decimal), Precision: 3 } },
+    estimate: { name: 'estimate2', dataType: DataTypes.Decimal, displayName: 'Estimate 2', metadata: { ...getMetadata(DataTypes.Decimal), Precision: 3, SupportedAggregations: ['sum', 'avg', 'max', 'min'] } },
     status: { name: 'size', dataType: DataTypes.OptionSet, displayName: 'Size', metadata: { ...getMetadata(DataTypes.OptionSet), OptionSet: SIZE_OPTIONS } },
 }
 
@@ -71,6 +72,13 @@ const getDataSource = (): IRawRecord[] => getScratchDataSource(ROW_COUNT).map((r
     size: SIZE_OPTIONS[index % SIZE_OPTIONS.length].Value,
 }))
 
+const NO_GROUPING = 'none'
+const GROUP_COLUMN_NAMES = ['status', 'size', 'priority', 'account']
+const GROUP_OPTIONS: IDropdownOption[] = [
+    { key: NO_GROUPING, text: 'None' },
+    ...GROUP_COLUMN_NAMES.map(name => ({ key: name, text: COLUMNS.find(column => column.name === name)!.displayName! })),
+]
+
 interface IWrite {
     id: number
     recordId: string
@@ -104,16 +112,24 @@ const createModules = (enableAutoSave: boolean): IGridModule[] => [
     createEditingModule({ enableAutoSave }),
     createClipboardModule(),
     createCellRangeSelectionModule({ handle: { mode: 'fill' } }),
+    createGroupingModule({ defaultExpandedLevel: 0 }),
+    createAggregationModule(),
 ]
 
-const FillGrid = (props: { culture: string, enableAutoSave: boolean }) => {
+const FillGrid = (props: { culture: string, enableAutoSave: boolean, groupBy: string }) => {
     const lcid = CULTURES.find(culture => culture.key === props.culture)!.lcid
-    const provider = React.useMemo(() => new MemoryDataProvider({
-        dataSource: getDataSource(),
-        metadata: { PrimaryIdAttribute: PRIMARY_ID, PrimaryNameAttribute: 'name', LogicalName: 'mem_task', EntitySetName: 'mem_tasks' },
-        columns: COLUMNS,
-        formatting: createFormatting({ formatInfoCultureName: props.culture, locale: getLocaleFromLanguageId(lcid) }),
-    }), [])
+    const provider = React.useMemo(() => {
+        const result = new MemoryDataProvider({
+            dataSource: getDataSource(),
+            metadata: { PrimaryIdAttribute: PRIMARY_ID, PrimaryNameAttribute: 'name', LogicalName: 'mem_task', EntitySetName: 'mem_tasks' },
+            columns: COLUMNS,
+            formatting: createFormatting({ formatInfoCultureName: props.culture, locale: getLocaleFromLanguageId(lcid) }),
+        })
+        if (props.groupBy !== NO_GROUPING) {
+            result.grouping.addGroupBy({ columnName: props.groupBy, alias: `${props.groupBy}_group` })
+        }
+        return result
+    }, [])
     const modules = React.useMemo(() => createModules(props.enableAutoSave), [])
     const [writes, setWrites] = React.useState<IWrite[]>([])
 
@@ -149,16 +165,18 @@ const FillGrid = (props: { culture: string, enableAutoSave: boolean }) => {
 export const FillScratchGrid = () => {
     const [culture, setCulture] = React.useState('cs-CZ')
     const [enableAutoSave, setEnableAutoSave] = React.useState(false)
+    const [groupBy, setGroupBy] = React.useState(NO_GROUPING)
     const cultureOptions: IDropdownOption[] = CULTURES.map(({ key }) => ({ key, text: key }))
 
     return <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, gap: 8 }}>
         <Stack horizontal verticalAlign='end' tokens={{ childrenGap: 16, padding: 8 }} wrap>
             <Dropdown label='Formatting' selectedKey={culture} options={cultureOptions} onChange={(_, option) => setCulture(`${option!.key}`)} styles={{ root: { width: 140 } }} />
+            <Dropdown label='Group by' selectedKey={groupBy} options={GROUP_OPTIONS} onChange={(_, option) => setGroupBy(`${option!.key}`)} styles={{ root: { width: 220 } }} />
             <Toggle label='Auto-save' checked={enableAutoSave} onChange={(_, checked) => setEnableAutoSave(!!checked)} styles={{ root: { marginBottom: 4 } }} />
             <Text variant='small' style={{ paddingBottom: 6, color: '#605e5c' }}>
                 Select cells and drag the corner to fill, or copy and paste them. Changing a setting starts over with the original data.
             </Text>
         </Stack>
-        <FillGrid key={`${culture}-${enableAutoSave}`} culture={culture} enableAutoSave={enableAutoSave} />
+        <FillGrid key={`${culture}-${enableAutoSave}-${groupBy}`} culture={culture} enableAutoSave={enableAutoSave} groupBy={groupBy} />
     </div>
 }

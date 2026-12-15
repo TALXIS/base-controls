@@ -1,7 +1,7 @@
 import { IEventSubscriber } from "@core";
 import { createElement } from "react";
 import { CellEditingStartedEvent, CellEditingStoppedEvent, CellEditRequestEvent, CellFocusedEvent, ColDef, EditableCallbackParams, GridApi } from "ag-grid-community";
-import { DataProvider, DataTypes, EventEmitter, getValueType, IColumn, IEventEmitter, IRecord, IValueType } from "@talxis/client-libraries";
+import { DataTypes, EventEmitter, getValueType, IColumn, IEventEmitter, IParseResult, IRecord, IValueType } from "@talxis/client-libraries";
 import { RequiredLevelEnum } from "@talxis/client-metadata";
 import type { IGrid } from "../../runtime/grid";
 import type { ICell } from "../../adapters/cell/root/Cell";
@@ -65,6 +65,8 @@ export interface IEditing {
     start(cell: ICell): void;
     /** Ends the edit and brings the highlight back. */
     finish(cell: ICell): void;
+    /** Reads text as a value of the column, the way the user's culture writes it. */
+    parse(text: string, columnName: string): IParseResult<unknown>;
 }
 
 export class Editing implements IEditing {
@@ -146,6 +148,12 @@ export class Editing implements IEditing {
         this._returnFocus(gridApi, cell);
     }
 
+    public parse(text: string, columnName: string): IParseResult<unknown> {
+        const column = this._provider.getColumnsMap()[columnName];
+        const type = column.dataType?.startsWith('Lookup.') ? { ...getValueType(column), references: this._getLookupReferences(columnName) } as IValueType : getValueType(column);
+        return this._grid.pcfContext.formatting.parser.parse(text, type);
+    }
+
     private _addHooks(): void {
         const columns = this._grid.columns;
         columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.editing);
@@ -179,6 +187,8 @@ export class Editing implements IEditing {
             }
             colDef.cellEditor = FieldEditor;
             colDef.editable = this._hasEditor(column) && ((params: EditableCallbackParams<IRecord>) => this.isEditorAvailable(params.data, params.colDef));
+            //AG Grid otherwise hands a filled number over as text
+            colDef.useValueParserForImport = false;
             if (this._isColumnRequired(column)) {
                 colDef.context = { ...colDef.context, isRequired: true };
             }
@@ -321,7 +331,6 @@ export class Editing implements IEditing {
 
     private _hasEditor(column: IColumn): boolean {
         switch (true) {
-            case column.name === DataProvider.CONST.RIBBON_BUTTONS_COLUMN_NAME:
             case column.dataType === DataTypes.File:
             case column.dataType === DataTypes.Image: {
                 return false;
@@ -379,14 +388,12 @@ export class Editing implements IEditing {
             return;
         }
         const columnName = event.column.getColId();
-        const column = event.data.getDataProvider().getColumnsMap()[columnName];
-        if (!column) {
+        if (!event.data.getDataProvider().getColumnsMap()[columnName]) {
             return;
         }
-        const formatting = this._grid.pcfContext.formatting;
-        const type = column.dataType?.startsWith('Lookup.') ? { ...getValueType(column), references: this._getLookupReferences(columnName) } as IValueType : getValueType(column);
-        //text comes from a paste, a fill copies the value of another cell
-        const result = typeof event.newValue === 'string' ? formatting.parser.parse(event.newValue, type) : { success: true, value: event.newValue };
+        //a fill hands over the value itself, even where that is text
+        const isText = event.source !== 'rangeSvc' && typeof event.newValue === 'string';
+        const result = isText ? this.parse(event.newValue, columnName) : { success: true as const, value: event.newValue };
         if (!result.success) {
             return;
         }

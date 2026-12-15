@@ -1,9 +1,10 @@
-import { FetchXmlBuilder, ICommand, IDataProvider } from '@talxis/client-libraries';
+import { DataProvider, FetchXmlBuilder, ICommand, IDataProvider } from '@talxis/client-libraries';
 import type { IDatasetControlViewColumn } from '@controls/dataset-control/runtime/interfaces';
 
 type DataSet = ComponentFramework.PropertyTypes.DataSet;
 type SortStatus = ComponentFramework.PropertyHelper.DataSetApi.SortStatus;
 type FilterExpression = ComponentFramework.PropertyHelper.DataSetApi.FilterExpression;
+type EntityReference = ComponentFramework.EntityReference;
 
 //a load the host never finishes must not hold up the next one
 const HOST_LOAD_TIMEOUT = 15_000;
@@ -17,6 +18,9 @@ export const MAX_COMMAND_RECORDS = 1000;
 const MAX_INLINE_RIBBON_RECORDS = 50;
 const FILTER_OPERATOR_AND = 0;
 const CONDITION_OPERATOR_IN = 8;
+
+//a table can replace what its rows open by customizing this command
+const OPEN_RECORD_COMMAND_ID = 'Mscrm.OpenRecordItem';
 
 //the empty slot the host puts beside its command bar for a CommandRecords selection
 const HOST_STYLE = 'div:has(> div > div > div > ul[data-lp-id^="commandbar-"]:not([data-lp-id^="commandbar-Global"])) > div[role="presentation"]:has(> div[role="presentation"]:only-child:empty) { display: none !important; }';
@@ -151,6 +155,7 @@ export class PowerAppsDatasetBridge {
         this._provider = provider;
         this._hasProviderLoaded = false;
         provider.setSearchQuery(this._getHostSearchQuery());
+        provider.setInterceptor('onOpenDatasetItem', this._onOpenRecord);
         const removers = [
             provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded),
             provider.addEventListener('onLoading', this._onProviderLoading),
@@ -177,6 +182,32 @@ export class PowerAppsDatasetBridge {
             return [];
         }
         return await (dataset as CommandDataSet).retrieveRecordCommand(recordIds, [...commandButtonIds], false, false, true);
+    }
+
+    private _onOpenRecord = (reference: EntityReference, defaultAction: (reference: EntityReference) => void): void => {
+        const isGroup = reference.id.guid.startsWith(DataProvider.CONST.GROUP_PREFIX);
+        if (isGroup || reference.etn !== this._getDataset().getTargetEntityType()) {
+            defaultAction(reference);
+            return;
+        }
+        void this._openThroughHost(reference, defaultAction);
+    };
+
+    private async _openThroughHost(reference: EntityReference, defaultAction: (reference: EntityReference) => void): Promise<void> {
+        const provider = this._provider;
+        provider?.setLoading(true);
+        try {
+            const [openCommand] = await this.getRecordCommands([reference.id.guid], [OPEN_RECORD_COMMAND_ID]);
+            if (openCommand) {
+                await openCommand.execute();
+            }
+            else {
+                defaultAction(reference);
+            }
+        }
+        finally {
+            provider?.setLoading(false);
+        }
     }
 
     private async _getDatasetHolding(recordIds: string[]): Promise<DataSet | undefined> {

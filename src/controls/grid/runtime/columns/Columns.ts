@@ -1,5 +1,5 @@
 import { CellDoubleClickedEvent, ColDef, Column, EditableCallbackParams, ProcessUnpinnedColumnsParams, SuppressHeaderKeyboardEventParams, SuppressKeyboardEventParams, SuppressMouseEventHandlingParams, ValueFormatterParams, ValueGetterParams } from "ag-grid-community";
-import { DataProvider, DataTypes, EventEmitter, IColumn, IDataProvider, IEventEmitter, IRecord } from "@talxis/client-libraries";
+import { DataTypes, EventEmitter, IColumn, IDataProvider, IEventEmitter, IRecord } from "@talxis/client-libraries";
 import deepEqual from 'fast-deep-equal/es6';
 import { HookRegistry, IAlignment, IEventSubscriber, IHookPoint, HOOK_PRIORITY } from "@core";
 import { FieldRenderer } from "../../adapters/cell/field-renderer/FieldRenderer";
@@ -120,6 +120,7 @@ export class Columns implements IColumns {
             cellRenderer: EmptyRenderer,
             valueGetter: () => null,
             valueFormatter: () => '',
+            suppressFillHandle: true,
             suppressKeyboardEvent: (params: SuppressKeyboardEventParams<IRecord>) => this._isKeyTheControlsOwn(params),
             suppressHeaderKeyboardEvent: (params: SuppressHeaderKeyboardEventParams<IRecord>) => this._isKeyTheHeadersOwn(params),
             editable: !!colDef.cellEditor && !!editing && ((params: EditableCallbackParams<IRecord>) => editing.isEditorAvailable(params.data, params.colDef)),
@@ -135,7 +136,6 @@ export class Columns implements IColumns {
 
     private _getAlignment(column: IColumn): IAlignment {
         switch (true) {
-            case column.name === DataProvider.CONST.RIBBON_BUTTONS_COLUMN_NAME:
             case column.dataType === DataTypes.WholeNone:
             case column.dataType === DataTypes.Decimal:
             case column.dataType === DataTypes.Currency: {
