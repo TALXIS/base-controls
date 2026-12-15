@@ -31,7 +31,9 @@ opens the view "Active tickets" in the local host:
 | In-memory data provider and metadata provider | Sample records and sample metadata | Stories and tests of single UI components |
 
 The data provider for the Web API asks for formatted values and the entities of lookups as annotations. The Web API
-returns them only on request. TALXIS/backend describes each request it answers for the frontend, this one as BP04.
+returns them only on request (FA02). It turns a query into FetchXML or OData and an answer into records, and nothing
+above it sees either ([FHS-5](../hosting/host-services.md#fhs-5)). TALXIS/backend describes each request it answers for
+the frontend, this one as BP04.
 
 A local environment imports sample records as a
 [data package](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-package)
@@ -118,7 +120,8 @@ environment runs
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
 | FA01 | `Xrm.WebApi.retrieveMultipleRecords` and `context.webAPI.retrieveMultipleRecords` take the OData query options `$select`, `$top`, `$filter`, `$expand` and `$orderby`, or a FetchXML query. They return the records and, for OData, a `nextLink`; for FetchXML, a paging cookie. A page holds 5,000 records at most, 500 for elastic entities. `context.webAPI` has only create, retrieve, retrieve multiple, update and delete | Documentation: [Xrm.WebApi.retrieveMultipleRecords](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/retrievemultiplerecords), [context.webAPI](https://learn.microsoft.com/power-apps/developer/component-framework/reference/webapi) |
-| FA03 | Dataverse sends no event when metadata changes | Documentation: [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data#detect-changes) |
+| FA02 | The Web API returns formatted values and the entity of a lookup as annotations, only when the header `Prefer: odata.include-annotations` asks for them | Documentation: [HTTP headers](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors#http-headers), [formatted values](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/query/select-columns#include-formatted-values-in-results) |
+| FA03 | Dataverse sends no event when metadata changes. A client that caches metadata asks `RetrieveMetadataChanges` for the changes when it starts, or polls (kernel [V01 and V02](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/metadata-versions.md#how-dataverse-does-it)) | Documentation: [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data#detect-changes) |
 | FA06 | `RetrieveMetadataChanges` and its `ServerVersionStamp` cover entity definitions with their attributes, relationships, alternate keys and option sets. Forms, views, sitemaps and app modules are records of the data API, and Learn documents no stamp for their changes | Documentation: [query the schema](https://learn.microsoft.com/power-apps/developer/data-platform/query-schema-definitions#process-data-returned), [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data). Assumed: publishing a form doesn't change the stamp |
 | FA07 | `Xrm.Utility.getGlobalContext().userSettings` gives the user's id and `roles`: the security roles assigned to the user and to the teams the user belongs to, each with its id and name. `roles` exists in Unified Interface only | Documentation: [userSettings](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-utility/getglobalcontext/usersettings) |
 
@@ -126,6 +129,8 @@ environment runs
 
 - With no network, the local host renders the support desk from the source files of its solutions on disk, served by a
   local environment
+- A data provider for a back end that doesn't speak the Web API is added with no change in the composites, the pages or
+  the shell
 - A changed label of `sd_priority`, a moved field and an added view reach the running screen within the budget in
   [performance](../structure/performance.md)
 - The view "Active tickets" renders the same against Dataverse and against a local environment, with no change in the
