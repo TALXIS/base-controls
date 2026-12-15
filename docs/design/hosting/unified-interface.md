@@ -76,8 +76,8 @@ solution, so that a control binding can name it (FI07).
 
 - With every replaceable piece replaced, the support desk looks and behaves in Unified Interface as in the TALXIS host.
   It moves to the TALXIS host with no change to its metadata
-- In Unified Interface, one control binding each replaces the control of `sd_priority`, a subgrid of tickets, the view
-  "Active tickets" and the main form of tickets. Changing a control binding back restores what Unified Interface drew
+- In Unified Interface, one control binding each replaces the control of `sd_priority`, a subgrid, the view "Active
+  tickets" and the main form of tickets. Changing a control binding back restores what Unified Interface drew
 
 ## Related
 

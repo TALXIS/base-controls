@@ -1,8 +1,8 @@
 # Performance
 
-Performance budgets are the numbers a screen of the frontend meets: how fast a change of metadata reaches it, how fast a
-page first renders, and how much code a workload loads. A test checks each budget, so speed and size don't erode one
-change at a time.
+Performance budgets are the numbers that a screen of the frontend meets. They limit the time to show a change of
+metadata, the first render of a page and the code a workload loads. A test checks each budget, so speed and size don't
+erode one change at a time.
 
 ## Example
 

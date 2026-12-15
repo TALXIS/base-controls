@@ -87,8 +87,7 @@ theme service then maps the host's tokens to those of the frontend.
 
 - A screen that an agent builds from standard UI components can't be told apart from one that a person builds by hand
 - Two workloads with the same theme can't be told apart by their shell
-- Switching the support desk to a dark theme while the main form of tickets is open redraws the shell, the form and the
-  grid, with no reload
+- A switch to a dark theme redraws the open main form of tickets, its grid and the shell, with no reload
 
 ## Related
 

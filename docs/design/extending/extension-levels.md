@@ -61,8 +61,8 @@ gets navigation, data, metadata and the theme from its host.
 - <a id="fel-1"></a>FEL-1 DO use the lowest level that meets the requirement
 - <a id="fel-2"></a>FEL-2 DO state in the code of each control above level 2, and of each code app, why a lower level
   doesn't serve. The lint rules of [guardrails](guardrails.md) check the statement
-- <a id="fel-3"></a>FEL-3 DO move only the smallest part of a screen up a level: a cell before its section, a section
-  before its tab, a tab before the page
+- <a id="fel-3"></a>FEL-3 DO move the smallest part up a level: a cell before its section, a section before its tab, a
+  tab before the page
 - <a id="fel-4"></a>FEL-4 DO ship code at levels 3 to 5 as a control with a manifest. Every host, Unified Interface
   included, then loads it the same way, and the metadata says where it is used
 - <a id="fel-5"></a>FEL-5 DO offer every composite a free mode beside its strict mode

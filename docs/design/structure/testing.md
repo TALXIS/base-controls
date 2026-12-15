@@ -1,7 +1,7 @@
 # Testing
 
-Testing proves the frontend's behavior without a browser where it can, its look by comparing images, and the same
-behavior in every host through scenarios written once.
+Testing proves the frontend's behavior without a browser where it can, and its look by comparing images. Scenarios
+written once prove the same behavior in every host.
 
 ## Example
 
@@ -37,8 +37,8 @@ sample data, as a prototype does. The test harness that runs UI component tests 
 
 - <a id="fts-1"></a>FTS-1 DO run the unit tests, the UI component tests, the story comparison and the consumer build on
   every pull request
-- <a id="fts-2"></a>FTS-2 DO compare the rendered Storybook stories by image, in each theme and density, and show each
-  difference in the pull request that causes it
+- <a id="fts-2"></a>FTS-2 DO compare the rendered Storybook stories by image in each theme and density, and show each
+  difference in its pull request
 - <a id="fts-3"></a>FTS-3 DO keep the step bindings of TALXIS/testkit passing in every host. A scenario written once
   then runs in all of them
 

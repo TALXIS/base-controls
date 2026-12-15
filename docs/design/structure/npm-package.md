@@ -60,22 +60,22 @@ package version is backwards compatible. A breaking change raises the major pack
 - <a id="fnp-1"></a>FNP-1 DO ship the frontend as one npm package with one package version
 - <a id="fnp-2"></a>FNP-2 DO NOT split off a second npm package to express a boundary. Only a different license, a
   different release cadence or a consumer that must not receive the rest justifies one
-- <a id="fnp-3"></a>FNP-3 DO add a new control or data provider as a path below the first level of
-  [Entry points](#entry-points), never as a path at it
+- <a id="fnp-3"></a>FNP-3 DO add a new control or data provider below the first level of [Entry points](#entry-points),
+  never at it
 - <a id="fnp-4"></a>FNP-4 DO put a heavy or separately licensed dependency behind its own entry point. A workload that
   doesn't use it then doesn't load it
 - <a id="fnp-5"></a>FNP-5 DO state the license of each entry point and of what it depends on
 - <a id="fnp-6"></a>FNP-6 DO take a license or an API key that a dependency needs from the host
 - <a id="fnp-7"></a>FNP-7 DO NOT import, in a tier, a tier above it or anything that its row in [Tiers](#tiers) lists
   under "May not know"
-- <a id="fnp-8"></a>FNP-8 DO NOT use a TypeScript type of the code component contract or of the Client API in the
-  signature of a composite, a page or the shell. They then run in hosts that have neither
+- <a id="fnp-8"></a>FNP-8 DO NOT put a TypeScript type of PCF or the Client API into the signature of a composite, a
+  page or the shell. They then run in hosts that have neither
 - <a id="fnp-9"></a>FNP-9 DO NOT let a composite fetch what its page should hand it, or a page what its host should hand
   it
 - <a id="fnp-10"></a>FNP-10 DO keep the public API small and typed, with a runnable example for each entry point
 - <a id="fnp-11"></a>FNP-11 DO check the exports of every entry point against a checked-in list of the public API. What
   no documented entry point exports stays private
-- <a id="fnp-12"></a>FNP-12 DO let a workload take a new npm package version of the same major package version with no
+- <a id="fnp-12"></a>FNP-12 DO let a workload take a new npm package version within its major package version, with no
   change to its metadata or code
 - <a id="fnp-13"></a>FNP-13 DO ship a breaking change with a rewrite of consumers' code, as a script where it can be one
   ([CN-16](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-16))
@@ -98,8 +98,8 @@ package version is backwards compatible. A breaking change raises the major pack
 
 - A new project installs the published npm package and builds against every documented entry point
 - A workload that uses only field controls loads no code of grids, charts or maps
-- The npm package installs without an override beside the React that Unified Interface loads for code components (FN01),
-  and beside the latest major release of React in a Power Apps code app
+- The npm package installs without an override beside the React that Unified Interface loads for code components (FN01)
+- The npm package installs without an override beside the latest major release of React, in a Power Apps code app
 
 ## Related
 

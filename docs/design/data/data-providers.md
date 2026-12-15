@@ -3,8 +3,9 @@
 A [data provider](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-provider) reads and
 writes records for the frontend over one protocol, and the
 [metadata provider](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-provider) reads
-metadata. Both sit beneath the [host services](../hosting/host-services.md), so nothing above them knows which back end
-answers.
+metadata.
+
+Both sit beneath the [host services](../hosting/host-services.md), so nothing above them knows which back end answers.
 
 The first data provider and metadata provider speak Dataverse's Web API, which Dataverse and the backend both answer.
 Others serve a metadata snapshot, a connector gateway, and stories and tests of single UI components.
@@ -74,17 +75,17 @@ Dataverse's Configuration Migration tool, which a local environment imports
   one host is an optimization behind it, with the same results
 - <a id="fdp-3"></a>FDP-3 DO NOT parse solution files, merge solution layers or validate in the frontend's own code.
   Where the browser needs it, the kernel does it behind the metadata provider
-- <a id="fdp-4"></a>FDP-4 DO cache metadata by metadata version, and refetch the changed component instances when a
-  change is reported. A running screen keeps its route, its open record and the unsaved input
-- <a id="fdp-5"></a>FDP-5 DO answer the same queries and metadata requests in the in-memory data provider and
-  metadata provider as every other data provider and metadata provider
+- <a id="fdp-4"></a>FDP-4 DO cache metadata by metadata version, and refetch the changed component instances when the
+  metadata version changes. A running screen keeps its route, its open record and the unsaved input
+- <a id="fdp-5"></a>FDP-5 DO make the in-memory data provider and metadata provider answer the same queries and metadata
+  requests as the others
 - <a id="fdp-6"></a>FDP-6 DO NOT use the in-memory data provider and metadata provider outside stories and tests of
   single UI components. A prototype runs in the local host on a local environment with sample data, as the product will
 - <a id="fdp-7"></a>FDP-7 DO NOT keep a second description of entities, forms or views in the frontend. Sample records
   come as a data package
 - <a id="fdp-8"></a>FDP-8 DO test the data provider for the Web API against
   [recordings](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#recording) from Dataverse, never
-  against a FetchXML or OData evaluator written for the frontend
+  against a FetchXML or OData evaluator in the frontend
 - <a id="fdp-9"></a>FDP-9 DO provide a data provider over a connector gateway. A workload with nothing else from TALXIS
   then reads and writes the data of another service
 - <a id="fdp-10"></a>FDP-10 CONSIDER a data provider for another data source, such as a customer's API or the connectors

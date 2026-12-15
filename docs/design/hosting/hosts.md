@@ -49,15 +49,15 @@ source files of a workload, with no renderer of its own ([principles](../princip
 ### Power Apps code apps
 
 A [code app](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#code-app) is the last level of
-extension ([extension levels](../extending/extension-levels.md)). Many developers who come from Dataverse start with a
-Power Apps code app. It gets the same UI components and the host services of this repository, with a transport over the
-Power Apps client library for code apps. Its TypeScript types are generated from the same metadata
+extension ([extension levels](../extending/extension-levels.md)). A Power Apps code app gets the same UI components and
+the host services of this repository, with a transport over the Power Apps client library for code apps. Its
+TypeScript types are generated from the same metadata
 ([kernel: code generation](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/code-generation.md)).
 
 ## Rules
 
-- <a id="fho-1"></a>FHO-1 DO ship each UI component from one code base to run in Unified Interface, the TALXIS host, a
-  code app and the test harness
+- <a id="fho-1"></a>FHO-1 DO ship each UI component from one code base to run in Unified Interface, the TALXIS host,
+  code apps and the test harness
 - <a id="fho-2"></a>FHO-2 DO keep two hosts identical in look and behavior where both render the same declaration. A
   difference is a defect, or a limit of one host documented with it
 - <a id="fho-3"></a>FHO-3 DO build the TALXIS host and the local host from the same shell, pages and host services. Each
@@ -78,8 +78,8 @@ Power Apps client library for code apps. Its TypeScript types are generated from
 
 ## Acceptance
 
-- An acceptance scenario of the support desk passes unchanged in Unified Interface, the TALXIS host and the local host,
-  for every declaration all three render
+- An acceptance scenario of the support desk passes in Unified Interface, the TALXIS host and the local host, for every
+  declaration all three render
 - The dataset control of "Active tickets" moves between Unified Interface, the TALXIS host and the test harness
   unchanged, its manifest included
 - TALXIS/designkit renders the support desk with the shell, the pages and the host services of this repository. It holds

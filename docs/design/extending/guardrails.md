@@ -21,10 +21,10 @@ draft fails with three findings:
 
 ### The lint rules
 
-Each lint rule holds a rule of another topic in the consumer's code. A suppression or a report matches a lint rule by
+Each lint rule enforces a rule of another topic in the consumer's code. A suppression or a report matches a lint rule by
 its code, never by its message.
 
-| Lint rule | Holds |
+| Lint rule | Enforces |
 |---|---|
 | Imports only from documented entry points | The public API of the [npm package](../structure/npm-package.md) |
 | No color, size, space or font outside the tokens; no style sheet | One look: [design system](../look/design-system.md) |
@@ -72,5 +72,5 @@ workload owns.
 
 - [Extension levels](extension-levels.md): the levels the report lists
 - [npm package](../structure/npm-package.md): what ships with the lint rules
-- [Contributing across repositories](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#checks):
-  the kinds of check, and why a check is never weakened to pass a change
+- [Checks](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#checks): the kinds of check, and
+  why a check is never weakened to pass a change
