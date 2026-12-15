@@ -36,7 +36,7 @@ deployed. That branch becomes the next major npm package version.
 | GF206 | [FRN-1](design/rendering/renderers.md#frn-1): navigation from the sitemap, the shell from the app module | None in this repository |
 | GF207 | [FRN-1](design/rendering/renderers.md#frn-1): dashboards and charts | None |
 | GF208 | [FRN-5](design/rendering/renderers.md#frn-5) | Dropped or replaced by a generic bar |
-| GF209 | [FUI-1](design/hosting/unified-interface.md#fui-1), [FUI-7](design/hosting/unified-interface.md#fui-7) | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry point needs a script of the workload to supply the FormXml, the attributes and the entity metadata, and a callback to save. The controls on the entry points are packaged outside this repository |
+| GF209 | [FUI-1](design/hosting/unified-interface.md#fui-1), [FUI-7](design/hosting/unified-interface.md#fui-7), [FUI-10](design/hosting/unified-interface.md#fui-10) | Entry points exist for a field, a dataset and a form (`PcfFieldBindingEntry`, `PcfDatasetBindingEntry`, `PcfXrmFormEntry`). The form entry point needs a script of the workload to supply the FormXml, the attributes and the entity metadata, and a callback to save. The controls on the entry points are packaged outside this repository |
 | C210 | [FUI-9](design/hosting/unified-interface.md#fui-9) | No report |
 | C211 | [FRN-3](design/rendering/renderers.md#frn-3), [FHS-5](design/hosting/host-services.md#fhs-5) | The lookup field control parses the FetchXML of its lookup view with `DOMParser` and `FetchXmlBuilder` to add the search text (`useFetchXml`). Checked on `master` at `5580759` |
 

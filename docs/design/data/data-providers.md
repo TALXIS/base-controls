@@ -30,10 +30,12 @@ opens the view "Active tickets" in the local host:
 | Data provider over a connector gateway | The API of another service, through the [connector gateway](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#connector-gateway) of the connectors repository (planned), which decides what a caller may do | A workload with nothing else from TALXIS |
 | In-memory data provider and metadata provider | Sample records and sample metadata | Stories and tests of single UI components |
 
-Each data provider and metadata provider owns its protocol. The data provider for the Web API turns a query into
-FetchXML or OData, and an answer into records ([FHS-5](../hosting/host-services.md#fhs-5)). It asks for formatted values
-and the entities of lookups as annotations, which the Web API returns only on request (TALXIS/backend, BP04).
-TALXIS/backend describes, request by request, what it answers for the frontend.
+The data provider for the Web API asks for formatted values and the entities of lookups as annotations. The Web API
+returns them only on request. TALXIS/backend describes each request it answers for the frontend, this one as BP04.
+
+A local environment imports sample records as a
+[data package](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-package)
+([kernel: data packages](https://github.com/TALXIS/metadata/blob/master/docs/design/libraries/data-packages.md)).
 
 ### The kernel in the browser
 
@@ -42,11 +44,10 @@ the metadata provider ([FDP-3](#fdp-3)). It reads a metadata snapshot with its q
 ([MS-3](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-snapshots.md#ms-3)),
 applies user layers on Dataverse
 ([UL-8](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-8)) and answers the
-[metadata API](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/metadata-api.md) in a web worker. It
-never calls an environment
-([SRC-4](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-sources.md#src-4)).
-Against Dataverse, the metadata provider fetches every input, and the kernel reads the answers as a
-[capture](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#capture) of effective metadata:
+[metadata API](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/metadata-api.md) in a web worker.
+Against Dataverse, it reads what the metadata provider fetched as a
+[capture](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#capture) of effective metadata
+([SRC-4](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-sources.md#src-4)):
 
 | Input | The metadata provider reads it with |
 |---|---|
@@ -71,26 +72,17 @@ metadata provider names this
 | User | The id of the signed-in user (FA07) |
 | Teams and security roles | The user's teams, and the security roles of the user and of those teams, read through the data API. Unified Interface gives the security roles in its user settings (FA07) |
 
-A back end that resolves metadata itself, such as the backend, gets the app module with each request. It takes the user
-from the request's token.
+TALXIS/backend resolves metadata itself: it gets the app module with each request and the user from its token.
 
 ### Following changes of metadata
 
-The metadata provider caches effective metadata by
-[metadata version](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-version) and
-resolution context. The backend reports what changed in its
+The backend reports what changed in its
 [change feed](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#change-feed). Dataverse sends no
-such event (FA03). The metadata provider asks `RetrieveMetadataChanges` what changed since its last stamp. It reads
-again the records of forms, views and sitemaps that the screen uses, which no stamp covers (FA06). Against a
-metadata snapshot, it reads the file that names the metadata version the environment runs
+such event (FA03). The metadata provider asks `RetrieveMetadataChanges` again and reads again the forms, views and
+sitemaps the screen uses, which no stamp covers (FA06). Against a metadata snapshot, it reads the file that names the
+[metadata version](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-version) the
+environment runs
 ([MS-8](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-snapshots.md#ms-8)).
-
-### Sample data
-
-Sample records come as a
-[data package](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-package), the format of
-Dataverse's Configuration Migration tool, which a local environment imports
-([kernel: data packages](https://github.com/TALXIS/metadata/blob/master/docs/design/libraries/data-packages.md)).
 
 ## Rules
 
@@ -150,5 +142,3 @@ Dataverse's Configuration Migration tool, which a local environment imports
   captures of a live environment
 - [Kernel: effective metadata](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/effective-metadata.md):
   resolution contexts
-- [Platform overview](https://github.com/TALXIS/metadata/blob/master/docs/platform/overview.md): the seams between the
-  kernel, the backend and the frontend

@@ -38,8 +38,8 @@ In the test harness, which has no pages, the call to `openForm` fails with an er
 | Metadata | Reads entities, attributes, forms, views, app modules, sitemaps, commands and control manifests through the metadata provider, and follows changes of metadata |
 | Navigation | Opens pages, dialogs, panels and lookups, and shows errors, for `Xrm.Navigation` and `context.navigation`. A page input is the route ([pages and navigation](../rendering/pages-and-navigation.md)) |
 | Control loader | Finds the control that a cell or a view names, reads its manifest, builds its context and parameters, loads its bundle and resources, and calls its lifecycle methods (FS06) |
-| Script loader | Loads the script libraries that a form or a command names, and runs their event handlers with the form context (FS03, FS07) |
-| Settings | User settings, languages, formatting, organization settings, environment variables, and the value of each setting for the app module (FS05) |
+| Script loader | Loads the script libraries that a form or a command names, and runs their event handlers with the form context (FS03, FS07, FS10, FS11) |
+| Settings | User settings, languages, formatting, organization settings, environment variables, and the value of each setting for the app module (FS05, FS08, FS09) |
 | Theme | Turns the theme of the app module into tokens and into `fluentDesignLanguage` ([design system](../look/design-system.md)) |
 
 ### The edge
@@ -69,7 +69,7 @@ composite definitions and host service interfaces.
 - <a id="fhs-6"></a>FHS-6 DO build the code component context and the Client API from the host services, never the host
   services from them. Otherwise every host would have to imitate Unified Interface
 - <a id="fhs-7"></a>FHS-7 DO implement every member of the code component context and the Client API that FS01 and FS02
-  list. Each behaves as FS03 and FS05 to FS07 describe
+  list. Each behaves as FS03 and FS05 to FS11 describe
 - <a id="fhs-8"></a>FHS-8 DO make a call that a host doesn't implement fail with an error that names the call. A call
   that returns nothing looks like an empty answer
 - <a id="fhs-9"></a>FHS-9 DO put each addition to the Client API in one documented namespace of its own
@@ -88,11 +88,17 @@ composite definitions and host service interfaces.
 | FS05 | A setting has a default value. An environment value and a value for one app module may override it, as the setting allows. `getCurrentAppSetting` returns the value for the current app module, else the environment value, else the default; a setting that allows no override returns its default | Documentation: [settings](https://learn.microsoft.com/power-apps/maker/data-platform/create-edit-configure-settings), [getCurrentAppSetting](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/get-update-setting-value-using-code) |
 | FS06 | A code component implements `init`, `updateView` and `destroy`, and optionally `getOutputs`. The host calls `updateView` whenever a value of the property bag changes: an attribute value, a dataset, the size of the container once `trackContainerResize(true)` asked for it, or the control's label and visibility. The code component calls `notifyOutputChanged`, and the host then calls `getOutputs` | Documentation: [code components](https://learn.microsoft.com/power-apps/developer/component-framework/custom-controls-overview#component-implementation), [StandardControl](https://learn.microsoft.com/power-apps/developer/component-framework/reference/control), [trackContainerResize](https://learn.microsoft.com/power-apps/developer/component-framework/reference/mode/trackcontainerresize) |
 | FS07 | The Client API raises events on the form (`OnLoad`, `Loaded`, `OnSave`), on its data (`OnLoad`), on attributes (`OnChange`), on tabs (`TabStateChange`), on lookups (`PreSearch`, `OnLookupTagClick`), on grids and subgrids, on IFRAMEs, on code components (`OnOutputChange`) and on business process flows. An `OnSave` handler can cancel the save through its event arguments. Handlers of `OnLoad` and `OnSave` may return a promise, which the form waits for up to a timeout once a setting of the app module turns this on | Documentation: [events](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events), [OnSave](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave), [asynchronous handlers](https://learn.microsoft.com/power-apps/maker/model-driven-apps/design-performant-forms#async-support-in-form-onload-and-form-onsave-events) |
+| FS08 | A setting holds a number, a string or a yes/no value, which can't change once the setting exists, and has a release level, generally available or preview. A value for an app module takes effect once the app module is published again | Documentation: [settings](https://learn.microsoft.com/power-apps/maker/data-platform/create-edit-configure-settings#setting-definition) |
+| FS09 | A setting whose `settingdefinition` record is inactive returns its default value over every value for an app module, and takes no new one | Observed. Open: whether it also overrides an environment value, which a recording settles |
+| FS10 | The form's `OnLoad` occurs when the form loads and again once a new record is first saved. The data's `OnLoad` occurs when the form loads, on `formContext.data.refresh` and after a save that changed data. Saving an existing record raises no form `OnLoad`; deleting a record raises no form event | Documentation: [form OnLoad](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload), [form data OnLoad](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-data-onload). Observed: delete |
+| FS11 | `OnSave` occurs on the commands Save and Refresh and on `formContext.data.entity.save`, even with nothing changed. With unsaved changes it also occurs on leaving the form, on autosave 30 seconds after a change, on `formContext.data.save` and on `formContext.data.refresh(true)` | Documentation: [OnSave](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave). Open: whether the command Refresh then reloads the page, which loads the script libraries and raises the form's `OnLoad` again, or reads the data again only |
 
 ## Acceptance
 
 - A form script that reads `sd_priority` from the form context and calls `Xrm.WebApi.retrieveRecord` runs the same in
   the local host and in Unified Interface
+- A form script logs every event of the main form of tickets while a new ticket is created, saved twice and refreshed.
+  The local host and Unified Interface log the same events in the same order
 
 ## Related
 

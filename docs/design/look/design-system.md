@@ -36,8 +36,9 @@ the region it is drawn in, never the theme itself.
 
 A theme is carried as Dataverse carries its modern theme: a web resource that the setting "Custom theme definition"
 names, both in a solution (FY02). Deployments change it. The options of this repository extend that web resource as
-[FDC-1](../rendering/declarations.md#fdc-1) allows. No configured component type and no records hold a theme, and
-Unified Interface ignores the records of classic themes (FY01).
+[FDC-1](../rendering/declarations.md#fdc-1) allows, and Unified Interface is assumed to ignore them (FY09). No
+configured component type and no records hold a theme, and Unified Interface ignores the records of classic themes
+(FY01).
 
 ### Generations of Fluent UI
 
@@ -80,6 +81,7 @@ theme service then maps the host's tokens to those of the frontend.
 | FY06 | With the modern look, a person can't switch themes or turn on a dark mode | Documentation: [known limitations](https://learn.microsoft.com/power-apps/user/modern-fluent-design#known-limitations) |
 | FY07 | Custom pages don't use the modern theme | Documentation: [modern look FAQ](https://learn.microsoft.com/power-apps/user/modern-fluent-design#2-can-i-use-the-modern-refreshed-look-in-custom-pages) |
 | FY08 | Charts in the new look take a new palette and ignore custom chart colors, unless the chart's XML sets `CustomColorOverride` | Documentation: [chart controls](https://learn.microsoft.com/power-apps/user/modern-fluent-design#chart-controls) |
+| FY09 | Unified Interface ignores the XML elements and attributes in the web resource of a modern theme that it doesn't know, such as the options of this repository | Assumed |
 
 ## Acceptance
 

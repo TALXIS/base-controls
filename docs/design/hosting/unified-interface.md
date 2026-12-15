@@ -16,15 +16,18 @@ Interface. The team replaces what Unified Interface draws, one control binding a
 | Step | Control binding | Unified Interface still draws |
 |---|---|---|
 | 1 | A field control of this repository for `sd_priority`, on the main form of tickets | Everything else |
-| 2 | The dataset control for the view "Active tickets" | The form, navigation, the command bar, dialogs |
-| 3 | The form composite, alone on the one tab of the main form of tickets, over the whole form body | Navigation, the command bar, dialogs |
+| 2 | The dataset control for the view "Active tickets" | The form, navigation, the command bar, alert and confirm dialogs |
+| 3 | The form composite, alone on the one tab of the main form of tickets, over the whole form body | Navigation, the command bar, alert and confirm dialogs |
 
-After step 3, the report of [FUI-9](#fui-9) lists navigation, the command bar and dialogs, which only the TALXIS host
-replaces.
+After step 3, the report of [FUI-9](#fui-9) lists navigation, the command bar and the alert and confirm dialogs, which
+only the TALXIS host replaces.
 
 ## How it works
 
 ### What can be replaced
+
+Unified Interface draws its own grids, dashboards and field controls as code components (FI10). A control of the
+frontend takes the place of one of them:
 
 | Replaced | Bound as | Declared in | Dataverse |
 |---|---|---|---|
@@ -32,11 +35,15 @@ replaces.
 | A subgrid, or the grid of a view | A dataset control | The form, or the control configuration of the entity or of one view | FI02 |
 | The body of a form | The form composite, alone on a tab that fills the form body. Unified Interface still loads and saves the record | The form | FI03 |
 | A page | A control on a custom page. Unified Interface opens no control as a page | The custom page | [FP01](../rendering/pages-and-navigation.md#how-dataverse-does-it), FI05 |
-| Navigation, the command bar, dialogs | Not replaceable in Unified Interface. The TALXIS host replaces them | | FI06 |
+| A form opened as a dialog | As the form it is: field controls, and the form composite on a tab | The form | FI06 |
+| Navigation, the command bar, alert, confirm and error dialogs | Not replaceable in Unified Interface. The TALXIS host replaces them | | FI06 |
 
 Open: whether a generative page (FI09) may carry a
 [control page](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control-page) as well. It runs
 React code inside the app module, but reads data through its own data API, not through the code component context.
+
+Open: whether a dialog form ([FR13](../rendering/renderers.md#how-dataverse-does-it)) takes code components, since its
+controls are bound to no entity.
 
 ## Rules
 
@@ -57,6 +64,8 @@ React code inside the app module, but reads data through its own data API, not t
 - <a id="fui-8"></a>FUI-8 DO NOT offer a replacement before it behaves as what it replaces. Document each difference
   with the control
 - <a id="fui-9"></a>FUI-9 DO report, for a workload, which pieces of its screens Unified Interface still draws
+- <a id="fui-10"></a>FUI-10 DO raise the `version` in the manifest of every control whose code changes, in the solution
+  that ships it. An environment otherwise keeps the old bundle (FI11)
 
 ## How Dataverse does it
 
@@ -66,10 +75,12 @@ React code inside the app module, but reads data through its own data API, not t
 | FI02 | A dataset code component can replace the grid of all views of an entity, of one view, or of one subgrid on a form | Documentation: [dataset code component tutorial](https://learn.microsoft.com/power-apps/developer/component-framework/tutorial-create-model-driven-app-dataset-component) |
 | FI03 | A tab set to `singleComponent` shows its first control over the whole height and width of the form body, and the form still loads and saves the record. The command bar, the body of the header and the list of tabs can each be hidden. The Client API or a hand edit of FormXml sets these display options | Documentation: [form display options](https://learn.microsoft.com/power-apps/maker/model-driven-apps/design-productive-forms#using-form-display-options-to-simplify-forms), [setContentType](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui-tabs/setcontenttype), [headerSection](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/formcontext-ui-headersection) |
 | FI05 | A custom page can hold code components. Their calls to `webAPI` and `navigation` work once the custom page is published. Custom pages don't use the modern theme of the app module (FY07) | Documentation: [code components on a custom page](https://learn.microsoft.com/power-apps/maker/model-driven-apps/page-code-components), [modern look in custom pages](https://learn.microsoft.com/power-apps/user/modern-fluent-design#2-can-i-use-the-modern-refreshed-look-in-custom-pages) |
-| FI06 | Learn documents code components on forms, views, dashboards, the grids of home pages and custom pages. A form opened as a dialog shows its code components; alert, confirm and error dialogs, the sitemap and the command bar take none. The command bar of a form can be hidden (FI03). Commands change in the command designer, with Power Fx or JavaScript | Documentation: [code components overview](https://learn.microsoft.com/power-apps/developer/component-framework/overview), [command designer](https://learn.microsoft.com/power-apps/maker/model-driven-apps/use-command-designer) |
+| FI06 | Learn documents code components on forms, views, dashboards, the grids of home pages and custom pages. A dialog that shows a form, such as a main form dialog, is that form and shows its code components. Only alert, confirm and error dialogs, the sitemap and the command bar take none. The command bar of a form can be hidden (FI03). Commands change in the command designer, with Power Fx or JavaScript | Documentation: [code components overview](https://learn.microsoft.com/power-apps/developer/component-framework/overview), [main form dialog](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-main-form-dialog), [command designer](https://learn.microsoft.com/power-apps/maker/model-driven-apps/use-command-designer) |
 | FI07 | Code components ship in solutions, which a solution project packs from the code components it references. They move between environments like other component instances | Documentation: [code components ALM](https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm) |
 | FI08 | A property of a code component can't be bound to a customer lookup, a record owner lookup, a party list or a regarding lookup, to status or status reason, to a whole number formatted as duration, language or time zone, or to a file attribute | Documentation: [manifest property](https://learn.microsoft.com/power-apps/developer/component-framework/manifest-schema-reference/property) |
 | FI09 | A generative page is React and TypeScript code that runs inside an app module as a page. The sitemap or `navigateTo` with `pageType` `generative` opens it inline, in a dialog or in a side pane. It reads data through a page data API, not the code component context. Its code can be edited by hand, it is solution-aware, and PAC CLI deploys it | Documentation: [generative pages](https://learn.microsoft.com/power-apps/maker/model-driven-apps/generative-pages), [dataApi](https://learn.microsoft.com/power-apps/developer/model-driven-apps/generative-page/data-api/), [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
+| FI10 | Unified Interface draws its own grids, dashboards, charts and field controls with code components of the same framework | Observed |
+| FI11 | An environment uses a changed code component only once the `version` in its manifest is raised, at least in its last part | Documentation: [code components ALM](https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm#incrementing-the-patch-version), [common issues](https://learn.microsoft.com/power-apps/developer/component-framework/issues-and-workarounds) |
 
 ## Acceptance
 

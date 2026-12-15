@@ -32,7 +32,7 @@ scenario of TALXIS/testkit finds the same field and command the same way, in eve
 | An AI agent beside that person | The structure of the current page as data ([FOC-1](#foc-1)) |
 | A test, or an AI agent that drives the page | Automation names taken from the metadata ([FOC-2](#foc-2)) |
 | A conversation | Forms as questions, views as results and commands as actions ([FOC-3](#foc-3)) |
-| An AI agent without a browser, a program that calls the API | Nothing. It uses the workload contract through the back end |
+| An AI agent without a browser, a program that calls the API | Nothing. It uses the workload contract through the back end, such as the agent server of TALXIS/backend |
 
 ## Rules
 

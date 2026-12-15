@@ -30,6 +30,8 @@ report of [FLS-3](#fls-3) lists it.
 | Form scripts and command scripts | The script libraries that a form or a command names | The form or the command. The script loader runs them for compatibility ([host services](../hosting/host-services.md)) |
 | Logic inside a control | The code of the control | Its presentation |
 
+On a form, business rules run as FL05 to FL07 describe.
+
 ## Rules
 
 - <a id="fls-1"></a>FLS-1 DO NOT put into the frontend a rule that a program calling the API, or an AI agent, must obey
@@ -52,6 +54,9 @@ rows W01 to W04.
 | FL02 | `setRequiredLevel` changes the requirement level on the form only. Lowering it for an attribute that the server requires makes the save fail when the value is empty | Documentation: [setRequiredLevel](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setrequiredlevel) |
 | FL03 | A classic command has enable rules and display rules, which every user's browser downloads and evaluates. A custom rule may return a promise; one that doesn't resolve within 10 seconds counts as false | Documentation: [ribbon commands](https://learn.microsoft.com/power-apps/developer/model-driven-apps/define-ribbon-commands), [enable rules](https://learn.microsoft.com/power-apps/developer/model-driven-apps/define-ribbon-enable-rules) |
 | FL04 | A modern command decides its visibility with a Power Fx formula, and may run JavaScript as its action | Documentation: [Power Fx with commands](https://learn.microsoft.com/power-apps/maker/model-driven-apps/commanding-use-powerfx), [command designer](https://learn.microsoft.com/power-apps/maker/model-driven-apps/use-command-designer) |
+| FL05 | On a form, a business rule runs as script that the form registers for its `OnLoad`, `OnSave` and `OnChange` events. A rule that names an attribute that isn't on the form doesn't run on that form | Documentation: [disable form handlers](https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms#use-url-parameters-to-disable-various-form-components), [business rule not firing](https://learn.microsoft.com/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form#is-the-business-rule-not-firing-for-a-form) |
+| FL06 | Every action of a business rule targets an attribute: set a value or a default, show an error, lock, hide, require or recommend. No action targets a tab or a section | Documentation: [business rule actions](https://learn.microsoft.com/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form) |
+| FL07 | A value that a business rule sets on a form raises no `OnChange` event, as a value that `setValue` sets raises none | Observed. For `setValue`: Documentation: [OnChange](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange) |
 
 ## Related
 
