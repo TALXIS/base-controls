@@ -36,8 +36,9 @@ Levels 1 and 2 are metadata. Levels 3 to 5 are code shipped as a
 
 Every [composite](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#composite) is used in one of
 two modes. The [strict mode](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#strict-mode)
-serves levels 1 and 2. The [free mode](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#free-mode)
-serves code at levels 3 to 6.
+serves levels 1 and 2. The
+[free mode](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#free-mode) serves code at levels 3
+to 6.
 
 | Mode | Takes | Gives up |
 |---|---|---|
@@ -65,14 +66,14 @@ gets navigation, data, metadata and the theme from its host.
 - <a id="fel-4"></a>FEL-4 DO ship code at levels 3 to 5 as a control with a manifest. Every host, Unified Interface
   included, then loads it the same way, and the metadata says where it is used
 - <a id="fel-5"></a>FEL-5 DO offer every composite a free mode beside its strict mode
-- <a id="fel-6"></a>FEL-6 DO export the default implementation of each UI part of a composite. Replacing one UI part then
-  doesn't mean copying the rest
+- <a id="fel-6"></a>FEL-6 DO export the default implementation of each UI part of a composite. Replacing one UI part
+  then doesn't mean copying the rest
 
 ## How Dataverse does it
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FE01 | A code component takes the place of the control of an attribute on a form, or of a view, a grid or a subgrid. The form or the view sets the properties that the manifest of the code component declares | Documentation: [add code components](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity), [dataset component](https://learn.microsoft.com/power-apps/developer/component-framework/tutorial-create-model-driven-app-dataset-component) |
+| FE01 | A code component takes the place of the control of an attribute on a form, or of a view, a grid or a subgrid. The form or the view sets the properties that the manifest of the code component declares | Documentation: [add code components](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity), [dataset tutorial](https://learn.microsoft.com/power-apps/developer/component-framework/tutorial-create-model-driven-app-dataset-component) |
 | FE02 | A custom page is a canvas page in an app module. The sitemap, or `Xrm.Navigation.navigateTo` with `pageType` set to `custom`, opens it as a full page, a dialog or a pane | Documentation: [custom pages](https://learn.microsoft.com/power-apps/maker/model-driven-apps/model-app-page-overview), [navigate to a custom page](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples) |
 | FE03 | `navigateTo` opens entity lists, entity records, dashboards, HTML web resources, custom pages and generative pages. None of its `pageType` values opens a code component as a page | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
 | FE04 | A Power Apps code app is written in code, with React or another framework, and hosted in Power Platform. It reaches data through the Power Apps client library for code apps. An app module shows it only in an iframe | Documentation: [code apps](https://learn.microsoft.com/power-apps/developer/code-apps/overview), [architecture](https://learn.microsoft.com/power-apps/developer/code-apps/architecture), [embedding](https://learn.microsoft.com/power-platform/architecture/reference-architectures/modernize-legacy-applications#components) |

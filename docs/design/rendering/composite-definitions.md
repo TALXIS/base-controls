@@ -43,21 +43,21 @@ schema, and workloads declare it from then on. Composition stays for what isn't 
 ### Carriers
 
 Where Dataverse declares the concept, its own component instance carries the composite definition. Where it declares
-nothing, as for a task plan, a map or the setup of a list, the frontend defines the composite definition and picks one
-of the other carriers.
+nothing, as for a task plan, a map or the setup of a list, the frontend defines the composite definition. One of the
+other carriers holds it.
 
 | Carrier | Used when | Example |
 |---|---|---|
 | A component instance of Dataverse | Dataverse declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
-| Parameters of a control binding | The composite definition is small and belongs to one place of use | The switches of a grid on a subgrid |
-| A component instance of a [configured component type](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#configured-component-type) | Developers change it, only through deployments, and it is shared or large | The escalation plan the support desk ships |
+| Parameters of a control binding | The composite definition is small and belongs to one place of use | The switches of a grid on a subgrid, as typed parameters (FC02) |
+| A component instance of a [configured component type](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#configured-component-type) | Only deployments change it, and Dataverse declares nothing for it or it is shared or large | The escalation plan the support desk ships |
 | Records of an entity | Users or administrators change it at runtime | The task plan a support manager sets up |
 | A user layer | One person changes it for themselves | One support agent's column widths |
 
-The test between the middle two is the kernel's: only what developers change only through deployments may be a
-component instance of a configured component type
+The kernel decides between a configured component type and records
 ([CT-11](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-11) to
-[CT-17](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-17)). Records that
+[CT-17](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-17)). Only what
+developers change only through deployments may be a component instance of a configured component type. Records that
 every environment needs move with a
 [data package](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-package). The same test
 holds beyond composites: a theme that administrators change is records, as Dataverse's themes are (FC01).
@@ -84,15 +84,15 @@ composite has its own.
 - <a id="fcd-1"></a>FCD-1 DO give every composite a strict mode that takes a composite definition and its
   control binding and needs nothing else
 - <a id="fcd-2"></a>FCD-2 DO start a concept that Dataverse doesn't declare as a composition, and give it a
-  composite definition only once the composition has proved itself
+  composite definition once the composition has proved itself
 - <a id="fcd-3"></a>FCD-3 DO publish the JSON schema of every composite's composite definition, generated from its
   TypeScript types and shipped in the npm package
 - <a id="fcd-4"></a>FCD-4 DO ship each configured component type for composite definitions in a solution, with the JSON
   schemas the kernel checks its component instances against
-- <a id="fcd-5"></a>FCD-5 DO keep a composite definition free of code: it names a slot implementation, a hook or a
-  module by its registered name, and that code ships as a control
-- <a id="fcd-6"></a>FCD-6 DO keep composition and composite definition equivalent, so that what the strict mode renders
-  can be written as a composition, and a composition that uses only data can be written out as a composite definition
+- <a id="fcd-5"></a>FCD-5 DO keep a composite definition free of code, naming each slot implementation, hook or module
+  that ships as a control
+- <a id="fcd-6"></a>FCD-6 DO keep composition and composite definition equivalent: each can be written as the other, as
+  far as the composition uses only data
 - <a id="fcd-7"></a>FCD-7 DO NOT carry a composite definition as JSON text in a parameter of a control binding once it
   is shared or large. Nothing checks JSON in a string
 

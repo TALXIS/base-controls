@@ -1,8 +1,8 @@
 # Renderers
 
-A renderer turns one kind of [declaration](declarations.md) into UI components: the shell from an app module, the form
-composite from a form, a dataset control from a view. Every host of this repository uses the same renderers, so a
-workload made only of declarations needs no code of its own.
+A renderer turns one kind of [declaration](declarations.md) into UI components, such as the form composite from a form
+or a dataset control from a view. Every host of this repository uses the same renderers, so a workload made only of
+declarations needs no code of its own.
 
 ## Example
 
@@ -48,20 +48,18 @@ that its composite takes. Solution layers and [user layers](user-layers.md) are 
 
 ## Rules
 
-- <a id="frn-1"></a>FRN-1 DO render all of a workload from its metadata, with no code written for that workload:
-  navigation from the sitemap, forms from FormXml, views from saved queries, commands from their declarations and the
-  look from a theme
+- <a id="frn-1"></a>FRN-1 DO render a whole workload from its metadata, with no code written for it
 - <a id="frn-2"></a>FRN-2 DO treat a callback that hands a UI component what a declaration already says as a gap in the
   renderer. Each workload would otherwise write that callback again
-- <a id="frn-3"></a>FRN-3 DO take forms, views and sitemaps from the metadata provider as the kernel parsed and resolved
-  them, and never parse, validate or resolve them in the frontend's own code
+- <a id="frn-3"></a>FRN-3 DO take forms, views and sitemaps as the kernel parsed and resolved them, and never parse,
+  validate or resolve them in the frontend's own code
   ([PR-11](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#pr-11))
-- <a id="frn-4"></a>FRN-4 DO resolve the control of each cell from the declaration: the code component the form names,
-  else the standard control for the attribute type, or for the `classid` of a cell without an attribute (FR01)
+- <a id="frn-4"></a>FRN-4 DO resolve the control of a cell to the code component the form names, else to the standard
+  control for its attribute type or `classid` (FR01, FR02)
 - <a id="frn-5"></a>FRN-5 DO render a declaration the frontend doesn't support as a visible placeholder that names it,
   and report it
-- <a id="frn-6"></a>FRN-6 DO keep one implementation of each renderer, with a second generation of a composite only
-  during a migration and the older one not exported
+- <a id="frn-6"></a>FRN-6 DO keep one implementation of each renderer, and a second generation of a composite only
+  during a migration, not exported
 
 ## How Dataverse does it
 

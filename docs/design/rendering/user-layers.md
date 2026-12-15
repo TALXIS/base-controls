@@ -3,7 +3,7 @@
 A [user layer](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#user-layer) holds the changes
 that one person or team makes to forms, views, navigation or commands for themselves. Its design is the kernel's
 ([kernel: user layers](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md)). This topic
-covers the frontend's part: where a person makes such a change, switches it off and removes it, and how user layers
+covers the frontend's part: where a person makes, switches off and removes such a change. It also covers how user layers
 apply on Dataverse, which knows nothing of them.
 
 ## Example
@@ -25,9 +25,10 @@ anything, because the user layer holds differences, not a copy of the view.
 
 ### What a person leaves behind
 
-What a person leaves behind on a screen goes into their user layer: the view they selected for an entity, the columns of
-a grid and their widths, its filters. Dataverse keeps such changes only while the page is open or the browser runs,
-unless the person saves a personal view, which is a copy (FU01, FU04).
+What a person leaves behind on a screen goes into their user layer. Examples are the view they selected for an entity, a
+grid's columns, their widths and the grid's filters. Dataverse keeps such changes only while the page is open or the
+browser runs (FU01, FU04). To keep them, a person saves a personal view, which is a copy, or sets a personal default
+view (FU02).
 
 An agent that acts for a person changes the screen the same way. Nothing is generated or deployed.
 
@@ -43,8 +44,8 @@ frontend's own code resolves no user layer ([FRN-3](renderers.md#frn-3)).
 
 ## Rules
 
-- <a id="ful-1"></a>FUL-1 DO save what a person, or an agent on their behalf, changes on a screen for themselves, such
-  as the selected view, column widths and filters, as differences in that person's user layer
+- <a id="ful-1"></a>FUL-1 DO save what a person, or an agent on their behalf, changes on a screen for themselves as
+  differences in that person's user layer
 - <a id="ful-2"></a>FUL-2 DO let a person see what their user layer changes, switch it off and remove it
 - <a id="ful-3"></a>FUL-3 DO show a person, on the screen concerned, each difference that a deployment dropped from
   their user layer ([UL-2](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-2))
@@ -62,8 +63,8 @@ frontend's own code resolves no user layer ([FRN-3](renderers.md#frn-3)).
 
 - On Dataverse, a support agent's change to "Active tickets" shows in the TALXIS host, and Unified Interface shows the
   view as deployed
-- An AI assistant asked by a support agent to put `sd_priority` first adds a difference to that support agent's
-  user layer, and removing the difference restores the view
+- An AI assistant asked by a support agent to put `sd_priority` first adds a difference to the support agent's
+  user layer. Removing the difference restores the view
 
 ## Related
 

@@ -2,8 +2,7 @@
 
 Unified Interface is Dataverse's own UI for
 [app modules](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#app-module). A control of the
-frontend can take the place of what Unified Interface draws: the control of an attribute, a subgrid or a view, the body
-of a form, a page.
+frontend can replace what Unified Interface draws for an attribute, a subgrid, a view, a form or a page.
 
 A workload adopts the frontend this way, one
 [control binding](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control-binding) at a time,
@@ -43,8 +42,8 @@ solution, so that a control binding can name it (FI07).
 
 ## Rules
 
-- <a id="fui-1"></a>FUI-1 DO make every field control and every composite bindable in Unified Interface in place of its
-  own controls: for an attribute, a subgrid or a view, a form and a page
+- <a id="fui-1"></a>FUI-1 DO make every field control and every composite bindable in Unified Interface where the table
+  [What can be replaced](#what-can-be-replaced) allows
 - <a id="fui-2"></a>FUI-2 DO make each replacement one control binding with its parameters, at
   [level 2](../extending/extension-levels.md), and nothing else in the workload. Changing the control binding back then
   undoes it
@@ -57,8 +56,8 @@ solution, so that a control binding can name it (FI07).
 - <a id="fui-6"></a>FUI-6 DO place a control that Unified Interface won't open as a page on a custom page
 - <a id="fui-7"></a>FUI-7 DO ship the controls as a solution as well as in the npm package. A control binding can name
   only a control that the environment has registered
-- <a id="fui-8"></a>FUI-8 DO NOT offer a replacement before it behaves as what it replaces. Document each difference with
-  the control
+- <a id="fui-8"></a>FUI-8 DO NOT offer a replacement before it behaves as what it replaces. Document each difference
+  with the control
 - <a id="fui-9"></a>FUI-9 DO report, for a workload, which pieces of its screens Unified Interface still draws
 
 ## How Dataverse does it
@@ -71,14 +70,14 @@ solution, so that a control binding can name it (FI07).
 | FI04 | `Xrm.Navigation.navigateTo` opens the list of an entity, a record, a dashboard, an HTML web resource, a custom page or a generative page. None of these is a code component alone | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
 | FI05 | A custom page can hold code components. Their calls to `webAPI` and `navigation` work once the custom page is published | Documentation: [code components on a custom page](https://learn.microsoft.com/power-apps/maker/model-driven-apps/page-code-components) |
 | FI06 | Learn documents code components on forms, views, dashboards and custom pages, not in the navigation, the command bar or the dialogs of Unified Interface. Commands change in the command designer, with Power Fx or JavaScript | Documentation: [code components overview](https://learn.microsoft.com/power-apps/developer/component-framework/overview), [command designer](https://learn.microsoft.com/power-apps/maker/model-driven-apps/use-command-designer) |
-| FI07 | Code components ship in solutions, built from a solution project that references them, and move between environments like other component instances | Documentation: [code components ALM](https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm) |
+| FI07 | Code components ship in solutions, which a solution project packs from the code components it references. They move between environments like other component instances | Documentation: [code components ALM](https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm) |
 
 ## Acceptance
 
 - With every replaceable piece replaced, the support desk looks and behaves in Unified Interface as in the TALXIS host.
   It moves to the TALXIS host with no change to its metadata
-- In Unified Interface, the control of `sd_priority`, a subgrid of tickets, the view "Active tickets" and the main form of
-  tickets are each replaced by one control binding, and each is undone by changing it back
+- In Unified Interface, one control binding each replaces the control of `sd_priority`, a subgrid of tickets, the view
+  "Active tickets" and the main form of tickets. Changing a control binding back restores what Unified Interface drew
 
 ## Related
 

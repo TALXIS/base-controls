@@ -1,10 +1,9 @@
 # Pages and navigation
 
-A page is what a host shows in its main area, in a dialog or in a side pane: a form, a view, a dashboard, a web
-resource, a custom page or a
-[control page](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control-page). A page input, a
-TypeScript type of this repository, addresses every page. The shell around the pages holds the navigation from the
-sitemap and the command bar.
+A page is what a host shows in its main area, a dialog or a side pane. Forms, views, dashboards, web resources, custom
+pages and [control pages](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control-page) are
+pages. A page input, a TypeScript type of this repository, addresses every page. The shell around the pages holds the
+navigation from the sitemap and the command bar.
 
 ## Example
 
@@ -54,8 +53,8 @@ navigation call and the sitemap entry both carry that option. Dataverse does the
 - <a id="fpn-4"></a>FPN-4 DO NOT carry a switch in an address that the declaration can carry. The same page would then
   differ by the link that opened it
 - <a id="fpn-5"></a>FPN-5 DO open a page in the main area, in a dialog or in a side pane from one implementation
-- <a id="fpn-6"></a>FPN-6 DO let a page be shown without the host's navigation and command bar, as an option of the
-  navigation call and of the sitemap entry
+- <a id="fpn-6"></a>FPN-6 DO let the navigation call and the sitemap entry open a page without the host's navigation and
+  command bar
 
 ## How Dataverse does it
 

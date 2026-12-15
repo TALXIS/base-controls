@@ -1,47 +1,63 @@
 # Logic on a screen
 
-Form logic that runs while a person edits, and why rules for every caller belong to the back end.
+Logic on a screen is what runs while a person edits a form: requirement levels, visibility, default values, command
+rules and scripts. The frontend shows rules and may check them early. A rule that must hold for every caller belongs to
+the back end, which enforces the
+[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md) for every
+[channel](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#channel).
 
 ## Example
 
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a ticket with
+priority Critical needs a description. A business rule scoped to the entity `sd_ticket` says so. The main form of
+tickets shows the description as required once `sd_priority` is Critical. The backend refuses a ticket without one,
+whether it comes from the form, the data API or an agent.
+
+A form script that hides the section "SLA" for tickets with priority Low is form logic. Only the form has it, so the
+report of [FLS-3](#fls-3) lists it.
+
 ## How it works
 
-<!-- F274 -->
-| Kind | Standing |
-|---|---|
-| Constraints on data: what is valid, allowed and required of every caller | Declared in metadata and enforced by the back end. The frontend shows them and may check early |
-| Behavior of a form: visible, read-only, default, required on the form | Rendered from metadata. The reference platform applies these on a form only; one that must hold for every caller is declared as a constraint |
-| Command rules | Evaluated by the command bar from their declarations |
-| Form scripts and command scripts | Loaded and run for compatibility, with the form context. The last choice for new work |
-| Logic inside a custom control | Allowed for presentation. A rule about data belongs in the metadata |
+### Kinds of logic
+
+| Kind | Declared in | Holds for |
+|---|---|---|
+| Constraint on data: what is valid, allowed and required | Metadata that the back end enforces, such as a business rule scoped to the entity | Every caller. The frontend shows it and may check it early |
+| Form logic: visible, read-only, default, required on the form | The form, a business rule scoped to forms, a business-required attribute | The form only |
+| Command rules | The declaration of the command | The command bar, which evaluates them |
+| Form scripts and command scripts | The script libraries that a form or a command names | The form or the command. The script loader runs them for compatibility ([host services](../hosting/host-services.md)) |
+| Logic inside a control | The code of the control | Its presentation |
+
+A business-required attribute is form logic on Dataverse, because its APIs don't enforce it (FL01). A requirement that
+must hold for every caller is declared as a constraint on data.
 
 ## Rules
 
-<!-- F059 -->
-- DO NOT put into the frontend a rule that a program calling the API, or an agent, would have to obey as well. Such a
-  rule is declared in the metadata and enforced by the back end; the frontend shows it
-
-<!-- F119 -->
-- DO show rules without owning them. Whether something is required, read-only, visible, valid or allowed comes from the
-  metadata and the back end
-
-<!-- F120 -->
-- DO tell a constraint on data apart from behavior of a form. A constraint holds for every caller and the back end
-  enforces it.
-
-<!-- F121 -->
-- DO prefer a declared rule to a script. Form scripts and command scripts are supported for compatibility and are the
-  last choice
-
-<!-- F276 -->
-- DO report, for a workload, the logic that exists only in scripts and controls. Other callers will not have it
+- <a id="fls-1"></a>FLS-1 DO NOT put into the frontend a rule that a program calling the API, or an agent, must obey as
+  well. Declare it in metadata that the back end enforces, and show it on the form
+- <a id="fls-2"></a>FLS-2 DO prefer a declared rule to a script. Form scripts and command scripts are the last choice,
+  kept for compatibility
+- <a id="fls-3"></a>FLS-3 DO report, for a workload, the form scripts, command scripts and controls that hold logic of
+  their own. The kernel reports the rules that only forms apply
+  ([WC-5](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md#wc-5))
 
 ## How Dataverse does it
 
-<!-- F120 -->
-What the reference platform applies on a form only, such as a business-required attribute, is presentation until it is
-declared as a constraint
+Where business rules run, and which requirement levels the APIs enforce, are in the kernel's
+[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md#how-dataverse-does-it),
+rows W01 to W04.
 
-## Acceptance
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+|---|---|---|
+| FL01 | A business-required attribute doesn't block a save when it is hidden, sits on a hidden tab or section, has its requirement level lowered by a script, or is saved through the API. Learn sends data integrity to business rules scoped to the entity and to plug-ins | Documentation: [troubleshoot form issues](https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms) |
+| FL02 | `setRequiredLevel` changes the requirement level on the form only. Lowering it for an attribute that the server requires makes the save fail | Documentation: [setRequiredLevel](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setrequiredlevel) |
+| FL03 | A classic command has enable rules and display rules, which every user's browser downloads and evaluates. A custom rule may return a promise; one that doesn't resolve within 10 seconds counts as false | Documentation: [ribbon commands](https://learn.microsoft.com/power-apps/developer/model-driven-apps/define-ribbon-commands), [enable rules](https://learn.microsoft.com/power-apps/developer/model-driven-apps/define-ribbon-enable-rules) |
+| FL04 | A modern command decides its visibility with a Power Fx formula, and may run JavaScript as its action | Documentation: [Power Fx with commands](https://learn.microsoft.com/power-apps/maker/model-driven-apps/commanding-use-powerfx), [command designer](https://learn.microsoft.com/power-apps/maker/model-driven-apps/use-command-designer) |
 
 ## Related
+
+- [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md):
+  what every caller may do, business rules included
+- [Other channels](other-channels.md): the callers that never see a form
+- [Host services](../hosting/host-services.md): the script loader
+- [Extension levels](../extending/extension-levels.md): why a script or a control is the last choice

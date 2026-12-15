@@ -7,9 +7,9 @@ checks. An upgrade of the frontend is supported for code that passes them.
 
 ## Example
 
-In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), an agent writes the
-countdown cell of the grid of tickets ([extension levels](extension-levels.md#example)). The build of its first draft
-fails with three findings:
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), an agent writes
+the countdown cell of the grid of tickets ([extension levels](extension-levels.md#example)). The build of its first
+draft fails with three findings:
 
 | In the draft | The lint rule | The fix |
 |---|---|---|
@@ -21,8 +21,8 @@ fails with three findings:
 
 ### The lint rules
 
-Each lint rule holds a rule of another topic in the consumer's code. A suppression or a report matches a lint rule
-by its code, never by its message.
+Each lint rule holds a rule of another topic in the consumer's code. A suppression or a report matches a lint rule by
+its code, never by its message.
 
 | Lint rule | Holds |
 |---|---|

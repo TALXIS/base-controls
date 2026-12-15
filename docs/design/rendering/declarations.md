@@ -8,9 +8,8 @@ sitemap. The frontend renders declarations first. Code is for what a declaration
 In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), the team wants
 `sd_priority` at the top of the main form of tickets. In the declaration, the change moves one cell in the form's
 FormXml. The [kernel](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#kernel) checks it within
-a second, Unified Interface and the TALXIS host both render it, and a test finds the field by the name `sd_priority`. As
-a React screen, the same change is code that runs only in the host it was written for, and the team owns it from then
-on.
+a second. Unified Interface and the TALXIS host both render it, and a test finds the field by its name. As a React
+screen, the same change is code that runs only in the host it was written for. The team owns it from then on.
 
 ## How it works
 
@@ -18,7 +17,7 @@ on.
 
 React makes a screen quick to write, and a coding agent makes it quicker. A tree of
 [UI components](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) is still a
-program: what a screen holds is known only when it runs, and only to the browser that ran it. A declaration is data. It
+program. What a screen holds is known only when it runs, and only to the browser that ran it. A declaration is data. It
 can be read, compared, checked, merged, translated, secured and described without running anything.
 
 | Question | The screen is a declaration | The screen is code |
@@ -73,8 +72,8 @@ declaration. Each level of extension above it needs a reason ([extension levels]
 
 ## Rules
 
-- <a id="fdc-1"></a>FDC-1 DO use Dataverse's declarations as they are, and extend one only by an addition that Unified
-  Interface ignores, such as a parameter of a control binding
+- <a id="fdc-1"></a>FDC-1 DO use Dataverse's declarations as they are, extended only by additions that Unified Interface
+  ignores, such as a parameter of a control binding
 - <a id="fdc-2"></a>FDC-2 DO NOT add a format of our own, in a file or an entity, for what a component instance of
   Dataverse already describes. Two descriptions of one screen drift apart
 - <a id="fdc-3"></a>FDC-3 DO make a coding agent change a declaration wherever one can express the change, and write

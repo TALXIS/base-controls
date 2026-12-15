@@ -54,8 +54,8 @@ Each of Dataverse's contracts lives in one place at the edge of the frontend:
 | Dataverse's metadata shapes and requests | The metadata provider |
 | FormXml, the layout of a view, sitemap XML and command XML | The kernel, behind the metadata provider ([data providers](../data/data-providers.md)) |
 
-Behind the edge, code uses what this repository owns: the records, attributes and TypeScript types of the data tier,
-queries in its query model, typed composite definitions, and host services as interfaces.
+Behind the edge, code uses what this repository owns: the data tier's records, TypeScript types and query model, typed
+composite definitions and host service interfaces.
 
 ## Rules
 
@@ -66,10 +66,10 @@ queries in its query model, typed composite definitions, and host services as in
 - <a id="fhs-3"></a>FHS-3 DO define each host service as an interface of this repository, and implement it once, here
 - <a id="fhs-4"></a>FHS-4 DO send every request through the transport, which a host can replace
 - <a id="fhs-5"></a>FHS-5 DO keep each of Dataverse's contracts in the place that [the edge](#the-edge) gives it
-- <a id="fhs-6"></a>FHS-6 DO build the code component context and the Client API from the host services, never the
-  host services from them. Otherwise every host would have to imitate Unified Interface
-- <a id="fhs-7"></a>FHS-7 DO implement the members of the code component context and the Client API that FS01 and FS02
-  list, for controls and scripts written for Unified Interface
+- <a id="fhs-6"></a>FHS-6 DO build the code component context and the Client API from the host services, never the host
+  services from them. Otherwise every host would have to imitate Unified Interface
+- <a id="fhs-7"></a>FHS-7 DO implement every member of the code component context and the Client API that FS01 and FS02
+  list
 - <a id="fhs-8"></a>FHS-8 DO make a call that a host doesn't implement fail with an error that names the call. A call
   that returns nothing looks like an empty answer
 - <a id="fhs-9"></a>FHS-9 DO put each addition to the Client API in one documented namespace of its own
@@ -88,8 +88,8 @@ queries in its query model, typed composite definitions, and host services as in
 
 ## Acceptance
 
-- A form script of the support desk that reads `sd_priority` from the form context and calls `Xrm.WebApi.retrieveRecord`
-  runs the same in the local host as in Unified Interface
+- A form script that reads `sd_priority` from the form context and calls `Xrm.WebApi.retrieveRecord` runs the same in
+  the local host and in Unified Interface
 
 ## Related
 

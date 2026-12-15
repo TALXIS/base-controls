@@ -54,12 +54,12 @@ theme service then maps the host's tokens to those of the frontend.
 
 ## Rules
 
-- <a id="fds-1"></a>FDS-1 DO NOT write a literal color, size, space, font, radius, elevation or motion in a UI
-  component; take it from a token
+- <a id="fds-1"></a>FDS-1 DO NOT write a literal color, size, space, font, radius, elevation or motion in a
+  UI component; take it from a token
 - <a id="fds-2"></a>FDS-2 DO express what a customer may change in the look as an option of the theme, never as code or
   a style sheet
-- <a id="fds-3"></a>FDS-3 DO NOT offer styling for one screen. A need for it is a missing option of the theme or a
-  missing UI component
+- <a id="fds-3"></a>FDS-3 DO NOT offer styling for one screen. A need for it calls for a new option of the theme or a
+  new UI component
 - <a id="fds-4"></a>FDS-4 AVOID a style sheet of a workload. Where a host allows one, it is outside what the frontend
   supports on upgrade
 - <a id="fds-5"></a>FDS-5 DO make a UI component work in any region and in a dark theme. A UI component assumes no
@@ -85,10 +85,10 @@ theme service then maps the host's tokens to those of the frontend.
 
 ## Acceptance
 
-- A screen that an agent builds from standard UI components can't be told apart from one built by hand
+- A screen that an agent builds from standard UI components can't be told apart from one that a person builds by hand
 - Two workloads with the same theme can't be told apart by their shell
-- Switching the support desk to a dark theme while the main form of tickets is open redraws the shell, the form and
-  the grid, with no reload
+- Switching the support desk to a dark theme while the main form of tickets is open redraws the shell, the form and the
+  grid, with no reload
 
 ## Related
 
