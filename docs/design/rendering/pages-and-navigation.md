@@ -1,22 +1,21 @@
 # Pages and navigation
 
 A page is what a host shows in its main area, a dialog or a side pane. Forms, views, dashboards, web resources, custom
-pages and [control pages](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control-page) are
-pages. A page input, a TypeScript type of this repository, addresses every page. The shell around the pages holds the
-navigation from the sitemap and the command bar.
+pages, generative pages and
+[control pages](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control-page) are pages. A page
+input, a TypeScript type of this repository, addresses every page. The shell around the pages holds the navigation from
+the sitemap and the command bar.
 
 ## Example
 
-In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a support agent
-moves through three pages:
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a support
+engineer moves through three pages:
 
-| The support agent | Page input | Where it opens |
+| The support engineer | Page input | Where it opens |
 |---|---|---|
 | Selects the subarea "Tickets" | A list of `sd_ticket`, with the view "Active tickets" | The main area |
 | Opens a ticket | A record of `sd_ticket`, with its id | The main area |
 | Opens a related ticket from a subgrid | A record of `sd_ticket`, with its id | A side pane |
-
-The address in the browser holds the page input, so a copied link opens the same page.
 
 ## How it works
 
@@ -30,7 +29,7 @@ The address in the browser holds the page input, so a copied link opens the same
 | Web resource | An HTML web resource | `webresource` |
 | Custom page | A custom page | `custom` |
 | Generative page | A generative page | `generative` |
-| Control | A control page | None: an addition of the frontend |
+| Control | A control page | None. Unified Interface opens no control as a page (FP01); only hosts of this repository do |
 
 The host services map the navigation calls of the
 [Client API](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#client-api), such as
@@ -38,10 +37,12 @@ The host services map the navigation calls of the
 
 ### Where a page opens
 
-One page opens in three places: the main area, a dialog or a side pane. `navigateTo` names the place with its `target`
-and `position` (FP02). A control that fills the screen opens without the host's navigation and command bar; the
-navigation call and the sitemap entry both carry that option. Dataverse does the same with parameters of the address
-(FP04).
+`navigateTo` opens a page in the main area or in a dialog (FP02). A side pane is a separate call, whose `navigate`
+takes the same page input (FP05).
+
+A page can open without the host's navigation and command bar. Dataverse hides them with parameters of the address
+(FP04), and a form hides its command bar, the body of its header and its tabs with form display options
+([FI03](../hosting/unified-interface.md#how-dataverse-does-it)).
 
 ## Rules
 
@@ -60,18 +61,22 @@ navigation call and the sitemap entry both carry that option. Dataverse does the
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FP01 | `Xrm.Navigation.navigateTo` takes a page input of one of six kinds: entity list, entity record, dashboard, HTML web resource, custom page and generative page | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
-| FP02 | `navigateTo` opens a page inline or in a dialog, and a dialog in the center or on the far side. An entity list opens only inline | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
-| FP03 | The address `main.aspx` names an app module by `appid` or `appname`, and a page by `pagetype`, `etn`, `id`, `viewid` and `viewtype` | Documentation: [open forms and views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url) |
-| FP04 | The parameters `navbar=off` and `cmdbar=false` of the address hide the navigation bar and the command bar. `navbar` has no effect in multisession app modules | Documentation: [open forms and views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url#url-addressable-forms-and-views) |
+| FP01 | `Xrm.Navigation.navigateTo` takes a page input of one of six kinds: entity list, entity record, dashboard, HTML web resource, custom page and generative page. None of them opens a code component alone | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
+| FP02 | `navigateTo` opens a page inline or in a dialog, and a dialog in the center or on the far side. An entity list opens only inline. A record opened in create mode in a dialog returns the saved record; a generative page in a dialog returns its output value | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto#return-value) |
+| FP03 | The address `main.aspx` names an app module by `appid` or `appname`, never both, and a page by `pagetype`, `etn`, `id`, `viewid` and `viewtype`. `viewtype` is 1039 for a saved query and 4230 for a user query. `extraqs` passes parameters to a form, a `formid` among them | Documentation: [open forms and views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url) |
+| FP04 | The parameters `navbar=off` and `cmdbar=false` of the address hide the navigation bar and the command bar; `navbar=entity` shows only the navigation to related entities on a form. `navbar` has no effect in multisession app modules | Documentation: [open forms and views with a URL](https://learn.microsoft.com/power-apps/developer/model-driven-apps/open-forms-views-dialogs-reports-url#url-addressable-forms-and-views) |
+| FP05 | `Xrm.App.sidePanes.createPane` creates an app side pane, and the pane's `navigate` shows a page; it takes the page input of `navigateTo`. Side panes run in web browsers only | Documentation: [app side panes](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/create-app-side-panes), [AppSidePane](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-appsidepane) |
 
 ## Acceptance
 
 - A script written for Unified Interface calls `navigateTo` with `pageType: "entityrecord"` and `target: 2`, and the
   TALXIS host opens the ticket in a dialog
+- A script written for Unified Interface opens a ticket in a side pane with `Xrm.App.sidePanes`, and the TALXIS host
+  opens it there
 
 ## Related
 
 - [Renderers](renderers.md): what fills a page
 - [Host services](../hosting/host-services.md): navigation as a service of the host
+- [Unified Interface](../hosting/unified-interface.md): where a control page sits in Unified Interface
 - [Extension levels](../extending/extension-levels.md): the control page as a level of extension

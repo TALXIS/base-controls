@@ -8,17 +8,17 @@ stored.
 
 ## Example
 
-In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), support agents see
-open tickets on a map and plan escalations on a task plan:
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), support engineers
+see open tickets on a map and plan escalations on a task plan:
 
 | Composite definition | Who changes it | Carrier |
 |---|---|---|
 | The main form of tickets | Developers, through deployments | The form, a component instance of Dataverse |
 | The switches of the grid in the subgrid of related tickets | Developers, through deployments | Parameters of the control binding |
-| The map of open tickets: the attributes that hold a position, and the map service | Developers, through deployments | A component instance of a configured component type |
+| The map of open tickets: the attributes that hold a position, and the map service | Developers, through deployments | Parameters of the control binding |
 | The escalation plan, a task plan the team ships | Developers, through deployments | A component instance of a configured component type |
 | The task plan a support manager sets up for one project | The support manager, at runtime | Records of an entity |
-| One support agent's column widths in "Active tickets" | That support agent | A [user layer](user-layers.md) |
+| One support engineer's order of columns in "Active tickets" | That support engineer | A [user layer](user-layers.md) |
 
 ## How it works
 
@@ -30,7 +30,7 @@ takes a composite definition and nothing else. The same data serves every reader
 | Reader | What it gets from the composite definition |
 |---|---|
 | A person | The UI components the composite renders |
-| An agent | What the screen holds and what it allows |
+| An AI agent | What the screen holds and what it allows |
 | A test | The names it addresses |
 
 ### From composition to composite definition
@@ -42,31 +42,22 @@ schema, and workloads declare it from then on. Composition stays for what isn't 
 
 ### Carriers
 
-Where Dataverse declares the concept, its own component instance carries the composite definition. Where it declares
-nothing, as for a task plan, a map or the setup of a list, the frontend defines the composite definition. One of the
-other carriers holds it.
+| Carrier | Used when |
+|---|---|
+| A component instance of Dataverse | Dataverse declares the concept: a form as FormXml, a view as a saved query, navigation as a sitemap |
+| Parameters of a control binding | The composite definition belongs to one place of use and ships with it (FC02) |
+| A component instance of a [configured component type](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#configured-component-type) | Only deployments change it ([CT-17](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-17), [CT-11](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-11)) |
+| Records of an entity | Users or administrators change it at runtime ([CT-12](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-12)) |
+| A user layer | One person changes it for themselves |
 
-| Carrier | Used when | Example |
-|---|---|---|
-| A component instance of Dataverse | Dataverse declares the concept | A form as FormXml, a view as a saved query, navigation as a sitemap |
-| Parameters of a control binding | The composite definition is small and belongs to one place of use | The switches of a grid on a subgrid, as typed parameters (FC02) |
-| A component instance of a [configured component type](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#configured-component-type) | Only deployments change it, and Dataverse declares nothing for it or it is shared or large | The escalation plan the support desk ships |
-| Records of an entity | Users or administrators change it at runtime | The task plan a support manager sets up |
-| A user layer | One person changes it for themselves | One support agent's column widths |
-
-The kernel decides between a configured component type and records
-([CT-11](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-11) to
-[CT-17](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#ct-17)). Only what
-developers change only through deployments may be a component instance of a configured component type. Records that
-every environment needs move with a
-[data package](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-package). The same test
-holds beyond composites: a theme that administrators change is records, as Dataverse's themes are (FC01).
-
-The kernel checks a composite definition held as a component instance, and merges its solution layers. The data API
-serves it as a record of its entity, and the metadata provider reads it as it reads a form.
+A composite definition held as a component instance is one record of its entity. Its top solution layer wins as a
+whole. Parts that must layer on their own are child records of their own
+([kernel: component types](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md)).
+The data API serves it as a record, and the metadata provider reads it as it reads a form.
 
 Open: whether all composite definitions held as component instances share one configured component type, or each
-composite has its own.
+composite has its own. Dataverse makes each solution-aware entity a component type of its own
+([T09](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md#how-dataverse-does-it)).
 
 ### Composite definitions by composite
 
@@ -76,8 +67,10 @@ composite has its own.
 | List | Views with their dataset columns, grouping and data source; switches; modules with their parameters | The saved query for query and layout. The rest by who changes it |
 | Grid | Switches, sizes, modules | Parameters of the control binding |
 | Task plan with its chart | Its grid columns and settings | By who changes it |
-| Map | The attributes that hold a position, the map service | A component instance of a configured component type |
+| Map | The attributes that hold a position, the map service | Parameters of the control binding |
 | Command bar | Commands and their rules | The commands as Dataverse declares them |
+
+Open: each row, with the maintainer of the composite.
 
 ## Rules
 
@@ -100,13 +93,13 @@ composite has its own.
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FC01 | A theme is a record of the organization-owned entity `theme`. Solutions don't include themes; the Configuration Migration tool moves them between environments | Documentation: [organization theme](https://learn.microsoft.com/power-apps/developer/model-driven-apps/query-and-edit-an-organization-theme#exporting-and-importing-themes), [theme](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/theme) |
-| FC02 | A code component's manifest declares each property with its `of-type` and its `usage`: bound to an attribute, input or output. A form gives each property a static value or an attribute | Documentation: [property](https://learn.microsoft.com/power-apps/developer/component-framework/manifest-schema-reference/property), [add code components to a column](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity) |
+| FC02 | A code component's manifest declares each property with its `of-type` and its `usage`: bound to an attribute, input or output | Documentation: [property](https://learn.microsoft.com/power-apps/developer/component-framework/manifest-schema-reference/property), [add code components to a column](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity) |
 
 ## Acceptance
 
-- The escalation plan joins the support desk as a component instance, with no code. A task plan that a support manager
-  sets up at runtime is a record and needs no deployment
+- A task plan that a support manager sets up at runtime is a record and needs no deployment
+- The map of open tickets joins the support desk as a control binding with its parameters, with no code
+- The list "Active tickets" takes its query and layout from the saved query
 - A composite definition that names `sd_priorty`, an attribute that doesn't exist, fails the kernel's validation before
   anything renders
 - A composition that uses only data, written out as a composite definition, renders the same
@@ -117,5 +110,6 @@ composite has its own.
 - [Renderers](renderers.md): how a composite gets its composite definition
 - [User layers](user-layers.md): one person's changes to a composite definition
 - [Extension levels](../extending/extension-levels.md): the strict mode and the free mode
+- [Design system](../look/design-system.md): where a theme is carried
 - [Kernel: component types](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/component-types.md):
-  when a configured component type is allowed, and how the kernel checks its component instances
+  when a configured component type is allowed, how the kernel checks its component instances, and how they layer

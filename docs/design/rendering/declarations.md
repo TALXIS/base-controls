@@ -15,25 +15,19 @@ screen, the same change is code that runs only in the host it was written for. T
 
 ### A program and a description
 
-React makes a screen quick to write, and a coding agent makes it quicker. A tree of
-[UI components](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) is still a
-program. What a screen holds is known only when it runs, and only to the browser that ran it. A declaration is data. It
-can be read, compared, checked, merged, translated, secured and described without running anything.
+A tree of [UI components](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) is a
+program: what a screen holds is known only when it runs. A declaration is data that the kernel, tools and agents read
+without running it.
 
-| Question | The screen is a declaration | The screen is code |
+| Concern | The screen is a declaration | The screen is code |
 |---|---|---|
-| Does the attribute it shows exist? | The kernel checks it in the build, with file and line | Found when the screen runs |
-| Which screens show this attribute? | A query over metadata | A search through the source code, then reading |
-| Can a customer change the vendor's form and still take the vendor's next solution version? | A [customer layer](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#customer-layer) over the [vendor layer](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#vendor-layer) of the form, merged by Dataverse or by the kernel | A fork, merged by hand each time |
-| What happens when the UI component library changes its API? | Nothing; the renderer changes | Every call site is rewritten |
-| Does it run in Unified Interface and in the TALXIS host? | Both render the declaration | Only in the [host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host) it was written for |
-| Does a rule on it hold for a call to the [data API](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-api)? | A constraint declared in the metadata is enforced by the back end. Form logic stays on the form, and is known to be form logic | The rule is in the UI component, and other callers never meet it |
-| Can an agent be told what a user can do here? | The declaration is the answer | The agent runs the screen in a browser and interprets what is drawn |
-| Can it be used in a conversation? | Through the [workload contract](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#workload-contract), which comes from the same declarations | Written again |
-| How is it tested? | Scenarios address fields and commands by their names in the metadata | Selectors written for each screen |
-| Does it look like the other screens? | It can't look different | Where its author kept to the conventions |
-| Can one person, or an agent on their behalf, rearrange it? | A [user layer](user-layers.md); removing it undoes the change | A build and a deployment |
-| Who owns it in three years? | The platform | Whoever generated it |
+| An attribute that doesn't exist | The kernel reports it in the build, with file and line | Found when the screen runs |
+| Screens that show an attribute | A query over metadata | A search through the source code |
+| A customer's change to the vendor's form | A [customer layer](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#customer-layer) over the [vendor layer](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#vendor-layer), merged by Dataverse or the kernel | A fork, merged by hand |
+| A new API of the UI component library | The renderer changes | Every call site changes |
+| [Hosts](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host) | Unified Interface and the TALXIS host | The host it was written for |
+| Tests | Scenarios address fields and commands by name | Selectors for each screen |
+| One person's rearrangement | A [user layer](user-layers.md) | A build and a deployment |
 
 ### What a declaration costs
 
@@ -56,19 +50,11 @@ Declarations don't replace composition:
 
 ### Dataverse's formats
 
-The frontend keeps Dataverse's declarations: FormXml, saved queries, sitemaps. Existing workloads are written in them.
-Unified Interface renders them, so a workload adopts the frontend one control at a time and can leave the same way.
-Validation, layering, deployment, tools and people for them exist. A second format for a form would mean two forms. None
-of these reasons depends on how well the formats are designed.
+The frontend keeps Dataverse's declarations: FormXml, saved queries, sitemaps. Existing workloads are written in them,
+and validation, layering and deployment exist for them. Unified Interface renders them, so a workload adopts the
+frontend one control at a time and can leave the same way.
 
 What Dataverse doesn't declare, such as a task plan, gets a [composite definition](composite-definitions.md).
-
-### Agents change declarations
-
-A coding agent asked to change a screen changes its declaration, where the declaration can express the change. The edit
-is small, the kernel checks it within a second, and a reviewer reads it as data. A React screen written instead is code
-that somebody owns from then on. The guidance, the tools and the checks of this repository lead an agent to the
-declaration. Each level of extension above it needs a reason ([extension levels](../extending/extension-levels.md)).
 
 ## Rules
 
@@ -89,6 +75,8 @@ declaration. Each level of extension above it needs a reason ([extension levels]
 - [Renderers](renderers.md): how a declaration becomes a screen
 - [Composite definitions](composite-definitions.md): declarations for what Dataverse doesn't declare
 - [User layers](user-layers.md): one person's changes to a declaration
-- [Extension levels](../extending/extension-levels.md): what code does where a declaration can't
+- [Extension levels](../extending/extension-levels.md): what code does where a declaration can't, and the reason each
+  level above it needs
+- [Logic on a screen](../channels/logic-on-a-screen.md): rules on data, which hold for every caller
 - [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md):
   what a conversation is presented from
