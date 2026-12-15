@@ -13,7 +13,7 @@ export interface ISkeletonShimmerProps {
      * of a task grid: checkbox, name, status, assignee, due date, priority.
      */
     columns?: string[];
-    /** How many rows the placeholder draws; defaults to 5 without a `height` and 20 with one. */
+    /** How many rows the placeholder draws; defaults to 5 without a `height` and 50 with one. */
     rowCount?: number;
     /** The ribbon above the columns. */
     showHeader?: boolean;
@@ -22,7 +22,7 @@ export interface ISkeletonShimmerProps {
 }
 
 const DEFAULT_COLUMNS = ['0 0 32px', '2 1 0', '1 1 0', '1 1 0', '1 1 0', '1 1 0'];
-const FIXED_HEIGHT_ROW_COUNT = 20;
+const FIXED_HEIGHT_ROW_COUNT = 50;
 //as tall as a Power Apps subgrid showing five records
 const AUTO_HEIGHT_ROW_COUNT = 5;
 
