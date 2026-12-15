@@ -1,30 +1,65 @@
 # Purpose
 
-Why the frontend exists, who uses it, and where it will end up.
+The frontend is the TypeScript library in this repository that renders a
+[workload](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#workload) from its metadata. Its
+[UI components](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) are also what
+code builds with where the metadata can't say enough.
 
-<!-- F016 -->
-The frontend renders a workload from its metadata, and is the set of UI components from which anything the
-metadata cannot express is built.
+A coding agent generates a front end in minutes. Each such front end differs from screen to screen, carries its own data
+access and rules, and belongs to whoever generated it. Ten of them are ten products to maintain.
 
-<!-- F017 F018 F019 F020 -->
-| Subject | Decision |
+A vendor answerable for a workload needs the opposite: the same build every time, little code, and upgrades that don't
+break it. A workload described by metadata gets that. The kernel checks and tests it, and the
+[runtime](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#runtime) renders and upgrades it.
+Code is for what the metadata can't say, and uses the same UI components under the same
+[host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host).
+
+## Example
+
+In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), the app module
+"Support desk" opens with no code of the team's own:
+
+| Part of the screen | Rendered from |
 |---|---|
-| Input | The metadata of a workload: app modules, sitemaps, forms, views, commands, control bindings, themes. The declarations of the reference platform, extended by addition only |
+| Navigation | The sitemap of the app module |
+| The main form of tickets | Its FormXml. `sd_priority` gets the frontend's field control for option set attributes |
+| The view "Active tickets" | Its saved query |
+| The command bar | The commands declared in the metadata |
+| Colors and logo | The theme |
+
+The same screens run in the TALXIS host and in Unified Interface. A test scenario addresses `sd_priority` by that name
+in both.
+
+## What it takes and gives
+
+| Subject | Target |
+|---|---|
+| Input | The metadata of a workload: app modules, sitemaps, forms, views, commands, control bindings, themes. Each is a [declaration](rendering/declarations.md) in Dataverse's own format, extended only by addition |
 | Output | One look and one behavior on every screen of every workload |
-| Contract with what exists | The code component contract, the client API and the data API of the reference platform, supported in full at the edge of the frontend. Behind that edge, the code of the frontend depends on interfaces this repository owns |
-| Excluded | Interpreting solutions, access to data other than through the host, and rules that must hold for every caller |
+| Contract with what exists | The [code component](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#code-component) contract, the [Client API](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#client-api) and Dataverse's [data API](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-api), supported in full at the frontend's edge. Behind the edge, code depends only on interfaces this repository owns |
 
-<!-- F021 -->
-A coding agent generates a front end in minutes. What it generates differs from screen to screen, carries its own
-data access and its own rules, and belongs to whoever generated it. Ten such front ends are ten products to
-maintain.
+## Who uses it
 
-<!-- F022 -->
-A vendor answerable for a workload needs the opposite: a workload built the same way every time, little code per
-workload, and an upgrade that does not break it. A workload described by metadata can be checked and tested by the
-kernel's tools, and rendered and upgraded by the runtime. An agent that assembles metadata which uses existing
-UI components produces a workload that a vendor can support. Code is for what metadata cannot say, and that code is
-built from the same UI components, under the same host.
+People use a workload through the frontend in whichever host it runs: Unified Interface, the TALXIS host or a code app.
+Developers and coding agents build with its npm package, at the lowest
+[level of extension](extending/extension-levels.md) that meets the need. Test scenarios and prototypes run the same
+UI components.
 
-<!-- F023 -->
-The same metadata serves callers that never open a screen: a program that calls the API, an agent, a conversation.
+A program that calls the API, an agent and a conversation get the same workload from the same metadata, without a screen
+([other channels](channels/other-channels.md)).
+
+## Out of scope
+
+The frontend doesn't interpret solutions, reach data except through its host, or own a rule that every caller must obey.
+The kernel resolves and checks the metadata, and the back end stores records and enforces rules
+([logic on a screen](channels/logic-on-a-screen.md)).
+[Platform overview](https://github.com/TALXIS/metadata/blob/master/docs/platform/overview.md) names the repository that
+owns each concern.
+
+## Related
+
+- [Design index](README.md): every topic of the frontend's design
+- [Principles](principles.md): the stances that decide a design question anywhere in the frontend
+- [Roadmap](../roadmap.md): the order of work
+- [Kernel purpose](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md): what the kernel is for, and
+  the support desk of the examples

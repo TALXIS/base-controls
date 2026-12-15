@@ -1,97 +1,108 @@
-<!-- F401 -->
 # Roadmap
 
-This document lists the milestones by which the [direction](design/README.md) is reached, in order: what each adds and
-its exit criteria. It carries no dates and no status. What each milestone still lacks is in [gaps.md](gaps.md); work
-in flight is in the issue tracker.
+The roadmap gives the order of the frontend's milestones. Each milestone lists the topics of the
+[design](design/README.md) it reaches and the part of each topic it adds. A milestone is done when the Acceptance
+scenarios of those parts hold.
 
-<!-- F002 -->
-The repository is to be renamed `frontend`, and the npm package `@talxis/frontend`; these documents call the repository
-"the frontend".
+The roadmap carries no dates and no status. What the code still lacks is in [Gaps](gaps.md), by milestone; work in
+flight is in the issue tracker.
 
-<!-- F403 -->
-Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on and can overlap.
+Each milestone starts with a thin slice
+([CN-22](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-22)).
 
-<!-- F404 -->
+Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on, and can overlap.
+
+The repository is to be renamed `frontend`, and its npm package `@talxis/frontend`.
+
 ## 1. One npm package that installs
 
-<!-- F410 -->
+A new project installs the published npm package. Every tier comes from source code in this repository, with one
+implementation of each composite.
+
+| Topic | Part this milestone adds |
+|---|---|
+| [npm package](design/structure/npm-package.md) | Entry points, tiers, source code, the public API |
+| [Renderers](design/rendering/renderers.md) | One implementation of each renderer |
+| [Testing](design/structure/testing.md) | Tests on every pull request, and a consumer build of the packed npm package |
+
 ## 2. Rendering of declarations
 
-Scope:
+A workload made only of declarations renders with no code of its own: forms, views, commands, navigation and the shell.
 
-- the form composite complete: header, footer, every kind of cell, controls chosen by the declaration, events and script
-  libraries, form selection
-- a view rendered from a saved query, as a view page and as a subgrid
-- the command bar from commands declared in metadata
-- navigation from a sitemap, and the shell from the app module
+| Topic | Part this milestone adds |
+|---|---|
+| [Renderers](design/rendering/renderers.md) | The form composite complete, views from saved queries, the command bar, placeholders |
+| [Declarations](design/rendering/declarations.md) | All |
+| [Pages and navigation](design/rendering/pages-and-navigation.md) | Navigation from the sitemap, the shell from the app module |
+| [Logic on a screen](design/channels/logic-on-a-screen.md) | Form events, script libraries and command rules |
+| [Unified Interface](design/hosting/unified-interface.md) | All |
+| [Hosts](design/hosting/hosts.md) | One acceptance scenario in Unified Interface and in a host of this repository |
 
-<!-- F415 -->
 ## 3. Host services and shell
 
-Scope:
+The host services, the shell and the pages move into this repository, free of any one host's addresses, sign-in and
+global variables.
 
-- the context of the code component contract and the client API implemented over a replaceable transport
-- the control loader and the script loader
-- shell and pages, taken from the TALXIS host and freed of its addresses, sign-in and global variables
-- an in-memory data provider that evaluates queries over sample records, and an in-memory metadata provider
+| Topic | Part this milestone adds |
+|---|---|
+| [Host services](design/hosting/host-services.md) | All |
+| [Hosts](design/hosting/hosts.md) | The TALXIS host, the local host, code apps and the test harness |
+| [Pages and navigation](design/rendering/pages-and-navigation.md) | Pages and page inputs |
+| [Data providers](design/data/data-providers.md) | In-memory data and metadata providers |
 
-<!-- F422 -->
 ## 4. Any back end
 
-Scope:
+The same workload runs against Dataverse and against the backend, and a running screen follows changes of metadata.
+Needs the data API of TALXIS/backend's milestone 2.
 
-- the metadata provider over the data API and the metadata API of the reference platform
-- the transport against the backend, [TALXIS/backend](https://github.com/TALXIS/backend)
-- data provider and metadata provider interfaces free of the wire shapes of the reference platform
-- following changes of metadata
+| Topic | Part this milestone adds |
+|---|---|
+| [Data providers](design/data/data-providers.md) | The rest of the topic |
+| [Performance](design/structure/performance.md) | The budget of a change of metadata |
 
-<!-- F427 -->
 ## 5. One look
 
-Scope:
+Every UI component draws with tokens, and a theme changes every screen completely.
 
-- tokens under every UI component
-- the theme as a component instance of a configured component type: brand, logo, navigation layout, density, width
-- every UI component in any region, light and dark
-- rendered Storybook stories compared on every change
+| Topic | Part this milestone adds |
+|---|---|
+| [Design system](design/look/design-system.md) | All but the generation of the design system |
+| [Testing](design/structure/testing.md) | Stories compared by image |
 
-<!-- F432 -->
 ## 6. Guardrails
 
-Scope:
+Code that uses the frontend is checked by the lint rules it ships, and every composite has a strict mode.
 
-- the lint rules of [guardrails.md](design/extending/guardrails.md), shipped in the npm package
-- a strict mode for every composite
-- guidance for agents checked against the code
-- a report of the levels of extension and the suppressions of a workload
+| Topic | Part this milestone adds |
+|---|---|
+| [Guardrails](design/extending/guardrails.md) | All |
+| [Extension levels](design/extending/extension-levels.md) | All |
+| [npm package](design/structure/npm-package.md) | Guidance for agents, checked against the code |
+| [Logic on a screen](design/channels/logic-on-a-screen.md) | The report of logic only in scripts and controls |
 
-<!-- F436 -->
 ## 7. Current platform libraries
 
-Scope:
+The npm package installs beside the npm package versions of React and of the design system that each host supplies.
 
-- the npm package versions of React and of the design system that each host supplies, the current ones included
-- one generation of the design system in a browser page
+| Topic | Part this milestone adds |
+|---|---|
+| [npm package](design/structure/npm-package.md) | Peer dependencies |
+| [Design system](design/look/design-system.md) | One generation of the design system in a page |
 
-<!-- F439 -->
 ## 8. Other channels
 
-Scope:
+An agent, a test or a conversation gets what a person sees on a screen, as data.
 
-- the structure of the current page as data
-- stable automation names for fields, commands, tabs and views
-- rendering of declarations in a conversation
+| Topic | Part this milestone adds |
+|---|---|
+| [Other channels](design/channels/other-channels.md) | All |
 
-<!-- F443 -->
 ## 9. Declared composites
 
-Follows milestone 6, and needs configured component types in the kernel.
+Composites take their composite definitions as data, checked by the kernel. Follows milestone 6, and needs the kernel's
+configured component types.
 
-<!-- F444 -->
-Scope:
-
-- the JSON schema of the composite definition of every composite, published with the npm package
-- those schemas registered with the kernel as configured component types
-- the strict mode of each composite rendering a component instance of its configured component type
-- a change for one person as a user layer
+| Topic | Part this milestone adds |
+|---|---|
+| [Composite definitions](design/rendering/composite-definitions.md) | All |
+| [User layers](design/rendering/user-layers.md) | All |
