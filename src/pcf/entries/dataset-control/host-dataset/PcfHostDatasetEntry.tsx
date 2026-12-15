@@ -1,7 +1,7 @@
 import React from 'react';
 import type { IDataProvider } from '@talxis/client-libraries';
-import type { IDatasetControl } from '@controls/dataset-control';
-import { IPcfReactEntryErrorParameters, IPcfReactEntryFrameProps, IPcfReactEntryMock, IPcfReactEntryParameters, IPcfReactEntryUnavailableParameters, PcfReactEntry } from '../../root';
+import type { IDatasetControl, IDatasetControlViewControl } from '@controls/dataset-control';
+import { IPcfReactEntryComponents, IPcfReactEntryFrameProps, IPcfReactEntryMock, IPcfReactEntryParameters, PcfReactEntry } from '../../root';
 import { getPcfBindingScript, IPcfBindingEntryInputs, isNewForm, isPartEnabled } from '../PcfBindings';
 import { IPcfHostDatasetConfig, IPcfHostView, PcfHostDataset } from './PcfHostDataset';
 import { IPcfHostDatasetBodyProps, IPcfHostDatasetFrameConfig, IPcfHostDatasetFrameProps, PcfHostDatasetControl } from './PcfHostDatasetFrame';
@@ -19,32 +19,35 @@ export interface IPcfHostDatasetEntryInputs extends IPcfBindingEntryInputs, IPow
 }
 
 interface IPcfHostDatasetEntryFrameParameters<TData> {
-    /** The frame comes from `createPcfHostDatasetFrame`, which takes the control, such as for AG Grid. */
-    frameProps: IPcfReactEntryFrameProps<IPcfHostDatasetFrameProps<TData>>;
+    /** Its `component` comes from `createPcfHostDatasetFrame`, which takes the control. */
+    frame: IPcfReactEntryFrameProps<IPcfHostDatasetFrameProps<TData>>;
 }
 
-interface IPcfHostDatasetEntryRenderParameters {
+interface IPcfHostDatasetEntryRenderParameters<TData> {
     /** Draws the records in place, on the host's own dataset control where it hands one, such as `PcfHostDatasetGrid`. */
     onRenderControl: (props: IPcfHostDatasetBodyProps) => JSX.Element | null;
+    /** Called with each mount's dataset control before it loads, never with a host's own. */
+    onSetup?: (datasetControl: IDatasetControl<TData>) => void;
+    frame?: never;
 }
 
-export type IPcfHostDatasetEntryParameters<IInputs = unknown, TData = unknown> = (IPcfHostDatasetEntryFrameParameters<TData> | IPcfHostDatasetEntryRenderParameters) & {
-    /** The control's `parameters` in the view before a script changes them, such as `getPcfHostDatasetGridParameters(context.parameters)`. */
-    onGetControlParameters: (context: ComponentFramework.Context<IInputs>) => object;
-    /** Laid over the default, which shows `PcfUnavailable` on a new form where the PCF has no host's dataset control. */
-    unavailable?: Partial<IPcfReactEntryUnavailableParameters>;
-    error?: IPcfReactEntryErrorParameters;
+export type IPcfHostDatasetEntryParameters<IInputs = unknown, TData = unknown> = (IPcfHostDatasetEntryFrameParameters<TData> | IPcfHostDatasetEntryRenderParameters<TData>) & {
+    /** Returns the view's `control`, before a script changes it. */
+    onConfigureControl: (context: ComponentFramework.Context<IInputs>) => IDatasetControlViewControl;
+    /** Defaults to a new form where the host hands no dataset control. */
+    isUnavailable?: (context: ComponentFramework.Context<IInputs>) => boolean;
+    components?: IPcfReactEntryComponents;
     mock?: IPcfReactEntryMock<IInputs>;
 };
 
 const toReactEntryParameters = <IInputs, TData>(parameters: IPcfHostDatasetEntryParameters<IInputs, TData>): IPcfReactEntryParameters<IInputs, IPcfHostDatasetFrameProps<TData>> => {
-    const unavailable = { isUnavailable: (context: ComponentFramework.Context<IInputs>) => !getPcfDatasetHost(context) && isNewForm(context), ...parameters.unavailable };
-    const { error, mock } = parameters;
-    if ('frameProps' in parameters) {
-        return { frameProps: parameters.frameProps, unavailable, error, mock };
+    const isUnavailable = parameters.isUnavailable ?? (context => !getPcfDatasetHost(context) && isNewForm(context));
+    const { components, mock } = parameters;
+    if (parameters.frame) {
+        return { frame: parameters.frame, isUnavailable, components, mock };
     }
-    const { onRenderControl } = parameters;
-    return { unavailable, error, mock, onRender: props => <PcfHostDatasetBody {...props} onRenderControl={onRenderControl} /> };
+    const { onRenderControl, onSetup } = parameters;
+    return { isUnavailable, components, mock, onRender: props => <PcfHostDatasetBody {...props} onSetup={onSetup} onRenderControl={onRenderControl} /> };
 };
 
 /** A PCF bound to a data-set, which a host with its own dataset control asks for its views. */
@@ -58,7 +61,7 @@ export const isPcfHostDatasetEntry = (pcf: ComponentFramework.StandardControl<an
 
 /** The entry of a PCF bound to a data-set, drawing on the host's own dataset control where it hands one. */
 export class PcfHostDatasetEntry<IInputs extends IPcfHostDatasetEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfHostDatasetFrameProps<TData>> implements IPcfHostDatasetEntry<IInputs> {
-    private _onGetControlParameters: (context: ComponentFramework.Context<IInputs>) => object;
+    private _onConfigureControl: (context: ComponentFramework.Context<IInputs>) => IDatasetControlViewControl;
     private _bridge?: PowerAppsDatasetBridge;
     private _hostQueryKey?: string;
     private _bindingContext!: ComponentFramework.Context<IInputs>;
@@ -67,7 +70,7 @@ export class PcfHostDatasetEntry<IInputs extends IPcfHostDatasetEntryInputs, TDa
 
     constructor(parameters: IPcfHostDatasetEntryParameters<IInputs, TData>) {
         super(toReactEntryParameters(parameters));
-        this._onGetControlParameters = parameters.onGetControlParameters;
+        this._onConfigureControl = parameters.onConfigureControl;
     }
 
     public async loadView(context: ComponentFramework.Context<IInputs>, hostView: IPcfHostView): Promise<IPcfHostDatasetConfig> {
@@ -122,13 +125,13 @@ export class PcfHostDatasetEntry<IInputs extends IPcfHostDatasetEntryInputs, TDa
             getBinding: name => (this._bindingContext.parameters as unknown as Record<string, ComponentFramework.PropertyTypes.Property | undefined>)[name]?.raw,
             script: getPcfBindingScript(context),
             languageId: context.userSettings.languageId,
-            getControl: () => ({ name: 'grid', parameters: { ...this._onGetControlParameters(this._bindingContext) } }),
+            getControl: () => this._onConfigureControl(this._bindingContext),
         });
     }
 }
 
 //the host opened the view loadView returned
-const PcfHostDatasetBody = <TData,>(props: IPcfHostDatasetFrameProps<TData> & { onRenderControl: (props: IPcfHostDatasetBodyProps) => JSX.Element | null }) => {
+const PcfHostDatasetBody = <TData,>(props: IPcfHostDatasetFrameProps<TData> & IPcfHostDatasetEntryRenderParameters<TData>) => {
     const host = getPcfDatasetHost(props.context);
     if (host) {
         return <DatasetControlContext.Provider value={host.datasetControl}>{props.onRenderControl({ getRecordCommands: host.getRecordCommands })}</DatasetControlContext.Provider>;

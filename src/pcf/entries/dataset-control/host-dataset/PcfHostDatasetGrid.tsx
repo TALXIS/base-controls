@@ -16,6 +16,8 @@ type Flag = ComponentFramework.PropertyTypes.EnumProperty<'true' | 'false'>;
 
 /** The bindings of the grid PCF that set up its grid. */
 export interface IPcfHostDatasetGridInputs {
+    /** AG Grid Enterprise license key. */
+    LicenseKey?: ComponentFramework.PropertyTypes.StringProperty;
     RowHeight?: ComponentFramework.PropertyTypes.WholeNumberProperty;
     EnableEditing?: Flag;
     EnableAutoSave?: Flag;
@@ -47,6 +49,7 @@ export const getPcfHostDatasetGridParameters = (inputs: IPcfHostDatasetGridInput
     const number = (name: keyof IPcfHostDatasetGridInputs) => toNumber(getBinding(name));
     const commandButtonIds = String(getBinding('InlineRibbonButtonIds') ?? '').split(',').map(id => id.trim()).filter(Boolean);
     return withoutUnset({
+        licenseKey: String(getBinding('LicenseKey') ?? '').trim() || undefined,
         enableEditing: flag('EnableEditing'),
         enableAutoSave: flag('EnableAutoSave'),
         enableSorting: flag('EnableSorting'),

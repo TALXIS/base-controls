@@ -191,7 +191,7 @@ export class VirtualGrid extends PcfDatasetControlEntry<IPcfDatasetControlEntryI
 }
 const GridFrame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />)
 export class HostGrid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
-    constructor() { super({ frameProps: { frame: GridFrame }, onGetControlParameters: context => ({ ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true }) }) }
+    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
 }
 ```
 Watch: the manifest changes. Virtual: `Data` + `Columns` → `Views` JSON `[{ id, name, dataSource, columns }]`. Dataset: the data-set property `Grid` → `Dataset`. `onInitialize` → the config script (`ClientApiFunctionName`, `setConfig`). Property names and types: `pcf.md`, "Binding entries: manifest properties".

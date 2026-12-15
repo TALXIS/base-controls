@@ -31,7 +31,7 @@ export interface IDatasetControlViewParameters {
     enablePageSizeSwitcher?: boolean;
 }
 export interface IDatasetControlViewControl {
-    name: string;
+    name?: string;
     parameters?: { [name: string]: unknown };
 }
 

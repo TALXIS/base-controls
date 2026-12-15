@@ -23,9 +23,9 @@ import {
 | The PCF shows | Use | The class |
 |---|---|---|
 | Your own UI, drawn straight into the host's container | `PcfReactEntry` with `{ onRender }` | `class X extends PcfReactEntry<IInputs, IOutputs>` |
-| Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ frameProps: { frame, title } }` | `class X extends PcfReactEntry<IInputs>` |
+| Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ frame: { component, title } }` | `class X extends PcfReactEntry<IInputs>` |
 | The host's view (subgrid, home page) as the library's grid | `createPcfHostDatasetFrame(key, onRenderControl)` + `PcfHostDatasetEntry` + `getPcfHostDatasetGridParameters` | `class X extends PcfHostDatasetEntry<IInputs>` |
-| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfDatasetControlEntry` with `{ onRenderControl }`, or `{ frameProps: { frame: createPcfDatasetControlFrame(key, onRenderControl) } }` | `class X extends PcfDatasetControlEntry<IInputs>` |
+| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfDatasetControlEntry` with `{ onRenderControl }`, or `{ frame: { component: createPcfDatasetControlFrame(key, onRenderControl) } }` | `class X extends PcfDatasetControlEntry<IInputs>` |
 | A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
 | One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) as the content | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 
@@ -98,12 +98,12 @@ What `children` throw while rendering shows as an `ErrorMessageBar` with *Detail
 
 | Name | Signature | Notes |
 |---|---|---|
-| `PcfReactEntry<TInputs, TOutputs, TProps>` | `new PcfReactEntry({ onRender \| frameProps, unavailable?, error?, mock? })` | `StandardControl` with `init`, `updateView`, `getOutputs`, `destroy`. `onRender` returns the element drawn in place under `PcfApp`; `frameProps` (`frame` from `createPcfFrame`, `title`, `height`, `className`) draws in an iframe |
+| `PcfReactEntry<TInputs, TOutputs, TProps>` | `new PcfReactEntry({ onRender \| frame, isUnavailable?, components?, mock? })` | `StandardControl` with `init`, `updateView`, `getOutputs`, `destroy`. `onRender` returns the element drawn in place under `PcfApp`; `frame` (`component` from `createPcfFrame`, `title`, `height`, `className`) draws in an iframe |
 | `IPcfReactEntryProps<TInputs, TOutputs>` | `{ context, height?, state?, onNotifyOutputChanged(outputs) }` | What every content gets; `context` is typed by the entry's `TInputs`, so `onRender` reads its inputs without a cast; `onNotifyOutputChanged` stores the outputs for `getOutputs` and tells the host |
-| `unavailable` | `{ isUnavailable(context) => boolean, components? }` | While `isUnavailable` returns `true`, `PcfUnavailable` (*Save the record to see this data.*, `pcfReactEntry.unavailable`) is drawn instead of the content, and no frame loads. `components` goes to the `NotificationMessageBar` that draws the message |
-| `error` | `{ components? }` | Handed to `PcfApp` as `errorComponents`, in place and inside the frame |
+| `isUnavailable(context)` | `=> boolean` | While it returns `true`, `PcfUnavailable` (*Save the record to see this data.*, `pcfReactEntry.unavailable`) is drawn instead of the content, and no frame loads |
+| `components` | `IPcfReactEntryComponents { error?, unavailable? }` | `error`: the slots of the `ErrorMessageBar` that draws what the content throws, in place and inside the frame; `unavailable`: the slots of the `NotificationMessageBar` that draws the message |
 | `mock` | `IPcfReactEntryMock { onInit?, onUpdateView? }` | Stands in for the host; `createPcfHarnessMock` does nothing on a page that has `Xrm` |
-| `isNewForm(context)` | `=> boolean` | True on a record form whose record is not saved yet; both binding entries use it as `isUnavailable`, and their own `unavailable` parameter is laid over it |
+| `isNewForm(context)` | `=> boolean` | True on a record form whose record is not saved yet; both binding entries use it unless given their own `isUnavailable` |
 | `getContentProps(context)` | protected, returns `Omit<TProps, keyof IPcfReactEntryProps>` | Override to hand the content more props, such as callbacks |
 | `IPcfReactEntryInputs` | `{ Height?: StringProperty }` | Optional. `'400px'` sets the content's height; `'100%'` fills the form section; unset follows the content's height |
 | `createPcfFrame(key, Content)` | `<TProps extends IPcfReactEntryProps>(string, ComponentType<TProps>) => PcfFrameHost<TProps>` | Call at module level; `key` unique in the bundle. Draws `Content` under `PcfApp` in a same-origin iframe; copies the page's `window.Xrm` into the frame before its scripts run |
@@ -141,6 +141,7 @@ Property names are exact; the entries read them by name. `of-type` in brackets.
 | `SelectableRows` | dataset grid | `Enum` `none` \| `single` \| `multiple` | Row selection |
 | `RowHeight`, `DefaultExpandedGroupLevel` | dataset grid | `Whole.None` | |
 | `GroupingType` | dataset grid | `Enum` `nested` \| `flat` | |
+| `LicenseKey` | dataset grid | `Multiple` | AG Grid Enterprise key; a views PCF sets `licenseKey` in a view's `control.parameters` |
 | `InlineRibbonButtonIds` | dataset grid | `SingleLine.Text` | Comma-separated host `commandButtonId`s drawn in each highlighted row |
 | `GridColumns` | dataset grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
 
@@ -148,7 +149,7 @@ A `PcfDatasetControlEntry` PCF also needs one `usage="bound"` property (the host
 
 ### Views, grid setup and translations
 
-`IPcfBindingView` (the `Views` JSON): `{ id, name, group?: { id, name }, dataSource: string /*FetchXML*/ | IRawRecord[] /*Memory*/, columns?: Partial<IColumn>[] /*name required*/, data?, control?: { name: 'grid', parameters: IPcfDatasetControlGridParameters }, parameters?: IDatasetControlViewParameters }`. `parameters` picks the parts drawn around the records while the view is open (`enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`), each hidden unless `true`; a script may change it like `control`, and a user view saves it with its columns. A host data-set view gets its starting `parameters` from the host: the `EnablePagination`/`EnablePageSizeSwitcher` bindings in Power Apps, the subgrid's bindings and `cds-data-set-options` in the Portal, whose header and footer follow it.
+`IPcfBindingView` (the `Views` JSON): `{ id, name, group?: { id, name }, dataSource: string /*FetchXML*/ | IRawRecord[] /*Memory*/, columns?: Partial<IColumn>[] /*name required*/, data?, control?: { name?: string, parameters: IPcfDatasetControlGridParameters }, parameters?: IDatasetControlViewParameters }`. `parameters` picks the parts drawn around the records while the view is open (`enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`), each hidden unless `true`; a script may change it like `control`, and a user view saves it with its columns. A host data-set view gets its starting `parameters` from the host: the `EnablePagination`/`EnablePageSizeSwitcher` bindings in Power Apps, the subgrid's bindings and `cds-data-set-options` in the Portal, whose header and footer follow it.
 
 `IPcfDatasetControlGridParameters` (a view's `control.parameters`, read when the view opens): `licenseKey`, `rowHeight`, `enableEditing`, `enableAutoSave`, `enableSorting` (on unless `false`), `enableFiltering` (on unless `false`), `cellRangeSelection` (`{}` turns it on; `{ handle: { mode: 'fill' } }` adds the fill handle), `clipboard` (`{}` turns it on), `grouping` (`{}` turns it on), `aggregation` (`{}` turns it on), `enableZebra`, `enableNavigation`, `enableOptionSetColors`, `selectableRows`, `colDefs`. The dataset grid adds `inlineRibbon: { commandButtonIds, columnName? }`, drawn by `createInlineRibbonModule({ commandButtonIds, columnName?, getRecordCommands })`. `createPcfDatasetControlGridModules(parameters)` builds the module list; `PcfDatasetControlGrid` draws a `Grid.ServerSide` keyed by view.
 
@@ -219,7 +220,7 @@ const Frame = createPcfFrame('deals', (props: IPcfReactEntryProps) => <DealsApp 
 
 export class Deals extends PcfReactEntry<IInputs> {
     constructor() {
-        super({ frameProps: { frame: Frame, title: 'Deals' } })
+        super({ frame: { component: Frame, title: 'Deals' } })
     }
 }
 ```
@@ -236,16 +237,25 @@ type IInputs = IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs
 export class Grid extends PcfHostDatasetEntry<IInputs> {
     constructor() {
         super({
-            frameProps: { frame: Frame },
+            frame: { component: Frame },
             //the grid's parameters from its bindings; Power Apps has no Save for its edits
-            onGetControlParameters: context => ({ ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true }),
+            onConfigureControl: context => ({ parameters: { ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true } }),
         })
     }
 }
 ```
-The host keeps drawing its own view switcher, search, column editing and command bar; the PCF draws the grid and the footer and follows the host's query. `onGetControlParameters` returns the control's `parameters` before the client API script changes them; the host's commands take at most 1,000 selected records.
+The host keeps drawing its own view switcher, search, column editing and command bar; the PCF draws the grid and the footer and follows the host's query. `onConfigureControl` returns the view's `control` (`{ name?, parameters }`) before the client API script changes it; the host's commands take at most 1,000 selected records.
 
-Pass `onRenderControl: props => <PcfHostDatasetGrid {...props} />` instead of `frameProps` to draw in place. A host with its own dataset control, such as the Portal, sets `datasetHost: IPcfDatasetHost` (`{ datasetControl, getRecordCommands }`) on the PCF's context; `getPcfDatasetHost(context)` reads it. Before a view opens, the host calls the entry's `loadView(context, hostView)` (`IPcfHostDatasetEntry`, checked with `isPcfHostDatasetEntry`), which runs the client API script from `onGetControlParameters` exactly as in Power Apps; the host opens the view it returns. With a host the entry builds no bridge, and draws `onRenderControl` on `datasetHost.datasetControl`.
+Pass `onRenderControl: props => <PcfHostDatasetGrid {...props} />` instead of `frame` to draw in place. A host with its own dataset control, such as the Portal, sets `datasetHost: IPcfDatasetHost` (`{ datasetControl, getRecordCommands }`) on the PCF's context; `getPcfDatasetHost(context)` reads it. Before a view opens, the host calls the entry's `loadView(context, hostView)` (`IPcfHostDatasetEntry`, checked with `isPcfHostDatasetEntry`), which runs the client API script from `onConfigureControl` exactly as in Power Apps; the host opens the view it returns. With a host the entry builds no bridge, and draws `onRenderControl` on `datasetHost.datasetControl`.
+
+`onSetup: datasetControl => …` is called on every mount before the control loads, so it has no provider or view yet. It goes where the control is drawn: to the frame function, or to the entry beside `onRenderControl`. A React component, such as a cell renderer, has to come from the frame file: the page has its own copy of React, so one from `index.ts` fails with "Invalid hook call".
+```tsx
+//addRenderers sets column.cellRenderer through grid.columns.hooks.definitions
+const Frame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />, {
+    onSetup: datasetControl => datasetControl.controls.observe('grid', addRenderers),
+})
+```
+`createPcfDatasetControlFrame` takes the same third argument. It is never called with a host's own dataset control.
 
 **To ship views from JSON with their own header:**
 ```tsx
@@ -258,7 +268,7 @@ export class Views extends PcfDatasetControlEntry<IPcfDatasetControlEntryInputs>
     }
 }
 ```
-In an iframe: `super({ frameProps: { frame: createPcfDatasetControlFrame('views', onRenderControl) } })` with the frame made at module level. `unavailable` and `error` work as on `PcfReactEntry`; `PcfUnavailable` shows on a new form by default.
+In an iframe: `super({ frame: { component: createPcfDatasetControlFrame('views', onRenderControl) } })` with the frame made at module level. `onConfigureViews: views => views.map(…)` returns the views from the ones in `Views`, before the script changes them, such as to give each a default `control.parameters.licenseKey`; a view the script adds does not go through it. `onSetup` goes where the control is drawn, as for the host's view. `isUnavailable` and `components` work as on `PcfReactEntry`; `PcfUnavailable` shows on a new form by default.
 `Views` binding:
 ```json
 [{ "id": "open", "name": "{{t 'deals.open'}}",

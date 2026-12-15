@@ -18,9 +18,15 @@ export interface IPcfDatasetControlProps<TData = unknown> extends IPcfReactEntry
 export interface IPcfDatasetControlRenderProps<TData = unknown> extends IPcfDatasetControlProps<TData> {
     /** Draws the control inside `DatasetControl.Body`, such as `PcfDatasetControlGrid`. */
     onRenderControl: () => JSX.Element | null;
+    onSetup?: (datasetControl: IDatasetControl<TData>) => void;
 }
 
 export type PcfDatasetControlFrameHost<TData = unknown> = PcfFrameHost<IPcfDatasetControlProps<TData>>;
+
+export interface IPcfDatasetControlFrameParameters<TData = unknown> {
+    /** Called in the frame with each dataset control before it loads; add renderers here. */
+    onSetup?: (datasetControl: IDatasetControl<TData>) => void;
+}
 
 /**
  * Declares the frame a `PcfDatasetControlEntry` renders its dataset control in; call it at module level.
@@ -28,8 +34,8 @@ export type PcfDatasetControlFrameHost<TData = unknown> = PcfFrameHost<IPcfDatas
  * @param key Unique within the bundle.
  * @param onRenderControl Draws the control inside `DatasetControl.Body`, such as `PcfDatasetControlGrid`.
  */
-export const createPcfDatasetControlFrame = <TData = unknown,>(key: string, onRenderControl: () => JSX.Element | null): PcfDatasetControlFrameHost<TData> =>
-    createPcfFrame<IPcfDatasetControlProps<TData>>(key, props => <PcfDatasetControl {...props} onRenderControl={onRenderControl} />);
+export const createPcfDatasetControlFrame = <TData = unknown,>(key: string, onRenderControl: () => JSX.Element | null, parameters?: IPcfDatasetControlFrameParameters<TData>): PcfDatasetControlFrameHost<TData> =>
+    createPcfFrame<IPcfDatasetControlProps<TData>>(key, props => <PcfDatasetControl {...props} onSetup={parameters?.onSetup} onRenderControl={onRenderControl} />);
 
 /** The dataset control a `PcfDatasetControlEntry` draws, with views from its bindings. */
 export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<TData>) => {
@@ -46,7 +52,7 @@ export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<T
         };
     };
 
-    return <DatasetControl.Root onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
+    return <DatasetControl.Root onSetup={props.onSetup} onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
         <PcfDatasetControlParts onRenderControl={props.onRenderControl} />
     </DatasetControl.Root>;
 };

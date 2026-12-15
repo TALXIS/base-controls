@@ -32,22 +32,19 @@ interface IPcfReactEntryRenderParameters<TProps> {
 /** The iframe a PCF draws in; laid over the height the `Height` input sets. */
 export interface IPcfReactEntryFrameProps<TProps extends IPcfReactEntryProps<any, any>> extends IIsolatedFrameProps {
     /** Made by `createPcfFrame` at module level. */
-    frame: PcfFrameHost<TProps>;
+    component: PcfFrameHost<TProps>;
 }
 
 interface IPcfReactEntryFrameParameters<TProps extends IPcfReactEntryProps<any, any>> {
-    frameProps: IPcfReactEntryFrameProps<TProps>;
+    frame: IPcfReactEntryFrameProps<TProps>;
 }
 
-/** When a PCF shows `PcfUnavailable` instead of its content, and how it looks. */
-export interface IPcfReactEntryUnavailableParameters<TInputs = unknown> {
-    isUnavailable: (context: ComponentFramework.Context<TInputs>) => boolean;
-    components?: IPcfUnavailableProps['components'];
-}
-
-/** How the error the PCF's content throws looks. */
-export interface IPcfReactEntryErrorParameters {
-    components?: NonNullable<IPcfAppProps['components']>['error'];
+/** Replacements for what the entry draws itself. */
+export interface IPcfReactEntryComponents {
+    /** The error the PCF's content throws. */
+    error?: NonNullable<IPcfAppProps['components']>['error'];
+    /** The message shown while the PCF is unavailable. */
+    unavailable?: IPcfUnavailableProps['components'];
 }
 
 /** Stands in for the host where there is none, such as `createPcfHarnessMock` in the PCF test harness. */
@@ -59,8 +56,9 @@ export interface IPcfReactEntryMock<TInputs = unknown> {
 }
 
 export type IPcfReactEntryParameters<TInputs, TProps extends IPcfReactEntryProps<any, any>> = (IPcfReactEntryRenderParameters<TProps> | IPcfReactEntryFrameParameters<TProps>) & {
-    unavailable?: IPcfReactEntryUnavailableParameters<TInputs>;
-    error?: IPcfReactEntryErrorParameters;
+    /** Whether `PcfUnavailable` is shown instead of the content. */
+    isUnavailable?: (context: ComponentFramework.Context<TInputs>) => boolean;
+    components?: IPcfReactEntryComponents;
     mock?: IPcfReactEntryMock<TInputs>;
 };
 
@@ -114,15 +112,15 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
     private _render(context: ComponentFramework.Context<TInputs>, height: string | undefined, fillClassName: string | undefined, fixedHeightClassName: string | undefined): React.ReactElement {
         const parameters = this._parameters;
         //a fresh tree once the PCF becomes available, such as when a new record is saved
-        if (parameters.unavailable?.isUnavailable(context)) {
-            return <PcfApp key="unavailable" context={context} state={this.state}><PcfUnavailable components={parameters.unavailable.components} /></PcfApp>;
+        if (parameters.isUnavailable?.(context)) {
+            return <PcfApp key="unavailable" context={context} state={this.state}><PcfUnavailable components={parameters.components?.unavailable} /></PcfApp>;
         }
         const props = { ...this.getContentProps(context), context, height, state: this.state, onNotifyOutputChanged: this._onNotifyOutputChanged } as TProps;
-        if ('frameProps' in parameters) {
-            const { frame: Frame, ...frameProps } = parameters.frameProps;
-            return <Frame key="available" {...props} components={{ error: parameters.error?.components }} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
+        if ('frame' in parameters) {
+            const { component: Frame, ...frameProps } = parameters.frame;
+            return <Frame key="available" {...props} components={{ error: parameters.components?.error }} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
         }
-        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} components={{ error: parameters.error?.components }}>{parameters.onRender(props)}</PcfApp>;
+        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} components={{ error: parameters.components?.error }}>{parameters.onRender(props)}</PcfApp>;
     }
 
     private _onNotifyOutputChanged = (outputs: TOutputs) => {

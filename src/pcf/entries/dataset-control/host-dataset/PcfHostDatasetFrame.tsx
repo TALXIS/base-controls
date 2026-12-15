@@ -5,6 +5,7 @@ import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetCo
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
 import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../../root';
+import type { IPcfDatasetControlFrameParameters } from '../PcfDatasetControl';
 import { DATASET_CONTROL_STATE_KEY, IPcfBindingConfig, IPcfBindingView } from '../PcfBindings';
 import type { IInlineRibbonParameters } from './InlineRibbon';
 import { MAX_COMMAND_RECORDS } from './power-apps/PowerAppsDatasetBridge';
@@ -45,11 +46,11 @@ export type PcfHostDatasetFrameHost<TData = unknown> = PcfFrameHost<IPcfHostData
  * @param key Unique within the bundle.
  * @param onRenderControl Draws the control inside `DatasetControl.Body`, such as `PcfHostDatasetGrid`.
  */
-export const createPcfHostDatasetFrame = <TData = unknown,>(key: string, onRenderControl: (props: IPcfHostDatasetBodyProps) => JSX.Element | null): PcfHostDatasetFrameHost<TData> =>
-    createPcfFrame<IPcfHostDatasetFrameProps<TData>>(key, props => <PcfHostDatasetControl {...props}>{onRenderControl({ getRecordCommands: props.getRecordCommands })}</PcfHostDatasetControl>);
+export const createPcfHostDatasetFrame = <TData = unknown,>(key: string, onRenderControl: (props: IPcfHostDatasetBodyProps) => JSX.Element | null, parameters?: IPcfDatasetControlFrameParameters<TData>): PcfHostDatasetFrameHost<TData> =>
+    createPcfFrame<IPcfHostDatasetFrameProps<TData>>(key, props => <PcfHostDatasetControl {...props} onSetup={parameters?.onSetup}>{onRenderControl({ getRecordCommands: props.getRecordCommands })}</PcfHostDatasetControl>);
 
 //the frame runs its own copy of the libraries, so the provider has to be created in it
-export const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<TData> & { children: React.ReactNode }) => {
+export const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<TData> & IPcfDatasetControlFrameParameters<TData> & { children: React.ReactNode }) => {
     const { formatting } = usePcfContext();
     const stateStore = useStateStore();
 
@@ -67,7 +68,7 @@ export const PcfHostDatasetControl = <TData,>(props: IPcfHostDatasetFrameProps<T
     };
 
     //the host draws the view switcher, quick find, column editing and commands above it
-    return <DatasetControl.Root onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
+    return <DatasetControl.Root onSetup={props.onSetup} onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
         <DatasetControl.Notifications />
         <DatasetControl.Body>
             {props.children}

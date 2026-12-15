@@ -76,7 +76,7 @@ import { createPcfHostDatasetFrame, IPcfHostDatasetEntryInputs, IPcfHostDatasetG
 const GridFrame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />)
 export class Grid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
     //licence key: add `licenseKey: KEY` beside enableAutoSave
-    constructor() { super({ frameProps: { frame: GridFrame }, onGetControlParameters: context => ({ ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true }) }) }
+    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
 }
 ```
 Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `EnableRecordCount`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfDatasetControlEntry` with a `Views` binding (`pcf.md`).
