@@ -114,9 +114,10 @@ export class DatasetAdapter {
     public destroy(): void {
         if (!this._client.isTalxisPortal()) {
             const state = this._state ?? {};
-            const DatasetControlState = state.DatasetControlState ?? {};
-            DatasetControlState.fetchXml = this._getDatasetDynamicData().cachedQueryState.fetchXml;
-            state.DatasetControlState = DatasetControlState;
+            //no state yet => the first data has not loaded, a state with only fetchXml would break the next init
+            if (state.DatasetControlState) {
+                state.DatasetControlState.fetchXml = this._getDatasetDynamicData().cachedQueryState.fetchXml;
+            }
             this._context.mode.setControlState(state);
         }
     }
