@@ -1,4 +1,4 @@
-import type { IMemoryNonWorkingDay } from "@talxis/base-controls/controls/task-grid/gantt";
+import type { IMemoryNonWorkingDay } from "@talxis/base-controls";
 
 /** Common holidays, plus a few company days, for the sample Gantt. */
 export const NON_WORKING_DAYS: IMemoryNonWorkingDay[] = [

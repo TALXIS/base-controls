@@ -5,7 +5,8 @@ A theme is a Fluent UI v8 `ITheme` (colours, fonts, effects) that every control 
 ## Imports
 
 ```ts
-import { App, AppThemeContext, AppThemeProvider, createThemeBuilder, getTextColorForBackground, getTintColors, ITheme, IThemeBuilderSource, IThemeColors, IThemeEdit, ITintColors, ITintStrength, IUseThemeBuilderParameters, mixColors, ThemeContext, ThemeProvider, useAppTheme, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { App, AppThemeContext, AppThemeProvider, createThemeBuilder, getSelectedOptions, getTextColorForBackground, getTintColors, mixColors, ThemeContext, ThemeProvider, useAppTheme, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import type { ITheme, IThemeBuilderFluentDesignState, IThemeBuilderSource, IThemeColors, IThemeContextProps, IThemeEdit, IThemeProviderProps, ITintColors, ITintStrength, IUseThemeBuilderParameters, ThemeBuilder } from '@talxis/base-controls'
 ```
 
 Import `ITheme` from `@talxis/base-controls` (it extends Fluent's with `effects.underlined?`).
@@ -67,7 +68,7 @@ Without `theme`, each provider takes the Fluent theme above it, else the builder
 | `useAppTheme()` | `() => ITheme` | The app theme; throws `Base Controls need an AppThemeProvider above them` outside `App` or an `AppThemeProvider` |
 | `useThemeBuilder(source, parameters?)` | `(IThemeBuilderSource, IUseThemeBuilderParameters) => ITheme` | Memoised on `source.theme`, the three colours, `tint.hue`, `tint.strength`, `edit.key` |
 
-`IThemeBuilderSource = { colors: IThemeColors } | { theme: ITheme } | { fluentDesignLanguage: ComponentFramework.FluentDesignState }`
+`IThemeBuilderSource = { colors: IThemeColors } | { theme: ITheme } | { fluentDesignLanguage: IThemeBuilderFluentDesignState }`; `IThemeBuilderFluentDesignState` is a PCF host's `ComponentFramework.FluentDesignState` plus `v8FluentOverrides?: PartialTheme`, merged over the theme generated from the v9 tokens
 
 `IUseThemeBuilderParameters = { tint?: { hue: string; strength?: ITintStrength }; edit?: IThemeEdit }`, `IThemeEdit = { key: string; edit: (theme: ITheme) => void }`
 
@@ -89,7 +90,7 @@ Colours: hex, `rgb()`, `hsl()` or CSS names. Not CSS variables. Dark themes are 
 | Name | Signature | Returns |
 |---|---|---|
 | `getTintColors(hue, theme, strength?)` | `(string, { semanticColors: { bodyBackground, bodyText } }, ITintStrength = 'subtle') => ITintColors` | `{ background, border, text }` for the hue on that theme (light or dark); text reaches 4.5:1. `'subtle'` = wash behind theme text, `'strong'` = fill with tinted text, `'solid'` = the hue under white/black text |
-| `getTextColorForBackground(color)` | `(string) => '#ffffff' \| '#000000'` | White where it reaches 4.5:1, else the better of the two |
+| `getTextColorForBackground(color)` | `(string) => string` | `'#ffffff'` where it reaches 4.5:1, else the better of `'#ffffff'` and `'#000000'` |
 | `mixColors(color, base, weight)` | `(string, string, number) => string` | Hex mix; `weight` 0 = `base`, 1 = `color` |
 
 ### Option set colours
@@ -100,7 +101,7 @@ Each option in `column.metadata.OptionSet` may carry `Color` (hex). Shown when:
 |---|---|
 | `Grid.ClientSide` / `Grid` cells | `enableOptionSetColors` prop (on by default in `TaskGrid` and `Checklist`) |
 | `OptionSet`, `MultiSelectOptionSet` field controls | `parameters.EnableOptionSetColors: { raw: true }` |
-| Your own component | `getSelectedOptions(value, column)` returns `{ label, value, color }[]`; draw with `getTintColors(color, useTheme())` |
+| Your own component | `getSelectedOptions(value, column)` (from the root) returns `{ label, value, color }[]`; draw with `getTintColors(color, useTheme())` |
 
 The grid draws the colour through `getTintColors`, so a light hue still reads on a dark theme.
 
@@ -123,9 +124,10 @@ const theme = React.useMemo(() => createThemeBuilder(context.fluentDesignLanguag
 
 **To tint an area by a hue:**
 ```tsx
-const pageTheme = useTheme()
-const alert = useThemeBuilder({ theme: pageTheme }, { tint: { hue: '#d13438', strength: 'strong' } })
-return <ThemeProvider theme={alert} style={{ padding: 12 }}><Text>Licence expires in 3 days.</Text></ThemeProvider>
+const LicenceAlert = () => {
+    const alert = useThemeBuilder({ theme: useTheme() }, { tint: { hue: '#d13438', strength: 'strong' } })
+    return <ThemeProvider theme={alert}><Text>Licence expires in 3 days.</Text></ThemeProvider>
+}
 ```
 
 **To change fonts (edit):**
@@ -147,30 +149,38 @@ const createAlertTheme = (theme: ITheme) => {
 
 **To draw your own component in the current theme:**
 ```tsx
+const getTotalStyles = (theme: ITheme) => mergeStyleSets({
+    root: { padding: 12, background: theme.semanticColors.bodyStandoutBackground, color: theme.semanticColors.bodyText, borderBottom: `1px solid ${theme.semanticColors.bodyDivider}` },
+    label: { color: theme.semanticColors.bodySubtext },
+})
 const Total = (props: { label: string; value: string }) => {
-    const { semanticColors } = useTheme()
-    return <div style={{ padding: 12, background: semanticColors.bodyStandoutBackground, color: semanticColors.bodyText, borderBottom: `1px solid ${semanticColors.bodyDivider}` }}>
-        <span style={{ color: semanticColors.bodySubtext }}>{props.label}</span> {props.value}
-    </div>
+    const theme = useTheme()
+    const styles = React.useMemo(() => getTotalStyles(theme), [theme])
+    return <div className={styles.root}><span className={styles.label}>{props.label}</span> {props.value}</div>
 }
 ```
 
 **To draw a status tag that reads on light and dark:**
 ```tsx
+const getStageTagStyles = (colors: ITintColors) => mergeStyleSets({
+    tag: { padding: '2px 8px', borderRadius: 4, background: colors.background, color: colors.text, border: `1px solid ${colors.border}` },
+})
 const StageTag = (props: { name: string; hue: string }) => {
-    const colors = getTintColors(props.hue, useTheme(), 'subtle')
-    return <span style={{ padding: '2px 8px', borderRadius: 4, background: colors.background, color: colors.text, border: `1px solid ${colors.border}` }}>{props.name}</span>
+    const theme = useTheme()
+    const styles = React.useMemo(() => getStageTagStyles(getTintColors(props.hue, theme, 'subtle')), [props.hue, theme])
+    return <span className={styles.tag}>{props.name}</span>
 }
 ```
 
 **To open a popup in the app theme (not the local `ThemeProvider`'s):**
 ```tsx
+import { IconButton } from '@fluentui/react'
 import { Callout } from '@talxis/base-controls'
 const Help = () => {
     const [isOpen, setIsOpen] = React.useState(false)
-    const buttonRef = React.useRef<HTMLButtonElement>(null)
+    const buttonRef = React.useRef<HTMLElement>(null)
     return <>
-        <button ref={buttonRef} onClick={() => setIsOpen(true)}>?</button>
+        <IconButton elementRef={buttonRef} iconProps={{ iconName: 'Help' }} ariaLabel='Help' title='Help' onClick={() => setIsOpen(true)} />
         {/* Fluent's ICalloutProps; drawn in useAppTheme() */}
         {isOpen && <Callout target={buttonRef} onDismiss={() => setIsOpen(false)}>Opens over the whole app.</Callout>}
     </>

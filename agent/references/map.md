@@ -6,14 +6,14 @@ Shows the records of the `DatasetControl` around it as pins, each at the latitud
 
 ```ts
 import {
-  Map,                                                         // Map.Leaflet, Map.GoogleMaps, Map.Popup, Map.Markers, Map.Ui
+  Map,                                                         // Map.Root, Map.Leaflet, Map.GoogleMaps, Map.Popup, Map.Markers, Map.Ui
   useMap, useMapModule, useMapRecords, useMapRecord,           // React hooks
   Card, Field,                                                 // shared pieces popups are drawn from
   DatasetControl, useDataProvider, useDataProviderEvents, useDatasetControl,
 } from '@talxis/base-controls';
 import type {
   IMap, IMapProps, ILeafletProps, IGoogleMapsProps, IMapFieldMapping, IMapPoint, IMapBounds,
-  IMapModule, IMapModuleMap, IMapLibrary, IMapViewRequest, Viewport, IViewportEvents,
+  IMapModule, IMapModuleMap, IMapServiceMap, IMapLibrary, IMapViewRequest, Viewport, IViewportEvents,
   ILeaflet, ILeafletEvents, IGoogleMaps, IGoogleMapsEvents,
   IMapComponents, ILeafletComponents, IGoogleMapsComponents,
 } from '@talxis/base-controls';
@@ -92,7 +92,7 @@ All `Map` props except: `modules` optional (further modules, loaded after Leafle
 | `tileUrl` | `string` | `'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'` | `{z}`/`{x}`/`{y}`, optional `{s}`, `{r}`. A change mounts the map again. |
 | `attribution` | `string` (HTML) | OpenStreetMap's credit | A change mounts the map again. |
 
-Starts at Czechia (49.8175, 15.4730) zoom 6 until the viewport moves it. Leaflet's stylesheet is the app's to import. Tiles do not follow a dark theme; pick dark tiles.
+`Map.Leaflet.Root` draws its adapter `Map.Leaflet.Map` (the Leaflet map with `Map.Leaflet.Markers`, a pin and popup per record), then its children; both adapters read `useMapModule('library')`, so they work only under `Map.Leaflet.Root`. Starts at Czechia (49.8175, 15.4730) zoom 6 until the viewport moves it. Leaflet's stylesheet is the app's to import. Tiles do not follow a dark theme; pick dark tiles.
 
 ### `Map.GoogleMaps` props (`IGoogleMapsProps`)
 
@@ -103,7 +103,7 @@ All `Map` props except: `modules` optional (loaded after Google Maps), `componen
 | `apiKey` | `string` | required | Maps JavaScript API key. The API loads once per page under the first key; a later key is ignored until reload. A change mounts the map again. |
 | `mapId` | `string` | `'DEMO_MAP_ID'` | Map ID from Google Cloud *Map management*; needed for Advanced Markers (the pins). `DEMO_MAP_ID` is for development. A change mounts again. |
 
-Drawn with `@vis.gl/react-google-maps` without Google's default UI (`disableDefaultUI`), dark when the theme `isInverted`. The map shows its loading state until the API has loaded.
+Its adapters are `Map.GoogleMaps.Map` and `Map.GoogleMaps.Markers`, as for Leaflet. Drawn with `@vis.gl/react-google-maps` without Google's default UI (`disableDefaultUI`), dark when the theme `isInverted`. The map shows its loading state until the API has loaded.
 
 ### The map: `IMap` (from `onSetup`/`onReady`/`onLoad`, or `useMap()`)
 
@@ -144,6 +144,8 @@ Typed `IMapLibrary`; cast to the concrete one.
 | `getInstance()` | every `IMapLibrary` | The library's own map: Leaflet `L.Map` (`ILeaflet`), `google.maps.Map` (`IGoogleMaps`); `undefined` until drawn. |
 | `events.onInstanceReady(instance)` | `ILeaflet`, `IGoogleMaps` | Fires once the library drew its map. |
 | `getTiles()` | `ILeaflet` | `{ tileUrl, attribution }` in effect. |
+| `getComponents()` | `ILeaflet`, `IGoogleMaps` | The `map` and `marker` slots handed to the root, read on every render. |
+| `setInstance(instance)` | `ILeaflet`, `IGoogleMaps` | Called by the library's adapter once drawn; fits the view, fires `onInstanceReady`, returns the unsetter. Not for consumers. |
 | `getParameters()` | `IGoogleMaps` | `{ apiKey, mapId?, getComponents? }`. |
 | `getOpenRecordId()`, `openPopup(recordId)`, `closePopup()` | `IGoogleMaps` | One popup at a time; a click on the map closes it. |
 | `events.onPopupChanged(recordId \| undefined)` | `IGoogleMaps` | Fires when a pin's popup opens or closes. |
@@ -183,6 +185,7 @@ const openPopup = (map: IMap, record: IRecord) => {
 
 | Part | Props | Draws |
 |---|---|---|
+| `Map.Popup` | `components?: IPopupComponents` (the `marker.popup` keys) | `components.onRender({ record })` when given, else `Map.Popup.Renderer` with the other keys. |
 | `Map.Popup.Renderer` | `components?` | The default popup: `Header`, then a `Body` with a `Field` for each column that is not `isHidden`, not `isPrimary`, and has a formatted value. |
 | `Map.Popup.Header` | `statusColumnName?: string`, `components?` | The record's name (`getNamedReference().name`, else its id); `statusColumnName` adds an option set tag in the option's `Color`. |
 | `Map.Popup.FieldList` | `children`, `components?: Partial<IFieldListComponents>` | Fields one under another. |
@@ -199,7 +202,7 @@ Shared read-only pieces from the root: `Field.Value` (`label`, `iconName?`, chil
 | `Map.Ui.Marker.Pin` | `color?` (theme primary by default), `className?`, `children?` |
 | `Map.Ui.Popup.Body` | `Card.Body` props: `children`, `components`; below a popup's header |
 | `Map.Ui.Popup.Footer` | `Card.Footer` props; `Map.Ui.Popup.Footer.Start` / `.End`; a band at the bottom, below a divider |
-| `Map.Ui.Skeleton` | `height?`, `showHeader?` (default `true`); fits `DatasetControl`'s `components.skeleton.onRender` |
+| `Map.Ui.Skeleton` | `height?` (400px tall when left out), `showHeader?` (default `true`); fits `DatasetControl`'s `components.skeleton.onRender` |
 | `Map.Leaflet.Ui.Map` | `tileUrl`, `attribution`, `defaultCenter: IMapPoint`, `defaultZoom`, `children?` (react-leaflet children), `className?`, `components?` |
 | `Map.Leaflet.Ui.Popup` | `children?`, `className?`, `components?`; goes inside a react-leaflet `Marker` |
 | `Map.GoogleMaps.Ui.Map` | `defaultCenter`, `defaultZoom`, `mapId`, `children?`, `className?`, `components?`; inside vis.gl's `APIProvider` |
@@ -214,7 +217,7 @@ Shared read-only pieces from the root: `Field.Value` (`label`, `iconName?`, chil
 | Key | Slots (exact signature) | Default | Draws |
 |---|---|---|---|
 | `container` | `onRender(props: { className?: string; children: ReactNode })` | a `div` | The map's box |
-| `loading` | `onRender(props: HTMLAttributes<HTMLDivElement>)`, `onRenderSpinner()`, `onRenderText(props: { text: string })` | loading boundary defaults (not exported) | Until the map has loaded |
+| `loading` | `onRender(props: HTMLAttributes<HTMLDivElement>)`, `onRenderSpinner()`, `onRenderText(props: { text: string })` | a `div`, `LoadingBoundary.Spinner`, `LoadingBoundary.Text` | Until the map has loaded |
 | `errorMessage` | `onRender(props: { title: string; details?: string; onOpenDetails?: () => void; onRetry?: () => void })` | `<RuntimeHost.Ui.MountError {...props} />` | A failed load |
 | `map` (Leaflet) | `onRender(props /* className, center, zoom, children */)`, `onRenderTileLayer(props: { url: string; attribution: string })` | `Map.Leaflet.Ui.Map.Container`, `Map.Leaflet.Ui.Map.TileLayer` | react-leaflet `MapContainer` and `TileLayer` |
 | `map` (Google) | `onRender(props /* className, center, zoom, mapId, colorScheme, children */)` | `Map.GoogleMaps.Ui.Map.Container` | vis.gl `Map` |
@@ -330,7 +333,7 @@ const BoardingPass = () => {
   // rough flat-earth distance; use the haversine formula for real distances
   const km = Math.round(Math.hypot(to.latitude - from.latitude, to.longitude - from.longitude) * 111);
   return <div style={{ width: 240, padding: 12, color: theme.semanticColors.bodyText }}>
-    <Text variant='xLarge'>PRA → {capital.getFormattedValue('name').slice(0, 3).toUpperCase()}</Text>
+    <Text variant='xLarge'>PRA → {capital.getFormattedValue('name')?.slice(0, 3).toUpperCase()}</Text>
     <Text block>{formatting.formatInteger(km)} km</Text>
   </div>;
 };

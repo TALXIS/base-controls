@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { createMemoryDependenciesModule, DatasetControl, ITaskDependency, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
-import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/base-controls/controls/task-grid/gantt'
+import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/base-controls'
 import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
 
 //the plan started last Monday

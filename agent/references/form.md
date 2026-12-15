@@ -17,6 +17,7 @@ import type {
   IControlComponents, IControlRenderProps, IControlErrorRenderProps, FormSaveState, IFormUi, TabLikeChild,
   IMemoryRecordParameters,
   IXrmFormProps, IXrmFormComponents, IXrmFormContext, IXrmFormLoadResult, IOnXrmFormReadyParameters,
+  IXrmDataContext, IXrmUiContext, IXrmEntityContext,
   IXrmAttributeContext, IXrmControlContext, IXrmTabContext, IXrmSectionContext,
 } from '@talxis/base-controls';
 import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data';
@@ -84,7 +85,7 @@ ReactDOM.render(<App><AccountForm /></App>, document.getElementById('root'));
 
 | Part | Does |
 |---|---|
-| `Form` | Loads the record through `onLoad`, owns validation, dirty tracking and saving. Shows `Form.Ui.Skeleton` until `onLoad` resolves. |
+| `Form.Root` | Loads the record through `onLoad`, owns validation, dirty tracking and saving. Shows `Form.Ui.Skeleton` until `onLoad` resolves. |
 | `Form.Ribbon` | **Save**, *Saving...*/*Saved!*, and *Unsaved changes* while dirty. |
 | `Form.Notifications` | Your `messages`, then the validation summary. |
 | `Form.Tabs` / `Form.Tab` | Controlled tab strip (Fluent `Pivot`, overflow into a menu) and one tab's grid of columns. Optional: sections may sit directly in `Form`. |
@@ -93,10 +94,10 @@ ReactDOM.render(<App><AccountForm /></App>, document.getElementById('root'));
 | `Form.Field` | Binds what is inside it to one column; sets the requirement and extra validation on this form. |
 | `Form.Cell` | Label, required mark, lock, and the content. |
 | `Form.Control` | The Base Controls field for the column's data type, plus the error under it after a save. |
-| `Form.Xrm` | The form drawn from a Dataverse FormXml (below), with its own parts. |
-| `Form.Ui` | `Tabs` (+ `.Pivot`, `.Pivot.Headers`), `Tab`, `Section`, `Column`, `Cell`, `Control.Error`, `Ribbon.CommandBar`, `Skeleton` as plain UI with no record. |
+| `Form.Xrm.Root` | The form drawn from a Dataverse FormXml (below). The other `Form.Xrm.*` parts are what it draws from the FormXml. |
+| `Form.Ui` | `Tabs` (+ `.Pivot`, `.Pivot.Headers`), `Tab`, `Section`, `Column`, `Cell`, `Control.Error`, `Ribbon.CommandBar`, `Skeleton` (`sectionCount?` 6, `fieldsPerSection?` 5, `showRibbon?` `true`, `showNotifications?` `false`) as plain UI with no record. |
 
-### `Form` props (`IFormProps`)
+### `Form.Root` props (`IFormProps`)
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -201,7 +202,7 @@ Does not re-render on change; subscribe to `events` or use `useField`/`useValida
 | `useFieldName()` | `string \| null`: the surrounding `Form.Field`'s name. |
 | `useValidationSummary()` | `IValidation[]`, re-rendering when it changes. |
 
-### `Form.Xrm` (FormXml-driven)
+### `Form.Xrm.Root` (FormXml-driven)
 
 Built on `Form`; draws `Form.Ribbon`, `Form.Notifications` and `Form.Tabs` from the FormXml.
 
@@ -230,7 +231,7 @@ What it reads from FormXml: `tab` (`name`, `visible`, `showlabel`, `expanded`, l
 
 Differences from Dataverse: handlers other than OnSave get `{}` as execution context; `getFormType()` always returns `2` (Update); `save()`/`refresh()` ignore their arguments; `tab.setDisplayState()` throws (use `setFocus()`); `control.focus/addNotification/clearNotification`, `attribute.addOption/removeOption/setSubmitMode`, `ui.refreshRibbon/setFormEntityName/close` throw *is not implemented*; `process`, `navigation`, `formSelector`, `quickForms`, `footerSection` are empty. `setValue()` does not run `addOnChange` handlers (as in Dataverse): call `fireOnChange()`. `addOnSave` handlers run before every save (ribbon, auto-save, `data.save()`), only once every value is valid; `context.getEventArgs().preventDefault()` cancels; a returned promise is awaited. `data.refresh()` calls `onFormReady` again with a new `formContext`; handlers on the old one are gone.
 
-PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm)` hands you `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<Form.Xrm.Root key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `<PcfApp context={context}><LabelsProvider labels={labels}>`. Full recipe and pitfalls: `pcf.md`.
+PCF hosting: `PcfXrmFormEntry` (from the root) runs a client-API web resource (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, optional `ClientApiFormContextFunctionName`, `Height`) whose config function calls `setConfig({ formXml, columns, metadata, data?, onSave? })`; its `updateView(context, onRenderForm, onRenderLoading?)` calls `onRenderLoading(container)` until the config is set, then hands `onRenderForm` `{ container, context, onLoad, loadVersion, labels, theme, onFormReady }` to render `<Form.Xrm.Root key={loadVersion} onLoad={onLoad} onFormReady={({ formContext }) => onFormReady(formContext)} />` inside `<PcfApp context={context}><LabelsProvider labels={labels}>`. Full recipe and pitfalls: `pcf.md`.
 
 ### `FormV2` (separate, experimental)
 
@@ -397,7 +398,7 @@ const StepTabs = (props: React.ComponentProps<typeof Form.Ui.Tabs.Pivot>) => {
     <DefaultButton text='Next' disabled={index === props.tabs.length - 1} onClick={() => props.onSelect(props.tabs[index + 1].id)} />
   </>;
 };
-<Form.Tabs expandedTab={tab} onTabChange={setTab} components={{ onRender: props => <StepTabs {...props} /> }}>…</Form.Tabs>
+<Form.Tabs expandedTab={tab} onTabChange={setTab} components={{ onRender: props => <StepTabs {...props} /> }}>{/* Form.Tab elements */}</Form.Tabs>
 ```
 
 **To add a ribbon command** (a component of yours can call `useForm()`):

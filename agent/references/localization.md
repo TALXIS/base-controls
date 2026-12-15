@@ -5,7 +5,8 @@ Every string a control draws is a *label*: a prefixed key such as `'quickFind.se
 ## Imports
 
 ```ts
-import { App, BASE_CONTROLS_LABEL_SETS, CZECH_LABELS, defineLabels, getDefinedLabelKeys, GRID_LABELS, HUNGARIAN_LABELS, ILabels, ILabelSet, Labels, LabelsOf, LabelsProvider, LabelsService, POLISH_LABELS, QUICK_FIND_LABELS, SWEDISH_LABELS, translateLabels, useLabels, useLabelsService, GANTT_LABELS } from '@talxis/base-controls'
+import { App, BASE_CONTROLS_LABEL_SETS, CZECH_LABELS, defineLabels, getDefinedLabelKeys, GRID_LABELS, HUNGARIAN_LABELS, LabelsProvider, LabelsService, PcfContextProvider, POLISH_LABELS, QUICK_FIND_LABELS, SWEDISH_LABELS, translateLabels, useLabels, useLabelsService, GANTT_LABELS } from '@talxis/base-controls'
+import type { ILabels, ILabelSet, ILabelsProviderSource, Labels, LabelsOf, LabelVariables } from '@talxis/base-controls'
 ```
 
 ## Minimal usage
@@ -55,7 +56,7 @@ ReactDOM.render(<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' 
 
 | Name | Signature | Notes |
 |---|---|---|
-| `App` | `labels?: Labels`, `userSettings?: { lcid?, formatInfoCultureName? }` and the rest (`setup.md`) | The root of every app: its `labels` lie over the English defaults, its `userSettings` set the culture |
+| `App` | `labels?: ILabelsProviderSource`, `userSettings?: { lcid?, formatInfoCultureName? }` and the rest (`setup.md`) | The root of every app: `labels` is what a `LabelsProvider` takes, `{ labels: Labels }` laid over the English defaults or `{ service: LabelsService }`; `userSettings` set the culture |
 | `LabelsProvider` | props `{ labels: Labels } \| { service: LabelsService }`, `children` | For one part inside the app. `labels` merges over the outer provider (`App`'s included); `service` replaces it. Applies to components and to control runtimes mounted below |
 | `useLabels(set)` | `<T>(set: ILabelSet<T>) => ILabels<T>` | The nearest provider's strings for one set |
 | `ILabels<T>.get(key, variables?)` | `(key: keyof T, variables?: Record<name, string \| number>) => string` | Variables are required (typed) when the default string contains `{{ name }}` |
@@ -67,6 +68,7 @@ ReactDOM.render(<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' 
 | `Labels` | `Record<string, string>` | A flat key → string map |
 | `ILabelSet<T>` | `{ readonly defaults: T }` | |
 | `LabelsOf<S>` | type | `ILabels` of a set, for typing a field |
+| `LabelVariables<S>` | type | The `{{ name }}` variable names of a string |
 
 ### Shipped translations
 
