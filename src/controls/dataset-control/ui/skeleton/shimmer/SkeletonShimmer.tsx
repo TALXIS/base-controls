@@ -13,7 +13,7 @@ export interface ISkeletonShimmerProps {
      * of a task grid: checkbox, name, status, assignee, due date, priority.
      */
     columns?: string[];
-    /** How many rows the placeholder draws. */
+    /** How many rows the placeholder draws; defaults to 5 without a `height` and 20 with one. */
     rowCount?: number;
     /** The ribbon above the columns. */
     showHeader?: boolean;
@@ -22,7 +22,9 @@ export interface ISkeletonShimmerProps {
 }
 
 const DEFAULT_COLUMNS = ['0 0 32px', '2 1 0', '1 1 0', '1 1 0', '1 1 0', '1 1 0'];
-const DEFAULT_ROW_COUNT = 20;
+const FIXED_HEIGHT_ROW_COUNT = 20;
+//as tall as a Power Apps subgrid showing five records
+const AUTO_HEIGHT_ROW_COUNT = 5;
 
 //how much of each column the shimmer fills, indexed modulo their length so a column count other than the
 //default still resolves a ratio. Index 0 is the control column, which draws a box instead of a line
@@ -41,7 +43,7 @@ export const SkeletonShimmer = (props: ISkeletonShimmerProps) => {
     //the rows only grow into a container with a height of its own; without one they define it themselves
     const styles = React.useMemo(() => getSkeletonShimmerStyles(theme, !!props.height, props.height === '100%'), [theme, props.height]);
     const columns = props.columns ?? DEFAULT_COLUMNS;
-    const rowCount = props.rowCount ?? DEFAULT_ROW_COUNT;
+    const rowCount = props.rowCount ?? (props.height ? FIXED_HEIGHT_ROW_COUNT : AUTO_HEIGHT_ROW_COUNT);
     const showHeader = props.showHeader ?? true;
     const showFooter = props.showFooter ?? true;
 
