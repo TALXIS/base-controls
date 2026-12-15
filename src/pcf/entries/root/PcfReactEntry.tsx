@@ -86,7 +86,7 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
     public updateView(context: ComponentFramework.Context<TInputs>): void {
         this._parameters.mock?.onUpdateView?.(context);
         this.context = context;
-        const height = (context.parameters as IPcfReactEntryInputs).Height?.raw?.trim() || undefined;
+        const height = this.getHeight(context);
         const styles = getPcfReactEntryStyles(height);
         const fills = height === '100%';
         this.container.classList.toggle(styles.container, fills);
@@ -107,6 +107,11 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
     /** What the content gets beside the props every content gets. */
     protected getContentProps(context: ComponentFramework.Context<TInputs>): Omit<TProps, keyof IPcfReactEntryProps<TInputs, TOutputs>> {
         return {} as Omit<TProps, keyof IPcfReactEntryProps<TInputs, TOutputs>>;
+    }
+
+    /** The content's height, from the `Height` input; `undefined` follows the content. */
+    protected getHeight(context: ComponentFramework.Context<TInputs>): string | undefined {
+        return (context.parameters as IPcfReactEntryInputs).Height?.raw?.trim() || undefined;
     }
 
     private _render(context: ComponentFramework.Context<TInputs>, height: string | undefined, fillClassName: string | undefined, fixedHeightClassName: string | undefined): React.ReactElement {

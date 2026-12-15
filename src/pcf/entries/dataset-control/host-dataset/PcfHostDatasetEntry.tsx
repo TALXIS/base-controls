@@ -2,7 +2,7 @@ import React from 'react';
 import type { IDataProvider } from '@talxis/client-libraries';
 import type { IDatasetControl, IDatasetControlViewControl } from '@controls/dataset-control';
 import { IPcfReactEntryComponents, IPcfReactEntryFrameProps, IPcfReactEntryMock, IPcfReactEntryParameters, PcfReactEntry } from '../../root';
-import { getPcfBindingScript, IPcfBindingEntryInputs, isNewForm, isPartEnabled } from '../PcfBindings';
+import { getPcfBindingScript, IPcfBindingEntryInputs, isHomePage, isNewForm, isPartEnabled } from '../PcfBindings';
 import { IPcfHostDatasetConfig, IPcfHostView, PcfHostDataset } from './PcfHostDataset';
 import { IPcfHostDatasetBodyProps, IPcfHostDatasetFrameConfig, IPcfHostDatasetFrameProps, PcfHostDatasetControl } from './PcfHostDatasetFrame';
 import { DatasetControlContext } from '@controls/dataset-control/adapters/root/context';
@@ -111,6 +111,10 @@ export class PcfHostDatasetEntry<IInputs extends IPcfHostDatasetEntryInputs, TDa
             onProviderCreated: (provider: IDataProvider) => this._bridge!.attach(provider),
             getRecordCommands: (recordIds: string[], commandButtonIds: string[]) => this._bridge!.getRecordCommands(recordIds, commandButtonIds),
         };
+    }
+
+    protected getHeight(context: ComponentFramework.Context<IInputs>): string | undefined {
+        return super.getHeight(context) ?? (this._bridge && isHomePage(context) ? '100%' : undefined);
     }
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfHostDatasetFrameConfig<TData>> => {

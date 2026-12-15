@@ -105,6 +105,7 @@ What `children` throw while rendering shows as an `ErrorMessageBar` with *Detail
 | `mock` | `IPcfReactEntryMock { onInit?, onUpdateView? }` | Stands in for the host; `createPcfHarnessMock` does nothing on a page that has `Xrm` |
 | `isNewForm(context)` | `=> boolean` | True on a record form whose record is not saved yet; both binding entries use it unless given their own `isUnavailable` |
 | `getContentProps(context)` | protected, returns `Omit<TProps, keyof IPcfReactEntryProps>` | Override to hand the content more props, such as callbacks |
+| `getHeight(context)` | protected, returns `string \| undefined` | The `Height` input; override to default it. `PcfHostDatasetEntry` returns `'100%'` on a home page when it is unset |
 | `IPcfReactEntryInputs` | `{ Height?: StringProperty }` | Optional. `'400px'` sets the content's height; `'100%'` fills the form section; unset follows the content's height |
 | `createPcfFrame(key, Content)` | `<TProps extends IPcfReactEntryProps>(string, ComponentType<TProps>) => PcfFrameHost<TProps>` | Call at module level; `key` unique in the bundle. Draws `Content` under `PcfApp` in a same-origin iframe; copies the page's `window.Xrm` into the frame before its scripts run |
 
@@ -127,7 +128,7 @@ Property names are exact; the entries read them by name. `of-type` in brackets.
 
 | Property | Entries | Type | Read as |
 |---|---|---|---|
-| `Height` | all | `SingleLine.Text` | Frame height, `'100%'` fills the section |
+| `Height` | all | `SingleLine.Text` | Frame height, `'100%'` fills the section; a host data-set PCF on a home page fills it when unset |
 | `EntityMetadata` | both dataset entries | `Multiple` | JSON entity metadata laid over the provider's (`DeepPartial<Xrm.Metadata.EntityMetadata>`) |
 | `Translations` | both dataset entries | `Multiple` | JSON `{ "<key>": { "<lcid>": "text" } }` for `{{t 'key'}}` markers |
 | `ClientApiWebresourceName`, `ClientApiFunctionName` | both dataset entries | `SingleLine.Text` | The config script (below); the function needs the web resource |
