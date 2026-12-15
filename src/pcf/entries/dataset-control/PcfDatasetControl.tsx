@@ -60,9 +60,10 @@ export const PcfDatasetControl = <TData,>(props: IPcfDatasetControlRenderProps<T
 //the open view's parameters pick the parts
 const PcfDatasetControlParts = (props: { onRenderControl: () => JSX.Element | null }) => {
     const parameters = useDatasetControl().getView()?.parameters ?? {};
+    const isHeaderShown = parameters.enableViewSwitcher || parameters.enableCommandBar || parameters.enableEditColumns || parameters.enableQuickFind;
     const isFooterStartShown = parameters.enablePageSizeSwitcher || parameters.enableRecordCount;
     return <>
-        <DatasetControl.Header>
+        {isHeaderShown && <DatasetControl.Header>
             <DatasetControl.Header.Start>
                 {parameters.enableViewSwitcher && <DatasetControl.ViewSwitcher />}
             </DatasetControl.Header.Start>
@@ -71,7 +72,7 @@ const PcfDatasetControlParts = (props: { onRenderControl: () => JSX.Element | nu
                 {parameters.enableEditColumns && <DatasetControl.EditColumns />}
                 {parameters.enableQuickFind && <DatasetControl.QuickFind />}
             </DatasetControl.Header.End>
-        </DatasetControl.Header>
+        </DatasetControl.Header>}
         <DatasetControl.Notifications />
         <DatasetControl.Body>
             {props.onRenderControl()}
