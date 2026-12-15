@@ -1,18 +1,12 @@
 # Purpose
 
 The frontend is the TypeScript library in this repository that renders a
-[workload](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#workload) from its metadata. Its
-[UI components](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) are also what
-code builds with where the metadata can't say enough.
-
-A coding agent generates a front end in minutes. Each such front end differs from screen to screen, carries its own data
-access and rules, and belongs to whoever generated it. Ten of them are ten products to maintain.
-
-A vendor answerable for a workload needs the opposite: the same build every time, little code, and upgrades that don't
-break it. A workload described by metadata gets that. The kernel checks and tests it, and the
-[runtime](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#runtime) renders and upgrades it.
-Code is for what the metadata can't say, and uses the same UI components under the same
-[host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host).
+[workload](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#workload) from its metadata. The
+kernel checks the metadata, and the frontend renders it in every
+[host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host), with no code of the workload's
+own. Where the metadata can't say enough, code builds with the same
+[UI components](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) under the same
+host.
 
 ## Example
 
@@ -27,7 +21,7 @@ In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design
 | The command bar | The commands declared in the metadata |
 | Colors and logo | The theme |
 
-In Unified Interface, controls of the frontend replace what Unified Interface draws, one control binding at a time
+In Unified Interface, controls of the frontend replace parts of the same screen
 ([Unified Interface](hosting/unified-interface.md)). A test scenario addresses `sd_priority` by that name in either
 host.
 
@@ -42,12 +36,13 @@ host.
 ## Who uses it
 
 People use a workload through the frontend in whichever host it runs: Unified Interface, the TALXIS host or a code app.
-Developers and coding agents build with its npm package, at the lowest
-[level of extension](extending/extension-levels.md) that meets the need. Prototypes run the same UI components in the
-local host, on a local environment with sample data.
+Developers and [coding agents](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#coding-agent)
+build with its npm package, at the lowest [level of extension](extending/extension-levels.md) that meets the need.
+Prototypes run the same UI components in the local host, on a local environment with sample data.
 
-A program that calls the API, an agent and a conversation get the same workload from the same metadata, without a screen
-([other channels](channels/other-channels.md)).
+A program that calls the API, an
+[AI agent](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ai-agent) and a conversation get the
+same workload from the same metadata, without a screen ([other channels](channels/other-channels.md)).
 
 ## Out of scope
 

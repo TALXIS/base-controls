@@ -2,8 +2,7 @@
 
 A [host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host) is the web page a UI component
 runs in, with the [host services](host-services.md) it gives the UI component. The frontend runs in Unified Interface,
-in the TALXIS host, in a local host and in code apps, from one code base. This topic says what each host brings and what
-stays the same.
+in the TALXIS host, in a local host and in code apps, from one code base.
 
 ## Example
 
@@ -30,8 +29,9 @@ control of the view "Active tickets" runs in five places from one npm package ve
 | Code app | Its own layout, with pages of this repository where it wants them | This repository's | As for the TALXIS host |
 | Power Apps code app | Its own layout | This repository's, mounted by the code app | Dataverse, through the Power Apps client library for code apps (FH01) |
 
-In Unified Interface, the tiers from composites down run as controls, inside a shell and host services that Unified
-Interface owns ([npm package](../structure/npm-package.md)).
+The TALXIS host is one static website: the shell, the pages and the host services, with no server of its own. In Unified
+Interface, the tiers from composites down run as controls, inside a shell and host services that Unified Interface owns
+([npm package](../structure/npm-package.md)).
 
 ### The test harness
 
@@ -40,11 +40,16 @@ in-memory data provider and metadata provider. It has no shell, no pages and no 
 ([testing](../structure/testing.md)). The Power Platform CLI has a test harness of the same kind for code components
 (FH02).
 
+Open: whether a control written for the Client API gets its calls to `Xrm.WebApi` and `context.webAPI` answered in the
+test harness from recordings that the transport replays, or fails them with an error that names the call
+([FHS-8](host-services.md#fhs-8)). The frontend has no evaluator of FetchXML or OData to answer them
+([FDP-8](../data/data-providers.md#fdp-8)).
+
 ### Prototypes
 
 A prototype is the local host on a local environment with sample data ([FDP-6](../data/data-providers.md#fdp-6)). It
-shows the real UI components, so it looks as the product will. TALXIS/designkit builds prototypes this way from the
-source files of a workload, with no renderer of its own ([principles](../principles.md)).
+shows the product's own UI components. TALXIS/designkit builds prototypes this way from the source files of a workload,
+with no renderer of its own ([principles](../principles.md)).
 
 ### Power Apps code apps
 
@@ -73,8 +78,8 @@ from the same metadata
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FH01 | A Power Apps code app runs in the Power Apps host, which signs the user in with Microsoft Entra ID and loads the code app. The Power Apps client library for code apps reaches data through Power Platform connectors, Dataverse among them, with TypeScript types and services generated for each data source | Documentation: [code apps architecture](https://learn.microsoft.com/power-apps/developer/code-apps/architecture), [connect a code app to Dataverse](https://learn.microsoft.com/power-apps/developer/code-apps/how-to/connect-to-dataverse) |
-| FH02 | The test harness of the Power Platform CLI runs a code component in a browser, with inputs typed by hand or read from a CSV file. Calls to `context.webAPI`, and dataset paging, sorting and filtering, throw there. Navigation and utility methods aren't available | Documentation: [debug code components](https://learn.microsoft.com/power-apps/developer/component-framework/debugging-custom-controls) |
+| FH01 | A Power Apps code app runs in the Power Apps host, which signs the user in with Microsoft Entra ID and loads the code app. The Power Apps client library for code apps reaches data through Power Platform connectors, Dataverse among them | Documentation: [code apps architecture](https://learn.microsoft.com/power-apps/developer/code-apps/architecture), [connect a code app to Dataverse](https://learn.microsoft.com/power-apps/developer/code-apps/how-to/connect-to-dataverse) |
+| FH02 | The test harness of the Power Platform CLI runs a code component in a browser, with inputs typed by hand or read from a CSV file. Calls to `context.webAPI`, and dataset paging, sorting and filtering, throw there. Navigation and utility methods aren't available. `updatedProperties` stays empty, and lookup and option set attributes get minimal metadata | Documentation: [debug code components](https://learn.microsoft.com/power-apps/developer/component-framework/debugging-custom-controls) |
 
 ## Acceptance
 

@@ -32,6 +32,11 @@ team use four levels:
 Levels 1 and 2 are metadata. Levels 3 to 5 are code shipped as a
 [control](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control), and level 6 is code.
 
+In Unified Interface, levels 2 to 4 are code components bound on a form or a view
+([FI01, FI02](../hosting/unified-interface.md#how-dataverse-does-it)). Unified Interface opens no control as a page
+([FP01](../rendering/pages-and-navigation.md#how-dataverse-does-it)), so a control page sits on a custom page there (FE02).
+A code app shows in an app module only in an iframe (FE04).
+
 ### Strict mode and free mode
 
 Every [composite](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#composite) is used in one of
@@ -50,8 +55,8 @@ agents in the npm package documents the extension model of each control.
 
 ### What a level costs
 
-Code is quick to generate and costly to own. Whoever owns the workload tests, supports and upgrades every line of it.
-Levels 3 to 6 exist so that nothing is impossible, not as the usual way to build a screen.
+Whoever owns the workload tests, supports and upgrades every line of its code. Levels 3 to 6 are for what levels 1 and 2
+can't express ([FEL-1](#fel-1)).
 
 Every level runs on the same [host services](../hosting/host-services.md), a code app included. Code above level 2 still
 gets navigation, data, metadata and the theme from its host.
@@ -73,9 +78,7 @@ gets navigation, data, metadata and the theme from its host.
 
 | Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
 |---|---|---|
-| FE01 | A code component takes the place of the control of an attribute on a form, or of a view, a grid or a subgrid. The form or the view sets the properties that the manifest of the code component declares | Documentation: [add code components](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity), [dataset tutorial](https://learn.microsoft.com/power-apps/developer/component-framework/tutorial-create-model-driven-app-dataset-component) |
 | FE02 | A custom page is a canvas page in an app module. The sitemap, or `Xrm.Navigation.navigateTo` with `pageType` set to `custom`, opens it as a full page, a dialog or a pane | Documentation: [custom pages](https://learn.microsoft.com/power-apps/maker/model-driven-apps/model-app-page-overview), [navigate to a custom page](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples) |
-| FE03 | `navigateTo` opens entity lists, entity records, dashboards, HTML web resources, custom pages and generative pages. None of its `pageType` values opens a code component as a page | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
 | FE04 | A Power Apps code app is written in code, with React or another framework, and hosted in Power Platform. It reaches data through the Power Apps client library for code apps. An app module shows it only in an iframe | Documentation: [code apps](https://learn.microsoft.com/power-apps/developer/code-apps/overview), [architecture](https://learn.microsoft.com/power-apps/developer/code-apps/architecture), [embedding](https://learn.microsoft.com/power-platform/architecture/reference-architectures/modernize-legacy-applications#components) |
 
 ## Acceptance

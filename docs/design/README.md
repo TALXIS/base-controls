@@ -1,6 +1,6 @@
 # Frontend design documents
 
-The frontend's design documents describe where the frontend will end up. Coding agents converge on them, and a review of
+The frontend's design documents describe where the frontend will end up. The code converges on them, and a review of
 every pull request checks the change against their rules ([Review](review.md)).
 
 Each topic answers one question under the headings of
@@ -49,7 +49,7 @@ Metadata becomes a screen in steps:
 | Topic | Covers |
 |---|---|
 | [Hosts](hosting/hosts.md) | Where a UI component runs: Unified Interface, the TALXIS host, the local host and code apps, and the test harness |
-| [Unified Interface](hosting/unified-interface.md) | How a control of the frontend replaces what Unified Interface draws, one control binding at a time |
+| [Unified Interface](hosting/unified-interface.md) | What a control of the frontend can replace in Unified Interface, and how |
 | [Host services](hosting/host-services.md) | What a host gives a UI component, and the code component context and the Client API made from it |
 
 ## Extending
@@ -69,14 +69,14 @@ Metadata becomes a screen in steps:
 
 | Topic | Covers |
 |---|---|
-| [Data providers](data/data-providers.md) | Where records and metadata come from: Dataverse, the backend, a metadata snapshot, a connector gateway, or sample records for stories and tests |
+| [Data providers](data/data-providers.md) | Where records and metadata come from: Dataverse, the backend, a metadata snapshot, a connector gateway, or sample records for stories and tests. How metadata and the resolution context reach the kernel in the browser |
 
 ## Channels
 
 | Topic | Covers |
 |---|---|
-| [Logic on a screen](channels/logic-on-a-screen.md) | Form logic that runs while a person edits, and why rules for every caller belong to the back end |
-| [Other channels](channels/other-channels.md) | A screen as data for agents and tests, automation names from the metadata, and declarations in a conversation |
+| [Logic on a screen](channels/logic-on-a-screen.md) | Form logic that runs while a person edits, and which rules belong to the back end |
+| [Other channels](channels/other-channels.md) | A screen as data for AI agents and tests, automation names from the metadata, and declarations in a conversation |
 
 ## Structure
 

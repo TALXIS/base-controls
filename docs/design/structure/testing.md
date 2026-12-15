@@ -33,14 +33,18 @@ The in-memory data provider and metadata provider serve UI component tests and s
 sample data, as a prototype does. The test harness that runs UI component tests is described in
 [hosts](../hosting/hosts.md#the-test-harness).
 
+Open: how a control written for the Client API gets its data in a UI component test. Its calls to `Xrm.WebApi` and
+`context.webAPI` carry OData or FetchXML, which the in-memory data provider doesn't answer. Either the transport
+replays [recordings](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#recording) from
+Dataverse, or each such call fails with an error that names it ([FHS-8](../hosting/host-services.md#fhs-8)).
+
 ## Rules
 
 - <a id="fts-1"></a>FTS-1 DO run the unit tests, the UI component tests, the story comparison and the consumer build on
   every pull request
 - <a id="fts-2"></a>FTS-2 DO compare the rendered Storybook stories by image in each theme and density, and show each
   difference in its pull request
-- <a id="fts-3"></a>FTS-3 DO keep the step bindings of TALXIS/testkit passing in every host. A scenario written once
-  then runs in all of them
+- <a id="fts-3"></a>FTS-3 DO keep the step bindings of TALXIS/testkit passing in every host
 
 ## Related
 
