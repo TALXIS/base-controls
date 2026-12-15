@@ -8,7 +8,7 @@
 | Records | `IRecord`: `getValue`, `setValue`, `getFormattedValue`, `isDirty`, `save`, per-record `expressions` (`setValueExpression`, `setFormattedValueExpression`, `setRequiredLevelExpression`, `setDisabledExpression`, `setValidationExpression`, `setCurrencySymbolExpression`) | `data-providers.md` |
 | Columns | `IColumn` with a `dataType` from `DataTypes` and `metadata` (option sets, precision, min/max) | `data-providers.md` |
 | Formatting and parsing | `IFormatting`: every value written and read in the user's culture | below |
-| Helpers | `EventEmitter`, `Operators`, `Type`, `Sanitizer`, `getFormatting`, … | below |
+| Helpers | `EventEmitter`, `Operators`, `Type`, `Sanitizer`, `createFormatting`, `getValueType`, … | below |
 
 `@talxis/base-controls` is the UI layer: its controls draw a provider and its records and never own data. A change to
 what the data is, how it loads or saves, or how a value is written goes into the provider, the record, the column or
@@ -26,7 +26,7 @@ yours. Never write your own formatting: no `Intl.NumberFormat`, `toLocaleString`
 | A React component inside `App` (anything inside the app) | `const { formatting } = usePcfContext()` from `@talxis/base-controls` |
 | A record's own value, the way the grid and form show it | `record.getFormattedValue('amount')` |
 | A data provider (in `onLoad`, a hook, a module) | `provider.getFormatting()` |
-| Outside React and providers (a script, a test) | `getFormatting({ formatInfoCultureName: 'cs-CZ', locale: 'cs-CZ' })` from `@talxis/client-libraries`; `createPcfContext({ userSettings })` for a whole context |
+| Outside React and providers (a script, a test) | `createFormatting({ formatInfoCultureName: 'cs-CZ', locale: 'cs-CZ' })` from `@talxis/base-controls/data`; `createPcfFormatting({ lcid: 1029, formatInfoCultureName: 'cs-CZ' })` (en-US when left out) or `createPcfContext({ userSettings })` for a whole context, from `@talxis/base-controls` |
 
 `usePcfContext()` throws outside `App` (or a `PcfContextProvider`). Pass `usePcfContext().formatting` as `formatting` to a
 `MemoryDataProvider` or `FetchXmlDataProvider` so its records format in the same culture as the rest of the app
@@ -51,42 +51,44 @@ currency symbol. Every control and every `usePcfContext().formatting` follows at
 | `formatDateYearMonth` | `(value: Date) => string` | `March 2026` | `březen 2026` |
 | `formatLanguage` | `(lcid: number) => string` | `formatLanguage(1029)` → `Czech (Czechia)` | `čeština (Česko)` |
 | `getWeekOfYear` | `(value: Date) => number` | `12` | `12` |
-| `format` | `({ value, column: IColumn, currencySymbol?, hoursPerDay? }) => string \| null` | a value of any column type, as a record holds it: see below | |
-| `parsing` | `IValueParser` | text the user typed back into values: see below | |
+| `formatTime` | `(value: Date, behavior: DateTimeFieldBehavior) => string` | writes the date too: `formatTime(date, 1)` → `3/15/2026 2:30 PM` | `15. 3. 2026 14:30` |
+| `format` | `(value, type: IValueType) => string \| null` | a value of any type: see below | |
+| `parser` | `IParser` | text the user typed back into values: see below | |
 | `locale`, `formatInfoCultureName` | `string` | `'en-US'` | `'cs-CZ'` |
 | `numberFormattingInfo` | `INumberFormattingInfo` | `currencySymbol`, `numberDecimalSeparator`, `numberGroupSeparator`, `currencyDecimalDigits`, `percentSymbol`, … | |
 | `dateFormattingInfo` | `IDateFormattingInfo` | `shortDatePattern` (dayjs tokens, `M/D/YYYY`), `firstDayOfWeek`, `monthNames`, `abbreviatedDayNames`, `amDesignator`, … | |
 
-`format` picks the right writer from the column's `dataType`:
+`format(value, type)` picks the writer from `type.dataType` (an `IValueType`); `null` or `undefined` gives `null`. For
+a column, `getValueType(column, currencySymbol?)` builds the type from its `dataType` and metadata (precision, options):
+`formatting.format(value, getValueType(column))`.
 
-| `column.dataType` | `value` | Result |
+| `type` | `value` | Result |
 |---|---|---|
-| `DataTypes.Currency` | `990` (`currencySymbol: '€'` for a record in another currency) | `$990.00` / `€990.00` |
-| `DataTypes.Decimal`, `DataTypes.WholeNone` | `1234.5` (`metadata.Precision` sets the digits) | `1,234.5`, `1,234` |
-| `DataTypes.DateAndTimeDateAndTime` / `DateAndTimeDateOnly` | a `Date` (a string is returned unchanged) | `3/15/2026 2:30 PM` / `3/15/2026` |
-| `DataTypes.OptionSet`, `MultiSelectOptionSet` | `2`, `[1, 2]` with `metadata.OptionSet` | `Won`, `A; B` |
-| `DataTypes.TwoOptions` | `true` with `metadata.OptionSet` (`Value` 1 and 0) | `Yes`; `null` without the options |
-| `DataTypes.WholeDuration` | minutes, `90` | `1.5 hours` |
-| `DataTypes.LookupSimple` | `[{ id: { guid }, name, etn }]` | `Contoso` |
+| `{ dataType: 'Currency', precision?, currencySymbol? }` | `990` (`currencySymbol: '€'` for a record in another currency) | `$990.00` / `€990.00` |
+| `{ dataType: 'Decimal', precision? }`, `{ dataType: 'Whole.None' }` | `1234.5`, `1234` | `1,234.5`, `1,234` |
+| `{ dataType: 'DateAndTime.DateAndTime' }` / `'DateAndTime.DateOnly'` | a `Date` (a string is returned unchanged) | `3/15/2026 2:30 PM` / `3/15/2026` |
+| `{ dataType: 'OptionSet' \| 'MultiSelectPicklist', options }` | `2`, `[1, 2]`; `options` are the column's `metadata.OptionSet` | `Won`, `A; B` |
+| `{ dataType: 'TwoOptions', options }` | `true`, with options of `Value` 1 and 0 | `Yes`; `null` without the options |
+| `{ dataType: 'Whole.Duration', hoursPerDay? }` | minutes, `90` | `1.5 hours` |
+| `{ dataType: 'Lookup.Simple' }` | `[{ id: { guid }, name, etn }]` | `Contoso` |
 
 ## Parsing
 
-`formatting.parsing` reads what the user typed, in their culture, and returns
-`{ success: true, value } | { success: false, value: string }` (the text given, on failure). Never `parseFloat`
-or `new Date(text)` user input.
+`formatting.parser` reads what the user typed, in their culture, and returns
+`{ success: true, value } | { success: false }`. Never `parseFloat` or `new Date(text)` user input.
 
-| Parser | Call | Example (en-US) |
-|---|---|---|
-| any column | `parsing.parse({ value, column, lookupReferences?, hoursPerDay? })` | `'12.5'` on a `Decimal` column → `12.5` |
-| `number` | `parsing.number.parse({ value, dataType: 'Decimal' \| 'Currency' \| 'Whole.None', currencySymbol? })` | `'$1,234.50'` → `1234.5`; cs-CZ `'1 234,50 Kč'` → `1234.5` |
-| `date` | `parsing.date.parse({ value, includeTime? })` | `'3/15/2026'` → a `Date`; cs-CZ `'15.03.2026'` |
-| `duration` | `parsing.duration.parse({ value, hoursPerDay?, labels? })` → minutes | `'2 hours'` → `120`; `'1.5 h'` fails unless `labels: { hour: ['h'] }` |
-| `optionSet`, `twoOptions`, `multiSelectOptionSet` | `.parse({ value, options })` with the column's `metadata.OptionSet` | `'Won'` → `2` |
-| `lookup` | `parsing.lookup.parse({ value, references })` | a name → the matching references |
+| Call | Example (en-US) |
+|---|---|
+| `parser.parse(text, type: IValueType)` | `parse('12.5', { dataType: 'Decimal' })` → `12.5`; empty text → `null` |
+| `parser.parseNumber(text, { dataType: 'Decimal' \| 'Currency' \| 'Whole.None', currencySymbol? })` | `'$1,234.50'` → `1234.5`; cs-CZ `'1 234,50 Kč'` → `1234.5` |
+| `parser.parseDate(text, { includeTime? })` | `'3/15/2026'` → a `Date`; cs-CZ `'15.03.2026'`; ISO also reads |
+| `parser.parseDuration(text, { hoursPerDay?, labels? })` → minutes | `'2 hours'` → `120`; `'1.5 h'` fails unless `labels: { hour: ['h'] }` |
+| `parser.parseOptionSet(text, options)`, `parseTwoOptions`, `parseMultiSelectOptionSet` | `'Won'` → `2` with the column's `metadata.OptionSet`; `'Yes'` → `true`; `'A; B'` → `[1, 2]` |
+| `parser.parseLookup(text, references)` | the one reference whose `name` is the text, as `[reference]` |
 
-`parsing.date` also converts between what the user sees and what Dataverse stores:
-`toLocalDate({ value: '2023-10-15T07:30:00Z', behavior })`, `toServerValue({ date, behavior, dateOnly })`,
-`getBehavior(metadata)` (`1` user local, `2` date only, `3` time zone independent).
+Between what the user sees and what Dataverse stores: `fromServerDate('2023-10-15T07:30:00Z', behavior)` → a `Date`,
+`toServerDate(date, { behavior, dateOnly })` → a string, `getDateTimeBehavior(metadata)`; `DateTimeBehavior` is
+`UserLocal` (`1`), `DateOnly` (`2`), `TimeZoneIndependent` (`3`). All from `@talxis/base-controls/data`.
 
 ## Recipes
 
@@ -112,8 +114,8 @@ command label or a map popup, prefer this to formatting `record.getValue()` your
 **To total a column:** sum `Number(record.getValue('amount'))` over `provider.getRecords()`, then
 `formatting.formatCurrency(sum, 2)`. For totals in the grid itself use the grid's aggregation (`grid.md`).
 
-**To read a number or date from a plain input of yours:** `const result = formatting.parsing.number.parse({ value: text, dataType: 'Decimal' })`,
-then `result.success ? result.value : showError(result.value)`. A field control (`Decimal`, `DateTime`, `Duration`)
+**To read a number or date from a plain input of yours:** `const result = formatting.parser.parseNumber(text, { dataType: 'Decimal' })`,
+then `result.success ? result.value : showError(text)`. A field control (`Decimal`, `DateTime`, `Duration`)
 does this already: prefer it to an input of your own.
 
 **A Dataverse-style currency per record:** `currencySymbol` on `format`, `formatCurrency(value, precision, symbol)`,
@@ -128,6 +130,7 @@ or on a provider `record.expressions.setCurrencySymbolExpression('amount', () =>
 | `Operators`, `Type` | filter conditions: `Operators.Equal.Value`, `Type.And.Value` |
 | `EventEmitter`, `IEventEmitter` | events of a runtime or module of your own (`extension-model.md`) |
 | `getLocaleFromLanguageId(1029)` | `'cs-CZ'` |
+| `createFormatting({ formatInfoCultureName, locale })`, `getValueType(column, currencySymbol?)` | a formatting of your own; a column's `IValueType` for `format` and `parser.parse` |
 | `Sanitizer.Guid.removeGuidBrackets(id)`, `Sanitizer.Guid.isGuid(text)` | Dataverse ids |
 
 Use only what this file and `data-providers.md` show.
@@ -136,6 +139,7 @@ Use only what this file and `data-providers.md` show.
 
 - **`formatPercent(42.5)` writes `4,250%`.** It takes a fraction: `formatPercent(value / 100)`.
 - **`format` on a date string returns the string.** Hand it a `Date`; a record's own value formats with `record.getFormattedValue`.
+- **`format(value, column)` does not type-check.** `format` takes an `IValueType`, not an `IColumn`: `format(value, getValueType(column))`.
 - **Numbers in the wrong culture after switching language.** The culture is `App`'s `userSettings`; a provider built without `formatting: usePcfContext().formatting` keeps its own.
 - **A hand-written `$` or `Kč`.** The symbol is `formatting.numberFormattingInfo.currencySymbol`, or pass `symbol` to `formatCurrency`.
 - **`formatTime` writes the date too.** For a time alone: `dayjs(date).format(formatting.dateFormattingInfo.shortTimePattern)` (`2:30 PM`, cs-CZ `14:30`); the patterns are dayjs tokens.

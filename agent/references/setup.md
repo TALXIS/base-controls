@@ -106,7 +106,7 @@ To run the controls in a Power Apps PCF control (`PcfApp`, `PcfReactEntry`, `cre
 
 **To use the Gantt chart:**
 ```tsx
-import { createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, TaskGrid } from '@talxis/base-controls'
+import { createLibraryModule, createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, TaskGantt, TaskGrid } from '@talxis/base-controls'
 
 //createLibraryModule is the MIT build; createProLibraryModule takes a PRO build
 const ganttModules = [createLibraryModule()]

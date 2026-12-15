@@ -179,6 +179,7 @@ Metadata defaults filled in when you leave them out: editable (`IsValidForUpdate
 | `onBeforeRecordSaved` / `onAfterRecordSaved` | `(record) => void` / `(result: IRecordSaveOperationResult) => void` |
 | `onAfterSaved` | `(results: IRecordSaveOperationResult[]) => void` |
 | `onAfterRecordsDeleted` | `(results: IRecordDeleteOperationResult[]) => void` |
+| `onRecordCommandsRetrieved` | `(commands: ICommand[], options?) => void` |
 | `onRenderRequested`, `onNestedProviderPagingLimitReached`, `onDestroyed` | `() => void` |
 
 Load order: `onBeforeFirstDataLoaded` (first only) → `onLoading(true)` → `onBeforeNewDataLoaded` (records and their changes dropped) → `getDataAsync` → `onRecordLoaded` per row → `onLoading(false)` → `onFirstDataLoaded` (first only) → `onNewDataLoaded`.
@@ -200,6 +201,7 @@ Load order: `onBeforeFirstDataLoaded` (first only) → `onLoading(true)` → `on
 | `onBulkEdit` | `(records) => Promise<boolean>` |
 | `onGetAvailableColumns` | `(options?) => Promise<IColumn[]>` |
 | `onGetAvailableRelatedColumns` | `() => Promise<IAvailableRelatedColumn[]>` |
+| `onRetrieveRecordCommand` | `(defaultAction, options?) => Promise<ICommand[]>`; the record commands of a host ribbon; return `defaultAction(options)` when you have none |
 
 Constructor contract: one argument, passed to `super(args)`; the provider calls its own constructor again with it to make copies (one per group).
 
@@ -217,6 +219,8 @@ The user's own symbol and number format come from `App`'s `userSettings` (`setup
 
 **To save through your API but keep sorting/paging in the browser:**
 ```ts
+import { IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data'
+
 class ProductsProvider extends MemoryDataProvider {
     public async onRecordSave(record: IRecord): Promise<IRecordSaveOperationResult> {
         try {
@@ -240,6 +244,8 @@ provider.setInterceptor('onRecordSave', async (record, defaultAction) => {
 
 **To page, sort and search on your server:**
 ```ts
+import { DataProvider, DataTypes, ICommand, IRecordSaveOperationResult, IRetrievedData } from '@talxis/base-controls/data'
+
 class ServerProvider extends DataProvider {
     constructor(options: object) {
         super(options)
@@ -263,6 +269,7 @@ class ServerProvider extends DataProvider {
     public onRecordCreate() { throw new Error('Read-only.') }
     public onRecordRawDataUpdate() { throw new Error('Read-only.') }
     public async onBulkEdit(): Promise<boolean> { throw new Error('Read-only.') }
+    public onRetrieveRecordCommand(defaultAction: () => Promise<ICommand[]>) { return defaultAction() }
 }
 ```
 

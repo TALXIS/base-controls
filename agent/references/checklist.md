@@ -56,7 +56,7 @@ Every Grid prop (`onSetup`, `onReady`, `stateKey`, `components`, `height`…; se
 | `fieldMapping` | `IChecklistFieldMapping` | required | `{ name, stackRank, completed }` column names. Read once at mount |
 | `modules` | `IChecklistGridModule[]` | `[createEditingModule({ enableAutoSave: true })]` | Grid modules except `rowModel` and `checklist`. Read once at mount. Without an `editing` module the list is read-only |
 
-The checklist always draws with `enableZebra={false}` and `enableOptionSetColors`, and appends its own grid module `'checklist'` (AG Grid row dragging and pinned rows).
+The checklist always draws with `enableZebra={false}` and `enableOptionSetColors`, and appends its own grid module `'checklist'` (load `priority` 100, after the others; AG Grid row dragging and pinned rows).
 
 `IChecklistFieldMapping`:
 
@@ -84,7 +84,7 @@ Calls `provider.setSorting([{ name: stackRank, sortDirection: 0 }])` and returns
 | Member | Notes |
 |---|---|
 | `getFieldMapping()` | |
-| `isItem(record)` | `true` for the provider's items, `false` for the new-item draft row |
+| `isItem(record)` | `true` for the provider's own records, `false` for the new-item draft row and for totals rows |
 | `isCompleted(record)` | `record.getValue(completed) === '1'` |
 
 Reach it with `useGridModule('checklist')` inside a cell, or `grid.modules.find('checklist')` / `grid.modules.observe('checklist', …)` from `onSetup`.
@@ -121,7 +121,7 @@ Override with `<LabelsProvider labels={{ 'checklist.newItemPlaceholder': 'New st
 | `createRowSelectionModule({ mode })` | Row selection |
 | none (`[]`) | Read-only |
 
-Leave out sorting, filtering and grouping modules: the list order is the rank. Cell selection stops row dragging.
+Leave out sorting, filtering and grouping modules: the list order is the rank. Cell range selection (`createCellRangeSelectionModule`) stops row dragging.
 
 ## Extension points
 
@@ -188,8 +188,7 @@ To make it read-only:
 To save only on an explicit save:
 
 ```tsx
-const modules = [createEditingModule()]
-<Checklist.Root fieldMapping={FIELD_MAPPING} modules={modules} />
+<Checklist.Root fieldMapping={FIELD_MAPPING} modules={[createEditingModule()]} />
 ```
 
 To let people tick items but not rename, add or delete them (the delete column's id is `'checkListDelete'`; the checklist adds it and the new-item row before your hooks run):
@@ -298,8 +297,7 @@ React.useEffect(() => {
 To show totals of an estimate column:
 
 ```tsx
-const modules = [createEditingModule({ enableAutoSave: true }), createAggregationModule()]
-<Checklist.Root fieldMapping={FIELD_MAPPING} modules={modules} />
+<Checklist.Root fieldMapping={FIELD_MAPPING} modules={[createEditingModule({ enableAutoSave: true }), createAggregationModule()]} />
 ```
 
 ## Pitfalls
@@ -311,6 +309,6 @@ const modules = [createEditingModule({ enableAutoSave: true }), createAggregatio
 - **Nothing editable, no add row**: `modules={[]}` or a module list without `createEditingModule` makes it read-only.
 - **Completion compares with `'1'`**: `isCompleted` reads `getValue(completed) === '1'` (a TwoOptions field reads back as `'1'`/`'0'`). Use a `TwoOptions` column; compare yourself through `grid.modules.find('checklist')?.isCompleted(record)`.
 - **Ranks**: use `StackRank.between(prev, next)` for new ranks; equal or empty ranks give an unstable order.
-- **Drag does nothing**: sorting by another column, cell selection or a read-only list stop reordering.
+- **Drag does nothing**: sorting by another column, cell range selection or a read-only list stop reordering.
 - **Deletes are immediate** even with a non-auto-save editing module.
 - **Cell commands**: push `IUiCommand` (`{ key, text, iconName, onExecute }`) to `result.commands`, not Fluent menu items.

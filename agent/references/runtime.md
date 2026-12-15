@@ -169,14 +169,16 @@ Two or more messages fold under one summary bar (label `notificationMessageBar.g
 
 ### Building blocks the host draws (usable alone, props only)
 
+All but `ErrorBoundary` are namespaces: draw `.Root`; their other members are their slots' defaults.
+
 | Component | Key props |
 |---|---|
-| `LoadingBoundary` | `isLoading`, `children`, `components: { onRender, onRenderSpinner, onRenderText }`; also `LoadingBoundary.Spinner`, `LoadingBoundary.Text` |
-| `LoadingOverlay` | `isLoading`, `message?`, `components: { onRender, onRenderSpinner, onRenderText }`; needs a `position: relative` parent; also `LoadingOverlay.Spinner`, `LoadingOverlay.Text` |
-| `ErrorState` | `title`, `details?`, `onRetry?`, `onOpenDetails?`, `components: { onRender, onRenderBody, onRenderHeading, onRenderMessage, illustration, actions }`; also `ErrorState.Illustration` (`.Icon`), `ErrorState.Heading`, `ErrorState.Message`, `ErrorState.Actions` (`.Action`) |
-| `ErrorMessageBar` | `title`, `details?`, `onRetry?`, `onOpenDetails?(error)`, `components: { onRender, onRenderTitle, onRenderCommands }`; also `ErrorMessageBar.Bar`, `ErrorMessageBar.Title`, `ErrorMessageBar.Commands` |
-| `NotificationMessageBar` | `messages?: INotificationMessage[]`, `components` (see below); also `NotificationMessageBar.Group`, `.MessageBar`, `.Message`, `.ToggleButton`, `.List` |
-| `ErrorBoundary` | `fallback(error: IBoundaryError)`, `error?`, `onRetry?`; under a PCF context `error.onOpenDetails` opens the PCF error dialog, so `<ErrorMessageBar.Root {...error} />` gets *Details*; `useErrorBoundary().showError(e)` throws an async error into it |
+| `LoadingBoundary.Root` | `isLoading`, `children`, `components: { onRender, onRenderSpinner, onRenderText }`; also `LoadingBoundary.Spinner`, `LoadingBoundary.Text` |
+| `LoadingOverlay.Root` | `isLoading`, `message?`, `components: { onRender, onRenderSpinner, onRenderText }`; needs a `position: relative` parent; also `LoadingOverlay.Spinner`, `LoadingOverlay.Text` |
+| `ErrorState.Root` | `title`, `details?`, `onRetry?`, `onOpenDetails?`, `components: { onRender, onRenderBody, onRenderHeading, onRenderMessage, illustration, actions }`; also `ErrorState.Illustration` (`.Icon`), `ErrorState.Heading`, `ErrorState.Message`, `ErrorState.Actions` (`.Action`) |
+| `ErrorMessageBar.Root` | `title`, `details?`, `onRetry?`, `onOpenDetails?(error)`, `components: { onRender, onRenderTitle, onRenderCommands }`; also `ErrorMessageBar.Bar`, `ErrorMessageBar.Title`, `ErrorMessageBar.Commands` |
+| `NotificationMessageBar.Root` | `messages?: INotificationMessage[]`, `components` (see below); also `NotificationMessageBar.Group`, `.MessageBar`, `.Message`, `.ToggleButton`, `.List` |
+| `ErrorBoundary` | `fallback(error: IBoundaryError)`, `error?`, `onRetry?`; under a PCF context `error.onOpenDetails` opens the PCF error dialog, so `<ErrorMessageBar.Root {...error} />` gets *Details*; `useErrorBoundary().showError(e)` throws an async error into it. A caught render error's **Try again** redraws the children |
 
 ## Extension points
 
@@ -336,7 +338,7 @@ const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '
 </RuntimeHost.Root>
 ```
 
-To fail the mount from an async callback in a child component:
+To show an async callback's error in place of the host's children (its **Try again** redraws them):
 ```tsx
 const Child = () => {
     const { showError } = useErrorBoundary()

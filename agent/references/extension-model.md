@@ -77,7 +77,7 @@ Props cover the switches a control was built with. Feature flags are `enable<Fea
   - a shared component passed through unchanged: `props => <MenuButton {...props} />`;
   - a **leaf**: a plain UI part whose props are exactly the slot's render props. `onRender<X>` on part `P` draws `<Widget>.Ui.P.X` (`onRenderButton` on the pagination → `DatasetControl.Ui.Pagination.Button`); a root `onRender` draws a leaf named after what it draws (`Ribbon.Ui.CommandBar.Commands`, `TaskGantt.Markers.Ui.Chip.Label`).
 - **The namespace is two mirrored trees.** The widget itself is `<Widget>.Root` (`<DatasetControl.Root>`, `<Map.Leaflet.Root>`), so a bundler keeps only the parts you touch. Adapters read the control: `DatasetControl.Header.Start`. The same path with `.Ui` after the widget is the plain UI that takes props only: `DatasetControl.Ui.Header.Start`. A UI-only sub-part hangs off its parent (`DatasetControl.Ui.QuickFind.Callout.ColumnList`); a module hangs off its host (`Grid.Grouping.Cell`, `Grid.Grouping.Ui.Toggle`, `TaskGantt.Markers.Ui.Chip`, `Map.Leaflet`). Nothing is exported loose: no `<Part>Components` values, no `<Area>Ui<Part>` components.
-- **Source names are short; the namespace carries the path.** A part is named after its parent's last word and its own key, at most three words (`DatasetControl.Ui.EditColumns.ColumnList.Column.Text` is `ColumnText` in `…/column/text/ColumnText.tsx`), and attaches its own children: `ListColumn = Object.assign(ListColumnRoot, { Box: ColumnBox, Text: ColumnText })`. A part's class takes the plain name (`ViewSwitcher`, `IViewSwitcher`); `Runtime` is only for classes that extend `Runtime` (`GridRuntime`). An adapter sharing its class's name is `<Part>Adapter`.
+- **Source names are short; the namespace carries the path.** A part is named after its parent's last word and its own key, at most three words (`DatasetControl.Ui.EditColumns.ColumnList.Column.Text` is `ColumnText` in `…/column/text/ColumnText.tsx`), and attaches its own children: `ListColumn = Object.assign(ListColumnRoot, { Box: ColumnBox, Text: ColumnText, Commands: ColumnCommands })`. A part's class takes the plain name (`ViewSwitcher`, `IViewSwitcher`); `Runtime` is only for classes that extend `Runtime` (`GridRuntime`). An adapter sharing its class's name is `<Part>Adapter`.
 - **Merging**: every component does `const components = { ...Defaults, ...props.components }`. Within one piece, a slot you leave out keeps its default; a nested piece is merged by the child part that owns it. Types are `Partial<I…Components>`.
 
 | To | Write |
@@ -223,7 +223,7 @@ Common hook points:
 | `IGrid` | `hooks.openRecord` / `agGridOptions` / `agGridInitialOptions` / `surfaces` | `(request: IGridOpenRecordRequest)`, `(result: { options })` |
 | `grid.columns` | `hooks.definitions` | `(columnDefs: ColDef<IRecord>[]) => void` |
 | `grid.cells` | `hooks.control`, `theme`, `loading`, `commands`, `row` | `(result, { record, columnName, … })`; `theme` gets `(builder, parameters)` |
-| `grid.rows` | `hooks.height` | `(result: { height }, { record })` |
+| `grid.rows` | `hooks.height` | `(result: { height }, { record, node })` |
 | `grid.validation` | `hooks.result` | `(result: { error, errorMessage }, { record, columnName })` |
 | `grid.modules.get('editing').locks` | `hooks.row`, `hooks.cell`, `hooks.column` | `(result: { isLocked }, { record, columnName? })` |
 | `grid.theme` | `hooks.agTheme`, `hooks.styles` | `(result: { theme }, fluentTheme)`, `(result: { styles }, fluentTheme)` |
@@ -280,14 +280,14 @@ A module is an optional feature a runtime loads on every mount, before its own i
 
 | Control | `modules` prop type | Module map to augment | Accessors |
 |---|---|---|---|
-| `Grid.ClientSide` / `Grid.ServerSide` / `Grid` | `IGridModule[]` | `IGridModuleMap` | `grid.modules.get/find/observe`, `useGridModule(name)` |
+| `Grid.ClientSide` / `Grid.ServerSide` / `Grid.Root` | `IGridModule[]` | `IGridModuleMap` | `grid.modules.get/find/observe`, `useGridModule(name)` |
 | `DatasetControl` / `TaskGrid.DatasetControl` | `IDatasetControlModule[]` | `IDatasetControlModuleMap` | `control.modules`, `useDatasetControlModule(name)` |
 | `Map` (`Map.Leaflet`, …) | `IMapModule[]` (one named `library`) | `IMapModuleMap` | `map.modules`, `useMapModule(name)` |
 | `FormV2` | `IFormModule[]` | `IFormModuleMap` | `form.modules` |
 | `TaskGantt` | `IGanttModule[]` | `IGanttModuleMap` | `gantt.modules`, `useGanttModule(name)` |
 | Your own `Runtime` | from `getModules()` | your `TModuleMap` | `runtime.modules` |
 
-Built-in factories — Grid: `createRowSelectionModule`, `createEditingModule`, `createSortingModule`, `createFilteringModule`, `createAggregationModule`, `createGroupingModule`, `createCellRangeSelectionModule`, `createClipboardModule`, `createLicenseModule`. DatasetControl: `createUserQueriesModule`, `createLocalStorageUserQueriesModule`, `createDataverseUserQueriesModule`, `createTalxisUserQueriesModule`. Map: none exported; `Map.Leaflet.Root` and `Map.GoogleMaps.Root` load their library module. TaskGrid: `createTaskEditingModule`, `createTaskDraggingModule`, `createDependenciesModule`, `createTemplatesModule`, `createProjectModule`, `createCustomColumnsModule`, `createLookupManyModule`, `createTaskChecklistModule` (+ `Memory`/`Dataverse`/`Talxis` store variants). Gantt: `createLibraryModule`, `createProLibraryModule`, `createTaskDrawingModule`, `createTaskSelectionModule`, `createTaskTooltipModule`, `createBarDraggingModule`, `createLinksModule`, `createMarkersModule`, `createNonWorkingDaysModule`.
+Built-in factories — Grid: `createClientSideRowModelModule`, `createServerSideRowModelModule` (the row model `Grid.ClientSide` and `Grid.ServerSide` add for you), `createRowSelectionModule`, `createEditingModule`, `createSortingModule`, `createFilteringModule`, `createAggregationModule`, `createGroupingModule`, `createCellRangeSelectionModule`, `createClipboardModule`, `createLicenseModule`, and for a PCF host grid `createInlineRibbonModule` (`pcf.md`). DatasetControl: `createUserQueriesModule`, `createLocalStorageUserQueriesModule`, `createDataverseUserQueriesModule`, `createTalxisUserQueriesModule`. Map: none exported; `Map.Leaflet.Root` and `Map.GoogleMaps.Root` load their library module. TaskGrid: `createTaskEditingModule`, `createTaskDraggingModule`, `createDependenciesModule`, `createTemplatesModule`, `createProjectModule`, `createCustomColumnsModule`, `createLookupManyModule`, `createTaskChecklistModule` (+ `Memory`/`Dataverse`/`Talxis` store variants). Gantt: `createLibraryModule`, `createProLibraryModule`, `createTaskDrawingModule`, `createTaskSelectionModule`, `createTaskTooltipModule`, `createBarDraggingModule`, `createLinksModule`, `createMarkersModule`, `createNonWorkingDaysModule`.
 
 ### The module interface
 
@@ -366,7 +366,7 @@ export const createUnsavedChangesModule = (): IGridModule<'unsavedChanges'> => (
     },
 })
 
-<Grid.ClientSide modules={[createEditingModule(), createUnsavedChangesModule()]} />
+//<Grid.ClientSide modules={[createEditingModule(), createUnsavedChangesModule()]} />
 ```
 
 DatasetControl module (instance read from anywhere inside the control):
@@ -438,7 +438,7 @@ A part is a named piece of a widget whose runtime builds its object up front, so
 | Every runtime | `notifications`: messages added while no `NotificationBar` is drawn show once one is |
 | `IDatasetControl` | `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns` |
 
-A drawn adapter hands its part what it has through the part's `services`: `parameters` (its latest props) on `viewSwitcher` (`enableSetDefault`), `pageSizeSwitcher` (`pageSizes`) and `ribbon` (`enableRefresh`, `enableSave`, `enableDiscard`), and the drawn `IRibbon` as the ribbon's `ribbon`. A control draws each part's adapter once.
+A drawn adapter hands its part what it has through the part's `services`: `parameters` (a function returning its latest props) on `viewSwitcher` (`enableSetDefault`), `pageSizeSwitcher` (`pageSizes`) and `ribbon` (`enableRefresh`, `enableSave`, `enableDiscard`), and the drawn `IRibbon` as the ribbon's `ribbon`. A control draws each part's adapter once.
 
 A child control is a widget's runtime drawn inside a DatasetControl, by key on `control.controls` (`IDatasetControlControlMap`, the same `get/find/has/observe/provide` as services): `grid` while a Grid is in the body, `gantt` while a TaskGantt is. It is there only while drawn, and a remount brings a new one. Reach it through its own `onSetup`; `control.controls.observe(key, …)` is for code that cannot pass it props, such as a module.
 

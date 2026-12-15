@@ -6,7 +6,7 @@
 
 All from `@talxis/base-controls` unless noted.
 
-- Components: `Grid` (namespace + bare grid), `Grid.ClientSide`, `Grid.ServerSide`, `Grid.Editing.Cell`, `Grid.ValueRenderer`, `Grid.Ui.ValueRenderer.OptionSet`, module cells (see Parts).
+- Components: `Grid` (the namespace; `Grid.Root` is the grid without a row model), `Grid.ClientSide`, `Grid.ServerSide`, `Grid.Editing.Cell`, `Grid.ValueRenderer`, `Grid.Ui.ValueRenderer.OptionSet`, module cells (see Parts).
 - Module factories: `createClientSideRowModelModule`, `createServerSideRowModelModule`, `createEditingModule`, `createRowSelectionModule`, `createCellRangeSelectionModule`, `createClipboardModule`, `createSortingModule`, `createFilteringModule`, `createGroupingModule`, `createAggregationModule`, `createLicenseModule`.
 - React hooks: `useGrid`, `useGridService`, `useGridServices`, `useGridModule`, `useGridCell`, `useGridField`, `useGridColumnHeader`.
 - Constants: `HOOK_PRIORITY`, `GRID_MODULE_PRIORITY`, `RECORD_SAVE_COLUMN_KEY`, `RECORD_LOCK_COLUMN_KEY`, `LOCKED_RECORD_ROW_CLASS`, `SELECTION_COLUMN_KEY`, `GROUP_EXPANSION_COLUMN_KEY`, `DEFAULT_COLUMN_WIDTH` (200).
@@ -73,7 +73,7 @@ ReactDOM.render(<App><Deals /></App>, document.getElementById('root'));
 |---|---|---|
 | `Grid.ClientSide` | Prepends `createClientSideRowModelModule()` to `modules` | Default. All rows of the provider's page at once; when grouped, every group's records are fetched after each load. |
 | `Grid.ServerSide` | Prepends `createServerSideRowModelModule()` (**Enterprise**) | Grouping by a column with many values or into big groups: a group's records are fetched when it opens (loading row, then records or an error row). |
-| `Grid` | None: `modules` **must** contain one row model module | You build the module list yourself. Without one the mount fails: *"The grid needs a row model module…"*. |
+| `Grid.Root` | None: `modules` **must** contain one row model module | You build the module list yourself. Without one the mount fails: *"The grid needs a row model module…"*. |
 
 Ungrouped, both show the provider's current page. A group fetches at most 5,000 records through its own child provider (`getParentDataProvider()` is set).
 
@@ -81,7 +81,7 @@ Ungrouped, both show the provider's current page. A group fetches at most 5,000 
 
 | Prop | Type | Default | Read | Notes |
 |---|---|---|---|---|
-| `modules` | `IGridModule[]` | required on `Grid`; `[]` on the others | mount | Loaded by module `priority` on every mount. |
+| `modules` | `IGridModule[]` | required on `Grid.Root`; `[]` on the others | mount | Loaded by module `priority` on every mount. |
 | `enableNavigation` | `boolean` | `true` | mount | Links for lookups, emails, phones, URLs and primary columns; double-click opens the record **only without the editing module**. |
 | `enableOptionSetColors` | `boolean` | `false` | mount | Option set / multi-select / two options values whose options have a `Color` draw as coloured tags. |
 | `enableZebra` | `boolean` | `true` | mount | Shades odd rows. |
@@ -222,7 +222,7 @@ Group rows and the totals row are records too; hooks and events run for them. `r
 | `createServerSideRowModelModule()` | `rowModel` | yes | Server-side row model (`type: 'serverSide'`). |
 | `createEditingModule({ enableAutoSave? = false })` | `editing` | no | Editors, `oneClickEdit`, save status, locks, paste/fill writes. |
 | `createRowSelectionModule({ mode: 'single' \| 'multiple' })` | `rowSelection` | no | Checkbox column; selection lives on the provider. |
-| `createCellRangeSelectionModule(options?)` | `cellRangeSelection` | yes | Range highlighting; AG Grid `CellSelectionOptions` (`suppressMultiRanges`, `handle: { mode: 'range' \| 'fill', direction? }`, `enableHeaderHighlight`). The fill handle shows only with `editing`, on provider columns of every data type but File, Image, Enum and Object, unless the rows are grouped by the column (a later `definitions` hook can set `suppressFillHandle` to hide it on more); no other column is filled: number, currency and duration columns copy one value and continue a series from several, date columns do the same by the step between the dates (Alt swaps: one value counts up, by a day for dates, several repeat), other columns repeat their source cells, and a fill into a column of another type reads the shown text like a paste, skipping cells it does not fit. `handle.setFillValue` replaces this and returns the value itself, not text to parse. |
+| `createCellRangeSelectionModule(options?)` | `cellRangeSelection` | yes | Range highlighting; AG Grid `CellSelectionOptions` (`suppressMultiRanges`, `handle: { mode: 'range' \| 'fill', direction? }`, `enableHeaderHighlight`). The fill handle shows only with `editing`, on provider columns of every data type but File, Image, Enum and Object, unless the rows are grouped by the column (a later `definitions` hook can set `suppressFillHandle` to hide it on more); no other column is filled: number, currency and duration columns copy one value and continue a series from several, date columns do the same by the step between the dates (Alt swaps: one value counts up, by a day for dates, several repeat), other columns repeat their source cells, and a fill into a column of another type, or into another option set or lookup column, reads the shown text like a paste, skipping cells it does not fit. `handle.setFillValue` replaces this and returns the value itself, not text to parse. |
 | `createClipboardModule(options?)` | `clipboard` | yes | Copy; paste/cut/Delete with editing. `IGridClipboardOptions` = AG Grid's clipboard grid options (`clipboardDelimiter`, `copyHeadersToClipboard`, `suppressClipboardPaste`, `processCellForClipboard`, `processCellFromClipboard`, …). |
 | `createSortingModule({ components? })` | `sorting` | no | Sort section in column menus (Shift = add level), arrow adornment. |
 | `createFilteringModule({ components? })` | `filtering` | no | *Filter By* callout per column, funnel adornment. |
@@ -230,18 +230,20 @@ Group rows and the totals row are records too; hooks and events run for them. `r
 | `createAggregationModule(parameters?)` | `aggregation` | no | Totals in group rows and a pinned totals row. |
 | `createLicenseModule({ key })` | `license` | — | `LicenseManager.setLicenseKey(key)`; one key licenses every grid on the page. Instance `void`. |
 
+A PCF host grid adds `createInlineRibbonModule` (`inlineRibbon`: the host's commands in each highlighted row; `pcf.md`).
+
 Without a licence AG Grid logs a console message and watermarks every grid on hosts other than `localhost`/`127.0.0.1`. Pass the module only when you have a key.
 
-`createGroupingModule` parameters: `enableUserGrouping = true` (menu Group/Ungroup), `type: 'nested' | 'flat' = 'nested'` (flat = one level per combination; applied on next load), `defaultExpandedLevel = -1` (0-based deepest level opened; -1 all closed), `pinGroupedColumns = true`, `maxSelectedRecords = 5000` (larger group selections refused with an alert), `components`.
+`createGroupingModule` parameters: `enableUserGrouping = true` (menu Group/Ungroup), `defaultExpandedLevel = -1` (0-based deepest level opened; -1 all closed), `pinGroupedColumns = true`, `maxSelectionGroupLoads` (how many groups ticking a group row may fetch before the selection is refused with an alert; no limit when unset), `components`. Nested or flat grouping (flat = one level per combination) is the `DatasetControl` view's `grouping: { type: 'nested' | 'flat' }`, not a module parameter (`dataset-control.md`).
 `createAggregationModule` parameters: `enableUserAggregation = true` (menu *Totals* section), `enableTotalRow = true` (pinned totals row), `components`.
 
-### Module instances (`grid.modules.get(name)`, `useGridModule(name)`; types `IGrid<Name>`)
+### Module instances (`grid.modules.get(name)`, `useGridModule(name)`; types `IEditing`, `IRowSelection`, `ISorting`, `IFiltering`, `IGridGrouping`, `IGridAggregation`, `IGridRowModel`)
 
-- **editing**: `isEditing(record, col)`, `start(cell)`, `finish(cell)`, `isAutoSaveEnabled()`, `parse(text, col)` (text in the user's culture as a value of the column), `locks`, `events.onEditedCellChanged(previous?, next?)` (`{ recordId, columnName }`).
-- **rowSelection**: `getMode()`, `selectRecords(provider, ids)`, `toggleRecord(record)`, `hooks.{selectRecords, selectionState}`. Its click gate is a `columns.addMouseEventSuppressor`, so a column you add is covered too. Selection lives in `provider.getSelectedRecordIds()` / `setSelectedRecordIds(ids)` (bypasses the hooks).
-- **sorting**: `sortColumn(col, descending?, appendToExisting?)`, `clearColumnSorting(col)`, `isSorted(column)`, `isSortedDescending(column)`, `getSorting()`.
-- **filtering**: `openFilter(col, target?)` (target = header element), `closeFilter()`, `isFiltered(column)`, `getColumnFilter(col)`, `removeColumnFilter(col, saveToDataset?)`, `getFiltering()`, `hooks.filterControlParameters`, `events`.
-- **grouping**: `setExpandedLevel(level)`, `getExpandedLevel()`, `getDeepestLevel()` (-1 ungrouped, 0 flat), `toggleColumnGroup(col)`, `toggleGroup(node)`, `isGroupRow(node)`, `isColumnGrouped(column)`, `getGroupedCount(record, col)`.
+- **editing**: `isEditing(record, col)`, `isBeingEdited(cell)`, `isEditorAvailable(record, colDef)`, `start(cell)`, `finish(cell)`, `isAutoSaveEnabled()`, `parse(text, col)` (text in the user's culture as a value of the column, `{ success, value }`), `locks` (also `getCellLockLevel(record, col)`: `'column' | 'row' | 'cell' | undefined`), `events.onEditedCellChanged(previous?, next?)` (`{ recordId, columnName }`).
+- **rowSelection**: `getMode()`, `selectRecords(provider, ids)`, `toggleRecord(record)`, `isSelectionColumn(columnName)`, `getRecordSelectionState(node)`, `isRecordSelectionDisabled(record)`, `hooks.{selectRecords, selectionState}`. Its click gate is a `columns.addMouseEventSuppressor`, so a column you add is covered too. Selection lives in `provider.getSelectedRecordIds()` / `setSelectedRecordIds(ids)` (bypasses the hooks).
+- **sorting**: `sortColumn(col, descending?, appendToExisting?)`, `clearColumnSorting(col)`, `isColumnSortable(column)`, `isSorted(column)`, `isSortedDescending(column)`, `getSorting()`.
+- **filtering**: `openFilter(col, target?)` (target = header element), `closeFilter()`, `isColumnFilterable(column)`, `isFiltered(column)`, `getOpenColumnName()`, `getColumnFilter(col)`, `removeColumnFilter(col, saveToDataset?)`, `getFiltering()`, `hooks.filterControlParameters`, `events`.
+- **grouping**: `setExpandedLevel(level)`, `getExpandedLevel()`, `getDeepestLevel()` (-1 ungrouped, 0 flat), `canGroupColumn(column)`, `toggleColumnGroup(col)`, `toggleGroup(node)`, `isGroupRow(node)`, `isColumnGrouped(column)`, `getGroupedCount(record, col)`.
 - **aggregation**: `addAggregation(col, fn)` (names the alias), `removeAggregation(alias)`, `canAggregateColumn(column)`.
 - **rowModel**: `type`, `refresh()`. **cellRangeSelection**, **clipboard**: nothing public.
 
@@ -260,6 +262,7 @@ Sorting/filtering are provider state too: preset with the provider's sorting/fil
 | `cells.hooks.control` | `(result: { control: { name, parameters } }, { record, columnName, row, value, formattedValue, takesInput })` | Control (PCF name) and its parameters per cell; `takesInput` is true in editors and in-place cells. |
 | `cells.hooks.theme` | `(builder: ThemeBuilder, { record, columnName, row, value, formattedValue })` | `builder.tint(hue, 'subtle' \| 'strong' \| 'solid')`, `builder.colors.{primary, background, text}`, `builder.edit(key, theme => …)` (one key = one edit, cached). A cell coloured for its own value reads `value`, `undefined` where the cell shows none (a grouped column in a record row). |
 | `cells.hooks.loading` | `(result: { isLoading }, params)` | Shimmer instead of value. |
+| `cells.hooks.row` | `(result: { row, valueColumnName? }, { record, columnName })` | Which kind of row a cell is in and which column its value is read from; the grouping and aggregation modules set it for their rows. |
 | `cells.hooks.commands` | `(result: { commands: IUiCommand[], overflowCommands: IUiCommand[] }, params)` | Buttons shown while row hovered/focused/selected. `IUiCommand`: `{ key, text, iconName?, iconUrl?, iconOnly?, title?, disabled?, checked?, destructive?, commands?, onExecute? }`; `destructive: true` draws the icon in the error colour. |
 | `rows.hooks.height` | `(result: { height? }, { record, node })` | Row px; unset = `rowHeight`; a user-dragged height wins. |
 | `columns.hooks.definitions` | `(columnDefs: ColDef<IRecord>[]) => void` | AG Grid column definitions; mutate, push, splice. Runs when AG Grid is ready and on every load. |
@@ -334,7 +337,7 @@ Slots are `Partial` objects merged over defaults. Pass a column's slots through 
 | `IGridCellRendererComponents` | `columnControl.onRender(props: IGridValueRenderer, defaultRender)` (only slot with `defaultRender`); `control`, `container` → `onRender(divProps)`; `loading.onRender({ className, isLoading, children })`; `resizeGrip` → `onRender`, `onRenderGrip`; `commands` → `onRender`, `onRenderCommandBar({ className, commands, overflowCommands, imageIconClassName })`; `fieldError` → `onRenderOutline(divProps)` (keep its `className`), `onRenderIcon({ className, message })`; `lockIcon.onRender({ className, message? })` |
 | `React.ComponentProps<typeof Grid.Editing.Cell.Editor>['components']` | `resizeGrip`, `container`, `loading`, `control`, `columnControl` |
 | `React.ComponentProps<typeof Grid.ValueRenderer>['components']` | `onRender`, `onRenderText`, `onRenderLink`, `onRenderLookup`, `onRenderFile`, `options` (`Grid.Ui.ValueRenderer.OptionSet` slots), `affixIcon` |
-| `React.ComponentProps<typeof Grid.ColumnHeader.Renderer>['components']` | `container.onRender({ className, title?, children, onOpenMenu })`, `prefix`/`suffix`/`content` → `onRender(divProps)`, `label.onRender({ className, text? })`, `requiredMarker.onRender`, `menu.onRender({ className, groups, anchor?, onDismiss })` |
+| `React.ComponentProps<typeof Grid.ColumnHeader.Renderer>['components']` | `container.onRender(divProps)`, `button.onRender({ className, title?, children, onOpenMenu })`, `prefix`/`suffix`/`content` → `onRender(divProps)`, `label.onRender({ className, text? })`, `requiredMarker.onRender`, `menu.onRender({ className, groups, anchor?, onDismiss })` |
 | `createSortingModule({ components })` | `sortIcon.onRenderIcon({ descending })` |
 | `createFilteringModule({ components })` | `filterIcon.onRenderIcon()`; `filterCallout` → `onRender(IUiCalloutRenderProps)`, `header.{onRender, onRenderTitle({ className, text }), onRenderCloseButton({ className, onClose })}` |
 | `createGroupingModule({ components })` | `groupingIcon.onRenderIcon()`; `groupCell` → `container`, `loading`, `control`, `columnControl`, `commands`, `toggle.{onRender, onRenderButton({ className, isExpanded, text?, onToggle })}`, `count.onRender({ className, count })` |
@@ -363,6 +366,7 @@ export interface IUnsavedChanges {
 ```
 
 ```tsx
+import * as React from 'react';
 import { MessageBar } from '@fluentui/react';
 import { IGridModule, useGridModule } from '@talxis/base-controls';
 

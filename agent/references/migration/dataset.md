@@ -24,7 +24,7 @@
 | `CHECK_LIST_LABELS` | `CHECKLIST_LABELS` | Keys gain a prefix (`newItemPlaceholder` → `checklist.newItemPlaceholder`); override with `LabelsProvider` or PCF resx, not a `labels` prop |
 | `GridCellRenderer` | `Grid.ValueRenderer` | Rarely rendered yourself now: change a cell with `cells.hooks.control` / the `columnControl` slot (Recipe 5); a custom link click → `grid.hooks.openRecord` |
 | `GridInlineRibbon` | `createInlineRibbonModule` | Grid module drawing host commands as row commands; `PcfHostDatasetEntry` adds it from `InlineRibbonButtonIds`. Restyle via the cell's `commands.onRenderCommandBar` slot |
-| `IDatasetControlProps` | `IDatasetControlProps` | Same name, new shape: `onLoad`, `children`, `modules`, `height`, `stateKey`, `components`, `onSetup`, `onReady`, `destroyProviderOnUnmount` |
+| `IDatasetControlProps` | `IDatasetControlProps` | Same name, new shape: `onLoad`, `children`, `modules`, `height`, `className`, `stateKey`, `components`, `onSetup`, `onReady`, `destroyProviderOnUnmount` |
 | `IGridInlineRibbon` | `IInlineRibbonParameters` | `{ commandButtonIds: string[], columnName?, getRecordCommands }` |
 | `CheckListDatasetControl` | — | Removed (internal) |
 | `CheckListDatasetControlFactory` | — | Removed (internal) |
@@ -79,7 +79,7 @@ export class Grid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfH
     constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
 }
 ```
-Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `EnableRecordCount`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfDatasetControlEntry` with a `Views` binding (`pcf.md`).
+Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). The footer follows the two-options `EnablePagination` (moving between pages), `EnablePageSizeSwitcher` (changing the page size) and `EnableRecordCount` (the total), each on when unbound; with all three off there is no footer. With `Height` empty the control fills a home page. A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfDatasetControlEntry` with a `Views` binding (`pcf.md`).
 
 ## Recipe 2: a `DatasetControl` + `Grid` with parameters → composition
 
@@ -89,6 +89,9 @@ Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Gr
     SelectableRows: { raw: 'multiple' }, EnableQuickFind: { raw: true }, EnablePageSizeSwitcher: { raw: true }, LicenseKey: { raw: KEY } }}
     onGetControlComponent={props => <Grid {...props} />} />
 // 2.x
+import { createEditingModule, createFilteringModule, createLicenseModule, createRowSelectionModule, createSortingModule, DatasetControl, Grid, IDatasetControlStore, PcfApp } from '@talxis/base-controls'
+import { MemoryDataProvider } from '@talxis/base-controls/data'
+
 const GRID_MODULES = [createLicenseModule({ key: KEY }), createRowSelectionModule({ mode: 'multiple' }), createEditingModule(), createSortingModule(), createFilteringModule()]
 const onLoad = (): IDatasetControlStore => ({ provider: new MemoryDataProvider({ dataSource: rows, metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name', LogicalName: 'item' }, columns }) })
 const Items = () => <DatasetControl.Root onLoad={onLoad} height='480px' stateKey='items'>
@@ -114,12 +117,14 @@ Watch: create the provider inside `onLoad` (the control destroys it on reload/un
 | `EnableEditing`, `EnableAutoSave` | `createEditingModule({ enableAutoSave })` |
 | `EnableSorting`, `EnableFiltering` | `createSortingModule()`, `createFilteringModule()` (off unless added) |
 | `SelectableRows` | `createRowSelectionModule({ mode: 'single' \| 'multiple' })`; `'none'` = leave it out |
-| `EnableGrouping`, `GroupingType`, `EnableGroupedColumnsPinning`, `DefaultExpandedGroupLevel` | `createGroupingModule({ type, pinGroupedColumns, defaultExpandedLevel })` (Enterprise) |
+| `EnableGrouping`, `EnableGroupedColumnsPinning`, `DefaultExpandedGroupLevel` | `createGroupingModule({ pinGroupedColumns, defaultExpandedLevel })` (Enterprise) |
+| `GroupingType` | the view's `grouping: { type: 'nested' \| 'flat' }`, returned by the store's `getView` |
 | `EnableAggregation` | `createAggregationModule()` |
 | `LicenseKey` | `createLicenseModule({ key })` |
 | `InlineRibbonButtonIds` | `createInlineRibbonModule({ commandButtonIds, getRecordCommands })` |
 | `EnableNavigation`, `EnableOptionSetColors`, `EnableZebra`, `RowHeight`, `MaxVisibleRows` | `Grid.ClientSide` props `enableNavigation`, `enableOptionSetColors`, `enableZebra`, `rowHeight`, `maxVisibleRows` |
 | `EnableChangeEditor`, `EnableMultiEdit` | none (unused in 1.x) |
+| none (2.x only) | `createCellRangeSelectionModule()` (drag across cells; `{ handle: { mode: 'fill' } }` adds the fill handle, which needs editing), `createClipboardModule()` (copy and paste cells) |
 
 ## Recipe 3: header and ribbon commands
 
@@ -203,6 +208,9 @@ Watch: `ICellProps.value.value/.loading`, `record`, `baseColumn` → `props.para
 <PcfContextProvider context={context}><CheckList onInitialize={() => ({ data: items, columns, fieldMapping: { id: 'id', name: 'name', stackRank: 'stackrank', completed: 'isCompleted' } })}
     labels={{ newItemPlaceholder: 'New step...' }} height={height} enableEditing licenseKey={KEY} onDataChanged={items => this._onDataChanged(items)} /></PcfContextProvider>
 // 2.x
+import { Checklist, DatasetControl, IChecklistFieldMapping, LabelsProvider, sortChecklistProvider } from '@talxis/base-controls'
+import { MemoryDataProvider } from '@talxis/base-controls/data'
+
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'isCompleted' }
 const Items = (props: IItemsProps) => {
     const provider = React.useMemo(() => new MemoryDataProvider({ dataSource: props.items, metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name' }, columns: props.columns }), [])

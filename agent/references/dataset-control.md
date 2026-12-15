@@ -114,8 +114,10 @@ ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 |---|---|---|
 | `columns` | `(Pick<IColumn,'name'> & Partial<IColumn>)[]` | Required. Completed from `provider.getAvailableColumns()` (related ones via `linking`); unknown names without `dataType` are dropped. Set `order`, `isHidden`, `visualSizeFactor`, `aggregation`, `grouping`. |
 | `linking` | `ILinkEntityExposedExpression[]` | Related entities; related columns are named `alias.column`. Default: provider's own. |
+| `grouping` | `{ type: 'nested' \| 'flat' }` | How grouped columns form groups: a level per column (`nested`, the default) or one level per combination (`flat`). |
 | `data` | `TData` | Anything else, read back via `control.getView()?.data`. |
-| `control` | `{ name: string; parameters?: Record<string, unknown> }` | Which control draws the view; read via `getView().control`; user views save it. |
+| `control` | `IDatasetControlViewControl`: `{ name?: string; parameters?: { [name: string]: unknown } }` | Which control draws the view, and its setup; read via `getView().control`; user views save it. |
+| `parameters` | `IDatasetControlViewParameters`: `enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount` (all `boolean?`) | Which parts the view wants; read via `getView().parameters`; user views save it. `DatasetControl` itself draws the parts you place; the PCF entries draw only the parts a view turns on (`pcf.md`). |
 
 ### `IDatasetControl<TData>` (the runtime; new for every load)
 
@@ -123,7 +125,7 @@ ReactDOM.render(<App><Deals /></App>, document.getElementById('root'))
 |---|---|---|
 | `provider` | `IDataProvider` | Throws until `onLoad` returned; earlier use `services.find/observe('provider')`. |
 | `store` | `IDatasetControlStore<TData>` | The store `onLoad` returned; throws until it has returned. |
-| `getViews()` / `getViewId()` / `getView()` | `IDatasetControlView[]` / `string \| undefined` / `IDatasetControlResolvedView<TData> \| undefined` | `getView()` adds `columns`, `linking`, `data`, `control`. |
+| `getViews()` / `getViewId()` / `getView()` | `IDatasetControlView[]` / `string \| undefined` / `IDatasetControlResolvedView<TData> \| undefined` | `getView()` adds `columns`, `linking`, `grouping`, `data`, `control`, `parameters`. |
 | `loadView(viewId)` | `Promise<void>` | Remounts on that view; asks first if there are unsaved changes. |
 | `reload()` | `Promise<void>` | Remounts on the current view; asks first. |
 | `viewSwitcher`, `ribbon`, `quickFind`, `pagination`, `pageSizeSwitcher`, `editColumns`, `notifications` | fields | The parts; there from `onSetup` on, drawn or not. |
@@ -297,7 +299,7 @@ User views (`'userQueries'`): **Save as new view**, **Save changes** (on a user 
 | `createTalxisUserQueriesModule` | same minus `table` (uses `talxis_userquery`) |
 | `createUserQueriesModule` | `createStore: (control) => IUserQueriesStore` (called every load) |
 
-`IUserQueriesStore<TData>`: `getViews(): Promise<{ id, name, default?, requested? }[]>`, `getView(id, provider): Promise<IUserQueryView>`, `createView(name, view): Promise<string>`, `updateView(id, view)`, `setDefaultView?(id | undefined)`, `createManageProvider(): IDataProvider` (one record per view, `name` column; renames hit `onRecordSave`, deletes hit `onRecordsDelete`). `IUserQueryView`: `{ columns: { name, isHidden, isPersistent, order, visualSizeFactor, grouping, aggregation }[], linking?, data?, control? }`.
+`IUserQueriesStore<TData>`: `getViews(): Promise<{ id, name, default?, requested? }[]>`, `getView(id, provider): Promise<IUserQueryView>`, `createView(name, view): Promise<string>`, `updateView(id, view)`, `setDefaultView?(id | undefined)`, `createManageProvider(): IDataProvider` (one record per view, `name` column; renames hit `onRecordSave`, deletes hit `onRecordsDelete`). `IUserQueryView`: `{ columns: { name, isHidden, isPersistent, order, visualSizeFactor, grouping, aggregation }[], linking?, grouping?, data?, control?, parameters? }`.
 
 Module instance (`control.modules.get('userQueries')` / `useDatasetControlModule('userQueries')`): `saveWithView(key, get, apply?)` → remover (declare `key` on `IUserQuerySavedValueMap`; throws if a key is registered twice; `apply(value, provider)` runs before the first page), `getViews()`, `hasView(id)`, `isSetDefaultEnabled()`, `setDefaultView(id?)`, `getView(id, provider)`, `getManageProvider()`, `deleteViews(ids)`, `events.onManageRequested`.
 
@@ -468,7 +470,7 @@ const quickFind: React.ComponentProps<typeof DatasetControl.QuickFind>['componen
 - **Notification `text` is HTML** → escape untrusted text (only the provider error is escaped).
 - **`ViewSwitcher enableSetDefault` without `store.setDefaultView`** → "Set as default" still shows and fails in an error dialog. Implement `setDefaultView` and mark that view `default` in `getViews`.
 - **A user view opens instead of the first host view** → with the user queries module, the first user view outranks the first host view unless a host view is `default`/`requested`.
-- **User view loses sort/filter/search/`data`** → it saves only columns, linking, `control` and `saveWithView` values; register `saveWithView` per key in `onSetup` via `control.modules.observe('userQueries', …)`.
+- **User view loses sort/filter/search/`data`** → it saves only columns, linking, grouping, `control`, `parameters` and `saveWithView` values; register `saveWithView` per key in `onSetup` via `control.modules.observe('userQueries', …)`.
 - **`DatasetControl.UserQueries` throws** → add a user queries module to `modules`.
 - **Modules recreated every render** → define them at module scope or in `useMemo`.
 - **Unsaved-changes prompt / new view name are `window.confirm` / `window.prompt`** → only the wording changes, via labels `dataset.unsavedChangesConfirmation`, `userQueries.viewName`.
