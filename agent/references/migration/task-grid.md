@@ -150,7 +150,7 @@
 
 | Intermediate | 2.x | Do |
 |---|---|---|
-| `TaskDatasetControl` (`.Ribbon`, `.Settings`, `.PageSizeSwitcher`) | `TaskGrid.DatasetControl` (same parts) | rename |
+| `TaskDatasetControl` (`.Ribbon`, `.Settings`, `.PageSizeSwitcher`) | `TaskGrid.DatasetControl` (same parts) | rename; `.PageSizeSwitcher` shows the task count as plain text, without page sizes |
 | `TaskTooltip.Callout/.Header/.FieldList/.Progress/.DateRange` | `TaskGantt.TaskTooltip.*` | rename; `TaskTooltip.Body`/`.Footer` → `TaskGantt.TaskTooltip.Ui.Body`/`.Footer` |
 | `declare module '@talxis/base-controls/gantt'` | `declare module '@talxis/base-controls'` | augment `IGanttModuleMap` there |
 | `ITaskGridView` (`{ id, name, resolve(provider) }`) | `IDatasetControlView` + `getView(viewId, provider)` | move `resolve` into `getView` |
