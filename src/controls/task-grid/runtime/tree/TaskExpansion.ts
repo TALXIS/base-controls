@@ -76,8 +76,10 @@ export class TaskExpansion implements ITaskExpansion {
         }
     }
 
-    /** Keeps AG Grid's expanded rows in step with this. */
-    /** @returns Detaches from `gridApi`. */
+    /**
+     * Keeps AG Grid's expanded rows in step with this.
+     * @returns Detaches from `gridApi`.
+     */
     public attach(gridApi: GridApi<IRecord>): () => void {
         this._gridApi = gridApi;
         this._matchingKey = this._getMatchingKey();

@@ -21,7 +21,7 @@ type TaskStateRefusal = 'locked' | 'pending' | 'saving';
 
 const PARENT_REFUSALS = { locked: 'parentLocked', pending: 'parentPending', saving: 'parentSaving' } as const satisfies Record<TaskStateRefusal, TaskMoveRefusal>;
 
-/** The task actions, each run under the loading overlay and its error shown. */
+/** The task actions, each with its error shown and all but `create` under the loading overlay. */
 export interface ITaskActions {
     /** @returns The created task, or `null` when it was not created. */
     create(parentId?: string, parameters?: INewTaskParameters): Promise<IRecord | null>;
@@ -40,7 +40,7 @@ export interface ITaskActions {
 
 const NAMED_TASK_COUNT = 3;
 
-/** Runs the provider's task actions under the loading overlay with their errors shown. */
+/** Runs the provider's task actions with their errors shown, all but `create` under the overlay. */
 export class TaskActions implements ITaskActions {
     private _runtime: ITaskRuntime;
     private _latestCreatedTaskId?: string;

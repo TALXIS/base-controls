@@ -66,7 +66,7 @@ export interface ITemplates {
 
 const FROM_TEMPLATE_COMMAND_ID = 'newFromTemplate';
 
-/** TemplatesNamespace offered from the ribbon's New and from each row's add command. */
+/** Templates offered from the ribbon's New and from each row's add command. */
 export class Templates implements ITemplates {
     public readonly components: ITemplatesComponents;
     private _taskRuntime: ITaskRuntime;

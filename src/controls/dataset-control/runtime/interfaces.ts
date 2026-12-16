@@ -16,11 +16,9 @@ export interface IDatasetControlViewGroup {
     name: string;
 }
 
-/** What a view sets up, resolved only when it is opened. */
 /** A view's column; what it leaves out comes from the provider's available columns. */
 export type IDatasetControlViewColumn = Pick<IColumn, 'name'> & Partial<IColumn>;
 
-/** Which control draws a view's records, and how. */
 /** Which parts a dataset control draws around a view's records; a part left unset is hidden. */
 export interface IDatasetControlViewParameters {
     enableViewSwitcher?: boolean;
@@ -31,6 +29,8 @@ export interface IDatasetControlViewParameters {
     enablePageSizeSwitcher?: boolean;
     enableRecordCount?: boolean;
 }
+
+/** Which control draws a view's records, and how. */
 export interface IDatasetControlViewControl {
     name?: string;
     parameters?: { [name: string]: unknown };

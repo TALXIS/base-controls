@@ -22,7 +22,7 @@ export interface ICardActionRenderProps {
     iconName?: string;
     /** The first of up to two actions. */
     isPrimary: boolean;
-    /** LinksNamespace once there are more than two actions. */
+    /** Links once there are more than two actions. */
     appearance: 'button' | 'link';
     onExecute: () => void;
 }

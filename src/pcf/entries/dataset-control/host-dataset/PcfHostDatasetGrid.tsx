@@ -34,7 +34,7 @@ export interface IPcfHostDatasetGridInputs {
     EnableAggregation?: Flag;
     EnableCellRangeSelection?: Flag;
     EnableClipboard?: Flag;
-    /** Turns cell selection on as well; the handle shows only with editing. */
+    /** Turns cell range selection on as well; the handle shows only with editing. */
     EnableFillHandle?: Flag;
     /** Comma-separated ids of the host's commands shown in the rows. */
     InlineRibbonButtonIds?: ComponentFramework.PropertyTypes.StringProperty;

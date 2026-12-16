@@ -34,7 +34,7 @@ const TEMPLATE_METADATA: IMemoryProviderEntityMetadata = {
     QuickFindColumns: ['name'],
 };
 
-/** TemplatesNamespace kept in a `MemoryTable`, creating their tasks in the tasks table. */
+/** Templates kept in a `MemoryTable`, creating their tasks in the tasks table. */
 export class MemoryTemplatesStore implements ITemplatesStore {
     private _taskRuntime: ITaskRuntime;
     private _tasks: MemoryTable<IRawRecord>;

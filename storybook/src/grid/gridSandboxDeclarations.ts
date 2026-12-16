@@ -10136,7 +10136,7 @@ interface IMapGoogleMapsUiMapGoogleMapProps {
     /** Where the view starts. */
     defaultCenter: IMapPoint;
     defaultZoom: number;
-    /** The Map ID from Google Cloud's Map management; Advanced MarkersNamespace need one. */
+    /** The Map ID from Google Cloud's Map management; Advanced Markers need one. */
     mapId: string;
     /** Drawn inside the Google map, where its hooks work. */
     children?: React.ReactNode;
@@ -10449,7 +10449,7 @@ interface INotificationCardActionRenderProps2 {
     iconName?: string;
     /** The first of up to two actions. */
     isPrimary: boolean;
-    /** LinksNamespace once there are more than two actions. */
+    /** Links once there are more than two actions. */
     appearance: 'button' | 'link';
     onExecute: () => void;
 }

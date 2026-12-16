@@ -40,7 +40,7 @@ export interface ITaskRuntimeHooks {
 /** One mount of a `TaskGrid.DatasetControl`. */
 export interface ITaskRuntime extends IRuntime {
     readonly services: IServiceRegistry<ITaskRuntimeServiceMap>;
-    /** Every task action, run through the store under the loading overlay and its error shown. */
+    /** Every task action, run through the store with its error shown. */
     readonly tasks: ITaskActions;
     /** The tasks a save can reach, held as saving until it settles. */
     readonly savingChains: ITaskSavingChains;

@@ -25,13 +25,9 @@ export interface INestedControlParameters {
     */
     parentPcfContext: IPcfContext;
 
-    /**
-     * Custom PCF to be rendered, if not provided you will get Base Control props.
-     */
-    /**
-* Container element into which the control will be rendered in.
-*/
+    /** The element the control is rendered into. */
     getContainerElement?: () => HTMLDivElement;
+    /** The name of the PCF to render; rendering fails without one. */
     getControlName?: () => string;
     callbacks?: {
         onInit?: (instance: NestedControl) => void;
