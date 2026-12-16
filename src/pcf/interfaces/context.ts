@@ -19,8 +19,6 @@ export interface IControl<TParameters extends IParameters, TOutputs, TComponentP
     * Exceptions are input based component where it fires on the blur event.
     */
     onNotifyOutputChanged?: (outputs: TOutputs) => void;
-    /**
-    * Allows you to override the props of the internal component that the control uses for UI rendering. Might not work on every control. ONLY USE WHEN ABSOLUTELY NECESSARY AND CONSULT YOUR INTENTIONS WITH BRY!
-    */
+    /** Changes the props of the inner component the control draws. */
     onOverrideComponentProps?: (props: TComponentProps) => TComponentProps; 
 }

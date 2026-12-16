@@ -6063,7 +6063,7 @@ interface IControl<TParameters extends IParameters, TOutputs, TComponentProps> {
     state?: any;
     /** Fires when the component changes the parameter value. It is usually fired directly after the change occurs in the value. */
     onNotifyOutputChanged?: (outputs: TOutputs) => void;
-    /** Allows you to override the props of the internal component that the control uses for UI rendering. Might not work on every control. ONLY USE WHEN ABSOLUTELY NECESSARY AND CONSULT YOUR INTENTIONS WITH BRY! */
+    /** Changes the props of the inner component the control draws. */
     onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
 }
 
