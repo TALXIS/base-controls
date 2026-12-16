@@ -1,4 +1,5 @@
 import { getIcon } from '@fluentui/react';
+import { HOOK_PRIORITY } from '@core';
 import type { IUiCommand } from '@ui/slots';
 import { DataProvider, ICommand, IRecord } from '@talxis/client-libraries';
 import type { GridCellCommandsHook, GridCellLoadingHook, GridCellRow, IGrid, IGridColDef, IGridModule } from '@controls/grid';
@@ -81,7 +82,7 @@ export class InlineRibbon {
         const cells = this._grid.cells;
         const provider = this._grid.provider;
         this._removers = [
-            cells.hooks.commands.add(this._onCellCommands),
+            cells.hooks.commands.add(this._onCellCommands, HOOK_PRIORITY.extension),
             provider.addEventListener('onRecordColumnValueChanged', record => this._forgetRecord(record.getRecordId())),
             provider.addEventListener('onAfterRecordSaved', result => this._forgetRecord(result.recordId)),
             provider.addEventListener('onAfterRecordsDeleted', () => this._forgetAll()),
@@ -91,8 +92,8 @@ export class InlineRibbon {
         ];
         if (!parameters.columnName) {
             this._removers.push(
-                cells.hooks.loading.add(this._onCellLoading),
-                this._grid.columns.hooks.definitions.add(this._onColumnDefinitions),
+                cells.hooks.loading.add(this._onCellLoading, HOOK_PRIORITY.extension),
+                this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, HOOK_PRIORITY.extension),
             );
         }
     }
