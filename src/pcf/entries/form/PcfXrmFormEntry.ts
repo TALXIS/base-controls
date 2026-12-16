@@ -1,10 +1,15 @@
-import { IColumn, IRecord, IRecordSaveOperationResult } from '@talxis/client-libraries';
+import { DateTimeBehavior, IColumn, IField, IRawRecord, IRecord, IRecordSaveOperationResult, toServerDate } from '@talxis/client-libraries';
 import type { IXrmFormContext, IXrmFormLoadResult } from '@controls/form/modules/xrm-form/interfaces';
 import { createMemoryRecord } from '@controls/form/runtime/createMemoryRecord';
 import { FORM_LABELS } from '@controls/form/labels';
 import { translateLabels, type Labels } from "@labels";
 import { NOTIFICATION_MESSAGE_BAR_LABELS } from "@ui";
 import { createThemeBuilder, ITheme } from '@theme';
+
+const ZONELESS_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+)?$/;
+
+const isDateOnlyWithoutBehavior = ({ dataType, metadata }: IColumn): boolean =>
+    dataType === 'DateAndTime.DateOnly' && (metadata?.Behavior ?? metadata?.DateTimeBehavior) == null;
 
 export interface IPcfXrmFormEntryInputs {
     Height?: ComponentFramework.PropertyTypes.StringProperty;
@@ -95,25 +100,63 @@ export class PcfXrmFormEntry<IInputs extends IPcfXrmFormEntryInputs> {
     }
 
     private _onLoad = async (): Promise<IXrmFormLoadResult> => {
-        const { columns, data, metadata, formXml, onSave } = this._config!;
+        const { columns, metadata, formXml, onSave } = this._config!;
+        const data = this._config!.data ?? {};
         const record = createMemoryRecord({
-            columns: columns!,
-            data: data ?? {},
+            columns: columns!.map(column => this._getColumn(column, data)),
+            data: { ...data },
             metadata: metadata!,
-            save: onSave && (savedRecord => this._save(onSave, savedRecord)),
+            save: async savedRecord => onSave ? this._save(onSave, savedRecord) : this._saveToData(data, savedRecord),
         });
         return { record, formXml: formXml! };
     };
 
+    private _getColumn(column: IColumn, data: { [key: string]: any }): IColumn {
+        if (!isDateOnlyWithoutBehavior(column) || !ZONELESS_DATE.test(data[column.name])) {
+            return column;
+        }
+        //a date without a zone is otherwise read as UTC
+        return { ...column, metadata: { ...column.metadata, Behavior: DateTimeBehavior.DateOnly } as IColumn['metadata'] };
+    }
+
     private async _save(onSave: NonNullable<IFormConfig['onSave']>, record: IRecord): Promise<IRecordSaveOperationResult> {
         const recordId = record.getRecordId();
         const rawData = record.toRawData();
-        const fields = record.getFields().filter(field => field.isDirty()).map(field => field.getColumn().name);
-        const result = await onSave({ updatedData: Object.fromEntries(fields.map(name => [name, rawData[name]])), recordId });
+        const dirtyFields = record.getFields().filter(field => field.isDirty());
+        const fields = dirtyFields.map(field => field.getColumn().name);
+        const result = await onSave({ updatedData: Object.fromEntries(dirtyFields.map(field => [field.getColumn().name, this._getUpdatedValue(field, rawData)])), recordId });
         if (result.success) {
             return { recordId, success: true, fields };
         }
         return { recordId, success: false, fields, errors: [{ message: result.error }] };
+    }
+
+    //the next load reads the config's data
+    private _saveToData(data: { [key: string]: any }, record: IRecord): IRecordSaveOperationResult {
+        const rawData = record.toRawData();
+        const dirtyFields = record.getFields().filter(field => field.isDirty());
+        for (const field of dirtyFields) {
+            const { name } = field.getColumn();
+            const isFieldKey = (key: string) => key === name || key.startsWith(`_${name}_value`) || key.startsWith(`${name}.`);
+            //a cleared lookup has no Web API keys to overwrite the old ones
+            Object.keys(data).filter(isFieldKey).forEach(key => delete data[key]);
+            Object.keys(rawData).filter(isFieldKey).forEach(key => data[key] = rawData[key]);
+            if (isDateOnlyWithoutBehavior(field.getColumn())) {
+                data[name] = this._getUpdatedValue(field, rawData);
+            }
+        }
+        return { recordId: record.getRecordId(), success: true, fields: dirtyFields.map(field => field.getColumn().name) };
+    }
+
+    private _getUpdatedValue(field: IField, rawData: IRawRecord): unknown {
+        const { name } = field.getColumn();
+        const value = field.getValue();
+        //a raw date without a behavior may be the day before in UTC
+        if (isDateOnlyWithoutBehavior(field.getColumn()) && value instanceof Date) {
+            return toServerDate(value, { behavior: DateTimeBehavior.DateOnly, dateOnly: true });
+        }
+        //a single lookup has only its Web API key
+        return name in rawData ? rawData[name] : rawData[`_${name}_value`];
     }
 
     private async _executeClientApiConfigScript(): Promise<void> {
@@ -165,7 +208,8 @@ export class PcfXrmFormEntry<IInputs extends IPcfXrmFormEntryInputs> {
     }
 
     private _getTheme(): ITheme {
-        return createThemeBuilder().getTheme();
+        const { fluentDesignLanguage } = this._context;
+        return createThemeBuilder(fluentDesignLanguage && { fluentDesignLanguage }).getTheme();
     }
 
     private _getRequiredParameterValue(value: string | null | undefined, parameterName: string): string {

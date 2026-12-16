@@ -10,10 +10,10 @@
 | `MemoryStrategy` | `createMemoryRecord` (`@talxis/base-controls`) | see Recipe 1 |
 | `XrmForm` | `Form.Xrm.Root` (`@talxis/base-controls`) | see Recipe 3 |
 | `Form` | `Form` (`@talxis/base-controls`) | `strategy` → `onLoad`, see Recipe 1; `labels` removed (Recipe 7); `Form.Skeleton` → `Form.Ui.Skeleton`; new `enableAutoSave` |
-| `useField` | `useField` (`@talxis/base-controls`) | same |
+| `useField` | `useField` (`@talxis/base-controls`) | same signature; dates and required level differ, see [Changed values](#changed-values) |
 | `IXrmFormStrategy` | — | removed: `Form.Xrm.Root onLoad` returns `{ record, formXml }`, see Recipe 3 |
-| `IFormApi` | `IFormApi` (`@talxis/base-controls`) | `refresh()` → `reload()`, see Recipe 4 |
-| `IXrmFormContext` | `IXrmFormContext` (`@talxis/base-controls`) | same |
+| `IFormApi` | `IFormApi` (`@talxis/base-controls`) | `refresh()` → `reload()`, see Recipe 4; `getData()` differs, see [Changed values](#changed-values) |
+| `IXrmFormContext` | `IXrmFormContext` (`@talxis/base-controls`) | same signature; dates differ, see [Changed values](#changed-values) |
 | `XrmMemoryStrategy` | `createMemoryRecord` + `Form.Xrm.Root onLoad` | see Recipe 3 |
 | `ControlComponents` | `Form.Control.Renderer` (`@talxis/base-controls`) | `ControlComponents.onRenderControl(props)` → `<Form.Control.Renderer {...props} />`, see Recipe 5 |
 | `ICellProps` | `React.ComponentProps<typeof Form.Ui.Cell>` | consumer imports of this name are the Grid's cell (see `dataset.md`); the form's has no named export |
@@ -32,7 +32,7 @@
 | `DisabledContext` | — | removed (internal) |
 | `FORM_LABELS` | `FORM_LABELS` (`@talxis/base-controls`) | keys prefixed: `save` → `form.save`, `saving` → `form.saving`, `saved` → `form.saved`, `unsavedChanges` → `form.unsavedChanges`; `groupedNotificationsSummary` → `notificationMessageBar.groupedNotificationsSummary` |
 | `FormUi` | `Form.Ui` (`@talxis/base-controls`) | rename |
-| `IApiField` | `IApiField` (`@talxis/base-controls`) | same |
+| `IApiField` | `IApiField` (`@talxis/base-controls`) | same signature; dates differ, see [Changed values](#changed-values) |
 | `IColumnProps` | `React.ComponentProps<typeof Form.Ui.Column>` | no named export |
 | `IFormAfterSaveParams` | `IFormAfterSaveParameters` (`@talxis/base-controls`) | rename |
 | `IFormConfig` | `IFormConfig` (`@talxis/base-controls`) | same (the `setConfig` payload of `PcfXrmFormEntry`) |
@@ -55,7 +55,7 @@
 | `ITabProps` | `React.ComponentProps<typeof Form.Ui.Tab>` | no named export |
 | `ITabsComponents` | `IXrmFormComponents['tabs']` | `onRenderTabs` → `onRender` |
 | `IValidation` | `IValidation` (`@talxis/base-controls`) | same |
-| `IXrmAttributeContext` | `IXrmAttributeContext` (`@talxis/base-controls`) | same |
+| `IXrmAttributeContext` | `IXrmAttributeContext` (`@talxis/base-controls`) | same signature; dates differ, see [Changed values](#changed-values) |
 | `IXrmControlContext` | `IXrmControlContext` (`@talxis/base-controls`) | same |
 | `IXrmDataContext` | `IXrmDataContext` (`@talxis/base-controls`) | same |
 | `IXrmEntityContext` | `IXrmEntityContext` (`@talxis/base-controls`) | same |
@@ -81,6 +81,20 @@
 | `useTabContext` | — | removed (internal) |
 | `useValidationSummary` | `useValidationSummary` (`@talxis/base-controls`) | same |
 | `useXrmFormComponents` | — | removed: pass `components` to `Form.Xrm.Root` |
+
+## Changed values
+
+The signatures are the same and the values are `any`, so TypeScript reports none of these. Search for each by hand, in web resource scripts too.
+
+| Where | 1.x | 2.x | Do |
+|---|---|---|---|
+| A date from `field.getValue()`, `api.getField(name).getValue()`, `onFieldValueChanged`, `formContext.getAttribute(name).getValue()` | string: `'2026-03-05'`, `'2026-03-05T10:00:00.000Z'` | `Date`, as in Dataverse | drop string code (`split`, `slice`, `===`); compare with `getTime()` |
+| A single lookup in `getData()` | id in `data.owner` | no `owner` key while it has a value (`null` when empty); id in `data._owner_value` | `data._owner_value`, or `getValue()?.[0].id.guid` from the field |
+| A date-only column without `Behavior` in `getData()` | `'2026-04-06'` | UTC, maybe the day before: `'2026-04-05T22:00:00Z'` | `metadata: { Behavior: 2 }` on the column |
+| A loaded date without a zone, `'2026-03-05T10:00:00'` or `'2026-03-05'` | local time | UTC | add `Z` or an offset; `metadata: { Behavior: 2 }` on a date-only column |
+| A required level or validation set through the form (`Form.Field`, `setRequiredLevel`, `setIsValid`) | in `field.getRequiredLevel()` and `field.isValid()` | not on the record's field | `useForm().getFieldRequiredLevel(name)`, `getFieldValidation(name)` |
+
+`PcfXrmFormEntry` already reads a date-only value without a zone as that day, and gives `onSave` lookup ids by column name and date-only values as `'2026-04-06'`. Its dates with a time follow the table.
 
 ## Recipe 1: a form over in-memory data (`MemoryStrategy`, `Form`)
 
@@ -117,14 +131,15 @@ const record = createMemoryRecord({
     save: async record => {
         const fields = record.getFields().filter(field => field.isDirty()).map(field => field.getColumn().name)
         const rawData = record.toRawData()
-        onCommit(Object.fromEntries(fields.map(name => [name, rawData[name]])))
+        //a single lookup's id is under its Web API key
+        onCommit(Object.fromEntries(fields.map(name => [name, name in rawData ? rawData[name] : rawData[`_${name}_value`]])))
         return { recordId: record.getRecordId(), success: true, fields }
     },
 })
 <Form.Root onLoad={async () => ({ record })}>…</Form.Root>
 ```
 
-Watch: the parameter is `save`, not `onSave`. `success: false` with `errors: [{ fieldName?, message }]` refuses the save and shows them; a throw goes to `onError`.
+Watch: the parameter is `save`, not `onSave`. A date-only column needs `metadata: { Behavior: 2 }` to be read and saved as `2026-01-02`; without it the value is in UTC. `success: false` with `errors: [{ fieldName?, message }]` refuses the save and shows them; a throw goes to `onError`.
 
 ## Recipe 3: a FormXml form (`XrmForm`, `IXrmFormStrategy`, `XrmMemoryStrategy`, `IXrmFormContext`)
 
@@ -146,7 +161,7 @@ import { Form, createMemoryRecord } from '@talxis/base-controls'
 />
 ```
 
-Watch: `IXrmFormContext` is unchanged. `onFormReady` runs again after every `reload()`/`data.refresh()` with a new `formContext`: register handlers there.
+Watch: `IXrmFormContext` has the same members, but a date attribute's `getValue()` is a `Date` ([Changed values](#changed-values)). `onFormReady` runs again after every `reload()`/`data.refresh()` with a new `formContext`: register handlers there.
 
 ## Recipe 4: driving the form from code (`IFormApi`, `useForm`, `useField`)
 
@@ -166,7 +181,7 @@ const save = async () => { try { await form.save() } catch { } }
 <Form.Root onLoad={…} onFormReady={api => { apiRef.current = api }} onError={(message, details) => …}>
 ```
 
-Watch: `onError`'s arguments are swapped (message first). `form.save()` rejects when a blocker or the record's save throws. `useForm().events` only subscribes (`addEventListener` returns the remover); `onRefreshRequested`/`onDestroy` are `onReloadRequested`/`onDestroyed`. Type it `ReturnType<typeof useForm>`; the root `IForm` type is not this form's, never use it. `useField` is unchanged.
+Watch: `onError`'s arguments are swapped (message first). `form.save()` rejects when a blocker or the record's save throws. `useForm().events` only subscribes (`addEventListener` returns the remover); `onRefreshRequested`/`onDestroy` are `onReloadRequested`/`onDestroyed`. Type it `ReturnType<typeof useForm>`; the root `IForm` type is not this form's, never use it. `useField` has the same signature, but a date's `getValue()` is a `Date` ([Changed values](#changed-values)).
 
 ## Recipe 5: replacing a control, the ribbon or the notifications (`ControlComponents`, `IXrmFormComponents`)
 
@@ -241,4 +256,4 @@ this._entry.updateView(context, props => ReactDOM.render(<PcfApp context={props.
 </PcfApp>, props.container), container => ReactDOM.render(<Form.Ui.Skeleton />, container))
 ```
 
-Watch: `init`/`destroy` and the manifest inputs (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, `ClientApiFormContextFunctionName`, `Height`) are unchanged; the web resource's `setConfig(IFormConfig)` is unchanged. Drop the `ThemeProvider`: `PcfApp` themes from `context.fluentDesignLanguage`. Full recipe: `pcf.md`.
+Watch: `init`/`destroy` and the manifest inputs (`ClientApiWebResourceName`, `ClientApiConfigFunctionName`, `ClientApiFormContextFunctionName`, `Height`) are unchanged; the web resource's `setConfig(IFormConfig)` is unchanged; its `formContext` returns dates as `Date` ([Changed values](#changed-values)). Drop the `ThemeProvider`: `PcfApp` themes from `context.fluentDesignLanguage`. Full recipe: `pcf.md`.

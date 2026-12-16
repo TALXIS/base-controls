@@ -362,7 +362,7 @@ The config function, in the web resource: `export const config = ({ setConfig })
 - **`Xrm.Utility.executeFunction` is not in the documented Dataverse client API.** The config scripts (both dataset entries and `PcfXrmFormEntry`) need a host that provides it.
 - **`ClientApiFunctionName` without `ClientApiWebresourceName`** throws *The "ClientApiWebresourceName" parameter is required…*; a script that never calls `setConfig` leaves the control loading.
 - **Field binding with `DataProvider` `Memory`**: `EntityMetadata` must hold at least `PrimaryIdAttribute`, and each view's `dataSource` is the records array.
-- **`PcfXrmFormEntry` labels** come from plain resx keys `save`, `saving`, `saved`, `unsavedChanges`, `groupedNotificationsSummary`, not the label keys, and its `theme` is the default theme, not the host's.
+- **`PcfXrmFormEntry` labels** come from plain resx keys `save`, `saving`, `saved`, `unsavedChanges`, `groupedNotificationsSummary`, not the label keys.
 - **The dataset grid shows "Save the record to see this data."** on a new record's form until the record is saved; a home page always draws.
 - **Stand-in `Xrm`.** In a frame without a page `Xrm` (a test harness), the first `App` or `PcfContextProvider` installs one whose Web API and navigation throw.
 - **React 18 `createRoot`** is outside the peer range; use `ReactDOM.render`.

@@ -9,6 +9,11 @@ export interface IFormRuntimeParameters {
     enableAutoSave?: boolean;
 }
 
+/** A record's save result, with what its save threw. */
+export interface IFormSaveResult extends IRecordSaveOperationResult {
+    error?: unknown;
+}
+
 /** A save about to happen; a blocker sets `isBlocked` to stop it. */
 export interface IFormSaveRequest {
     isBlocked: boolean;
@@ -205,10 +210,13 @@ export class FormRuntime implements IForm {
                     return;
                 }
 
-                const saveResult = await this._record.save();
+                const saveResult: IFormSaveResult = await this._record.save();
 
                 if (!saveResult.success) {
                     this._createValidationSummaryFromSaveResult(saveResult);
+                    if ('error' in saveResult) {
+                        throw saveResult.error;
+                    }
                     this._dispatchAfterSave({ success: false });
                     return;
                 }

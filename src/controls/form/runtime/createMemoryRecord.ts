@@ -1,4 +1,6 @@
 import { IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from "@talxis/client-libraries";
+import { ErrorHelper } from "@core";
+import type { IFormSaveResult } from "./FormRuntime";
 
 export interface IMemoryRecordParameters {
     columns: IColumn[];
@@ -14,9 +16,15 @@ export const createMemoryRecord = (parameters: IMemoryRecordParameters): IRecord
     const provider = new MemoryDataProvider({ dataSource: [data], metadata });
     provider.setColumns(columns);
     if (onSave) {
-        provider.setInterceptor('onRecordSave', async (record, defaultAction) => {
-            const result = await onSave(record);
-            return result.success ? defaultAction(record) : result;
+        provider.setInterceptor('onRecordSave', async (record, defaultAction): Promise<IFormSaveResult> => {
+            try {
+                const result = await onSave(record);
+                return result.success ? defaultAction(record) : result;
+            }
+            catch (error) {
+                //the record drops the error of a save that throws
+                return { recordId: record.getRecordId(), success: false, fields: [], errors: [{ message: ErrorHelper.getMessageFromError(error) }], error };
+            }
         });
     }
     provider.refreshSync();
