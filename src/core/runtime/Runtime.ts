@@ -21,7 +21,7 @@ export interface IRuntime {
 export abstract class Runtime<TModuleMap extends object = {}, THost = IRuntime> implements IRuntime {
     private _moduleLoader = new ModuleLoader<TModuleMap, THost>();
     public readonly lifecycle = new RuntimeLifecycle({ onInit: () => this._init(), onDestroy: () => this._destroy() });
-    public readonly loading = new RuntimeLoading({ lifecycle: this.lifecycle });
+    public readonly loading = new RuntimeLoading();
     public readonly executor = new RuntimeExecutor({ loading: this.loading });
     public readonly execute = this.executor.execute.bind(this.executor);
     public readonly notifications: IRuntimeNotifications = new RuntimeNotifications();

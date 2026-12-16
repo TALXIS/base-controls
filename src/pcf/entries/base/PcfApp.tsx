@@ -1,37 +1,33 @@
 import React, { useMemo } from 'react';
 import { ITheme } from '@fluentui/react';
-import { ErrorBoundary, getClassNames, StateProvider, StateStore } from '@core';
+import { ErrorBoundary, StateProvider, StateStore } from '@core';
 import { getDefinedLabelKeys, Labels, LabelsProvider } from '@labels';
 import { PcfHostContextProvider } from '@pcf';
-import { AppThemeProvider, createThemeBuilder, ThemeContext } from '@theme';
+import { AppThemeContext, createThemeBuilder, ThemeContext } from '@theme';
 import { initializeAppIcons } from '@app';
 import { ErrorMessageBar, IErrorMessageBarComponents } from '@ui';
-import { getPcfAppStyles } from './styles';
 
 export interface IPcfAppProps {
     context: ComponentFramework.Context<any>;
     /** The dictionary `init` was given; the controls below keep their state in it. */
     state?: ComponentFramework.Dictionary;
-    /** Put on the box painted in the application's theme. */
-    className?: string;
     /** `error` is handed to the `ErrorMessageBar` that draws what `children` throw. */
     components?: { error?: Partial<IErrorMessageBarComponents> };
     children?: React.ReactNode;
 }
 
-/** The root every PCF renders in: its context, state, themes, labels and error message. */
+/** The root every PCF renders in, which draws no element of its own. */
 export const PcfApp = (props: IPcfAppProps) => {
     initializeAppIcons();
     const { context } = props;
     const stateStore = useMemo(() => props.state && new StateStore({ state: props.state }), [props.state]);
     const labels = useMemo(() => getResourceLabels(context.resources), [context.resources]);
     const theme = useMemo(() => createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme(), [context.fluentDesignLanguage]);
-    const styles = useMemo(() => getPcfAppStyles(), []);
     const applicationTheme = useMemo(() => getApplicationTheme(context.fluentDesignLanguage), [context.fluentDesignLanguage]);
 
     return <PcfHostContextProvider context={context}>
         <StateProvider store={stateStore}>
-            <AppThemeProvider theme={applicationTheme} className={getClassNames([styles.pcfApp, props.className])}>
+            <AppThemeContext.Provider value={applicationTheme}>
                 <LabelsProvider labels={labels}>
                     <ThemeContext theme={theme}>
                         <ErrorBoundary fallback={error => <ErrorMessageBar.Root {...error} components={props.components?.error} />}>
@@ -39,7 +35,7 @@ export const PcfApp = (props: IPcfAppProps) => {
                         </ErrorBoundary>
                     </ThemeContext>
                 </LabelsProvider>
-            </AppThemeProvider>
+            </AppThemeContext.Provider>
         </StateProvider>
     </PcfHostContextProvider>;
 };

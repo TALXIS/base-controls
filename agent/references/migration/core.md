@@ -95,7 +95,7 @@ public destroy(): void {
     this._context.mode.setControlState(this._state)
 }
 ```
-Watch: `Root` reads the context with `usePcfContext()` instead of a `context` prop; drop Fluent `initializeIcons()`. `PcfApp`'s own `className` sits on the app-theme box, so `ThemeWrapper`'s `className` moves to an inner `ThemeProvider`. For iframe isolation from host CSS use `createPcfFrame` + `PcfReactEntry` (`pcf.md`).
+Watch: `Root` reads the context with `usePcfContext()` instead of a `context` prop; drop Fluent `initializeIcons()`. `PcfApp` draws no element, so `ThemeWrapper`'s `className` moves to an inner `ThemeProvider`. For iframe isolation from host CSS use `createPcfFrame` + `PcfReactEntry` (`pcf.md`).
 
 ## Recipe 2: `useControlTheme` in a component
 

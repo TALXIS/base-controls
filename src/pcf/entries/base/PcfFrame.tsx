@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { createIsolatedComponent, IIsolatedComponentProps } from '@controls/isolated-frame';
+import { ThemeProvider } from '@theme';
 import type { IPcfReactEntryProps } from './PcfReactEntry';
 import { IPcfAppProps, PcfApp } from './PcfApp';
 import { getPcfReactEntryStyles } from './styles';
@@ -25,7 +26,9 @@ export const createPcfFrame = <TProps extends IPcfReactEntryProps<any, any> = IP
 const PcfFrame = <TProps extends IPcfReactEntryProps<any, any>,>(props: TProps & IPcfFrameComponentsProps & { content: React.ComponentType<TProps> }) => {
     const { content: Content, components, ...contentProps } = props;
     const styles = useMemo(() => getPcfReactEntryStyles(), []);
-    return <PcfApp context={props.context} state={props.state} className={styles.frameRoot} components={components}>
-        <Content {...contentProps as unknown as TProps} />
+    return <PcfApp context={props.context} state={props.state} components={components}>
+        <ThemeProvider className={styles.frameRoot}>
+            <Content {...contentProps as unknown as TProps} />
+        </ThemeProvider>
     </PcfApp>;
 };

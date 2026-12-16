@@ -105,7 +105,7 @@ ReactDOM.render(<App><DealSummaryCard /></App>, document.getElementById('root'))
 | `waitUntil(promise)` | `(promise: Promise<unknown>): void` | Holds status back from `ready` until it settles; rejection → `failed`. Only effective before `ready` (in `onInit`, or while children render). |
 | `events` | `IEventSubscriber<IRuntimeEvents>` | `addEventListener` returns its remover. |
 
-`IRuntimeEvents`: `onStatusChanged(status: RuntimeStatus)`, `onRemountRequested()`, `onDestroyed()`. Status flow: `initializing` (placeholder drawn, modules load, `onInit` runs) → `rendering` (children drawn, covered by the loading overlay while parts finish) → `ready` (`onReady`). A throw in modules/`onInit`/`waitUntil` → `failed`.
+`IRuntimeEvents`: `onStatusChanged(status: RuntimeStatus)`, `onRemountRequested()`, `onDestroyed()`. Status flow: `initializing` (placeholder drawn, modules load, `onInit` runs) → `rendering` (children drawn while parts finish) → `ready` (`onReady`). A throw in modules/`onInit`/`waitUntil` → `failed`.
 
 ### `IRuntimeLoading` (`runtime.loading`)
 
@@ -189,7 +189,7 @@ All but `ErrorBoundary` are namespaces: draw `.Root`; their other members are th
 | `container` | `onRender(props: HTMLAttributes<HTMLDivElement>)` | `<div {...props} />` | The host's box; spread `props` (className makes it `position: relative`). |
 | `placeholder` | `onRender(props: HTMLAttributes)`, `onRenderSpinner()`, `onRenderText({ text })` | `<div {...props} />`, `<LoadingBoundary.Spinner />`, `<LoadingBoundary.Text {...props} />` | While `initializing`. |
 | `mountError` | `onRender(props: IRuntimeMountErrorRenderProps)` | `<RuntimeHost.Ui.MountError {...props} />` (an `ErrorState`) | Failed init, or an error the children threw while rendering. |
-| `loadingOverlay` | `onRender(props: HTMLAttributes)`, `onRenderSpinner()`, `onRenderText({ className, text })` | `<Overlay {...props} />`, `<LoadingOverlay.Spinner />`, `<LoadingOverlay.Text {...props} />` | While `runtime.loading` is shown (and during `rendering`). |
+| `loadingOverlay` | `onRender(props: HTMLAttributes)`, `onRenderSpinner()`, `onRenderText({ className, text })` | `<Overlay {...props} />`, `<LoadingOverlay.Spinner />`, `<LoadingOverlay.Text {...props} />` | While `runtime.loading` is shown. |
 | `executeError` | `onRender({ failures: IRuntimeExecuteFailure[], onDismiss(failure) })` | `<RuntimeHost.Ui.ErrorDialog {...props} />` (PCF error dialog) | Failures of `execute`, oldest first. |
 
 `IRuntimeMountErrorRenderProps`: `{ title: string; details?: string; onOpenDetails?: () => void; onRetry?: () => void }`. `IRuntimeExecuteFailure`: `{ title: string; error: unknown }`.

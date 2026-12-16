@@ -85,7 +85,7 @@ export class Note extends PcfReactEntry<IInputs, IOutputs> {
 
 ### `PcfApp`
 
-`<PcfApp context={context} state? className? components?>{children}</PcfApp>` (`IPcfAppProps`) renders the layers of `App` (`setup.md`) with what the PCF was handed, and draws `children` in the host's theme:
+`<PcfApp context={context} state? components?>{children}</PcfApp>` (`IPcfAppProps`) renders the layers of `App` (`setup.md`) with what the PCF was handed, and draws `children` in the host's theme:
 
 | `App` prop or layer | From |
 |---|---|
@@ -93,8 +93,9 @@ export class Note extends PcfReactEntry<IInputs, IOutputs> {
 | `stateStore` | `new StateStore({ state })` over the dictionary `init` got; without `state`, a new in-memory store |
 | `appTheme` | `context.fluentDesignLanguage.applicationTheme` when the host hands one, else the default theme (menus, dialogs, panels) |
 | `labels` | `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`; a key the resx lacks comes back as the key and is skipped (English stays) |
-| `className` | `PcfApp`'s `className` |
 | `ThemeContext theme`, inside `App` | `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()`: the host's Fluent v9 tokens as a v8 theme for the controls |
+
+`PcfApp` draws no element: `children` render straight into the container. Wrap them in a `ThemeProvider` for a box painted in the theme.
 
 What `children` throw while rendering shows as an `ErrorMessageBar` with *Details* (the PCF error dialog) and *Try again*, which mounts them anew; `components.error` (`Partial<IErrorMessageBarComponents>`) goes to that bar.
 

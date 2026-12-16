@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { getClassNames } from '@core';
 import type { IIsolatedFrameProps } from '@controls/isolated-frame';
 import type { PcfFrameHost } from './PcfFrame';
 import { IPcfAppProps, PcfApp } from './PcfApp';
@@ -87,10 +86,8 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
         this._parameters.mock?.onUpdateView?.(context);
         this.context = context;
         const height = this.getHeight(context);
-        const styles = getPcfReactEntryStyles(height);
-        const fills = height === '100%';
-        this.container.classList.toggle(styles.container, fills);
-        ReactDOM.render(this._render(context, height, fills ? styles.fill : undefined, height && !fills ? styles.fixedHeight : undefined), this.container);
+        this.container.classList.add(getPcfReactEntryStyles(height).container);
+        ReactDOM.render(this._render(context, height), this.container);
     }
 
     public getOutputs(): TOutputs {
@@ -114,7 +111,7 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
         return (context.parameters as IPcfReactEntryInputs).Height?.raw?.trim() || undefined;
     }
 
-    private _render(context: ComponentFramework.Context<TInputs>, height: string | undefined, fillClassName: string | undefined, fixedHeightClassName: string | undefined): React.ReactElement {
+    private _render(context: ComponentFramework.Context<TInputs>, height: string | undefined): React.ReactElement {
         const parameters = this._parameters;
         //a fresh tree once the PCF becomes available, such as when a new record is saved
         if (parameters.isUnavailable?.(context)) {
@@ -123,9 +120,9 @@ export class PcfReactEntry<TInputs, TOutputs = Record<string, never>, TProps ext
         const props = { ...this.getContentProps(context), context, height, state: this.state, onNotifyOutputChanged: this._onNotifyOutputChanged } as TProps;
         if ('frame' in parameters) {
             const { component: Frame, ...frameProps } = parameters.frame;
-            return <Frame key="available" {...props} components={{ error: parameters.components?.error }} frame={{ height, ...frameProps, className: getClassNames([fillClassName, frameProps.className]) }} />;
+            return <Frame key="available" {...props} components={{ error: parameters.components?.error }} frame={{ height, ...frameProps }} />;
         }
-        return <PcfApp key="available" context={context} state={this.state} className={fillClassName ?? fixedHeightClassName} components={{ error: parameters.components?.error }}>{parameters.onRender(props)}</PcfApp>;
+        return <PcfApp key="available" context={context} state={this.state} components={{ error: parameters.components?.error }}>{parameters.onRender(props)}</PcfApp>;
     }
 
     private _onNotifyOutputChanged = (outputs: TOutputs) => {

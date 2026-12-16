@@ -82,7 +82,7 @@ Wrap the whole application in `App` once. It gives every control below it the PC
 | `className` | `string` | Put on the `div` `App` paints in the application theme |
 | `children` | `ReactNode` | |
 
-`App` is `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`. `PcfApp` renders the same layers for a PCF, the host's context through `PcfHostContextProvider` (`pcf.md`).
+`App` is `PcfContextProvider` > `StateProvider` > `AppThemeProvider` > `LabelsProvider`. `PcfApp` renders the same layers for a PCF without drawing an element, the host's context through `PcfHostContextProvider` (`pcf.md`).
 
 ### The providers inside `App`
 
