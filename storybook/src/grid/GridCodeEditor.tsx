@@ -81,16 +81,25 @@ const asPackage = (name: string) => `declare module '${name}' {\n${getPackageDec
 const ENTRY_MODULES: Record<string, string> = { '.': '@talxis/base-controls', './data': '@talxis/base-controls/data' }
 const VALUE_DECLARATION = 'const|let|var|class|function|enum|namespace'
 const TYPE_DECLARATION = 'class|interface|type|enum'
-const isDeclared = (typings: string, name: string, keywords: string) =>
-    new RegExp(`\\b(?:${keywords})\\s+${name}\\b|export\\s*\\{[^}]*\\b${name}\\b`).test(typings)
+const getDeclaredNames = (typings: string, keywords: string) => {
+    const declared = new Set(Array.from(typings.matchAll(new RegExp(`\\b(?:${keywords})\\s+(\\w+)`, 'g')), match => match[1]))
+    for (const block of typings.matchAll(/export\s*\{([^}]*)\}/g)) {
+        block[1].match(/\w+/g)?.forEach(name => declared.add(name))
+    }
+    return declared
+}
 //loose typings for the exports the hand-written ones lack
-const getUndeclaredExports = (typings: string) => Object.entries(ENTRY_MODULES).map(([entry, module]) => {
-    const declarations = LIBRARY_EXPORTS.filter(([exportEntry]) => exportEntry === entry).flatMap(([, name, kind]) => [
-        kind !== 'type' && !isDeclared(typings, name, VALUE_DECLARATION) ? `export const ${name}: any;` : '',
-        kind !== 'value' && !isDeclared(typings, name, TYPE_DECLARATION) ? `export type ${name}<A = any, B = any, C = any, D = any> = any;` : '',
-    ])
-    return `declare module '${module}' {\n${declarations.filter(Boolean).join('\n')}\n}`
-}).join('\n')
+const getUndeclaredExports = (typings: string) => {
+    const values = getDeclaredNames(typings, VALUE_DECLARATION)
+    const types = getDeclaredNames(typings, TYPE_DECLARATION)
+    return Object.entries(ENTRY_MODULES).map(([entry, module]) => {
+        const declarations = LIBRARY_EXPORTS.filter(([exportEntry]) => exportEntry === entry).flatMap(([, name, kind]) => [
+            kind !== 'type' && !values.has(name) ? `export const ${name}: any;` : '',
+            kind !== 'value' && !types.has(name) ? `export type ${name}<A = any, B = any, C = any, D = any> = any;` : '',
+        ])
+        return `declare module '${module}' {\n${declarations.filter(Boolean).join('\n')}\n}`
+    }).join('\n')
+}
 const DECLARED_TYPINGS = [gridSandboxDeclarations, gridSandboxReactDeclarations, ...SANDBOX_PACKAGES.map(asPackage)].join('\n')
 const SANDBOX_TYPINGS = [DECLARED_TYPINGS, getUndeclaredExports(DECLARED_TYPINGS)].join('\n')
 
