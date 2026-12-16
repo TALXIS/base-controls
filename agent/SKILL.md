@@ -1,6 +1,6 @@
 ---
 name: base-controls
-description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime, and upgrading code from base-controls 1.x to 2.x. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
+description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime, configuring and scripting the TALXIS Grid and VirtualDataset PCFs in Power Apps and the Portal, and upgrading code or PCF setups from base-controls 1.x to 2.x. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, a web resource scripts a TALXIS grid (onDatasetControlInitialized, setConfig, setInterceptor), or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
 ---
 
 # @talxis/base-controls
@@ -45,6 +45,8 @@ Data questions (where records come from, how they save, how a value is typed, fo
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` |
 | Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses |
+| The shipped grid PCFs, with no code to compile: Grid on a home page or subgrid, VirtualDataset on a form, the Portal's View; their bindings, `Views` JSON, `{{t 'key'}}` texts and the web resource script | Bindings and the config script | `dataset-pcf.md` |
+| A form, view or script set up for the old versions of those PCFs (`Data` and `Columns`, `RibbonGroupingDataset`, `{ controlId, dataset }`, `setInterceptor`, `record.expressions.ui`) | The PCF upgrade workflow | `dataset-pcf.md`, then `migration/dataset-pcf.md` |
 | A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfApp`, `PcfReactEntry`, `createPcfFrame`, `PcfBoundDatasetEntry`, `PcfVirtualDatasetEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
 
 ## Build with the library's controls
@@ -118,7 +120,8 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 | `references/theming.md` | Themes, the theme builder, colour helpers |
 | `references/localization.md` | Labels, languages, your own wording |
 | `references/pcf.md` | Power Apps PCF controls: which entry, manifest properties, `PcfApp`, `PcfReactEntry` and iframes, the bound dataset, virtual dataset and form entries, resx, state, pitfalls |
-| `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/` |
+| `references/dataset-pcf.md` | Setting up and scripting the shipped PCFs, with nothing compiled: Grid, VirtualDataset and the Portal's View; bindings per host, views, columns, translations, the config script, recipes, troubleshooting |
+| `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/`; `references/migration/dataset-pcf.md` moves the old PCFs' forms, views and scripts |
 | `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` |
 
 Live, editable demos of most of this are in the library's Storybook.

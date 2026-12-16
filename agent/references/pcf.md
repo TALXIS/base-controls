@@ -1,6 +1,6 @@
 # PCF
 
-Every control runs inside Power Apps as a PCF (Power Apps Component Framework) control. A PCF class (`index.ts`) gets a `context` and a `container` from the host; this library turns them into the `App` its controls need (`PcfApp`), renders your React content from one base entry, in place or in an isolated iframe away from the host page's CSS (`PcfReactEntry`, `createPcfFrame`), and ships finished entries for the common cases: a grid over the host's view, a list of views from JSON, and a FormXml form. Read `setup.md` first for packages and `App`.
+Every control runs inside Power Apps as a PCF (Power Apps Component Framework) control. A PCF class (`index.ts`) gets a `context` and a `container` from the host; this library turns them into the `App` its controls need (`PcfApp`), renders your React content from one base entry, in place or in an isolated iframe away from the host page's CSS (`PcfReactEntry`, `createPcfFrame`), and ships finished entries for the common cases: a grid over the host's view, a list of views from JSON, and a FormXml form. Read `setup.md` first for packages and `App`. To set up or script the finished Grid, VirtualDataset and Portal View PCFs without building one, read `dataset-pcf.md`.
 
 ## Imports
 
@@ -168,7 +168,7 @@ Strings in views, columns and `EntityMetadata` may hold:
 
 ### The config script
 
-When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfDatasetScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfVirtualDatasetConfig { views, metadata }` (`PcfVirtualDatasetEntry`) or `IPcfBoundDatasetConfig { view: { id, name, columns, grouping, control, data, parameters }, metadata }` (`PcfBoundDatasetEntry`; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks to its parts straight away, such as `datasetControl.ribbon.hooks.commands.add(…)` (`dataset-control.md`).
+When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfDatasetScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfVirtualDatasetConfig { views, metadata }` (`PcfVirtualDatasetEntry`) or `IPcfBoundDatasetConfig { view: { id, name, columns, grouping, control, data, parameters }, metadata }` (`PcfBoundDatasetEntry`; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks to its parts straight away, such as `datasetControl.ribbon.hooks.commands.add(…)`. What a script can do, with recipes: `dataset-pcf.md`.
 
 ### `PcfXrmFormEntry`
 

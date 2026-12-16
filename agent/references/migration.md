@@ -57,6 +57,7 @@ side by side. Read only the files for the areas the project imports from.
 | [`migration/core.md`](migration/core.md) | PCF bootstrap (`PcfContextProvider`, `ThemeWrapper`, `usePcfContext`), `useControlTheme` and theming, labels and localisation, state, utilities, dataset adapters |
 | [`migration/fields.md`](migration/fields.md) | Field controls: `TextField`, `Lookup`, `DateTime`, `Decimal`, `Duration`, `TwoOptions`, `OptionSet`, `MultiSelectOptionSet`, `NestedControlRenderer` |
 | [`migration/dataset.md`](migration/dataset.md) | `DatasetControl`, `Grid` and its cells, `Ribbon`, `Notifications`, Edit columns, `CheckList`, `Map` |
+| [`migration/dataset-pcf.md`](migration/dataset-pcf.md) | Not code: forms, views and web resource scripts set up for the shipped Grid, VirtualDataset and Portal View PCFs |
 | [`migration/form.md`](migration/form.md) | `Form`, `XrmForm`, `PcfXrmFormAdapter`, form strategies, `IFormApi`, `useField` |
 | [`migration/task-grid.md`](migration/task-grid.md) | `TaskGrid`, task descriptors and strategies, task modules, the Gantt |
 

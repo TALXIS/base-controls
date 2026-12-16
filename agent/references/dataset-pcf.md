@@ -32,7 +32,7 @@ Property names are exact. `Enum` flags hold `true` or `false` as text. "Unset" i
 | `CommandRecords` | Grid | commands cover the loaded page only | A second `<data-set>` on the same table, in a view **without filters**. Grouping, infinite selection and row buttons need it to run host commands on rows outside the host's page |
 | `Columns` | bound | the host's columns | JSON array of columns laid over the host's by `name`; new names are added at the end |
 | `GridColumns` | bound | — | JSON array of grid column definitions, laid by `colId` over how the grid draws its columns (`colDefs` in a virtual view) |
-| `EntityMetadata` | all | — | JSON laid over the table's metadata; `PrimaryIdAttribute` is required for `Memory` |
+| `EntityMetadata` | all | — | JSON laid over the table's metadata. For `Memory`, `PrimaryIdAttribute` is required, and `QuickFindColumns` lists the columns search reads (the primary column when unset) |
 | `Translations` | all | — | JSON texts for `{{t 'key'}}` |
 | `Height` | all | 15 rows, then a scrollbar; a Power Apps home page fills the page | `'500px'`, or `'100%'` to fill the section (with *Expand to full tab*) |
 | `ClientApiWebresourceName`, `ClientApiFunctionName` | all | no script | The config script; the function needs the web resource |
@@ -84,8 +84,8 @@ The Portal does not fill in a manifest's default values, so an unset binding mea
 ```
 
 - `id`: unique in the control; state is kept by it. `name`, `group` are shown in the view switcher.
-- `dataSource`: a FetchXML string, or an array of records for `Memory`. With `savedqueryid` on `<fetch>`, the saved view's layout gives the columns; without it, the FetchXML's attributes do. Page size is the FetchXML's `count`.
-- `columns`: laid over those by `name`, the rest are added. For `Memory` they are the columns, so each needs `name`, `displayName`, `dataType`.
+- `dataSource`: a FetchXML string, or an array of records for `Memory`. With `savedqueryid` on `<fetch>`, the saved view's layout gives the columns. Without it only the columns you list in `columns` show; the FetchXML's other attributes load hidden. Page size is the FetchXML's `count`. A `Memory` record writes a lookup as Dataverse does (`_owner_value`, `_owner_value@Microsoft.Dynamics.CRM.lookuplogicalname`, `_owner_value@OData.Community.Display.V1.FormattedValue`); the other types are in `data-providers.md`.
+- `columns`: laid over those by `name`, the rest are added. For `Memory` they are the columns, so each needs `name`, `displayName`, `dataType`. *Edit columns* then offers every column listed in any of the control's views, also those with `isHidden: true`.
 - `parameters`: which parts are drawn. Unset, the view switcher and *Edit columns* are **off**, the command bar, search, paging, page size and record count on. Keys: `enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount`. Bound controls have the same object, filled from their bindings.
 - `data`: anything of yours, read back with `datasetControl.getView().data`.
 
@@ -291,7 +291,7 @@ A ribbon command has `id`, `label`, `icon: { name }`, `disabled`, and `onExecute
 - Home page ids look like `Mscrm.HomepageGrid.<table>.Edit`, subgrid ids `Mscrm.SubGrid.<table>.Edit`. Delete on a home page is `Mscrm.HomepageGrid.<table>.DeleteMenu`. A view shown in both lists both kinds; unknown ids are skipped.
 - The buttons load when a row is hovered, focused or selected, so the column is empty at first. The ribbon's own visibility rules apply to that row.
 - Widen it with `GridColumns`: `[{ "colId": "inlineRibbon", "headerName": "", "width": 360 }]`.
-- Change them in `grid.cells.hooks.commands` for `columnName === 'inlineRibbon'`, with priority `1` so it runs after they are there: `result.commands.splice(0, result.commands.length, ...changed)`.
+- Change them in `grid.cells.hooks.commands` for `columnName === 'inlineRibbon'`: `result.commands.splice(0, result.commands.length, ...changed)`.
 - On a group's row they act on the records selected under it.
 
 ### Data that arrives later
