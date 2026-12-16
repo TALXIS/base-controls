@@ -18,7 +18,7 @@ import { GRID_AGGREGATION_LABELS_SV } from '@controls/grid/modules/aggregation/l
 import { FILTER_OPERATORS_LABELS_SV } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/sv';
 import { GRID_FILTERING_LABELS_SV } from '@controls/grid/modules/filtering/labels/sv';
 import { GRID_GROUPING_LABELS_SV } from '@controls/grid/modules/grouping/labels/sv';
-import { PCF_HOST_DATASET_LABELS_SV } from '@pcf/entries/dataset-control/host-dataset/labels/sv';
+import { POWER_APPS_DATASET_LABELS_SV } from '@pcf/entries/dataset/bound/power-apps/labels/sv';
 import { GRID_SORTING_LABELS_SV } from '@controls/grid/modules/sorting/labels/sv';
 import { NESTED_CONTROL_RENDERER_LABELS_SV } from '@fields/nested-control-renderer/labels/sv';
 import { TASK_GRID_LABELS_SV } from '@controls/task-grid/labels/sv';
@@ -37,7 +37,7 @@ import { ERROR_STATE_LABELS_SV } from '@ui/error-state/labels/sv';
 import { LOADING_BOUNDARY_LABELS_SV } from '@ui/loading-boundary/labels/sv';
 import { RUNTIME_EXECUTE_ERROR_LABELS_SV } from '@controls/runtime-host/adapters/execute-error/labels/sv';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_SV } from '@ui/notifications/message-bar/labels/sv';
-import { PCF_REACT_ENTRY_LABELS_SV } from '@pcf/entries/root/labels/sv';
+import { PCF_REACT_ENTRY_LABELS_SV } from '@pcf/entries/base/labels/sv';
 import type { Labels } from '..';
 
 /** The Swedish strings of every base-controls component. */
@@ -62,7 +62,7 @@ export const SWEDISH_LABELS: Labels = {
     ...FILTER_OPERATORS_LABELS_SV,
     ...GRID_FILTERING_LABELS_SV,
     ...GRID_GROUPING_LABELS_SV,
-    ...PCF_HOST_DATASET_LABELS_SV,
+    ...POWER_APPS_DATASET_LABELS_SV,
     ...GRID_SORTING_LABELS_SV,
     ...NESTED_CONTROL_RENDERER_LABELS_SV,
     ...TASK_GRID_LABELS_SV,

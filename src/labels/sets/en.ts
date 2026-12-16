@@ -18,7 +18,7 @@ import { GRID_AGGREGATION_LABELS } from '@controls/grid/modules/aggregation/labe
 import { FILTER_OPERATORS_LABELS } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/en';
 import { GRID_FILTERING_LABELS } from '@controls/grid/modules/filtering/labels/en';
 import { GRID_GROUPING_LABELS } from '@controls/grid/modules/grouping/labels/en';
-import { PCF_HOST_DATASET_LABELS } from '@pcf/entries/dataset-control/host-dataset/labels/en';
+import { POWER_APPS_DATASET_LABELS } from '@pcf/entries/dataset/bound/power-apps/labels/en';
 import { GRID_SORTING_LABELS } from '@controls/grid/modules/sorting/labels/en';
 import { NESTED_CONTROL_RENDERER_LABELS } from '@fields/nested-control-renderer/labels/en';
 import { TASK_GRID_LABELS } from '@controls/task-grid/labels/en';
@@ -37,7 +37,7 @@ import { ERROR_STATE_LABELS } from '@ui/error-state/labels/en';
 import { LOADING_BOUNDARY_LABELS } from '@ui/loading-boundary/labels/en';
 import { RUNTIME_EXECUTE_ERROR_LABELS } from '@controls/runtime-host/adapters/execute-error/labels/en';
 import { NOTIFICATION_MESSAGE_BAR_LABELS } from '@ui/notifications/message-bar/labels/en';
-import { PCF_REACT_ENTRY_LABELS } from '@pcf/entries/root/labels/en';
+import { PCF_REACT_ENTRY_LABELS } from '@pcf/entries/base/labels/en';
 import type { ILabelSet } from '..';
 
 /** Every label set base-controls defines, for reading a consumer's translations of them. */
@@ -62,7 +62,7 @@ export const BASE_CONTROLS_LABEL_SETS: ILabelSet[] = [
     FILTER_OPERATORS_LABELS,
     GRID_FILTERING_LABELS,
     GRID_GROUPING_LABELS,
-    PCF_HOST_DATASET_LABELS,
+    POWER_APPS_DATASET_LABELS,
     GRID_SORTING_LABELS,
     NESTED_CONTROL_RENDERER_LABELS,
     TASK_GRID_LABELS,

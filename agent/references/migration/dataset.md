@@ -3,7 +3,7 @@
 - `<DatasetControl parameters={{ Grid: dataset, Enable…: { raw } }}>` (or `onGetDatasetControlInstance` + `onGetControlComponent`) → `<DatasetControl.Root onLoad={() => ({ provider })}>` composed of parts (`Header`, `ViewSwitcher`, `Ribbon`, `QuickFind`, `EditColumns`, `Notifications`, `Body`, `EmptyState`, `Footer`, `Pagination`, `PageSizeSwitcher`). A part shows because you render it; every `Enable…` visibility flag is gone. `onLoad` gets an `IDataProvider`, not an `IDataset`, and runs on every load (mount, view switch, reload).
 - `<Grid parameters={{ EnableEditing, EnableSorting, SelectableRows, LicenseKey, … }}>` → `<Grid.ClientSide modules={[…]}>` (or `Grid.ServerSide`) inside `DatasetControl.Body`. Every feature is a module (`createEditingModule`, `createSortingModule`, `createLicenseModule`…); a grid without the module has no sorting, filtering, selection or editing. AG Grid props from `onOverrideComponentProps` → hooks on the grid runtime (`grid.hooks.agGridOptions`, `grid.columns.hooks.definitions`, `grid.cells.hooks.*`). The grid no longer reads `record.expressions.ui.*` (formatting, loading, control parameters, custom control): use cell hooks.
 - `onOverrideComponentProps` render-prop chains (`onRender` → `onRenderHeader` → `onRenderRibbonQuickFindWrapper` → `onRenderRibbon` → `onRenderCommandBar`) → compose the parts yourself, change commands with `DatasetControl.Ribbon onLoad` / `control.ribbon.hooks.commands`, restyle with each part's `components` slots.
-- A PCF over the host's view or JSON views no longer wires `DatasetAdapter`/`VirtualDatasetAdapter` + `DatasetControl` + `Grid`: extend `PcfHostDatasetEntry` / `PcfDatasetControlEntry` (`pcf.md`). `CheckList` and `Map` are now bodies inside a `DatasetControl` that read its provider. `IGrid` and `IMap` now name the runtimes; their props are `IGridProps` / `IMapProps`.
+- A PCF over the host's view or JSON views no longer wires `DatasetAdapter`/`VirtualDatasetAdapter` + `DatasetControl` + `Grid`: extend `PcfBoundDatasetEntry` / `PcfVirtualDatasetEntry` (`pcf.md`). `CheckList` and `Map` are now bodies inside a `DatasetControl` that read its provider. `IGrid` and `IMap` now name the runtimes; their props are `IGridProps` / `IMapProps`.
 
 | 1.x | 2.x | Do |
 |---|---|---|
@@ -23,7 +23,7 @@
 | `IGrid` | `IGridProps` | Rename the props type; 2.x `IGrid` is the grid runtime (`onSetup(grid)`) |
 | `CHECK_LIST_LABELS` | `CHECKLIST_LABELS` | Keys gain a prefix (`newItemPlaceholder` → `checklist.newItemPlaceholder`); override with `LabelsProvider` or PCF resx, not a `labels` prop |
 | `GridCellRenderer` | `Grid.ValueRenderer` | Rarely rendered yourself now: change a cell with `cells.hooks.control` / the `columnControl` slot (Recipe 5); a custom link click → `grid.hooks.openRecord` |
-| `GridInlineRibbon` | `createInlineRibbonModule` | Grid module drawing host commands as row commands; `PcfHostDatasetEntry` adds it from `InlineRibbonButtonIds`. Restyle via the cell's `commands.onRenderCommandBar` slot |
+| `GridInlineRibbon` | `createInlineRibbonModule` | Grid module drawing host commands as row commands; `PcfBoundDatasetEntry` adds it from `InlineRibbonButtonIds`. Restyle via the cell's `commands.onRenderCommandBar` slot |
 | `IDatasetControlProps` | `IDatasetControlProps` | Same name, new shape: `onLoad`, `children`, `modules`, `height`, `className`, `stateKey`, `components`, `onSetup`, `onReady`, `destroyProviderOnUnmount` |
 | `IGridInlineRibbon` | `IInlineRibbonParameters` | `{ commandButtonIds: string[], columnName?, getRecordCommands }` |
 | `CheckListDatasetControl` | — | Removed (internal) |
@@ -38,7 +38,7 @@
 | `IColorfulOptionSetValueRendererProps` | `React.ComponentProps<typeof Grid.Ui.ValueRenderer.OptionSet>` | Plain UI `{ options, alignment?, components? }` |
 | `IColorfulOptionValueRendererProps` | `React.ComponentProps<typeof Grid.Ui.ValueRenderer.OptionSet>['components']` | Slot `onRenderOption` |
 | `IDatasetControlComponentProps` | `IDatasetControlComponents` | Rename; slots, not `onRender` chains |
-| `IDatasetControlParameters` | `IDatasetControlProps` + parts | `Height` → `height`; `DestroyDatasetOnUnmount` → `destroyProviderOnUnmount`; `EnableEditColumns` → render `DatasetControl.EditColumns`; `ClientApi…` → binding entries only (Recipe 1) |
+| `IDatasetControlParameters` | `IDatasetControlProps` + parts | `Height` → `height`; `DestroyDatasetOnUnmount` → `destroyProviderOnUnmount`; `EnableEditColumns` → render `DatasetControl.EditColumns`; `ClientApi…` → dataset entries only (Recipe 1) |
 | `IDatasetControlSkeletonProps` | `React.ComponentProps<typeof DatasetControl.Ui.Skeleton>` | `{ height?, columns?, rowCount?, showHeader?, showFooter? }` |
 | `IFileRendererProps` | `React.ComponentProps<typeof Grid.Ui.ValueRenderer.File>` | Slot `onRenderFile` of `Grid.ValueRenderer` |
 | `IFooterProps` | — | Removed: compose `DatasetControl.Footer` (`.Start`, `.End`) |
@@ -72,14 +72,14 @@ updateView(context) {
         onGetControlComponent={p => <Grid {...p} parameters={{ ...p.parameters, LicenseKey: { raw: KEY } }} />} />, this._container))
 }
 // 2.x
-import { createPcfHostDatasetFrame, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfHostDatasetEntry, PcfHostDatasetGrid, getPcfHostDatasetGridParameters } from '@talxis/base-controls'
-const GridFrame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />)
-export class Grid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
+import { createPowerAppsDatasetFrame, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
+const GridFrame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
+export class Grid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
     //licence key: add `licenseKey: KEY` beside enableAutoSave
-    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
+    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
 }
 ```
-Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `EnableEditColumns`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). The footer follows the two-options `EnablePagination` (moving between pages), `EnablePageSizeSwitcher` (changing the page size) and `EnableRecordCount` (the total), each on when unbound; with all three off there is no footer. With `Height` empty the control fills a home page. A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfDatasetControlEntry` with a `Views` binding (`pcf.md`).
+Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). `EnableEditColumns` shows Edit columns above the grid, for subgrids; off when unset. The footer follows the `Enum`s `EnablePagination` (moving between pages), `EnablePageSizeSwitcher` (changing the page size) and `EnableRecordCount` (the total), each on when unbound; with all three off there is no footer. With `Height` empty the control fills a home page. A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfVirtualDatasetEntry` with a `Views` binding (`pcf.md`).
 
 ## Recipe 2: a `DatasetControl` + `Grid` with parameters → composition
 

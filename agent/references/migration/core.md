@@ -14,14 +14,14 @@
 | `BaseControls` | `BaseControls` | same, except `GridCellRenderer` → `GridValueRenderer`; `GridColumnHeader`, `Ribbon`, `GridInlineRibbon` removed |
 | `ILookupProperty` | `ILookupProperty` | same |
 | `ThemeWrapper` | — | removed: `PcfApp` + `ThemeProvider className`, see Recipe 1 |
-| `VirtualDatasetAdapter` | `PcfDatasetControlEntry` | see Recipe 6 |
+| `VirtualDatasetAdapter` | `PcfVirtualDatasetEntry` | see Recipe 6 |
 | `ControlTheme` | `createThemeBuilder` | `GetV8ThemeFromFluentDesignLanguage(fdl)` → Recipe 3; `GenerateFluentDesignLanguage(p, b, t)` → `createThemeBuilder({ colors: { primary, background, text } }).getTheme()` (an `ITheme`, not a design state) |
 | `ErrorHelper` | `ErrorHelper` | same |
 | `IFluentDesignState` | `IThemeBuilderFluentDesignState` | `v8FluentOverrides` kept; `applicationTheme` → `useAppTheme()` |
 | `useControlThemeGenerator` | `useThemeBuilder` | returns an `ITheme`; wrap the control in `ThemeProvider`, see `fields.md` Recipe 2 |
 | `useIsLoading` | — | removed: inline `useState` + `try/finally` |
 | `BaseControl` | `BaseControl` | same, union follows `BaseControls` |
-| `DatasetAdapter` | `PcfHostDatasetEntry` + `createPcfHostDatasetFrame` + `getPcfHostDatasetGridParameters` | see Recipe 6 |
+| `DatasetAdapter` | `PcfBoundDatasetEntry` + `createPowerAppsDatasetFrame` + `getPcfBoundDatasetGridParameters` | see Recipe 6 |
 | `IContext` | `IPcfContext` | rename; adds `formatting`; `fluentDesignLanguage` is the plain PCF type |
 | `IControl<P, O, T, C>` | `IControl<P, O, C>` | drop the `TTranslations` type argument; `translations` prop removed; `context: IPcfContext` |
 | `IControlController<T, O>` | `IControlController<O>` | `labels` and `theme` removed: `useLabels`, `useTheme` |
@@ -60,12 +60,12 @@ Names some projects took from pre-release 2.x builds (not in 1.x root):
 | `PcfContextFactory.createContext({ baseContext })` | `PcfHostContextProvider context` | in React; `mode`, `factory`, `fluentDesignLanguage` parameters have no equivalent |
 | `PcfContextFactory.createContext({ userSettings })` | `createPcfContext({ userSettings, xrm? })` | stand-in context outside React |
 | `XrmFactory.createXrm({ userSettings })` | `installXrm(userSettings)` | same behaviour: the page's `window.Xrm`, else a stand-in assigned to it |
-| entry `frameProps: { frame, title, height, className }` | `frame: { component, title, height, className }` | on `PcfReactEntry`, `PcfDatasetControlEntry`, `PcfHostDatasetEntry` |
+| entry `frameProps: { frame, title, height, className }` | `frame: { component, title, height, className }` | on `PcfReactEntry`, `PcfVirtualDatasetEntry`, `PcfBoundDatasetEntry` |
 | entry `unavailable: { isUnavailable, components }`, `error: { components }` | `isUnavailable`, `components: { unavailable, error }` | `onRenderControl` stays a top-level option |
-| `PcfHostDatasetEntry` `onGetControlParameters: context => parameters` | `onConfigureControl: context => ({ parameters })` | returns the view's `control` |
+| `PcfBoundDatasetEntry` `onGetControlParameters: context => parameters` | `onConfigureControl: context => ({ parameters })` | returns the view's `control` |
 | `PcfApp errorComponents` | `PcfApp components={{ error }}` | |
 | hand-built `StateProvider` > `AppThemeProvider` > `LabelsProvider` stacks reading resx via `BASE_CONTROLS_LABEL_SETS` | `PcfApp` / `App` | see Recipe 4 |
-| `PcfApp`, `PcfHostContextProvider`, `StateProvider`, `StateStore`, `IStateStore`, `IStateDictionary`, `useStateStore`, `useControlStateStore`, `LabelsProvider`, `LabelsService`, `Labels`, `defineLabels`, `CZECH_LABELS`/`POLISH_LABELS`/`HUNGARIAN_LABELS`/`SWEDISH_LABELS`, `BASE_CONTROLS_LABEL_SETS`, `ThemeBuilder`, `createThemeBuilder`, `useThemeBuilder`, `IThemeColors`, `ThemeProvider`, `ThemeContext`, `AppThemeProvider`, `AppThemeContext`, `useTheme`, `useAppTheme`, `initializeAppIcons`, `installXrm`, `createPcfFrame`, `IPcfReactEntryProps`, `PcfReactEntry`, `PcfDatasetControlEntry`, `createPcfDatasetControlFrame`, `createIsolatedComponent` | same names | exported from the root; `initializeAppIcons()` is redundant under `App`/`PcfApp` |
+| `PcfApp`, `PcfHostContextProvider`, `StateProvider`, `StateStore`, `IStateStore`, `IStateDictionary`, `useStateStore`, `useControlStateStore`, `LabelsProvider`, `LabelsService`, `Labels`, `defineLabels`, `CZECH_LABELS`/`POLISH_LABELS`/`HUNGARIAN_LABELS`/`SWEDISH_LABELS`, `BASE_CONTROLS_LABEL_SETS`, `ThemeBuilder`, `createThemeBuilder`, `useThemeBuilder`, `IThemeColors`, `ThemeProvider`, `ThemeContext`, `AppThemeProvider`, `AppThemeContext`, `useTheme`, `useAppTheme`, `initializeAppIcons`, `installXrm`, `createPcfFrame`, `IPcfReactEntryProps`, `PcfReactEntry`, `PcfVirtualDatasetEntry`, `createPcfVirtualDatasetFrame`, `createIsolatedComponent` | same names | exported from the root; `initializeAppIcons()` is redundant under `App`/`PcfApp` |
 
 ## Recipe 1: PCF bootstrap (`PcfContextProvider` / `ThemeWrapper` in `updateView`)
 
@@ -188,14 +188,14 @@ public updateView(context) { this._adapter.updateView(context, props => ReactDOM
 ```
 ```ts
 //2.x
-import { createPcfHostDatasetFrame, IPcfDatasetControlEntryInputs, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfDatasetControlEntry, PcfDatasetControlGrid, PcfHostDatasetEntry, PcfHostDatasetGrid, getPcfHostDatasetGridParameters } from '@talxis/base-controls'
+import { createPowerAppsDatasetFrame, IPcfVirtualDatasetEntryInputs, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfVirtualDatasetEntry, PcfDatasetGrid, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
 
-export class VirtualGrid extends PcfDatasetControlEntry<IPcfDatasetControlEntryInputs> {
-    constructor() { super({ onRenderControl: () => <PcfDatasetControlGrid /> }) }
+export class VirtualGrid extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryInputs> {
+    constructor() { super({ onRenderControl: () => <PcfDatasetGrid /> }) }
 }
-const GridFrame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />)
-export class HostGrid extends PcfHostDatasetEntry<IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs> {
-    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
+const GridFrame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
+export class HostGrid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
+    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
 }
 ```
-Watch: the manifest changes. Virtual: `Data` + `Columns` → `Views` JSON `[{ id, name, dataSource, columns, parameters }]` plus a `DataProvider` enum (`Memory`, `FetchXml`); a view's `parameters` (`enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount`) pick the parts drawn around it, and a part left unset is hidden. Dataset: the data-set property `Grid` → `Dataset`; the footer follows the two-options `EnablePagination`, `EnablePageSizeSwitcher`, `EnableRecordCount` (on when unbound). `onInitialize` → the config script (`ClientApiFunctionName`, `setConfig`). Property names and types: `pcf.md`, "Binding entries: manifest properties".
+Watch: the manifest changes. Virtual: `Data` + `Columns` → `Views` JSON `[{ id, name, dataSource, columns, parameters }]` plus a `DataProvider` enum (`Memory`, `FetchXml`); a view's `parameters` (`enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount`) pick the parts drawn around it, and all but `enableViewSwitcher` and `enableEditColumns` are on when unset. Dataset: the data-set property `Grid` → `Dataset`; the footer follows the `Enum`s `EnablePagination`, `EnablePageSizeSwitcher`, `EnableRecordCount` (on when unbound). `onInitialize` → the config script (`ClientApiFunctionName`, `setConfig`). Property names and types: `pcf.md`, "Binding entries: manifest properties".

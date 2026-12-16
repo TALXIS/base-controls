@@ -18,7 +18,7 @@ import { GRID_AGGREGATION_LABELS_HU } from '@controls/grid/modules/aggregation/l
 import { FILTER_OPERATORS_LABELS_HU } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/hu';
 import { GRID_FILTERING_LABELS_HU } from '@controls/grid/modules/filtering/labels/hu';
 import { GRID_GROUPING_LABELS_HU } from '@controls/grid/modules/grouping/labels/hu';
-import { PCF_HOST_DATASET_LABELS_HU } from '@pcf/entries/dataset-control/host-dataset/labels/hu';
+import { POWER_APPS_DATASET_LABELS_HU } from '@pcf/entries/dataset/bound/power-apps/labels/hu';
 import { GRID_SORTING_LABELS_HU } from '@controls/grid/modules/sorting/labels/hu';
 import { NESTED_CONTROL_RENDERER_LABELS_HU } from '@fields/nested-control-renderer/labels/hu';
 import { TASK_GRID_LABELS_HU } from '@controls/task-grid/labels/hu';
@@ -37,7 +37,7 @@ import { ERROR_STATE_LABELS_HU } from '@ui/error-state/labels/hu';
 import { LOADING_BOUNDARY_LABELS_HU } from '@ui/loading-boundary/labels/hu';
 import { RUNTIME_EXECUTE_ERROR_LABELS_HU } from '@controls/runtime-host/adapters/execute-error/labels/hu';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_HU } from '@ui/notifications/message-bar/labels/hu';
-import { PCF_REACT_ENTRY_LABELS_HU } from '@pcf/entries/root/labels/hu';
+import { PCF_REACT_ENTRY_LABELS_HU } from '@pcf/entries/base/labels/hu';
 import type { Labels } from '..';
 
 /** The Hungarian strings of every base-controls component. */
@@ -62,7 +62,7 @@ export const HUNGARIAN_LABELS: Labels = {
     ...FILTER_OPERATORS_LABELS_HU,
     ...GRID_FILTERING_LABELS_HU,
     ...GRID_GROUPING_LABELS_HU,
-    ...PCF_HOST_DATASET_LABELS_HU,
+    ...POWER_APPS_DATASET_LABELS_HU,
     ...GRID_SORTING_LABELS_HU,
     ...NESTED_CONTROL_RENDERER_LABELS_HU,
     ...TASK_GRID_LABELS_HU,

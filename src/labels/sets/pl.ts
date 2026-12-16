@@ -18,7 +18,7 @@ import { GRID_AGGREGATION_LABELS_PL } from '@controls/grid/modules/aggregation/l
 import { FILTER_OPERATORS_LABELS_PL } from '@controls/grid/modules/filtering/adapters/dataset-column-filtering/labels/pl';
 import { GRID_FILTERING_LABELS_PL } from '@controls/grid/modules/filtering/labels/pl';
 import { GRID_GROUPING_LABELS_PL } from '@controls/grid/modules/grouping/labels/pl';
-import { PCF_HOST_DATASET_LABELS_PL } from '@pcf/entries/dataset-control/host-dataset/labels/pl';
+import { POWER_APPS_DATASET_LABELS_PL } from '@pcf/entries/dataset/bound/power-apps/labels/pl';
 import { GRID_SORTING_LABELS_PL } from '@controls/grid/modules/sorting/labels/pl';
 import { NESTED_CONTROL_RENDERER_LABELS_PL } from '@fields/nested-control-renderer/labels/pl';
 import { TASK_GRID_LABELS_PL } from '@controls/task-grid/labels/pl';
@@ -37,7 +37,7 @@ import { ERROR_STATE_LABELS_PL } from '@ui/error-state/labels/pl';
 import { LOADING_BOUNDARY_LABELS_PL } from '@ui/loading-boundary/labels/pl';
 import { RUNTIME_EXECUTE_ERROR_LABELS_PL } from '@controls/runtime-host/adapters/execute-error/labels/pl';
 import { NOTIFICATION_MESSAGE_BAR_LABELS_PL } from '@ui/notifications/message-bar/labels/pl';
-import { PCF_REACT_ENTRY_LABELS_PL } from '@pcf/entries/root/labels/pl';
+import { PCF_REACT_ENTRY_LABELS_PL } from '@pcf/entries/base/labels/pl';
 import type { Labels } from '..';
 
 /** The Polish strings of every base-controls component. */
@@ -62,7 +62,7 @@ export const POLISH_LABELS: Labels = {
     ...FILTER_OPERATORS_LABELS_PL,
     ...GRID_FILTERING_LABELS_PL,
     ...GRID_GROUPING_LABELS_PL,
-    ...PCF_HOST_DATASET_LABELS_PL,
+    ...POWER_APPS_DATASET_LABELS_PL,
     ...GRID_SORTING_LABELS_PL,
     ...NESTED_CONTROL_RENDERER_LABELS_PL,
     ...TASK_GRID_LABELS_PL,

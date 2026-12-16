@@ -7,12 +7,12 @@ Every control runs inside Power Apps as a PCF (Power Apps Component Framework) c
 ```ts
 import {
     PcfApp, IPcfAppProps, PcfReactEntry, IPcfReactEntryInputs, IPcfReactEntryParameters, IPcfReactEntryProps, PcfUnavailable, createPcfFrame, PcfFrameHost, isNewForm,
-    PcfHostDatasetEntry, IPcfHostDatasetEntryInputs, createPcfHostDatasetFrame, PcfHostDatasetGrid, IPcfHostDatasetGridInputs, IPcfDatasetHost, IPcfHostDatasetEntry, isPcfHostDatasetEntry, getPcfDatasetHost,
-    IPcfHostDatasetGridParameters, getPcfHostDatasetGridParameters, createInlineRibbonModule, IInlineRibbonParameters, IPcfHostDatasetConfig,
-    PcfDatasetControlEntry, IPcfDatasetControlEntryInputs, IPcfDatasetControlEntryParameters, PcfDatasetControl, createPcfDatasetControlFrame,
-    createPcfHarnessMock, createPcfDatasetControlMock, IPcfReactEntryMock,
-    IPcfBindingEntryInputs, IPcfBindingView, IPcfBindingConfig, IPcfBindingScriptParameters,
-    PcfDatasetControlGrid, createPcfDatasetControlGridModules, IPcfDatasetControlGridParameters,
+    PcfBoundDatasetEntry, IPcfBoundDatasetEntryInputs, createPowerAppsDatasetFrame, PcfBoundDatasetGrid, IPcfBoundDatasetGridInputs, IPcfBoundDatasetHost, IPcfBoundDatasetEntry, isPcfBoundDatasetEntry, getPcfBoundDatasetHost,
+    IPcfBoundDatasetGridParameters, getPcfBoundDatasetGridParameters, createInlineRibbonModule, IInlineRibbonParameters, IPcfBoundDatasetConfig,
+    PcfVirtualDatasetEntry, IPcfVirtualDatasetEntryInputs, IPcfVirtualDatasetEntryParameters, PcfVirtualDatasetControl, createPcfVirtualDatasetFrame,
+    createPcfHarnessMock, createPcfVirtualDatasetMock, IPcfReactEntryMock,
+    IPcfDatasetEntryInputs, IPcfDatasetView, IPcfVirtualDatasetConfig, IPcfDatasetScriptParameters,
+    PcfDatasetGrid, createPcfDatasetGridModules, IPcfDatasetGridParameters,
     PcfXrmFormEntry, IPcfXrmFormEntryInputs, IPcfXrmFormEntryRenderProps, IFormConfig, ISaveResponse,
     App, IAppProps, PcfContextProvider, PcfHostContextProvider, createPcfContext, usePcfContext, IPcfContext, IControl, LabelsProvider,
 } from '@talxis/base-controls'
@@ -20,12 +20,14 @@ import {
 
 ## Which entry
 
+A dataset PCF is *virtual* (it brings its own views in a JSON binding: `PcfVirtualDataset…`) or *bound* (it shows the view its host hands it: `PcfBoundDataset…`). `PcfDataset…` names serve both, `PowerAppsDataset…` names only bound PCFs in Power Apps.
+
 | The PCF shows | Use | The class |
 |---|---|---|
 | Your own UI, drawn straight into the host's container | `PcfReactEntry` with `{ onRender }` | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 | Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ frame: { component, title } }` | `class X extends PcfReactEntry<IInputs>` |
-| The host's view (subgrid, home page) as the library's grid | `createPcfHostDatasetFrame(key, onRenderControl)` + `PcfHostDatasetEntry` + `getPcfHostDatasetGridParameters` | `class X extends PcfHostDatasetEntry<IInputs>` |
-| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfDatasetControlEntry` with `{ onRenderControl }`, or `{ frame: { component: createPcfDatasetControlFrame(key, onRenderControl) } }` | `class X extends PcfDatasetControlEntry<IInputs>` |
+| The host's view (subgrid, home page) as the library's grid | `createPowerAppsDatasetFrame(key, onRenderControl)` + `PcfBoundDatasetEntry` + `getPcfBoundDatasetGridParameters` | `class X extends PcfBoundDatasetEntry<IInputs>` |
+| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfVirtualDatasetEntry` with `{ onRenderControl }`, or `{ frame: { component: createPcfVirtualDatasetFrame(key, onRenderControl) } }` | `class X extends PcfVirtualDatasetEntry<IInputs>` |
 | A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
 | One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) as the content | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 
@@ -107,9 +109,9 @@ What `children` throw while rendering shows as an `ErrorMessageBar` with *Detail
 | `isUnavailable(context)` | `=> boolean` | While it returns `true`, `PcfUnavailable` (*Save the record to see this data.*, `pcfReactEntry.unavailable`) is drawn instead of the content, and no frame loads |
 | `components` | `IPcfReactEntryComponents { error?, unavailable? }` | `error`: the slots of the `ErrorMessageBar` that draws what the content throws, in place and inside the frame; `unavailable`: the slots of the `NotificationMessageBar` that draws the message |
 | `mock` | `IPcfReactEntryMock { onInit?, onUpdateView? }` | Stands in for the host; `createPcfHarnessMock` does nothing on a page that has `Xrm` |
-| `isNewForm(context)` | `=> boolean` | True on a record form whose record is not saved yet; both binding entries use it unless given their own `isUnavailable` |
+| `isNewForm(context)` | `=> boolean` | True on a record form whose record is not saved yet; both dataset entries use it unless given their own `isUnavailable` |
 | `getContentProps(context)` | protected, returns `Omit<TProps, keyof IPcfReactEntryProps>` | Override to hand the content more props, such as callbacks |
-| `getHeight(context)` | protected, returns `string \| undefined` | The `Height` input; override to default it. `PcfHostDatasetEntry` returns `'100%'` on a home page when it is unset |
+| `getHeight(context)` | protected, returns `string \| undefined` | The `Height` input; override to default it. `PcfBoundDatasetEntry` returns `'100%'` on a home page when it is unset |
 | `IPcfReactEntryInputs` | `{ Height?: StringProperty }` | Optional. `'400px'` sets the content's height; `'100%'` fills the form section; unset follows the content's height |
 | `createPcfFrame(key, Content)` | `<TProps extends IPcfReactEntryProps>(string, ComponentType<TProps>) => PcfFrameHost<TProps>` | Call at module level; `key` unique in the bundle. Draws `Content` under `PcfApp` in a same-origin iframe; copies the page's `window.Xrm` into the frame before its scripts run |
 
@@ -126,37 +128,38 @@ Fields the subclass can read: `this.context`, `this.container`, `this.state`.
 
 A field control calls `onNotifyOutputChanged` only when the output differs from the input it was handed; `null` and `''` are reported as `undefined`. It sizes itself from `context.mode.allocatedHeight`/`allocatedWidth` (`-1` = unset).
 
-### Binding entries: manifest properties
+### Dataset entries: manifest properties
 
 Property names are exact; the entries read them by name. `of-type` in brackets.
 
 | Property | Entries | Type | Read as |
 |---|---|---|---|
-| `Height` | all | `SingleLine.Text` | Frame height, `'100%'` fills the section; a host data-set PCF on a home page fills it when unset |
+| `Height` | all | `SingleLine.Text` | Frame height, `'100%'` fills the section; a bound PCF on a home page fills it when unset |
 | `EntityMetadata` | both dataset entries | `Multiple` | JSON entity metadata laid over the provider's (`DeepPartial<Xrm.Metadata.EntityMetadata>`) |
 | `Translations` | both dataset entries | `Multiple` | JSON `{ "<key>": { "<lcid>": "text" } }` for `{{t 'key'}}` markers |
 | `ClientApiWebresourceName`, `ClientApiFunctionName` | both dataset entries | `SingleLine.Text` | The config script (below); the function needs the web resource |
-| `Views` | dataset control | `Multiple` | JSON `IPcfBindingView[]` |
-| `DataProvider` | dataset control | `Enum` `Memory` \| `FetchXml` | Provider of every view; `Memory` when unset |
-| `EnablePagination`, `EnablePageSizeSwitcher`, `EnableRecordCount` | host data-set | `TwoOptions` | The view's starting `parameters` for the footer; on unless `false` |
-| `Dataset` | host data-set | `<data-set>` | The host's view: its FetchXML, columns, sorting, paging, selection and commands |
-| `CommandRecords` | host data-set | `<data-set>`, optional | Same table in a view without filters, so host commands work on rows outside the host's page |
-| `Columns` | host data-set | `Multiple` | JSON array of columns (`IColumn` fields, `name` required) laid over the host's columns by `name`; new names are appended |
-| `EnableEditing`, `EnableAutoSave`, `EnableSorting`, `EnableFiltering`, `EnableNavigation`, `EnableOptionSetColors`, `EnableZebra`, `EnableGrouping`, `EnableGroupedColumnsPinning`, `EnableAggregation`, `EnableCellRangeSelection`, `EnableClipboard`, `EnableFillHandle` | dataset grid | `Enum` `true` \| `false` | Grid flags (`IPcfHostDatasetGridInputs`); unset keeps the grid's default. `EnableFillHandle` turns cell range selection on too; the handle shows only with `EnableEditing` |
-| `SelectableRows` | dataset grid | `Enum` `none` \| `single` \| `multiple` | Row selection; `single` when unset |
-| `RowHeight`, `DefaultExpandedGroupLevel` | dataset grid | `Whole.None` | |
-| `GroupingType` | dataset grid | `Enum` `nested` \| `flat` | |
-| `LicenseKey` | dataset grid | `Multiple` | AG Grid Enterprise key; a views PCF sets `licenseKey` in a view's `control.parameters` |
-| `InlineRibbonButtonIds` | dataset grid | `SingleLine.Text` | Comma-separated host `commandButtonId`s drawn in each highlighted row |
-| `GridColumns` | dataset grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
+| `Views` | virtual | `Multiple` | JSON `IPcfDatasetView[]` |
+| `DataProvider` | virtual | `Enum` `Memory` \| `FetchXml` | Provider of every view; `Memory` when unset |
+| `EnableEditColumns` | bound | `Enum` `true` \| `false` | The view's starting `parameters.enableEditColumns`; off when unset. For subgrids: a home page in Power Apps has its own column editor |
+| `EnablePagination`, `EnablePageSizeSwitcher`, `EnableRecordCount` | bound | `Enum` `true` \| `false` | The view's starting `parameters` for the footer; on unless `false` |
+| `Dataset` | bound | `<data-set>` | The host's view: its FetchXML, columns, sorting, paging, selection and commands |
+| `CommandRecords` | bound | `<data-set>`, optional | Same table in a view without filters, so host commands work on rows outside the host's page |
+| `Columns` | bound | `Multiple` | JSON array of columns (`IColumn` fields, `name` required) laid over the host's columns by `name`; new names are appended |
+| `EnableEditing`, `EnableAutoSave`, `EnableSorting`, `EnableFiltering`, `EnableNavigation`, `EnableOptionSetColors`, `EnableZebra`, `EnableGrouping`, `EnableGroupedColumnsPinning`, `EnableAggregation`, `EnableCellRangeSelection`, `EnableClipboard`, `EnableFillHandle` | bound grid | `Enum` `true` \| `false` | Grid flags (`IPcfBoundDatasetGridInputs`); unset keeps the grid's default. `EnableFillHandle` turns cell range selection on too; the handle shows only with `EnableEditing` |
+| `SelectableRows` | bound grid | `Enum` `none` \| `single` \| `multiple` | Row selection; `multiple` when unset |
+| `RowHeight`, `DefaultExpandedGroupLevel` | bound grid | `Whole.None` | |
+| `GroupingType` | bound grid | `Enum` `nested` \| `flat` | |
+| `LicenseKey` | bound grid | `Multiple` | AG Grid Enterprise key; a virtual PCF sets `licenseKey` in a view's `control.parameters` |
+| `InlineRibbonButtonIds` | bound grid | `SingleLine.Text` | Comma-separated host `commandButtonId`s drawn in each highlighted row |
+| `GridColumns` | bound grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
 
-A `PcfDatasetControlEntry` PCF also needs one `usage="bound"` property (the host requires it); the entry does not read it.
+A `PcfVirtualDatasetEntry` PCF also needs one `usage="bound"` property (the host requires it); the entry does not read it.
 
 ### Views, grid setup and translations
 
-`IPcfBindingView` (the `Views` JSON): `{ id, name, group?: { id, name }, dataSource: string /*FetchXML*/ | IRawRecord[] /*Memory*/, columns?: Partial<IColumn>[] /*name required*/, grouping?: { type: 'nested' | 'flat' }, data?, control?: { name?: string, parameters?: IPcfDatasetControlGridParameters }, parameters?: IDatasetControlViewParameters }`. `parameters` picks the parts drawn around the records while the view is open (`enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount`), each hidden unless `true`. With the first four off no header is drawn. The last three are independent: moving between pages (`Pagination`), changing the page size (`PageSizeSwitcher` with `enablePageSizeChange`), seeing the total (`enableRecordCount`); the record range shows as plain text when only the total is on, and with all three off no footer is drawn; a script may change it like `control`, and a user view saves it with its columns. A host data-set view gets its starting `parameters` from the host: the `EnablePagination`/`EnablePageSizeSwitcher`/`EnableRecordCount` bindings in Power Apps, the subgrid's bindings and `cds-data-set-options` in the Portal, whose header and footer follow it.
+`IPcfDatasetView` (the `Views` JSON): `{ id, name, group?: { id, name }, dataSource: string /*FetchXML*/ | IRawRecord[] /*Memory*/, columns?: Partial<IColumn>[] /*name required*/, grouping?: { type: 'nested' | 'flat' }, data?, control?: { name?: string, parameters?: IPcfDatasetGridParameters }, parameters?: IDatasetControlViewParameters }`. `parameters` picks the parts drawn around the records while the view is open (`enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount`), laid over the PCF's defaults: `enableViewSwitcher` and `enableEditColumns` are off when unset, the rest on. `PcfBoundDatasetEntry` in Power Apps draws only `enableEditColumns` and the three footer parts; Edit columns is turned on by the `EnableEditColumns` property or a script (`config.view.parameters.enableEditColumns = true`), and the user's columns stay for the session while the host's query is the same. Sorting or filtering by a related entity added there is not passed to the host. With the first four off no header is drawn. The last three are independent: moving between pages (`Pagination`), changing the page size (`PageSizeSwitcher` with `enablePageSizeChange`), seeing the total (`enableRecordCount`); the record range shows as plain text when only the total is on, and with all three off no footer is drawn; a script may change it like `control`, and a user view saves it with its columns. A bound PCF's view gets its starting `parameters` from the host: the `EnablePagination`/`EnablePageSizeSwitcher`/`EnableRecordCount` bindings in Power Apps, the subgrid's bindings and `cds-data-set-options` in the Portal, whose header and footer follow it.
 
-`IPcfDatasetControlGridParameters` (a view's `control.parameters`, read when the view opens): `licenseKey`, `rowHeight`, `enableEditing`, `enableAutoSave`, `enableSorting` (on unless `false`), `enableFiltering` (on unless `false`), `cellRangeSelection` (`{}` turns it on; `{ handle: { mode: 'fill' } }` adds the fill handle), `clipboard` (`{}` turns it on), `grouping` (`{}` turns it on), `aggregation` (`{}` turns it on), `enableZebra`, `enableNavigation`, `enableOptionSetColors`, `selectableRows`, `colDefs`. The dataset grid adds `inlineRibbon: { commandButtonIds, columnName? }`, drawn by `createInlineRibbonModule({ commandButtonIds, columnName?, getRecordCommands })`. `createPcfDatasetControlGridModules(parameters)` builds the module list; `PcfDatasetControlGrid` draws a `Grid.ServerSide` keyed by view, with `stateKey='grid'`, and takes `modules?: IGridModule[]` in place of that list. `PcfHostDatasetGrid` is `PcfDatasetControlGrid` with the inline ribbon added.
+`IPcfDatasetGridParameters` (a view's `control.parameters`, read when the view opens): `licenseKey`, `rowHeight`, `enableEditing`, `enableAutoSave`, `enableSorting` (on unless `false`), `enableFiltering` (on unless `false`), `cellRangeSelection` (`{}` turns it on; `{ handle: { mode: 'fill' } }` adds the fill handle), `clipboard` (`{}` turns it on), `grouping` and `aggregation` (`{}` lets the user group and total, `{ enableUserGrouping: false }` / `{ enableUserAggregation: false }` adds the module without its menu; left out, only what the view's columns set is drawn), `enableZebra`, `enableNavigation`, `enableOptionSetColors`, `selectableRows` (`multiple` when unset), `colDefs`. The dataset grid adds `inlineRibbon: { commandButtonIds, columnName? }`, drawn by `createInlineRibbonModule({ commandButtonIds, columnName?, getRecordCommands })`. `createPcfDatasetGridModules(parameters, columns)` builds the module list from them and the provider's columns: grouping and totals are added when their object is there or a column is grouped or totalled; `PcfDatasetGrid` draws a `Grid.ServerSide` keyed by view, with `stateKey='grid'`, and takes `modules?: IGridModule[]` in place of that list. `PcfBoundDatasetGrid` is `PcfDatasetGrid` with the inline ribbon added.
 
 Strings in views, columns and `EntityMetadata` may hold:
 - `{{t 'key'}}` or `{{t 'key' name: 'value'}}`: the `Translations` text for the user's LCID, else 1033, else the first; a missing key warns once and shows the key.
@@ -164,7 +167,7 @@ Strings in views, columns and `EntityMetadata` may hold:
 
 ### The config script
 
-When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfBindingScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfBindingConfig { views, metadata }` (`PcfDatasetControlEntry`) or `IPcfHostDatasetConfig { view: { id, name, columns, grouping, control, data, parameters }, metadata }` (`PcfHostDatasetEntry`; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks to its parts straight away, such as `datasetControl.ribbon.hooks.commands.add(…)` (`dataset-control.md`).
+When `ClientApiFunctionName` is set, every mount calls `Xrm.Utility.executeFunction(ClientApiWebresourceName, ClientApiFunctionName, [parameters])` and waits until the function calls `setConfig`. `parameters`: `IPcfDatasetScriptParameters { datasetControl, controlId?, config, setConfig }`. `config` is `IPcfVirtualDatasetConfig { views, metadata }` (`PcfVirtualDatasetEntry`) or `IPcfBoundDatasetConfig { view: { id, name, columns, grouping, control, data, parameters }, metadata }` (`PcfBoundDatasetEntry`; `id` and `name` stay the host's). On the first mount it is what the bindings say; later it is the config last set, with markers untranslated. `datasetControl` is the runtime being mounted, before it has a provider: add hooks to its parts straight away, such as `datasetControl.ribbon.hooks.commands.add(…)` (`dataset-control.md`).
 
 ### `PcfXrmFormEntry`
 
@@ -233,48 +236,48 @@ export class Deals extends PcfReactEntry<IInputs> {
 
 **To ship the grid over the host's view (subgrid or home page):**
 ```tsx
-import { createPcfHostDatasetFrame, getPcfHostDatasetGridParameters, IPcfHostDatasetEntryInputs, IPcfHostDatasetGridInputs, PcfHostDatasetEntry, PcfHostDatasetGrid } from '@talxis/base-controls'
+import { createPowerAppsDatasetFrame, getPcfBoundDatasetGridParameters, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid } from '@talxis/base-controls'
 
-const Frame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />)
+const Frame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
 
 //the manifest declares these property names
-type IInputs = IPcfHostDatasetEntryInputs & IPcfHostDatasetGridInputs
+type IInputs = IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs
 
-export class Grid extends PcfHostDatasetEntry<IInputs> {
+export class Grid extends PcfBoundDatasetEntry<IInputs> {
     constructor() {
         super({
             frame: { component: Frame },
             //the grid's parameters from its bindings; Power Apps has no Save for its edits
-            onConfigureControl: context => ({ parameters: { ...getPcfHostDatasetGridParameters(context.parameters), enableAutoSave: true } }),
+            onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters), enableAutoSave: true } }),
         })
     }
 }
 ```
 The host keeps drawing its own view switcher, search, column editing and command bar; the PCF draws the grid and the footer and follows the host's query. `onConfigureControl` returns the view's `control` (`{ name?, parameters }`) before the client API script changes it; the host's commands take at most 1,000 selected records.
 
-Pass `onRenderControl: props => <PcfHostDatasetGrid {...props} />` instead of `frame` to draw in place. A host with its own dataset control, such as the Portal, sets `datasetHost: IPcfDatasetHost` (`{ datasetControl, getRecordCommands }`) on the PCF's context; `getPcfDatasetHost(context)` reads it. Before a view opens, the host calls the entry's `loadView(context, hostView)` (`IPcfHostDatasetEntry`, checked with `isPcfHostDatasetEntry`), which runs the client API script from `onConfigureControl` exactly as in Power Apps; the host opens the view it returns. With a host the entry builds no bridge, and draws `onRenderControl` on `datasetHost.datasetControl`.
+Pass `onRenderControl: props => <PcfBoundDatasetGrid {...props} />` instead of `frame` to draw in place. A host with its own dataset control, such as the Portal, sets `datasetHost: IPcfBoundDatasetHost` (`{ datasetControl, getRecordCommands }`) on the PCF's context; `getPcfBoundDatasetHost(context)` reads it. Before a view opens, the host calls the entry's `loadView(context, hostView)` (`IPcfBoundDatasetEntry`, checked with `isPcfBoundDatasetEntry`), which runs the client API script from `onConfigureControl` exactly as in Power Apps; the host opens the view it returns. With a host the entry builds no bridge, and draws `onRenderControl` on `datasetHost.datasetControl`.
 
 `onSetup: datasetControl => …` is called on every mount before the control loads, so it has no provider or view yet. It goes where the control is drawn: to the frame function, or to the entry beside `onRenderControl`. A React component, such as a cell renderer, has to come from the frame file: the page has its own copy of React, so one from `index.ts` fails with "Invalid hook call".
 ```tsx
 //addRenderers sets column.cellRenderer through grid.columns.hooks.definitions
-const Frame = createPcfHostDatasetFrame('grid', props => <PcfHostDatasetGrid {...props} />, {
+const Frame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />, {
     onSetup: datasetControl => datasetControl.controls.observe('grid', addRenderers),
 })
 ```
-`createPcfDatasetControlFrame` takes the same third argument. It is never called with a host's own dataset control.
+`createPcfVirtualDatasetFrame` takes the same third argument. It is never called with a host's own dataset control.
 
 **To ship views from JSON with their own header:**
 ```tsx
-import { IPcfDatasetControlEntryInputs, PcfDatasetControlEntry, PcfDatasetControlGrid } from '@talxis/base-controls'
+import { IPcfVirtualDatasetEntryInputs, PcfVirtualDatasetEntry, PcfDatasetGrid } from '@talxis/base-controls'
 
-export class Views extends PcfDatasetControlEntry<IPcfDatasetControlEntryInputs> {
+export class Views extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryInputs> {
     constructor() {
         //draws the control inside the dataset control's body
-        super({ onRenderControl: () => <PcfDatasetControlGrid /> })
+        super({ onRenderControl: () => <PcfDatasetGrid /> })
     }
 }
 ```
-In an iframe: `super({ frame: { component: createPcfDatasetControlFrame('views', onRenderControl) } })` with the frame made at module level. `onConfigureViews: views => views.map(…)` returns the views from the ones in `Views`, before the script changes them, such as to give each a default `control.parameters.licenseKey`; a view the script adds does not go through it. `onSetup` goes where the control is drawn, as for the host's view. `isUnavailable` and `components` work as on `PcfReactEntry`; `PcfUnavailable` shows on a new form by default.
+In an iframe: `super({ frame: { component: createPcfVirtualDatasetFrame('views', onRenderControl) } })` with the frame made at module level. `onConfigureViews: views => views.map(…)` returns the views from the ones in `Views`, before the script changes them, such as to give each a default `control.parameters.licenseKey`; a view the script adds does not go through it. `onSetup` goes where the control is drawn, as for the host's view. `isUnavailable` and `components` work as on `PcfReactEntry`; `PcfUnavailable` shows on a new form by default.
 `Views` binding:
 ```json
 [{ "id": "open", "name": "{{t 'deals.open'}}",
@@ -287,7 +290,7 @@ In an iframe: `super({ frame: { component: createPcfDatasetControlFrame('views',
 
 **To change the views from a script before they load** (web resource named in `ClientApiWebresourceName`, function in `ClientApiFunctionName`):
 ```ts
-export const configureDeals = (parameters: IPcfBindingScriptParameters<IPcfBindingConfig>) => {
+export const configureDeals = (parameters: IPcfDatasetScriptParameters<IPcfVirtualDatasetConfig>) => {
     parameters.setConfig({
         ...parameters.config,
         views: parameters.config.views?.map(view => ({ ...view, control: { name: 'grid', parameters: { ...view.control?.parameters, enableEditing: true } } })),
@@ -295,15 +298,15 @@ export const configureDeals = (parameters: IPcfBindingScriptParameters<IPcfBindi
 }
 ```
 
-**To run a dataset control PCF in the PCF test harness** (`npm start`):
+**To run a virtual dataset PCF in the PCF test harness** (`npm start`):
 ```tsx
-import { createPcfDatasetControlMock, PcfDatasetControlEntry, PcfDatasetControlGrid } from '@talxis/base-controls'
+import { createPcfVirtualDatasetMock, PcfVirtualDatasetEntry, PcfDatasetGrid } from '@talxis/base-controls'
 import { loadDemoConfig } from './local-dev/demo'
 
-export class Views extends PcfDatasetControlEntry<IInputs> {
+export class Views extends PcfVirtualDatasetEntry<IInputs> {
     constructor() {
         //the demo views reach the bundle only through this import
-        super({ onRenderControl: () => <PcfDatasetControlGrid />, mock: createPcfDatasetControlMock({ onLoadConfig: loadDemoConfig }) })
+        super({ onRenderControl: () => <PcfDatasetGrid />, mock: createPcfVirtualDatasetMock({ onLoadConfig: loadDemoConfig }) })
     }
 }
 ```
@@ -354,7 +357,7 @@ The config function, in the web resource: `export const config = ({ setConfig })
 - **A field control reports nothing.** It writes only a value that differs from its input, on blur for text, number, date and duration fields.
 - **State lost on reopen.** Keep the `state` dictionary from `init`, unmount React first, then `context.mode.setControlState(state)` in `destroy`; `PcfReactEntry` does this. Power Apps keeps it for the session only.
 - **Strings stay English.** The resx files must exist, be listed in the manifest and hold the label keys.
-- **Two spellings of the web resource property**: the binding entries read `ClientApiWebresourceName`, `PcfXrmFormEntry` reads `ClientApiWebResourceName`. Name the manifest property to match the entry.
+- **Two spellings of the web resource property**: the dataset entries read `ClientApiWebresourceName`, `PcfXrmFormEntry` reads `ClientApiWebResourceName`. Name the manifest property to match the entry.
 - **`Xrm.Utility.executeFunction` is not in the documented Dataverse client API.** The config scripts (both dataset entries and `PcfXrmFormEntry`) need a host that provides it.
 - **`ClientApiFunctionName` without `ClientApiWebresourceName`** throws *The "ClientApiWebresourceName" parameter is required…*; a script that never calls `setConfig` leaves the control loading.
 - **Field binding with `DataProvider` `Memory`**: `EntityMetadata` must hold at least `PrimaryIdAttribute`, and each view's `dataSource` is the records array.
