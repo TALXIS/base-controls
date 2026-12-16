@@ -65,7 +65,7 @@ export class MapRuntime extends Runtime<IMapModuleMap, IMap> implements IMap {
 
     protected async onInit(): Promise<void> {
         if (!this.modules.find('library')) {
-            throw new Error('Map needs a library module: use GoogleMap or LeafletMap, or give a library module of your own and draw its map as a child.');
+            throw new Error('Map needs a library module: use Map.GoogleMaps.Root or Map.Leaflet.Root, or give a library module of your own and draw its map as a child.');
         }
         await this._getProps().onLoad?.(this);
     }

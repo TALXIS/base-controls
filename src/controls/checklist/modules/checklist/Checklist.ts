@@ -16,7 +16,7 @@ export interface IChecklistFieldMapping {
 
 declare module "@controls/grid/interfaces" {
     interface IGridModuleMap {
-        /** The checklist, in a grid the `CheckList` draws. */
+        /** The checklist, in a grid the `Checklist` draws. */
         checklist: IChecklist;
     }
 }
@@ -61,7 +61,7 @@ export class Checklist implements IChecklist {
     private _warnWhenUnsorted(): void {
         const sorting = this._grid.provider.getSorting();
         if (sorting.length !== 1 || sorting[0].name !== this._fieldMapping.stackRank || sorting[0].sortDirection !== 0) {
-            console.warn(`CheckList: the provider is not sorted by '${this._fieldMapping.stackRank}', so the items show out of order. Call sortChecklistProvider before it loads.`);
+            console.warn(`Checklist: the provider is not sorted by '${this._fieldMapping.stackRank}', so the items show out of order. Call sortChecklistProvider before it loads.`);
         }
     }
 

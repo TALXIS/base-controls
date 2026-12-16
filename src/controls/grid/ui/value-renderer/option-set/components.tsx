@@ -6,7 +6,7 @@ export interface IOptionSetComponents {
     /** What the options are drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     /** One option; defaults to `Grid.Ui.ValueRenderer.OptionSet.Option`. */
-    onRenderOption: (props: IOptionSetOptionRenderProps) => JSX.Element;
+    onRenderOption: (props: IOptionSetOptionRenderProps) => JSX.Element | null;
 }
 
 /** The defaults for {@link IOptionSetComponents}. */

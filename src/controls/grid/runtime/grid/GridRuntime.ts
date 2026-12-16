@@ -248,7 +248,7 @@ export class GridRuntime extends Runtime<IGridModuleMap, IGrid> implements IGrid
 
     protected async onInit(): Promise<void> {
         if (!this.modules.find('rowModel')) {
-            throw new Error('The grid needs a row model module: render ClientSideGrid or ServerSideGrid, or add createClientSideRowModelModule() to modules.');
+            throw new Error('The grid needs a row model module: render Grid.ClientSide or Grid.ServerSide, or add createClientSideRowModelModule() to modules.');
         }
         //before AG Grid is constructed, which the host renders once the grid is ready
         ModuleRegistry.registerModules([...RUNTIME_AG_GRID_MODULES, ...this.getModules().flatMap(module => module.agGridModules ?? [])]);

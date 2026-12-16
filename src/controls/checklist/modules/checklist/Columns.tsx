@@ -118,7 +118,7 @@ export class Columns {
         const columnsMap = this._grid.provider.getColumnsMap();
         for (const [field, columnName] of Object.entries(this._checklist.getFieldMapping())) {
             if (!columnsMap[columnName]) {
-                throw new Error(`CheckList field mapping points "${field}" at column "${columnName}", which the data provider does not have. Available columns: ${Object.keys(columnsMap).join(', ')}.`);
+                throw new Error(`Checklist field mapping points "${field}" at column "${columnName}", which the data provider does not have. Available columns: ${Object.keys(columnsMap).join(', ')}.`);
             }
         }
     }

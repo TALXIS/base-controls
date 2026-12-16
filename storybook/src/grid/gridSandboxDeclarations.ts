@@ -2504,7 +2504,7 @@ interface IGridUiValueRendererOptionSetComponents {
     /** What the options are drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     /** One option. */
-    onRenderOption: (props: IOptionSetRendererOptionRenderProps) => JSX.Element;
+    onRenderOption: (props: IOptionSetRendererOptionRenderProps) => JSX.Element | null;
 }
 /** What an option renderer is handed. */
 interface IOptionSetRendererOptionRenderProps {
@@ -6661,7 +6661,7 @@ interface IGridUiValueRendererOptionSetComponents2 {
     /** What the options are drawn in. */
     onRender: (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element | null;
     /** One option; defaults to \`Grid.Ui.ValueRenderer.OptionSet.Option\`. */
-    onRenderOption: (props: IGridUiValueRendererOptionSetOptionRenderProps) => JSX.Element;
+    onRenderOption: (props: IGridUiValueRendererOptionSetOptionRenderProps) => JSX.Element | null;
 }
 
 /** What the affix icon slot is handed. */
