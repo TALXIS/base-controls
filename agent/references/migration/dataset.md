@@ -75,8 +75,8 @@ updateView(context) {
 import { createPowerAppsDatasetFrame, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
 const GridFrame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
 export class Grid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
-    //licence key: add `licenseKey: KEY` beside enableAutoSave
-    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
+    //licence key: add `licenseKey: KEY` before the grid's parameters
+    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters) } }) }) }
 }
 ```
 Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Grid column JSON is `GridColumns`, `Columns` stays the `IColumn` overlay. `EnableQuickFind`, `EnableCommandBar`, `HomePageGridClientApiRibbonButtonId`, `RibbonGroupingDataset` are not read (the host draws its own header). `EnableEditColumns` shows Edit columns above the grid, for subgrids; off when unset. The footer follows the `Enum`s `EnablePagination` (moving between pages), `EnablePageSizeSwitcher` (changing the page size) and `EnableRecordCount` (the total), each on when unbound; with all three off there is no footer. With `Height` empty the control fills a home page. A `ClientApiFunctionName` script now receives `{ datasetControl, controlId, config, setConfig }` (not `{ dataset }`) and must call `setConfig`, or the control stays loading. For JSON/memory data (`VirtualDatasetAdapter`, `Data` + `EntityMetadata`) extend `PcfVirtualDatasetEntry` with a `Views` binding (`pcf.md`).

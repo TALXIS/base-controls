@@ -14,7 +14,7 @@ export interface IPcfDatasetGridParameters {
     licenseKey?: string;
     rowHeight?: number;
     enableEditing?: boolean;
-    /** Saves each edited record as soon as its value changes. */
+    /** Saves each edited record as soon as its value changes; on when unset. */
     enableAutoSave?: boolean;
     enableSorting?: boolean;
     enableFiltering?: boolean;
@@ -42,7 +42,7 @@ export interface IPcfDatasetGridProps {
 const DEFAULT_GRID_PARAMETERS: IPcfDatasetGridParameters = {
     rowHeight: 42,
     enableEditing: false,
-    enableAutoSave: false,
+    enableAutoSave: true,
     enableSorting: true,
     enableFiltering: true,
     enableZebra: true,

@@ -195,7 +195,7 @@ export class VirtualGrid extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryI
 }
 const GridFrame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
 export class HostGrid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
-    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters), enableAutoSave: true } }) }) }
+    constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters) } }) }) }
 }
 ```
 Watch: the manifest changes. Virtual: `Data` + `Columns` → `Views` JSON `[{ id, name, dataSource, columns, parameters }]` plus a `DataProvider` enum (`Memory`, `FetchXml`); a view's `parameters` (`enableViewSwitcher`, `enableQuickFind`, `enableCommandBar`, `enableEditColumns`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount`) pick the parts drawn around it, and all but `enableViewSwitcher` and `enableEditColumns` are on when unset. Dataset: the data-set property `Grid` → `Dataset`; the footer follows the `Enum`s `EnablePagination`, `EnablePageSizeSwitcher`, `EnableRecordCount` (on when unbound). `onInitialize` → the config script (`ClientApiFunctionName`, `setConfig`). Property names and types: `pcf.md`, "Binding entries: manifest properties".
