@@ -1,6 +1,6 @@
 import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text, Toggle } from '@fluentui/react'
-import { createAggregationModule, createCellRangeSelectionModule, createClipboardModule, createEditingModule, createGroupingModule, DatasetControl, Grid, IGridModule, PcfContextProvider } from '@talxis/base-controls'
+import { createAggregationModule, createCellRangeSelectionModule, createClipboardModule, createEditingModule, createGroupingModule, DatasetControl, Grid, IGrid, IGridModule, PcfContextProvider } from '@talxis/base-controls'
 import { createFormatting, DataType, DataTypes, getLocaleFromLanguageId, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult, MemoryDataProvider, Operators } from '@talxis/base-controls/data'
 import { COLUMNS as SCRATCH_COLUMNS, getDataSource as getScratchDataSource, PRIMARY_ID } from './scratchGridData'
 
@@ -108,6 +108,15 @@ const WriteLog = (props: { writes: IWrite[], count: number }) => <div style={{ m
     </div>)}
 </div>
 
+const enableOneClickEdit = (grid: IGrid) => {
+    grid.columns.hooks.definitions.add(columnDefs => {
+        for (const colDef of columnDefs.filter(({ colId }) => COLUMNS.some(column => column.name === colId))) {
+            //grouping turns it off on the column the rows are grouped by
+            colDef.context = { oneClickEdit: true, ...colDef.context }
+        }
+    })
+}
+
 const createModules = (enableAutoSave: boolean): IGridModule[] => [
     createEditingModule({ enableAutoSave }),
     createClipboardModule(),
@@ -155,7 +164,7 @@ const FillGrid = (props: { culture: string, enableAutoSave: boolean, groupBy: st
         <WriteLog writes={writes.slice(0, LOG_SIZE)} count={writes.length} />
         <DatasetControl.Root height='100%' onLoad={async () => ({ provider })}>
             <DatasetControl.Body>
-                <Grid.ClientSide modules={modules} height='100%' enableNavigation enableOptionSetColors />
+                <Grid.ClientSide modules={modules} onSetup={enableOneClickEdit} height='100%' enableNavigation enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl.Root>
     </PcfContextProvider>

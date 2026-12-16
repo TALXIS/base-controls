@@ -18,6 +18,8 @@ import { SELECTION_COLUMN_KEY } from "../row-selection/constants";
 import { SaveSelectionCell } from "./adapters/record-save-selection-cell/SaveSelectionCell";
 import { SaveIndicatorCell } from "./adapters/record-save-indicator-cell/SaveIndicatorCell";
 import { FieldEditor } from "./adapters/cell/field-editor/FieldEditor";
+import { InCellEditor } from "./adapters/cell/in-cell-editor/InCellEditor";
+import type { GridMouseEventSuppressor } from "../../runtime/columns";
 import { getColumnContext } from "../../runtime/columns/colDef";
 import { getRowNode } from "../../adapters/row/getRowNode";
 import { GRID_LABELS } from "../../labels";
@@ -59,7 +61,7 @@ export interface IEditing {
     readonly locks: ILocks;
     /** Whether the user is editing this cell, counting an editor from the moment it is drawn. */
     isBeingEdited(cell: ICell): boolean;
-    /** Whether an editor may be opened over this cell. */
+    /** Whether this cell's value may be changed. */
     isEditorAvailable(record: IRecord | undefined, colDef: ColDef<IRecord>): boolean;
     /** The user stepped into what this cell draws. */
     start(cell: ICell): void;
@@ -121,10 +123,6 @@ export class Editing implements IEditing {
     }
 
     public isEditorAvailable(record: IRecord | undefined, colDef: ColDef<IRecord>): boolean {
-        //a one-click column takes input where its cell stands
-        if (this._isOneClickEdit(colDef)) {
-            return false;
-        }
         return !!record && !this.locks.isCellLocked(record, colDef.colId!);
     }
 
@@ -159,6 +157,7 @@ export class Editing implements IEditing {
         columns.hooks.definitions.add(this._onColumnDefinitions, GRID_MODULE_PRIORITY.editing);
         //after row selection has added its checkbox column
         columns.hooks.definitions.add(this._onSelectionColumnDefinitions, GRID_MODULE_PRIORITY.editingSelectionColumn);
+        columns.addMouseEventSuppressor(this._isOneClickCellDoubleClick);
         columns.headers.hooks.adornments.add(this._onColumnHeaderAdornments, GRID_MODULE_PRIORITY.editing);
         this._grid.hooks.agGridOptions.add(result => {
             //AG Grid hands its own writes, such as a paste, over as `cellEditRequest`
@@ -186,6 +185,8 @@ export class Editing implements IEditing {
                 continue;
             }
             colDef.cellEditor = FieldEditor;
+            //a popup leaves the cell's own control drawn
+            colDef.cellEditorSelector = params => this._isOneClickEdit(params.colDef) ? { component: InCellEditor, popup: true } : undefined;
             colDef.editable = this._hasEditor(column) && ((params: EditableCallbackParams<IRecord>) => this.isEditorAvailable(params.data, params.colDef));
             //AG Grid otherwise hands a filled number over as text
             colDef.useValueParserForImport = false;
@@ -194,6 +195,11 @@ export class Editing implements IEditing {
             }
         }
         columnDefs.unshift(this._getRecordSaveColumnDefinition(), this._getRecordLockColumnDefinition());
+    };
+
+    //AG Grid takes the focus from the control when it cancels an editor
+    private _isOneClickCellDoubleClick: GridMouseEventSuppressor = ({ column, event }) => {
+        return event.type === 'dblclick' && !!column && this._isOneClickEdit(column.getColDef());
     };
 
     //the checkbox column reports the save in place of the save column
