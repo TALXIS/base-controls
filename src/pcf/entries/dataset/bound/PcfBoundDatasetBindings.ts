@@ -13,7 +13,8 @@ export type PcfBoundDatasetBindingGetter = (name: string) => PcfBoundDatasetBind
 
 export interface IPcfBoundDatasetBindingsParameters {
     getBinding: PcfBoundDatasetBindingGetter;
-    script: IPcfDatasetScript;
+    /** The client API script of the view being loaded. */
+    getScript: () => IPcfDatasetScript;
     /** Which language `{{t 'key'}}` markers are read in. */
     languageId: number;
     /** The control's setup in the view before a script changes it. */
@@ -62,9 +63,9 @@ export class PcfBoundDatasetBindings<TData = unknown> {
 
     /** The translated view to open, from the bindings or the script's last config. */
     public async load(datasetControl: IDatasetControl<TData>, hostView: IPcfBoundDatasetHostView): Promise<IPcfBoundDatasetConfig<TData>> {
-        const { script, getBinding, languageId } = this._parameters;
+        const { getScript, getBinding, languageId } = this._parameters;
         //kept untranslated, so a script sees the markers on every mount
-        const config = await runPcfDatasetScript(script, datasetControl, this._configs.get(hostView.id) ?? this.getConfig(hostView));
+        const config = await runPcfDatasetScript(getScript(), datasetControl, this._configs.get(hostView.id) ?? this.getConfig(hostView));
         this._configs.set(hostView.id, config);
         const translations = createTranslations(getBinding('Translations') as string, languageId);
         return {

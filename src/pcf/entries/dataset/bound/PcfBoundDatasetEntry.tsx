@@ -139,7 +139,7 @@ export class PcfBoundDatasetEntry<IInputs extends IPcfBoundDatasetEntryInputs, T
         this._bindingContext = context;
         return this._binding ??= new PcfBoundDatasetBindings<TData>({
             getBinding: name => (this._bindingContext.parameters as unknown as Record<string, ComponentFramework.PropertyTypes.Property | undefined>)[name]?.raw,
-            script: getPcfDatasetScript(context),
+            getScript: () => getPcfDatasetScript(this._bindingContext),
             languageId: context.userSettings.languageId,
             getControl: () => this._onConfigureControl(this._bindingContext),
         });
