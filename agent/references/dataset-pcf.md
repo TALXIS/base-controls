@@ -56,7 +56,7 @@ A virtual control has none of the `Enable…` properties: each view carries its 
 
 ### What the Portal adds
 
-The Portal merges three sources, the later one winning: the subgrid's bindings on the form (or the list page's), the view's own custom control in `layoutxml`, the URL's `data`. It also reads, beside the table above:
+The Portal merges its sources, the later one winning. On a list page: the Portal's defaults, the view's own custom control in `layoutxml`, the URL's `data`. On a subgrid: the view's own custom control, then the subgrid's bindings on the form. It also reads, beside the table above:
 
 | Property | Unset | Meaning |
 |---|---|---|

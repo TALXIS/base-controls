@@ -59,6 +59,7 @@ const DEFAULT_GROUPING_PARAMETERS: IPcfDatasetGridParameters['grouping'] = {
     enableUserGrouping: true,
     pinGroupedColumns: true,
     defaultExpandedLevel: -1,
+    maxSelectionGroupLoads: 50,
 };
 
 const DEFAULT_AGGREGATION_PARAMETERS: IPcfDatasetGridParameters['aggregation'] = {
