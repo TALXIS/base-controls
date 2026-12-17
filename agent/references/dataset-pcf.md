@@ -66,7 +66,7 @@ The Portal merges three sources, the later one winning: the subgrid's bindings o
 | `RecordsPerPage` | the Portal's default | Page size |
 | `RelationshipName` | — | A related subgrid; filters by the form's record |
 
-The Portal does not fill in a manifest's default values, so an unset binding means the "Unset" column above. A view whose layout names another PCF draws that PCF; a PCF built on `PcfBoundDatasetEntry` gets the same script and bindings, any other just gets the records.
+The Portal does not fill in a manifest's default values, so an unset binding means the "Unset" column above. A view whose layout names another PCF draws that PCF; a PCF built on `PcfBoundDatasetEntry` with `onRenderControl` gets the same script and bindings, one with `frame` fails with *Cannot read properties of undefined (reading 'getQuery')*, any other just gets the records. `TALXIS.PCF.Grid` is never loaded: the Portal draws its own View in its place.
 
 ## Views (VirtualDataset)
 
@@ -256,7 +256,7 @@ datasetControl.services.observe('provider', provider => {
 - Events: `onNewDataLoaded`, `onRecordLoaded`, `onRecordColumnValueChanged(record, columnName, newValue)`, `onRecordsSelected(ids)`, `onBeforeRecordSaved(record)`, `onAfterRecordSaved(result)`, `onAfterSaved(results)`, `onAfterRecordsDeleted(results)`, `onError(message)`, `onDestroyed`.
 - Filters: `filterOperator` is `0` for and, `1` for or. `conditionOperator`: `0` equal, `1` not equal, `2` greater, `3` less, `4` greater or equal, `5` less or equal, `6` like (`%` in the value), `12` empty, `13` not empty.
 - Save somewhere else: `provider.setInterceptor('onRecordSave', async (record, defaultAction) => { …; return { recordId: record.getRecordId(), success: true, fields: ['name'] }; })`. In a grouped list the groups' providers do not inherit it, so set it in `onRecordLoaded` on `record.getDataProvider()`, once per provider.
-- Set a date with the `Date` of the grid's own window; one made in the script shows as raw text and Dataverse refuses it. Take the constructor from a date the record holds: `const GridDate = record.getValue('start').constructor; grid.fields.get(record, 'start').setValue(new GridDate(date.getTime()))`.
+- Set a date with a `Date`: `grid.fields.get(record, 'start').setValue(new Date(2026, 11, 24))`.
 - What *Edit columns* offers: `provider.hooks.availableColumns.add((columns, options) => …)`, changing `columns` in place.
 - With auto save on, `onAfterSaved` runs after every edited cell. Do not open a dialog from it.
 
@@ -346,6 +346,6 @@ function additionalInfo(datasetControl, load) {
 - **The grid says *Save the record to see this data.***: the form's record is new. A list says it too while a record is open in a dialog over it; open the record in a side pane instead (`Xrm.App.sidePanes`).
 - **The grid is about one row high**: `Height` is `100%` in a section that is not expanded to the full tab. Empty it, or set pixels.
 - **An added column is last**: it has no `order`.
-- **A date a script set shows as long text and is not saved**: it was made in the script's window (see "Query, records and saving").
+- **A date a script set shows as long text and is not saved**: an older build of the control, which takes only dates of the grid's own window. Update it, or take the constructor from a date the record holds: `const GridDate = record.getValue('start').constructor; grid.fields.get(record, 'start').setValue(new GridDate(date.getTime()))`.
 - **`datasetControl.provider` throws**: the script read it before the load; use `services.observe('provider', …)`.
 - **Changes to a view's settings do not show**: not published, only one form factor changed, or the browser has the old view cached; reload twice.
