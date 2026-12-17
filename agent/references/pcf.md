@@ -91,7 +91,7 @@ export class Note extends PcfReactEntry<IInputs, IOutputs> {
 |---|---|
 | `context` | the PCF context, through `PcfHostContextProvider`; `usePcfContext()` returns it with `formatting` added |
 | `stateStore` | `new StateStore({ state })` over the dictionary `init` got; without `state`, a new in-memory store |
-| `appTheme` | `context.fluentDesignLanguage.applicationTheme` when the host hands one, else the default theme (menus, dialogs, panels) |
+| `appTheme` | `context.fluentDesignLanguage.applicationTheme` when the host hands one, as the Portal does, else the same as `theme`, as in Power Apps (menus, dialogs, panels) |
 | `labels` | `context.resources.getString(key)` for every key in `getDefinedLabelKeys()`; a key the resx lacks comes back as the key and is skipped (English stays) |
 | `ThemeContext theme`, inside `App` | `createThemeBuilder({ fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()`: the host's Fluent v9 tokens as a v8 theme for the controls |
 

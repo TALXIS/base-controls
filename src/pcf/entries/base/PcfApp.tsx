@@ -16,6 +16,11 @@ export interface IPcfAppProps {
     children?: React.ReactNode;
 }
 
+interface IApplicationDesignState extends ComponentFramework.FluentDesignState {
+    /** Missing in Power Apps. */
+    applicationTheme?: ITheme;
+}
+
 /** The root every PCF renders in, which draws no element of its own. */
 export const PcfApp = (props: IPcfAppProps) => {
     initializeAppIcons();
@@ -23,7 +28,7 @@ export const PcfApp = (props: IPcfAppProps) => {
     const stateStore = useMemo(() => props.state && new StateStore({ state: props.state }), [props.state]);
     const labels = useMemo(() => getResourceLabels(context.resources), [context.resources]);
     const theme = useMemo(() => createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme(), [context.fluentDesignLanguage]);
-    const applicationTheme = useMemo(() => getApplicationTheme(context.fluentDesignLanguage), [context.fluentDesignLanguage]);
+    const applicationTheme = (context.fluentDesignLanguage as IApplicationDesignState | undefined)?.applicationTheme ?? theme;
 
     return <PcfHostContextProvider context={context}>
         <StateProvider store={stateStore}>
@@ -45,7 +50,3 @@ const getResourceLabels = (resources: ComponentFramework.Resources): Labels => {
     const entries = getDefinedLabelKeys().map(key => [key, resources.getString(key)] as const);
     return Object.fromEntries(entries.filter(([key, value]) => value && value !== key));
 };
-
-//a host may hand its application's theme along with the tokens, for surfaces such as menus and dialogs
-const getApplicationTheme = (fluentDesignLanguage?: ComponentFramework.FluentDesignState & { applicationTheme?: ITheme }): ITheme =>
-    fluentDesignLanguage?.applicationTheme ?? createThemeBuilder().getTheme();
