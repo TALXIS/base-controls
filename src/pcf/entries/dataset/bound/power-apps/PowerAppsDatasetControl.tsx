@@ -1,13 +1,12 @@
 import React from 'react';
-import { FetchXmlDataProvider, IColumn, ICommand, IDataProvider, IFormatting } from '@talxis/client-libraries';
+import { FetchXmlDataProvider, IColumn, IDataProvider, IFormatting } from '@talxis/client-libraries';
 import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewParameters, useDatasetControl } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
-import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../../../base';
 import { DATASET_CONTROL_STATE_KEY, IPcfDatasetFrameParameters, IPcfDatasetView, PcfDatasetMetadata } from '../../shared/PcfDatasetConfig';
 import { resolvePcfBoundDatasetView } from '../PcfBoundDatasetBindings';
-import type { IPcfBoundDatasetRenderProps } from '../PcfBoundDatasetHost';
+import type { IPcfBoundDatasetContentProps } from '../PcfBoundDatasetControl';
 import { MAX_COMMAND_RECORDS } from './PowerAppsDatasetBridge';
 import { POWER_APPS_DATASET_LABELS } from './labels';
 
@@ -15,17 +14,6 @@ import { POWER_APPS_DATASET_LABELS } from './labels';
 export interface IPowerAppsDatasetConfig<TData = unknown> {
     view: IPcfDatasetView<TData>;
     metadata?: PcfDatasetMetadata;
-}
-
-/** What `PcfBoundDatasetEntry` hands its frame. */
-export interface IPowerAppsDatasetContentProps<TData = unknown> extends IPcfReactEntryProps {
-    onLoadConfig: (control: IDatasetControl<TData>) => Promise<IPowerAppsDatasetConfig<TData>>;
-    /** The host's query as the PCF mounted; state kept for another one is only partly restored. */
-    hostQueryKey: string;
-    /** Fires when a mount creates its provider, before it loads. */
-    onProviderCreated: (provider: IDataProvider) => void;
-    /** Asks the host for its commands on the records, as if they were selected. */
-    getRecordCommands: (recordIds: string[], commandButtonIds: string[]) => Promise<ICommand[]>;
 }
 
 //Power Apps draws the rest of the header, so turning those parts on does nothing
@@ -43,19 +31,8 @@ const HOST_QUERY_KEY_STATE_KEY = 'hostQueryKey';
 
 const COMMAND_RECORDS_LIMIT_NOTIFICATION_ID = 'command-records-limit';
 
-export type PowerAppsDatasetFrameHost<TData = unknown> = PcfFrameHost<IPowerAppsDatasetContentProps<TData>>;
-
-/**
- * Declares the frame a bound PCF draws in, only for Power Apps; call it at module level.
- *
- * @param key Unique within the bundle.
- * @param onRenderControl Draws the control in the body, such as `PcfBoundDatasetGrid`.
- */
-export const createPowerAppsDatasetFrame = <TData = unknown,>(key: string, onRenderControl: (props: IPcfBoundDatasetRenderProps) => JSX.Element | null, parameters?: IPcfDatasetFrameParameters<TData>): PowerAppsDatasetFrameHost<TData> =>
-    createPcfFrame<IPowerAppsDatasetContentProps<TData>>(key, props => <PowerAppsDatasetControl {...props} onSetup={parameters?.onSetup}>{onRenderControl({ getRecordCommands: props.getRecordCommands })}</PowerAppsDatasetControl>);
-
 /** The dataset control of a bound PCF in Power Apps, which draws most of the header itself. */
-export const PowerAppsDatasetControl = <TData,>(props: IPowerAppsDatasetContentProps<TData> & IPcfDatasetFrameParameters<TData> & { children: React.ReactNode }) => {
+export const PowerAppsDatasetControl = <TData,>(props: IPcfBoundDatasetContentProps<TData> & IPcfDatasetFrameParameters<TData> & { children: React.ReactNode }) => {
     const { formatting } = usePcfContext();
     const stateStore = useStateStore();
 

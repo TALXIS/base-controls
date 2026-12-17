@@ -72,8 +72,8 @@ updateView(context) {
         onGetControlComponent={p => <Grid {...p} parameters={{ ...p.parameters, LicenseKey: { raw: KEY } }} />} />, this._container))
 }
 // 2.x
-import { createPowerAppsDatasetFrame, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
-const GridFrame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
+import { createPcfBoundDatasetFrame, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
+const GridFrame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
 export class Grid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
     //licence key: add `licenseKey: KEY` before the grid's parameters
     constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters) } }) }) }

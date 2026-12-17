@@ -66,7 +66,7 @@ The Portal merges three sources, the later one winning: the subgrid's bindings o
 | `RecordsPerPage` | the Portal's default | Page size |
 | `RelationshipName` | — | A related subgrid; filters by the form's record |
 
-The Portal does not fill in a manifest's default values, so an unset binding means the "Unset" column above. A view whose layout names another PCF draws that PCF; a PCF built on `PcfBoundDatasetEntry` with `onRenderControl` gets the same script and bindings, one with `frame` fails with *Cannot read properties of undefined (reading 'getQuery')*, any other just gets the records. `TALXIS.PCF.Grid` is never loaded: the Portal draws its own View in its place.
+The Portal does not fill in a manifest's default values, so an unset binding means the "Unset" column above. A view whose layout names another PCF draws that PCF; a PCF built on `PcfBoundDatasetEntry` gets the same script and bindings, drawn in its frame or in place, any other just gets the records. One built before `createPcfBoundDatasetFrame` fails with *Cannot read properties of undefined (reading 'getQuery')*: rebuild it. `TALXIS.PCF.Grid` is never loaded: the Portal draws its own View in its place.
 
 ## Views (VirtualDataset)
 

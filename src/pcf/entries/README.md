@@ -13,17 +13,17 @@ What a PCF in INT0015 or the Portal extends to run these controls. The name of e
 | `PcfDataset…` | `dataset/shared` | both kinds of dataset PCF |
 | `PcfVirtualDataset…` | `dataset/virtual` | virtual dataset PCFs |
 | `PcfBoundDataset…` | `dataset/bound` | bound dataset PCFs, in Power Apps and the Portal |
-| `PowerAppsDataset…` | `dataset/bound/power-apps` | bound dataset PCFs, in Power Apps only |
+| `PowerAppsDataset…` | `dataset/bound/power-apps` | bound dataset PCFs, only while in Power Apps |
 
 `form` holds `PcfXrmFormEntry`, a helper the form PCF calls; it isn't built on `base`.
 
 ## Which PCF uses what
 
-| | VirtualDataset | Grid in Power Apps | `View` in the Portal |
+| | VirtualDataset | Grid | `View` in the Portal |
 |---|---|---|---|
 | Extends | `PcfVirtualDatasetEntry` | `PcfBoundDatasetEntry` | `PcfBoundDatasetEntry` |
-| Draws in | `createPcfVirtualDatasetFrame` | `createPowerAppsDatasetFrame` | in place, through `onRenderControl` |
-| Dataset control | `PcfVirtualDatasetControl` | `PowerAppsDatasetControl` | the Portal's own, handed over as `IPcfBoundDatasetHost` |
+| Draws in | `createPcfVirtualDatasetFrame` | `createPcfBoundDatasetFrame` | in place, through `onRenderControl` |
+| Dataset control | `PcfVirtualDatasetControl` | `PowerAppsDatasetControl` in Power Apps, the Portal's own in the Portal | the Portal's own, handed over as `IPcfBoundDatasetHost` |
 | Grid | `PcfDatasetGrid` | `PcfBoundDatasetGrid` | `PcfBoundDatasetGrid` |
 
 `PcfBoundDatasetGrid` is `PcfDatasetGrid` plus the host's commands in its rows, so both share the same grid defaults.
@@ -50,7 +50,8 @@ dataset/
     PcfVirtualDatasetControl
     PcfVirtualDatasetMock  demo views in the PCF test harness
   bound/
-    PcfBoundDatasetEntry     picks the Portal's dataset control or the Power Apps one
+    PcfBoundDatasetEntry
+    PcfBoundDatasetControl   picks the host's dataset control or the Power Apps one, in the frame or in place
     PcfBoundDatasetBindings  turns the bindings and the script into the view to open
     PcfBoundDatasetGrid
     PcfBoundDatasetHost      what a host with its own dataset control hands over

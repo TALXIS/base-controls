@@ -2,12 +2,12 @@ import { mergeStyleSets } from '@fluentui/react';
 
 export const getPcfReactEntryStyles = (height?: string) => mergeStyleSets({
     container: {
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1,
         height,
-        ...(height === '100%' && {
-            display: 'flex',
-            flexDirection: 'column',
-            flexGrow: 1,
-        }),
+        minHeight: 0,
+        maxHeight: height,
     },
     frameRoot: {
         height: '100%',

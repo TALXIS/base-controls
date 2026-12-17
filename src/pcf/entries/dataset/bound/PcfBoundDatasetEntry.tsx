@@ -6,9 +6,9 @@ import { isHomePage, isNewForm } from '../../base/PcfPage';
 import { getPcfDatasetScript } from '../shared/PcfDatasetConfig';
 import { IPcfDatasetEntryInputs, PcfFlagProperty, toFlag, withoutUnset } from '../shared/PcfDatasetInputs';
 import { IPcfBoundDatasetConfig, IPcfBoundDatasetHostView, PcfBoundDatasetBindings } from './PcfBoundDatasetBindings';
-import { IPowerAppsDatasetConfig, IPowerAppsDatasetContentProps, PowerAppsDatasetControl } from './power-apps/PowerAppsDatasetControl';
-import { DatasetControlContext } from '@controls/dataset-control/adapters/root/context';
-import { getPcfBoundDatasetHost, IPcfBoundDatasetRenderProps } from './PcfBoundDatasetHost';
+import { IPcfBoundDatasetContentProps, IPcfBoundDatasetControlProps, PcfBoundDatasetControl } from './PcfBoundDatasetControl';
+import { getPcfBoundDatasetHost } from './PcfBoundDatasetHost';
+import type { IPowerAppsDatasetConfig } from './power-apps/PowerAppsDatasetControl';
 import { IPowerAppsDatasetInputs, PowerAppsDatasetBridge } from './power-apps/PowerAppsDatasetBridge';
 
 /** The manifest inputs `PcfBoundDatasetEntry` reads. */
@@ -26,15 +26,11 @@ export interface IPcfBoundDatasetEntryInputs extends IPcfDatasetEntryInputs, IPo
 }
 
 interface IPcfBoundDatasetEntryFrameParameters<TData> {
-    /** Its `component` comes from `createPowerAppsDatasetFrame`; only for Power Apps. */
-    frame: IPcfReactEntryFrameProps<IPowerAppsDatasetContentProps<TData>>;
+    /** Its `component` comes from `createPcfBoundDatasetFrame`, which takes the control. */
+    frame: IPcfReactEntryFrameProps<IPcfBoundDatasetContentProps<TData>>;
 }
 
-interface IPcfBoundDatasetEntryRenderParameters<TData> {
-    /** Draws the control in place, such as `PcfBoundDatasetGrid`; what the Portal needs. */
-    onRenderControl: (props: IPcfBoundDatasetRenderProps) => JSX.Element | null;
-    /** Called with each mount's dataset control before it loads, never with a host's own. */
-    onSetup?: (datasetControl: IDatasetControl<TData>) => void;
+interface IPcfBoundDatasetEntryRenderParameters<TData> extends Pick<IPcfBoundDatasetControlProps<TData>, 'onRenderControl' | 'onSetup'> {
     frame?: never;
 }
 
@@ -47,14 +43,14 @@ export type IPcfBoundDatasetEntryParameters<IInputs = unknown, TData = unknown> 
     mock?: IPcfReactEntryMock<IInputs>;
 };
 
-const toReactEntryParameters = <IInputs, TData>(parameters: IPcfBoundDatasetEntryParameters<IInputs, TData>): IPcfReactEntryParameters<IInputs, IPowerAppsDatasetContentProps<TData>> => {
+const toReactEntryParameters = <IInputs, TData>(parameters: IPcfBoundDatasetEntryParameters<IInputs, TData>): IPcfReactEntryParameters<IInputs, IPcfBoundDatasetContentProps<TData>> => {
     const isUnavailable = parameters.isUnavailable ?? (context => !getPcfBoundDatasetHost(context) && isNewForm(context));
     const { components, mock } = parameters;
     if (parameters.frame) {
         return { frame: parameters.frame, isUnavailable, components, mock };
     }
     const { onRenderControl, onSetup } = parameters;
-    return { isUnavailable, components, mock, onRender: props => <PcfBoundDatasetBody {...props} onSetup={onSetup} onRenderControl={onRenderControl} /> };
+    return { isUnavailable, components, mock, onRender: props => <PcfBoundDatasetControl {...props} onSetup={onSetup} onRenderControl={onRenderControl} /> };
 };
 
 /** What a host with its own dataset control, such as the Portal, calls on a bound PCF. */
@@ -67,7 +63,7 @@ export interface IPcfBoundDatasetEntry<IInputs = any> extends ComponentFramework
 export const isPcfBoundDatasetEntry = (pcf: ComponentFramework.StandardControl<any, any>): pcf is IPcfBoundDatasetEntry => typeof (pcf as Partial<IPcfBoundDatasetEntry>).loadView === 'function';
 
 /** The entry of a PCF bound to a host's data-set, in Power Apps and the Portal. */
-export class PcfBoundDatasetEntry<IInputs extends IPcfBoundDatasetEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPowerAppsDatasetContentProps<TData>> implements IPcfBoundDatasetEntry<IInputs> {
+export class PcfBoundDatasetEntry<IInputs extends IPcfBoundDatasetEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfBoundDatasetContentProps<TData>> implements IPcfBoundDatasetEntry<IInputs> {
     private _onConfigureControl: (context: ComponentFramework.Context<IInputs>) => IDatasetControlViewControl;
     private _bridge?: PowerAppsDatasetBridge;
     private _hostQueryKey?: string;
@@ -145,12 +141,3 @@ export class PcfBoundDatasetEntry<IInputs extends IPcfBoundDatasetEntryInputs, T
         });
     }
 }
-
-//the Portal hands its own dataset control, Power Apps none
-const PcfBoundDatasetBody = <TData,>(props: IPowerAppsDatasetContentProps<TData> & IPcfBoundDatasetEntryRenderParameters<TData>) => {
-    const host = getPcfBoundDatasetHost(props.context);
-    if (host) {
-        return <DatasetControlContext.Provider value={host.datasetControl}>{props.onRenderControl({ getRecordCommands: host.getRecordCommands })}</DatasetControlContext.Provider>;
-    }
-    return <PowerAppsDatasetControl {...props}>{props.onRenderControl({ getRecordCommands: props.getRecordCommands })}</PowerAppsDatasetControl>;
-};

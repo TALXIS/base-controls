@@ -21,7 +21,7 @@
 | `useControlThemeGenerator` | `useThemeBuilder` | returns an `ITheme`; wrap the control in `ThemeProvider`, see `fields.md` Recipe 2 |
 | `useIsLoading` | — | removed: inline `useState` + `try/finally` |
 | `BaseControl` | `BaseControl` | same, union follows `BaseControls` |
-| `DatasetAdapter` | `PcfBoundDatasetEntry` + `createPowerAppsDatasetFrame` + `getPcfBoundDatasetGridParameters` | see Recipe 6 |
+| `DatasetAdapter` | `PcfBoundDatasetEntry` + `createPcfBoundDatasetFrame` + `getPcfBoundDatasetGridParameters` | see Recipe 6 |
 | `IContext` | `IPcfContext` | rename; adds `formatting`; `fluentDesignLanguage` is the plain PCF type |
 | `IControl<P, O, T, C>` | `IControl<P, O, C>` | drop the `TTranslations` type argument; `translations` prop removed; `context: IPcfContext` |
 | `IControlController<T, O>` | `IControlController<O>` | `labels` and `theme` removed: `useLabels`, `useTheme` |
@@ -188,12 +188,12 @@ public updateView(context) { this._adapter.updateView(context, props => ReactDOM
 ```
 ```ts
 //2.x
-import { createPowerAppsDatasetFrame, IPcfVirtualDatasetEntryInputs, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfVirtualDatasetEntry, PcfDatasetGrid, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
+import { createPcfBoundDatasetFrame, IPcfVirtualDatasetEntryInputs, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfVirtualDatasetEntry, PcfDatasetGrid, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
 
 export class VirtualGrid extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryInputs> {
     constructor() { super({ onRenderControl: () => <PcfDatasetGrid /> }) }
 }
-const GridFrame = createPowerAppsDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
+const GridFrame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
 export class HostGrid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
     constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters) } }) }) }
 }
