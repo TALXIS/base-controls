@@ -1,4 +1,4 @@
-import { FetchXmlBuilder, FetchXmlDataProvider, getDateTimeBehavior, toServerDate, IAvailableColumnOptions, IAvailableRelatedColumn, IColumn, IMemoryProviderEntityMetadata, IRawRecord, IRecord, IRecordSaveOperationResult } from "@talxis/client-libraries";
+import { FetchXmlBuilder, FetchXmlDataProvider, getDateTimeBehavior, toServerDate, IAvailableColumnOptions, IAvailableRelatedColumn, IColumn, IMemoryProviderEntityMetadata, IRawRecord, IRecord, IRecordSaveOperationResult, isDate } from "@talxis/client-libraries";
 import { IDeleteTasksResult, IOpenTasksResult, ITaskChanges, ITaskCreateResult, ITaskCreateParameters, ITaskDataProvider, ITaskDeleteParameters, ITaskLoadResult, ITaskStore } from "../../provider/interfaces";
 import type { IPcfContext } from "@pcf/interfaces";
 import type { ITaskRuntime } from "../..";
@@ -249,7 +249,7 @@ export class DataverseTaskStore implements ITaskStore {
                 const referencedEntitySetName = (await this._getPcfContext().utils.getEntityMetadata(reference.etn!, [])).EntitySetName;
                 payload[`${await this._getNavigationPropertyName(reference.etn!, columnName)}@odata.bind`] = `/${referencedEntitySetName}(${reference.id.guid})`;
             }
-            else if (value instanceof Date) {
+            else if (isDate(value)) {
                 payload[columnName] = this._toServerDate(columnName, value);
             }
             else {

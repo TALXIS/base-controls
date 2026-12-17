@@ -1,4 +1,4 @@
-import { DateTimeBehavior, IColumn, IField, IRawRecord, IRecord, IRecordSaveOperationResult, toServerDate } from '@talxis/client-libraries';
+import { DateTimeBehavior, IColumn, IField, IRawRecord, IRecord, IRecordSaveOperationResult, toServerDate, isDate } from '@talxis/client-libraries';
 import type { IXrmFormContext, IXrmFormLoadResult } from '@controls/form/modules/xrm-form/interfaces';
 import { createMemoryRecord } from '@controls/form/runtime/createMemoryRecord';
 import { FORM_LABELS } from '@controls/form/labels';
@@ -152,7 +152,7 @@ export class PcfXrmFormEntry<IInputs extends IPcfXrmFormEntryInputs> {
         const { name } = field.getColumn();
         const value = field.getValue();
         //a raw date without a behavior may be the day before in UTC
-        if (isDateOnlyWithoutBehavior(field.getColumn()) && value instanceof Date) {
+        if (isDateOnlyWithoutBehavior(field.getColumn()) && isDate(value)) {
             return toServerDate(value, { behavior: DateTimeBehavior.DateOnly, dateOnly: true });
         }
         //a single lookup has only its Web API key

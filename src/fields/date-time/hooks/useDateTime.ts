@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isDate } from "@talxis/client-libraries";
 import { useInputBasedControl } from "@pcf/control/useInputBasedControl";
 import { IDateTime, IDateTimeOutputs, IDateTimeParameters } from "../interfaces";
 import dayjs from 'dayjs';
@@ -49,20 +50,20 @@ export const useDateTime = (props: IDateTime, ref: React.RefObject<HTMLDivElemen
     const shortDatePattern = dateFormattingInfo.shortDatePattern.replace(/\//g, dateFormattingInfo.dateSeparator).toUpperCase();
     const shortTimePattern = dateFormattingInfo.shortTimePattern.replace(/:/g, dateFormattingInfo.timeSeparator).replace('tt', 'A');
     const formatDate = (date: Date | undefined | null | string): string | undefined | null => {
-        if (date instanceof Date) {
+        if (isDate(date)) {
             return context.formatting.formatDateShort(date, isDateTime);
         }
         return date;
     };
 
     useEffect(() => {
-        if (boundValue.raw instanceof Date) {
+        if (isDate(boundValue.raw)) {
             lastValidDateRef.current = boundValue.raw;
         }
     }, [boundValue.raw]);
 
     const getDate = (): Date | undefined => {
-        if (boundValue.raw instanceof Date) {
+        if (isDate(boundValue.raw)) {
             return boundValue.raw;
         }
         if (boundValue.error) {
@@ -72,7 +73,7 @@ export const useDateTime = (props: IDateTime, ref: React.RefObject<HTMLDivElemen
     };
 
     const parseDateString = (value: string | Date): Date | string => {
-        if (value instanceof Date) {
+        if (isDate(value)) {
             return value;
         }
         const text = value ?? '';

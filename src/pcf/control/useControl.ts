@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isDate } from "@talxis/client-libraries";
 import { IControl, IOutputs, IParameters } from "../interfaces";
 import { IControlSizing, useControlSizing } from "./useControlSizing";
 import deepEqual from 'fast-deep-equal/es6';
@@ -25,7 +26,7 @@ export const useControl = <TParameters extends IParameters, TOutputs extends IOu
         let isDirty = false;
         for (let [key, outputValue] of Object.entries(outputs)) {
             let parameterValue = parametersRef.current[key]?.raw;
-            if(parameterValue instanceof Date) {
+            if(isDate(parameterValue)) {
                 parameterValue = dayjs(parameterValue).startOf('minute').toDate();
             }
             if (!deepEqual(parameterValue, outputValue)) {

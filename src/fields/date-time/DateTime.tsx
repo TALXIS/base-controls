@@ -2,6 +2,7 @@ import { IDateTime } from "./interfaces";
 import { IDatePicker } from "@fluentui/react";
 import { useAppTheme } from "@theme";
 import { useEffect, useRef } from "react";
+import { isDate } from "@talxis/client-libraries";
 import { getDateTimeStyles } from "./ui/styles";
 import { useDateTime } from "./hooks/useDateTime";
 import { Calendar } from "./ui/Calendar";
@@ -65,7 +66,7 @@ export const DateTime = (componentProps: IDateTime) => {
         minDate: new Date('1753-01-01T00:00:00.000Z'),
         parseDateFromString: (dateString) => {
             const parsedDate = date.parseDateString(dateString);
-            if (parsedDate instanceof Date) {
+            if (isDate(parsedDate)) {
                 return parsedDate;
             }
             return null;

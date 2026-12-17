@@ -1,5 +1,5 @@
 import { ColDef, Column, FillOperationParams } from "ag-grid-community";
-import { DataType, DataTypes, IRecord } from "@talxis/client-libraries";
+import { DataType, DataTypes, IRecord, isDate } from "@talxis/client-libraries";
 import dayjs, { ManipulateType } from "dayjs";
 import type { IGrid } from "../../runtime/grid";
 import { IGridAgGridOptions } from "../../runtime/grid";
@@ -138,7 +138,7 @@ export class CellRangeSelection {
     private _getNextDate(parameters: FillOperationParams<IRecord>, sourceColumns: Column[]): Date | undefined {
         const { column, currentIndex, direction, event, initialValues } = parameters;
         const isSeries = event.altKey === (initialValues.length === 1);
-        if (!isSeries || ![column, ...sourceColumns].every(entry => this._isOfType(entry, DATE_DATA_TYPES)) || !initialValues.every(value => value instanceof Date)) {
+        if (!isSeries || ![column, ...sourceColumns].every(entry => this._isOfType(entry, DATE_DATA_TYPES)) || !initialValues.every(isDate)) {
             return undefined;
         }
         const dates = initialValues.map(value => dayjs(value));

@@ -95,6 +95,10 @@ export class GridValidation implements IGridValidation {
     }
 
     private _setValidation(record: IRecord, columnName: string): void {
+        //an expression on a column the record lacks puts its provider into an error
+        if (!record.getDataProvider().getColumnsMap()[columnName]) {
+            return;
+        }
         record.expressions.setValidationExpression(columnName, () => this.get({ record, columnName }));
     }
 

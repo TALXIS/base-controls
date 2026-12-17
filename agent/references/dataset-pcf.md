@@ -34,17 +34,17 @@ Property names are exact. `Enum` flags hold `true` or `false` as text. "Unset" i
 | `GridColumns` | bound | — | JSON array of grid column definitions, laid by `colId` over how the grid draws its columns (`colDefs` in a virtual view) |
 | `EntityMetadata` | all | — | JSON laid over the table's metadata. For `Memory`, `PrimaryIdAttribute` is required, and `QuickFindColumns` lists the columns search reads (the primary column when unset) |
 | `Translations` | all | — | JSON texts for `{{t 'key'}}` |
-| `Height` | all | 15 rows, then a scrollbar; a Power Apps home page fills the page | `'500px'`, or `'100%'` to fill the section (with *Expand to full tab*) |
+| `Height` | all | 15 rows, then a scrollbar; a Power Apps home page fills the page | `'500px'`, or `'100%'` to fill the section. `'100%'` needs the tab's *Expand to full tab*: a normal section has no height of its own, so the grid shrinks to about one row |
 | `ClientApiWebresourceName`, `ClientApiFunctionName` | all | no script | The config script; the function needs the web resource |
 | `EnableEditing` | bound | off | Cell editing |
 | `EnableAutoSave` | bound | **on** | Saves a record as soon as a cell changes. `false` gathers changes until the user saves |
-| `EnableSorting`, `EnableFiltering`, `EnableZebra`, `EnableNavigation` | bound | on | `EnableNavigation`: a double click opens the record, and links work |
+| `EnableSorting`, `EnableFiltering`, `EnableZebra`, `EnableNavigation` | bound | on | `EnableNavigation`: links open the record, and with editing off a double click does too |
 | `EnableOptionSetColors` | bound | off | Choices drawn in their colours |
 | `SelectableRows` | bound | **`multiple`** | `none`, `single` or `multiple` |
 | `EnableGrouping`, `EnableAggregation` | bound | off | The user's *Group by* and *Totals* in the column menu. Groups and totals set on a column show either way |
 | `GroupingType` | bound | `nested` | `nested`: a level per grouped column; `flat`: one level per combination |
 | `EnableGroupedColumnsPinning` | bound | on | |
-| `DefaultExpandedGroupLevel` | bound | `-1` (all closed) | |
+| `DefaultExpandedGroupLevel` | bound | `-1` (all closed) | `0` opens the first level, `1` the first two |
 | `EnableCellRangeSelection`, `EnableClipboard`, `EnableFillHandle` | bound | off | The fill handle turns range selection on, and shows only with editing |
 | `RowHeight` | bound | `42` | Pixels |
 | `InlineRibbonButtonIds` | bound | no row buttons | Comma-separated `commandButtonId`s of the host's ribbon |
@@ -117,6 +117,7 @@ A column has two descriptions, and a setting in the wrong one does nothing:
 |---|---|---|
 | Says | What the column **is** | How the grid **draws** it |
 | Matched by | `name` | `colId` (the column's `name`) |
+| Position | `order`, not the place in the array; a column without one comes after all that have it | Follows `columns` |
 | New entries | Added as columns | Ignored: the column must exist |
 | Holds | `displayName`, `dataType`, `isHidden`, `isPrimary`, `isVirtual`, `isPersistent`, `visualSizeFactor` (width), `order`, `disableSorting`, `grouping: { isGrouped }`, `aggregation: { aggregationFunction }`, `metadata` (`OptionSet`, `IsValidForUpdate`, `RequiredLevel`, `SupportedAggregations`, `CanBeGrouped`, `SupportedFilterConditionOperators`) | AG Grid's own (`pinned`, `headerName`, `autoHeight`, `suppressMovable`, …) and `context` |
 
@@ -185,7 +186,7 @@ The web resource is `ClientApiWebresourceName`, the global function `ClientApiFu
 |---|---|
 | `datasetControl` | The control being loaded. New on every load |
 | `controlId` | VirtualDataset: `<bound column>.fieldControl`, so one script tells its controls apart. For a bound control compare `config.view.id` (lower case, no braces) |
-| `config` | The bindings on the first load, what you last passed to `setConfig` on later ones. Markers are still untranslated |
+| `config` | The bindings on the first load, what you last passed to `setConfig` on later ones. Markers are still untranslated. Keep `view.control.parameters` when you change a view: the built-in AG Grid key of VirtualDataset is in there |
 | `setConfig(config)` | **Must be called on every load, also when nothing changed.** The skeleton stays until then, and stays for good if the script throws or forgets |
 
 `config` is `{ views, metadata }` for VirtualDataset and `{ view, metadata }` for a bound control, where `view` is `{ id, name, columns, grouping, control, parameters, data }`; `id` and `name` are the host's and cannot be changed. In the Portal the script runs once per view it opens, with the view's own config.
@@ -200,7 +201,7 @@ The web resource is `ClientApiWebresourceName`, the global function `ClientApiFu
 | The provider, before its first page | `datasetControl.services.observe('provider', provider => …)` | Runs when it is made |
 | The provider, later | `datasetControl.provider` | In callbacks; throws before the control has loaded |
 | The grid | `datasetControl.controls.observe('grid', grid => …)` | Each time a grid is drawn |
-| The open view, the theme, messages | `datasetControl.getView()`, `.getTheme()`, `.notifications.add({ id, level, text })` | `getView()` once loaded |
+| The open view, the theme, messages | `datasetControl.getView()`, `.getTheme()`, `.notifications.add({ id, level, text })` | `getView()` once loaded. Two or more messages fold into one line that only says how many there are; `.notifications.remove(id)` the old one to keep the new one readable |
 
 A function returned from an `observe` callback is its cleanup. `x.hooks.<thing>.add(hook)` returns its remover; on the `datasetControl` you were handed you do not need either, as it goes with everything on it.
 
@@ -216,18 +217,23 @@ setConfig({
     metadata: { ...config.metadata, DisplayCollectionName: "{{t 'collection.deals'}}" },
     view: {
         ...config.view,
+        //last, as it has no order; see below to place it
         columns: addOnce(config.view.columns, { name: 'sum', displayName: 'Sum', dataType: 'Decimal', isVirtual: true, metadata: { IsValidForUpdate: false } }),
         control: { ...config.view.control, parameters: { ...config.view.control?.parameters, enableOptionSetColors: true } },
     },
 });
 ```
 
+To place a column, put the array in the order you want and number it: `columns.map((column, order) => ({ ...column, order }))`.
+
 Data from an API: await it, then pass views whose `dataSource` is the records (`DataProvider` `Memory`). The skeleton shows meanwhile. Catch a failed request and call `setConfig` anyway.
 
 ```js
 const deals = await (await fetch(url)).json();
-setConfig({ metadata: { PrimaryIdAttribute: 'id' }, views: [{ id: 'deals', name: 'Deals', dataSource: deals, columns: DEAL_COLUMNS }] });
+setConfig({ metadata: { PrimaryIdAttribute: 'id' }, views: [{ id: 'deals', name: 'Deals', dataSource: deals, columns: DEAL_COLUMNS, control: config.views[0]?.control }] });
 ```
+
+The `control` carries the built-in AG Grid key over. The control puts that key only on the views in the `Views` binding, so when a script makes all the views, bind a starter such as `[{ "id": "start" }]`.
 
 ### Query, records and saving
 
@@ -248,7 +254,9 @@ datasetControl.services.observe('provider', provider => {
 - Record expressions: value, formatted value, disabled, required level, currency symbol. Set them in `onRecordLoaded`; a reload clears them.
 - A grouped list loads each opened group through a provider of its own, whose `onRecordLoaded` bubbles up, so one listener sees every record. `record.getSummarizationType() === 'none'` is a real record, not a group or total row.
 - Events: `onNewDataLoaded`, `onRecordLoaded`, `onRecordColumnValueChanged(record, columnName, newValue)`, `onRecordsSelected(ids)`, `onBeforeRecordSaved(record)`, `onAfterRecordSaved(result)`, `onAfterSaved(results)`, `onAfterRecordsDeleted(results)`, `onError(message)`, `onDestroyed`.
-- Save somewhere else: `provider.setInterceptor('onRecordSave', async (record, defaultAction) => { …; return { recordId: record.getRecordId(), success: true, fields: ['name'] }; })`.
+- Filters: `filterOperator` is `0` for and, `1` for or. `conditionOperator`: `0` equal, `1` not equal, `2` greater, `3` less, `4` greater or equal, `5` less or equal, `6` like (`%` in the value), `12` empty, `13` not empty.
+- Save somewhere else: `provider.setInterceptor('onRecordSave', async (record, defaultAction) => { …; return { recordId: record.getRecordId(), success: true, fields: ['name'] }; })`. In a grouped list the groups' providers do not inherit it, so set it in `onRecordLoaded` on `record.getDataProvider()`, once per provider.
+- Set a date with the `Date` of the grid's own window; one made in the script shows as raw text and Dataverse refuses it. Take the constructor from a date the record holds: `const GridDate = record.getValue('start').constructor; grid.fields.get(record, 'start').setValue(new GridDate(date.getTime()))`.
 - What *Edit columns* offers: `provider.hooks.availableColumns.add((columns, options) => …)`, changing `columns` in place.
 - With auto save on, `onAfterSaved` runs after every edited cell. Do not open a dialog from it.
 
@@ -273,7 +281,7 @@ All inside `datasetControl.controls.observe('grid', grid => { … })`. A hook ch
 
 A script cannot hand the grid a React component: the grid runs in an iframe with its own React. Use hooks and PCFs; a component needs a PCF built with the library (`pcf.md`, `onSetup`).
 
-A PCF used in a cell gets the cell's value as `value` and under its own bound property, plus `Record`, `Provider`, `Column`, `CellType` (`'renderer'` or `'editor'`), `ColumnAlignment`, `AutoFocus`, `IsPrimaryColumn`, `EnableNavigation`, and what the hook or `colDefs` added. It must render in `updateView`, not `init`, and start `init` with `context.factory.fireEvent('onInit', this)`.
+A PCF used in a cell gets the cell's value as `value` and under its own bound property, plus `Record`, `Provider`, `Column`, `CellType` (`'renderer'` or `'editor'`), `ColumnAlignment`, `AutoFocus`, `IsPrimaryColumn`, `EnableNavigation`, and what the hook or `colDefs` added. It must render in `updateView`, not `init`, and start `init` with `context.factory.fireEvent('onInit', this)`. In Power Apps `height: 100%` does not reach the cell's height: the PCF sits in wrappers only as tall as what it draws, at the top of the cell. To centre it, set `height: 100%` on those wrappers too, the parents of its container with the class `flexbox` (a Power Apps internal, so check it after updates).
 
 ### Ribbon and row buttons
 
@@ -334,7 +342,10 @@ function additionalInfo(datasetControl, load) {
 - **`{{t '…'}}` shows as written**: it is in `colDefs`, `GridColumns`, `data` or `dataSource`.
 - **No row buttons**: `InlineRibbonButtonIds` is empty or has the other location's ids, the ribbon hides the button for that record, or the row is not hovered.
 - **A host command says nothing is selected or acts on too few rows**: `CommandRecords` is not bound, or its view has filters. In Power Apps commands take at most 1,000 selected records.
-- **An *AG Grid* watermark**: `LicenseKey` or a view's `licenseKey` holds an expired key. Empty it to use the control's own.
-- **The grid says *Save the record to see this data.***: the form's record is new.
+- **An *AG Grid* watermark**: `LicenseKey` or a view's `licenseKey` holds an expired key; empty it to use the control's own. In VirtualDataset also when a script made the views without keeping `control.parameters` (see "Change the setup").
+- **The grid says *Save the record to see this data.***: the form's record is new. A list says it too while a record is open in a dialog over it; open the record in a side pane instead (`Xrm.App.sidePanes`).
+- **The grid is about one row high**: `Height` is `100%` in a section that is not expanded to the full tab. Empty it, or set pixels.
+- **An added column is last**: it has no `order`.
+- **A date a script set shows as long text and is not saved**: it was made in the script's window (see "Query, records and saving").
 - **`datasetControl.provider` throws**: the script read it before the load; use `services.observe('provider', …)`.
 - **Changes to a view's settings do not show**: not published, only one form factor changed, or the browser has the old view cached; reload twice.
