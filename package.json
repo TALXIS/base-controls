@@ -83,7 +83,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@fluentui/style-utilities": "^8.11.4",
     "@googlemaps/js-api-loader": "^2.1.1",
-    "@talxis/client-libraries": "file:../INT0014/src/SDK/ClientLibraries",
+    "@talxis/client-libraries": "file:vendor/talxis-client-libraries-0.0.1.tgz",
     "@talxis/client-metadata": "^0.0.7",
     "@types/powerapps-component-framework": "^1.3.14",
     "@types/xrm": "^9.0.81",
