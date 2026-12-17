@@ -1,4 +1,3 @@
-import { useTheme } from "@theme";
 import { useMemo } from "react";
 import { getColorfulOptionsStyles } from "./styles";
 import { IPcfContext, IMultiSelectOptionSetProperty } from "@pcf/interfaces";
@@ -13,7 +12,6 @@ interface IColorfulOptionsProps {
 export const ColorfulOptions = (props: IColorfulOptionsProps) => {
     const styles = useMemo(() => getColorfulOptionsStyles(), []);
     const { value } = props;
-    const theme = useTheme();
     const options = value.attributes.Options;
 
     return (
@@ -23,8 +21,7 @@ export const ColorfulOptions = (props: IColorfulOptionsProps) => {
                 return <Field.OptionSet
                     key={index}
                     label={option?.Label}
-                    //an option with no colour of its own carries an empty string rather than nothing
-                    color={option?.Color || theme.palette.neutralLight} />;
+                    color={option?.Color} />;
             })}
         </div>
     );

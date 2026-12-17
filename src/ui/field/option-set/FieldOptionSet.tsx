@@ -1,6 +1,5 @@
 import { useTheme } from "@theme";
 import { useMemo } from "react";
-import { mergeStyles } from "@fluentui/react";
 import { IFieldOptionSetComponents, FieldOptionSetComponents } from "./components";
 import { getFieldOptionSetStyles } from "./styles";
 import { OptionTag } from "./tag";
@@ -19,11 +18,11 @@ const FieldOptionSetRoot = (props: IFieldOptionSetProps) => {
     //an option with no colour of its own is drawn in the surface's, so a set of them still reads as one
     //kind of thing whatever theme it is in
     const color = props.color || theme.palette.neutralSecondary;
-    const styles = useMemo(() => getFieldOptionSetStyles(theme, color), [theme, color]);
+    const styles = useMemo(() => getFieldOptionSetStyles(), []);
     const components = { ...FieldOptionSetComponents, ...props.components };
 
     return components.onRender({
-        className: mergeStyles(styles.fieldOptionSet, props.className),
+        className: props.className,
         color,
         children: components.onRenderLabel({ className: styles.label, title: props.label, children: props.label }),
     });

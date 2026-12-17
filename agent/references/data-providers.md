@@ -77,7 +77,7 @@ ReactDOM.render(<App><Order /></App>, document.getElementById('root'))
 
 | Option | Type | Default | Notes |
 |---|---|---|---|
-| `dataSource` | `IRawRecord[] \| string` | — | Rows; saved changes are written back into these objects |
+| `dataSource` | `IRawRecord[] \| string` | — | Rows. A save replaces the record's object in this array and leaves the original object as it was, so read saved values from the array (`provider.getDataSource()`) |
 | `metadata` | `IMemoryProviderEntityMetadata` | — | `PrimaryIdAttribute` required; also `PrimaryNameAttribute`, `LogicalName`, `QuickFindColumns: string[]`, `DisplayCollectionName`, `EntitySetName`. `DisplayCollectionName` (the plural name in the quick find placeholder `Search {{ collection }}...`, Edit columns and ribbon texts) is typed `DeepPartial<Xrm.Metadata.Label>` but read as a plain string: give a string with a cast, `DisplayCollectionName: 'Deals' as never`. A `{ UserLocalizedLabel }` object draws as `[object Object]` |
 | `columns` | `IColumn[]` | `[]` | Columns shown until a view sets its own |
 | `pageSize` | `number` | all rows on one page | |

@@ -27,7 +27,7 @@ export const getPillStyles = (theme: ITheme, color: string) => mergeStyleSets({
         cursor: 'pointer',
         color: 'inherit',
         ':hover': {
-            backgroundColor: getTintColors(color, theme).border,
+            backgroundColor: getTintColors(color, theme, 'strong').background,
         },
     },
     removeIcon: {

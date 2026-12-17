@@ -2,7 +2,8 @@ import { OptionTag } from "./tag";
 
 /** The tag. */
 export interface IFieldOptionSetRenderProps {
-    className: string;
+    /** Placement from what holds the tag, over its own. */
+    className?: string;
     /** The colour it is tinted with. */
     color: string;
     /** The label. */

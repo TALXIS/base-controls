@@ -193,6 +193,8 @@ The web resource is `ClientApiWebresourceName`, the global function `ClientApiFu
 
 **The function runs on every load**: when the control first shows, when the user switches the view, saves *Edit columns*, or the control reloads. Add hooks to the `datasetControl` you were handed, never to one kept from before. What you change in `config` must give the same result when applied twice: `config` is your own last output, so append a column only when it is not there.
 
+**What the control kept wins over the script.** After a view switch, *Edit columns* or a reload, the view's columns, sorting, filters, search, page and page size come back as the user left them, after your `config` and your `services.observe('provider', …)` callback. What a script sets there counts on the view's first load only, except a column's `metadata`, which is read from your `config` every time. In VirtualDataset give the view a new `id` to start afresh; a bound control's `id` is the host's.
+
 ### When things exist
 
 | Reach | With | When |
@@ -267,6 +269,7 @@ All inside `datasetControl.controls.observe('grid', grid => { … })`. A hook ch
 | To | Hook |
 |---|---|
 | Colour a cell | `grid.cells.hooks.theme.add((builder, cell) => builder.tint('#107c10', 'subtle'))`; `'solid'` fills it. Fonts: `builder.edit('key', theme => { theme.fonts.medium.fontWeight = 600; })`, with one key per kind of edit |
+| Colour a whole row | `grid.rows.addRowClass('is-late', ({ record }) => …)` with `grid.theme.hooks.styles.add(({ styles }) => { styles.push({ '.is-late .ag-cell': { backgroundColor: '#fde7e9 !important' } }); })`. Every cell sets its own background, so name `.ag-cell` and use `!important`. After a value changes: `grid.rows.refreshRowClasses([record])` |
 | Show a cell as loading | `grid.cells.hooks.loading.add((result, cell) => { result.isLoading ||= … })` |
 | Put buttons in a cell | `grid.cells.hooks.commands.add((result, cell) => result.commands.push({ key, text, iconName, iconOnly, onExecute, commands }))`; shown while the row is hovered, focused or selected. `commands` nests a menu; `result.overflowCommands` go under the dots |
 | Draw or edit a cell with a PCF | `grid.cells.hooks.control.add((result, cell) => { if (cell.takesInput) { result.control.name = 'talxis_TALXIS.PCF.ColorPicker'; } })`. `takesInput` is true for the editor |
@@ -277,6 +280,8 @@ All inside `datasetControl.controls.observe('grid', grid => { … })`. A hook ch
 | Open something else | `grid.hooks.openRecord.add(request => { request.isHandled = true; … })`; `request.reference` is the record, `request.columnName` the link. Open it the usual way later with `datasetControl.provider.openDatasetItem(request.reference)` |
 | Change how columns are drawn | `grid.columns.hooks.definitions.add(columnDefs => …)`, in place |
 | Add a column without data, such as for buttons | `columnDefs.push(grid.columns.createUnboundColDef({ colId: 'actions', initialWidth: 220 }))` in the same hook, then fill it with `cells.hooks.commands` |
+| Refuse a selection | `grid.modules.observe('rowSelection', rowSelection => rowSelection.hooks.selectRecords.add((selection, { provider }) => { selection.recordIds = selection.recordIds.filter(id => …); }))`. Read the records from that `provider.getRecordsMap()`, which is the group's own in a grouped list |
+| Change lines, corners, spacing | `grid.theme.hooks.agTheme.add(result => { result.theme = result.theme.withParams({ wrapperBorderRadius: 8 }); })`. `headerBackgroundColor` does nothing: header cells set their own background |
 | Set AG Grid options | `grid.hooks.agGridOptions.add(result => { result.options.… })` |
 
 A script cannot hand the grid a React component: the grid runs in an iframe with its own React. Use hooks and PCFs; a component needs a PCF built with the library (`pcf.md`, `onSetup`).
@@ -301,6 +306,28 @@ A ribbon command has `id`, `label`, `icon: { name }`, `disabled`, and `onExecute
 - Widen it with `GridColumns`: `[{ "colId": "inlineRibbon", "headerName": "", "width": 360 }]`.
 - Change them in `grid.cells.hooks.commands` for `columnName === 'inlineRibbon'`: `result.commands.splice(0, result.commands.length, ...changed)`.
 - On a group's row they act on the records selected under it.
+
+### View switcher and Edit columns
+
+```js
+//under the views in the view switcher
+datasetControl.viewSwitcher.hooks.commands.add(commands => {
+    commands.push({ key: 'help', text: 'About these views', iconName: 'Help', onExecute: () => openHelp() });
+});
+//above the column list; nothing changes in the grid until the user saves
+datasetControl.editColumns.hooks.commands.add((commands, session) => {
+    commands.push({ key: 'less', text: 'Only the names', iconName: 'Filter', onExecute: () => {
+        session.getColumns().filter(({ name }) => name !== 'name').forEach(({ name }) => session.removeColumn(name));
+    } });
+});
+//on every chosen column
+datasetControl.editColumns.hooks.columnCommands.add((commands, column, session) => {
+    const [first] = session.getColumns();
+    if (first.name !== column.name) {
+        commands.unshift({ key: 'first', text: 'Move to the front', iconName: 'DoubleChevronUp', iconOnly: true, onExecute: () => session.moveColumn(column.name, first.name) });
+    }
+});
+```
 
 ### Data that arrives later
 
@@ -346,6 +373,7 @@ function additionalInfo(datasetControl, load) {
 - **The grid says *Save the record to see this data.***: the form's record is new. A list says it too while a record is open in a dialog over it; open the record in a side pane instead (`Xrm.App.sidePanes`).
 - **The grid is about one row high**: `Height` is `100%` in a section that is not expanded to the full tab. Empty it, or set pixels.
 - **An added column is last**: it has no `order`.
+- **Sorting, filters or columns a script sets do nothing after a reload**: the control put back what it kept (see "The config script").
 - **A date a script set shows as long text and is not saved**: an older build of the control, which takes only dates of the grid's own window. Update it, or take the constructor from a date the record holds: `const GridDate = record.getValue('start').constructor; grid.fields.get(record, 'start').setValue(new GridDate(date.getTime()))`.
 - **`datasetControl.provider` throws**: the script read it before the load; use `services.observe('provider', …)`.
 - **Changes to a view's settings do not show**: not published, only one form factor changed, or the browser has the old view cached; reload twice.
