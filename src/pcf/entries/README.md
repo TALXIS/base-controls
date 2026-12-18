@@ -23,7 +23,7 @@ What a PCF in INT0015 or the Portal extends to run these controls. The name of e
 | | VirtualDataset | Grid | `View` in the Portal |
 |---|---|---|---|
 | Extends | `PcfVirtualDatasetEntry` | `PcfBoundDatasetEntry` | `PcfBoundDatasetEntry` |
-| Draws in | `createPcfVirtualDatasetFrame` | `createPcfBoundDatasetFrame` | in place, through `onRenderControl` |
+| Draws in | `createPcfVirtualDatasetFrame` | `createPcfBoundDatasetFrame` | in place, through `onRender` |
 | Dataset control | `PcfVirtualDatasetControl` | `PowerAppsDatasetControl` in Power Apps, the Portal's own in the Portal | the Portal's own, handed over as `IPcfBoundDatasetHost` |
 | Grid | `PcfDatasetGrid` | `PcfBoundDatasetGrid` | `PcfBoundDatasetGrid` |
 

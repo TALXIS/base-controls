@@ -3,7 +3,7 @@ import { useDatasetControl } from '@controls/dataset-control';
 import type { IGridColDef } from '@controls/grid';
 import { createPcfDatasetGridModules, IPcfDatasetGridParameters, PcfDatasetGrid } from '../shared/PcfDatasetGrid';
 import { isUnset, PcfFlagProperty, toFlag, withoutUnset } from '../shared/PcfDatasetInputs';
-import type { IPcfBoundDatasetRenderProps } from './PcfBoundDatasetHost';
+import type { IPcfBoundDatasetControlRenderProps } from './PcfBoundDatasetControl';
 import type { PcfBoundDatasetBindingValue } from './PcfBoundDatasetBindings';
 import { createInlineRibbonModule, IInlineRibbonParameters } from './InlineRibbon';
 
@@ -101,7 +101,7 @@ const toColDefs = (value: PcfBoundDatasetBindingValue): IGridColDef[] | undefine
 };
 
 /** The grid of a bound PCF: `PcfDatasetGrid` with the host's commands in its rows. */
-export const PcfBoundDatasetGrid = (props: IPcfBoundDatasetRenderProps) => {
+export const PcfBoundDatasetGrid = (props: Pick<IPcfBoundDatasetControlRenderProps, 'getRecordCommands'>) => {
     const datasetControl = useDatasetControl();
     const parameters = (datasetControl.getView()?.control?.parameters ?? {}) as IPcfBoundDatasetGridParameters;
     const modules = createPcfDatasetGridModules(parameters, datasetControl.provider.getColumns());

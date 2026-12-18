@@ -7,7 +7,7 @@ Every control runs inside Power Apps as a PCF (Power Apps Component Framework) c
 ```ts
 import {
     PcfApp, IPcfAppProps, PcfReactEntry, IPcfReactEntryInputs, IPcfReactEntryParameters, IPcfReactEntryProps, PcfUnavailable, createPcfFrame, PcfFrameHost, isNewForm, getPcfHeight,
-    PcfBoundDatasetEntry, IPcfBoundDatasetEntryInputs, createPcfBoundDatasetFrame, PcfBoundDatasetGrid, IPcfBoundDatasetGridInputs, IPcfBoundDatasetHost, IPcfBoundDatasetEntry, isPcfBoundDatasetEntry, getPcfBoundDatasetHost, PcfBoundDatasetPlatform,
+    PcfBoundDatasetEntry, IPcfBoundDatasetEntryInputs, createPcfBoundDatasetFrame, PcfBoundDatasetGrid, PcfBoundDatasetLayout, IPcfBoundDatasetControlRenderProps, IPcfBoundDatasetGridInputs, IPcfBoundDatasetHost, IPcfBoundDatasetEntry, isPcfBoundDatasetEntry, getPcfBoundDatasetHost, PcfBoundDatasetPlatform,
     IPcfBoundDatasetGridParameters, getPcfBoundDatasetGridParameters, createInlineRibbonModule, IInlineRibbonParameters, IPcfBoundDatasetConfig,
     PcfVirtualDatasetEntry, IPcfVirtualDatasetEntryInputs, IPcfVirtualDatasetEntryParameters, PcfVirtualDatasetControl, PcfVirtualDatasetLayout, IPcfVirtualDatasetControlRenderProps, createPcfVirtualDatasetFrame,
     createPcfHarnessMock, createPcfVirtualDatasetMock, IPcfReactEntryMock,
@@ -26,7 +26,7 @@ A dataset PCF is *virtual* (it brings its own views in a JSON binding: `PcfVirtu
 |---|---|---|
 | Your own UI, drawn straight into the host's container | `PcfReactEntry` with `{ onRender }` | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 | Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ onRenderFrame }` | `class X extends PcfReactEntry<IInputs>` |
-| The host's view (subgrid, home page) as the library's grid | `createPcfBoundDatasetFrame(key, onRenderControl)` + `PcfBoundDatasetEntry` + `getPcfBoundDatasetGridParameters` | `class X extends PcfBoundDatasetEntry<IInputs>` |
+| The host's view (subgrid, home page) as the library's grid | `createPcfBoundDatasetFrame(key, onRender)` + `PcfBoundDatasetEntry` + `getPcfBoundDatasetGridParameters` | `class X extends PcfBoundDatasetEntry<IInputs>` |
 | Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfVirtualDatasetEntry` with `{ onRender }`, or `{ frame: { component: createPcfVirtualDatasetFrame(key, onRender) } }` | `class X extends PcfVirtualDatasetEntry<IInputs>` |
 | A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
 | One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) as the content | `class X extends PcfReactEntry<IInputs, IOutputs>` |
@@ -234,9 +234,9 @@ export class Deals extends PcfReactEntry<IInputs> {
 
 **To ship the grid over the host's view (subgrid or home page):**
 ```tsx
-import { createPcfBoundDatasetFrame, getPcfBoundDatasetGridParameters, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid } from '@talxis/base-controls'
+import { createPcfBoundDatasetFrame, getPcfBoundDatasetGridParameters, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout } from '@talxis/base-controls'
 
-const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
+const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetLayout {...props}><PcfBoundDatasetGrid {...props} /></PcfBoundDatasetLayout>)
 
 //the manifest declares these property names
 type IInputs = IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs
@@ -253,12 +253,12 @@ export class Grid extends PcfBoundDatasetEntry<IInputs> {
 ```
 The host keeps drawing its own view switcher, search, column editing and command bar; the PCF draws the grid and the footer and follows the host's query. `onConfigureControl` returns the view's `control` (`{ name?, parameters }`) before the client API script changes it; the host's commands take at most 1,000 selected records.
 
-The same PCF runs in Power Apps and the Portal. Pass `onRenderControl: props => <PcfBoundDatasetGrid {...props} />` instead of `frame` to draw in place. A host with its own dataset control, such as the Portal, sets `datasetHost: IPcfBoundDatasetHost` (`{ datasetControl, getRecordCommands }`) on the PCF's context; `getPcfBoundDatasetHost(context)` reads it. Before a view opens, the host calls the entry's `loadView(context, hostView)` (`IPcfBoundDatasetEntry`, checked with `isPcfBoundDatasetEntry`), which runs the client API script from `onConfigureControl` exactly as in Power Apps; the host opens the view it returns. In `init` the entry picks its platform (`PcfBoundDatasetPlatform`): `PortalDatasetPlatform` with a host, `PowerAppsDatasetPlatform` (the bridge) without. The platform gives the entry its default height and `isUnavailable`, and goes to the content itself as `platform`, told apart by `kind`; `PcfBoundDatasetControl`, in the frame or in place, draws `onRenderControl` on `platform.host.datasetControl` in the Portal or on `PowerAppsDatasetControl`, which reads the view, the host's query key and the commands from its platform. The host applies the `Height` input around its own header and footer, and the PCF shrinks to the space they leave.
+The same PCF runs in Power Apps and the Portal. Pass `onRender: props => <PcfBoundDatasetLayout {...props}><PcfBoundDatasetGrid {...props} /></PcfBoundDatasetLayout>` instead of `frame` to draw in place. `onRender(props)` draws everything under the dataset control, `props.parameters` being the open view's; `PcfBoundDatasetLayout` draws edit columns, notifications and the footer in Power Apps, and only its children in the Portal, which draws its own header and footer. A custom `onRender` is drawn as written in both. A host with its own dataset control, such as the Portal, sets `datasetHost: IPcfBoundDatasetHost` (`{ datasetControl, getRecordCommands }`) on the PCF's context; `getPcfBoundDatasetHost(context)` reads it. Before a view opens, the host calls the entry's `loadView(context, hostView)` (`IPcfBoundDatasetEntry`, checked with `isPcfBoundDatasetEntry`), which runs the client API script from `onConfigureControl` exactly as in Power Apps; the host opens the view it returns. In `init` the entry picks its platform (`PcfBoundDatasetPlatform`): `PortalDatasetPlatform` with a host, `PowerAppsDatasetPlatform` (the bridge) without. The platform gives the entry its default height and `isUnavailable`, and goes to the content itself as `platform`, told apart by `kind`; `PcfBoundDatasetControl`, in the frame or in place, draws `onRender` on `platform.host.datasetControl` in the Portal or on `PowerAppsDatasetControl`, which reads the view, the host's query key and the commands from its platform. The host applies the `Height` input around its own header and footer, and the PCF shrinks to the space they leave.
 
-`onSetup: datasetControl => …` is called on every mount before the control loads, so it has no provider or view yet. It goes where the control is drawn: to the frame function, or to the entry beside `onRenderControl` or `onRender`. A React component, such as a cell renderer, has to come from the frame file: the page has its own copy of React, so one from `index.ts` fails with "Invalid hook call".
+`onSetup: datasetControl => …` is called on every mount before the control loads, so it has no provider or view yet. It goes where the control is drawn: to the frame function, or to the entry beside `onRender`. A React component, such as a cell renderer, has to come from the frame file: the page has its own copy of React, so one from `index.ts` fails with "Invalid hook call".
 ```tsx
 //addRenderers sets column.cellRenderer through grid.columns.hooks.definitions
-const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />, {
+const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetLayout {...props}><PcfBoundDatasetGrid {...props} /></PcfBoundDatasetLayout>, {
     onSetup: datasetControl => datasetControl.controls.observe('grid', addRenderers),
 })
 ```

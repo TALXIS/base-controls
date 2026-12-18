@@ -15,8 +15,3 @@ export interface IPcfBoundDatasetHostContext {
 
 /** The host's own dataset control, or `undefined` in Power Apps. */
 export const getPcfBoundDatasetHost = (context: ComponentFramework.Context<unknown>): IPcfBoundDatasetHost | undefined => (context as ComponentFramework.Context<unknown> & IPcfBoundDatasetHostContext).datasetHost;
-
-/** What a bound PCF hands `onRenderControl`, in Power Apps and the Portal. */
-export interface IPcfBoundDatasetRenderProps {
-    getRecordCommands: IPcfBoundDatasetHost['getRecordCommands'];
-}

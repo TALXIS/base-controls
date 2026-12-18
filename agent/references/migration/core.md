@@ -61,7 +61,7 @@ Names some projects took from pre-release 2.x builds (not in 1.x root):
 | `PcfContextFactory.createContext({ userSettings })` | `createPcfContext({ userSettings, xrm? })` | stand-in context outside React |
 | `XrmFactory.createXrm({ userSettings })` | `installXrm(userSettings)` | same behaviour: the page's `window.Xrm`, else a stand-in assigned to it |
 | entry `frameProps: { frame, title, height, className }` | `frame: { component, title, height, className }` | on `PcfReactEntry`, `PcfVirtualDatasetEntry`, `PcfBoundDatasetEntry` |
-| entry `unavailable: { isUnavailable, components }`, `error: { components }` | `isUnavailable`, `components: { unavailable, error }` | `onRenderControl` (`onRender` on `PcfVirtualDatasetEntry`) stays a top-level option |
+| entry `unavailable: { isUnavailable, components }`, `error: { components }` | `isUnavailable`, `components: { unavailable, error }` | `onRender` stays a top-level option |
 | `PcfBoundDatasetEntry` `onGetControlParameters: context => parameters` | `onConfigureControl: context => ({ parameters })` | returns the view's `control` |
 | `PcfApp errorComponents` | `PcfApp components={{ error }}` | |
 | hand-built `StateProvider` > `AppThemeProvider` > `LabelsProvider` stacks reading resx via `BASE_CONTROLS_LABEL_SETS` | `PcfApp` / `App` | see Recipe 4 |
@@ -188,12 +188,12 @@ public updateView(context) { this._adapter.updateView(context, props => ReactDOM
 ```
 ```ts
 //2.x
-import { createPcfBoundDatasetFrame, IPcfVirtualDatasetEntryInputs, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid, PcfBoundDatasetEntry, PcfBoundDatasetGrid, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
+import { createPcfBoundDatasetFrame, IPcfVirtualDatasetEntryInputs, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
 
 export class VirtualGrid extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryInputs> {
     constructor() { super({ onRender: props => <PcfVirtualDatasetLayout {...props}><PcfDatasetGrid /></PcfVirtualDatasetLayout> }) }
 }
-const GridFrame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />)
+const GridFrame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetLayout {...props}><PcfBoundDatasetGrid {...props} /></PcfBoundDatasetLayout>)
 export class HostGrid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
     constructor() { super({ frame: { component: GridFrame }, onConfigureControl: context => ({ parameters: { ...getPcfBoundDatasetGridParameters(context.parameters) } }) }) }
 }

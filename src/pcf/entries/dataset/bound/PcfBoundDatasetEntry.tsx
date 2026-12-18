@@ -30,7 +30,7 @@ interface IPcfBoundDatasetEntryFrameParameters<TData> {
     frame: IPcfReactEntryFrameProps<IPcfBoundDatasetContentProps<TData>>;
 }
 
-interface IPcfBoundDatasetEntryRenderParameters<TData> extends Pick<IPcfBoundDatasetControlProps<TData>, 'onRenderControl' | 'onSetup'> {
+interface IPcfBoundDatasetEntryRenderParameters<TData> extends Pick<IPcfBoundDatasetControlProps<TData>, 'onRender' | 'onSetup'> {
     frame?: never;
 }
 
@@ -102,8 +102,8 @@ export class PcfBoundDatasetEntry<IInputs extends IPcfBoundDatasetEntryInputs, T
             const { component: Frame, ...frameSettings } = parameters.frame;
             return { onRenderFrame: props => <Frame {...props} platform={this._platform} frame={{ ...props.frame, ...frameSettings }} /> };
         }
-        const { onRenderControl, onSetup } = parameters;
-        return { onRender: props => <PcfBoundDatasetControl {...props} platform={this._platform} onSetup={onSetup} onRenderControl={onRenderControl} /> };
+        const { onRender, onSetup } = parameters;
+        return { onRender: props => <PcfBoundDatasetControl {...props} platform={this._platform} onSetup={onSetup} onRender={onRender} /> };
     }
 
     private _getBinding = (context: ComponentFramework.Context<IInputs>): PcfBoundDatasetBindings<TData> => {

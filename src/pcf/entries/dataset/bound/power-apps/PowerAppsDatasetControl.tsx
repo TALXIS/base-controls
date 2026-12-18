@@ -1,6 +1,6 @@
 import React from 'react';
 import { FetchXmlDataProvider, IColumn, IDataProvider, IFormatting } from '@talxis/client-libraries';
-import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewParameters, useDatasetControl } from '@controls/dataset-control';
+import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlViewParameters } from '@controls/dataset-control';
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
@@ -52,13 +52,13 @@ export const PowerAppsDatasetControl = <TData,>(props: IPowerAppsDatasetControlP
     };
 
     return <DatasetControl.Root onSetup={props.onSetup} onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
-        <PowerAppsDatasetControlParts>{props.children}</PowerAppsDatasetControlParts>
+        {props.children}
     </DatasetControl.Root>;
 };
 
-//under the root, where the open view's parameters can be read
-const PowerAppsDatasetControlParts = (props: { children: React.ReactNode }) => {
-    const parameters = useDatasetControl().getView()?.parameters ?? {};
+/** The parts Power Apps leaves to the PCF, picked by the open view's parameters; `children` go in the body. */
+export const PowerAppsDatasetLayout = (props: { parameters: IDatasetControlViewParameters; children?: React.ReactNode }) => {
+    const { parameters } = props;
     const isFooterStartShown = parameters.enablePageSizeSwitcher || parameters.enableRecordCount;
     return <>
         {parameters.enableEditColumns && <DatasetControl.Header>
