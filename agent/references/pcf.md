@@ -20,18 +20,7 @@ import {
 
 ## Which entry
 
-A dataset PCF is *virtual* (it brings its own views in a JSON binding: `PcfVirtualDataset…`) or *bound* (it shows the view its host hands it: `PcfBoundDataset…`). `PcfDataset…` names serve both, `PowerAppsDataset…` names only what a bound PCF uses in Power Apps.
-
-| The PCF shows | Use | The class |
-|---|---|---|
-| Your own UI, drawn straight into the host's container | `PcfReactEntry` with `{ onRender }` | `class X extends PcfReactEntry<IInputs, IOutputs>` |
-| Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ onRenderFrame }` | `class X extends PcfReactEntry<IInputs>` |
-| The host's view (subgrid, home page) as the library's grid | `createPcfBoundDatasetFrame(key, onRender)` + `PcfBoundDatasetEntry` + `getPcfBoundDatasetGridParameters` | `class X extends PcfBoundDatasetEntry<IInputs>` |
-| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfVirtualDatasetEntry` with `{ onRender }`, or `{ frame: { component: createPcfVirtualDatasetFrame(key, onRender) } }` | `class X extends PcfVirtualDatasetEntry<IInputs>` |
-| A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
-| One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) as the content | `class X extends PcfReactEntry<IInputs, IOutputs>` |
-
-Every entry is a standard control (`control-type="standard"`) that mounts with `ReactDOM.render`: bundle `react`/`react-dom` 16.8–17 and `@fluentui/react` ≤ 8.121.5 into the PCF.
+Which entry for which PCF, and what every entry needs in its bundle: `levels/pcf.md`.
 
 ## Minimal usage
 

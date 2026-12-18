@@ -38,6 +38,7 @@ if (!values['no-skill']) {
     await rm(target, { recursive: true, force: true });
     await mkdir(target, { recursive: true });
     await cp(path.join(source, 'SKILL.md'), path.join(target, 'SKILL.md'));
+    await cp(path.join(source, 'levels'), path.join(target, 'levels'), { recursive: true });
     await cp(path.join(source, 'references'), path.join(target, 'references'), { recursive: true });
     console.log(`Skill written to ${path.relative(project, target)}`);
 }
@@ -49,9 +50,10 @@ if (!values['no-agents-md']) {
 ## @talxis/base-controls
 
 This project builds its UI from \`@talxis/base-controls\`. Before you write or change code that uses it, read
-\`${skillPath}/SKILL.md\` and the reference files it points to. Use the library's controls and their
+\`${skillPath}/SKILL.md\`, find the task's level there (a React app, a code app, a PCF, or a client script over a PCF),
+and read the level file and the reference files it points to. Use the library's controls and their
 extension points (props, \`components\` slots, hooks, modules) instead of writing your own grids, forms or maps.
-Wrap the app once in \`App\` from the package instead of assembling its providers by hand.
+Wrap the app once in \`App\` from the package instead of assembling its providers by hand; in a PCF, its entry does it.
 For custom UI, call a slot's exported default with changed props or wrap it, and build new pieces from the
 control's own parts (such as \`Grid.Cell.*\`), never from raw markup.
 Totals, counts and subtotals of a list come from the grid's aggregation and grouping, not from summaries computed above it.

@@ -1,11 +1,13 @@
 ---
 name: base-controls
-description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime, configuring and scripting the TALXIS Grid and VirtualDataset PCFs in Power Apps and the Portal, and upgrading code or PCF setups from base-controls 1.x to 2.x. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, a web resource scripts a TALXIS grid (onDatasetControlInitialized, setConfig, setInterceptor), or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
+description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime, in a React app, a Power Apps code app or a PCF control; configuring and scripting the TALXIS Grid and VirtualDataset PCFs and other PCFs built on it from web resources in Power Apps and the Portal; and upgrading code or PCF setups from base-controls 1.x to 2.x. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, a web resource scripts a PCF built on it (onDatasetControlInitialized, setConfig, setInterceptor), or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
 ---
 
 # @talxis/base-controls
 
 A React 16.8/17 library of finished business UI built on Fluent UI v8: lists that load, sort, filter, edit and save; task plans with a Gantt chart; forms; maps; checklists. The same controls run in a plain React app and inside Power Apps as PCF controls. Build an app by putting these parts together, and change them through their extension points. Do not write your own grid, form, map or task tree when one of these fits.
+
+This skill is for projects that use the package; work on base-controls itself follows that repository's `CLAUDE.md`.
 
 Two packages, two layers:
 
@@ -16,9 +18,24 @@ Two packages, two layers:
 
 Data questions (where records come from, how they save, how a value is typed, formatted or parsed) are answered in the data layer: a provider, a record, a column, the formatting. A control only draws them.
 
+## Find your level
+
+Where the code runs decides what exists, so find the level of each task before anything else and read its file. One project can have several: a PCF, and the web resource that scripts it.
+
+| Level | The task is | Signals | Read |
+|---|---|---|---|
+| 1 | A React app outside Power Apps | None of the below | `levels/react-app.md` |
+| 2 | A Power Apps code app | `power.config.json`, `@microsoft/power-apps` | `levels/code-app.md` |
+| 3 | A PCF control built with the library | `ControlManifest.Input.xml`, `pcfconfig.json`, a class extending `PcfReactEntry` or a dataset entry | `levels/pcf.md` |
+| 4 | A web resource that sets up or scripts a PCF built on the library, or that PCF's bindings | `onDatasetControlInitialized`, `setConfig`, `ClientApiFunctionName`, a form's or view's control bindings | `levels/client-script.md` |
+
+Levels 1 to 3 write React with the controls, and the rest of this file is for them. Level 4 writes no React: its level file and `dataset-pcf.md` are what it needs. In the tables below, *Levels* says where a row applies, and a blank one means any level. A file name alone is in `references/`.
+
+A React app inside a model-driven app, such as an HTML web resource, is level 1 with one difference: once `window.Xrm` is set to the app's (`parent.Xrm`) before `App` renders, `App` keeps it, and `FetchXmlDataProvider` and the Dataverse stores work there.
+
 ## Before you write code
 
-1. Read `references/setup.md` once per project: packages, types, `App` (the root every control needs), CSS.
+1. Read your level file, then `references/setup.md` once per project: packages, types, `App` (the root every control needs), CSS.
 2. Find the task in the table below and read the reference files it names. Read `references/extension-model.md` before any customisation beyond props.
 3. Use only APIs these references show. Never guess a prop, slot, hook, module or export. When the skill does not cover something, build that part from Fluent UI (`references/fluent-ui.md`) or ask the user.
 4. Reading the package's files under `node_modules/@talxis/` is a last resort, for when the references, a typecheck and the user leave the question open. Read its typings (`dist/index.d.ts`) before its code, and tell the user what the skill was missing.
@@ -26,28 +43,29 @@ Data questions (where records come from, how they save, how a value is typed, fo
 
 ## What to use
 
-| To build | Use | Read |
-|---|---|---|
-| A list of records with views, search, paging and a record count, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` |
-| An editable table: sorting, filtering, grouping, totals, row selection, cell ranges with a fill handle, copy and paste | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules (`createCellRangeSelectionModule`, `createClipboardModule` for ranges and the clipboard) | `grid.md` |
-| Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid.Root` + `TaskGantt.Root` | `task-grid.md`, `gantt.md` |
-| A to-do list | `Checklist.Root` inside a `DatasetControl` | `checklist.md` |
-| One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` |
-| A Dataverse form from FormXml | `Form.Xrm.Root` | `form.md` |
-| Records with a latitude and longitude as pins | `Map.Leaflet` or `Map.GoogleMaps` inside a `DatasetControl` | `map.md` |
-| A bar of commands | `Ribbon.Root`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` |
-| Records from memory, Dataverse or your own API | `MemoryDataProvider`, `FetchXmlDataProvider`, or a `DataProvider` subclass | `data-providers.md` |
-| An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parser`), `record.getFormattedValue` | `client-libraries.md` |
-| The app around the controls: navigation, header, page layout, tabs, buttons, empty states | Fluent UI v8: `Stack`, `Text`, `Pivot`, `PrimaryButton`, base-controls' `CommandBar`; a brand-coloured top bar with a `Ribbon`, and Fluent v9's `NavDrawer` for the navigation, built by hand until the library has an app shell | `fluent-ui.md` |
-| Your brand's colours, dark mode | `useThemeBuilder` into `App`'s `appTheme`; `ThemeProvider` for one area | `theming.md` |
-| Another language, or your own wording | `App`'s `labels` (`CZECH_LABELS` and the other label maps) and `userSettings`; `LabelsProvider` for one part | `localization.md` |
-| Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` |
-| Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` |
-| A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` |
-| Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses |
-| The shipped grid PCFs, with no code to compile: Grid on a home page or subgrid, VirtualDataset on a form, the Portal's View; their bindings, `Views` JSON, `{{t 'key'}}` texts and the web resource script | Bindings and the config script | `dataset-pcf.md` |
-| A form, view or script set up for the old versions of those PCFs (`Data` and `Columns`, `RibbonGroupingDataset`, `{ controlId, dataset }`, `setInterceptor`, `record.expressions.ui`) | The PCF upgrade workflow | `dataset-pcf.md`, then `migration/dataset-pcf.md` |
-| A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfApp`, `PcfReactEntry`, `createPcfFrame`, `PcfBoundDatasetEntry`, `PcfVirtualDatasetEntry`, `PcfXrmFormEntry`, a field control | `pcf.md` |
+| To build | Use | Read | Levels |
+|---|---|---|---|
+| A list of records with views, search, paging and a record count, a ribbon, column editing | `DatasetControl` with its parts, and a body | `dataset-control.md`, `data-providers.md` | 1–3 |
+| An editable table: sorting, filtering, grouping, totals, row selection, cell ranges with a fill handle, copy and paste | `Grid.ClientSide` (or `Grid.ServerSide`) inside `DatasetControl.Body`, with grid modules (`createCellRangeSelectionModule`, `createClipboardModule` for ranges and the clipboard) | `grid.md` | 1–3 |
+| Tasks as a tree, optionally beside a Gantt chart | `TaskGrid.DatasetControl` + `TaskGrid.Root` + `TaskGantt.Root` | `task-grid.md`, `gantt.md` | 1–3 |
+| A to-do list | `Checklist.Root` inside a `DatasetControl` | `checklist.md` | 1–3 |
+| One record in tabs and sections, validated and saved | `Form` (`Form.Root`, `Form.Tabs`, `Form.Section`, `Form.Field`) | `form.md` | 1–3 |
+| A Dataverse form from FormXml | `Form.Xrm.Root` | `form.md` | 1–3 |
+| Records with a latitude and longitude as pins | `Map.Leaflet` or `Map.GoogleMaps` inside a `DatasetControl` | `map.md` | 1–3 |
+| A bar of commands | `Ribbon.Root`, or `DatasetControl.Ribbon` inside a list | `ribbon.md` | 1–3 |
+| Records from memory or your own API | `MemoryDataProvider`, or a `DataProvider` subclass | `data-providers.md` | 1–3 |
+| Records from Dataverse | `FetchXmlDataProvider` | `data-providers.md` | 3 |
+| An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parser`), `record.getFormattedValue` | `client-libraries.md` | 1–3 |
+| The app around the controls: navigation, header, page layout, tabs, buttons, empty states | Fluent UI v8: `Stack`, `Text`, `Pivot`, `PrimaryButton`, base-controls' `CommandBar`; a brand-coloured top bar with a `Ribbon`, and Fluent v9's `NavDrawer` for the navigation, built by hand until the library has an app shell | `fluent-ui.md` | 1–3 |
+| Your brand's colours, dark mode | `useThemeBuilder` into `App`'s `appTheme`; `ThemeProvider` for one area | `theming.md` | 1–2; 3 through `PcfApp` (`pcf.md`) |
+| Another language, or your own wording | `App`'s `labels` (`CZECH_LABELS` and the other label maps) and `userSettings`; `LabelsProvider` for one part | `localization.md` | 1–2; 3 through `PcfApp` (`pcf.md`) |
+| Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` | 1–2; 3 through `PcfApp` (`pcf.md`) |
+| Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` | 1–3 |
+| A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` | 1–3 |
+| Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses | |
+| The shipped grid PCFs, with no code to compile: Grid on a home page or subgrid, VirtualDataset on a form, the Portal's View; their bindings, `Views` JSON, `{{t 'key'}}` texts and the web resource script | Bindings and the config script | `levels/client-script.md`, `dataset-pcf.md` | 4 |
+| A form, view or script set up for the old versions of those PCFs (`Data` and `Columns`, `RibbonGroupingDataset`, `{ controlId, dataset }`, `setInterceptor`, `record.expressions.ui`) | The PCF upgrade workflow | `dataset-pcf.md`, then `migration/dataset-pcf.md` | |
+| A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfApp`, `PcfReactEntry`, `createPcfFrame`, `PcfBoundDatasetEntry`, `PcfVirtualDatasetEntry`, `PcfXrmFormEntry`, a field control | `levels/pcf.md`, then `pcf.md` | 3 |
 
 ## Build with the library's controls
 
@@ -85,8 +103,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 
 ## Rules that prevent most bugs
 
-- Wrap the app once in `App`: `ReactDOM.render(<App><MyPage /></App>, root)`. It provides the PCF context, state store, theme and strings and loads Fluent's icons. Do not hand-assemble `PcfContextProvider`, `StateProvider`, `AppThemeProvider` and `LabelsProvider` for the root, and do not call `initializeIcons()` yourself. Set the culture, language, theme and store through `App`'s props; a single provider is only for one part of a page. In a PCF, `PcfApp` renders `App` for you.
-- An app fills the window when every box from `<html>` down to the control has a height: `html, body, #root` at `100%`, `App`'s `className` a full-height flex column, each box in between `flex: 1, minHeight: 0`, and the control `height='100%'` (`fluent-ui.md`, "Filling the window"). Never `position: fixed` or `100vh`, and no padding, title or description around a page that shows a list: its header and view picker are the page's top.
+- Wrap the app once in `App`: `ReactDOM.render(<App><MyPage /></App>, root)`; in a PCF the entry renders it. It provides the PCF context, state store, theme and strings and loads Fluent's icons. Do not hand-assemble `PcfContextProvider`, `StateProvider`, `AppThemeProvider` and `LabelsProvider` for the root, and do not call `initializeIcons()` yourself. Set the culture, language, theme and store through `App`'s props; a single provider is only for one part of a page.
 - `DatasetControl` gets its provider from `onLoad`, which runs on every load. Build the provider inside `onLoad` over data kept outside the component; never in render.
 - Format and parse every value with the context's formatting, never your own: `usePcfContext().formatting.formatCurrency(n, 2)`, `formatDateShort(date)`, `formatPercent(fraction)`, `parser.parseNumber(text, { dataType })`, or `record.getFormattedValue(column)`. No `Intl`, `toLocaleString`, `toFixed` or hard-coded `$` (`client-libraries.md`).
 - `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
@@ -101,27 +118,31 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 
 ## Reference files
 
-| File | Covers |
-|---|---|
-| `references/setup.md` | Install, peer dependencies, CSS, `App` and the providers it is made of |
-| `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each |
-| `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports |
-| `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own |
-| `references/dataset-control.md` | `DatasetControl`: `onLoad`, views, parts and layout, personal views, state, every slot |
-| `references/grid.md` | `Grid`, `Grid.ClientSide`, `Grid.ServerSide`: props, modules, editing and saving, hooks, runtime getters and services, slots, modules of your own |
-| `references/task-grid.md` | `TaskGrid`, `TaskGrid.DatasetControl`, task stores and backends, task modules |
-| `references/gantt.md` | `TaskGantt` and its modules: links, markers, non-working days, dragging, tooltips |
-| `references/checklist.md` | `Checklist` |
-| `references/form.md` | `Form`, `Form.Xrm`, field controls, validation, saving |
-| `references/map.md` | `Map`, `Map.Leaflet`, `Map.GoogleMaps`: pins, popups, viewport, slots, a map library of your own |
-| `references/ribbon.md` | `Ribbon`, commands, `hooks.commands` |
-| `references/runtime.md` | `RuntimeHost`, `Runtime`, `RuntimeLifecycle`, parts, notifications, a control of your own |
-| `references/fluent-ui.md` | The app around the controls in Fluent UI v8: an app shell, filling the window, which component for which need, Fluent's design rules |
-| `references/theming.md` | Themes, the theme builder, colour helpers |
-| `references/localization.md` | Labels, languages, your own wording |
-| `references/pcf.md` | Power Apps PCF controls: which entry, manifest properties, `PcfApp`, `PcfReactEntry` and iframes, the bound dataset, virtual dataset and form entries, resx, state, pitfalls |
-| `references/dataset-pcf.md` | Setting up and scripting the shipped PCFs, with nothing compiled: Grid, VirtualDataset and the Portal's View; bindings per host, views, columns, translations, the config script, recipes, troubleshooting |
-| `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/`; `references/migration/dataset-pcf.md` moves the old PCFs' forms, views and scripts |
-| `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` |
+| File | Covers | Levels |
+|---|---|---|
+| `levels/react-app.md` | Level 1: what a React app has and lacks, the path, pitfalls | 1 |
+| `levels/code-app.md` | Level 2: a code app as a React app, data through a provider of your own | 2 |
+| `levels/pcf.md` | Level 3: which entry, what the host adds, the path, pitfalls | 3 |
+| `levels/client-script.md` | Level 4: what a script can do, its extension points and shape, the checks | 4 |
+| `references/setup.md` | Install, peer dependencies, CSS, `App` and the providers it is made of | 1–3 |
+| `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each | 1–3 |
+| `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports | 1–3 |
+| `references/data-providers.md` | `IDataProvider`, `MemoryDataProvider`, data types, records, saving, events, a provider of your own | 1–3; 4 its events and interceptors |
+| `references/dataset-control.md` | `DatasetControl`: `onLoad`, views, parts and layout, personal views, state, every slot | 1–3 |
+| `references/grid.md` | `Grid`, `Grid.ClientSide`, `Grid.ServerSide`: props, modules, editing and saving, hooks, runtime getters and services, slots, modules of your own | 1–3; 4 its hooks |
+| `references/task-grid.md` | `TaskGrid`, `TaskGrid.DatasetControl`, task stores and backends, task modules | 1–3 |
+| `references/gantt.md` | `TaskGantt` and its modules: links, markers, non-working days, dragging, tooltips | 1–3 |
+| `references/checklist.md` | `Checklist` | 1–3 |
+| `references/form.md` | `Form`, `Form.Xrm`, field controls, validation, saving | 1–3; 4 `Form.Xrm.Root` |
+| `references/map.md` | `Map`, `Map.Leaflet`, `Map.GoogleMaps`: pins, popups, viewport, slots, a map library of your own | 1–3 |
+| `references/ribbon.md` | `Ribbon`, commands, `hooks.commands` | 1–3 |
+| `references/runtime.md` | `RuntimeHost`, `Runtime`, `RuntimeLifecycle`, parts, notifications, a control of your own | 1–3 |
+| `references/fluent-ui.md` | The app around the controls in Fluent UI v8: an app shell, filling the window, which component for which need, Fluent's design rules | 1–3 |
+| `references/theming.md` | Themes, the theme builder, colour helpers | 1–3 |
+| `references/localization.md` | Labels, languages, your own wording | 1–3 |
+| `references/pcf.md` | Power Apps PCF controls: manifest properties, `PcfApp`, `PcfReactEntry` and iframes, the bound dataset, virtual dataset and form entries, resx, state, pitfalls | 3; 4 `PcfXrmFormEntry` |
+| `references/dataset-pcf.md` | Setting up and scripting the shipped PCFs, with nothing compiled: Grid, VirtualDataset and the Portal's View; bindings per host, views, columns, translations, the config script, recipes, troubleshooting | 4; 3 for a dataset entry's script |
+| `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/`; `references/migration/dataset-pcf.md` moves the old PCFs' forms, views and scripts | |
+| `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` | 1–3 |
 
 Live, editable demos of most of this are in the library's Storybook.

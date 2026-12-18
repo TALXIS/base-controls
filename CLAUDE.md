@@ -9,6 +9,10 @@ asks for it in that turn.
 - If you believe a browser check would be valuable, say so and ask, or state it as a suggestion — don't
   just go do it.
 
+## Agent knowledge base
+
+`agent/` ships to consumers of the package and is kept in step with `src/` by the docs-writer agent.
+
 ## Code comments
 
 Default to **zero** comments. Code should carry its own meaning through naming and structure. A comment is

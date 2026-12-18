@@ -199,7 +199,7 @@ interface ITaskStore {
 
 `MemoryTaskStore({ taskRuntime, tasks: MemoryTable<IRawRecord>, metadata, columns })`: everything in memory. `openTasks` and `openRelatedRecord` show an alert (`openTasks` returns `null`). No `synchronize`. A class with `protected _parameters`: extend it to log or override.
 
-`DataverseTaskStore({ taskRuntime, fetchXml, hostRecord?, form? })`:
+`DataverseTaskStore({ taskRuntime, fetchXml, hostRecord?, form? })`, which needs `window.Xrm` (level 3):
 - `fetchXml` is a Liquid template over `project` (from a project module) and `hostRecord` (`IDataverseHostRecord { entityName, id?, data? }`). It picks which tasks load; columns come from the view.
 - All records load with paging. `synchronize` re-reads tasks changed since the last read (`modifiedon`).
 - New tasks get the host lookup when the FetchXML filters the root entity with `eq` on `{{ hostRecord.id }}`, and the project lookup when a project module has `entityName` (throws `taskGrid.projectLookupAmbiguous` if several lookups fit).

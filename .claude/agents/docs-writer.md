@@ -158,7 +158,8 @@ the panel as the last step. The sweep reports anything else as `left-open`.
 
 | Path | Holds |
 |---|---|
-| `agent/SKILL.md` | The entry point: what to use for what, the customisation ladder, the rules, the reference index. |
+| `agent/SKILL.md` | The entry point: the levels, what to use for what, the customisation ladder, the rules, the reference index. |
+| `agent/levels/<level>.md` | One per level (React app, code app, PCF, client script): what exists there, the path, which references, pitfalls. |
 | `agent/references/<topic>.md` | One area each: imports, minimal usage, API, extension points, recipes, pitfalls. |
 | `scripts/install-agent.mjs` | `npx base-controls-agent`: copies the skill into a project and points `AGENTS.md` at it. |
 

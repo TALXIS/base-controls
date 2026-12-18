@@ -187,7 +187,7 @@ The web resource is `ClientApiWebresourceName`, the global function `ClientApiFu
 | `datasetControl` | The control being loaded. New on every load |
 | `controlId` | VirtualDataset: `<bound column>.fieldControl`, so one script tells its controls apart. For a bound control compare `config.view.id` (lower case, no braces) |
 | `config` | The bindings on the first load, what you last passed to `setConfig` on later ones. Markers are still untranslated. Keep `view.control.parameters` when you change a view: the built-in AG Grid key of VirtualDataset is in there |
-| `setConfig(config)` | **Must be called on every load, also when nothing changed.** The skeleton stays until then, and stays for good if the script throws or forgets |
+| `setConfig(config)` | **Must be called on every load, also when nothing changed.** The skeleton stays until then, and stays for good if the script forgets; a script that throws shows the load error |
 
 `config` is `{ views, metadata }` for VirtualDataset and `{ view, metadata }` for a bound control, where `view` is `{ id, name, columns, grouping, control, parameters, data }`; `id` and `name` are the host's and cannot be changed. In the Portal the script runs once per view it opens, with the view's own config.
 
@@ -259,6 +259,7 @@ datasetControl.services.observe('provider', provider => {
 - Filters: `filterOperator` is `0` for and, `1` for or. `conditionOperator`: `0` equal, `1` not equal, `2` greater, `3` less, `4` greater or equal, `5` less or equal, `6` like (`%` in the value), `12` empty, `13` not empty.
 - Save somewhere else: `provider.setInterceptor('onRecordSave', async (record, defaultAction) => { …; return { recordId: record.getRecordId(), success: true, fields: ['name'] }; })`. In a grouped list the groups' providers do not inherit it, so set it in `onRecordLoaded` on `record.getDataProvider()`, once per provider.
 - Set a date with a `Date`: `grid.fields.get(record, 'start').setValue(new Date(2026, 11, 24))`.
+- Open a record another way with `grid.hooks.openRecord`, not an `onOpenDatasetItem` interceptor: in a Power Apps Grid that interceptor replaces the host's opening, so its default skips the host's Open command.
 - What *Edit columns* offers: `provider.hooks.availableColumns.add((columns, options) => …)`, changing `columns` in place.
 - With auto save on, `onAfterSaved` runs after every edited cell. Do not open a dialog from it.
 

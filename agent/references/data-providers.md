@@ -69,7 +69,7 @@ ReactDOM.render(<App><Order /></App>, document.getElementById('root'))
 | Provider | Records from | Sorts/filters/pages | Saves to |
 |---|---|---|---|
 | `new MemoryDataProvider(options)` | An array (`dataSource`) | In the browser | Back into the array |
-| `new FetchXmlDataProvider({ fetchXml, loadAllRecords?, formatting? })` | A Dataverse table via FetchXML; needs `window.Xrm` (model-driven app or PCF) | Dataverse | Dataverse |
+| `new FetchXmlDataProvider({ fetchXml, loadAllRecords?, formatting? })` | A Dataverse table via FetchXML; needs `window.Xrm` (level 3) | Dataverse | Dataverse |
 | `class X extends MemoryDataProvider` | Array, override `onRecordSave` etc. for your API | Browser | Your API |
 | `class X extends DataProvider` | Your API, implement every abstract member | Your API | Your API |
 

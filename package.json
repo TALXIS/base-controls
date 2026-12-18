@@ -35,6 +35,7 @@
   "files": [
     "/dist",
     "/agent/SKILL.md",
+    "/agent/levels",
     "/agent/references",
     "/scripts/install-agent.mjs",
     "/package.json",

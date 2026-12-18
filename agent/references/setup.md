@@ -98,7 +98,7 @@ Each is exported on its own. Use one inside the app when only part of a page nee
 
 Details: [state-and-layout.md](state-and-layout.md) (PCF context, state), [theming.md](theming.md), [localization.md](localization.md).
 
-### PCF
+### PCF (level 3)
 
 To run the controls in a Power Apps PCF control (`PcfApp`, `PcfReactEntry`, `createPcfFrame`, the bound dataset, virtual dataset and form entries, the manifest, resx), read `pcf.md`.
 
