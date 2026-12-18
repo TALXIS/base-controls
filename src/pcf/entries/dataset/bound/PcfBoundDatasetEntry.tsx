@@ -36,7 +36,7 @@ interface IPcfBoundDatasetEntryRenderParameters<TData> extends Pick<IPcfBoundDat
 
 export type IPcfBoundDatasetEntryParameters<IInputs = unknown, TData = unknown> = (IPcfBoundDatasetEntryFrameParameters<TData> | IPcfBoundDatasetEntryRenderParameters<TData>) & {
     /** Returns the view's `control`, before a script changes it. */
-    onConfigureControl: (context: ComponentFramework.Context<IInputs>) => IDatasetControlViewControl;
+    onConfigureControl: (context: ComponentFramework.Context<IInputs>) => IDatasetControlViewControl | Promise<IDatasetControlViewControl>;
     /** Defaults to the platform's: a new form in Power Apps, never in the Portal. */
     isUnavailable?: (context: ComponentFramework.Context<IInputs>) => boolean;
     components?: IPcfReactEntryComponents;
@@ -55,7 +55,7 @@ export const isPcfBoundDatasetEntry = (pcf: ComponentFramework.StandardControl<a
 /** The entry of a PCF bound to a host's data-set, in Power Apps and the Portal. */
 export class PcfBoundDatasetEntry<IInputs extends IPcfBoundDatasetEntryInputs, TData = unknown> implements IPcfBoundDatasetEntry<IInputs> {
     private _entry: PcfReactEntry<IInputs>;
-    private _onConfigureControl: (context: ComponentFramework.Context<IInputs>) => IDatasetControlViewControl;
+    private _onConfigureControl: IPcfBoundDatasetEntryParameters<IInputs, TData>['onConfigureControl'];
     private _platform!: PcfBoundDatasetPlatform<TData, IInputs>;
     private _bindingContext!: ComponentFramework.Context<IInputs>;
     //outlives the mounts, so a script gets the config it last set

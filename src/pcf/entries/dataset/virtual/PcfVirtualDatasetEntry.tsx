@@ -28,7 +28,7 @@ interface IPcfVirtualDatasetEntryFrameParameters<TData> {
 
 export type IPcfVirtualDatasetEntryParameters<TData = unknown> = (IPcfVirtualDatasetEntryRenderParameters<TData> | IPcfVirtualDatasetEntryFrameParameters<TData>) & {
     /** Returns the views from the ones in the `Views` binding, before a script changes them. */
-    onConfigureViews?: (views: IPcfDatasetView<TData>[]) => IPcfDatasetView<TData>[];
+    onConfigureViews?: (views: IPcfDatasetView<TData>[]) => IPcfDatasetView<TData>[] | Promise<IPcfDatasetView<TData>[]>;
     /** Whether `PcfUnavailable` is shown instead of the control; defaults to `isNewForm`. */
     isUnavailable?: (context: ComponentFramework.Context<unknown>) => boolean;
     components?: IPcfReactEntryComponents;
@@ -79,7 +79,7 @@ export class PcfVirtualDatasetEntry<IInputs extends IPcfVirtualDatasetEntryInput
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfVirtualDatasetConfig<TData>> => {
         //kept untranslated, so a script sees the markers on every mount
-        this._config = await runPcfDatasetScript(getPcfDatasetScript(this._context), datasetControl, this._config ?? this._getBindingConfig());
+        this._config = await runPcfDatasetScript(getPcfDatasetScript(this._context), datasetControl, this._config ?? await this._getBindingConfig());
         const translations = createTranslations(this._context.parameters.Translations?.raw, this._context.userSettings.languageId);
         return {
             views: this._config.views?.map(view => translations.translateView(view)),
@@ -87,9 +87,9 @@ export class PcfVirtualDatasetEntry<IInputs extends IPcfVirtualDatasetEntryInput
         };
     };
 
-    private _getBindingConfig(): IPcfVirtualDatasetConfig<TData> {
+    private async _getBindingConfig(): Promise<IPcfVirtualDatasetConfig<TData>> {
         const { Views } = this._context.parameters;
         const views: IPcfDatasetView<TData>[] = Views?.raw ? JSON.parse(Views.raw) : [];
-        return { views: this._onConfigureViews?.(views) ?? views, metadata: parseMetadata(this._context.parameters.EntityMetadata?.raw) };
+        return { views: await this._onConfigureViews?.(views) ?? views, metadata: parseMetadata(this._context.parameters.EntityMetadata?.raw) };
     }
 }
