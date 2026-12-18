@@ -36,36 +36,51 @@ export type IPcfVirtualDatasetEntryParameters<TData = unknown> = (IPcfVirtualDat
     mock?: IPcfReactEntryMock<IPcfVirtualDatasetEntryInputs>;
 };
 
-const toReactEntryParameters = <TData,>(parameters: IPcfVirtualDatasetEntryParameters<TData>): IPcfReactEntryParameters<IPcfVirtualDatasetEntryInputs, IPcfVirtualDatasetContentProps<TData>> => {
-    const { isUnavailable = isNewForm, components, mock } = parameters;
-    if (parameters.frame) {
-        return { frame: parameters.frame, isUnavailable, components, mock };
-    }
-    const { onRenderControl, onSetup } = parameters;
-    return { isUnavailable, components, mock, onRender: props => <PcfVirtualDatasetControl {...props} onSetup={onSetup} onRenderControl={onRenderControl} /> };
-};
-
 /** The entry of a PCF that brings its own views in a binding, such as VirtualDataset. */
-export class PcfVirtualDatasetEntry<IInputs extends IPcfVirtualDatasetEntryInputs, TData = unknown> extends PcfReactEntry<IInputs, Record<string, never>, IPcfVirtualDatasetContentProps<TData>> {
+export class PcfVirtualDatasetEntry<IInputs extends IPcfVirtualDatasetEntryInputs, TData = unknown> implements ComponentFramework.StandardControl<IInputs, Record<string, never>> {
+    private _entry: PcfReactEntry<IInputs>;
+    private _context!: ComponentFramework.Context<IInputs>;
     private _config?: IPcfVirtualDatasetConfig<TData>;
     private _onConfigureViews: IPcfVirtualDatasetEntryParameters<TData>['onConfigureViews'];
 
     constructor(parameters: IPcfVirtualDatasetEntryParameters<TData>) {
-        super(toReactEntryParameters(parameters));
         this._onConfigureViews = parameters.onConfigureViews;
+        const { isUnavailable = isNewForm, components, mock } = parameters;
+        this._entry = new PcfReactEntry<IInputs>({ ...this._getRenderParameters(parameters), isUnavailable, components, mock });
     }
 
-    protected getContentProps(context: ComponentFramework.Context<IInputs>) {
-        return {
-            providerKind: context.parameters.DataProvider.raw ?? 'Memory',
-            onLoadConfig: this._loadConfig,
-        };
+    public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
+        this._context = context;
+        this._entry.init(context, notifyOutputChanged, state, container);
+    }
+
+    public updateView(context: ComponentFramework.Context<IInputs>): void {
+        this._context = context;
+        this._entry.updateView(context);
+    }
+
+    public getOutputs(): Record<string, never> {
+        return this._entry.getOutputs();
+    }
+
+    public destroy(): void {
+        this._entry.destroy();
+    }
+
+    private _getRenderParameters(parameters: IPcfVirtualDatasetEntryParameters<TData>): IPcfReactEntryParameters<IInputs> {
+        const getControlProps = (context: ComponentFramework.Context<IInputs>) => ({ providerKind: context.parameters.DataProvider.raw ?? 'Memory', onLoadConfig: this._loadConfig });
+        if (parameters.frame) {
+            const { component: Frame, ...frameSettings } = parameters.frame;
+            return { onRenderFrame: props => <Frame {...props} {...getControlProps(props.context)} frame={{ ...props.frame, ...frameSettings }} /> };
+        }
+        const { onRenderControl, onSetup } = parameters;
+        return { onRender: props => <PcfVirtualDatasetControl {...props} {...getControlProps(props.context)} onSetup={onSetup} onRenderControl={onRenderControl} /> };
     }
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfVirtualDatasetConfig<TData>> => {
         //kept untranslated, so a script sees the markers on every mount
-        this._config = await runPcfDatasetScript(getPcfDatasetScript(this.context), datasetControl, this._config ?? this._getBindingConfig());
-        const translations = createTranslations(this.context.parameters.Translations?.raw, this.context.userSettings.languageId);
+        this._config = await runPcfDatasetScript(getPcfDatasetScript(this._context), datasetControl, this._config ?? this._getBindingConfig());
+        const translations = createTranslations(this._context.parameters.Translations?.raw, this._context.userSettings.languageId);
         return {
             views: this._config.views?.map(view => translations.translateView(view)),
             metadata: translations.translateMetadata(this._config.metadata),
@@ -73,8 +88,8 @@ export class PcfVirtualDatasetEntry<IInputs extends IPcfVirtualDatasetEntryInput
     };
 
     private _getBindingConfig(): IPcfVirtualDatasetConfig<TData> {
-        const { Views } = this.context.parameters;
+        const { Views } = this._context.parameters;
         const views: IPcfDatasetView<TData>[] = Views?.raw ? JSON.parse(Views.raw) : [];
-        return { views: this._onConfigureViews?.(views) ?? views, metadata: parseMetadata(this.context.parameters.EntityMetadata?.raw) };
+        return { views: this._onConfigureViews?.(views) ?? views, metadata: parseMetadata(this._context.parameters.EntityMetadata?.raw) };
     }
 }

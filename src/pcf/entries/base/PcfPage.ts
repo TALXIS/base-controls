@@ -1,3 +1,9 @@
+import type { IPcfReactEntryInputs } from './PcfReactEntry';
+
+/** The PCF's `Height` input; `undefined` follows the content. */
+export const getPcfHeight = (context: ComponentFramework.Context<unknown>): string | undefined =>
+    (context.parameters as IPcfReactEntryInputs).Height?.raw?.trim() || undefined;
+
 /** Whether the PCF sits on a record form whose record is not saved yet. */
 export const isNewForm = (context: ComponentFramework.Context<unknown>): boolean => {
     //a home page names its table too, so only a record form counts

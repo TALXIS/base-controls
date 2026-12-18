@@ -177,6 +177,7 @@ One meaning per word, one word per meaning. A new name follows these tables; an 
 | store | Where something is kept: `IStateStore`, or a module's backend `I…Store` |
 | provider | `IDataProvider`, or a React context provider; never "data source" |
 | context | Only PCF, Xrm and React contexts, and AG Grid's `colDef.context` |
+| platform | One host's side of a bound dataset PCF: `PowerAppsDatasetPlatform`, `PortalDatasetPlatform` |
 
 - What a runtime builds or is given is a typed getter on it, never a service.
 - A runtime builds its parts' objects; an adapter hands its part what it has through the part's `services`.

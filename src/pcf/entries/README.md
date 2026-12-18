@@ -14,6 +14,7 @@ What a PCF in INT0015 or the Portal extends to run these controls. The name of e
 | `PcfVirtualDataset…` | `dataset/virtual` | virtual dataset PCFs |
 | `PcfBoundDataset…` | `dataset/bound` | bound dataset PCFs, in Power Apps and the Portal |
 | `PowerAppsDataset…` | `dataset/bound/power-apps` | bound dataset PCFs, only while in Power Apps |
+| `PortalDataset…` | `dataset/bound/portal` | bound dataset PCFs, only while in the Portal |
 
 `form` holds `PcfXrmFormEntry`, a helper the form PCF calls; it isn't built on `base`.
 
@@ -51,14 +52,19 @@ dataset/
     PcfVirtualDatasetMock  demo views in the PCF test harness
   bound/
     PcfBoundDatasetEntry
-    PcfBoundDatasetControl   picks the host's dataset control or the Power Apps one, in the frame or in place
+    PcfBoundDatasetControl   draws the platform's dataset control, in the frame or in place
+    PcfBoundDatasetPlatform  one host's side of the PCF, picked once in init
     PcfBoundDatasetBindings  turns the bindings and the script into the view to open
     PcfBoundDatasetGrid
     PcfBoundDatasetHost      what a host with its own dataset control hands over
     InlineRibbon             the host's commands in the rows
     power-apps/
+      PowerAppsDatasetPlatform
       PowerAppsDatasetControl
       PowerAppsDatasetBridge   keeps the host's data-set and our provider on the same query
+    portal/
+      PortalDatasetPlatform
+      PortalDatasetControl     the dataset control the Portal hands over
 form/
   PcfXrmFormEntry
 ```

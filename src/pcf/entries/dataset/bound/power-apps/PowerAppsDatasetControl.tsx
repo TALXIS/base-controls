@@ -4,16 +4,16 @@ import { DatasetControl, IDatasetControl, IDatasetControlStore, IDatasetControlV
 import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetControlState';
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
-import { DATASET_CONTROL_STATE_KEY, IPcfDatasetFrameParameters, IPcfDatasetView, PcfDatasetMetadata } from '../../shared/PcfDatasetConfig';
+import { DATASET_CONTROL_STATE_KEY, IPcfDatasetFrameParameters, IPcfDatasetView } from '../../shared/PcfDatasetConfig';
 import { resolvePcfBoundDatasetView } from '../PcfBoundDatasetBindings';
-import type { IPcfBoundDatasetContentProps } from '../PcfBoundDatasetControl';
+import type { IPcfReactEntryProps } from '../../../base';
 import { MAX_COMMAND_RECORDS } from './PowerAppsDatasetBridge';
+import type { PowerAppsDatasetPlatform } from './PowerAppsDatasetPlatform';
 import { POWER_APPS_DATASET_LABELS } from './labels';
 
-/** The host's view as the frame resolves it. */
-export interface IPowerAppsDatasetConfig<TData = unknown> {
-    view: IPcfDatasetView<TData>;
-    metadata?: PcfDatasetMetadata;
+interface IPowerAppsDatasetControlProps<TData> extends IPcfReactEntryProps, IPcfDatasetFrameParameters<TData> {
+    platform: PowerAppsDatasetPlatform<TData, any>;
+    children: React.ReactNode;
 }
 
 //Power Apps draws the rest of the header, so turning those parts on does nothing
@@ -32,17 +32,18 @@ const HOST_QUERY_KEY_STATE_KEY = 'hostQueryKey';
 const COMMAND_RECORDS_LIMIT_NOTIFICATION_ID = 'command-records-limit';
 
 /** The dataset control of a bound PCF in Power Apps, which draws most of the header itself. */
-export const PowerAppsDatasetControl = <TData,>(props: IPcfBoundDatasetContentProps<TData> & IPcfDatasetFrameParameters<TData> & { children: React.ReactNode }) => {
+export const PowerAppsDatasetControl = <TData,>(props: IPowerAppsDatasetControlProps<TData>) => {
     const { formatting } = usePcfContext();
     const stateStore = useStateStore();
 
     const onLoad = async (control: IDatasetControl<TData>): Promise<IDatasetControlStore<TData>> => {
-        const { view, metadata } = await props.onLoadConfig(control);
+        const { platform } = props;
+        const { view, metadata } = await platform.loadConfig(control);
         //in a frame, the provider has to come from the frame's own copy of the libraries
         const provider = new FetchXmlDataProvider({ fetchXml: '', formatting });
-        props.onProviderCreated(provider);
+        platform.attach(provider);
         showCommandRecordsLimit(control, provider, formatting);
-        const keptView = keepState({ ...view, parameters: { ...DEFAULT_VIEW_PARAMETERS, ...view.parameters } }, stateStore, props.hostQueryKey);
+        const keptView = keepState({ ...view, parameters: { ...DEFAULT_VIEW_PARAMETERS, ...view.parameters } }, stateStore, platform.hostQueryKey);
         return {
             provider,
             getViews: async () => [{ id: keptView.id, name: keptView.name }],
