@@ -4,7 +4,7 @@ import { IPcfReactEntryComponents, IPcfReactEntryFrameProps, IPcfReactEntryMock,
 import { getPcfDatasetScript, IPcfDatasetView, parseMetadata, runPcfDatasetScript } from '../shared/PcfDatasetConfig';
 import type { IPcfDatasetEntryInputs } from '../shared/PcfDatasetInputs';
 import { createTranslations } from '../shared/PcfDatasetTranslations';
-import { IPcfVirtualDatasetConfig, IPcfVirtualDatasetContentProps, PcfVirtualDatasetControl, PcfVirtualDatasetProviderKind } from './PcfVirtualDatasetControl';
+import { IPcfVirtualDatasetConfig, IPcfVirtualDatasetContentProps, IPcfVirtualDatasetControlProps, PcfVirtualDatasetControl, PcfVirtualDatasetProviderKind } from './PcfVirtualDatasetControl';
 
 /** The manifest inputs `PcfVirtualDatasetEntry` reads. */
 export interface IPcfVirtualDatasetEntryInputs extends IPcfDatasetEntryInputs {
@@ -14,8 +14,8 @@ export interface IPcfVirtualDatasetEntryInputs extends IPcfDatasetEntryInputs {
 }
 
 interface IPcfVirtualDatasetEntryRenderParameters<TData> {
-    /** Draws the control inside `DatasetControl.Body`, such as `PcfDatasetGrid`. */
-    onRenderControl: () => JSX.Element | null;
+    /** Draws the parts under `DatasetControl.Root`, such as `PcfVirtualDatasetLayout` around `PcfDatasetGrid`. */
+    onRender: IPcfVirtualDatasetControlProps<TData>['onRender'];
     /** Called with the dataset control of each mount, before it loads. */
     onSetup?: (datasetControl: IDatasetControl<TData>) => void;
     frame?: never;
@@ -73,8 +73,8 @@ export class PcfVirtualDatasetEntry<IInputs extends IPcfVirtualDatasetEntryInput
             const { component: Frame, ...frameSettings } = parameters.frame;
             return { onRenderFrame: props => <Frame {...props} {...getControlProps(props.context)} frame={{ ...props.frame, ...frameSettings }} /> };
         }
-        const { onRenderControl, onSetup } = parameters;
-        return { onRender: props => <PcfVirtualDatasetControl {...props} {...getControlProps(props.context)} onSetup={onSetup} onRenderControl={onRenderControl} /> };
+        const { onRender, onSetup } = parameters;
+        return { onRender: props => <PcfVirtualDatasetControl {...props} {...getControlProps(props.context)} onSetup={onSetup} onRender={onRender} /> };
     }
 
     private _loadConfig = async (datasetControl: IDatasetControl<TData>): Promise<IPcfVirtualDatasetConfig<TData>> => {

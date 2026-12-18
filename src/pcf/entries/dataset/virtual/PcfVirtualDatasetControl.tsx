@@ -22,9 +22,15 @@ export interface IPcfVirtualDatasetContentProps<TData = unknown> extends IPcfRea
     providerKind: PcfVirtualDatasetProviderKind;
 }
 
+/** What `onRender` is handed. */
+export interface IPcfVirtualDatasetControlRenderProps {
+    /** The open view's parameters, with the defaults applied. */
+    parameters: IDatasetControlViewParameters;
+}
+
 export interface IPcfVirtualDatasetControlProps<TData = unknown> extends IPcfVirtualDatasetContentProps<TData> {
-    /** Draws the control inside `DatasetControl.Body`, such as `PcfDatasetGrid`. */
-    onRenderControl: () => JSX.Element | null;
+    /** Draws the parts under `DatasetControl.Root`, such as `PcfVirtualDatasetLayout` around `PcfDatasetGrid`. */
+    onRender: (props: IPcfVirtualDatasetControlRenderProps) => JSX.Element;
     onSetup?: (datasetControl: IDatasetControl<TData>) => void;
 }
 
@@ -34,12 +40,12 @@ export type PcfVirtualDatasetFrameHost<TData = unknown> = PcfFrameHost<IPcfVirtu
  * Declares the frame a virtual dataset PCF draws in; call it at module level.
  *
  * @param key Unique within the bundle.
- * @param onRenderControl Draws the control inside `DatasetControl.Body`, such as `PcfDatasetGrid`.
+ * @param onRender Draws the parts under `DatasetControl.Root`, such as `PcfVirtualDatasetLayout` around `PcfDatasetGrid`.
  */
-export const createPcfVirtualDatasetFrame = <TData = unknown,>(key: string, onRenderControl: () => JSX.Element | null, parameters?: IPcfDatasetFrameParameters<TData>): PcfVirtualDatasetFrameHost<TData> =>
-    createPcfFrame<IPcfVirtualDatasetContentProps<TData>>(key, props => <PcfVirtualDatasetControl {...props} onSetup={parameters?.onSetup} onRenderControl={onRenderControl} />);
+export const createPcfVirtualDatasetFrame = <TData = unknown,>(key: string, onRender: IPcfVirtualDatasetControlProps<TData>['onRender'], parameters?: IPcfDatasetFrameParameters<TData>): PcfVirtualDatasetFrameHost<TData> =>
+    createPcfFrame<IPcfVirtualDatasetContentProps<TData>>(key, props => <PcfVirtualDatasetControl {...props} onSetup={parameters?.onSetup} onRender={onRender} />);
 
-/** The dataset control of a virtual dataset PCF, drawing every part itself. */
+/** The dataset control of a virtual dataset PCF; `onRender` draws its parts. */
 export const PcfVirtualDatasetControl = <TData,>(props: IPcfVirtualDatasetControlProps<TData>) => {
     const { formatting } = usePcfContext();
 
@@ -55,7 +61,7 @@ export const PcfVirtualDatasetControl = <TData,>(props: IPcfVirtualDatasetContro
     };
 
     return <DatasetControl.Root onSetup={props.onSetup} onLoad={onLoad} height={props.height} stateKey={DATASET_CONTROL_STATE_KEY}>
-        <PcfVirtualDatasetControlParts onRenderControl={props.onRenderControl} />
+        <PcfVirtualDatasetControlParts onRender={props.onRender} />
     </DatasetControl.Root>;
 };
 
@@ -69,9 +75,12 @@ const DEFAULT_VIEW_PARAMETERS: Required<IDatasetControlViewParameters> = {
     enableRecordCount: true,
 };
 
-//the open view's parameters pick the parts
-const PcfVirtualDatasetControlParts = (props: { onRenderControl: () => JSX.Element | null }) => {
-    const parameters = useDatasetControl().getView()?.parameters ?? {};
+//under the root, where the open view's parameters can be read
+const PcfVirtualDatasetControlParts = (props: Pick<IPcfVirtualDatasetControlProps, 'onRender'>) => props.onRender({ parameters: useDatasetControl().getView()?.parameters ?? {} });
+
+/** The built-in parts, picked by the open view's parameters; `children` go in `DatasetControl.Body`. */
+export const PcfVirtualDatasetLayout = (props: IPcfVirtualDatasetControlRenderProps & { children?: React.ReactNode }) => {
+    const { parameters } = props;
     const isHeaderShown = parameters.enableViewSwitcher || parameters.enableCommandBar || parameters.enableEditColumns || parameters.enableQuickFind;
     const isFooterStartShown = parameters.enablePageSizeSwitcher || parameters.enableRecordCount;
     return <>
@@ -87,7 +96,7 @@ const PcfVirtualDatasetControlParts = (props: { onRenderControl: () => JSX.Eleme
         </DatasetControl.Header>}
         <DatasetControl.Notifications />
         <DatasetControl.Body>
-            {props.onRenderControl()}
+            {props.children}
         </DatasetControl.Body>
         {(isFooterStartShown || parameters.enablePagination) && <DatasetControl.Footer>
             {isFooterStartShown && <DatasetControl.Footer.Start>

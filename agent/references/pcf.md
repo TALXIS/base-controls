@@ -9,7 +9,7 @@ import {
     PcfApp, IPcfAppProps, PcfReactEntry, IPcfReactEntryInputs, IPcfReactEntryParameters, IPcfReactEntryProps, PcfUnavailable, createPcfFrame, PcfFrameHost, isNewForm, getPcfHeight,
     PcfBoundDatasetEntry, IPcfBoundDatasetEntryInputs, createPcfBoundDatasetFrame, PcfBoundDatasetGrid, IPcfBoundDatasetGridInputs, IPcfBoundDatasetHost, IPcfBoundDatasetEntry, isPcfBoundDatasetEntry, getPcfBoundDatasetHost, PcfBoundDatasetPlatform,
     IPcfBoundDatasetGridParameters, getPcfBoundDatasetGridParameters, createInlineRibbonModule, IInlineRibbonParameters, IPcfBoundDatasetConfig,
-    PcfVirtualDatasetEntry, IPcfVirtualDatasetEntryInputs, IPcfVirtualDatasetEntryParameters, PcfVirtualDatasetControl, createPcfVirtualDatasetFrame,
+    PcfVirtualDatasetEntry, IPcfVirtualDatasetEntryInputs, IPcfVirtualDatasetEntryParameters, PcfVirtualDatasetControl, PcfVirtualDatasetLayout, IPcfVirtualDatasetControlRenderProps, createPcfVirtualDatasetFrame,
     createPcfHarnessMock, createPcfVirtualDatasetMock, IPcfReactEntryMock,
     IPcfDatasetEntryInputs, IPcfDatasetView, IPcfVirtualDatasetConfig, IPcfDatasetScriptParameters,
     PcfDatasetGrid, createPcfDatasetGridModules, IPcfDatasetGridParameters,
@@ -27,7 +27,7 @@ A dataset PCF is *virtual* (it brings its own views in a JSON binding: `PcfVirtu
 | Your own UI, drawn straight into the host's container | `PcfReactEntry` with `{ onRender }` | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 | Your own UI, in an iframe away from the host's CSS | `createPcfFrame(key, Content)` + `PcfReactEntry` with `{ onRenderFrame }` | `class X extends PcfReactEntry<IInputs>` |
 | The host's view (subgrid, home page) as the library's grid | `createPcfBoundDatasetFrame(key, onRenderControl)` + `PcfBoundDatasetEntry` + `getPcfBoundDatasetGridParameters` | `class X extends PcfBoundDatasetEntry<IInputs>` |
-| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfVirtualDatasetEntry` with `{ onRenderControl }`, or `{ frame: { component: createPcfVirtualDatasetFrame(key, onRenderControl) } }` | `class X extends PcfVirtualDatasetEntry<IInputs>` |
+| Views listed in a JSON binding (FetchXML or records), with view switcher, quick find, ribbon | `PcfVirtualDatasetEntry` with `{ onRender }`, or `{ frame: { component: createPcfVirtualDatasetFrame(key, onRender) } }` | `class X extends PcfVirtualDatasetEntry<IInputs>` |
 | A Dataverse-style form from FormXml a script hands over | `PcfXrmFormEntry` + `Form.Xrm` | helper you call from your own `StandardControl` |
 | One value (text, number, date…) bound to a column | a field control (`TextField`, `Decimal`, `DateTime`…) as the content | `class X extends PcfReactEntry<IInputs, IOutputs>` |
 
@@ -255,7 +255,7 @@ The host keeps drawing its own view switcher, search, column editing and command
 
 The same PCF runs in Power Apps and the Portal. Pass `onRenderControl: props => <PcfBoundDatasetGrid {...props} />` instead of `frame` to draw in place. A host with its own dataset control, such as the Portal, sets `datasetHost: IPcfBoundDatasetHost` (`{ datasetControl, getRecordCommands }`) on the PCF's context; `getPcfBoundDatasetHost(context)` reads it. Before a view opens, the host calls the entry's `loadView(context, hostView)` (`IPcfBoundDatasetEntry`, checked with `isPcfBoundDatasetEntry`), which runs the client API script from `onConfigureControl` exactly as in Power Apps; the host opens the view it returns. In `init` the entry picks its platform (`PcfBoundDatasetPlatform`): `PortalDatasetPlatform` with a host, `PowerAppsDatasetPlatform` (the bridge) without. The platform gives the entry its default height and `isUnavailable`, and goes to the content itself as `platform`, told apart by `kind`; `PcfBoundDatasetControl`, in the frame or in place, draws `onRenderControl` on `platform.host.datasetControl` in the Portal or on `PowerAppsDatasetControl`, which reads the view, the host's query key and the commands from its platform. The host applies the `Height` input around its own header and footer, and the PCF shrinks to the space they leave.
 
-`onSetup: datasetControl => …` is called on every mount before the control loads, so it has no provider or view yet. It goes where the control is drawn: to the frame function, or to the entry beside `onRenderControl`. A React component, such as a cell renderer, has to come from the frame file: the page has its own copy of React, so one from `index.ts` fails with "Invalid hook call".
+`onSetup: datasetControl => …` is called on every mount before the control loads, so it has no provider or view yet. It goes where the control is drawn: to the frame function, or to the entry beside `onRenderControl` or `onRender`. A React component, such as a cell renderer, has to come from the frame file: the page has its own copy of React, so one from `index.ts` fails with "Invalid hook call".
 ```tsx
 //addRenderers sets column.cellRenderer through grid.columns.hooks.definitions
 const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetGrid {...props} />, {
@@ -266,16 +266,27 @@ const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetGrid {
 
 **To ship views from JSON with their own header:**
 ```tsx
-import { IPcfVirtualDatasetEntryInputs, PcfVirtualDatasetEntry, PcfDatasetGrid } from '@talxis/base-controls'
+import { IPcfVirtualDatasetEntryInputs, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid } from '@talxis/base-controls'
 
 export class Views extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryInputs> {
     constructor() {
-        //draws the control inside the dataset control's body
-        super({ onRenderControl: () => <PcfDatasetGrid /> })
+        //the built-in header and footer, picked by the open view's parameters, with the grid in the body
+        super({ onRender: props => <PcfVirtualDatasetLayout {...props}><PcfDatasetGrid /></PcfVirtualDatasetLayout> })
     }
 }
 ```
-In an iframe: `super({ frame: { component: createPcfVirtualDatasetFrame('views', onRenderControl) } })` with the frame made at module level. `onConfigureViews: views => views.map(…)` returns the views from the ones in `Views`, before the script changes them, such as to give each a default `control.parameters.licenseKey`; a view the script adds does not go through it. `onSetup` goes where the control is drawn, as for the host's view. `isUnavailable` and `components` work as on `PcfReactEntry`; `PcfUnavailable` shows on a new form by default.
+`onRender(props)` draws everything under `DatasetControl.Root`; `props.parameters` are the open view's, defaults applied. To compose your own parts, draw them from `DatasetControl.*` instead:
+```tsx
+super({
+    onRender: props => <>
+        <DatasetControl.Header>
+            <DatasetControl.Header.End>{props.parameters.enableQuickFind && <DatasetControl.QuickFind />}</DatasetControl.Header.End>
+        </DatasetControl.Header>
+        <DatasetControl.Body><PcfDatasetGrid /></DatasetControl.Body>
+    </>,
+})
+```
+In an iframe: `super({ frame: { component: createPcfVirtualDatasetFrame('views', onRender) } })` with the frame made at module level. `onConfigureViews: views => views.map(…)` returns the views from the ones in `Views`, before the script changes them, such as to give each a default `control.parameters.licenseKey`; a view the script adds does not go through it. `onSetup` goes where the control is drawn, as for the host's view. `isUnavailable` and `components` work as on `PcfReactEntry`; `PcfUnavailable` shows on a new form by default.
 `Views` binding:
 ```json
 [{ "id": "open", "name": "{{t 'deals.open'}}",
@@ -298,13 +309,13 @@ export const configureDeals = (parameters: IPcfDatasetScriptParameters<IPcfVirtu
 
 **To run a virtual dataset PCF in the PCF test harness** (`npm start`):
 ```tsx
-import { createPcfVirtualDatasetMock, PcfVirtualDatasetEntry, PcfDatasetGrid } from '@talxis/base-controls'
+import { createPcfVirtualDatasetMock, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid } from '@talxis/base-controls'
 import { loadDemoConfig } from './local-dev/demo'
 
 export class Views extends PcfVirtualDatasetEntry<IInputs> {
     constructor() {
         //the demo views reach the bundle only through this import
-        super({ onRenderControl: () => <PcfDatasetGrid />, mock: createPcfVirtualDatasetMock({ onLoadConfig: loadDemoConfig }) })
+        super({ onRender: props => <PcfVirtualDatasetLayout {...props}><PcfDatasetGrid /></PcfVirtualDatasetLayout>, mock: createPcfVirtualDatasetMock({ onLoadConfig: loadDemoConfig }) })
     }
 }
 ```
