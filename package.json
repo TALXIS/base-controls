@@ -26,6 +26,10 @@
       "types": "./dist/data/client-libraries/index.d.ts",
       "default": "./dist/data/client-libraries/index.js"
     },
+    "./legacy": {
+      "types": "./dist/legacy/react-components/index.d.ts",
+      "default": "./dist/legacy/react-components/index.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": false,

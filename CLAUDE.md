@@ -124,7 +124,8 @@ If not, delete it.
 | `labels/sets` | Every part's label sets gathered (`BASE_CONTROLS_LABEL_SETS`, `CZECH_LABELS`); the top layer |
 
 - In `pcf/entries` a name's prefix says which PCFs use it, and its folder matches; see `src/pcf/entries/README.md`.
-- `legacy` is a sidecar: only `fields`, `controls`, `pcf/entries` and `labels/sets` import it.
+- `legacy` is a sidecar: only `fields`, `controls`, `pcf/entries` and `labels/sets` import it; consumers import
+  its react-components from `@talxis/base-controls/legacy`.
 - The `@pcf` and `@labels` barrels leave out `entries` and `sets`; only the root index exports them.
 - A widget's `modules/` may use any widget; a widget's own code follows the order above.
 - Within a layer import by relative path; across layers or widgets use the alias (`@core`, `@controls/grid/...`).

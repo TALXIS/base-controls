@@ -21,7 +21,7 @@ export default defineConfig({
         sourcemap: true,
         emptyOutDir: true,
         lib: {
-            entry: ['src/index.ts', 'src/data/client-libraries/index.ts'],
+            entry: ['src/index.ts', 'src/data/client-libraries/index.ts', 'src/legacy/react-components/index.ts'],
             formats: ['es'],
         },
         rolldownOptions: {
