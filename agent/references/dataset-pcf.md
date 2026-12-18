@@ -368,7 +368,8 @@ function additionalInfo(datasetControl, load) {
 - **The skeleton never goes away**: the script did not call `setConfig`, threw first, or `ClientApiWebresourceName` is empty.
 - **A setting does nothing**: it is in the wrong description (see "Columns: what goes where"), or misspelt in `control.parameters`, where an unknown key is ignored.
 - **`{{t '…'}}` shows as written**: it is in `colDefs`, `GridColumns`, `data` or `dataSource`.
-- **No row buttons**: `InlineRibbonButtonIds` is empty or has the other location's ids, the ribbon hides the button for that record, or the row is not hovered.
+- **No row buttons**: `InlineRibbonButtonIds` is empty or has the other location's ids, the ribbon hides the button for that record, or the row is not hovered. After an upgrade, see "Grid: bindings" in `migration/dataset-pcf.md`.
+- **An empty column with `---` in every row where the row buttons were**: `_talxis_gridRibbonButtons` is still in `Columns` (`migration/dataset-pcf.md`, "Grid: bindings").
 - **A host command says nothing is selected or acts on too few rows**: `CommandRecords` is not bound, or its view has filters. In Power Apps commands take at most 1,000 selected records.
 - **An *AG Grid* watermark**: `LicenseKey` or a view's `licenseKey` holds an expired key; empty it to use the control's own. In VirtualDataset also when a script made the views without keeping `control.parameters` (see "Change the setup").
 - **The grid says *Save the record to see this data.***: the form's record is new. A list says it too while a record is open in a dialog over it; open the record in a side pane instead (`Xrm.App.sidePanes`).

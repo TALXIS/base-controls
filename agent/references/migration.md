@@ -6,26 +6,30 @@ many props. Work through the steps in order; the sections after them are the loo
 
 ## Workflow
 
-1. **Check the starting point.** Read the project's `package.json`: the `@talxis/base-controls` version, and whether it
+1. **Find your level** (the skill's "Find your level"); a project can have several. Levels 1 and 3 change code and
+   follow every step below; level 3 also moves the PCF's startup to an entry (`levels/pcf.md`, "Coming from 1.x"). A
+   code app (level 2) has no 1.x code. Level 4, a shipped PCF's bindings and web resource scripts, imports nothing:
+   skip the steps below and follow [`migration/dataset-pcf.md`](migration/dataset-pcf.md).
+2. **Check the starting point.** Read the project's `package.json`: the `@talxis/base-controls` version, and whether it
    also depends on `@talxis/client-libraries` directly. Make sure the work is on its own branch with a clean tree, so
    the user can review the diff.
-2. **Upgrade the packages.**
+3. **Upgrade the packages.**
    - `npm install @talxis/base-controls@<2.x version the user names, else beta>`. The peers are unchanged: React
      16.8/17, `@fluentui/react` up to `8.121.5`.
    - Remove a direct `@talxis/client-libraries` dependency: 2.x carries its own copy, and a second one breaks
      `instanceof` checks and shared caches. Its imports move to `@talxis/base-controls/data`.
    - Run `npx base-controls-agent` to refresh this skill to the installed version.
-3. **Inventory the imports.** Search the project, not `node_modules`, for `from '@talxis/base-controls`, including every
+4. **Inventory the imports.** Search the project, not `node_modules`, for `from '@talxis/base-controls`, including every
    subpath, and for `from '@talxis/client-libraries`. List each name with its file. This list is the work queue.
-4. **Fix the import paths.** 2.x resolves only `@talxis/base-controls` and `@talxis/base-controls/data`; every other
+5. **Fix the import paths.** 2.x resolves only `@talxis/base-controls` and `@talxis/base-controls/data`; every other
    subpath (`/components/...`, `/utils/...`, `/hooks`, `/dist/...`, `/gantt`) fails. Use [Deep imports](#deep-imports).
-5. **Map every name.** Look each one up in the rename tables below and apply the row's *Do*. Rows that say
+6. **Map every name.** Look each one up in the rename tables below and apply the row's *Do*. Rows that say
    *see Recipe* need code changes, not renames: apply the recipe, then read the reference file it names for options
    the recipe does not show.
-6. **Typecheck until clean.** Run the project's `tsc --noEmit` (or `npm run build` for a PCF). Fix errors in import
+7. **Typecheck until clean.** Run the project's `tsc --noEmit` (or `npm run build` for a PCF). Fix errors in import
    order: an unresolved import hides the errors behind it. Never silence an error with `any` or `@ts-ignore`; when a
    1.x feature has no 2.x equivalent, leave the code with a `TODO(base-controls 2)` comment and report it.
-7. **Report.** Tell the user what changed per file, what has no 2.x equivalent, and what to check by hand in the
+8. **Report.** Tell the user what changed per file, what has no 2.x equivalent, and what to check by hand in the
    running app: labels and translations, theme colours, saved views and user queries, and anything a recipe flags.
 
 ## Changes a typecheck does not catch
@@ -57,7 +61,7 @@ side by side. Read only the files for the areas the project imports from.
 | [`migration/core.md`](migration/core.md) | PCF bootstrap (`PcfContextProvider`, `ThemeWrapper`, `usePcfContext`), `useControlTheme` and theming, labels and localisation, state, utilities, dataset adapters |
 | [`migration/fields.md`](migration/fields.md) | Field controls: `TextField`, `Lookup`, `DateTime`, `Decimal`, `Duration`, `TwoOptions`, `OptionSet`, `MultiSelectOptionSet`, `NestedControlRenderer` |
 | [`migration/dataset.md`](migration/dataset.md) | `DatasetControl`, `Grid` and its cells, `Ribbon`, `Notifications`, Edit columns, `CheckList`, `Map` |
-| [`migration/dataset-pcf.md`](migration/dataset-pcf.md) | Not code: forms, views and web resource scripts set up for the shipped Grid, VirtualDataset and Portal View PCFs |
+| [`migration/dataset-pcf.md`](migration/dataset-pcf.md) | Not code (level 4): forms, views and web resource scripts set up for the shipped Grid, VirtualDataset and Portal View PCFs |
 | [`migration/form.md`](migration/form.md) | `Form`, `XrmForm`, `PcfXrmFormAdapter`, form strategies, `IFormApi`, `useField` |
 | [`migration/task-grid.md`](migration/task-grid.md) | `TaskGrid`, task descriptors and strategies, task modules, the Gantt |
 

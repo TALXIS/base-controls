@@ -121,26 +121,62 @@ Property names are exact; the entries read them by name. `of-type` in brackets.
 
 | Property | Entries | Type | Read as |
 |---|---|---|---|
-| `Height` | all | `SingleLine.Text` | Frame height, `'100%'` fills the section; a bound PCF on a home page fills it when unset |
+| `Height` | all | `SingleLine.Text` | Any CSS height on the entry's container, in place or in the frame, and `props.height` for the content. `'100%'` fills a box that has a height of its own, such as a tab with *Expand to full tab*. Unset, the content sets the height: a dataset grid grows with its rows up to 15, then scrolls. A bound PCF on a Power Apps home page fills the page when unset; in the Portal the host applies it around its own header and footer. `getHeight` on `PcfReactEntry` replaces the rule |
 | `EntityMetadata` | both dataset entries | `Multiple` | JSON entity metadata laid over the provider's (`DeepPartial<Xrm.Metadata.EntityMetadata>`) |
 | `Translations` | both dataset entries | `Multiple` | JSON `{ "<key>": { "<lcid>": "text" } }` for `{{t 'key'}}` markers |
 | `ClientApiWebresourceName`, `ClientApiFunctionName` | both dataset entries | `SingleLine.Text` | The config script (below); the function needs the web resource |
 | `Views` | virtual | `Multiple` | JSON `IPcfDatasetView[]` |
-| `DataProvider` | virtual | `Enum` `Memory` \| `FetchXml` | Provider of every view; `Memory` when unset |
-| `EnableEditColumns` | bound | `Enum` `true` \| `false` | The view's starting `parameters.enableEditColumns`; off when unset. For subgrids: a home page in Power Apps has its own column editor |
+| `DataProvider` | virtual | `Enum` `Memory` \| `FetchXml` | Provider of every view; `Memory` when unset. Declare it: `IPcfVirtualDatasetEntryInputs` requires it |
+| `EnableEditColumns` | bound | `Enum` `true` \| `false` | The view's starting `parameters.enableEditColumns`; off when unset. For subgrids: a home page in Power Apps has its own column editor. The entry reads these four in Power Apps; the Portal reads its own bindings of the same names |
 | `EnablePagination`, `EnablePageSizeSwitcher`, `EnableRecordCount` | bound | `Enum` `true` \| `false` | The view's starting `parameters` for the footer; on unless `false` |
-| `Dataset` | bound | `<data-set>` | The host's view: its FetchXML, columns, sorting, paging, selection and commands |
-| `CommandRecords` | bound | `<data-set>`, optional | Same table in a view without filters, so host commands work on rows outside the host's page |
+| `Dataset` | bound | `<data-set>` | The host's view: its FetchXML, columns, sorting, paging, selection and commands. Name it `Dataset`: `IPcfBoundDatasetEntryInputs` requires it. Its `cds-data-set-options` (`displayCommandBar`, `displayViewSelector`, `displayQuickFind`) say whether the host draws its command bar, view switcher and search |
+| `CommandRecords` | bound | `<data-set>`, optional | Same table in a view without filters, so host commands work on rows outside the host's page: grouping, selecting all, row buttons |
 | `Columns` | bound | `Multiple` | JSON array of columns (`IColumn` fields, `name` required) laid over the host's columns by `name`; new names are appended |
 | `EnableEditing`, `EnableAutoSave`, `EnableSorting`, `EnableFiltering`, `EnableNavigation`, `EnableOptionSetColors`, `EnableZebra`, `EnableGrouping`, `EnableGroupedColumnsPinning`, `EnableAggregation`, `EnableCellRangeSelection`, `EnableClipboard`, `EnableFillHandle` | bound grid | `Enum` `true` \| `false` | Grid flags (`IPcfBoundDatasetGridInputs`); unset keeps the grid's default. `EnableFillHandle` turns cell range selection on too; the handle shows only with `EnableEditing` |
 | `SelectableRows` | bound grid | `Enum` `none` \| `single` \| `multiple` | Row selection; `multiple` when unset |
-| `RowHeight`, `DefaultExpandedGroupLevel` | bound grid | `Whole.None` | |
-| `GroupingType` | bound grid | `Enum` `nested` \| `flat` | |
+| `RowHeight`, `DefaultExpandedGroupLevel` | bound grid | `Whole.None` | `rowHeight` (`42` when unset), `grouping.defaultExpandedLevel` (`-1`, all closed) |
+| `GroupingType` | bound grid | `Enum` `nested` \| `flat` | The view's `grouping.type`, read by the entry; `nested` when unset |
 | `LicenseKey` | bound grid | `Multiple` | AG Grid Enterprise key; a virtual PCF sets `licenseKey` in a view's `control.parameters` |
 | `InlineRibbonButtonIds` | bound grid | `SingleLine.Text` | Comma-separated host `commandButtonId`s drawn in each highlighted row |
 | `GridColumns` | bound grid | `Multiple` | JSON array of AG Grid column definitions merged by `colId`, last over every module |
 
 A `PcfVirtualDatasetEntry` PCF also needs one `usage="bound"` property (the host requires it); the entry does not read it.
+
+`PcfBoundDatasetEntry` reads `Dataset`, `CommandRecords`, `Columns`, `GroupingType`, the four view flags and the shared bindings itself. The other *bound grid* rows (`IPcfBoundDatasetGridInputs`) reach the grid only through `getPcfBoundDatasetGridParameters(context.parameters)` in `onConfigureControl`; without it they are declared and never read. Its result leaves out every binding the maker left empty, except `grouping` and `aggregation`, which always come back.
+
+Power Apps fills in a property's `default-value` and an `Enum`'s `default="true"` value; the Portal does not, and the entries treat an empty property as unset. Give each property the default that matches its unset behaviour, so the maker sees what happens. A JSON property is `Multiple`, a flag an `Enum` of `true` and `false`, a number `Whole.None`.
+
+A bound PCF, inside `<control>` beside the `<resources>` and `<feature-usage>` of Minimal usage (the dataset entries need `Utility` and `WebAPI`); declare each further row of the table the same way:
+
+```xml
+<data-set name="Dataset" display-name-key="Records" cds-data-set-options="displayCommandBar:true;displayViewSelector:true;displayQuickFind:true" />
+<data-set name="CommandRecords" display-name-key="Command records" />
+<property name="Height" display-name-key="Height" of-type="SingleLine.Text" usage="input" required="false" />
+<property name="Columns" display-name-key="Columns" of-type="Multiple" usage="input" required="false" />
+<property name="EnableEditing" display-name-key="Enable editing" of-type="Enum" usage="input">
+  <value name="Yes" display-name-key="Yes">true</value>
+  <value name="No" display-name-key="No" default="true">false</value>
+</property>
+<property name="InlineRibbonButtonIds" display-name-key="Row commands" of-type="SingleLine.Text" usage="input" required="false" />
+<property name="ClientApiWebresourceName" display-name-key="Script web resource" of-type="SingleLine.Text" usage="input" required="false" />
+<property name="ClientApiFunctionName" display-name-key="Script function" of-type="SingleLine.Text" usage="input" required="false" />
+```
+
+A virtual PCF:
+
+```xml
+<property name="bindingField" display-name-key="Binding field" of-type="SingleLine.Text" usage="bound" required="true" />
+<property name="DataProvider" display-name-key="Data provider" of-type="Enum" usage="input" required="true">
+  <value name="Memory" display-name-key="Memory" default="true">Memory</value>
+  <value name="FetchXml" display-name-key="FetchXml">FetchXml</value>
+</property>
+<property name="Views" display-name-key="Views" of-type="Multiple" usage="input" required="false" />
+<property name="EntityMetadata" display-name-key="Entity metadata" of-type="Multiple" usage="input" required="false" />
+<property name="Translations" display-name-key="Translations" of-type="Multiple" usage="input" required="false" />
+<property name="Height" display-name-key="Height" of-type="SingleLine.Text" usage="input" required="false" />
+```
+
+`npm run build` generates `IInputs` from the manifest. Without the `Dataset` data-set or the `DataProvider` enum, `extends PcfBoundDatasetEntry<IInputs>` or `PcfVirtualDatasetEntry<IInputs>` fails the typecheck; a misspelt optional property is never read and nothing says so.
 
 ### Views, grid setup and translations
 

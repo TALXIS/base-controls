@@ -50,7 +50,7 @@ if (!values['no-agents-md']) {
 ## @talxis/base-controls
 
 This project builds its UI from \`@talxis/base-controls\`. Before you write or change code that uses it, read
-\`${skillPath}/SKILL.md\`, find the task's level there (a React app, a code app, a PCF, or a client script over a PCF),
+\`${skillPath}/SKILL.md\`, find the task's level there (a React app, a code app, a PCF, or setting up and scripting a PCF),
 and read the level file and the reference files it points to. Use the library's controls and their
 extension points (props, \`components\` slots, hooks, modules) instead of writing your own grids, forms or maps.
 Wrap the app once in \`App\` from the package instead of assembling its providers by hand; in a PCF, its entry does it.

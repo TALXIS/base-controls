@@ -44,9 +44,12 @@ Auto save is the one to look at: a user who edits a cell and expects *Save* now 
 | data-set `Grid` | data-set `Dataset` |
 | data-set `RibbonGroupingDataset` | data-set `CommandRecords`, with the same view: no filters, and the linked tables the main view shows |
 | `Columns` | `Columns`, without the keys listed in [Columns](#columns) |
-| the column `_talxis_gridRibbonButtons` in `Columns` | Remove it. `InlineRibbonButtonIds` alone draws the buttons, in a column of their own |
+| the column `_talxis_gridRibbonButtons` in `Columns` | Remove it. `InlineRibbonButtonIds` alone draws the buttons, in a column of their own. Left in, it is an empty text column, `---` in every row |
 | that column's `visualSizeFactor` | `GridColumns`: `[{ "colId": "inlineRibbon", "headerName": "", "width": 300 }]` |
+| no `InlineRibbonButtonIds`, with row buttons from the ribbon (the Portal) | `InlineRibbonButtonIds`: the `commandButtonId`s of the buttons that showed in the rows. Without one id there is no `inlineRibbon` column |
 | every other property | Same name, same values |
+
+On the Portal, an old setup often had no `InlineRibbonButtonIds`: the row buttons were the ribbon buttons the Portal marks inline. A button is marked when its command has an enable rule, with an `Id` that does not start with `Mscrm`, holding a `SelectionCountRule` with `Minimum="1"` and `Maximum="1"`. The new grid ignores the mark, and the Portal's bar leaves out all but a few native ones, so until they are listed they show nowhere.
 
 ```xml
 <!-- old -->

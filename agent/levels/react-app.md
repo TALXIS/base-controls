@@ -46,3 +46,7 @@ These need `window.Xrm`, a PCF host or Dataverse. Do not use them and do not sug
 - **A primary column with nowhere to go** draws a link that does nothing. Give it a `grid.hooks.openRecord`, or leave `isPrimary` off (`data-providers.md`, Pitfalls).
 - **Values in the wrong culture**: set `App`'s `userSettings`; a provider made outside React takes `formatting` (`client-libraries.md`).
 - **React 18's `createRoot`** is outside the peer range: mount with `ReactDOM.render` (`setup.md`, Pitfalls).
+
+## Coming from 1.x
+
+Follow the workflow in `migration.md`, then the `migration/` files for the areas the code imports: `core.md`, `fields.md`, `form.md`, `dataset.md`, `task-grid.md`.

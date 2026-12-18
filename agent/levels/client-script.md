@@ -1,8 +1,19 @@
-# Level 4: a client script over a PCF
+# Level 4: setting up and scripting a PCF
 
-A web resource in a model-driven app or the Portal that sets up and scripts a PCF built on the library: the shipped Grid, VirtualDataset and the Portal's View, or a PCF of your own on a dataset entry or `PcfXrmFormEntry`. The PCF calls the script through `Xrm.Utility.executeFunction` and hands it what it exposes: a dataset entry the control's runtime and `setConfig`, `PcfXrmFormEntry` `{ setConfig }` and later `{ formContext }`. Nothing of yours is compiled into the PCF: you change it through its bindings and through what it hands over.
+Using a PCF built on the library in a model-driven app or the Portal: the shipped Grid, VirtualDataset and the Portal's View, or a PCF of your own on a dataset entry or `PcfXrmFormEntry`. Nothing of yours is compiled into the PCF: you change it through its bindings on a form or view, and through a web resource script. The PCF calls the script through `Xrm.Utility.executeFunction` and hands it what it exposes: a dataset entry the control's runtime and `setConfig`, `PcfXrmFormEntry` `{ setConfig }` and later `{ formContext }`.
 
 The full reference is `dataset-pcf.md`: bindings per host, views, columns, texts, the config script and its recipes. This file is where to start and what to check.
+
+## Configuring a shipped PCF
+
+Most setups need only bindings. Find the control, then set what it reads:
+
+- Which control it is, and where a home page's or a subgrid's settings are kept: `dataset-pcf.md`, "Which control you are looking at".
+- Grid and the Portal's View: "Bindings" and "What the Portal adds".
+- VirtualDataset: its views in the `Views` binding, "Views (VirtualDataset)".
+- Column settings and texts: "Columns: what goes where" and "Texts".
+
+Write a script only for what no binding does.
 
 ## What a script can and cannot do
 
@@ -59,3 +70,11 @@ Each is explained in `dataset-pcf.md`, "The config script" and "When it does not
 - With auto save on, `onAfterSaved` runs after every edited cell: open no dialog from it.
 - A view's settings edited through the Web API need all three form factors changed and the table published; an open browser keeps the old ones for one more load (`dataset-pcf.md`, top).
 - `Xrm.Utility.executeFunction` is not in the documented client API: the script runs only in hosts that provide it, Power Apps and the Portal.
+
+## Coming from 1.x
+
+An old setup shows in the solution: version `0.0.x` of `talxis_TALXIS.PCF.Grid` or `…VirtualDataset` in `customcontrols`, the data-sets `Grid` and `RibbonGroupingDataset`, VirtualDataset's `Data` and `Columns`, or a script taking `{ dataset }` (`migration/dataset-pcf.md`, "Which version is there"). The new controls do not read it. Nothing is installed or imported, so skip the steps of `migration.md` and follow the workflow of `migration/dataset-pcf.md`:
+
+- Bindings: "Defaults that changed", "Grid: bindings", "VirtualDataset: bindings", "The Portal's View: bindings", "Columns".
+- Scripts: "Scripts", "Script recipes", "PCFs used in cells".
+- Then its "Checklist", next to the old environment.

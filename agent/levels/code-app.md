@@ -9,3 +9,7 @@ What differs is the data. A code app reaches Dataverse and its connectors throug
 - **Shape the rows as raw records.** The id goes under the column that `metadata.PrimaryIdAttribute` names, and each value is shaped as its data type expects (`data-providers.md`, "Data types").
 - **Set the user's culture yourself.** The host hands the library nothing, so pass `userSettings` to `App`.
 - **Personal views** use `createLocalStorageUserQueriesModule`; **task plans and the Gantt's modules** use their memory stores. Any of them can take a store of your own over the generated services.
+
+## Coming from 1.x
+
+Nothing to migrate: code apps came after base-controls 1.x.

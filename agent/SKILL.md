@@ -27,9 +27,9 @@ Where the code runs decides what exists, so find the level of each task before a
 | 1 | A React app outside Power Apps | None of the below | `levels/react-app.md` |
 | 2 | A Power Apps code app | `power.config.json`, `@microsoft/power-apps` | `levels/code-app.md` |
 | 3 | A PCF control built with the library | `ControlManifest.Input.xml`, `pcfconfig.json`, a class extending `PcfReactEntry` or a dataset entry | `levels/pcf.md` |
-| 4 | A web resource that sets up or scripts a PCF built on the library, or that PCF's bindings | `onDatasetControlInitialized`, `setConfig`, `ClientApiFunctionName`, a form's or view's control bindings | `levels/client-script.md` |
+| 4 | Using a PCF built on the library: a shipped one (Grid, VirtualDataset, the Portal's View) or your own, set up through its bindings on a form or view and scripted from a web resource | `talxis_TALXIS.PCF.Grid` or `…VirtualDataset` in `formxml` or `layoutxml`, a form's or view's control bindings, `onDatasetControlInitialized`, `setConfig`, `ClientApiFunctionName`; an old setup has the data-sets `Grid` and `RibbonGroupingDataset`, `Data` and `Columns`, or a script taking `{ dataset }` | `levels/client-script.md` |
 
-Levels 1 to 3 write React with the controls, and the rest of this file is for them. Level 4 writes no React: its level file and `dataset-pcf.md` are what it needs. In the tables below, *Levels* says where a row applies, and a blank one means any level. A file name alone is in `references/`.
+Levels 1 to 3 write React with the controls, and the rest of this file is for them. Level 4 writes no React: its level file and `dataset-pcf.md` are what it needs. Upgrading from base-controls 1.x also starts from the level: each level file's "Coming from 1.x" names the migration files for it. In the tables below, *Levels* says where a row applies, and a blank one means any level. A file name alone is in `references/`.
 
 A React app inside a model-driven app, such as an HTML web resource, is level 1 with one difference: once `window.Xrm` is set to the app's (`parent.Xrm`) before `App` renders, `App` keeps it, and `FetchXmlDataProvider` and the Dataverse stores work there.
 
@@ -62,9 +62,9 @@ A React app inside a model-driven app, such as an HTML web resource, is level 1 
 | Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` | 1–2; 3 through `PcfApp` (`pcf.md`) |
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` | 1–3 |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` | 1–3 |
-| Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses | |
+| Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses | 1, 3 |
 | The shipped grid PCFs, with no code to compile: Grid on a home page or subgrid, VirtualDataset on a form, the Portal's View; their bindings, `Views` JSON, `{{t 'key'}}` texts and the web resource script | Bindings and the config script | `levels/client-script.md`, `dataset-pcf.md` | 4 |
-| A form, view or script set up for the old versions of those PCFs (`Data` and `Columns`, `RibbonGroupingDataset`, `{ controlId, dataset }`, `setInterceptor`, `record.expressions.ui`) | The PCF upgrade workflow | `dataset-pcf.md`, then `migration/dataset-pcf.md` | |
+| A form, view or script set up for the old versions of those PCFs (`Data` and `Columns`, `RibbonGroupingDataset`, `{ controlId, dataset }`, `setInterceptor`, `record.expressions.ui`) | The PCF upgrade workflow | `dataset-pcf.md`, then `migration/dataset-pcf.md` | 4 |
 | A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfApp`, `PcfReactEntry`, `createPcfFrame`, `PcfBoundDatasetEntry`, `PcfVirtualDatasetEntry`, `PcfXrmFormEntry`, a field control | `levels/pcf.md`, then `pcf.md` | 3 |
 
 ## Build with the library's controls
@@ -122,8 +122,8 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 |---|---|---|
 | `levels/react-app.md` | Level 1: what a React app has and lacks, the path, pitfalls | 1 |
 | `levels/code-app.md` | Level 2: a code app as a React app, data through a provider of your own | 2 |
-| `levels/pcf.md` | Level 3: which entry, what the host adds, the path, pitfalls | 3 |
-| `levels/client-script.md` | Level 4: what a script can do, its extension points and shape, the checks | 4 |
+| `levels/pcf.md` | Level 3: which entry, the bindings each kind declares and how they are wired, what the host adds, the path, pitfalls | 3 |
+| `levels/client-script.md` | Level 4: configuring a shipped PCF, what a script can do, its extension points and shape, the checks, an old setup | 4 |
 | `references/setup.md` | Install, peer dependencies, CSS, `App` and the providers it is made of | 1–3 |
 | `references/extension-model.md` | Props → slots → hooks → modules → services → parts → events → runtimes, with a worked example of each | 1–3 |
 | `references/client-libraries.md` | The data layer `@talxis/client-libraries`: what it holds, formatting and parsing values in the user's culture (`usePcfContext().formatting`), `DataTypes`, other exports | 1–3 |
@@ -142,7 +142,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 | `references/localization.md` | Labels, languages, your own wording | 1–3 |
 | `references/pcf.md` | Power Apps PCF controls: manifest properties, `PcfApp`, `PcfReactEntry` and iframes, the bound dataset, virtual dataset and form entries, resx, state, pitfalls | 3; 4 `PcfXrmFormEntry` |
 | `references/dataset-pcf.md` | Setting up and scripting the shipped PCFs, with nothing compiled: Grid, VirtualDataset and the Portal's View; bindings per host, views, columns, translations, the config script, recipes, troubleshooting | 4; 3 for a dataset entry's script |
-| `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/`; `references/migration/dataset-pcf.md` moves the old PCFs' forms, views and scripts | |
+| `references/migration.md` | Upgrading 1.x code: the workflow, changes a typecheck misses, deep imports, and per-area rename tables and recipes in `references/migration/`; `references/migration/dataset-pcf.md` moves the old PCFs' forms, views and scripts | 1, 3; 4 `migration/dataset-pcf.md` |
 | `references/state-and-layout.md` | PCF context, state persistence, compact layout, Fluent v8/v9, `IsolatedFrame` | 1–3 |
 
 Live, editable demos of most of this are in the library's Storybook.

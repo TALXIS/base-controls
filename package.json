@@ -14,6 +14,9 @@
     "*": {
       "data": [
         "./dist/data/client-libraries/index.d.ts"
+      ],
+      "legacy": [
+        "./dist/legacy/react-components/index.d.ts"
       ]
     }
   },
