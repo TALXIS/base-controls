@@ -9,9 +9,14 @@ asks for it in that turn.
 - If you believe a browser check would be valuable, say so and ask, or state it as a suggestion — don't
   just go do it.
 
-## Agent knowledge base
+## Docs
 
-`agent/` ships to consumers of the package and is kept in step with `src/` by the docs-writer agent.
+`agent/` (the knowledge base shipped to consumers) and the Storybook are updated after development, as a step of
+their own, by the docs-writer agent.
+
+- While developing, do not fix or update them, even when a change makes them stale.
+- The exception is the `Dev/…` story you are working on, with its files in a `dev/` folder.
+- Name the docs a change left stale in your summary, for the docs-writer pass.
 
 ## Code comments
 
