@@ -67,9 +67,9 @@ const ValueRendererRoot = (props: IValueRendererProps) => {
     return components.onRender({
         className: getClassNames([styles.valueRendererUi, props.className]),
         children: <>
-            {props.prefixIcon && <AffixIcon {...props.prefixIcon} position="prefix" components={components.affixIcon} />}
+            {props.prefixIcon && <AffixIcon {...props.prefixIcon} position="prefix" alignment={alignment} components={components.affixIcon} />}
             {renderValue()}
-            {props.suffixIcon && <AffixIcon {...props.suffixIcon} position="suffix" components={components.affixIcon} />}
+            {props.suffixIcon && <AffixIcon {...props.suffixIcon} position="suffix" alignment={alignment} components={components.affixIcon} />}
         </>,
     });
 };
