@@ -156,6 +156,7 @@ export class PowerAppsDatasetBridge {
         this._hasProviderLoaded = false;
         provider.setSearchQuery(this._getHostSearchQuery());
         provider.setInterceptor('onOpenDatasetItem', this._onOpenRecord);
+        provider.setInterceptor('onRetrieveRecordCommand', options => this.getRecordCommands(options?.recordIds ?? [], options?.specificCommands ?? []));
         const removers = [
             provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded),
             provider.addEventListener('onLoading', this._onProviderLoading),
