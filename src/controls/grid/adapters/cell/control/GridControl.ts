@@ -116,6 +116,7 @@ export class GridControl implements IGridControl {
             IsPrimaryColumn: { raw: !!this._cell.getContext().isPrimary, type: DataTypes.TwoOptions },
             //wrapped wherever the row can grow to show it
             IsMultiline: { raw: hasResizeGrip(this._cell.getColDef()), type: DataTypes.TwoOptions },
+            IsAutoHeight: { raw: !!this._cell.getColDef()?.autoHeight, type: DataTypes.TwoOptions },
             ShowErrorMessage: { raw: false, type: DataTypes.TwoOptions },
             AutoFocus: { raw: this._cell.isBeingEdited(), type: DataTypes.TwoOptions },
             FillAvailableSpace: { raw: true, type: DataTypes.TwoOptions },

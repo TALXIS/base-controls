@@ -23,7 +23,7 @@ export const getValueRendererStyles = (columnAlignment: IAlignment, isMultiline:
 /** How a value that runs past one line is drawn: wrapped, and clamped to the lines that fit. */
 export const getMultilineStyles = (lines: number): CSSProperties => {
     return {
-        whiteSpace: 'normal',
+        whiteSpace: 'pre-line',
         display: '-webkit-box',
         //@ts-ignore - vendor properties the typings do not carry
         '-webkit-box-orient': 'vertical',

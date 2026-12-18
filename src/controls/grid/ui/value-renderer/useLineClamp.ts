@@ -5,7 +5,7 @@ import { useResizeObserver } from "@core";
 const MAX_LINES = 6;
 
 /** How many lines of a wrapped value fit where it is drawn, and the ref that measures it. */
-export const useLineClamp = (isMultiline: boolean) => {
+export const useLineClamp = (isMultiline: boolean, isAutoHeight: boolean) => {
     const [lines, setLines] = useState(MAX_LINES);
     //a ref: the observer keeps the callback it was first given
     const elementRef = useRef<HTMLElement | null>(null);
@@ -26,14 +26,15 @@ export const useLineClamp = (isMultiline: boolean) => {
 
     const ref = useCallback((text: HTMLElement | null) => {
         elementRef.current = text;
-        if (!text || !isMultiline) {
+        if (!text || !isMultiline || isAutoHeight) {
             return;
         }
         measure(text);
         if (text.parentElement) {
             observe(text.parentElement);
         }
-    }, [isMultiline]);
+    }, [isMultiline, isAutoHeight]);
 
-    return { ref, lines };
+    //a measure would clamp an auto-height row to its first height
+    return { ref, lines: isAutoHeight ? MAX_LINES : lines };
 };

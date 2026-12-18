@@ -24,13 +24,14 @@ const VARIANTS: IVariant[] = [
     { source: 'estimate', label: 'spin button, left', context: { alignment: 'left', control: { editor: { parameters: { EnableSpinButton: ON } } } } },
     { source: 'due', label: 'no weekends, icon', context: { control: { editor: { parameters: { RestrictedDaysOfWeek: text('[0,6]') } }, renderer: { parameters: { PrefixIcon: icon('Calendar') } } } } },
     { source: 'summary', label: 'auto height', autoHeight: true },
-    { source: 'summary', label: 'one line', context: { isRowResizable: false } },
+    { source: 'summary', label: 'auto height, icon, placeholder', autoHeight: true, context: { control: { parameters: { Placeholder: text('No summary') }, renderer: { parameters: { SuffixIcon: icon('Info') } } } } },
     { source: 'email', label: 'type icon, copy', context: { control: { parameters: { EnableTypeSuffix: ON, EnableCopyButton: ON } } } },
     { source: 'phone', label: 'type icon, icon', context: { control: { parameters: { EnableTypeSuffix: ON }, renderer: { parameters: { PrefixIcon: icon('Phone') } } } } },
     { source: 'url', label: 'type icon, suffix icon', context: { control: { parameters: { EnableTypeSuffix: ON }, renderer: { parameters: { SuffixIcon: icon('OpenInNewWindow') } } } } },
+    { source: 'notes', label: 'no auto height' },
     { source: 'notes', label: 'auto height, icon, copy', autoHeight: true, context: { control: { parameters: { EnableCopyButton: ON }, renderer: { parameters: { PrefixIcon: icon('EditNote') } } } } },
     { source: 'notes', label: 'auto height, placeholder', autoHeight: true, context: { control: { parameters: { Placeholder: text('No notes yet') } } } },
-    { source: 'notes', label: 'one line', context: { isRowResizable: false } },
+    { source: 'notes', label: 'auto height, centre, delete', autoHeight: true, context: { alignment: 'center', control: { parameters: { EnableDeleteButton: ON } } } },
     { source: 'priority', label: 'spin button, centre', context: { alignment: 'center', control: { editor: { parameters: { EnableSpinButton: ON } } } } },
     { source: 'budget', label: 'icon, delete', context: { control: { parameters: { EnableDeleteButton: ON }, renderer: { parameters: { PrefixIcon: icon('Money') } } } } },
     { source: 'createdon', label: 'no month picker, icon', context: { control: { editor: { parameters: { EnableMonthPicker: OFF } }, renderer: { parameters: { SuffixIcon: icon('Clock') } } } } },
@@ -49,6 +50,9 @@ const VARIANTS: IVariant[] = [
     { source: 'customer', label: 'inline new', context: { control: { editor: { parameters: { IsInlineNewEnabled: ON } } } } },
     { source: 'regarding', label: 'suffix icon, right', context: { alignment: 'right', control: { renderer: { parameters: { SuffixIcon: icon('Link') } } } } },
 ]
+
+//multiline text is shown only in its copies
+const MULTILINE_TYPES = new Set<string>([DataTypes.Multiple, DataTypes.SingleLineTextArea])
 
 const getMetadata = (dataType: DataType) => ({
     IsValidForGrid: true,
@@ -73,7 +77,7 @@ const SOURCE_COLUMNS: IColumn[] = [
 const getVariantName = (variant: IVariant) => `${variant.source}_${VARIANTS.indexOf(variant)}`
 
 const COLUMNS: IColumn[] = SOURCE_COLUMNS.flatMap(column => [
-    column,
+    ...MULTILINE_TYPES.has(column.dataType) ? [] : [column],
     ...VARIANTS.filter(variant => variant.source === column.name).map(variant => ({ ...column, name: getVariantName(variant), displayName: `${column.displayName} · ${variant.label}`, visualSizeFactor: Math.max(column.visualSizeFactor ?? 0, 200) })),
 ])
 
@@ -83,7 +87,8 @@ const LONG_TEXTS = [
     'A paragraph long enough to wrap a few times in a narrow column, so a row that grows to fit it is easy to tell apart from one that does not.',
     'First line\nSecond line\nThird line\nFourth line\nFifth line',
     '',
-    'A single line that is far too long to fit in the width of the column and has to be cut off or wrapped onto more lines.',
+    'One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight',
+    'A single line that is far too long to fit in the width of the column and has to be wrapped onto more lines.',
 ]
 
 const ROW_COUNT = 30

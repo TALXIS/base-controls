@@ -18,6 +18,8 @@ export interface IGridValueRendererParameters extends IParameters {
     IsPrimaryColumn?: Omit<ITwoOptionsProperty, 'attributes'>;
     /** Whether the value wraps onto as many lines as it needs. */
     IsMultiline?: Omit<ITwoOptionsProperty, 'attributes'>;
+    /** Whether the row grows to fit the value, up to six lines. */
+    IsAutoHeight?: Omit<ITwoOptionsProperty, 'attributes'>;
     Column: {
         raw: IColumn | undefined;
     }

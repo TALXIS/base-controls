@@ -11,7 +11,7 @@ const DEFAULT_PLACEHOLDER = '---';
 
 /** A record's value in a cell, drawn by its column's data type. */
 export const ValueRenderer = (props: IGridValueRenderer) => {
-    const { ColumnAlignment, Placeholder, PrefixIcon, SuffixIcon, EnableNavigation, IsPrimaryColumn, IsMultiline, Column, Record, Runtime } = props.parameters;
+    const { ColumnAlignment, Placeholder, PrefixIcon, SuffixIcon, EnableNavigation, IsPrimaryColumn, IsMultiline, IsAutoHeight, Column, Record, Runtime } = props.parameters;
     const record = Record.raw;
     const column = Column.raw;
     const dataType = column?.dataType;
@@ -77,6 +77,7 @@ export const ValueRenderer = (props: IGridValueRenderer) => {
         value={getValue()}
         alignment={ColumnAlignment.raw ?? 'left'}
         isMultiline={!!IsMultiline?.raw}
+        isAutoHeight={!!IsAutoHeight?.raw}
         prefixIcon={toAffixIcon(PrefixIcon?.raw)}
         suffixIcon={toAffixIcon(SuffixIcon?.raw)}
         className={props.className}

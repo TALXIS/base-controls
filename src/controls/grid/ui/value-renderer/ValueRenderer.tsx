@@ -32,6 +32,8 @@ export interface IValueRendererProps {
     alignment?: IAlignment;
     /** Whether the value wraps onto as many lines as it needs. */
     isMultiline?: boolean;
+    /** Whether the row grows to fit the value, up to six lines. */
+    isAutoHeight?: boolean;
     prefixIcon?: IAffixIcon;
     suffixIcon?: IAffixIcon;
     className?: string;
@@ -39,26 +41,26 @@ export interface IValueRendererProps {
 }
 
 const ValueRendererRoot = (props: IValueRendererProps) => {
-    const { value, alignment = 'left', isMultiline = false } = props;
+    const { value, alignment = 'left', isMultiline = false, isAutoHeight = false } = props;
     const components = { ...ValueRendererComponents, ...props.components };
     const styles = useMemo(() => getValueRendererStyles(alignment, isMultiline), [alignment, isMultiline]);
 
     const renderValue = (): JSX.Element => {
         switch (value.type) {
             case 'placeholder':
-                return components.onRenderText({ text: value.text, isMultiline, isPlaceholder: true });
+                return components.onRenderText({ text: value.text, isMultiline, isAutoHeight, isPlaceholder: true });
             case 'link':
-                return components.onRenderLink({ ...value.link, isMultiline });
+                return components.onRenderLink({ ...value.link, isMultiline, isAutoHeight });
             case 'lookup':
                 return components.onRenderLookup({
-                    children: value.links.map(({ key, ...link }) => <Fragment key={key}>{components.onRenderLink({ ...link, isMultiline })}</Fragment>),
+                    children: value.links.map(({ key, ...link }) => <Fragment key={key}>{components.onRenderLink({ ...link, isMultiline, isAutoHeight })}</Fragment>),
                 });
             case 'file':
                 return components.onRenderFile({ file: value.file, isImage: value.isImage });
             case 'options':
                 return <OptionSet options={value.options} alignment={alignment} components={components.options} />;
             default:
-                return components.onRenderText({ text: value.text, isMultiline });
+                return components.onRenderText({ text: value.text, isMultiline, isAutoHeight });
         }
     };
 

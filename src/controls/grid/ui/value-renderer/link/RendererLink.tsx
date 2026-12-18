@@ -9,11 +9,13 @@ export interface IRendererLinkProps {
     href?: string;
     onClick?: () => void;
     isMultiline?: boolean;
+    /** Whether the row grows to fit the value, up to six lines. */
+    isAutoHeight?: boolean;
 }
 
 /** A value as a link: an address it navigates to, a record it opens, or neither. */
 export const RendererLink = (props: IRendererLinkProps) => {
-    const { ref, lines } = useLineClamp(!!props.isMultiline);
+    const { ref, lines } = useLineClamp(!!props.isMultiline, !!props.isAutoHeight);
     const styles = useMemo(() => getRendererLinkStyles(!!props.isMultiline, lines), [props.isMultiline, lines]);
 
     const onClick = (event: React.MouseEvent<HTMLElement>) => {
