@@ -50,7 +50,7 @@ export const PcfBoundDatasetControl = <TData,>(props: IPcfBoundDatasetControlPro
 
 /** The built-in parts of the host the PCF is in; `children` go in the body. */
 export const PcfBoundDatasetLayout = (props: IPcfBoundDatasetControlRenderProps & { children?: React.ReactNode }) =>
-    props.platform.kind === 'portal' ? <PortalDatasetLayout>{props.children}</PortalDatasetLayout> : <PowerAppsDatasetLayout parameters={props.parameters}>{props.children}</PowerAppsDatasetLayout>;
+    props.platform.kind === 'portal' ? <PortalDatasetLayout parameters={props.parameters}>{props.children}</PortalDatasetLayout> : <PowerAppsDatasetLayout parameters={props.parameters}>{props.children}</PowerAppsDatasetLayout>;
 
 //under the dataset control, where the open view's parameters can be read
 const PcfBoundDatasetControlParts = (props: Pick<IPcfBoundDatasetControlProps, 'platform' | 'onRender'>) => {

@@ -6,6 +6,7 @@ import { usePcfContext } from '@pcf';
 import { createPcfFrame, IPcfReactEntryProps, PcfFrameHost } from '../../base';
 import { addColumnDefinitions, applyMetadata, showColumn } from '../shared/PcfDatasetColumns';
 import { DATASET_CONTROL_STATE_KEY, IPcfDatasetFrameParameters, IPcfDatasetView, PcfDatasetMetadata } from '../shared/PcfDatasetConfig';
+import { PcfDatasetFooter } from '../shared/PcfDatasetFooter';
 
 /** The provider every view of a `PcfVirtualDatasetEntry` uses. */
 export type PcfVirtualDatasetProviderKind = 'Memory' | 'FetchXml';
@@ -82,7 +83,6 @@ const PcfVirtualDatasetControlParts = (props: Pick<IPcfVirtualDatasetControlProp
 export const PcfVirtualDatasetLayout = (props: IPcfVirtualDatasetControlRenderProps & { children?: React.ReactNode }) => {
     const { parameters } = props;
     const isHeaderShown = parameters.enableViewSwitcher || parameters.enableCommandBar || parameters.enableEditColumns || parameters.enableQuickFind;
-    const isFooterStartShown = parameters.enablePageSizeSwitcher || parameters.enableRecordCount;
     return <>
         {isHeaderShown && <DatasetControl.Header>
             <DatasetControl.Header.Start>
@@ -98,14 +98,7 @@ export const PcfVirtualDatasetLayout = (props: IPcfVirtualDatasetControlRenderPr
         <DatasetControl.Body>
             {props.children}
         </DatasetControl.Body>
-        {(isFooterStartShown || parameters.enablePagination) && <DatasetControl.Footer>
-            {isFooterStartShown && <DatasetControl.Footer.Start>
-                <DatasetControl.PageSizeSwitcher enablePageSizeChange={!!parameters.enablePageSizeSwitcher} enableRecordCount={!!parameters.enableRecordCount} />
-            </DatasetControl.Footer.Start>}
-            {parameters.enablePagination && <DatasetControl.Footer.End>
-                <DatasetControl.Pagination />
-            </DatasetControl.Footer.End>}
-        </DatasetControl.Footer>}
+        <PcfDatasetFooter parameters={parameters} />
     </>;
 };
 

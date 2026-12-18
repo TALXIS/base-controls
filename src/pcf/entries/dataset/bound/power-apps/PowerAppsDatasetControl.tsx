@@ -5,6 +5,7 @@ import { DatasetControlState } from '@controls/dataset-control/runtime/DatasetCo
 import { IStateStore, useStateStore } from '@core';
 import { usePcfContext } from '@pcf';
 import { DATASET_CONTROL_STATE_KEY, IPcfDatasetFrameParameters, IPcfDatasetView } from '../../shared/PcfDatasetConfig';
+import { PcfDatasetFooter } from '../../shared/PcfDatasetFooter';
 import { resolvePcfBoundDatasetView } from '../PcfBoundDatasetBindings';
 import type { IPcfReactEntryProps } from '../../../base';
 import { MAX_COMMAND_RECORDS } from './PowerAppsDatasetBridge';
@@ -59,7 +60,6 @@ export const PowerAppsDatasetControl = <TData,>(props: IPowerAppsDatasetControlP
 /** The parts Power Apps leaves to the PCF, picked by the open view's parameters; `children` go in the body. */
 export const PowerAppsDatasetLayout = (props: { parameters: IDatasetControlViewParameters; children?: React.ReactNode }) => {
     const { parameters } = props;
-    const isFooterStartShown = parameters.enablePageSizeSwitcher || parameters.enableRecordCount;
     return <>
         {parameters.enableEditColumns && <DatasetControl.Header>
             <DatasetControl.Header.End>
@@ -70,14 +70,7 @@ export const PowerAppsDatasetLayout = (props: { parameters: IDatasetControlViewP
         <DatasetControl.Body>
             {props.children}
         </DatasetControl.Body>
-        {(isFooterStartShown || parameters.enablePagination) && <DatasetControl.Footer>
-            {isFooterStartShown && <DatasetControl.Footer.Start>
-                <DatasetControl.PageSizeSwitcher enablePageSizeChange={!!parameters.enablePageSizeSwitcher} enableRecordCount={!!parameters.enableRecordCount} />
-            </DatasetControl.Footer.Start>}
-            {parameters.enablePagination && <DatasetControl.Footer.End>
-                <DatasetControl.Pagination />
-            </DatasetControl.Footer.End>}
-        </DatasetControl.Footer>}
+        <PcfDatasetFooter parameters={parameters} />
     </>;
 };
 
