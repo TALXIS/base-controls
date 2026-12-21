@@ -1,9 +1,9 @@
 # Releasing
 
-Every release of `@talxis/frontend` starts as a [GitHub Release](https://github.com/TALXIS/base-controls/releases/new).
+Every release of `@talxis/frontend` starts as a [GitHub Release](https://github.com/TALXIS/frontend/releases/new).
 Publishing one runs the [Publish Release](./.github/workflows/publish.yml) workflow, which builds the package,
 publishes it to npm under the right dist-tag and, for a new latest version, redeploys the
-[Storybook](https://talxis.github.io/base-controls/). You never edit `package.json`'s version; the workflow takes it
+[Storybook](https://talxis.github.io/frontend/). You never edit `package.json`'s version; the workflow takes it
 from the release tag.
 
 The same release publishes [`@talxis/create-frontend`](./create) at the same version and dist-tag, so
@@ -57,7 +57,7 @@ Before publishing, the workflow refuses a release when:
 
 ## Storybook
 
-[talxis.github.io/base-controls](https://talxis.github.io/base-controls/) always documents the npm `latest` version.
+[talxis.github.io/frontend](https://talxis.github.io/frontend/) always documents the npm `latest` version.
 It is rebuilt only when a release becomes `latest`, so pre-releases and fixes to older lines never change it.
 To read the docs of any other version, check out its tag and run them locally:
 
@@ -69,7 +69,7 @@ git switch --detach 1.2610.2-beta.1 && npm install && npm --prefix ./storybook i
 
 A stable release goes out at most once a month and carries that month's features.
 
-1. Open [Draft a new release](https://github.com/TALXIS/base-controls/releases/new).
+1. Open [Draft a new release](https://github.com/TALXIS/frontend/releases/new).
 2. **Choose a tag**: type the current month with build `1`, e.g. `1.2611.1`, and pick **Create new tag on publish**.
 3. **Target**: `master`.
 4. Click **Generate release notes** and edit them.

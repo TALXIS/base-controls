@@ -17,7 +17,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/TALXIS/base-controls.git"
+    "url": "https://github.com/TALXIS/frontend.git"
   },
   "main": "dist/index.js",
   "module": "dist/index.js",

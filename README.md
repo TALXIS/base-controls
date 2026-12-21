@@ -11,7 +11,7 @@ apps, build a whole [code app](https://learn.microsoft.com/en-us/power-apps/deve
 add them to any other React app. The package ships with a guide for coding agents, so Claude Code, Copilot, Cursor or
 Codex know how to build with it from the first prompt.
 
-Docs and live examples: **[Storybook](https://talxis.github.io/base-controls)**
+Docs and live examples: **[Storybook](https://talxis.github.io/frontend)**
 
 ## Install
 

@@ -33,7 +33,7 @@ const createFluentTheme = (scheme: IColorScheme) => {
   return create({
     base: scheme,
     brandTitle: '<span style="display: flex; align-items: center; gap: 10px"><img src="logo.png" alt="" width="24" height="24" />@talxis/frontend</span>',
-    brandUrl: 'https://github.com/TALXIS/base-controls',
+    brandUrl: 'https://github.com/TALXIS/frontend',
     colorPrimary: palette.primary,
     colorSecondary: palette.primary,
     appBg: palette.app,

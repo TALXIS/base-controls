@@ -4,7 +4,7 @@
   "description": "Creates a Vite + React app on @talxis/frontend, ready to become a Power Apps code app, with the coding-agent skill installed.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/TALXIS/base-controls.git",
+    "url": "https://github.com/TALXIS/frontend.git",
     "directory": "create"
   },
   "license": "MIT",

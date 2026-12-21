@@ -49,5 +49,5 @@ Check by hand what a typecheck cannot: labels and translations, theme colours, s
 anything the agent's report flags.
 
 To read the full mapping yourself, see [`agent/references/migration.md`](./agent/references/migration.md). The
-[Storybook](https://talxis.github.io/base-controls/) documents the newest stable version. To read the 2.x guides
+[Storybook](https://talxis.github.io/frontend/) documents the newest stable version. To read the 2.x guides
 before 2.x is stable, run Storybook from a 2.x tag (see [Releasing](./RELEASING.md#storybook)).

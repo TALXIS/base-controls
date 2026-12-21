@@ -1,4 +1,4 @@
-# base-controls
+# @talxis/frontend
 
 ## Browser use
 

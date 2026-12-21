@@ -6,7 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const storybookDir = path.dirname(fileURLToPath(import.meta.url));
-const githubPagesBasePath = '/base-controls/';
+const githubPagesBasePath = '/frontend/';
 
 //the library's own `@name` aliases, read from its tsconfig so the two never drift apart
 const libraryPaths: Record<string, string[]> = JSON.parse(fs.readFileSync(path.resolve(storybookDir, '../../tsconfig.json'), 'utf8')).compilerOptions.paths;
