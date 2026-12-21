@@ -1,5 +1,5 @@
-import { IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { IDataProvider, Operators, Type } from '@talxis/base-controls/data'
+import { IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/frontend'
+import { IDataProvider, Operators, Type } from '@talxis/frontend/data'
 import { COLUMNS, createCitiesProvider, VISITED, WISHLIST } from './data'
 
 const getColumn = (name: string) => COLUMNS.find(column => column.name === name)!

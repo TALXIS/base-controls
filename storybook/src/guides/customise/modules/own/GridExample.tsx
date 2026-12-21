@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createEditingModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl } from '@talxis/frontend'
 import { createFinishedRowsModule } from './finishedRows'
 import { isDone, loadTickets } from './tickets'
 

@@ -1,16 +1,16 @@
 {
-  "name": "create-base-controls",
+  "name": "@talxis/create-frontend",
   "version": "0.0.1",
-  "description": "Creates a Vite + React app on @talxis/base-controls, with the coding-agent skill installed. Temporary: the package names change with the full v2 release.",
+  "description": "Creates a Vite + React app on @talxis/frontend, ready to become a Power Apps code app, with the coding-agent skill installed.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/TALXIS/base-controls.git",
+    "url": "https://github.com/TALXIS/frontend.git",
     "directory": "create"
   },
   "license": "MIT",
   "type": "module",
   "bin": {
-    "create-base-controls": "index.mjs"
+    "create-frontend": "index.mjs"
   },
   "files": [
     "index.mjs",

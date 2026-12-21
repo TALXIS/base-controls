@@ -1,9 +1,9 @@
 import * as Babel from '@babel/standalone'
 import React from 'react'
-import type { IDataProvider } from '@talxis/base-controls/data'
-import { Checklist as ChecklistBase, DatasetControl, Grid, IChecklistProps, IClientSideGridProps, IServerSideGridProps, IsolatedFrameScript, IDatasetControlProps, IGridProps, ITaskGridProps, TaskGrid as TaskGridBase, useDataProvider } from '@talxis/base-controls'
-import * as BaseControlsPackage from '@talxis/base-controls'
-import * as ClientLibrariesPackage from '@talxis/base-controls/data'
+import type { IDataProvider } from '@talxis/frontend/data'
+import { Checklist as ChecklistBase, DatasetControl, Grid, IChecklistProps, IClientSideGridProps, IServerSideGridProps, IsolatedFrameScript, IDatasetControlProps, IGridProps, ITaskGridProps, TaskGrid as TaskGridBase, useDataProvider } from '@talxis/frontend'
+import * as BaseControlsPackage from '@talxis/frontend'
+import * as ClientLibrariesPackage from '@talxis/frontend/data'
 import { GRID_SANDBOX_IMPORT_ONLY, GRID_SANDBOX_PACKAGES, GRID_SANDBOX_SCOPE } from './gridSandboxScope'
 import { createDealsProvider } from './data'
 import { createSandboxFrameScripts, SandboxFrameGate } from '../isolated-frame/sandboxFrame'
@@ -109,10 +109,10 @@ const compileGridExample = (files: IGridExampleFile[], scope: ISandboxScope, pro
 
     const load = (path: string): ISnippetModule => {
         //an example imports from the packages as an app does, and gets the sandbox's own copies
-        if (path === '@talxis/base-controls') {
+        if (path === '@talxis/frontend') {
             return { exports: { ...BaseControlsPackage, ...scope, ...GRID_SANDBOX_IMPORT_ONLY } }
         }
-        if (path === '@talxis/base-controls/data' || path === '@talxis/client-libraries') {
+        if (path === '@talxis/frontend/data' || path === '@talxis/client-libraries') {
             return { exports: { ...ClientLibrariesPackage, ...scope } }
         }
         const sandboxPackage = GRID_SANDBOX_PACKAGES[path]

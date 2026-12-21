@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
-import { IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, IDataProvider, MemoryDataProvider } from '@talxis/base-controls/data'
+import { IDatasetControlStore } from '@talxis/frontend'
+import { DataTypes, IColumn, IDataProvider, MemoryDataProvider } from '@talxis/frontend/data'
 
 const DONE = 3
 

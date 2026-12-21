@@ -1,20 +1,20 @@
 # Data providers
 
-A data provider (`IDataProvider` from `@talxis/base-controls/data`) holds a set of records and everything about them: columns, metadata, sorting, filtering, search, paging, selection, grouping, totals and unsaved changes. It has no UI; every list control (DatasetControl, Grid, TaskGrid, Checklist, Map) reads it and writes back to it, so parts sharing one provider stay in step. Use `MemoryDataProvider` for arrays, `FetchXmlDataProvider` for Dataverse, or extend one for your own API.
+A data provider (`IDataProvider` from `@talxis/frontend/data`) holds a set of records and everything about them: columns, metadata, sorting, filtering, search, paging, selection, grouping, totals and unsaved changes. It has no UI; every list control (DatasetControl, Grid, TaskGrid, Checklist, Map) reads it and writes back to it, so parts sharing one provider stay in step. Use `MemoryDataProvider` for arrays, `FetchXmlDataProvider` for Dataverse, or extend one for your own API.
 
 ## Imports
 
 ```ts
-import { DataProvider, DataTypes, FetchXmlDataProvider, IColumn, IDataProvider, IRawRecord, IRecord, IRecordSaveOperationResult, IRetrievedData, MemoryDataProvider, Operators, TotalRow, Type } from '@talxis/base-controls/data'
-import { createMemoryRecord, DatasetControl, useDataProvider, useDataProviderEvents, useDatasetControl, useEventEmitter, getSelectedOptions } from '@talxis/base-controls'
+import { DataProvider, DataTypes, FetchXmlDataProvider, IColumn, IDataProvider, IRawRecord, IRecord, IRecordSaveOperationResult, IRetrievedData, MemoryDataProvider, Operators, TotalRow, Type } from '@talxis/frontend/data'
+import { createMemoryRecord, DatasetControl, useDataProvider, useDataProviderEvents, useDatasetControl, useEventEmitter, getSelectedOptions } from '@talxis/frontend'
 ```
 
 ## Minimal usage
 
 ```tsx
 import ReactDOM from 'react-dom'
-import { Grid, App, createEditingModule, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+import { Grid, App, createEditingModule, createRowSelectionModule, DatasetControl, useDataProviderEvents } from '@talxis/frontend'
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data'
 import { PrimaryButton, Text } from '@fluentui/react'
 
 const LINES = [
@@ -118,7 +118,7 @@ Metadata defaults filled in when you leave them out: editable (`IsValidForUpdate
 | `LookupSimple`, `LookupOwner`, `LookupCustomer`, `LookupRegarding` | `[{ entityType, id, name }]` | `[{ etn, id: { guid }, name }]` |
 | `File`, `Image` | `name`, `name.filename`, `name.filesizeinbytes`, `name.mimetype`, `name.fileurl` (`name.thumbnailurl` for images) | `{ fileName, fileSize, fileUrl, mimeType, ... }` |
 
-`record.getFormattedValue(column)` returns the display string. `getSelectedOptions(value, column)` (base-controls) turns an option set / multi-select / two-options value into `{ label, value, color }[]`.
+`record.getFormattedValue(column)` returns the display string. `getSelectedOptions(value, column)` (`@talxis/frontend`) turns an option set / multi-select / two-options value into `{ label, value, color }[]`.
 
 ### `IDataProvider` (most used members)
 
@@ -149,7 +149,7 @@ Metadata defaults filled in when you leave them out: editable (`IsValidForUpdate
 
 `getRecordId()`, `getNamedReference()`, `getValue(col)`, `setValue(col, value)`, `getFormattedValue(col)`, `isDirty(col?)`, `isValid()`, `save()`, `clearChanges()`, `toRawData()`, `getColumns()`, `getField(col)`, `isNew()`, `isActive()`, `expressions.set{Validation|Value|FormattedValue|Disabled|RequiredLevel|Notifications|Loading|CurrencySymbol}Expression(col, fn)`.
 
-### base-controls helpers
+### `@talxis/frontend` helpers
 
 | Export | Signature | Notes |
 |---|---|---|
@@ -219,7 +219,7 @@ The user's own symbol and number format come from `App`'s `userSettings` (`setup
 
 **To save through your API but keep sorting/paging in the browser:**
 ```ts
-import { IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data'
+import { IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/frontend/data'
 
 class ProductsProvider extends MemoryDataProvider {
     public async onRecordSave(record: IRecord): Promise<IRecordSaveOperationResult> {
@@ -244,7 +244,7 @@ provider.setInterceptor('onRecordSave', async (record, defaultAction) => {
 
 **To page, sort and search on your server:**
 ```ts
-import { DataProvider, DataTypes, ICommand, IRecordSaveOperationResult, IRetrievedData } from '@talxis/base-controls/data'
+import { DataProvider, DataTypes, ICommand, IRecordSaveOperationResult, IRetrievedData } from '@talxis/frontend/data'
 
 class ServerProvider extends DataProvider {
     constructor(options: object) {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, IXrmFormContext } from '@talxis/base-controls'
+import { Form, IXrmFormContext } from '@talxis/frontend'
 import { account } from './account'
 import { FORM_XML } from './formXml'
 

@@ -1,5 +1,5 @@
-import type { IColumn, IRawRecord } from "@talxis/base-controls/data";
-import type { ITaskDependency } from "@talxis/base-controls";
+import type { IColumn, IRawRecord } from "@talxis/frontend/data";
+import type { ITaskDependency } from "@talxis/frontend";
 import { PARENT_ID_COL, PRIMARY_ID, STACK_RANK_COL, TASKS } from "./memoryTaskData";
 
 /** Under every other parent, each task waits on its previous sibling; every third link is start-to-start. */

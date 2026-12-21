@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 export const SHIPMENT_COLUMNS: IColumn[] = [
     { name: 'tracking', displayName: 'Shipment', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 130 },

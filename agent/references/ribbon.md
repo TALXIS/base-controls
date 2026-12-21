@@ -11,14 +11,14 @@ import {
     CommandBar, ICommandBarProps, IUiCommand, toCommandBarItem, WrapCompactProvider,
     DatasetControl, IDatasetControl, IDatasetControlRibbon, DATASET_CONTROL_RIBBON_COMMAND_IDS,
     App,
-} from '@talxis/base-controls'
+} from '@talxis/frontend'
 ```
 
 ## Minimal usage
 
 ```tsx
 import ReactDOM from 'react-dom'
-import { App, IRibbonCommand, Ribbon } from '@talxis/base-controls'
+import { App, IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 const callServer = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 

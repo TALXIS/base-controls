@@ -1,5 +1,5 @@
 import { mergeStyleSets } from '@fluentui/react'
-import { ITheme } from '@talxis/base-controls'
+import { ITheme } from '@talxis/frontend'
 
 export const getHomeStyles = (theme: ITheme) => mergeStyleSets({
     page: {

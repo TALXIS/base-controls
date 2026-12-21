@@ -1,5 +1,5 @@
-import { createMemoryRecord } from '@talxis/base-controls'
-import { DataTypes } from '@talxis/base-controls/data'
+import { createMemoryRecord } from '@talxis/frontend'
+import { DataTypes } from '@talxis/frontend/data'
 
 const PAYMENT_TERMS = [
     { Value: 1, Label: 'Net 15', Color: '#107c10' },

@@ -33,7 +33,7 @@ const createPackageJson = (parameters: IProjectParameters) => {
         scripts: { dev: 'vite', build: 'tsc --noEmit && vite build' },
         dependencies: {
             '@fluentui/react': '8.121.5',
-            '@talxis/base-controls': 'latest',
+            '@talxis/frontend': 'latest',
             ...usesPackage(parameters.files, 'dayjs') ? { dayjs: '^1.11.10' } : {},
             ...isMap ? { leaflet: '^1.9.4' } : {},
             react: '^17.0.2',
@@ -93,7 +93,7 @@ const createMain = (parameters: IProjectParameters) => {
     const props = parameters.appProps ? `\nconst APP_PROPS = ${JSON.stringify(parameters.appProps, null, 4)} as const\n` : ''
     const attributes = parameters.appProps ? ' {...APP_PROPS}' : ''
     return `import ReactDOM from 'react-dom'
-import { App } from '@talxis/base-controls'
+import { App } from '@talxis/frontend'
 ${cssImports}import { GridExample } from './GridExample'
 ${props}
 //the library supports React 16.8 and 17, so it mounts with ReactDOM.render

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, IGridValueRenderer, useGridCell, useGridField, usePcfContext } from '@talxis/base-controls'
+import { Grid, IGridValueRenderer, useGridCell, useGridField, usePcfContext } from '@talxis/frontend'
 import { ProgressMeter, ProgressMeterLevel } from './ProgressMeter'
 import { AT_RISK, BLOCKED } from './projects'
 

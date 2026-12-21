@@ -1,4 +1,4 @@
-import type { IMemoryTaskChecklistItem } from '@talxis/base-controls'
+import type { IMemoryTaskChecklistItem } from '@talxis/frontend'
 
 //each task's items, in their order
 export const ITEMS: IMemoryTaskChecklistItem[] = [

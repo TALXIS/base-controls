@@ -7,79 +7,79 @@
 
 | 1.x | 2.x | Do |
 |---|---|---|
-| `MemoryStrategy` | `createMemoryRecord` (`@talxis/base-controls`) | see Recipe 1 |
-| `XrmForm` | `Form.Xrm.Root` (`@talxis/base-controls`) | see Recipe 3 |
-| `Form` | `Form` (`@talxis/base-controls`) | `strategy` → `onLoad`, see Recipe 1; `labels` removed (Recipe 7); `Form.Skeleton` → `Form.Ui.Skeleton`; new `enableAutoSave` |
-| `useField` | `useField` (`@talxis/base-controls`) | same signature; dates and required level differ, see [Changed values](#changed-values) |
+| `MemoryStrategy` | `createMemoryRecord` (`@talxis/frontend`) | see Recipe 1 |
+| `XrmForm` | `Form.Xrm.Root` (`@talxis/frontend`) | see Recipe 3 |
+| `Form` | `Form` (`@talxis/frontend`) | `strategy` → `onLoad`, see Recipe 1; `labels` removed (Recipe 7); `Form.Skeleton` → `Form.Ui.Skeleton`; new `enableAutoSave` |
+| `useField` | `useField` (`@talxis/frontend`) | same signature; dates and required level differ, see [Changed values](#changed-values) |
 | `IXrmFormStrategy` | — | removed: `Form.Xrm.Root onLoad` returns `{ record, formXml }`, see Recipe 3 |
-| `IFormApi` | `IFormApi` (`@talxis/base-controls`) | `refresh()` → `reload()`, see Recipe 4; `getData()` differs, see [Changed values](#changed-values) |
-| `IXrmFormContext` | `IXrmFormContext` (`@talxis/base-controls`) | same signature; dates differ, see [Changed values](#changed-values) |
+| `IFormApi` | `IFormApi` (`@talxis/frontend`) | `refresh()` → `reload()`, see Recipe 4; `getData()` differs, see [Changed values](#changed-values) |
+| `IXrmFormContext` | `IXrmFormContext` (`@talxis/frontend`) | same signature; dates differ, see [Changed values](#changed-values) |
 | `XrmMemoryStrategy` | `createMemoryRecord` + `Form.Xrm.Root onLoad` | see Recipe 3 |
-| `ControlComponents` | `Form.Control.Renderer` (`@talxis/base-controls`) | `ControlComponents.onRenderControl(props)` → `<Form.Control.Renderer {...props} />`, see Recipe 5 |
+| `ControlComponents` | `Form.Control.Renderer` (`@talxis/frontend`) | `ControlComponents.onRenderControl(props)` → `<Form.Control.Renderer {...props} />`, see Recipe 5 |
 | `ICellProps` | `React.ComponentProps<typeof Form.Ui.Cell>` | consumer imports of this name are the Grid's cell (see `dataset.md`); the form's has no named export |
-| `IMemoryStrategyParams` | `IMemoryRecordParameters` (`@talxis/base-controls`) | `onGetColumns`/`onGetData`/`onGetMetadata` → `columns`/`data`/`metadata` values, plus `save?` |
+| `IMemoryStrategyParams` | `IMemoryRecordParameters` (`@talxis/frontend`) | `onGetColumns`/`onGetData`/`onGetMetadata` → `columns`/`data`/`metadata` values, plus `save?` |
 | `IOnSaveParams` | — | removed: `createMemoryRecord({ save: async record => … })`, see Recipe 2 |
 | `ITabsComponentProps` | `React.ComponentProps<typeof Form.Ui.Tabs.Pivot>` | `{ children, expandedTab, onTabChange }` → `{ tabs, selectedTabId, children, onSelect }`, see Recipe 6 |
-| `Pivot` | `Form.Ui.Tabs.Pivot` (`@talxis/base-controls`) | rename; its slot `onRenderPivot` → `onRenderHeaders`, see Recipe 6 |
+| `Pivot` | `Form.Ui.Tabs.Pivot` (`@talxis/frontend`) | rename; its slot `onRenderPivot` → `onRenderHeaders`, see Recipe 6 |
 | `TabComponents` | `Form.Ui.Tabs.Pivot` | the default `onRenderTabs` → the default `onRender`, see Recipe 6 |
-| `useForm` | `useForm` (`@talxis/base-controls`) | `refresh` → `reload`, `save({ blocker })` → `addSaveBlocker`; type it `ReturnType<typeof useForm>`, see Recipe 4 |
-| `Cell` | `Form.Ui.Cell` (`@talxis/base-controls`) | consumer imports of this name are the Grid's cell (see `dataset.md`) |
-| `PcfXrmFormAdapter` | `PcfXrmFormEntry` (`@talxis/base-controls`) | see Recipe 8 |
-| `Skeleton` | `Form.Ui.Skeleton` (`@talxis/base-controls`) | rename |
+| `useForm` | `useForm` (`@talxis/frontend`) | `refresh` → `reload`, `save({ blocker })` → `addSaveBlocker`; type it `ReturnType<typeof useForm>`, see Recipe 4 |
+| `Cell` | `Form.Ui.Cell` (`@talxis/frontend`) | consumer imports of this name are the Grid's cell (see `dataset.md`) |
+| `PcfXrmFormAdapter` | `PcfXrmFormEntry` (`@talxis/frontend`) | see Recipe 8 |
+| `Skeleton` | `Form.Ui.Skeleton` (`@talxis/frontend`) | rename |
 | `CellContext` | — | removed (internal) |
-| `Column` | `Form.Ui.Column` (`@talxis/base-controls`) | rename |
+| `Column` | `Form.Ui.Column` (`@talxis/frontend`) | rename |
 | `ColumnContext` | — | removed (internal) |
 | `DisabledContext` | — | removed (internal) |
-| `FORM_LABELS` | `FORM_LABELS` (`@talxis/base-controls`) | keys prefixed: `save` → `form.save`, `saving` → `form.saving`, `saved` → `form.saved`, `unsavedChanges` → `form.unsavedChanges`; `groupedNotificationsSummary` → `notificationMessageBar.groupedNotificationsSummary` |
-| `FormUi` | `Form.Ui` (`@talxis/base-controls`) | rename |
-| `IApiField` | `IApiField` (`@talxis/base-controls`) | same signature; dates differ, see [Changed values](#changed-values) |
+| `FORM_LABELS` | `FORM_LABELS` (`@talxis/frontend`) | keys prefixed: `save` → `form.save`, `saving` → `form.saving`, `saved` → `form.saved`, `unsavedChanges` → `form.unsavedChanges`; `groupedNotificationsSummary` → `notificationMessageBar.groupedNotificationsSummary` |
+| `FormUi` | `Form.Ui` (`@talxis/frontend`) | rename |
+| `IApiField` | `IApiField` (`@talxis/frontend`) | same signature; dates differ, see [Changed values](#changed-values) |
 | `IColumnProps` | `React.ComponentProps<typeof Form.Ui.Column>` | no named export |
-| `IFormAfterSaveParams` | `IFormAfterSaveParameters` (`@talxis/base-controls`) | rename |
-| `IFormConfig` | `IFormConfig` (`@talxis/base-controls`) | same (the `setConfig` payload of `PcfXrmFormEntry`) |
-| `IFormEventHandlers` | `IFormEventProps` (`@talxis/base-controls`) | rename; `onError(error, message)` → `onError(message, details?)` |
+| `IFormAfterSaveParams` | `IFormAfterSaveParameters` (`@talxis/frontend`) | rename |
+| `IFormConfig` | `IFormConfig` (`@talxis/frontend`) | same (the `setConfig` payload of `PcfXrmFormEntry`) |
+| `IFormEventHandlers` | `IFormEventProps` (`@talxis/frontend`) | rename; `onError(error, message)` → `onError(message, details?)` |
 | `IFormLabels` | — | removed: label keys `form.*` through `LabelsProvider`, see Recipe 7 |
-| `IFormProps` | `IFormProps` (`@talxis/base-controls`) | `strategy` → `onLoad`; `labels` removed; `enableAutoSave` added |
+| `IFormProps` | `IFormProps` (`@talxis/frontend`) | `strategy` → `onLoad`; `labels` removed; `enableAutoSave` added |
 | `IFormStrategy` | — | removed: `onLoad` returns `{ record }`; save through the record |
 | `IFormTabsProps` | `React.ComponentProps<typeof Form.Tabs>` | `components.onRenderTabs` → `components.onRender` |
-| `IFormUi` | `IFormUi` (`@talxis/base-controls`) | now `typeof Form.Ui` |
-| `IOnLoadResult` | `IFormLoadResult` (`@talxis/base-controls`) | `{ columns, data, metadata }` → `{ record }` |
-| `IOnXrmFormReadyParams` | `IOnXrmFormReadyParameters` (`@talxis/base-controls`) | rename |
-| `IPcfXrmFormAdapterInputs` | `IPcfXrmFormEntryInputs` (`@talxis/base-controls`) | rename; same inputs |
-| `IPcfXrmFormAdapterRenderProps` | `IPcfXrmFormEntryRenderProps` (`@talxis/base-controls`) | `strategy`/`strategyVersion` → `onLoad`/`loadVersion`; `labels` is a `Labels` map for `LabelsProvider` |
+| `IFormUi` | `IFormUi` (`@talxis/frontend`) | now `typeof Form.Ui` |
+| `IOnLoadResult` | `IFormLoadResult` (`@talxis/frontend`) | `{ columns, data, metadata }` → `{ record }` |
+| `IOnXrmFormReadyParams` | `IOnXrmFormReadyParameters` (`@talxis/frontend`) | rename |
+| `IPcfXrmFormAdapterInputs` | `IPcfXrmFormEntryInputs` (`@talxis/frontend`) | rename; same inputs |
+| `IPcfXrmFormAdapterRenderProps` | `IPcfXrmFormEntryRenderProps` (`@talxis/frontend`) | `strategy`/`strategyVersion` → `onLoad`/`loadVersion`; `labels` is a `Labels` map for `LabelsProvider` |
 | `IPivotComponents` | `NonNullable<React.ComponentProps<typeof Form.Ui.Tabs.Pivot>['components']>` | `onRenderPivot` → `onRender`, `onRenderHeaders`, `onRenderContent` |
-| `ISaveResponse` | `ISaveResponse` (`@talxis/base-controls`) | same |
+| `ISaveResponse` | `ISaveResponse` (`@talxis/frontend`) | same |
 | `ISectionContext` | — | removed (internal) |
 | `ISectionProps` | `React.ComponentProps<typeof Form.Ui.Section>` | no named export |
 | `ISkeletonProps` | `React.ComponentProps<typeof Form.Ui.Skeleton>` | no named export |
 | `ITabContext` | — | removed (internal) |
 | `ITabProps` | `React.ComponentProps<typeof Form.Ui.Tab>` | no named export |
 | `ITabsComponents` | `IXrmFormComponents['tabs']` | `onRenderTabs` → `onRender` |
-| `IValidation` | `IValidation` (`@talxis/base-controls`) | same |
-| `IXrmAttributeContext` | `IXrmAttributeContext` (`@talxis/base-controls`) | same signature; dates differ, see [Changed values](#changed-values) |
-| `IXrmControlContext` | `IXrmControlContext` (`@talxis/base-controls`) | same |
-| `IXrmDataContext` | `IXrmDataContext` (`@talxis/base-controls`) | same |
-| `IXrmEntityContext` | `IXrmEntityContext` (`@talxis/base-controls`) | same |
-| `IXrmFormComponents` | `IXrmFormComponents` (`@talxis/base-controls`) | keys same; inner slots renamed, see Recipe 5 |
-| `IXrmFormProps` | `IXrmFormProps` (`@talxis/base-controls`) | `strategy` → `onLoad`; `labels` removed; `enableAutoSave` added |
-| `IXrmSectionContext` | `IXrmSectionContext` (`@talxis/base-controls`) | same |
-| `IXrmTabContext` | `IXrmTabContext` (`@talxis/base-controls`) | same |
-| `IXrmUiContext` | `IXrmUiContext` (`@talxis/base-controls`) | same |
+| `IValidation` | `IValidation` (`@talxis/frontend`) | same |
+| `IXrmAttributeContext` | `IXrmAttributeContext` (`@talxis/frontend`) | same signature; dates differ, see [Changed values](#changed-values) |
+| `IXrmControlContext` | `IXrmControlContext` (`@talxis/frontend`) | same |
+| `IXrmDataContext` | `IXrmDataContext` (`@talxis/frontend`) | same |
+| `IXrmEntityContext` | `IXrmEntityContext` (`@talxis/frontend`) | same |
+| `IXrmFormComponents` | `IXrmFormComponents` (`@talxis/frontend`) | keys same; inner slots renamed, see Recipe 5 |
+| `IXrmFormProps` | `IXrmFormProps` (`@talxis/frontend`) | `strategy` → `onLoad`; `labels` removed; `enableAutoSave` added |
+| `IXrmSectionContext` | `IXrmSectionContext` (`@talxis/frontend`) | same |
+| `IXrmTabContext` | `IXrmTabContext` (`@talxis/frontend`) | same |
+| `IXrmUiContext` | `IXrmUiContext` (`@talxis/frontend`) | same |
 | `PivotComponents` | — | removed: the default `onRenderHeaders` is `Form.Ui.Tabs.Pivot.Headers` |
-| `Section` | `Form.Ui.Section` (`@talxis/base-controls`) | rename |
+| `Section` | `Form.Ui.Section` (`@talxis/frontend`) | rename |
 | `SectionContext` | — | removed (internal) |
-| `Tab` | `Form.Ui.Tab` (`@talxis/base-controls`) | rename |
+| `Tab` | `Form.Ui.Tab` (`@talxis/frontend`) | rename |
 | `TabContext` | — | removed (internal) |
-| `TabLikeChild` | `TabLikeChild` (`@talxis/base-controls`) | same |
-| `Tabs` | `Form.Ui.Tabs` (`@talxis/base-controls`) | rename |
+| `TabLikeChild` | `TabLikeChild` (`@talxis/frontend`) | same |
+| `Tabs` | `Form.Ui.Tabs` (`@talxis/frontend`) | rename |
 | `XrmClientApiStrategyFactory` | — | removed: `PcfXrmFormEntry` builds the record from `setConfig`; outside a PCF use `createMemoryRecord` |
 | `XrmFormComponentsContext` | — | removed (internal) |
 | `useColumnContext` | — | removed (internal) |
 | `useDisabledContext` | — | removed (internal) |
-| `useFieldName` | `useFieldName` (`@talxis/base-controls`) | same |
+| `useFieldName` | `useFieldName` (`@talxis/frontend`) | same |
 | `useFormCellContext` | — | removed (internal) |
 | `useSectionContext` | — | removed (internal) |
 | `useTabContext` | — | removed (internal) |
-| `useValidationSummary` | `useValidationSummary` (`@talxis/base-controls`) | same |
+| `useValidationSummary` | `useValidationSummary` (`@talxis/frontend`) | same |
 | `useXrmFormComponents` | — | removed: pass `components` to `Form.Xrm.Root` |
 
 ## Changed values
@@ -104,7 +104,7 @@ const strategy = new MemoryStrategy({ onGetColumns: () => columns, onGetData: ()
 <Form.Root strategy={strategy}>…</Form.Root>
 
 // 2.x
-import { Form, createMemoryRecord } from '@talxis/base-controls'
+import { Form, createMemoryRecord } from '@talxis/frontend'
 <Form.Root onLoad={async () => ({ record: createMemoryRecord({ columns, data: getRecordData(), metadata }) })}>
     <Form.Notifications />
     <Form.Ribbon />
@@ -149,7 +149,7 @@ class LeadStrategy extends MemoryStrategy implements IXrmFormStrategy { onGetFor
 <XrmForm strategy={strategy} onFormReady={({ formContext, api }) => …} />
 
 // 2.x
-import { Form, createMemoryRecord } from '@talxis/base-controls'
+import { Form, createMemoryRecord } from '@talxis/frontend'
 <Form.Xrm.Root
     onLoad={async () => ({
         record: createMemoryRecord({ columns, data, metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name' } }),
@@ -227,7 +227,7 @@ Watch: the slot gets `{ tabs: { id, label }[], selectedTabId, children, onSelect
 <Form.Root strategy={strategy} labels={{ save: 'Store', groupedNotificationsSummary: '{{ count }} messages' }}>…</Form.Root>
 
 // 2.x
-import { Form, LabelsProvider } from '@talxis/base-controls'
+import { Form, LabelsProvider } from '@talxis/frontend'
 <LabelsProvider labels={{ 'form.save': 'Store', 'notificationMessageBar.groupedNotificationsSummary': '{{ count }} messages' }}>
     <Form.Root onLoad={async () => ({ record })}>…</Form.Root>
 </LabelsProvider>
@@ -245,7 +245,7 @@ this._adapter.updateView(context, ({ strategy, strategyVersion, labels, theme, o
     </ThemeProvider></PcfContextProvider>, this._container), () => ReactDOM.render(<Skeleton />, this._container))
 
 // 2.x
-import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfApp, PcfXrmFormEntry } from '@talxis/base-controls'
+import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfApp, PcfXrmFormEntry } from '@talxis/frontend'
 private _entry = new PcfXrmFormEntry<IInputs>()
 this._entry.updateView(context, props => ReactDOM.render(<PcfApp context={props.context}>
     <LabelsProvider labels={props.labels}>

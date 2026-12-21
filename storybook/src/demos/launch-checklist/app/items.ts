@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const PRIORITIES = [
     { Value: 0, Label: 'Low', Color: '#69797e' },

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, DatasetControl, IGrid } from '@talxis/frontend'
 import { createSalesProvider } from './sales'
 
 const onSetup = (grid: IGrid) => {

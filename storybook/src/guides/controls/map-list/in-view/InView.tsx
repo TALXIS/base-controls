@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack, Text } from '@fluentui/react'
-import { usePcfContext } from '@talxis/base-controls'
+import { usePcfContext } from '@talxis/frontend'
 import { useBoundsRecords } from './useBoundsRecords'
 import { CURRENCY } from './stores'
 

@@ -1,8 +1,8 @@
 import React from 'react'
 import {
     Grid, DatasetControl, IDatasetControlViewsStore, MenuButton,
-} from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/base-controls/data'
+} from '@talxis/frontend'
+import { Operators, Type } from '@talxis/frontend/data'
 import { createTicketsProvider, HIGH, RESOLVED } from './tickets'
 
 const loadTickets = async (): Promise<IDatasetControlViewsStore> => ({

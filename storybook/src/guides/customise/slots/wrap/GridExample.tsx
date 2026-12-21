@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createEditingModule, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/frontend'
 import { ProgressIndicator, Stack } from '@fluentui/react'
 import { loadProjects } from './projects'
 

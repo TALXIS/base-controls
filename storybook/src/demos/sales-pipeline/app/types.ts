@@ -1,5 +1,5 @@
 //names each module for TypeScript; none of their onLoads returns anything
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IGridModuleMap {
         statusIcons: void
         colourRules: void

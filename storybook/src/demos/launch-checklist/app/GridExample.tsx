@@ -1,4 +1,4 @@
-import { Checklist, DatasetControl, IChecklistFieldMapping, IGrid, sortChecklistProvider } from '@talxis/base-controls'
+import { Checklist, DatasetControl, IChecklistFieldMapping, IGrid, sortChecklistProvider } from '@talxis/frontend'
 import dayjs from 'dayjs'
 import { createItemsProvider } from './items'
 

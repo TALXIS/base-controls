@@ -1,7 +1,7 @@
-import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/base-controls/data";
+import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/frontend/data";
 import dayjs from "dayjs";
 import { LexoRank } from "lexorank";
-import type { IMemoryLookupManyValues } from "@talxis/base-controls";
+import type { IMemoryLookupManyValues } from "@talxis/frontend";
 import { LOOKUP_MANY_COLUMNS, personRef, tagRef, teamRefs } from "./memoryLookupManyData";
 
 // ─── Column names ─────────────────────────────────────────────────────────────

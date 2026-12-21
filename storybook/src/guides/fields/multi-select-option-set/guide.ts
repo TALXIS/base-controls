@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Multi-select option set',
     lead: 'A drop-down for any number of values from a fixed list, such as tags or days.',
     iconName: 'MultiSelect',
-    imports: "import { MultiSelectOptionSet } from '@talxis/base-controls'",
+    imports: "import { MultiSelectOptionSet } from '@talxis/frontend'",
     knowledge: ['form', 'theming'],
     sections: [
         {

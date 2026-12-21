@@ -1,5 +1,5 @@
 import React from 'react'
-import { DatasetControl, Map, useMapRecord } from '@talxis/base-controls'
+import { DatasetControl, Map, useMapRecord } from '@talxis/frontend'
 import { loadStores, STATUSES } from './stores'
 
 //a component, so it may call React hooks

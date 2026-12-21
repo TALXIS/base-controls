@@ -1,5 +1,5 @@
 import React from 'react'
-import { Callout, IThemeColors } from '@talxis/base-controls'
+import { Callout, IThemeColors } from '@talxis/frontend'
 import { ChoiceGroup, DefaultButton, Stack, SwatchColorPicker, Text } from '@fluentui/react'
 import { ACCENTS, IPresetTheme, PRESET_THEMES } from './themes'
 

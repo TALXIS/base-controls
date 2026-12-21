@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createAggregationModule, createEditingModule, createFilteringModule, createGroupingModule, createRowSelectionModule, createSortingModule, DatasetControl, IGridModule } from '@talxis/base-controls'
+import { Grid, createAggregationModule, createEditingModule, createFilteringModule, createGroupingModule, createRowSelectionModule, createSortingModule, DatasetControl, IGridModule } from '@talxis/frontend'
 import { DefaultButton, Stack } from '@fluentui/react'
 import { loadOrders } from './orders'
 

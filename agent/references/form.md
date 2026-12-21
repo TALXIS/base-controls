@@ -1,6 +1,6 @@
 # Form
 
-`Form` edits one `IRecord`, laid out in tabs, columns, sections and cells, each field drawn by the Base Controls field control for its data type; it tracks unsaved changes, validates before every save, saves through the record's provider and shows what stopped a save. `Form.Xrm` draws the same parts from a Dataverse FormXml and hands your scripts a Dataverse-style `formContext`. `Form` does not run on the shared runtime host: your code reaches it through `onFormReady` (an `IFormApi`), the events of `Form`, and `useForm()` inside it.
+`Form` edits one `IRecord`, laid out in tabs, columns, sections and cells, each field drawn by the library's field control for its data type; it tracks unsaved changes, validates before every save, saves through the record's provider and shows what stopped a save. `Form.Xrm` draws the same parts from a Dataverse FormXml and hands your scripts a Dataverse-style `formContext`. `Form` does not run on the shared runtime host: your code reaches it through `onFormReady` (an `IFormApi`), the events of `Form`, and `useForm()` inside it.
 
 ## Imports
 
@@ -11,7 +11,7 @@ import {
   FORM_LABELS, LabelsProvider, NotificationMessageBar,
   NestedControlRenderer, BaseControls, defineBaseControl,
   App, usePcfContext,
-} from '@talxis/base-controls';
+} from '@talxis/frontend';
 import type {
   IFormProps, IFormApi, IApiField, IFormEventProps, IFormAfterSaveParameters, IValidation, IFormLoadResult,
   IControlComponents, IControlRenderProps, IControlErrorRenderProps, FormSaveState, IFormUi, TabLikeChild,
@@ -19,9 +19,9 @@ import type {
   IXrmFormProps, IXrmFormComponents, IXrmFormContext, IXrmFormLoadResult, IOnXrmFormReadyParameters,
   IXrmDataContext, IXrmUiContext, IXrmEntityContext,
   IXrmAttributeContext, IXrmControlContext, IXrmTabContext, IXrmSectionContext,
-} from '@talxis/base-controls';
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data';
-import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talxis/base-controls/data';
+} from '@talxis/frontend';
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data';
+import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talxis/frontend/data';
 ```
 
 `IForm`, `IFormEvents`, `IFormSaveRequest` and `FormSaveBlocker` exported from the root are FormV2's, not `Form`'s. Type what `useForm()` returns as `ReturnType<typeof useForm>`. The root's `Field` is the read-only display piece (`Field.Value`…), not `Form.Field`.
@@ -31,8 +31,8 @@ import type { IColumn, IRecord, IField, IRecordSaveOperationResult } from '@talx
 ```tsx
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { App, createMemoryRecord, Form } from '@talxis/base-controls';
-import { DataTypes } from '@talxis/base-controls/data';
+import { App, createMemoryRecord, Form } from '@talxis/frontend';
+import { DataTypes } from '@talxis/frontend/data';
 
 // outside the component: onLoad hands the same record on every load
 const account = createMemoryRecord({
@@ -93,7 +93,7 @@ ReactDOM.render(<App><AccountForm /></App>, document.getElementById('root'));
 | `Form.Section` | A titled box with its own grid of cells. |
 | `Form.Field` | Binds what is inside it to one column; sets the requirement and extra validation on this form. |
 | `Form.Cell` | Label, required mark, lock, and the content. |
-| `Form.Control` | The Base Controls field for the column's data type, plus the error under it after a save. |
+| `Form.Control` | The library's field control for the column's data type, plus the error under it after a save. |
 | `Form.Xrm.Root` | The form drawn from a Dataverse FormXml (below). The other `Form.Xrm.*` parts are what it draws from the FormXml. |
 | `Form.Ui` | `Tabs` (+ `.Pivot`, `.Pivot.Headers`), `Tab`, `Section`, `Column`, `Cell`, `Control.Error`, `Ribbon.CommandBar`, `Skeleton` (`sectionCount?` 6, `fieldsPerSection?` 5, `showRibbon?` `true`, `showNotifications?` `false`) as plain UI with no record. |
 
@@ -263,7 +263,7 @@ Lay out standalone fields with the form's plain UI rather than your own cards, r
 
 ```tsx
 import React from 'react'
-import { Duration, Form, TextField, usePcfContext } from '@talxis/base-controls'
+import { Duration, Form, TextField, usePcfContext } from '@talxis/frontend'
 
 export const WorkshopFields = () => {
     const context = usePcfContext()
@@ -494,7 +494,7 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 - **`Lookup` throws *Utility.getEntityMetadata is not implemented*** outside a model-driven app: it reads each target's metadata from `window.Xrm`. Fix: pass `onSearch`, and after `App` has made the fallback `Xrm`, `Object.assign(window.Xrm.Utility, { getEntityMetadata: async name => ({ LogicalName, DisplayName }) })`. Its record click and New record call `context.navigation.openForm`, which throws there too: set `EnableNavigation`/`IsInlineNewEnabled` to `false`, or hand it a context whose `openForm` returns `{ savedEntityReference }`.
 - **A field control is read only only through `context.mode.isControlDisabled`**; `ForceDisable` is read by nothing. Fix: `context={{ ...context, mode: { ...context.mode, isControlDisabled: true } }}`.
 - **A `Decimal` of `type: 'Currency'` starts empty** without `value.formatted`. Fix: `formatted: context.formatting.formatCurrency(raw, precision)`; text written with a symbol other than the user's does not parse back.
-- **`Decimal` and `Duration` report text that does not parse as the text itself**, though `outputs.value` is typed `number`. Check `typeof outputs.value === 'number'`. `DateTime` can do the same with a string; check `isDate(outputs.value)` (`isDate` from `@talxis/base-controls/data`), as `instanceof Date` is false for a date from another window.
+- **`Decimal` and `Duration` report text that does not parse as the text itself**, though `outputs.value` is typed `number`. Check `typeof outputs.value === 'number'`. `DateTime` can do the same with a string; check `isDate(outputs.value)` (`isDate` from `@talxis/frontend/data`), as `instanceof Date` is false for a date from another window.
 - **`TwoOptions` ignores `onOverrideComponentProps`** and never shows `errorMessage`.
 - **`Duration` writes typed text only when focus leaves the whole field**: Tab first lands on its own chevron button, and Enter commits only text that matches a choice.
 - **A field of your own shows no error**: `ShowErrorMessage` is off unless given, and off hides the red outline too. Fix: `ShowErrorMessage: { raw: true }`.
@@ -508,4 +508,4 @@ const [formContext, setFormContext] = React.useState<IXrmFormContext>();
 - **Form.Xrm: form libraries in FormXml are not loaded**; run their code in `onFormReady`. `getFormType()` is always `2`; unimplemented members throw.
 - **Form.Xrm: a subgrid/web resource control** (no `datafieldname`) shows an error in its cell.
 - **Slot props are not the parts' props**: `Form.Tabs`' `onRender` gets `{ tabs, selectedTabId, children, onSelect }` (not `expandedTab`/`onTabChange`), and `Form.Ribbon`'s gets `React.ComponentProps<typeof Form.Ui.Ribbon.CommandBar>` (not Fluent's `ICommandBarProps`).
-- **Root `TextField`, `OptionSet`, `DateTime`… are Base Controls field controls** (PCF-shaped props), not Fluent's components of the same name. Alias one import when you need both.
+- **Root `TextField`, `OptionSet`, `DateTime`… are the library's field controls** (PCF-shaped props), not Fluent's components of the same name. Alias one import when you need both.

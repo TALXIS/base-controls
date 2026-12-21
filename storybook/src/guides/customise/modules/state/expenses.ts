@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
-import { IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { IDatasetControlStore } from '@talxis/frontend'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const CATEGORIES = [
     { Value: 1, Label: 'Travel', Color: '#0078d4' },

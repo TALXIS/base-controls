@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/frontend'
 import { createStoresProvider } from './stores'
 
 const IN_CELL_COLUMNS = ['seats', 'sunday', 'delivery']

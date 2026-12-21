@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { IMemoryProject } from '@talxis/base-controls'
+import type { IMemoryProject } from '@talxis/frontend'
 
 //the project started last Monday and has four weeks
 const monday = dayjs().startOf('week').add(1, 'day').subtract(1, 'week')

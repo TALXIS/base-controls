@@ -15,7 +15,7 @@ import {
     PcfDatasetGrid, createPcfDatasetGridModules, IPcfDatasetGridParameters,
     PcfXrmFormEntry, IPcfXrmFormEntryInputs, IPcfXrmFormEntryRenderProps, IFormConfig, ISaveResponse,
     App, IAppProps, PcfContextProvider, PcfHostContextProvider, createPcfContext, usePcfContext, IPcfContext, IControl, LabelsProvider,
-} from '@talxis/base-controls'
+} from '@talxis/frontend'
 ```
 
 ## Which entry
@@ -51,7 +51,7 @@ A field-bound control that edits a text column with the library's `TextField`.
 
 ```tsx
 import * as React from 'react'
-import { IPcfReactEntryProps, PcfReactEntry, TextField, usePcfContext } from '@talxis/base-controls'
+import { IPcfReactEntryProps, PcfReactEntry, TextField, usePcfContext } from '@talxis/frontend'
 import { IInputs, IOutputs } from './generated/ManifestTypes'
 
 const NoteField = (props: IPcfReactEntryProps<IInputs, IOutputs>) => {
@@ -211,7 +211,7 @@ A helper, not a `StandardControl`: call `init(context, container)`, `updateView(
 ```tsx
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
-import { PcfApp } from '@talxis/base-controls'
+import { PcfApp } from '@talxis/frontend'
 import { IInputs, IOutputs } from './generated/ManifestTypes'
 import { DealsPage } from './DealsPage'
 
@@ -259,7 +259,7 @@ export class Deals extends PcfReactEntry<IInputs> {
 
 **To ship the grid over the host's view (subgrid or home page):**
 ```tsx
-import { createPcfBoundDatasetFrame, getPcfBoundDatasetGridParameters, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout } from '@talxis/base-controls'
+import { createPcfBoundDatasetFrame, getPcfBoundDatasetGridParameters, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout } from '@talxis/frontend'
 
 const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetLayout {...props}><PcfBoundDatasetGrid {...props} /></PcfBoundDatasetLayout>)
 
@@ -291,7 +291,7 @@ const Frame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetLayout
 
 **To ship views from JSON with their own header:**
 ```tsx
-import { IPcfVirtualDatasetEntryInputs, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid } from '@talxis/base-controls'
+import { IPcfVirtualDatasetEntryInputs, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid } from '@talxis/frontend'
 
 export class Views extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryInputs> {
     constructor() {
@@ -334,7 +334,7 @@ export const configureDeals = (parameters: IPcfDatasetScriptParameters<IPcfVirtu
 
 **To run a virtual dataset PCF in the PCF test harness** (`npm start`):
 ```tsx
-import { createPcfVirtualDatasetMock, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid } from '@talxis/base-controls'
+import { createPcfVirtualDatasetMock, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid } from '@talxis/frontend'
 import { loadDemoConfig } from './local-dev/demo'
 
 export class Views extends PcfVirtualDatasetEntry<IInputs> {
@@ -351,7 +351,7 @@ Only where the page has no `Xrm`, the mock installs a stand-in `Xrm`, runs `onLo
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
 import { Spinner } from '@fluentui/react'
-import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfApp, PcfXrmFormEntry } from '@talxis/base-controls'
+import { Form, IPcfXrmFormEntryInputs, LabelsProvider, PcfApp, PcfXrmFormEntry } from '@talxis/frontend'
 
 export class RecordForm implements ComponentFramework.StandardControl<IPcfXrmFormEntryInputs, {}> {
     private _entry = new PcfXrmFormEntry<IPcfXrmFormEntryInputs>()

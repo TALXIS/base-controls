@@ -1,4 +1,4 @@
-import { useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
+import { useDataProviderEvents, useMapRecord } from '@talxis/frontend'
 
 //redraws the pin or popup when the selection changes
 export const useVenue = () => {

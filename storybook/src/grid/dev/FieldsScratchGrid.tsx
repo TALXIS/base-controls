@@ -1,7 +1,7 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { createClipboardModule, createEditingModule, DatasetControl, Grid, IGrid, IGridColumnContext, IGridModule, PcfContextProvider } from '@talxis/base-controls'
-import { DataType, DataTypes, IColumn, IRawRecord, MemoryDataProvider, Operators } from '@talxis/base-controls/data'
+import { createClipboardModule, createEditingModule, DatasetControl, Grid, IGrid, IGridColumnContext, IGridModule, PcfContextProvider } from '@talxis/frontend'
+import { DataType, DataTypes, IColumn, IRawRecord, MemoryDataProvider, Operators } from '@talxis/frontend/data'
 import { COLUMNS as SCRATCH_COLUMNS, getDataSource as getScratchDataSource, PRIMARY_ID } from './scratchGridData'
 
 /** A copy of a column with its own settings, drawn right after the column it copies. */

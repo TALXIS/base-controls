@@ -10,13 +10,13 @@ import {
   useMap, useMapModule, useMapRecords, useMapRecord,           // React hooks
   Card, Field,                                                 // shared pieces popups are drawn from
   DatasetControl, useDataProvider, useDataProviderEvents, useDatasetControl,
-} from '@talxis/base-controls';
+} from '@talxis/frontend';
 import type {
   IMap, IMapProps, ILeafletProps, IGoogleMapsProps, IMapFieldMapping, IMapPoint, IMapBounds,
   IMapModule, IMapModuleMap, IMapServiceMap, IMapLibrary, IMapViewRequest, Viewport, IViewportEvents,
   ILeaflet, ILeafletEvents, IGoogleMaps, IGoogleMapsEvents,
   IMapComponents, ILeafletComponents, IGoogleMapsComponents,
-} from '@talxis/base-controls';
+} from '@talxis/frontend';
 import 'leaflet/dist/leaflet.css'; // once per app, for Map.Leaflet
 ```
 
@@ -29,8 +29,8 @@ A part's own props are typed from its namespace path: `React.ComponentProps<type
 ```tsx
 import 'leaflet/dist/leaflet.css';
 import ReactDOM from 'react-dom';
-import { App, DatasetControl, Map } from '@talxis/base-controls';
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data';
+import { App, DatasetControl, Map } from '@talxis/frontend';
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data';
 
 const CAPITALS = [
   { name: 'Prague', lat: 50.0755, lng: 14.4378 },
@@ -245,7 +245,7 @@ Record and selection changes come from the provider: `useDataProviderEvents(['on
 ### A module of your own
 
 ```ts
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
   interface IMapModuleMap { visits: { count(): number } }
 }
 const visitsModule: IMapModule<'visits'> = { name: 'visits', onLoad: map => ({ count: () => map.provider.getRecords().length }) };
@@ -358,7 +358,7 @@ const YearSlider = () => {
   };
   return <Slider min={1958} max={2013} defaultValue={2013} onChange={onChange} />;
 };
-// Type, Operators from '@talxis/base-controls/data'; YearSlider sits inside the DatasetControl
+// Type, Operators from '@talxis/frontend/data'; YearSlider sits inside the DatasetControl
 ```
 
 **To draw something in the map's box** (re-renders on every load):

@@ -1,5 +1,5 @@
-import { IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
+import { IDatasetControlStore } from '@talxis/frontend'
+import { DataTypes, IColumn, IRecord, MemoryDataProvider } from '@talxis/frontend/data'
 
 const COLUMNS: IColumn[] = [
     { name: 'store', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 190 },

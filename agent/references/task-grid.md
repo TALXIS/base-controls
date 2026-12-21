@@ -8,20 +8,20 @@
 //controls, stores, task modules, constants, hooks and every type below
 import {
     TaskGrid, DatasetControl, useTaskRuntime, MemoryTable, MemoryTaskStore, DataverseTaskStore, StackRank, createTaskDraggingModule, createTaskEditingModule, createMemoryDependenciesModule, TASK_GRID_PRIORITY, TASK_COMMANDS_COLUMN_KEY,
-} from '@talxis/base-controls'
-import type { ITaskRuntime, ITaskStore, ITaskDataProvider, ITaskGridLoadResult, IFieldMapping, IDatasetControlModule, IGrid } from '@talxis/base-controls'
-import type { IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from '@talxis/base-controls/data'
+} from '@talxis/frontend'
+import type { ITaskRuntime, ITaskStore, ITaskDataProvider, ITaskGridLoadResult, IFieldMapping, IDatasetControlModule, IGrid } from '@talxis/frontend'
+import type { IColumn, IRawRecord, IRecord, IRecordSaveOperationResult } from '@talxis/frontend/data'
 ```
 
-Every `create*Module` named under Modules, every `I…` type, `useTaskGridService`, `useDatasetControlModule`, `PATH_COLUMN_NAME`, `TASK_CHECKLIST_COLUMN_NAME`, `PREDECESSORS_COLUMN_NAME`, `SUCCESSORS_COLUMN_NAME`, `TASK_GRID_LABELS` and `TaskGrid.LookupMany.Ui.Pill` come from `@talxis/base-controls`.
+Every `create*Module` named under Modules, every `I…` type, `useTaskGridService`, `useDatasetControlModule`, `PATH_COLUMN_NAME`, `TASK_CHECKLIST_COLUMN_NAME`, `PREDECESSORS_COLUMN_NAME`, `SUCCESSORS_COLUMN_NAME`, `TASK_GRID_LABELS` and `TaskGrid.LookupMany.Ui.Pill` come from `@talxis/frontend`.
 
 ## Minimal usage
 
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createTaskEditingModule, createTaskDraggingModule } from '@talxis/base-controls'
-import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
+import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createTaskEditingModule, createTaskDraggingModule } from '@talxis/frontend'
+import type { IColumn, IRawRecord } from '@talxis/frontend/data'
 
 //a lookup value is an array with one reference
 const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
@@ -221,9 +221,9 @@ Three homes; a module in the wrong one fails to type-check or does nothing:
 
 | Home | Holds | Typed by augmenting |
 |---|---|---|
-| `TaskGrid.DatasetControl.modules` | **Task modules** (data the tasks carry, whatever draws them) and DatasetControl modules (user queries) | `IDatasetControlModuleMap` in `'@talxis/base-controls'` |
-| `TaskGrid.Root.modules` | **Grid modules**: `createTaskEditingModule()`, `createRowSelectionModule({ mode })`, `createFilteringModule()`, `createSortingModule()`, `createCellRangeSelectionModule()`, `createClipboardModule()`, `createLicenseModule({ key })` (see `grid.md`) | `IGridModuleMap` in `'@talxis/base-controls'` |
-| `TaskGantt.Root.modules` | **Gantt modules** (see `gantt.md`) | `IGanttModuleMap` in `'@talxis/base-controls'` |
+| `TaskGrid.DatasetControl.modules` | **Task modules** (data the tasks carry, whatever draws them) and DatasetControl modules (user queries) | `IDatasetControlModuleMap` in `'@talxis/frontend'` |
+| `TaskGrid.Root.modules` | **Grid modules**: `createTaskEditingModule()`, `createRowSelectionModule({ mode })`, `createFilteringModule()`, `createSortingModule()`, `createCellRangeSelectionModule()`, `createClipboardModule()`, `createLicenseModule({ key })` (see `grid.md`) | `IGridModuleMap` in `'@talxis/frontend'` |
+| `TaskGantt.Root.modules` | **Gantt modules** (see `gantt.md`) | `IGanttModuleMap` in `'@talxis/frontend'` |
 
 A task module's runtime object is read with `useDatasetControlModule('dependencies')`, `datasetControl.modules.get(name)` or `.find(name)` (undefined if absent).
 
@@ -319,7 +319,7 @@ Module slots (`components` of the factory):
 ### Writing a module of your own
 
 ```ts
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IDatasetControlModuleMap { duplicate: void }
     interface IGridModuleMap { lateDueDates: void }
 }
@@ -476,5 +476,5 @@ class ApiTaskStore implements ITaskStore {
 - **Slots overwritten**: keep `columns.hooks.definitions` hooks at the default priority so the tree's own renderer assignment runs first, and spread `cellRendererParams`.
 - **Ribbon hooks**: add them from `TaskGrid.DatasetControl`'s `onSetup` through `control.ribbon.hooks` and `control.modules.observe('taskRuntime', …)`; the runtime does not exist yet in `onSetup`.
 - **Module column never shows**: a module column (`assignedto`, `TASK_CHECKLIST_COLUMN_NAME`…) shows only when a view lists it by name or the user adds it in Edit columns.
-- **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/base-controls/data`).
+- **Custom column names**: the full column name is `name + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX` (from `@talxis/frontend/data`).
 - **AG Grid Enterprise**: the tree uses Enterprise modules; pass your license key with `createLicenseModule({ key })` in `TaskGrid.Root.modules` in production.

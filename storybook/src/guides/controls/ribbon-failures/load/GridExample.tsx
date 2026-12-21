@@ -1,6 +1,6 @@
 import React from 'react'
 import { Checkbox, Stack } from '@fluentui/react'
-import { IRibbonCommand, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 const COMMANDS: IRibbonCommand[] = [
     { id: 'new', label: 'New invoice', icon: { name: 'Add' }, onExecute: () => undefined },

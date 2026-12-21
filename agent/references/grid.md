@@ -4,7 +4,7 @@
 
 ## Imports
 
-All from `@talxis/base-controls` unless noted.
+All from `@talxis/frontend` unless noted.
 
 - Components: `Grid` (the namespace; `Grid.Root` is the grid without a row model), `Grid.ClientSide`, `Grid.ServerSide`, `Grid.Editing.Cell`, `Grid.ValueRenderer`, `Grid.Ui.ValueRenderer.OptionSet`, module cells (see Parts).
 - Module factories: `createClientSideRowModelModule`, `createServerSideRowModelModule`, `createEditingModule`, `createRowSelectionModule`, `createCellRangeSelectionModule`, `createClipboardModule`, `createSortingModule`, `createFilteringModule`, `createGroupingModule`, `createAggregationModule`, `createLicenseModule`.
@@ -13,7 +13,7 @@ All from `@talxis/base-controls` unless noted.
 - Helpers: `getColumnContext(colDef)`, `listenToGridApi(gridApi, listeners) => remove` (safe after AG Grid is destroyed).
 - Types: `IGridProps`, `IGrid`, `IGridModule`, `IGridModuleMap`, `IGridServiceMap`, `IGridColDef`, `GridMouseEventSuppressor`, `IGridColumnContext`, `IGridCellParams`, every `I…Components` and hook type named below.
 - Labels: `GRID_LABELS`, `GRID_SORTING_LABELS`, `GRID_FILTERING_LABELS`, `FILTER_OPERATORS_LABELS`, `GRID_GROUPING_LABELS`, `GRID_AGGREGATION_LABELS` (+ `…_CS` etc.).
-- `@talxis/base-controls/data`: `MemoryDataProvider`, `IColumn`, `IRecord`, `DataTypes`, `Operators`, `Type`. `ag-grid-community`/`ag-grid-enterprise` (36.2.0, as shipped): only AG Grid modules for `agGridModules` and types such as `ColDef`, `GridApi`.
+- `@talxis/frontend/data`: `MemoryDataProvider`, `IColumn`, `IRecord`, `DataTypes`, `Operators`, `Type`. `ag-grid-community`/`ag-grid-enterprise` (36.2.0, as shipped): only AG Grid modules for `agGridModules` and types such as `ColDef`, `GridApi`.
 
 ## Minimal usage
 
@@ -22,8 +22,8 @@ import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import {
     Grid, App, createEditingModule, createFilteringModule, createSortingModule, DatasetControl, IDatasetControlStore,
-} from '@talxis/base-controls';
-import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data';
+} from '@talxis/frontend';
+import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/frontend/data';
 
 //kept outside onLoad so saved values survive a reload
 const deals = [
@@ -353,7 +353,7 @@ Restyle module columns from a `columns.hooks.definitions` hook at the default pr
 
 ```ts
 //types.ts: must import or export something, or it replaces the package's types
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IGridModuleMap {
         unsavedChanges: IUnsavedChanges;
         closedDeals: void;
@@ -368,7 +368,7 @@ export interface IUnsavedChanges {
 ```tsx
 import * as React from 'react';
 import { MessageBar } from '@fluentui/react';
-import { IGridModule, useGridModule } from '@talxis/base-controls';
+import { IGridModule, useGridModule } from '@talxis/frontend';
 
 const UnsavedBar = () => {
     const module = useGridModule('unsavedChanges');
@@ -465,7 +465,7 @@ probability.cellRendererParams = { components: { columnControl: { onRender: (pro
 
 **Change what the default draws** (`defaultRender` takes changed `IGridValueRenderer` props: `parameters.PrefixIcon`/`SuffixIcon` `{ raw: IIconProps | null }`, `Placeholder`, `IsMultiline`…)
 ```tsx
-import type { IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
+import type { IGridCellRendererComponents, IGrid } from '@talxis/frontend'
 
 const warnBelow1000: IGridCellRendererComponents = {
     columnControl: {

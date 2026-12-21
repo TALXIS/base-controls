@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Checklist',
     lead: 'A to-do list the user ticks off, renames, adds to and drags into order.',
     iconName: 'CheckList',
-    imports: "import { Checklist, DatasetControl, sortChecklistProvider } from '@talxis/base-controls'",
+    imports: "import { Checklist, DatasetControl, sortChecklistProvider } from '@talxis/frontend'",
     knowledge: ['checklist', 'grid', 'data-providers', 'dataset-control'],
     usedIn: ['Launch checklist'],
     sections: [

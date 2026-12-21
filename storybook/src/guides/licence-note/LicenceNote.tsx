@@ -1,5 +1,5 @@
 import React from 'react'
-import { NotificationMessageBar } from '@talxis/base-controls'
+import { NotificationMessageBar } from '@talxis/frontend'
 
 //what pulls in ag-grid-enterprise modules
 const AG_GRID_ENTERPRISE_PATTERN = /\b(Grid\.ServerSide|createServerSideRowModelModule|createCellRangeSelectionModule|createClipboardModule|createGroupingModule|TaskGrid|TaskGantt)\b/

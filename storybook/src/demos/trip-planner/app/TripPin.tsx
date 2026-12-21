@@ -1,4 +1,4 @@
-import { Map, useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
+import { Map, useDataProviderEvents, useMapRecord } from '@talxis/frontend'
 import { Icon, Stack, Text } from '@fluentui/react'
 import { REGIONS, VISITED } from './data'
 

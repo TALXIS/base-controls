@@ -1,6 +1,6 @@
 import React from 'react'
-import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/frontend'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 import { DEALS } from './deals'
 
 export const DEAL_COLUMNS: IColumn[] = [

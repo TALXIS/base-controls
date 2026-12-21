@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-//create-base-controls: a Vite + React app on @talxis/base-controls, with the coding-agent skill installed
+//@talxis/create-frontend: a Vite + React app on @talxis/frontend, with the coding-agent skill installed
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
@@ -8,12 +8,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const USAGE = `Usage: create-base-controls <dir> [--library <spec>] [--no-install]
+const USAGE = `Usage: create-frontend <dir> [--library <spec>] [--no-install]
 
-  Creates a Vite + React + TypeScript app on @talxis/base-controls in <dir>. Its postinstall installs the
-  coding-agent skill into .claude/skills/base-controls and points AGENTS.md at it.
+  Creates a Vite + React + TypeScript app on @talxis/frontend in <dir>, ready to become a Power Apps code app.
+  Its postinstall installs the coding-agent skill into .claude/skills/talxis-frontend and points AGENTS.md at it.
 
-  --library <spec>  The @talxis/base-controls dependency, such as a version or a file: tarball
+  --library <spec>  The @talxis/frontend dependency, such as a version or a file: tarball
   --no-install      Write the files without running npm install`;
 
 const { values, positionals } = parseArgs({
@@ -55,13 +55,13 @@ const packageJson = {
         dev: 'vite',
         build: 'tsc && vite build',
         preview: 'vite preview',
-        postinstall: 'base-controls-agent',
+        postinstall: 'talxis-frontend-agent',
     },
     dependencies: {
         '@fluentui/react': '8.121.5',
         '@fluentui/react-components': '^9.75.3',
         '@fluentui/react-icons': '^2.0.347',
-        '@talxis/base-controls': values.library ?? `^${version}`,
+        '@talxis/frontend': values.library ?? `^${version}`,
         react: '^17.0.2',
         'react-dom': '^17.0.2',
     },

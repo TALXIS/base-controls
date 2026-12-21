@@ -1,5 +1,5 @@
-import type { IColumn, IRawRecord } from "@talxis/base-controls/data";
-import type { IMemoryTaskChecklistItem } from "@talxis/base-controls";
+import type { IColumn, IRawRecord } from "@talxis/frontend/data";
+import type { IMemoryTaskChecklistItem } from "@talxis/frontend";
 import { PRIMARY_ID, TASKS } from "./memoryTaskData";
 
 const CHECKLIST_STEPS = ['Agree the scope', 'Draft the approach', 'Review with the team', 'Hand over the outcome'];

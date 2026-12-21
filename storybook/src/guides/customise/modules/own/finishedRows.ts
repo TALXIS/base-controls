@@ -1,8 +1,8 @@
-import { IGridModule } from '@talxis/base-controls'
-import { IRecord } from '@talxis/base-controls/data'
+import { IGridModule } from '@talxis/frontend'
+import { IRecord } from '@talxis/frontend/data'
 
 //names the module for TypeScript, with what its onLoad returns
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IGridModuleMap {
         finishedRows: void
     }

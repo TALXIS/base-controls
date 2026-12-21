@@ -1,6 +1,6 @@
 import React from 'react'
-import { Grid, createRowSelectionModule, DatasetControl, IRibbon, IRibbonCommand, useDataProvider } from '@talxis/base-controls'
-import { IRecord } from '@talxis/base-controls/data'
+import { Grid, createRowSelectionModule, DatasetControl, IRibbon, IRibbonCommand, useDataProvider } from '@talxis/frontend'
+import { IRecord } from '@talxis/frontend/data'
 import { createInvoicesProvider, DRAFT, PAID, SENT } from './invoices'
 
 //DatasetControl.Ribbon loads its commands again whenever the selection changes

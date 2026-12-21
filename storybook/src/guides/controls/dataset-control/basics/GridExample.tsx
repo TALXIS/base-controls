@@ -1,6 +1,6 @@
 import React from 'react'
-import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
-import { MemoryDataProvider } from '@talxis/base-controls/data'
+import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/frontend'
+import { MemoryDataProvider } from '@talxis/frontend/data'
 import { TICKET_COLUMNS, TICKETS } from './tickets'
 
 //a new provider for every load, over the same rows

@@ -1,5 +1,5 @@
-import { IDatasetControlViewsStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/base-controls/data'
+import { IDatasetControlViewsStore } from '@talxis/frontend'
+import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/frontend/data'
 
 const STATUSES = [
     { Value: 1, Label: 'In transit', Color: '#0f6cbd' },

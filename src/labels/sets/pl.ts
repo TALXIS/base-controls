@@ -40,7 +40,7 @@ import { NOTIFICATION_MESSAGE_BAR_LABELS_PL } from '@ui/notifications/message-ba
 import { PCF_REACT_ENTRY_LABELS_PL } from '@pcf/entries/base/labels/pl';
 import type { Labels } from '..';
 
-/** The Polish strings of every base-controls component. */
+/** The Polish strings of every @talxis/frontend component. */
 export const POLISH_LABELS: Labels = {
     ...CHECKLIST_LABELS_PL,
     ...EDIT_COLUMNS_LABELS_PL,

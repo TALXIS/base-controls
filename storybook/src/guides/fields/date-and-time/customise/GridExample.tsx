@@ -1,7 +1,7 @@
 import React from 'react'
 import dayjs from 'dayjs'
 import { Stack } from '@fluentui/react'
-import { Form, DateTime, usePcfContext } from '@talxis/base-controls'
+import { Form, DateTime, usePcfContext } from '@talxis/frontend'
 
 const BOOKING_DAYS = 14
 

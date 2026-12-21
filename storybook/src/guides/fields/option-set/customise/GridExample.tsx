@@ -1,6 +1,6 @@
 import React from 'react'
 import { Icon, Stack } from '@fluentui/react'
-import { Form, OptionSet, usePcfContext } from '@talxis/base-controls'
+import { Form, OptionSet, usePcfContext } from '@talxis/frontend'
 import { PRIORITIES, PRIORITY_ICONS } from './priorities'
 
 const GridExample = () => {

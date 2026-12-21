@@ -1,6 +1,6 @@
 import React from 'react'
 import { css, Icon } from '@fluentui/react'
-import { useTheme } from '@talxis/base-controls'
+import { useTheme } from '@talxis/frontend'
 import { getProgressMeterStyles } from './styles'
 
 export type ProgressMeterLevel = 'onTrack' | 'atRisk' | 'blocked'

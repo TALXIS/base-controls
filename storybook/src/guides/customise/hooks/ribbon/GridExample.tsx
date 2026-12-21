@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createRowSelectionModule, DatasetControl, DATASET_CONTROL_RIBBON_COMMAND_IDS, IDatasetControl } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, DATASET_CONTROL_RIBBON_COMMAND_IDS, IDatasetControl } from '@talxis/frontend'
 import { loadTasks, markDone } from './tasks'
 
 const onSetup = (control: IDatasetControl) => {

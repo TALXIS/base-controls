@@ -1,5 +1,5 @@
 import React from 'react'
-import { App, CZECH_LABELS, Form } from '@talxis/base-controls'
+import { App, CZECH_LABELS, Form } from '@talxis/frontend'
 import { customer } from './customer'
 
 const FIELDS = ['name', 'telephone', 'branches', 'customersince', 'ordertime', 'isactive']

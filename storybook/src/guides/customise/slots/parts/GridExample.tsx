@@ -1,5 +1,5 @@
 import React from 'react'
-import { createEditingModule, createRowSelectionModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell, usePcfContext } from '@talxis/base-controls'
+import { createEditingModule, createRowSelectionModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell, usePcfContext } from '@talxis/frontend'
 import { loadDeals } from './deals'
 
 const WeightedValue = () => {

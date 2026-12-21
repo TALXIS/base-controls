@@ -1,6 +1,6 @@
 import React from 'react'
 import dayjs from 'dayjs'
-import { createEditingModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell } from '@talxis/base-controls'
+import { createEditingModule, DatasetControl, Grid, IGrid, IGridCellParams, useGridCell } from '@talxis/frontend'
 import { createInvoicesProvider } from './invoices'
 
 const PAID = 3

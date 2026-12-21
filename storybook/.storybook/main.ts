@@ -6,7 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const storybookDir = path.dirname(fileURLToPath(import.meta.url));
-const githubPagesBasePath = '/base-controls/';
+const githubPagesBasePath = '/frontend/';
 
 //the library's own `@name` aliases, read from its tsconfig so the two never drift apart
 const libraryPaths: Record<string, string[]> = JSON.parse(fs.readFileSync(path.resolve(storybookDir, '../../tsconfig.json'), 'utf8')).compilerOptions.paths;
@@ -92,15 +92,15 @@ const config: StorybookConfig = {
     config.resolve.alias = [
       ...(Array.isArray(config.resolve.alias) ? config.resolve.alias : []),
       {
-        find: /^@talxis\/base-controls$/,
+        find: /^@talxis\/frontend$/,
         replacement: path.resolve(storybookDir, '../../src/index.ts'),
       },
       {
-        find: /^@talxis\/base-controls\/data$/,
+        find: /^@talxis\/frontend\/data$/,
         replacement: path.resolve(storybookDir, '../../src/data/client-libraries/index.ts'),
       },
       {
-        find: /^@talxis\/base-controls\/(.*)$/,
+        find: /^@talxis\/frontend\/(.*)$/,
         replacement: path.resolve(storybookDir, '../../src/$1'),
       },
       ...libraryAliases,

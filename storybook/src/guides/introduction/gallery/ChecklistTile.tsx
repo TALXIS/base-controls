@@ -1,5 +1,5 @@
-import { Checklist, DatasetControl, IChecklistFieldMapping, sortChecklistProvider } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+import { Checklist, DatasetControl, IChecklistFieldMapping, sortChecklistProvider } from '@talxis/frontend'
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }
 

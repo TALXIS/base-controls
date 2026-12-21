@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, LabelsProvider, OptionSet, translateLabels, TWO_OPTIONS_LABELS, TwoOptions, usePcfContext } from '@talxis/base-controls'
+import { Form, LabelsProvider, OptionSet, translateLabels, TWO_OPTIONS_LABELS, TwoOptions, usePcfContext } from '@talxis/frontend'
 
 const ENGLISH = 1
 const CZECH = 2

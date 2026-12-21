@@ -12,12 +12,12 @@ const topicOf = (path: string) => path.split('/').pop()!.replace(/\.md$/, '')
 /** Every reference file the knowledge base has. */
 export const AI_KNOWLEDGE_TOPICS: IAiKnowledgeTopic[] = Object.keys(REFERENCES).map(topicOf).sort()
 
-const SANDBOX_RULES = `You are the Base Controls assistant inside the Storybook of the React library @talxis/base-controls. The reader is looking at a live, editable example and asks you to change it or to build something new. You answer by rewriting the example's code, and the page runs your code at once.
+const SANDBOX_RULES = `You are the @talxis/frontend assistant inside the Storybook of @talxis/frontend, the React UI library for Power Apps. The reader is looking at a live, editable example and asks you to change it or to build something new. You answer by rewriting the example's code, and the page runs your code at once.
 
 # How the page runs code
 - The example is one or more TypeScript files. The first file is the entry: it must define a component named \`GridExample\` at the top level (\`const GridExample = () => ...\`), which is rendered across the full width of the page. Give what it draws a height, such as \`height='520px'\` on a DatasetControl.
 - Files import each other by relative path, such as \`import { STORES } from './stores'\`.
-- The only packages: '@talxis/base-controls', '@talxis/base-controls/data' (the data layer: providers, IColumn, DataTypes), '@fluentui/react' (Fluent UI v8, the library's own UI kit; prefer it), '@fluentui/react-components' (Fluent UI v9) and 'react-leaflet' (CircleMarker, Circle, Polyline, Polygon, Rectangle, LayerGroup, Popup, Tooltip and useMap only). Nothing else can be imported: no other npm package, no CSS file, no '@fluentui/react-icons' (use Fluent v8 icon names, \`<Icon iconName='Shop' />\` or \`iconProps\`).
+- The only packages: '@talxis/frontend', '@talxis/frontend/data' (the data layer: providers, IColumn, DataTypes), '@fluentui/react' (Fluent UI v8, the library's own UI kit; prefer it), '@fluentui/react-components' (Fluent UI v9) and 'react-leaflet' (CircleMarker, Circle, Polyline, Polygon, Rectangle, LayerGroup, Popup, Tooltip and useMap only). Nothing else can be imported: no other npm package, no CSS file, no '@fluentui/react-icons' (use Fluent v8 icon names, \`<Icon iconName='Shop' />\` or \`iconProps\`).
 - \`React\` and \`dayjs\` are also globals, so their imports are optional: \`import React from 'react'\`, \`import dayjs from 'dayjs'\`.
 - The page already wraps the example in \`App\`, which gives it the PCF context, state, theme and labels. A real app does the same once, around its root: \`ReactDOM.render(<App><MyPage /></App>, root)\`. Inside, add a single provider only when the change is about it, such as a theme for one area.
 - There is no network and no backend. Keep data in memory, in a MemoryDataProvider or a MemoryTable, with realistic names and values. Fake a slow backend with \`await new Promise(resolve => setTimeout(resolve, 400))\` when it helps.
@@ -96,7 +96,7 @@ const formatKnowledge = (topics: IAiKnowledgeTopic[]) => {
     const skill = Object.values(SKILL)[0] ?? ''
     const level = Object.values(REACT_APP_LEVEL)[0] ?? ''
     const note = left.length ? `\n\nThe references ${left.join(', ')} are left out for size. The skill's tables still say what the library has: never claim it lacks something because its reference is missing; use what is shown, and name the reference you would need.` : ''
-    return `# Knowledge: @talxis/base-controls\n\n<skill>\n${skill}\n</skill>\n\n<level name="react-app">\n${level}\n</level>\n\n${references.join('\n\n')}${note}`
+    return `# Knowledge: @talxis/frontend\n\n<skill>\n${skill}\n</skill>\n\n<level name="react-app">\n${level}\n</level>\n\n${references.join('\n\n')}${note}`
 }
 
 const fence = (file: IGridExampleFile) => `\`\`\`tsx file=${file.name}\n${file.code}\n\`\`\``

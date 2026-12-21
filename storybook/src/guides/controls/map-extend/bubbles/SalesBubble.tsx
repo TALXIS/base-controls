@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, useMapRecord } from '@talxis/base-controls'
+import { Map, useMapRecord } from '@talxis/frontend'
 import { useTheme } from '@fluentui/react'
 
 const SalesBubble = () => {

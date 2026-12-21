@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { IRibbonCommand, IRibbonComponents, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, IRibbonComponents, Ribbon } from '@talxis/frontend'
 
 //the slot draws the default with one prop changed
 const components: IRibbonComponents = {

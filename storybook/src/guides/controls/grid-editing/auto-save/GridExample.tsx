@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, createEditingModule, DatasetControl, useDataProvider } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, useDataProvider } from '@talxis/frontend'
 import { createEmployeesProvider } from './employees'
 
 const SaveStatus = () => {

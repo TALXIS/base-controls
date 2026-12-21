@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
-import { Grid, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlViewsStore } from '@talxis/frontend'
 import { createStoresProvider } from './stores'
 import { getView, VIEWS } from './views'
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, Decimal, usePcfContext } from '@talxis/base-controls'
+import { Form, Decimal, usePcfContext } from '@talxis/frontend'
 import { IInvoice, INVOICES } from './invoices'
 
 const GridExample = () => {

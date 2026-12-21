@@ -1,4 +1,4 @@
-import type { IMemoryMarker, IMemoryNonWorkingDay } from '@talxis/base-controls'
+import type { IMemoryMarker, IMemoryNonWorkingDay } from '@talxis/frontend'
 import dayjs from 'dayjs'
 
 //today falls in week 4 of the plan

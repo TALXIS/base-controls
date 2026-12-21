@@ -1,5 +1,5 @@
-import { createMemoryRecord, IDatasetControlStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { createMemoryRecord, IDatasetControlStore } from '@talxis/frontend'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const STATUSES = [
     { Value: 1, Label: 'Planned', Color: '#8764b8' },

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/frontend'
 import { createProductsProvider } from './products'
 
 const SearchResult = () => {

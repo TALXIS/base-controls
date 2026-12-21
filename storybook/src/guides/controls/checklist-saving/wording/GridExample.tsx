@@ -1,5 +1,5 @@
 import React from 'react'
-import { Checklist, DatasetControl, IChecklistFieldMapping, LabelsProvider, sortChecklistProvider } from '@talxis/base-controls'
+import { Checklist, DatasetControl, IChecklistFieldMapping, LabelsProvider, sortChecklistProvider } from '@talxis/frontend'
 import { createStepsProvider } from './items'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }

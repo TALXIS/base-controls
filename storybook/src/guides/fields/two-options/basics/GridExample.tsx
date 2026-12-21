@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, TextField, TwoOptions, usePcfContext } from '@talxis/base-controls'
+import { Form, TextField, TwoOptions, usePcfContext } from '@talxis/frontend'
 
 const CHANNELS = [
     { key: 'email', name: 'Email' },

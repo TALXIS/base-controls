@@ -1,20 +1,20 @@
 ---
-name: base-controls
-description: Build and extend React and Power Apps UI with @talxis/base-controls - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime, in a React app, a Power Apps code app or a PCF control; configuring and scripting the TALXIS Grid and VirtualDataset PCFs and other PCFs built on it from web resources in Power Apps and the Portal; and upgrading code or PCF setups from base-controls 1.x to 2.x. Use whenever code imports @talxis/base-controls or @talxis/client-libraries, a web resource scripts a PCF built on it (onDatasetControlInitialized, setConfig, setInterceptor), or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
+name: talxis-frontend
+description: Build and extend Power Apps UI with @talxis/frontend (formerly @talxis/base-controls) - editable grids (DatasetControl, Grid), task plans with a Gantt chart (TaskGrid, TaskGantt), checklists, record forms, maps, ribbons and controls of your own on its runtime, in a PCF control, a Power Apps code app or a React app such as an HTML web resource in a model-driven app; configuring and scripting the TALXIS Grid and VirtualDataset PCFs and other PCFs built on it from web resources in model-driven apps and the Portal; and upgrading code or PCF setups from @talxis/base-controls 1.x. Use whenever code imports @talxis/frontend, @talxis/base-controls or @talxis/client-libraries, a web resource scripts a PCF built on it (onDatasetControlInitialized, setConfig, setInterceptor), or the task asks for a list, grid, table, form, map, task plan, Gantt chart, checklist or PCF control in a project that has this package.
 ---
 
-# @talxis/base-controls
+# @talxis/frontend
 
-A React 16.8/17 library of finished business UI built on Fluent UI v8: lists that load, sort, filter, edit and save; task plans with a Gantt chart; forms; maps; checklists. The same controls run in a plain React app and inside Power Apps as PCF controls. Build an app by putting these parts together, and change them through their extension points. Do not write your own grid, form, map or task tree when one of these fits.
+React controls for business apps on Power Apps: a React 16.8/17 library of finished business UI on Fluent UI v8, the look of Power Apps, with lists that load, sort, filter, edit and save Dataverse records, task plans with a Gantt chart, forms, maps and checklists. The same controls run as PCF controls in model-driven apps, inside code apps, and in a React app of your own; form scripts configure the shipped PCFs built on them. It was published as `@talxis/base-controls` until 2.x. Build an app by putting these parts together, and change them through their extension points. Do not write your own grid, form, map or task tree when one of these fits.
 
-This skill is for projects that use the package; work on base-controls itself follows that repository's `CLAUDE.md`.
+This skill is for projects that use the package; work on the library itself follows that repository's `CLAUDE.md`.
 
 Two packages, two layers:
 
 | Package | Layer | Holds |
 |---|---|---|
-| `@talxis/base-controls/data` | Data | `@talxis/client-libraries` re-exported: data providers (`MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider` for your API), records, columns and their `DataTypes`, metadata, sorting, filtering, paging, saving, events, and the user's formatting and parsing |
-| `@talxis/base-controls` | UI | The controls that draw a provider and its records, with their runtimes, slots, hooks and modules |
+| `@talxis/frontend/data` | Data | `@talxis/client-libraries` re-exported: data providers (`MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider` for your API), records, columns and their `DataTypes`, metadata, sorting, filtering, paging, saving, events, and the user's formatting and parsing |
+| `@talxis/frontend` | UI | The controls that draw a provider and its records, with their runtimes, slots, hooks and modules |
 
 Data questions (where records come from, how they save, how a value is typed, formatted or parsed) are answered in the data layer: a provider, a record, a column, the formatting. A control only draws them.
 
@@ -29,7 +29,7 @@ Where the code runs decides what exists, so find the level of each task before a
 | 3 | A PCF control built with the library | `ControlManifest.Input.xml`, `pcfconfig.json`, a class extending `PcfReactEntry` or a dataset entry | `levels/pcf.md` |
 | 4 | Using a PCF built on the library: a shipped one (Grid, VirtualDataset, the Portal's View) or your own, set up through its bindings on a form or view and scripted from a web resource | `talxis_TALXIS.PCF.Grid` or `…VirtualDataset` in `formxml` or `layoutxml`, a form's or view's control bindings, `onDatasetControlInitialized`, `setConfig`, `ClientApiFunctionName`; an old setup has the data-sets `Grid` and `RibbonGroupingDataset`, `Data` and `Columns`, or a script taking `{ dataset }` | `levels/client-script.md` |
 
-Levels 1 to 3 write React with the controls, and the rest of this file is for them. Level 4 writes no React: its level file and `dataset-pcf.md` are what it needs. Upgrading from base-controls 1.x also starts from the level: each level file's "Coming from 1.x" names the migration files for it. In the tables below, *Levels* says where a row applies, and a blank one means any level. A file name alone is in `references/`.
+Levels 1 to 3 write React with the controls, and the rest of this file is for them. Level 4 writes no React: its level file and `dataset-pcf.md` are what it needs. Upgrading from `@talxis/base-controls` 1.x also starts from the level: each level file's "Coming from 1.x" names the migration files for it. In the tables below, *Levels* says where a row applies, and a blank one means any level. A file name alone is in `references/`.
 
 A React app inside a model-driven app, such as an HTML web resource, is level 1 with one difference: once `window.Xrm` is set to the app's (`parent.Xrm`) before `App` renders, `App` keeps it, and `FetchXmlDataProvider` and the Dataverse stores work there.
 
@@ -56,13 +56,13 @@ A React app inside a model-driven app, such as an HTML web resource, is level 1 
 | Records from memory or your own API | `MemoryDataProvider`, or a `DataProvider` subclass | `data-providers.md` | 1–3 |
 | Records from Dataverse | `FetchXmlDataProvider` | `data-providers.md` | 3 |
 | An amount, date, percentage or duration shown or typed anywhere | `usePcfContext().formatting` (`formatCurrency`, `formatDateShort`, `format`, `parser`), `record.getFormattedValue` | `client-libraries.md` | 1–3 |
-| The app around the controls: navigation, header, page layout, tabs, buttons, empty states | Fluent UI v8: `Stack`, `Text`, `Pivot`, `PrimaryButton`, base-controls' `CommandBar`; a brand-coloured top bar with a `Ribbon`, and Fluent v9's `NavDrawer` for the navigation, built by hand until the library has an app shell | `fluent-ui.md` | 1–3 |
+| The app around the controls: navigation, header, page layout, tabs, buttons, empty states | Fluent UI v8: `Stack`, `Text`, `Pivot`, `PrimaryButton`, the library's `CommandBar`; a brand-coloured top bar with a `Ribbon`, and Fluent v9's `NavDrawer` for the navigation, built by hand until the library has an app shell | `fluent-ui.md` | 1–3 |
 | Your brand's colours, dark mode | `useThemeBuilder` into `App`'s `appTheme`; `ThemeProvider` for one area | `theming.md` | 1–2; 3 through `PcfApp` (`pcf.md`) |
 | Another language, or your own wording | `App`'s `labels` (`CZECH_LABELS` and the other label maps) and `userSettings`; `LabelsProvider` for one part | `localization.md` | 1–2; 3 through `PcfApp` (`pcf.md`) |
 | Users coming back to the state they left | `App`'s `stateStore`, `stateKey` | `state-and-layout.md` | 1–2; 3 through `PcfApp` (`pcf.md`) |
 | Fitting a narrow space or a phone | compact layout hooks and providers | `state-and-layout.md` | 1–3 |
 | A control of your own that loads, fails and retries like the library's | `RuntimeHost` with a `Runtime` subclass | `runtime.md` | 1–3 |
-| Code written for base-controls 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses | 1, 3 |
+| Code written for `@talxis/base-controls` 1.x: imports that no longer resolve, `XrmForm`, `PcfContextProvider`, task descriptors | The upgrade workflow | `migration.md`, then the `migration/` files for the areas the code uses | 1, 3 |
 | The shipped grid PCFs, with no code to compile: Grid on a home page or subgrid, VirtualDataset on a form, the Portal's View; their bindings, `Views` JSON, `{{t 'key'}}` texts and the web resource script | Bindings and the config script | `levels/client-script.md`, `dataset-pcf.md` | 4 |
 | A form, view or script set up for the old versions of those PCFs (`Data` and `Columns`, `RibbonGroupingDataset`, `{ controlId, dataset }`, `setInterceptor`, `record.expressions.ui`) | The PCF upgrade workflow | `dataset-pcf.md`, then `migration/dataset-pcf.md` | 4 |
 | A Power Apps PCF control: your own UI, a grid over the host's view, views from JSON, a FormXml form, one bound value | `PcfApp`, `PcfReactEntry`, `createPcfFrame`, `PcfBoundDatasetEntry`, `PcfVirtualDatasetEntry`, `PcfXrmFormEntry`, a field control | `levels/pcf.md`, then `pcf.md` | 3 |
@@ -86,7 +86,7 @@ Use a control for every piece of UI it covers, also inside screens, panels and d
 | A message, an error, a validation result | `DatasetControl.Notifications`, `Form.Notifications`, a field's `error`/`errorMessage` |
 | A cell, header, pin or command that looks different | that control's slot or part (below), never raw markup |
 
-Fluent UI v8 is for what no control covers: navigation, the header, page layout, headings, a `Pivot` between screens. Build it from Fluent components and Fluent's design rules (`fluent-ui.md`), never from raw markup or another UI kit. A panel or dialog is the library's `Panel` / `Dialog` from `@talxis/base-controls` (Fluent's props, drawn in the app theme), with a control inside: a record opened from a list is a `Form` in a `Panel`.
+Fluent UI v8 is for what no control covers: navigation, the header, page layout, headings, a `Pivot` between screens. Build it from Fluent components and Fluent's design rules (`fluent-ui.md`), never from raw markup or another UI kit. A panel or dialog is the library's `Panel` / `Dialog` from `@talxis/frontend` (Fluent's props, drawn in the app theme), with a control inside: a record opened from a list is a `Form` in a `Panel`.
 
 ## How to customise, cheapest first
 
@@ -97,7 +97,7 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
    - **Replace the slot** with your own component, drawn from the render props alone. A slot that needs React hooks returns a component of yours.
    - **Build a new piece from the control's parts.** Each widget is a namespace of the adapters it is drawn from: a new grid cell is `Grid.Cell.Root > Loading > Control > your content`, so it keeps the row's theme, selection and focus. Never draw a cell, header or pin from raw markup or AG Grid params.
 3. **Hooks.** Change one decision a control makes, such as what opening a record does or which rows are locked: `runtime.hooks.<thing>.add(hook, priority?)` inside `onSetup`. `add` returns the remover. Built-in hooks run below 0, so yours at the default priority has the last word.
-4. **Modules.** A feature you add to a control's `modules` list: the built-in ones are `create…Module()` factories; one of your own is an object with a `name` and `onLoad`, typed by augmenting the control's module map (`IGridModuleMap`, …) with `declare module '@talxis/base-controls'`.
+4. **Modules.** A feature you add to a control's `modules` list: the built-in ones are `create…Module()` factories; one of your own is an object with a `name` and `onLoad`, typed by augmenting the control's module map (`IGridModuleMap`, …) with `declare module '@talxis/frontend'`.
 5. **Parts of your own.** A component placed among a control's parts (inside `DatasetControl`, beside the ribbon) that reads the control with `useDatasetControl()`, `useDataProvider()` and the like.
 6. **A runtime of your own.** Only when nothing above fits: `RuntimeHost` + a `Runtime` subclass.
 
@@ -109,8 +109,8 @@ Fluent UI v8 is for what no control covers: navigation, the header, page layout,
 - `record.getValue()` returns option set (choice) and two-option values as strings: compare with `Number(record.getValue('stage')) === 3`.
 - `useGridModule(name)` and the other module accessors throw when that module is not loaded; check the control's `modules` list rather than writing `?.`.
 - Modules, `onSetup` and most structural props are read at mount. To change them, remount the control (a `key`), as the references say for each prop.
-- The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/base-controls/data`, never from the root `@talxis/base-controls`, which does not export them: `import type { IRecord } from '@talxis/base-controls/data'`.
-- Columns are `IColumn` from `@talxis/base-controls/data`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
+- The data types `IRecord`, `IColumn`, `IDataProvider`, `IRawRecord` and `DataTypes` import from `@talxis/frontend/data`, never from the root `@talxis/frontend`, which does not export them: `import type { IRecord } from '@talxis/frontend/data'`.
+- Columns are `IColumn` from `@talxis/frontend/data`: `name`, `displayName`, `dataType` (`DataTypes.*`), `isPrimary`, `isHidden`, `visualSizeFactor` (width), `metadata` (such as `OptionSet` with `Value`, `Label`, `Color`).
 - `isPrimary` draws the column as a link that opens the record. Set it only when a click opens something: a `Form` in a `Panel` through `grid.hooks.openRecord`, or a host's record form. Without one, no column is primary, and quick find reads `QuickFindColumns`.
 - `Map.Leaflet` needs `leaflet/dist/leaflet.css` imported once, and a `fieldMapping` naming the latitude and longitude columns.
 - Use Fluent UI v8 (`@fluentui/react`) for UI of your own beside the controls, styled from `useTheme()` with `mergeStyleSets`; no hex colours, no other UI kit. Fluent v9 (`@fluentui/react-components`) is only for the app's navigation, its `NavDrawer` (`fluent-ui.md`).

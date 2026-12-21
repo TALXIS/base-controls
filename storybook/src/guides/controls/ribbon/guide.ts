@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Ribbon',
     lead: 'A command bar your code fills, with menus, busy states and an overflow menu.',
     iconName: 'Ribbon',
-    imports: "import { Ribbon, IRibbonCommand } from '@talxis/base-controls'",
+    imports: "import { Ribbon, IRibbonCommand } from '@talxis/frontend'",
     knowledge: ['ribbon', 'dataset-control', 'extension-model'],
     usedIn: ['Store openings', 'Trip planner', 'Office move plan'],
     sections: [

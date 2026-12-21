@@ -31,7 +31,7 @@ export interface IGuideDefinition {
     lead: string
     /** A Fluent v8 icon name. */
     iconName: string
-    /** What a consumer imports, such as `import { Grid } from '@talxis/base-controls'`. */
+    /** What a consumer imports, such as `import { Grid } from '@talxis/frontend'`. */
     imports: string
     sections: IGuideSectionDefinition[]
     /** The reference files the assistant reads. */

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Calendar, Icon, Stack, SwatchColorPicker, Text } from '@fluentui/react'
-import { IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, usePcfContext } from '@talxis/base-controls'
+import { IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, usePcfContext } from '@talxis/frontend'
 
 const COLOURS = [
     { id: 'red', label: 'Red', color: '#d13438' },

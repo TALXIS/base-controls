@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Work like a spreadsheet',
     lead: 'Select, copy, paste and fill blocks of cells, and type straight into a cell.',
     iconName: 'ExcelDocument',
-    imports: "import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule } from '@talxis/base-controls'",
+    imports: "import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule } from '@talxis/frontend'",
     knowledge: ['grid', 'extension-model'],
     usedIn: ['Sales pipeline'],
     sections: [

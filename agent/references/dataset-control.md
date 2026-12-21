@@ -7,12 +7,12 @@
 ```ts
 import {
     Grid, DatasetControl, useDatasetControl, useDataProvider, useDataProviderEvents, useDatasetControlModule, useDatasetControlRegion, useDatasetControlHeader, useCompact, useControlStateStore, createUserQueriesModule, createLocalStorageUserQueriesModule, createDataverseUserQueriesModule, createTalxisUserQueriesModule, App, StateStore, LabelsProvider, WrapCompactProvider, Panel, Map, DATASET_CONTROL_RIBBON_COMMAND_IDS,
-} from '@talxis/base-controls'
+} from '@talxis/frontend'
 import type {
     IDatasetControl, IDatasetControlStore, IDatasetControlViewsStore, IDatasetControlView, IDatasetControlViewDefinition,
     IDatasetControlModule, IDatasetControlComponents, IUserQueriesStore, IUserQueryView, IStateDictionary, IRibbon, IRibbonCommand, IDatasetControlRibbon,
-} from '@talxis/base-controls'
-import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/base-controls/data'
+} from '@talxis/frontend'
+import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/frontend/data'
 ```
 
 `TaskGrid.DatasetControl` (a DatasetControl of tasks) is covered in `task-grid.md`.
@@ -22,8 +22,8 @@ import { MemoryDataProvider, DataTypes, Operators, Type } from '@talxis/base-con
 ```tsx
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'
-import { Grid, App, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/base-controls/data'
+import { Grid, App, createRowSelectionModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/frontend'
+import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/frontend/data'
 
 const COLUMNS: IColumn[] = [
     { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText },
@@ -287,7 +287,7 @@ Every load builds its parts anew, so add hooks to them in `onSetup`: `control.ri
 
 ### Modules
 
-`IDatasetControlModule<TName>`: `{ name: TName; priority?: number /*lower loads first; same priority loads in parallel*/; onLoad(control, { signal }): T | Promise<T>; onDestroy?(instance) }`. Loaded on every load before `onLoad`; a throw fails the load. What `onLoad` returns is provided under `name`; declare it on `IDatasetControlModuleMap` via `declare module '@talxis/base-controls'`.
+`IDatasetControlModule<TName>`: `{ name: TName; priority?: number /*lower loads first; same priority loads in parallel*/; onLoad(control, { signal }): T | Promise<T>; onDestroy?(instance) }`. Loaded on every load before `onLoad`; a throw fails the load. What `onLoad` returns is provided under `name`; declare it on `IDatasetControlModuleMap` via `declare module '@talxis/frontend'`.
 
 User views (`'userQueries'`): **Save as new view**, **Save changes** (on a user view), **Manage views**, and the user's views under "My views" (group `USER_QUERIES_GROUP`). Put `<DatasetControl.UserQueries.Root />` inside `ViewSwitcher`.
 
@@ -362,7 +362,7 @@ const onLoad = async (): Promise<IDatasetControlViewsStore> => ({
 
 **User views in localStorage, saving sorting/filter/search too**
 ```tsx
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IUserQuerySavedValueMap {
         sorting: ComponentFramework.PropertyHelper.DataSetApi.SortStatus[]
         searchQuery: string
@@ -413,7 +413,7 @@ const onSetup = (control: IDatasetControl) => {
 
 **A panel of your own (module + surface)**
 ```tsx
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IDatasetControlModuleMap { help: { open(): void } }
 }
 const helpModule: IDatasetControlModule<'help'> = {

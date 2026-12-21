@@ -8,8 +8,8 @@
 import type {
     IGantt, IGanttModule, IGanttModuleMap, ITaskGanttProps, IMarker, IMarkersStore, IMemoryMarker, INonWorkingDay, INonWorkingDaysStore, IMemoryNonWorkingDay,
     IGanttModuleServiceMap, IGanttSpan, IGanttZooming, IGanttTasks, IGanttSchedule, IGanttTimeline,
-} from '@talxis/base-controls'
-import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field, MemoryTable, useProvideService, TaskGantt, useGantt, useGanttService, useGanttModule, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS } from '@talxis/base-controls'
+} from '@talxis/frontend'
+import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependenciesModule, Field, MemoryTable, useProvideService, TaskGantt, useGantt, useGanttService, useGanttModule, useMarker, useTaskTooltip, useLinkTooltip, createLibraryModule, createProLibraryModule, createBarDraggingModule, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, createLinksModule, createMarkersModule, createMemoryMarkersModule, createNonWorkingDaysModule, createMemoryNonWorkingDaysModule, GANTT_TASK_ID_ATTRIBUTE, GANTT_LABELS, MARKERS_LABELS, NON_WORKING_DAYS_LABELS, TASK_TOOLTIP_LABELS, LINKS_LABELS } from '@talxis/frontend'
 ```
 
 ## Minimal usage
@@ -17,8 +17,8 @@ import { TaskGrid, DatasetControl, createTaskEditingModule, createMemoryDependen
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createTaskEditingModule } from '@talxis/base-controls'
-import type { IColumn, IRawRecord } from '@talxis/base-controls/data'
+import { App, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createTaskEditingModule } from '@talxis/frontend'
+import type { IColumn, IRawRecord } from '@talxis/frontend/data'
 
 const parent = (id: string) => [{ id: { guid: id }, etn: 'task', name: '' }]
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: [
@@ -248,7 +248,7 @@ Link tooltip parts: `TaskGantt.Links.Renderer`, `.Callout`, `.Header`, `.Ui.Body
 ### Writing a Gantt module
 
 ```ts
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IGanttModuleMap { taskMenu: void }
 }
 const taskMenuModule: IGanttModule<'taskMenu'> = {
@@ -266,7 +266,7 @@ const taskMenuModule: IGanttModule<'taskMenu'> = {
 The module names below are declared like `taskMenu` above:
 
 ```ts
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IGanttModuleMap { statusBars: void; barContent: void; fiscalScale: void }
 }
 ```

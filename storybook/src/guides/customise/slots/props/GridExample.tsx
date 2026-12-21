@@ -1,5 +1,5 @@
 import React from 'react'
-import { IRibbonCommand, IRibbonComponents, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, IRibbonComponents, Ribbon } from '@talxis/frontend'
 import { Label, Stack, Text } from '@fluentui/react'
 
 const ICONS_ONLY: IRibbonComponents = {

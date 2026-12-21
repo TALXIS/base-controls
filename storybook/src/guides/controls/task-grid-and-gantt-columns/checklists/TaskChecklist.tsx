@@ -1,6 +1,6 @@
 import React from 'react'
-import { Checklist, DatasetControl, IChecklistFieldMapping, IMemoryTaskChecklistItem, MemoryTable, sortChecklistProvider } from '@talxis/base-controls'
-import { DataTypes, IMemoryDataProviderOptions, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data'
+import { Checklist, DatasetControl, IChecklistFieldMapping, IMemoryTaskChecklistItem, MemoryTable, sortChecklistProvider } from '@talxis/frontend'
+import { DataTypes, IMemoryDataProviderOptions, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/frontend/data'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'iscompleted' }
 

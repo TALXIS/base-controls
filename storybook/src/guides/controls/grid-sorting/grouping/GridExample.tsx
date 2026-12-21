@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
+import { Grid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/frontend'
 import { createEmployeesProvider } from './employees'
 
 //grouping and totals are set on the provider before it loads

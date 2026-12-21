@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, Duration, DURATION_LABELS, LabelsProvider, translateLabels, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, DURATION_LABELS, LabelsProvider, translateLabels, usePcfContext } from '@talxis/frontend'
 
 const SHORT_UNITS = translateLabels(DURATION_LABELS, {
     'duration.minuteWords': 'm, min, mins, minute, minutes',

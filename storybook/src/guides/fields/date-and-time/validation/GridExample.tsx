@@ -1,7 +1,7 @@
 import React from 'react'
 import dayjs from 'dayjs'
 import { Stack } from '@fluentui/react'
-import { Form, DateTime, Duration, usePcfContext } from '@talxis/base-controls'
+import { Form, DateTime, Duration, usePcfContext } from '@talxis/frontend'
 
 const getEndError = (start: Date | null, end: Date | null) => {
     if (!end) {

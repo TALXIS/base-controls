@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, DatasetControl, IDatasetControl, IRibbonCommand } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControl, IRibbonCommand } from '@talxis/frontend'
 import { createInvoicesProvider } from './invoices'
 
 const GridExample = () => {

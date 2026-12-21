@@ -1,7 +1,7 @@
 import React from 'react'
 import { Persona, PersonaSize, Stack, Text, useTheme } from '@fluentui/react'
-import { Grid, DatasetControl, IGrid } from '@talxis/base-controls'
-import { IRecord } from '@talxis/base-controls/data'
+import { Grid, DatasetControl, IGrid } from '@talxis/frontend'
+import { IRecord } from '@talxis/frontend/data'
 import { createEmployeesProvider } from './employees'
 
 const EmployeeCard = (props: { employee?: IRecord }) => {

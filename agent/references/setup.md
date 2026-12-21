@@ -1,26 +1,26 @@
 # Setup
 
-`@talxis/base-controls` is a React 16.8/17 library of business controls (DatasetControl, Grid, TaskGrid + Gantt, Checklist, Form, Map, field controls) built on Fluent UI v8 and the PCF (Power Apps Component Framework) contract. It runs in any React app and inside Power Apps as a PCF control. Read this first: install, `App`, which every control needs above it, and the two ways to host it (your own React app, or a PCF: `pcf.md`).
+`@talxis/frontend` is a React 16.8/17 library of business controls (DatasetControl, Grid, TaskGrid + Gantt, Checklist, Form, Map, field controls) built on Fluent UI v8 and the PCF (Power Apps Component Framework) contract. It runs in any React app and inside Power Apps as a PCF control. Read this first: install, `App`, which every control needs above it, and the two ways to host it (your own React app, or a PCF: `pcf.md`).
 
 ## Imports
 
 | From | What |
 |---|---|
-| `@talxis/base-controls` | Everything but the data layer: controls, the Gantt chart, providers, theming, labels, state, PCF entries |
-| `@talxis/base-controls/data` | Data providers and data types, re-exported from `@talxis/client-libraries`: `MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider`, `DataTypes`, `IColumn`, `IRecord`, `Operators`, `Type`, `TotalRow` |
+| `@talxis/frontend` | Everything but the data layer: controls, the Gantt chart, providers, theming, labels, state, PCF entries |
+| `@talxis/frontend/data` | Data providers and data types, re-exported from `@talxis/client-libraries`: `MemoryDataProvider`, `FetchXmlDataProvider`, `DataProvider`, `DataTypes`, `IColumn`, `IRecord`, `Operators`, `Type`, `TotalRow` |
 | `@fluentui/react` (v8) | Fluent components you put beside the controls |
 
 ## Install
 
 ```bash
-npm install @talxis/base-controls @fluentui/react@8.121.5
+npm install @talxis/frontend @fluentui/react@8.121.5
 ```
 
 | Package | Range | Kind |
 |---|---|---|
 | `react`, `react-dom` | `^16.8.6 \|\| ^17.0.2` | peer |
 | `@fluentui/react` | `<=8.121.5` | peer |
-| `@talxis/client-libraries` | installed with the library; import it through `@talxis/base-controls/data` | dependency |
+| `@talxis/client-libraries` | installed with the library; import it through `@talxis/frontend/data` | dependency |
 | `ag-grid-community`, `ag-grid-enterprise`, `ag-grid-react` | `36.2.0` exact | dependency (Grid) |
 | `dhtmlx-gantt` | `10.0.3` | dependency (Gantt), pinned: 10.1 stops hiding non-working days |
 | `leaflet`, `react-leaflet@3`, `@vis.gl/react-google-maps` | — | dependency (Map) |
@@ -34,8 +34,8 @@ CSS: none for most controls (styles are `mergeStyleSets` and AG Grid's JS theme)
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { Grid, App, DatasetControl, createLibraryModule, TaskGantt } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+import { Grid, App, DatasetControl, createLibraryModule, TaskGantt } from '@talxis/frontend'
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data'
 
 const ROWS = [
     { dealid: 'd1', name: 'Contoso: CRM rollout', value: 4000, stage: 2 },
@@ -92,7 +92,7 @@ Each is exported on its own. Use one inside the app when only part of a page nee
 |---|---|---|---|
 | `PcfContextProvider` | `userSettings?: { lcid?: number; formatInfoCultureName?: string }`, `children` | Part of a page formatting values in another culture | The control throws `This component must be rendered within PcfContext.Provider.` |
 | `PcfHostContextProvider` | `context: ComponentFramework.Context<any>`, `children` | A tree drawn with a host's PCF context; `PcfApp` renders it (`pcf.md`) | as above |
-| `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), any `div` attribute, `ref` | An area whose menus and dialogs draw in another application theme; `ThemeProvider` is enough for an area's own look | The control throws `Base Controls need an AppThemeProvider above them` |
+| `AppThemeProvider` | `theme?: ITheme`, `applyTo?: 'element' \| 'none'` (default `'element'`), any `div` attribute, `ref` | An area whose menus and dialogs draw in another application theme; `ThemeProvider` is enough for an area's own look | The control throws `The controls of @talxis/frontend need an AppThemeProvider above them` |
 | `StateProvider` | `store?: IStateStore`, `children` | A part that keeps its state in a store of its own, such as a parent's scope | Every control shares one page-wide in-memory `StateStore` |
 | `LabelsProvider` | `labels: Labels` **or** `service: LabelsService`, `children` | One control or area with other wording or in another language | English defaults |
 
@@ -106,7 +106,7 @@ To run the controls in a Power Apps PCF control (`PcfApp`, `PcfReactEntry`, `cre
 
 **To use the Gantt chart:**
 ```tsx
-import { createLibraryModule, createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, TaskGantt, TaskGrid } from '@talxis/base-controls'
+import { createLibraryModule, createRowSelectionModule, createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, TaskGantt, TaskGrid } from '@talxis/frontend'
 
 //createLibraryModule is the MIT build; createProLibraryModule takes a PRO build
 const ganttModules = [createLibraryModule()]
@@ -131,7 +131,7 @@ const Plan = (props: { onLoad: (taskRuntime: ITaskRuntime) => Promise<ITaskGridL
 - **Fluent above 8.121.5** is outside the peer range; pin `@fluentui/react@8.121.5`.
 - **Squares instead of icons.** Fluent's icon font is not loaded: render the app inside `App`, which loads it once per window. An isolated frame is its own window: render `App` in the frame's content too.
 - **"Hooks can only be called inside of the body of a function component"** when the library is linked locally: two copies of React. Link the host's `react`/`react-dom` into the library (`npm link <path-to-react> <path-to-react-dom>`).
-- **Two copies of `@talxis/client-libraries`** (an own install beside the library's) break `instanceof` and shared caches. Import from `@talxis/base-controls/data` and do not install it yourself: `npm ls @talxis/client-libraries`.
+- **Two copies of `@talxis/client-libraries`** (an own install beside the library's) break `instanceof` and shared caches. Import from `@talxis/frontend/data` and do not install it yourself: `npm ls @talxis/client-libraries`.
 - **A blank Gantt** means no library module: add `createLibraryModule()` (or `createProLibraryModule`) to `TaskGantt`'s `modules`.
 - **`window.Xrm` appears out of nowhere.** Without `window.Xrm`, the first `App` or `PcfContextProvider` to render assigns a stand-in `window.Xrm`. Its `WebApi`, `openForm` and `navigateTo` throw. Do not detect "running in Power Apps" with `!!window.Xrm` after `App` has rendered; decide before rendering.
 - **Controls keep what they mounted with.** Theme, culture and labels are read at mount; change them and remount the control with a new `key`.

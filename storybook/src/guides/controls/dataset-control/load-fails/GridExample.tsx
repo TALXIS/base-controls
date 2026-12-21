@@ -1,6 +1,6 @@
 import React from 'react'
 import { Toggle } from '@fluentui/react'
-import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlStore } from '@talxis/frontend'
 import { createInvoicesProvider } from './invoices'
 
 const GridExample = () => {

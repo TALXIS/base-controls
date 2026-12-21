@@ -1,6 +1,6 @@
 # Upgrading the grid PCFs: Grid, VirtualDataset, the Portal's View
 
-Moves forms, views and scripts set up for the old grid PCFs (built on base-controls 1.x) to the new ones. It covers configuration and web resource scripts. How the new controls work is in [`../dataset-pcf.md`](../dataset-pcf.md); read it first. For a PCF of your own that imports the library, use [`dataset.md`](dataset.md).
+Moves forms, views and scripts set up for the old grid PCFs (built on `@talxis/base-controls` 1.x) to the new ones. It covers configuration and web resource scripts. How the new controls work is in [`../dataset-pcf.md`](../dataset-pcf.md); read it first. For a PCF of your own that imports the library, use [`dataset.md`](dataset.md).
 
 The new controls do not read the old setup. An old script that takes `{ dataset }` never calls `setConfig`, so its control stays on the skeleton.
 
