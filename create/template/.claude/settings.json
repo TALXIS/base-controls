@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "ask": [
-      "Read(/node_modules/@talxis/**)"
-    ]
-  }
-}
