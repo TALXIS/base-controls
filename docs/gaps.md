@@ -20,7 +20,6 @@ deployed. That branch becomes the next major npm package version.
 | GF103 | [FTS-1](design/structure/testing.md#fts-1): unit tests | No unit tests. Checks exist for tiers, exports, documents and a consumer build |
 | GF104 | [FRN-6](design/rendering/renderers.md#frn-6), [FNP-13](design/structure/npm-package.md#fnp-13) | `Form` and `FormV2` are both exported. An older FetchXML data provider and newer strategies coexist. `legacy/` is exported |
 | GF105 | [FNP-9](design/structure/npm-package.md#fnp-9), [FNP-10](design/structure/npm-package.md#fnp-10) | The root entry point exports implementation classes beside UI components |
-| GF106 | Releases come from `master` ([releasing](releasing.md)) | The composites the design describes exist on one long-lived branch only |
 | GF107 | The [controller](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#controller) named as the glossary gives it ([CN-4](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-4)) | The code and the guidance for agents name the controller `Runtime`, with `RuntimeHost` and `useRuntime` |
 | GF108 | [FNP-5](design/structure/npm-package.md#fnp-5) | `package.json` says "MIT"; `LICENSE.md` holds a TALXIS license of its own. Checked on `master` at `5580759` |
 

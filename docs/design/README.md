@@ -20,7 +20,7 @@ in them is corrected in a pull request of its own.
 | [Principles](principles.md) | The stances that decide a design question anywhere in the frontend |
 | [Review](review.md) | How a reviewer checks a frontend pull request against these documents |
 | [Platform overview](https://github.com/TALXIS/metadata/blob/master/docs/platform/overview.md) | Every TALXIS repository and what it owns; the glossary, contributing and reviewing pages beside it hold for all of them |
-| [Using the controls](../index.md) | How to use the published npm package |
+| [Using the controls](../../README.md) | How to use the published npm package |
 
 ## How the parts fit
 

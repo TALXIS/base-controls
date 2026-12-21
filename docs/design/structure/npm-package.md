@@ -52,7 +52,7 @@ Beside the code, the npm package carries the guidance for agents, the lint rules
 
 ### Package versions
 
-[Releasing](../../releasing.md) gives the scheme of package versions, `MAJOR.YYMM.BUILD`.
+[Releasing](../../../RELEASING.md) gives the scheme of package versions, `MAJOR.YYMM.BUILD`.
 
 ## Rules
 
@@ -103,7 +103,7 @@ Beside the code, the npm package carries the guidance for agents, the lint rules
 
 ## Related
 
-- [Releasing](../../releasing.md): package versions, dist-tags and how a release is published
+- [Releasing](../../../RELEASING.md): package versions, dist-tags and how a release is published
 - [Guardrails](../extending/guardrails.md): the lint rules that ship in the npm package
 - [Hosts](../hosting/hosts.md): the hosts whose React and Fluent UI the npm package runs beside
 - [Performance](performance.md): what a workload loads, in numbers
