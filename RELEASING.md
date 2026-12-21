@@ -6,9 +6,6 @@ publishes it to npm under the right dist-tag and, for a new latest version, rede
 [Storybook](https://talxis.github.io/frontend/). You never edit `package.json`'s version; the workflow takes it
 from the release tag.
 
-The same release publishes [`@talxis/create-frontend`](./create) at the same version and dist-tag, so
-`npm create @talxis/frontend` always scaffolds an app on the library it shipped with.
-
 ## Versioning
 
 Versions are date-based: `MAJOR.YYMM.BUILD`, e.g. `1.2610.2` — the second build of the October 2026 release.
