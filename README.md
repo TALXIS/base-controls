@@ -2,13 +2,14 @@
 
 [![npm](https://img.shields.io/npm/v/@talxis/frontend)](https://www.npmjs.com/package/@talxis/frontend)
 
-Business app frontend for Power Apps. Ready-made React components for the screens business apps are made of, so you
-spend your time on business logic instead of reinventing the flows every business app has, like querying, editing,
-validating and saving records. Use them in
-[PCF controls](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview) for model-driven
+**Business app frontend for Power Apps**
+
+Ready-made React components for the screens business apps are made of, so you spend your time on business logic
+instead of reinventing the flows every business app has, like querying, editing, validating and saving records. Use them
+in [PCF controls](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/overview) for model-driven
 apps, build a whole [code app](https://learn.microsoft.com/en-us/power-apps/developer/code-apps/overview) with them, or
-add them to any other React app. The package ships with a guide for coding agents, so Claude Code, Copilot, Cursor
-or Codex know how to build with it from the first prompt. Built on Fluent UI v8.
+add them to any other React app. The package ships with a guide for coding agents, so Claude Code, Copilot, Cursor or
+Codex know how to build with it from the first prompt.
 
 Docs and live examples: **[Storybook](https://talxis.github.io/base-controls)**
 
