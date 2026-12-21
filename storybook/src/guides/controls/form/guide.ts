@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Form',
     lead: 'Edits one record: the right input per field, layout, checks, unsaved changes and saving.',
     iconName: 'Questionnaire',
-    imports: "import { Form, createMemoryRecord } from '@talxis/base-controls'",
+    imports: "import { Form, createMemoryRecord } from '@talxis/frontend'",
     knowledge: ['form', 'setup'],
     usedIn: ['Account form', 'Store openings'],
     sections: [

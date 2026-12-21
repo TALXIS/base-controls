@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule, DatasetControl, useDataProviderEvents } from '@talxis/frontend'
 import { createRotaProvider, ROTA_DAYS } from './rota'
 
 const HOURS_NEEDED = 120

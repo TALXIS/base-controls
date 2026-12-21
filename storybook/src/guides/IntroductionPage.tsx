@@ -3,7 +3,6 @@ import { DefaultButton, Icon, IconButton, Link, PrimaryButton, Text, useTheme } 
 import { IDemo, storyHref } from '../demos/demo'
 import { GUIDES, IGuideGroup } from './guide'
 import { getIntroductionPageStyles } from './introduction/styles'
-import { PageHeader } from './page-header'
 import { GridTile } from './introduction/gallery/GridTile'
 import { PlanTile } from './introduction/gallery/PlanTile'
 import { MapTile } from './introduction/gallery/MapTile'
@@ -13,7 +12,7 @@ import { DealsApp } from './introduction/DealsApp'
 import { LazyMount } from './introduction/lazy-mount'
 import DEALS_APP from './introduction/DealsApp.tsx?raw'
 
-const INSTALL = 'npm install @talxis/base-controls'
+const INSTALL = 'npm install @talxis/frontend'
 
 interface ITile {
     title: string
@@ -31,13 +30,6 @@ const TILES: ITile[] = [
     { title: 'Map', label: 'Records as pins, in sync with a list', iconName: 'MapPin', guide: 'Map', Preview: MapTile },
     { title: 'Form and fields', label: 'A field for every data type, with validation', iconName: 'ContactCard', guide: 'Form', Preview: FormTile, isScrolling: true },
     { title: 'Checklist', label: 'Tick, rename and reorder over any data', iconName: 'CheckList', guide: 'Checklist', Preview: ChecklistTile },
-]
-
-const POINTS = [
-    { iconName: 'Database', text: 'One data layer: in memory, Dataverse or your own API' },
-    { iconName: 'Edit', text: 'Edit in place, validate and save without glue code' },
-    { iconName: 'Puzzle', text: 'Change any piece: props, slots, hooks or modules' },
-    { iconName: 'Color', text: 'Fluent UI look, light and dark themes, any language' },
 ]
 
 const RUNGS: { title: string, cost: string, guide?: string }[] = [
@@ -65,9 +57,9 @@ export interface IIntroductionPageProps {
 export const IntroductionPage = (props: IIntroductionPageProps) => {
     const theme = useTheme()
     const styles = React.useMemo(() => getIntroductionPageStyles(theme), [theme])
-    const [isCopied, setIsCopied] = React.useState(false)
     const guideId = (group: IGuideGroup, title: string) => GUIDES.find(guide => guide.group === group && guide.title === title && !guide.parent)!.id
 
+    const [isCopied, setIsCopied] = React.useState(false)
     const [isCodeCopied, setIsCodeCopied] = React.useState(false)
     const tokenClass = (token: string) => token.startsWith("'") ? styles.codeString : token.startsWith('<') || token.endsWith('>') ? styles.codeTag : styles.codeKeyword
     const highlight = (code: string) => code.trimEnd().split(TOKEN_PATTERN).map((part, index) => index % 2 === 1
@@ -87,17 +79,29 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
     }
 
     return <div className={styles.root}>
-        <PageHeader title='Base Controls' lead='React controls for business apps: grids, Gantt plans, forms, maps and checklists.'>
-            <ul className={styles.points}>
-                {POINTS.map(point => <li key={point.text} className={styles.point}><Icon className={styles.pointIcon} iconName={point.iconName} />{point.text}</li>)}
-            </ul>
-            <PrimaryButton iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
-            <DefaultButton iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
-            <div className={styles.install}>
-                <code className={styles.installText}><span className={styles.prompt}>$</span>{INSTALL}</code>
-                <IconButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} title='Copy' ariaLabel='Copy the install command' onClick={copyInstall} />
+        <header className={styles.section}>
+            <div className={styles.heading}>
+                <span className={styles.packageName}>@talxis/frontend</span>
+                <h1 className={styles.heroTitle}>Business app frontend for Power Apps</h1>
             </div>
-        </PageHeader>
+            <div className={styles.hero}>
+                <Text className={styles.heroText}>
+                    Ready-made React components for the screens business apps are made of, so you spend your time on
+                    business logic instead of reinventing the flows every business app has, like querying, editing,
+                    validating and saving records. Use them in PCF controls for model-driven apps, build a whole code app
+                    with them, or add them to any other React app. The package ships with a guide for coding agents, so
+                    Claude Code, Copilot, Cursor or Codex know how to build with it from the first prompt.
+                </Text>
+                <div className={styles.heroActions}>
+                    <PrimaryButton iconProps={{ iconName: 'Play' }} text='Play an example app' onClick={() => go(props.apps[0].id)} />
+                    <DefaultButton iconProps={{ iconName: 'Table' }} text='Explore the controls' onClick={() => go(guideId('Controls', 'Grid'))} />
+                    <div className={styles.install}>
+                        <code className={styles.installText}><span className={styles.prompt}>$</span>{INSTALL}</code>
+                        <IconButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} title='Copy' ariaLabel='Copy the install command' onClick={copyInstall} />
+                    </div>
+                </div>
+            </div>
+        </header>
 
         <section className={styles.section} aria-label='The controls'>
             <h2 className={styles.sectionTitle}>The controls</h2>
@@ -116,7 +120,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                 <span className={styles.iconSquare}><Icon iconName='Database' /></span>
                 <span className={styles.tileText}>
                     <Text className={styles.tileTitle}>One data layer under every control</Text>
-                    <Text className={styles.tileLabel}>In memory, Dataverse or your own API, through @talxis/base-controls/data.</Text>
+                    <Text className={styles.tileLabel}>In memory, Dataverse or your own API, through @talxis/frontend/data.</Text>
                 </span>
                 <Link href={storyHref(guideId('Controls', 'Dataset control'))} target='_top'>Data providers</Link>
             </div>
@@ -152,7 +156,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                     <span className={styles.iconSquare}><Icon iconName='Robot' /></span>
                     <Text className={styles.cardTitle}>Build with AI</Text>
                     <Text className={styles.tileLabel}>Your coding agent learns every control, prop and pattern.</Text>
-                    <code className={styles.cardCode}>npx base-controls-agent</code>
+                    <code className={styles.cardCode}>npx talxis-frontend-agent</code>
                 </a>
                 <a className={styles.card} href={storyHref(props.playgroundId)} target='_top'>
                     <span className={styles.iconSquare}><Icon iconName='TestBeaker' /></span>

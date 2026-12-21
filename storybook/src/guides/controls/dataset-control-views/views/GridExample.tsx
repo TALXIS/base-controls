@@ -1,6 +1,6 @@
 import React from 'react'
-import { Grid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { IDataProvider, Operators, Type } from '@talxis/base-controls/data'
+import { Grid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/frontend'
+import { IDataProvider, Operators, Type } from '@talxis/frontend/data'
 import { createTicketsProvider, HIGH, RESOLVED } from './tickets'
 
 const VIEWS: IDatasetControlView[] = [

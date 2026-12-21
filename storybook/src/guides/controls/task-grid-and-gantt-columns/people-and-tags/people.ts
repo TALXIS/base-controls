@@ -1,5 +1,5 @@
-import type { IMemoryLookupManyValues } from '@talxis/base-controls'
-import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/base-controls/data'
+import type { IMemoryLookupManyValues } from '@talxis/frontend'
+import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/frontend/data'
 
 export const PEOPLE: IRawRecord[] = [
     { personid: 'alba', name: 'Alba Reyes' },

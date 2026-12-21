@@ -1,4 +1,4 @@
-import { IOpenTasksResult, MemoryTaskStore } from '@talxis/base-controls'
+import { IOpenTasksResult, MemoryTaskStore } from '@talxis/frontend'
 
 //opens a task's checklist in place of the memory store's alert
 export class ChecklistTaskStore extends MemoryTaskStore {

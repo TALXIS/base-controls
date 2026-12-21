@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, AppThemeProvider, createRowSelectionModule, createSortingModule, DatasetControl, IRibbonCommand, useThemeBuilder } from '@talxis/base-controls'
+import { Grid, AppThemeProvider, createRowSelectionModule, createSortingModule, DatasetControl, IRibbonCommand, useThemeBuilder } from '@talxis/frontend'
 import { ChoiceGroup, Stack, Text } from '@fluentui/react'
 import { loadInvoices } from './invoices'
 

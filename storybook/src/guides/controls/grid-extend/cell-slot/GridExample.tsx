@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createEditingModule, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, DatasetControl, IGridCellRendererComponents, IGrid } from '@talxis/frontend'
 import { createDealsProvider } from './deals'
 
 const probabilityCell: IGridCellRendererComponents = {

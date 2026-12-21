@@ -1,4 +1,4 @@
-import { IsolatedFrameScript } from '@talxis/base-controls'
+import { IsolatedFrameScript } from '@talxis/frontend'
 
 declare const SANDBOX_FRAME_SCRIPTS: IsolatedFrameScript[]
 

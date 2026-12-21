@@ -7,7 +7,7 @@
 
 | 1.x | 2.x | Do |
 |---|---|---|
-| `DatasetControl` | `DatasetControl` (`@talxis/base-controls`) | Namespace: render `DatasetControl.Root` with parts; see Recipes 1–2 |
+| `DatasetControl` | `DatasetControl` (`@talxis/frontend`) | Namespace: render `DatasetControl.Root` with parts; see Recipes 1–2 |
 | `CheckList` | `Checklist` | `<Checklist.Root fieldMapping>` inside `DatasetControl.Body`; see Recipe 6 |
 | `ICheckListFieldMapping` | `IChecklistFieldMapping` | Rename; drop `id` (the provider's `metadata.PrimaryIdAttribute`) |
 | `Grid` | `Grid` | Namespace: `Grid.ClientSide` / `Grid.ServerSide` in `DatasetControl.Body`; flags become modules; see Recipe 2 |
@@ -72,7 +72,7 @@ updateView(context) {
         onGetControlComponent={p => <Grid {...p} parameters={{ ...p.parameters, LicenseKey: { raw: KEY } }} />} />, this._container))
 }
 // 2.x
-import { createPcfBoundDatasetFrame, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
+import { createPcfBoundDatasetFrame, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout, getPcfBoundDatasetGridParameters } from '@talxis/frontend'
 const GridFrame = createPcfBoundDatasetFrame('grid', props => <PcfBoundDatasetLayout {...props}><PcfBoundDatasetGrid {...props} /></PcfBoundDatasetLayout>)
 export class Grid extends PcfBoundDatasetEntry<IPcfBoundDatasetEntryInputs & IPcfBoundDatasetGridInputs> {
     //licence key: add `licenseKey: KEY` before the grid's parameters
@@ -89,8 +89,8 @@ Watch: rename manifest properties: the data-set is `Dataset` (1.x `Grid`), AG Gr
     SelectableRows: { raw: 'multiple' }, EnableQuickFind: { raw: true }, EnablePageSizeSwitcher: { raw: true }, LicenseKey: { raw: KEY } }}
     onGetControlComponent={props => <Grid {...props} />} />
 // 2.x
-import { createEditingModule, createFilteringModule, createLicenseModule, createRowSelectionModule, createSortingModule, DatasetControl, Grid, IDatasetControlStore, PcfApp } from '@talxis/base-controls'
-import { MemoryDataProvider } from '@talxis/base-controls/data'
+import { createEditingModule, createFilteringModule, createLicenseModule, createRowSelectionModule, createSortingModule, DatasetControl, Grid, IDatasetControlStore, PcfApp } from '@talxis/frontend'
+import { MemoryDataProvider } from '@talxis/frontend/data'
 
 const GRID_MODULES = [createLicenseModule({ key: KEY }), createRowSelectionModule({ mode: 'multiple' }), createEditingModule(), createSortingModule(), createFilteringModule()]
 const onLoad = (): IDatasetControlStore => ({ provider: new MemoryDataProvider({ dataSource: rows, metadata: { PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'name', LogicalName: 'item' }, columns }) })
@@ -208,8 +208,8 @@ Watch: `ICellProps.value.value/.loading`, `record`, `baseColumn` → `props.para
 <PcfContextProvider context={context}><CheckList onInitialize={() => ({ data: items, columns, fieldMapping: { id: 'id', name: 'name', stackRank: 'stackrank', completed: 'isCompleted' } })}
     labels={{ newItemPlaceholder: 'New step...' }} height={height} enableEditing licenseKey={KEY} onDataChanged={items => this._onDataChanged(items)} /></PcfContextProvider>
 // 2.x
-import { Checklist, DatasetControl, IChecklistFieldMapping, LabelsProvider, sortChecklistProvider } from '@talxis/base-controls'
-import { MemoryDataProvider } from '@talxis/base-controls/data'
+import { Checklist, DatasetControl, IChecklistFieldMapping, LabelsProvider, sortChecklistProvider } from '@talxis/frontend'
+import { MemoryDataProvider } from '@talxis/frontend/data'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'isCompleted' }
 const Items = (props: IItemsProps) => {

@@ -1,4 +1,4 @@
-import type { IColumn } from "@talxis/base-controls/data"
+import type { IColumn } from "@talxis/frontend/data"
 import { useEffect, useState } from "react"
 import type { IModelStore } from "./modelStore"
 

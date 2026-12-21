@@ -1,6 +1,6 @@
 import React from 'react'
-import { Form } from '@talxis/base-controls'
-import type { IRecord } from '@talxis/base-controls/data'
+import { Form } from '@talxis/frontend'
+import type { IRecord } from '@talxis/frontend/data'
 import { OpeningPlan } from './OpeningPlan'
 
 //edits the same record the list shows

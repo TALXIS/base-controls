@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, useMapRecord, usePcfContext } from '@talxis/base-controls'
+import { Map, useMapRecord, usePcfContext } from '@talxis/frontend'
 import { Icon, Stack, Text } from '@fluentui/react'
 import { STATUSES } from './stores'
 

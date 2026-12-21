@@ -40,7 +40,7 @@ import { NOTIFICATION_MESSAGE_BAR_LABELS } from '@ui/notifications/message-bar/l
 import { PCF_REACT_ENTRY_LABELS } from '@pcf/entries/base/labels/en';
 import type { ILabelSet } from '..';
 
-/** Every label set base-controls defines, for reading a consumer's translations of them. */
+/** Every label set @talxis/frontend defines, for reading a consumer's translations of them. */
 export const BASE_CONTROLS_LABEL_SETS: ILabelSet[] = [
     CHECKLIST_LABELS,
     EDIT_COLUMNS_LABELS,

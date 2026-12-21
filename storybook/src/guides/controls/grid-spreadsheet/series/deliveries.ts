@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 export const DELIVERY_COLUMNS: IColumn[] = [
     { name: 'week', displayName: 'Week', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 120, metadata: { IsValidForUpdate: false } },

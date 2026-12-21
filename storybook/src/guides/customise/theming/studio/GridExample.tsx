@@ -1,5 +1,5 @@
 import React from 'react'
-import { AppThemeProvider, useThemeBuilder } from '@talxis/base-controls'
+import { AppThemeProvider, useThemeBuilder } from '@talxis/frontend'
 import { StoreScreen } from './StoreScreen'
 import { ThemeGallery } from './ThemeGallery'
 import { PRESET_THEMES } from './themes'

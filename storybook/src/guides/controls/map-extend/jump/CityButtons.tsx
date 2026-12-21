@@ -1,6 +1,6 @@
 import React from 'react'
-import { ILeaflet, useMap, useMapModule, useMapRecords } from '@talxis/base-controls'
-import type { IRecord } from '@talxis/base-controls/data'
+import { ILeaflet, useMap, useMapModule, useMapRecords } from '@talxis/frontend'
+import type { IRecord } from '@talxis/frontend/data'
 import { ActionButton, DefaultButton, Stack } from '@fluentui/react'
 
 export const CityButtons = () => {

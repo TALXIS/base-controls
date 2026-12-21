@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, DateTime, usePcfContext } from '@talxis/base-controls'
+import { Form, DateTime, usePcfContext } from '@talxis/frontend'
 
 const WEEKENDS = [0, 6]
 const BANK_HOLIDAYS = ['2026-04-03', '2026-04-06', '2026-05-04']

@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
-import { Form, IGrid, IGridModule, ITintStrength } from '@talxis/base-controls'
-import { IRecord, Operators, Type } from '@talxis/base-controls/data'
+import { Form, IGrid, IGridModule, ITintStrength } from '@talxis/frontend'
+import { IRecord, Operators, Type } from '@talxis/frontend/data'
 import { Icon, Panel, PanelType } from '@fluentui/react'
 import { getCloseDateState, getValueShare, isClosed, isOverdue, isSummaryRow, LOST, WON } from './pipeline'
 import type { IFeature } from './features'

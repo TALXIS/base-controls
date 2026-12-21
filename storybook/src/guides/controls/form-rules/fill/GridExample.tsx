@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, IFormApi } from '@talxis/base-controls'
+import { Form, IFormApi } from '@talxis/frontend'
 import { Dropdown } from '@fluentui/react'
 import { company, REGISTER } from './company'
 

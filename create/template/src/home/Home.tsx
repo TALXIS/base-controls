@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton, Icon, IconButton, Text } from '@fluentui/react'
-import { useTheme } from '@talxis/base-controls'
+import { useTheme } from '@talxis/frontend'
 import { getHomeStyles } from './styles'
 
 interface IIdea {
@@ -81,7 +81,7 @@ export const Home = () => {
             <header className={styles.header}>
                 <div className={styles.heading}>
                     <div className={styles.badge}><Icon iconName='Robot' /></div>
-                    <h1 className={styles.title}>Your Base Controls app</h1>
+                    <h1 className={styles.title}>Your Power Apps app</h1>
                 </div>
                 <Text className={styles.lead}>
                     Grids, task plans, forms, maps and checklists, ready to build with. Your coding agent already knows every control: describe the app you want, and it builds it here.

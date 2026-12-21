@@ -11,148 +11,148 @@
 
 | 1.x | 2.x | Do |
 |---|---|---|
-| `TaskGrid` | `TaskGrid` namespace (`TaskGrid.DatasetControl`, `TaskGrid.Root`), `@talxis/base-controls` | Recipe 1 |
-| `MemoryTaskGridDescriptor` | `MemoryTaskStore` + `MemoryTable`, `@talxis/base-controls` | removed: Recipe 1 |
-| `DataverseTaskGridDescriptor` | `DataverseTaskStore` (+ `createDataverseProjectModule`), `@talxis/base-controls` | removed: Recipe 2 |
+| `TaskGrid` | `TaskGrid` namespace (`TaskGrid.DatasetControl`, `TaskGrid.Root`), `@talxis/frontend` | Recipe 1 |
+| `MemoryTaskGridDescriptor` | `MemoryTaskStore` + `MemoryTable`, `@talxis/frontend` | removed: Recipe 1 |
+| `DataverseTaskGridDescriptor` | `DataverseTaskStore` (+ `createDataverseProjectModule`), `@talxis/frontend` | removed: Recipe 2 |
 | `IMemoryEntitySource` | — | removed: task data → `IMemoryTaskStoreParameters` (`tasks: MemoryTable<IRawRecord>`, `metadata`, `columns`); lookup-many sources → `IMemoryLookupManySource` (`records` is a `MemoryTable`) |
-| `ITaskGridServiceLocator` | `ITaskRuntime`, `@talxis/base-controls` | Recipe 8; `whenAvailable(key, cb)` → `observe` |
-| `ISavedQuery` | `IDatasetControlView` + `IDatasetControlViewDefinition<ITaskViewData>`, `@talxis/base-controls` | Recipe 1: `getViews`/`getView`; `isFlatListEnabled` → `data: { isFlatList }`, `sorting`/`filtering`/`quickFindColumns` → set on `provider` in `getView` |
-| `IFieldMapping` | `IFieldMapping`, `@talxis/base-controls` | same keys; adds optional `startDate`, `endDate`, `duration`, `percentComplete`; `stateCode` may be left out of `ITaskGridLoadResult.fieldMapping` (default `'statecode'`) |
-| `ITaskDataProvider` | `ITaskDataProvider`, `@talxis/base-controls` | changed: `getNativeColumns` → `getFieldMapping`, `getStrategy` → `getStore`, `openTaskItems` → `openTasks`, `isFlatListEnabled` → `taskRuntime.isFlatList()`, `createTask`/`moveTask` sync (return `IRecord \| null`), `fetchRawRecords` removed; prefer `taskRuntime.tasks.create/move/delete` |
+| `ITaskGridServiceLocator` | `ITaskRuntime`, `@talxis/frontend` | Recipe 8; `whenAvailable(key, cb)` → `observe` |
+| `ISavedQuery` | `IDatasetControlView` + `IDatasetControlViewDefinition<ITaskViewData>`, `@talxis/frontend` | Recipe 1: `getViews`/`getView`; `isFlatListEnabled` → `data: { isFlatList }`, `sorting`/`filtering`/`quickFindColumns` → set on `provider` in `getView` |
+| `IFieldMapping` | `IFieldMapping`, `@talxis/frontend` | same keys; adds optional `startDate`, `endDate`, `duration`, `percentComplete`; `stateCode` may be left out of `ITaskGridLoadResult.fieldMapping` (default `'statecode'`) |
+| `ITaskDataProvider` | `ITaskDataProvider`, `@talxis/frontend` | changed: `getNativeColumns` → `getFieldMapping`, `getStrategy` → `getStore`, `openTaskItems` → `openTasks`, `isFlatListEnabled` → `taskRuntime.isFlatList()`, `createTask`/`moveTask` sync (return `IRecord \| null`), `fetchRawRecords` removed; prefer `taskRuntime.tasks.create/move/delete` |
 | `IMemoryModules` | — | removed: `modules` prop, Recipe 3 |
-| `IMemoryTaskGridDescriptorInitializeResult` | `ITaskGridLoadResult`, `@talxis/base-controls` | Recipe 1 |
+| `IMemoryTaskGridDescriptorInitializeResult` | `ITaskGridLoadResult`, `@talxis/frontend` | Recipe 1 |
 | `ITaskGridFactoryParams` | — | removed: stores and module stores receive `taskRuntime` |
-| `ITaskGridDescriptor` | `ITaskGridLoadResult` (what `onLoad` returns), `@talxis/base-controls` | your descriptor class becomes an `onLoad` function: Recipe 1 |
+| `ITaskGridDescriptor` | `ITaskGridLoadResult` (what `onLoad` returns), `@talxis/frontend` | your descriptor class becomes an `onLoad` function: Recipe 1 |
 | `ITaskGridServiceMap` | — | removed: use `ITaskRuntime` (2.x `ITaskGridServiceMap` is the grid's services + `taskExpansion`, a different thing) |
-| `IDataverseTaskGridDescriptorParams` | `IDataverseTaskStoreParameters` + `ITaskGridLoadResult`, `@talxis/base-controls` | Recipe 2 |
-| `IRecordTree` | `IRecordTree`, `@talxis/base-controls` | same |
-| `ISavedQueryStrategy` | `ITaskGridViewsLoadResult` (`getViews`, `getView`, `setDefaultView?`), `@talxis/base-controls` | return them from `onLoad` |
+| `IDataverseTaskGridDescriptorParams` | `IDataverseTaskStoreParameters` + `ITaskGridLoadResult`, `@talxis/frontend` | Recipe 2 |
+| `IRecordTree` | `IRecordTree`, `@talxis/frontend` | same |
+| `ISavedQueryStrategy` | `ITaskGridViewsLoadResult` (`getViews`, `getView`, `setDefaultView?`), `@talxis/frontend` | return them from `onLoad` |
 | `ITaskGridParameters` | props and modules | see the flags table under Recipe 1 |
 | `DataverseTaskActions` | — | removed: extend `DataverseTaskStore`, override the method, call `super` |
-| `DataverseTaskStrategy` | `DataverseTaskStore`, `@talxis/base-controls` | Recipe 2 |
+| `DataverseTaskStrategy` | `DataverseTaskStore`, `@talxis/frontend` | Recipe 2 |
 | `IDataverseModules` | — | removed: Recipe 4 |
 | `IDataverseStrategyContext` | — | removed: entity name comes from the FetchXML; project → `taskRuntime.datasetControl.modules.find('project')`; host → `hostRecord` |
-| `IDataverseTaskGridDescriptorInitializeResult` | `IDataverseTaskStoreParameters` + `ITaskGridLoadResult`, `@talxis/base-controls` | Recipe 2 |
-| `IDataverseTaskStrategyParams` | `IDataverseTaskStoreParameters`, `@talxis/base-controls` | Recipe 2; per-operation hooks → subclass, Recipe 7 |
+| `IDataverseTaskGridDescriptorInitializeResult` | `IDataverseTaskStoreParameters` + `ITaskGridLoadResult`, `@talxis/frontend` | Recipe 2 |
+| `IDataverseTaskStrategyParams` | `IDataverseTaskStoreParameters`, `@talxis/frontend` | Recipe 2; per-operation hooks → subclass, Recipe 7 |
 | `IMemoryStrategyContext`, `IMemoryTaskStrategyContext` | — | removed: `onLoad` receives `taskRuntime` |
-| `IMemoryTaskStrategyParams` | `IMemoryTaskStoreParameters`, `@talxis/base-controls` | Recipe 7 |
-| `IRecordStructure` | `IRecordStructure`, `@talxis/base-controls` | `getAncestors`, `getSiblings` removed: `getAncestorIds(id)`, `getChildren(getParent(id)?.getRecordId())` |
-| `IRecordTreeView` | `IRecordTreeView`, `@talxis/base-controls` | `getPosition`, `isFlat` removed (`taskRuntime.isFlatList()`); `getPath(id)` added |
+| `IMemoryTaskStrategyParams` | `IMemoryTaskStoreParameters`, `@talxis/frontend` | Recipe 7 |
+| `IRecordStructure` | `IRecordStructure`, `@talxis/frontend` | `getAncestors`, `getSiblings` removed: `getAncestorIds(id)`, `getChildren(getParent(id)?.getRecordId())` |
+| `IRecordTreeView` | `IRecordTreeView`, `@talxis/frontend` | `getPosition`, `isFlat` removed (`taskRuntime.isFlatList()`); `getPath(id)` added |
 | `ISavedQueryDataProvider` | `datasetControl.viewSwitcher` / `taskRuntime.getView()` | removed |
-| `ITaskCreateParams` | `ITaskCreateParameters` (`{ parentRecord?, stackRank, data?, taskId? }`), `@talxis/base-controls` | rename; siblings gone, the rank is computed for you |
-| `ITaskMoveParams` | `ITaskMoveParameters` (`{ movingRecord, targetRecord, position, parentRecord?, stackRank }`), `@talxis/base-controls` | rename; a move is saved through `saveTask` |
+| `ITaskCreateParams` | `ITaskCreateParameters` (`{ parentRecord?, stackRank, data?, taskId? }`), `@talxis/frontend` | rename; siblings gone, the rank is computed for you |
+| `ITaskMoveParams` | `ITaskMoveParameters` (`{ movingRecord, targetRecord, position, parentRecord?, stackRank }`), `@talxis/frontend` | rename; a move is saved through `saveTask` |
 | `ITaskSiblingContext` | — | removed: `getRecordTree().structure.getNeighbours(id)` / `getChildren(parentId)` |
 | `MemoryTaskActions` | — | removed: extend `MemoryTaskStore`, call `super` (Recipe 7) |
-| `MemoryTaskStrategy` | `MemoryTaskStore`, `@talxis/base-controls` | Recipe 7 |
-| `useTaskDataProvider` | `useTaskRuntime().getProvider()`, `@talxis/base-controls` | rename |
-| `useTaskGridDatasetControl` | `useTaskRuntime()` (flags, `tasks`, `datasetControl`), `@talxis/base-controls` | rename |
-| `IDeleteTasksResult` | `IDeleteTasksResult`, `@talxis/base-controls` | same |
-| `IOpenDatasetItemsResult` | `IOpenTasksResult`, `@talxis/base-controls` | rename; no `updatedRecords`: changed rows come back through `store.synchronize()` |
-| `ITaskDataProviderStrategy` | `ITaskStore`, `@talxis/base-controls` | `onInitialize` → `load`, `onRecordSave` → `saveTask`, `onCreateTask` → `createTask` (returns `{ record }`), `onDeleteTasks` → `deleteTasks({ taskIds, tree })`, `onOpenDatasetItems` → `openTasks(taskIds)` + `openRelatedRecord(reference, columnName)`, `onGetRawRecords` → `synchronize?()`, `onGetRootTaskId` → `rootTaskId` in `ITaskGridLoadResult`, `onMoveTask` → none (saved by `saveTask`), `onIsRecordActive` → none (`stateCode == 0`) |
-| `useDatasetControl` | `useDatasetControl()` (`IDatasetControl`) or `useTaskRuntime()`, `@talxis/base-controls` | same name, returns the plain control |
+| `MemoryTaskStrategy` | `MemoryTaskStore`, `@talxis/frontend` | Recipe 7 |
+| `useTaskDataProvider` | `useTaskRuntime().getProvider()`, `@talxis/frontend` | rename |
+| `useTaskGridDatasetControl` | `useTaskRuntime()` (flags, `tasks`, `datasetControl`), `@talxis/frontend` | rename |
+| `IDeleteTasksResult` | `IDeleteTasksResult`, `@talxis/frontend` | same |
+| `IOpenDatasetItemsResult` | `IOpenTasksResult`, `@talxis/frontend` | rename; no `updatedRecords`: changed rows come back through `store.synchronize()` |
+| `ITaskDataProviderStrategy` | `ITaskStore`, `@talxis/frontend` | `onInitialize` → `load`, `onRecordSave` → `saveTask`, `onCreateTask` → `createTask` (returns `{ record }`), `onDeleteTasks` → `deleteTasks({ taskIds, tree })`, `onOpenDatasetItems` → `openTasks(taskIds)` + `openRelatedRecord(reference, columnName)`, `onGetRawRecords` → `synchronize?()`, `onGetRootTaskId` → `rootTaskId` in `ITaskGridLoadResult`, `onMoveTask` → none (saved by `saveTask`), `onIsRecordActive` → none (`stateCode == 0`) |
+| `useDatasetControl` | `useDatasetControl()` (`IDatasetControl`) or `useTaskRuntime()`, `@talxis/frontend` | same name, returns the plain control |
 | `IDeletedUserQueriesResult` | — | removed: a user queries store deletes through `createManageProvider()` |
-| `IEntityRecordReference` | `IDataverseHostRecord` (`{ entityName, id?, data? }`), `@talxis/base-controls` | as `hostRecord`; a project → `createDataverseProjectModule({ entityName, id })` |
-| `PATH_COLUMN_NAME` | `PATH_COLUMN_NAME`, `@talxis/base-controls` | same (`'path__virtual'`) |
-| `TASK_GRID_LABELS` | `TASK_GRID_LABELS`, `@talxis/base-controls` | now an `ILabelSet`, keys prefixed `'taskGrid.…'`: Recipe 8 |
+| `IEntityRecordReference` | `IDataverseHostRecord` (`{ entityName, id?, data? }`), `@talxis/frontend` | as `hostRecord`; a project → `createDataverseProjectModule({ entityName, id })` |
+| `PATH_COLUMN_NAME` | `PATH_COLUMN_NAME`, `@talxis/frontend` | same (`'path__virtual'`) |
+| `TASK_GRID_LABELS` | `TASK_GRID_LABELS`, `@talxis/frontend` | now an `ILabelSet`, keys prefixed `'taskGrid.…'`: Recipe 8 |
 | `ITaskGridLabels` | — | removed: labels are `Labels` keyed `'taskGrid.…'`; Recipe 8 |
-| Unused: `TaskDataProvider`, `RecordTree`, `IFailedRecord` | same names, `@talxis/base-controls` | same; the runtime builds the provider and tree, never construct them |
-| Unused: `ITaskDataProviderParameters` | `ITaskDataProviderParameters`, `@talxis/base-controls` | changed: `{ store, fieldMapping, rootTaskId?, hoursPerDay?, … }`; you pass these through `ITaskGridLoadResult` |
-| Unused: `ITaskDataProviderEventListener` | `ITaskDataProviderEvents`, `@talxis/base-controls` | `onAfterTasksCreated` → `onTasksCreated(records: IRecord[], parentId?)`, `onAfterTasksDeleted` → `onTasksDeleted(taskIds)`, `onAfterTaskMoved` → `onTaskMoved(ITaskMoveParameters)`, `onTaskDataUpdated` → `onTasksUpdated(records)`, `onRecordTreeUpdated` → `onTreeChanged()`, `onAfterDatasetItemsOpened` → `onEditorClosed(taskIds)`; `onBefore…` removed; `onError` → `taskRuntime.executor.events` `onExecuteFailed` |
-| Unused: `IMemoryTaskInitializeResult` | `ITaskLoadResult`, `@talxis/base-controls` | rename |
-| Unused: `IDataverseTaskInitializeResult` | `IDataverseTaskStoreParameters`, `@talxis/base-controls` | `fetchXml`, `editFormId`/`bulkEditFormId` → `form: { editId, bulkEditId }`, `rootTaskId` → load result; `createFormId`, `isCascadeDeleteEnabled`, `isDeletingTasksWithChildrenEnabled` removed (Recipe 2) |
-| Unused: `DataverseFormOperation`, `IFormParameters` | `DataverseTaskFormOperation` (`'edit' \| 'bulkEdit' \| 'open'`), `IDataverseTaskFormNavigation`, `@talxis/base-controls` | rename; hook → `form.getParameters(operation, defaults)` |
+| Unused: `TaskDataProvider`, `RecordTree`, `IFailedRecord` | same names, `@talxis/frontend` | same; the runtime builds the provider and tree, never construct them |
+| Unused: `ITaskDataProviderParameters` | `ITaskDataProviderParameters`, `@talxis/frontend` | changed: `{ store, fieldMapping, rootTaskId?, hoursPerDay?, … }`; you pass these through `ITaskGridLoadResult` |
+| Unused: `ITaskDataProviderEventListener` | `ITaskDataProviderEvents`, `@talxis/frontend` | `onAfterTasksCreated` → `onTasksCreated(records: IRecord[], parentId?)`, `onAfterTasksDeleted` → `onTasksDeleted(taskIds)`, `onAfterTaskMoved` → `onTaskMoved(ITaskMoveParameters)`, `onTaskDataUpdated` → `onTasksUpdated(records)`, `onRecordTreeUpdated` → `onTreeChanged()`, `onAfterDatasetItemsOpened` → `onEditorClosed(taskIds)`; `onBefore…` removed; `onError` → `taskRuntime.executor.events` `onExecuteFailed` |
+| Unused: `IMemoryTaskInitializeResult` | `ITaskLoadResult`, `@talxis/frontend` | rename |
+| Unused: `IDataverseTaskInitializeResult` | `IDataverseTaskStoreParameters`, `@talxis/frontend` | `fetchXml`, `editFormId`/`bulkEditFormId` → `form: { editId, bulkEditId }`, `rootTaskId` → load result; `createFormId`, `isCascadeDeleteEnabled`, `isDeletingTasksWithChildrenEnabled` removed (Recipe 2) |
+| Unused: `DataverseFormOperation`, `IFormParameters` | `DataverseTaskFormOperation` (`'edit' \| 'bulkEdit' \| 'open'`), `IDataverseTaskFormNavigation`, `@talxis/frontend` | rename; hook → `form.getParameters(operation, defaults)` |
 | Unused: `IMemoryTaskActivityParams`, `IMemoryTaskAvailableColumnsParams`, `IMemoryTaskAvailableRelatedColumnsParams`, `IMemoryTaskCreateParams`, `IMemoryTaskDeleteParams`, `IMemoryTaskMoveParams`, `IMemoryTaskOpenParams`, `IMemoryTaskSaveParams`, `IDataverseTaskActivityParams`, `IDataverseTaskAvailableColumnsParams`, `IDataverseTaskAvailableRelatedColumnsParams`, `IDataverseTaskCreateParams`, `IDataverseTaskDeleteParams`, `IDataverseTaskMoveParams`, `IDataverseTaskOpenParams`, `IDataverseTaskSaveParams`, `IDataverseNewTaskDefaultsParams`, `IDataverseTaskEntity` | — | removed: override the store method, Recipe 7 |
 | Unused: `IMemoryTaskGridDescriptorParams`, `IDataverseTaskStrategyContext`, `IDataverseUserQueriesParams`, `IDataverseCustomColumnsParams`, `IDataverseLookupManyParams`, `IDataverseLookupManyParameters`, `IMemoryLookupManyParameters`, `RecordInput` | — | removed with the descriptors: Recipes 1–4 |
-| Unused: `IDataverseFieldMapping` | `IFieldMapping`, `@talxis/base-controls` | `projectId` → `createDataverseProjectModule` fills the project lookup |
-| Unused: `LookupManyHandler`, `ILookupManyHandler`, `ILookupManyHandlerParameters`, `ICustomIntersection` | `IDataverseLookupManyColumn` (`navigationPropertyName`, `customIntersection`), `@talxis/base-controls` | removed: Recipe 4 |
+| Unused: `IDataverseFieldMapping` | `IFieldMapping`, `@talxis/frontend` | `projectId` → `createDataverseProjectModule` fills the project lookup |
+| Unused: `LookupManyHandler`, `ILookupManyHandler`, `ILookupManyHandlerParameters`, `ICustomIntersection` | `IDataverseLookupManyColumn` (`navigationPropertyName`, `customIntersection`), `@talxis/frontend` | removed: Recipe 4 |
 | Unused: `SavedQueryDataProvider`, `ISavedQueryDataProviderParameters`, `ISavedQueryMetadata`, `SavedQueryHook` | — | removed: views come from `getViews`/`getView` |
-| Unused: `TaskGridDatasetControl`, `TaskGridDatasetControlFactory`, `ITaskGridDatasetControl`, `ITaskGridDatasetControlEvents`, `ITaskGridDatasetControlParameters`, `ITaskGridState`, `ServiceLocator`, `ServicesContext`, `useServices`, `useTaskGridDescriptor`, `INativeColumns` | `ITaskRuntime` / `IDatasetControl<ITaskViewData>`, `@talxis/base-controls` | removed: `useTaskRuntime()`; `getFieldMapping()` + `PATH_COLUMN_NAME` |
-| Unused: `useTaskGridServices` | `useTaskRuntime`, `@talxis/base-controls` | the 2.x `useTaskGridServices` is the grid's service registry (`taskExpansion`, `gridApi`…), not the locator |
-| Unused: `useLocalizationService`, `useTaskGridLabels` | `useLabels(TASK_GRID_LABELS)`, `@talxis/base-controls` | rename |
+| Unused: `TaskGridDatasetControl`, `TaskGridDatasetControlFactory`, `ITaskGridDatasetControl`, `ITaskGridDatasetControlEvents`, `ITaskGridDatasetControlParameters`, `ITaskGridState`, `ServiceLocator`, `ServicesContext`, `useServices`, `useTaskGridDescriptor`, `INativeColumns` | `ITaskRuntime` / `IDatasetControl<ITaskViewData>`, `@talxis/frontend` | removed: `useTaskRuntime()`; `getFieldMapping()` + `PATH_COLUMN_NAME` |
+| Unused: `useTaskGridServices` | `useTaskRuntime`, `@talxis/frontend` | the 2.x `useTaskGridServices` is the grid's service registry (`taskExpansion`, `gridApi`…), not the locator |
+| Unused: `useLocalizationService`, `useTaskGridLabels` | `useLabels(TASK_GRID_LABELS)`, `@talxis/frontend` | rename |
 | Unused: `RootElementIdContext`, `useRootElementId`, `useTaskGridRootElementId` | — | removed |
-| Unused: `AgGridLicenseKeyContext`, `useAgGridLicenseKey` | `createLicenseModule({ key })` in `TaskGrid.Root` `modules`, `@talxis/base-controls` | removed |
+| Unused: `AgGridLicenseKeyContext`, `useAgGridLicenseKey` | `createLicenseModule({ key })` in `TaskGrid.Root` `modules`, `@talxis/frontend` | removed |
 | Unused: `ITaskGridComponents`, `TaskGridComponents`, `TaskGridComponentsContext`, `useTaskGridComponents`, `ITaskGridCellProps` | `components` of `TaskGrid.DatasetControl` (DatasetControl slots) and `TaskGrid.Root` (grid slots) | removed: cells through grid hooks/slots (`task-grid.md`, `grid.md`) |
-| Unused: `ITaskGridProps` | `ITaskGridProps`, `@talxis/base-controls` | same name, now the props of `TaskGrid.Root` (grid body); the old props split between `TaskGrid.DatasetControl` and `TaskGrid.Root` |
+| Unused: `ITaskGridProps` | `ITaskGridProps`, `@talxis/frontend` | same name, now the props of `TaskGrid.Root` (grid body); the old props split between `TaskGrid.DatasetControl` and `TaskGrid.Root` |
 | Unused: `ITaskGridModules` | — | removed: `modules: IDatasetControlModule[]` |
 
 ### Modules
 
 | 1.x | 2.x | Do |
 |---|---|---|
-| `createDependenciesModule` | `createDependenciesModule`, `@talxis/base-controls` | changed: `{ strategy, services }` → `{ createStore: taskRuntime => IDependenciesStore }`; or `createMemoryDependenciesModule` / `createDataverseDependenciesModule` / `createTalxisDependenciesModule`; goes in `TaskGrid.DatasetControl` `modules` (Recipe 3) |
-| `ITaskDependency` | `ITaskDependency`, `@talxis/base-controls` | same |
-| `MemoryUserQueryStrategy` | `createLocalStorageUserQueriesModule`, `@talxis/base-controls` | removed: no in-memory user views; Recipe 5 |
-| `createChecklistModule` | `createTaskChecklistModule`, `@talxis/base-controls` | rename; `{ strategy, services }` → `{ createStore }` (Recipe 7) |
-| `createUserQueryModule` | `createUserQueriesModule`, `@talxis/base-controls` | rename; DatasetControl module, Recipe 5 |
-| `IChecklistItem` | `ITaskChecklistItem` (rows of the memory module: `IMemoryTaskChecklistItem`, + `taskId`), `@talxis/base-controls` | rename; 2.x `IChecklist…` names belong to the standalone `Checklist` control |
-| `MemoryChecklistStrategy` | `createMemoryTaskChecklistModule({ items })`, `@talxis/base-controls` | Recipe 3; `Record<taskId, item[]>` → `MemoryTable` of rows with `taskId` |
-| `MemoryLookupManyDataProviderFactory` | `createMemoryLookupManyModule({ sources, values, columns })`, `@talxis/base-controls` | Recipe 3 |
-| `MemoryTaskDependencyStrategy` | `createMemoryDependenciesModule({ dependencies })`, `@talxis/base-controls` | Recipe 3 |
-| `MemoryTemplateDataProvider` | `createMemoryTemplatesModule({ tasks, templates })`, `@talxis/base-controls` | Recipe 3 |
+| `createDependenciesModule` | `createDependenciesModule`, `@talxis/frontend` | changed: `{ strategy, services }` → `{ createStore: taskRuntime => IDependenciesStore }`; or `createMemoryDependenciesModule` / `createDataverseDependenciesModule` / `createTalxisDependenciesModule`; goes in `TaskGrid.DatasetControl` `modules` (Recipe 3) |
+| `ITaskDependency` | `ITaskDependency`, `@talxis/frontend` | same |
+| `MemoryUserQueryStrategy` | `createLocalStorageUserQueriesModule`, `@talxis/frontend` | removed: no in-memory user views; Recipe 5 |
+| `createChecklistModule` | `createTaskChecklistModule`, `@talxis/frontend` | rename; `{ strategy, services }` → `{ createStore }` (Recipe 7) |
+| `createUserQueryModule` | `createUserQueriesModule`, `@talxis/frontend` | rename; DatasetControl module, Recipe 5 |
+| `IChecklistItem` | `ITaskChecklistItem` (rows of the memory module: `IMemoryTaskChecklistItem`, + `taskId`), `@talxis/frontend` | rename; 2.x `IChecklist…` names belong to the standalone `Checklist` control |
+| `MemoryChecklistStrategy` | `createMemoryTaskChecklistModule({ items })`, `@talxis/frontend` | Recipe 3; `Record<taskId, item[]>` → `MemoryTable` of rows with `taskId` |
+| `MemoryLookupManyDataProviderFactory` | `createMemoryLookupManyModule({ sources, values, columns })`, `@talxis/frontend` | Recipe 3 |
+| `MemoryTaskDependencyStrategy` | `createMemoryDependenciesModule({ dependencies })`, `@talxis/frontend` | Recipe 3 |
+| `MemoryTemplateDataProvider` | `createMemoryTemplatesModule({ tasks, templates })`, `@talxis/frontend` | Recipe 3 |
 | `createGridCustomizerModule` | — | removed: `TaskGrid.Root` `onSetup` hooks, Recipe 6 |
-| `createLookupManyModule` | `createLookupManyModule`, `@talxis/base-controls` | changed: `{ createDataProvider, services }` → `{ columns, createStore: taskRuntime => ILookupManyStore }`; store `loadValues`, `saveValue`, `createOptionsProvider` |
-| `createTemplateModule` | `createTemplatesModule`, `@talxis/base-controls` | rename; `{ provider }` → `{ createStore: taskRuntime => ITemplatesStore }` |
+| `createLookupManyModule` | `createLookupManyModule`, `@talxis/frontend` | changed: `{ createDataProvider, services }` → `{ columns, createStore: taskRuntime => ILookupManyStore }`; store `loadValues`, `saveValue`, `createOptionsProvider` |
+| `createTemplateModule` | `createTemplatesModule`, `@talxis/frontend` | rename; `{ provider }` → `{ createStore: taskRuntime => ITemplatesStore }` |
 | `IGridCustomizerStrategy` | — | removed: Recipe 6 |
-| `DataverseTaskDependencyStrategy` | `createDataverseDependenciesModule({ entityName, predecessorAttribute, successorAttribute, typeAttribute, dependencyTypeCodes })`, `@talxis/base-controls` | `primaryIdAttribute` and `services` dropped |
-| `IMemoryTemplateSource` | `MemoryTable<IMemoryTemplate>`, `@talxis/base-controls` | `{ records, children: { [templateId]: nodes } }` → rows `{ id, name, data?, children? }` |
-| `TalxisChecklistStrategy` | `createTalxisTaskChecklistModule()`, `@talxis/base-controls` | Recipe 4 (same `talxis_checklistjson`) |
-| `TalxisCustomColumnsStrategy` | `createTalxisCustomColumnsModule({ entityName, recordId?, navigationPropertyName?, definitionEntityName? })`, `@talxis/base-controls` | Recipe 4 |
-| `TalxisUserQueryStrategy` | `createTalxisUserQueriesModule({ entityName, recordId?, ownerId? })`, `@talxis/base-controls` | Recipe 5 |
-| `createCustomColumnsModule` | `createCustomColumnsModule`, `@talxis/base-controls` | changed: `{ strategy, services, enableCustomColumnCreation/Editing/Deletion }` → `{ createStore, enableCreation, enableEditing, enableDeletion }` |
-| `IGridCustomizer` | `IGrid` (from `TaskGrid.Root` `onSetup`), `@talxis/base-controls` | Recipe 6: `getGridApi` → `grid.services.observe('gridApi', …)`, `getTaskDataProvider` → `grid.provider`, `getDatasetControl` → `ITaskRuntime`, `registerExpressionDecorator` → `provider` `onRecordLoaded` + `record.expressions` |
-| `CHECKLIST_COLUMN_NAME` | `TASK_CHECKLIST_COLUMN_NAME`, `@talxis/base-controls` | rename (same `'checklist__virtual'`) |
-| `DataverseLookupManyDataProviderFactory` | `createDataverseLookupManyModule({ columns, hostRecord? })`, `@talxis/base-controls` | Recipe 4 |
-| `IChecklistModule` | `ITaskChecklistModule` (module) / `ITaskChecklist` (runtime object), `@talxis/base-controls` | rename |
-| `IChecklistStrategy` | `ITaskChecklistStore`, `@talxis/base-controls` | Recipe 7 |
-| `ICreateTasksFromTemplateParams` | `ITemplateTasksCreateParameters` (`{ templateId, parentRecord?, stackRank, taskId? }`), `@talxis/base-controls` | rename |
-| `ICustomColumnsModule` | `ICustomColumnsModule` (the module) / `ICustomColumns` (runtime object), `@talxis/base-controls` | same name, now the module definition; `provider` → `datasetControl.modules.get('customColumns')` |
-| `ICustomColumnsStrategy` | `ICustomColumnsStore`, `@talxis/base-controls` | Recipe 7 |
-| `IDependenciesModule` | `IDependenciesModule` (the module) / `IDependencies` (runtime object), `@talxis/base-controls` | same name, now the module definition |
-| `IDependenciesProvider` | `IDependencies`, `@talxis/base-controls` | `refresh` → `reload`; `getDependencyById`, `hasDependencies` removed; events → `onDependenciesChanged(taskIds)` |
+| `DataverseTaskDependencyStrategy` | `createDataverseDependenciesModule({ entityName, predecessorAttribute, successorAttribute, typeAttribute, dependencyTypeCodes })`, `@talxis/frontend` | `primaryIdAttribute` and `services` dropped |
+| `IMemoryTemplateSource` | `MemoryTable<IMemoryTemplate>`, `@talxis/frontend` | `{ records, children: { [templateId]: nodes } }` → rows `{ id, name, data?, children? }` |
+| `TalxisChecklistStrategy` | `createTalxisTaskChecklistModule()`, `@talxis/frontend` | Recipe 4 (same `talxis_checklistjson`) |
+| `TalxisCustomColumnsStrategy` | `createTalxisCustomColumnsModule({ entityName, recordId?, navigationPropertyName?, definitionEntityName? })`, `@talxis/frontend` | Recipe 4 |
+| `TalxisUserQueryStrategy` | `createTalxisUserQueriesModule({ entityName, recordId?, ownerId? })`, `@talxis/frontend` | Recipe 5 |
+| `createCustomColumnsModule` | `createCustomColumnsModule`, `@talxis/frontend` | changed: `{ strategy, services, enableCustomColumnCreation/Editing/Deletion }` → `{ createStore, enableCreation, enableEditing, enableDeletion }` |
+| `IGridCustomizer` | `IGrid` (from `TaskGrid.Root` `onSetup`), `@talxis/frontend` | Recipe 6: `getGridApi` → `grid.services.observe('gridApi', …)`, `getTaskDataProvider` → `grid.provider`, `getDatasetControl` → `ITaskRuntime`, `registerExpressionDecorator` → `provider` `onRecordLoaded` + `record.expressions` |
+| `CHECKLIST_COLUMN_NAME` | `TASK_CHECKLIST_COLUMN_NAME`, `@talxis/frontend` | rename (same `'checklist__virtual'`) |
+| `DataverseLookupManyDataProviderFactory` | `createDataverseLookupManyModule({ columns, hostRecord? })`, `@talxis/frontend` | Recipe 4 |
+| `IChecklistModule` | `ITaskChecklistModule` (module) / `ITaskChecklist` (runtime object), `@talxis/frontend` | rename |
+| `IChecklistStrategy` | `ITaskChecklistStore`, `@talxis/frontend` | Recipe 7 |
+| `ICreateTasksFromTemplateParams` | `ITemplateTasksCreateParameters` (`{ templateId, parentRecord?, stackRank, taskId? }`), `@talxis/frontend` | rename |
+| `ICustomColumnsModule` | `ICustomColumnsModule` (the module) / `ICustomColumns` (runtime object), `@talxis/frontend` | same name, now the module definition; `provider` → `datasetControl.modules.get('customColumns')` |
+| `ICustomColumnsStrategy` | `ICustomColumnsStore`, `@talxis/frontend` | Recipe 7 |
+| `IDependenciesModule` | `IDependenciesModule` (the module) / `IDependencies` (runtime object), `@talxis/frontend` | same name, now the module definition |
+| `IDependenciesProvider` | `IDependencies`, `@talxis/frontend` | `refresh` → `reload`; `getDependencyById`, `hasDependencies` removed; events → `onDependenciesChanged(taskIds)` |
 | `IGridCustomizerModule` | — | removed: Recipe 6 |
-| `ILookupManyModule` | `ILookupManyModule` (the module) / `ILookupMany` (runtime object), `@talxis/base-controls` | same name, now the module definition |
-| `ITemplateDataProvider` | `ITemplates` (runtime object) + `ITemplatesStore`, `@talxis/base-controls` | `createTasksFromTemplate(templateId, parentId?)`, `createTemplateFromTask(task)`; `templateEvents` removed |
-| `ITemplateModule` | `ITemplatesModule` / `ITemplates`, `@talxis/base-controls` | rename |
-| `IUserQueryModule` | `IUserQueriesModule` / `UserQueries` (runtime object), `@talxis/base-controls` | rename |
-| `IUserQueryStrategy` | `IUserQueriesStore`, `@talxis/base-controls` | Recipe 7 |
-| `PREDECESSORS_COLUMN_NAME`, `SUCCESSORS_COLUMN_NAME` | same, `@talxis/base-controls` | same values |
-| `TalxisTaskDependencyStrategy` | `createTalxisDependenciesModule()`, `@talxis/base-controls` | Recipe 4 |
+| `ILookupManyModule` | `ILookupManyModule` (the module) / `ILookupMany` (runtime object), `@talxis/frontend` | same name, now the module definition |
+| `ITemplateDataProvider` | `ITemplates` (runtime object) + `ITemplatesStore`, `@talxis/frontend` | `createTasksFromTemplate(templateId, parentId?)`, `createTemplateFromTask(task)`; `templateEvents` removed |
+| `ITemplateModule` | `ITemplatesModule` / `ITemplates`, `@talxis/frontend` | rename |
+| `IUserQueryModule` | `IUserQueriesModule` / `UserQueries` (runtime object), `@talxis/frontend` | rename |
+| `IUserQueryStrategy` | `IUserQueriesStore`, `@talxis/frontend` | Recipe 7 |
+| `PREDECESSORS_COLUMN_NAME`, `SUCCESSORS_COLUMN_NAME` | same, `@talxis/frontend` | same values |
+| `TalxisTaskDependencyStrategy` | `createTalxisDependenciesModule()`, `@talxis/frontend` | Recipe 4 |
 | `TemplateDataProviderBase` | — | removed: `ITemplatesStore.createTemplatesProvider()` returns any `IDataProvider` |
 | `applyColumn` | — | removed: list the column in `getView`'s `columns` (`{ name } & Partial<IColumn>`) |
-| `RecordSelector` | `TaskGrid.Templates.RecordSelector`, `@talxis/base-controls` | `provider` → `createProvider: () => IDataProvider`; `onRenderRecord` → `components.list.onRenderRecord` |
-| `ColDef` | `IGridColDef`, `@talxis/base-controls` (or AG Grid's `ColDef<IRecord>`) | rename |
-| Unused: `ChecklistProvider`, `IChecklistProvider`, `IChecklistProviderEvents`, `IChecklistProviderParameters` | `ITaskChecklist`, `ITaskChecklistParameters`, `@talxis/base-controls` | removed |
-| Unused: `ChecklistCellRenderer`, `IChecklistCellRendererProps`, `ChecklistComponents`, `IChecklistComponents` | `ITaskChecklistComponents` (`progress` slots), `@talxis/base-controls` | removed: pass `components` to the module factory |
-| Unused: `IChecklistModuleOptions`, `IMemoryChecklistStrategyParams`, `ITalxisChecklistStrategyParams` | `ITaskChecklistParameters`, `IMemoryTaskChecklistModuleParameters`, `ITalxisTaskChecklistModuleParameters`, `@talxis/base-controls` | rename |
-| Unused: `DependenciesProvider`, `IDependenciesProviderEvents`, `IDependenciesProviderParameters`, `IDependenciesModuleOptions` | `IDependencies`, `IDependenciesEvents`, `IDependenciesParameters`, `@talxis/base-controls` | rename |
-| Unused: `ITaskDependencyStrategy`, `IMemoryTaskDependencyStrategyParams`, `IDataverseTaskDependencyStrategyParams`, `ITalxisTaskDependencyStrategyParams` | `IDependenciesStore`, `IMemoryDependenciesModuleParameters`, `IDataverseDependenciesModuleParameters`, `ITalxisDependenciesModuleParameters`, `@talxis/base-controls` | rename; a store also needs `createDependency`/`updateDependency`/`deleteDependency` |
-| Unused: `DependenciesCellRenderer`, `IDependenciesCellRendererProps`, `DependenciesComponents` | `IDependenciesComponents` (`count` slots), `@talxis/base-controls` | removed |
-| Unused: `IDependenciesComponents` | `IDependenciesComponents`, `@talxis/base-controls` | changed: `onRenderCell` → `{ count?: { onRender, onRenderIcon, onRenderArrow, onRenderCount } }` |
-| Unused: `TaskDependencyType` | `TaskDependencyType`, `@talxis/base-controls` | same |
+| `RecordSelector` | `TaskGrid.Templates.RecordSelector`, `@talxis/frontend` | `provider` → `createProvider: () => IDataProvider`; `onRenderRecord` → `components.list.onRenderRecord` |
+| `ColDef` | `IGridColDef`, `@talxis/frontend` (or AG Grid's `ColDef<IRecord>`) | rename |
+| Unused: `ChecklistProvider`, `IChecklistProvider`, `IChecklistProviderEvents`, `IChecklistProviderParameters` | `ITaskChecklist`, `ITaskChecklistParameters`, `@talxis/frontend` | removed |
+| Unused: `ChecklistCellRenderer`, `IChecklistCellRendererProps`, `ChecklistComponents`, `IChecklistComponents` | `ITaskChecklistComponents` (`progress` slots), `@talxis/frontend` | removed: pass `components` to the module factory |
+| Unused: `IChecklistModuleOptions`, `IMemoryChecklistStrategyParams`, `ITalxisChecklistStrategyParams` | `ITaskChecklistParameters`, `IMemoryTaskChecklistModuleParameters`, `ITalxisTaskChecklistModuleParameters`, `@talxis/frontend` | rename |
+| Unused: `DependenciesProvider`, `IDependenciesProviderEvents`, `IDependenciesProviderParameters`, `IDependenciesModuleOptions` | `IDependencies`, `IDependenciesEvents`, `IDependenciesParameters`, `@talxis/frontend` | rename |
+| Unused: `ITaskDependencyStrategy`, `IMemoryTaskDependencyStrategyParams`, `IDataverseTaskDependencyStrategyParams`, `ITalxisTaskDependencyStrategyParams` | `IDependenciesStore`, `IMemoryDependenciesModuleParameters`, `IDataverseDependenciesModuleParameters`, `ITalxisDependenciesModuleParameters`, `@talxis/frontend` | rename; a store also needs `createDependency`/`updateDependency`/`deleteDependency` |
+| Unused: `DependenciesCellRenderer`, `IDependenciesCellRendererProps`, `DependenciesComponents` | `IDependenciesComponents` (`count` slots), `@talxis/frontend` | removed |
+| Unused: `IDependenciesComponents` | `IDependenciesComponents`, `@talxis/frontend` | changed: `onRenderCell` → `{ count?: { onRender, onRenderIcon, onRenderArrow, onRenderCount } }` |
+| Unused: `TaskDependencyType` | `TaskDependencyType`, `@talxis/frontend` | same |
 | Unused: `TaskDependencyDirection`, `refreshDependenciesOnTaskDeletion` | — | removed: the module reloads itself |
-| Unused: `CustomColumnsDataProvider`, `ICustomColumnsDataProvider`, `ICustomColumnsDataProviderEvents`, `ICustomColumnsDataProviderParameters`, `ICustomColumnsModuleOptions` | `ICustomColumns`, `ICustomColumnsParameters`, `@talxis/base-controls` | removed |
+| Unused: `CustomColumnsDataProvider`, `ICustomColumnsDataProvider`, `ICustomColumnsDataProviderEvents`, `ICustomColumnsDataProviderParameters`, `ICustomColumnsModuleOptions` | `ICustomColumns`, `ICustomColumnsParameters`, `@talxis/frontend` | removed |
 | Unused: `CustomColumnsComponents`, `ICustomColumnsComponents` | — | removed: the commands sit in `DatasetControl.EditColumns` |
-| Unused: `ITalxisCustomColumnsStrategy`, `ITalxisCustomColumnsStrategyParameters` | `TalxisCustomColumnsStore`, `ITalxisCustomColumnsModuleParameters`, `@talxis/base-controls` | rename |
+| Unused: `ITalxisCustomColumnsStrategy`, `ITalxisCustomColumnsStrategyParameters` | `TalxisCustomColumnsStore`, `ITalxisCustomColumnsModuleParameters`, `@talxis/frontend` | rename |
 | Unused: `ATTRIBUTE_DEFINITION_ENTITY_NAME`, `ATTRIBUTE_VALUE_ENTITY_NAME` | — | removed: `definitionEntityName` parameter |
-| Unused: `LookupManyModuleComponents`, `ILookupManyModuleComponents`, `ILookupManyModuleOptions`, `IMemoryLookupManyFactoryParams`, `ILookupManyDataProviderParameters` | `ILookupManyComponents` (`cell`, `editor`, `editorPopup`, `filter`), `ILookupManyParameters`, `IMemoryLookupManyModuleParameters`, `ILookupManyOptionsParameters`, `@talxis/base-controls` | rename |
+| Unused: `LookupManyModuleComponents`, `ILookupManyModuleComponents`, `ILookupManyModuleOptions`, `IMemoryLookupManyFactoryParams`, `ILookupManyDataProviderParameters` | `ILookupManyComponents` (`cell`, `editor`, `editorPopup`, `filter`), `ILookupManyParameters`, `IMemoryLookupManyModuleParameters`, `ILookupManyOptionsParameters`, `@talxis/frontend` | rename |
 | Unused: `DataverseTemplateDataProvider` | — | removed: no Dataverse templates store; implement `ITemplatesStore` |
-| Unused: `TemplateComponents`, `ITemplateComponents`, `ITemplateSelectorProps`, `ITemplateModuleOptions`, `ITemplateDataProviderEvents`, `ITemplateDataProviderParams`, `TemplateDataProviderConstructor`, `IMemoryTemplateDataProviderParams`, `IMemoryTaskTemplateNode`, `IRecordSelectorProps` | `ITemplatesComponents` (`selector`, `list`), `ITemplatesParameters`, `IMemoryTemplatesModuleParameters`, `IMemoryTemplateTask`, `React.ComponentProps<typeof TaskGrid.Templates.RecordSelector>`, `@talxis/base-controls` | removed or renamed as listed |
-| Unused: `UserQueryDataProvider`, `IUserQueryDataProvider`, `IUserQueryDataProviderEvents`, `IUserQueryDataProviderParameters`, `ICreateUserQueryParams` | `UserQueries` (`datasetControl.modules.get('userQueries')`), `@talxis/base-controls` | removed |
-| Unused: `IUserQueryModuleOptions`, `IMemoryUserQueryStrategyParams`, `ITalxisUserQueryStrategyParameters` | `IUserQueriesModuleParameters`, `ILocalStorageUserQueriesModuleParameters`, `ITalxisUserQueriesModuleParameters`, `@talxis/base-controls` | `enableQueryManager` → `enableManageViews`, `enableSaveAsNewQuery` → `enableSaveAsNewView`, `enableSaveQueryChanges` → `enableSaveChanges` |
-| Unused: `UserQueryComponents`, `IUserQueryComponents`, `IUserQueryDialogProps` | `IUserQueriesComponents`, `@talxis/base-controls` | removed: `DatasetControl.UserQueries` slots (`dataset-control.md`) |
+| Unused: `TemplateComponents`, `ITemplateComponents`, `ITemplateSelectorProps`, `ITemplateModuleOptions`, `ITemplateDataProviderEvents`, `ITemplateDataProviderParams`, `TemplateDataProviderConstructor`, `IMemoryTemplateDataProviderParams`, `IMemoryTaskTemplateNode`, `IRecordSelectorProps` | `ITemplatesComponents` (`selector`, `list`), `ITemplatesParameters`, `IMemoryTemplatesModuleParameters`, `IMemoryTemplateTask`, `React.ComponentProps<typeof TaskGrid.Templates.RecordSelector>`, `@talxis/frontend` | removed or renamed as listed |
+| Unused: `UserQueryDataProvider`, `IUserQueryDataProvider`, `IUserQueryDataProviderEvents`, `IUserQueryDataProviderParameters`, `ICreateUserQueryParams` | `UserQueries` (`datasetControl.modules.get('userQueries')`), `@talxis/frontend` | removed |
+| Unused: `IUserQueryModuleOptions`, `IMemoryUserQueryStrategyParams`, `ITalxisUserQueryStrategyParameters` | `IUserQueriesModuleParameters`, `ILocalStorageUserQueriesModuleParameters`, `ITalxisUserQueriesModuleParameters`, `@talxis/frontend` | `enableQueryManager` → `enableManageViews`, `enableSaveAsNewQuery` → `enableSaveAsNewView`, `enableSaveQueryChanges` → `enableSaveChanges` |
+| Unused: `UserQueryComponents`, `IUserQueryComponents`, `IUserQueryDialogProps` | `IUserQueriesComponents`, `@talxis/frontend` | removed: `DatasetControl.UserQueries` slots (`dataset-control.md`) |
 | Unused: `GridCustomizer`, `IGridCustomizerModuleOptions`, `IGridCustomizerParameters`, `RowClassRules` | `grid.rows.addRowClass(className, rule)` | removed: Recipe 6 |
 | Unused: `GridApi` | `grid.services` `'gridApi'` (AG Grid's `GridApi<IRecord>`) | removed |
-| Unused: `ADD_TASK_COLUMN_NAME` | `TASK_COMMANDS_COLUMN_KEY`, `@talxis/base-controls` | rename (`'taskCommands__virtual'`) |
+| Unused: `ADD_TASK_COLUMN_NAME` | `TASK_COMMANDS_COLUMN_KEY`, `@talxis/frontend` | rename (`'taskCommands__virtual'`) |
 
 ### Intermediate branch (`@talxis/base-controls/gantt`, TaskRuntime) names
 
-`ITaskRuntime`, `ITaskViewData`, `ITaskGridLoadResult`, `IDataverseHostRecord`, `DataverseTaskStore`, `IDataverseTaskStoreParameters`, `IDataverseTaskFormParameters`, `ITaskCreateParameters`, `ITaskCreateResult`, `ITasksCreateResult`, `ITaskChanges`, `ITaskLoadResult`, `ITemplate`, `ITemplatesStore`, `ITemplateTasksCreateParameters`, `TEMPLATES_LABELS`, `TASK_GRID_PRIORITY`, `ITaskGridGridModule`, `createTaskDraggingModule`, `createTaskEditingModule`, `createTemplatesModule`, `createProjectModule`, `IProjectModule`, `IProjectStore`, `IProjectData`, `createTalxisCustomColumnsModule`, `createTalxisDependenciesModule`, `createTalxisTaskChecklistModule`, `createDataverseLookupManyModule`, `IDataverseLookupManyColumn` and every `/gantt` name (`TaskGantt`, `IGantt`, `IGanttModule`, `GanttTaskHook`, `GanttTaskClassHook`, `IMarker`, `IMarkersModule`, `useTaskTooltip`, `create{Library,BarDragging,TaskDrawing,TaskSelection,TaskTooltip,Links,Markers,NonWorkingDays}Module`): same name, import from `@talxis/base-controls`. Others:
+`ITaskRuntime`, `ITaskViewData`, `ITaskGridLoadResult`, `IDataverseHostRecord`, `DataverseTaskStore`, `IDataverseTaskStoreParameters`, `IDataverseTaskFormParameters`, `ITaskCreateParameters`, `ITaskCreateResult`, `ITasksCreateResult`, `ITaskChanges`, `ITaskLoadResult`, `ITemplate`, `ITemplatesStore`, `ITemplateTasksCreateParameters`, `TEMPLATES_LABELS`, `TASK_GRID_PRIORITY`, `ITaskGridGridModule`, `createTaskDraggingModule`, `createTaskEditingModule`, `createTemplatesModule`, `createProjectModule`, `IProjectModule`, `IProjectStore`, `IProjectData`, `createTalxisCustomColumnsModule`, `createTalxisDependenciesModule`, `createTalxisTaskChecklistModule`, `createDataverseLookupManyModule`, `IDataverseLookupManyColumn` and every `/gantt` name (`TaskGantt`, `IGantt`, `IGanttModule`, `GanttTaskHook`, `GanttTaskClassHook`, `IMarker`, `IMarkersModule`, `useTaskTooltip`, `create{Library,BarDragging,TaskDrawing,TaskSelection,TaskTooltip,Links,Markers,NonWorkingDays}Module`): same name, import from `@talxis/frontend`. Others:
 
 | Intermediate | 2.x | Do |
 |---|---|---|
 | `TaskDatasetControl` (`.Ribbon`, `.Settings`, `.PageSizeSwitcher`) | `TaskGrid.DatasetControl` (same parts) | rename; `.PageSizeSwitcher` shows the task count as plain text, without page sizes |
 | `TaskTooltip.Callout/.Header/.FieldList/.Progress/.DateRange` | `TaskGantt.TaskTooltip.*` | rename; `TaskTooltip.Body`/`.Footer` → `TaskGantt.TaskTooltip.Ui.Body`/`.Footer` |
-| `declare module '@talxis/base-controls/gantt'` | `declare module '@talxis/base-controls'` | augment `IGanttModuleMap` there |
+| `declare module '@talxis/base-controls/gantt'` | `declare module '@talxis/frontend'` | augment `IGanttModuleMap` there |
 | `ITaskGridView` (`{ id, name, resolve(provider) }`) | `IDatasetControlView` + `getView(viewId, provider)` | move `resolve` into `getView` |
 | `ITaskStrategyDeps` | — | removed: stores get `taskRuntime` |
 | `ICreateTaskParameters`, `IMoveTaskParameters` | `ITaskCreateParameters`, `ITaskMoveParameters` | rename |

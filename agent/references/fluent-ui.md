@@ -1,6 +1,6 @@
 # Fluent UI
 
-base-controls draws records: lists, grids, forms, task plans, maps, checklists. Everything around them, such as the app's navigation, its header, page layout, headings, tabs, buttons that are not about records, empty states and messages, comes from Fluent UI v8 (`@fluentui/react`), the design system the controls are drawn in. Build that part from Fluent components and follow Fluent's design rules, so the app looks like one product with the controls inside it. The one exception is the app's navigation, which uses Fluent UI v9's `NavDrawer` (`@fluentui/react-components`).
+The library draws records: lists, grids, forms, task plans, maps, checklists. Everything around them, such as the app's navigation, its header, page layout, headings, tabs, buttons that are not about records, empty states and messages, comes from Fluent UI v8 (`@fluentui/react`), the design system the controls are drawn in. Build that part from Fluent components and follow Fluent's design rules, so the app looks like one product with the controls inside it. The one exception is the app's navigation, which uses Fluent UI v9's `NavDrawer` (`@fluentui/react-components`).
 
 ## An app shell
 
@@ -11,7 +11,7 @@ import React from 'react'
 import { mergeStyleSets, Text } from '@fluentui/react'
 import { BrandVariants, createDarkTheme, createLightTheme, FluentProvider, NavDrawer, NavDrawerBody, NavItem, Theme } from '@fluentui/react-components'
 import { Money20Regular, TaskListLtr20Regular } from '@fluentui/react-icons'
-import { getTextColorForBackground, IRibbonCommand, ITheme, mixColors, Ribbon, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { getTextColorForBackground, IRibbonCommand, ITheme, mixColors, Ribbon, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/frontend'
 
 const BRAND_STEPS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
 
@@ -86,7 +86,7 @@ A control with `height='100%'` is as tall as the box around it, so every box fro
 //index.html: <style>html, body, #root { height: 100%; margin: 0; }</style>
 import ReactDOM from 'react-dom'
 import { mergeStyles } from '@fluentui/react'
-import { App } from '@talxis/base-controls'
+import { App } from '@talxis/frontend'
 
 //App's className goes on the div it paints, which becomes a flex column of the window's height
 const APP_CLASS = mergeStyles({ height: '100%', display: 'flex', flexDirection: 'column' })
@@ -107,16 +107,16 @@ Below `App`, each box hands its height on:
 | The app needs | Use |
 |---|---|
 | Navigation between the app's areas | Fluent v9's `NavDrawer` with `NavItem`s (`NavSectionHeader` for groups, `NavCategory` for a nested level) in a `FluentProvider` with the app's theme, as in the shell above, also a placeholder until the library's app shell; with two to four areas and little room, a v8 `Pivot` with `headersOnly` above the page |
-| The app's top bar | A `ThemeProvider` in the brand colour with the logo and the app's name on the left and base-controls' `Ribbon` (`align='end'`) of app-wide actions on the right, as in the shell above; a placeholder until the library has an app shell control |
+| The app's top bar | A `ThemeProvider` in the brand colour with the logo and the app's name on the left and the library's `Ribbon` (`align='end'`) of app-wide actions on the right, as in the shell above; a placeholder until the library has an app shell control |
 | A path back up a drill-down | Fluent `Breadcrumb` |
 | Tabs inside one page | Fluent `Pivot` |
 | Page and section layout | Fluent `Stack` with `tokens` (`childrenGap`, `padding`); CSS grid through `mergeStyleSets` for a shell |
 | Titles and text on a page of your own | Fluent `Text` with its `variant`; `Separator` between sections. A list page has no title of its own |
 | A button not tied to records | Fluent `PrimaryButton`, `DefaultButton`, `IconButton`, `ActionButton` |
 | A message about the whole page | Fluent `MessageBar`; messages about a list or form go to the control's `Notifications` |
-| Waiting | base-controls' `Spinner`; a control shows its own loading |
-| A side panel or a dialog | base-controls' `Panel`, `Dialog`, with a control inside |
-| A menu, tooltip, callout or picker | base-controls' `ContextualMenu`, `TooltipHost`, `Callout`, `ComboBox`, `DatePicker`, `TimePicker`, `TagPicker`; `useSurfaceMenuProps(menuProps)` for a Fluent button's `menuProps` |
+| Waiting | the library's `Spinner`; a control shows its own loading |
+| A side panel or a dialog | the library's `Panel`, `Dialog`, with a control inside |
+| A menu, tooltip, callout or picker | the library's `ContextualMenu`, `TooltipHost`, `Callout`, `ComboBox`, `DatePicker`, `TimePicker`, `TagPicker`; `useSurfaceMenuProps(menuProps)` for a Fluent button's `menuProps` |
 | People | Fluent `Persona`, `Facepile` |
 | Nothing to show yet | A centred `Stack` with a `Text` and one `PrimaryButton` that creates the first item |
 
@@ -124,7 +124,7 @@ Records, values and record actions stay with the controls (`SKILL.md`, "Build wi
 
 ## Fluent's design rules
 
-- **Colours** come from the theme: `useTheme()` from `@talxis/base-controls`, then `theme.semanticColors` (`bodyText`, `bodyDivider`, `bodyBackground`, `errorText`, …) and `theme.palette`. Never a hex value in your styles; `getTintColors` gives status colours (`theming.md`).
+- **Colours** come from the theme: `useTheme()` from `@talxis/frontend`, then `theme.semanticColors` (`bodyText`, `bodyDivider`, `bodyBackground`, `errorText`, …) and `theme.palette`. Never a hex value in your styles; `getTintColors` gives status colours (`theming.md`).
 - **Spacing** is on a 4px grid: 4, 8, 12, 16, 20, 24, 32, 48. Use `Stack` tokens for the gaps between items.
 - **A list page has no padding.** When a page shows a `DatasetControl` (a grid, a task plan, a map, a checklist), its box fills the content area edge to edge: the control draws its own header, spacing and borders. Padding around content is for pages of text, cards or a form of your own.
 - **A list page has no title or description above it.** The control's header already names what is shown: its view picker ("Open orders") is the page's title, and the navigation shows where the user is. Describe a view in its name, not in a line of text over the list.
@@ -147,6 +147,6 @@ Records, values and record actions stay with the controls (`SKILL.md`, "Build wi
 - **A control that collapses or grows the page**: a box between `App` and the control has no height or no `minHeight: 0`. Walk up from the control and fix the first one.
 - **Summary tiles above a list** (totals, counts, income and expenses) computed by hand go stale when the user filters, and duplicate the grid. Use the grid's totals row and grouping (`grid.md`).
 - **Raw `<button>`, `<input>`, `<select>` or `<table>`** miss the theme, focus and keyboard behaviour. Use the Fluent component, or the control that covers it.
-- **A Fluent `Panel`, `Dialog`, `Callout` or `ContextualMenu`** does not draw in the app theme. Use base-controls' version, which takes the same props.
-- **`useTheme` from `@fluentui/react`** does not follow the app theme. Import `useTheme` from `@talxis/base-controls`.
+- **A Fluent `Panel`, `Dialog`, `Callout` or `ContextualMenu`** does not draw in the app theme. Use the library's version, which takes the same props.
+- **`useTheme` from `@fluentui/react`** does not follow the app theme. Import `useTheme` from `@talxis/frontend`.
 - **`initializeIcons()`** is already called by `App`; do not call it yourself.

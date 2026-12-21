@@ -23,7 +23,7 @@ jobs:
           node-version: 24
       - name: Read the version npm serves as latest
         id: npm
-        run: echo "latest=$(npm view @talxis/base-controls dist-tags.latest 2>/dev/null)" >> "$GITHUB_OUTPUT"
+        run: echo "latest=$(npm view @talxis/frontend dist-tags.latest 2>/dev/null)" >> "$GITHUB_OUTPUT"
       - name: Resolve version and npm dist-tag
         id: resolve
         run: node ./scripts/resolve-release.mjs
@@ -71,8 +71,7 @@ jobs:
       - run: npm run build
       - run: npm publish --tag "$DIST_TAG"
       # The app it creates depends on the library version it carries itself
-      # Temporary name for the beta; the package names change with the full v2 release
-      - name: Publish create-base-controls
+      - name: Publish @talxis/create-frontend
         working-directory: ./create
         run: |
           npm version --no-git-tag-version "$VERSION"

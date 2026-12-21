@@ -39,26 +39,43 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
                 padding: '16px 12px 48px',
             },
         },
-        points: {
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, max-content)',
-            gap: '8px 48px',
-            '@media (max-width: 760px)': {
-                gridTemplateColumns: 'minmax(0, 1fr)',
-            },
-            width: '100%',
-            margin: '0 0 8px',
-            padding: 0,
-            listStyle: 'none',
-        },
-        point: {
+        hero: {
             display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            ...theme.fonts.medium,
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: 16,
         },
-        pointIcon: {
+        heading: {
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+        },
+        packageName: {
+            fontFamily: MONOSPACE,
+            fontSize: 14,
+            fontWeight: 600,
             color: theme.palette.themePrimary,
+        },
+        heroTitle: {
+            margin: 0,
+            ...theme.fonts.xxLarge,
+            lineHeight: '1.25',
+            fontWeight: 600,
+            '@media (max-width: 640px)': {
+                ...theme.fonts.xLarge,
+            },
+        },
+        heroText: {
+            ...theme.fonts.large,
+            fontWeight: 400,
+            lineHeight: '1.55',
+            color: theme.semanticColors.bodyText,
+        },
+        heroActions: {
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 12,
+            marginTop: 8,
         },
         install: {
             display: 'flex',
@@ -69,7 +86,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             padding: '0 0 0 12px',
             borderRadius: theme.effects.roundedCorner4,
             border: `1px solid ${theme.semanticColors.bodyDivider}`,
-            background: theme.semanticColors.bodyBackground,
+            background: theme.palette.neutralLighterAlt,
         },
         installText: {
             overflowX: 'auto',
@@ -80,7 +97,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         prompt: {
             marginRight: 8,
             userSelect: 'none',
-            color: theme.semanticColors.bodyText,
+            color: theme.palette.neutralSecondary,
         },
         start: {
             ...tile,

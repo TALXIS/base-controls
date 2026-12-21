@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
+import { Grid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/frontend'
 import { createOrdersProvider } from './orders'
 
 const loadOrders = async (): Promise<IDatasetControlStore> => {

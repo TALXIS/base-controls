@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack, Text, useTheme } from '@fluentui/react'
-import { Form, Duration, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, usePcfContext } from '@talxis/frontend'
 
 const GridExample = () => {
     const context = usePcfContext()

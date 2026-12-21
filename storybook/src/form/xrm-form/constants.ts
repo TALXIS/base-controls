@@ -1,5 +1,5 @@
-import { BaseControls } from "@talxis/base-controls"
-import { DataTypes, IColumn } from "@talxis/base-controls/data"
+import { BaseControls } from "@talxis/frontend"
+import { DataTypes, IColumn } from "@talxis/frontend/data"
 import type { IDropdownOption } from "@fluentui/react"
 
 export const CONTROL_CLASSIDS = {

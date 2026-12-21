@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
+import { Card, RuntimeHost, usePcfContext, useRuntime } from '@talxis/frontend'
 import { ActivityItem, Icon, Stack, Toggle } from '@fluentui/react'
 import { trackingService } from './tracking'
 import { ParcelRuntime } from './ParcelRuntime'

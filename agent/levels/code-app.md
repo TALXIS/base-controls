@@ -12,4 +12,4 @@ What differs is the data. A code app reaches Dataverse and its connectors throug
 
 ## Coming from 1.x
 
-Nothing to migrate: code apps came after base-controls 1.x.
+Nothing to migrate: code apps came after `@talxis/base-controls` 1.x.

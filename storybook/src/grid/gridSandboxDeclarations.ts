@@ -67,14 +67,14 @@ declare const mergeStyleSets: typeof import('@fluentui/react').mergeStyleSets;
 declare const MessageBar: typeof import('@fluentui/react').MessageBar;
 declare const MessageBarButton: typeof import('@fluentui/react').MessageBarButton;
 declare const MessageBarType: typeof import('@fluentui/react').MessageBarType;
-declare const Panel: typeof import('@talxis/base-controls').Panel;
+declare const Panel: typeof import('@talxis/frontend').Panel;
 declare const PanelType: typeof import('@fluentui/react').PanelType;
 declare const PrimaryButton: typeof import('@fluentui/react').PrimaryButton;
 declare const ProgressIndicator: typeof import('@fluentui/react').ProgressIndicator;
 declare const SearchBox: typeof import('@fluentui/react').SearchBox;
 declare const Separator: typeof import('@fluentui/react').Separator;
 declare const Slider: typeof import('@fluentui/react').Slider;
-declare const Spinner: typeof import('@talxis/base-controls').Spinner;
+declare const Spinner: typeof import('@talxis/frontend').Spinner;
 declare const Stack: typeof import('@fluentui/react').Stack;
 /** Registers Fluent's icon font; a new window, such as an isolated frame, needs it once. */
 declare const initializeIcons: typeof import('@fluentui/react').initializeIcons;
@@ -980,7 +980,7 @@ declare const AppThemeProvider: (props: IThemeProviderProps & React.RefAttribute
 
 /** The theme of the nearest provider above; throws outside an AppThemeProvider. */
 declare const useTheme: () => ITheme;
-/** A Fluent button's menu as a Base Controls surface, drawn in the app theme. */
+/** A Fluent button's menu as a library surface, drawn in the app theme. */
 declare function useSurfaceMenuProps<TMenu extends IContextualMenuProps | undefined>(menuProps: TMenu): TMenu;
 
 /** Fluent's callout, drawn in the application theme. */
@@ -2212,7 +2212,7 @@ declare function usePcfContext(): IPcfContext;
 declare function useDataProvider(): IDataProvider;
 /** The provider of the DatasetControl around, drawing the component again on each of the events. */
 declare function useDataProviderEvents(events: (keyof IDataProviderEventListeners)[]): IDataProvider;
-declare const useEventEmitter: typeof import('@talxis/base-controls').useEventEmitter;
+declare const useEventEmitter: typeof import('@talxis/frontend').useEventEmitter;
 /** Keeps state by id in a plain dictionary, written in place. */
 declare class StateStore implements IStateStore {
     constructor(parameters?: { state?: IStateDictionary });
@@ -2229,16 +2229,16 @@ declare function useStateStore(): IStateStore;
 declare function useControlStateStore(stateKey: string | undefined): IStateStore;
 
 /** The form field the component sits in, or the one named. */
-declare const useField: typeof import('@talxis/base-controls').useField;
-/** Draws the Base Controls field for a data type, from PCF-style bindings. */
-declare const NestedControlRenderer: (props: Omit<React.ComponentProps<typeof import('@talxis/base-controls').NestedControlRenderer>, 'context'> & { context: IPcfContext }) => JSX.Element;
-/** Picks the Base Controls field for a column's data type. */
-declare const BaseControls: typeof import('@talxis/base-controls').BaseControls;
+declare const useField: typeof import('@talxis/frontend').useField;
+/** Draws the library's field control for a data type, from PCF-style bindings. */
+declare const NestedControlRenderer: (props: Omit<React.ComponentProps<typeof import('@talxis/frontend').NestedControlRenderer>, 'context'> & { context: IPcfContext }) => JSX.Element;
+/** Picks the library's field control for a column's data type. */
+declare const BaseControls: typeof import('@talxis/frontend').BaseControls;
 /** The FormV2 the component is inside of. */
-declare const useFormV2: typeof import('@talxis/base-controls').useFormV2;
-type IForm = import('@talxis/base-controls').IForm;
+declare const useFormV2: typeof import('@talxis/frontend').useFormV2;
+type IForm = import('@talxis/frontend').IForm;
 /** A record held in memory, for a form that has no data provider of its own. */
-declare const createMemoryRecord: typeof import('@talxis/base-controls').createMemoryRecord;
+declare const createMemoryRecord: typeof import('@talxis/frontend').createMemoryRecord;
 
 declare const FluentProvider: typeof import('@fluentui/react-components').FluentProvider;
 declare const webLightTheme: typeof import('@fluentui/react-components').webLightTheme;
@@ -3672,14 +3672,14 @@ interface IRibbonProps {
         commandBar?: Partial<IRibbonUiCommandBarComponents>;
         /** The shimmer that stands in for the commands until the first load finishes. */
         shimmer?: Partial<IRibbonUiShimmerComponents>;
-    } & Partial<Omit<import('@talxis/base-controls').IRuntimeHostComponents, 'placeholder'>>;
+    } & Partial<Omit<import('@talxis/frontend').IRuntimeHostComponents, 'placeholder'>>;
 }
 
 /** Replacements for the ribbon's slots, and for the pieces inside it by name. */
 type IRibbonComponents = NonNullable<IRibbonProps['components']>;
 
 /** One mount's status, error and events; a runtime owns one, and the host drives it. */
-declare const RuntimeLifecycle: typeof import('@talxis/base-controls').RuntimeLifecycle;
+declare const RuntimeLifecycle: typeof import('@talxis/frontend').RuntimeLifecycle;
 /** What a runtime is built on: its lifecycle, loading, executor, notifications and modules. */
 declare abstract class Runtime<TModuleMap extends object = {}, THost = IRuntime> implements IRuntime {
     readonly lifecycle: IRuntimeLifecycle;
@@ -3699,7 +3699,7 @@ declare abstract class Runtime<TModuleMap extends object = {}, THost = IRuntime>
 /** Creates a part once and provides it on owner while the calling component is mounted. */
 declare function useProvidePart<TMap extends object, TName extends keyof TMap, TPart extends TMap[TName]>(owner: { readonly parts: IServiceRegistry<TMap> }, name: TName, create: () => TPart): TPart;
 /** The runtime of the nearest RuntimeHost; for the control's own mount component only. */
-declare const useRuntime: typeof import('@talxis/base-controls').useRuntime;
+declare const useRuntime: typeof import('@talxis/frontend').useRuntime;
 
 /** Subscribing to an emitter's events, without dispatching them. */
 type IEventSubscriber<T> = {
@@ -5329,39 +5329,39 @@ declare const createTalxisCustomColumnsModule: (parameters: { entityName: string
 /** The project module for a project record in Dataverse. */
 declare const createDataverseProjectModule: (parameters: { entityName: string; id: string; startDateColumn?: string; endDateColumn?: string; columns?: string[] }) => IProjectModule;
 
-declare const ThemeContext: typeof import('@talxis/base-controls').ThemeContext;
-declare const Dialog: typeof import('@talxis/base-controls').Dialog;
+declare const ThemeContext: typeof import('@talxis/frontend').ThemeContext;
+declare const Dialog: typeof import('@talxis/frontend').Dialog;
 declare module '@fluentui/react';
 declare const Dataset: typeof import('@talxis/client-libraries').Dataset;
-type IMapViewRequest = import('@talxis/base-controls').IMapViewRequest;
-type IViewportEvents = import('@talxis/base-controls').IViewportEvents;
-declare const useMap: typeof import('@talxis/base-controls').useMap;
-declare const useMapModule: typeof import('@talxis/base-controls').useMapModule;
-declare const useMapRecords: typeof import('@talxis/base-controls').useMapRecords;
-declare const useMapRecord: typeof import('@talxis/base-controls').useMapRecord;
-type IGoogleMapsProps = import('@talxis/base-controls').IGoogleMapsProps;
-type ILeafletProps = import('@talxis/base-controls').ILeafletProps;
-type IMapModule<TName extends keyof import('@talxis/base-controls').IMapModuleMap = keyof import('@talxis/base-controls').IMapModuleMap> = import('@talxis/base-controls').IMapModule<TName>;
-type IMapProps = import('@talxis/base-controls').IMapProps;
-type IMapLibrary = import('@talxis/base-controls').IMapLibrary;
-type IMap = import('@talxis/base-controls').IMap;
-type IMapPoint = import('@talxis/base-controls').IMapPoint;
-type IMapBounds = import('@talxis/base-controls').IMapBounds;
-type IMapFieldMapping = import('@talxis/base-controls').IMapFieldMapping;
-type IMapComponents = import('@talxis/base-controls').IMapComponents;
-type ILeafletComponents = import('@talxis/base-controls').ILeafletComponents;
-type IGoogleMapsComponents = import('@talxis/base-controls').IGoogleMapsComponents;
-type ILeaflet = import('@talxis/base-controls').ILeaflet;
-type IGoogleMaps = import('@talxis/base-controls').IGoogleMaps;
-type ICardHeaderPartsComponents = import('@talxis/base-controls').ICardHeaderPartsComponents;
-type IFieldValueComponents = import('@talxis/base-controls').IFieldValueComponents;
+type IMapViewRequest = import('@talxis/frontend').IMapViewRequest;
+type IViewportEvents = import('@talxis/frontend').IViewportEvents;
+declare const useMap: typeof import('@talxis/frontend').useMap;
+declare const useMapModule: typeof import('@talxis/frontend').useMapModule;
+declare const useMapRecords: typeof import('@talxis/frontend').useMapRecords;
+declare const useMapRecord: typeof import('@talxis/frontend').useMapRecord;
+type IGoogleMapsProps = import('@talxis/frontend').IGoogleMapsProps;
+type ILeafletProps = import('@talxis/frontend').ILeafletProps;
+type IMapModule<TName extends keyof import('@talxis/frontend').IMapModuleMap = keyof import('@talxis/frontend').IMapModuleMap> = import('@talxis/frontend').IMapModule<TName>;
+type IMapProps = import('@talxis/frontend').IMapProps;
+type IMapLibrary = import('@talxis/frontend').IMapLibrary;
+type IMap = import('@talxis/frontend').IMap;
+type IMapPoint = import('@talxis/frontend').IMapPoint;
+type IMapBounds = import('@talxis/frontend').IMapBounds;
+type IMapFieldMapping = import('@talxis/frontend').IMapFieldMapping;
+type IMapComponents = import('@talxis/frontend').IMapComponents;
+type ILeafletComponents = import('@talxis/frontend').ILeafletComponents;
+type IGoogleMapsComponents = import('@talxis/frontend').IGoogleMapsComponents;
+type ILeaflet = import('@talxis/frontend').ILeaflet;
+type IGoogleMaps = import('@talxis/frontend').IGoogleMaps;
+type ICardHeaderPartsComponents = import('@talxis/frontend').ICardHeaderPartsComponents;
+type IFieldValueComponents = import('@talxis/frontend').IFieldValueComponents;
 declare module 'react-leaflet';
 declare module 'dayjs';
-type IXrmFormContext = import('@talxis/base-controls').IXrmFormContext;
-declare const useForm: typeof import('@talxis/base-controls').useForm;
-declare const useValidationSummary: typeof import('@talxis/base-controls').useValidationSummary;
-type IFormApi = import('@talxis/base-controls').IFormApi;
-type IControlRenderProps = import('@talxis/base-controls').IControlRenderProps;
+type IXrmFormContext = import('@talxis/frontend').IXrmFormContext;
+declare const useForm: typeof import('@talxis/frontend').useForm;
+declare const useValidationSummary: typeof import('@talxis/frontend').useValidationSummary;
+type IFormApi = import('@talxis/frontend').IFormApi;
+type IControlRenderProps = import('@talxis/frontend').IControlRenderProps;
 /** A column in the list, with what it offers to do. */
 interface IEditColumnsListColumn {
     /** The column itself. */
@@ -12220,5 +12220,5 @@ declare const NotificationCard: { Root: (props: INotificationCardProps) => JSX.E
 declare const NotificationMessageBar: { Root: (props: INotificationMessageBarProps) => JSX.Element | null } & INotificationMessageBarParts;
 `
 
-/** What only `import { … } from '@talxis/base-controls'` reaches, never a global. */
+/** What only `import { … } from '@talxis/frontend'` reaches, never a global. */
 export const gridSandboxImportOnlyDeclarations = `const Map: { Root: (props: IMapProps) => JSX.Element } & IMapParts;`

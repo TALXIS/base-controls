@@ -40,7 +40,7 @@ import { NOTIFICATION_MESSAGE_BAR_LABELS_SV } from '@ui/notifications/message-ba
 import { PCF_REACT_ENTRY_LABELS_SV } from '@pcf/entries/base/labels/sv';
 import type { Labels } from '..';
 
-/** The Swedish strings of every base-controls component. */
+/** The Swedish strings of every @talxis/frontend component. */
 export const SWEDISH_LABELS: Labels = {
     ...CHECKLIST_LABELS_SV,
     ...EDIT_COLUMNS_LABELS_SV,

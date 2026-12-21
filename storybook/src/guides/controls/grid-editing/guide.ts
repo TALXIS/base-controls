@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Editing and validation',
     lead: 'Every cell edits with the field of its type, and hooks decide what may change and what is valid.',
     iconName: 'Edit',
-    imports: "import { Grid, createEditingModule, IGrid } from '@talxis/base-controls'",
+    imports: "import { Grid, createEditingModule, IGrid } from '@talxis/frontend'",
     knowledge: ['grid', 'extension-model', 'data-providers'],
     usedIn: ['Sales pipeline', 'Store openings'],
     sections: [

@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
-import { Grid, createSortingModule, DatasetControl, StateProvider } from '@talxis/base-controls'
+import { Grid, createSortingModule, DatasetControl, StateProvider } from '@talxis/frontend'
 import { createEmployeesProvider } from './employees'
 
 const GridExample = () => {

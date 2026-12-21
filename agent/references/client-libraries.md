@@ -1,6 +1,6 @@
 # Client libraries: the data layer
 
-`@talxis/client-libraries` is the data layer under every control, installed with the package and imported through `@talxis/base-controls/data`. It holds:
+`@talxis/client-libraries` is the data layer under every control, installed with the package and imported through `@talxis/frontend/data`. It holds:
 
 | Part | What it is | Reference |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Formatting and parsing | `IFormatting`: every value written and read in the user's culture | below |
 | Helpers | `EventEmitter`, `Operators`, `Type`, `Sanitizer`, `createFormatting`, `getValueType`, … | below |
 
-`@talxis/base-controls` is the UI layer: its controls draw a provider and its records and never own data. A change to
+`@talxis/frontend` is the UI layer: its controls draw a provider and its records and never own data. A change to
 what the data is, how it loads or saves, or how a value is written goes into the provider, the record, the column or
 the formatting, not into a control.
 
@@ -23,10 +23,10 @@ yours. Never write your own formatting: no `Intl.NumberFormat`, `toLocaleString`
 
 | Where you are | Get it with |
 |---|---|
-| A React component inside `App` (anything inside the app) | `const { formatting } = usePcfContext()` from `@talxis/base-controls` |
+| A React component inside `App` (anything inside the app) | `const { formatting } = usePcfContext()` from `@talxis/frontend` |
 | A record's own value, the way the grid and form show it | `record.getFormattedValue('amount')` |
 | A data provider (in `onLoad`, a hook, a module) | `provider.getFormatting()` |
-| Outside React and providers (a script, a test) | `createFormatting({ formatInfoCultureName: 'cs-CZ', locale: 'cs-CZ' })` from `@talxis/base-controls/data`; `createPcfFormatting({ lcid: 1029, formatInfoCultureName: 'cs-CZ' })` (en-US when left out) or `createPcfContext({ userSettings })` for a whole context, from `@talxis/base-controls` |
+| Outside React and providers (a script, a test) | `createFormatting({ formatInfoCultureName: 'cs-CZ', locale: 'cs-CZ' })` from `@talxis/frontend/data`; `createPcfFormatting({ lcid: 1029, formatInfoCultureName: 'cs-CZ' })` (en-US when left out) or `createPcfContext({ userSettings })` for a whole context, from `@talxis/frontend` |
 
 `usePcfContext()` throws outside `App` (or a `PcfContextProvider`). Pass `usePcfContext().formatting` as `formatting` to a
 `MemoryDataProvider` or `FetchXmlDataProvider` so its records format in the same culture as the rest of the app
@@ -88,13 +88,13 @@ a column, `getValueType(column, currencySymbol?)` builds the type from its `data
 
 Between what the user sees and what Dataverse stores: `fromServerDate('2023-10-15T07:30:00Z', behavior)` → a `Date`,
 `toServerDate(date, { behavior, dateOnly })` → a string, `getDateTimeBehavior(metadata)`; `DateTimeBehavior` is
-`UserLocal` (`1`), `DateOnly` (`2`), `TimeZoneIndependent` (`3`). All from `@talxis/base-controls/data`.
+`UserLocal` (`1`), `DateOnly` (`2`), `TimeZoneIndependent` (`3`). All from `@talxis/frontend/data`.
 
 ## Recipes
 
 **To show an amount, a date or a percentage in your own UI** (a card, a summary, a chart label, a tooltip):
 ```tsx
-import { Field, usePcfContext } from '@talxis/base-controls'
+import { Field, usePcfContext } from '@talxis/frontend'
 
 const Summary = (props: { total: number; due: Date; done: number }) => {
     const { formatting } = usePcfContext()

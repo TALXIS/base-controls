@@ -1,5 +1,5 @@
-import { createMemoryRecord, Form } from '@talxis/base-controls'
-import { DataTypes } from '@talxis/base-controls/data'
+import { createMemoryRecord, Form } from '@talxis/frontend'
+import { DataTypes } from '@talxis/frontend/data'
 
 const contact = createMemoryRecord({
     columns: [

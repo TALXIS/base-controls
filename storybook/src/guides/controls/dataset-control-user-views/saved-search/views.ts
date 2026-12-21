@@ -1,5 +1,5 @@
-import { IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/base-controls'
-import { IDataProvider, Operators, Type } from '@talxis/base-controls/data'
+import { IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/frontend'
+import { IDataProvider, Operators, Type } from '@talxis/frontend/data'
 
 const ENGINEERING = 2
 

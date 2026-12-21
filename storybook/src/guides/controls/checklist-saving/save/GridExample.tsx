@@ -1,6 +1,6 @@
 import React from 'react'
 import { MessageBar, Stack } from '@fluentui/react'
-import { Checklist, createEditingModule, DatasetControl, IChecklistFieldMapping, sortChecklistProvider } from '@talxis/base-controls'
+import { Checklist, createEditingModule, DatasetControl, IChecklistFieldMapping, sortChecklistProvider } from '@talxis/frontend'
 import { createItemsProvider } from './items'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }

@@ -1,5 +1,5 @@
-import { createMemoryRecord } from '@talxis/base-controls'
-import { DataTypes } from '@talxis/base-controls/data'
+import { createMemoryRecord } from '@talxis/frontend'
+import { DataTypes } from '@talxis/frontend/data'
 
 //RequiredLevel 2 makes the column required wherever it is edited
 export const contact = createMemoryRecord({

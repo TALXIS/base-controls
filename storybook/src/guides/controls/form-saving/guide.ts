@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Saving your way',
     lead: 'Save every change as it happens, or stop a save to ask the user first.',
     iconName: 'Save',
-    imports: "import { Dialog, Form, useForm } from '@talxis/base-controls'",
+    imports: "import { Dialog, Form, useForm } from '@talxis/frontend'",
     knowledge: ['form'],
     sections: [
         {

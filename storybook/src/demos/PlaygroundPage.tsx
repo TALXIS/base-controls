@@ -19,8 +19,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
 })
 
-const BLANK_CODE = `import { Grid, createEditingModule, createSortingModule, DatasetControl } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+const BLANK_CODE = `import { Grid, createEditingModule, createSortingModule, DatasetControl } from '@talxis/frontend'
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data'
 
 //three contacts in memory; ask the assistant to turn them into anything
 const createProvider = () => new MemoryDataProvider({
@@ -66,7 +66,7 @@ export const PlaygroundPage = (props: IPlaygroundPageProps) => {
     const starter = props.demos.find(demo => demo.id === starterId)
 
     return <div className={styles.root}>
-        <PageHeader title='Playground' iconName='TestBeaker' lead='Describe an app, or write it. It runs right here.'>
+        <PageHeader title='Playground' lead='Describe an app, or write it. It runs right here.'>
             <Dropdown
                 className={styles.starter}
                 label='Start from'

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { IRawRecord } from '@talxis/base-controls/data'
+import { IRawRecord } from '@talxis/frontend/data'
 import { LexoRank } from 'lexorank'
 import { PEOPLE, personRef, TAGS, tagRef, teamRefs } from './memoryLookupManyData'
 import { ENTITY_NAME, PARENT_ID_COL, PRIMARY_ID, STACK_RANK_COL, STATE_CODE_COL } from './memoryTaskData'

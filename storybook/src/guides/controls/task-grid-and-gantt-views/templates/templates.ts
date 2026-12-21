@@ -1,4 +1,4 @@
-import type { IMemoryTemplate } from '@talxis/base-controls'
+import type { IMemoryTemplate } from '@talxis/frontend'
 
 export const TEMPLATES: IMemoryTemplate[] = [
     {

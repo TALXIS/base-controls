@@ -1,6 +1,6 @@
 import React from 'react'
-import { IGridModule, IGridProps } from '@talxis/base-controls'
-import { IDataProvider, IRecord } from '@talxis/base-controls/data'
+import { IGridModule, IGridProps } from '@talxis/frontend'
+import { IDataProvider, IRecord } from '@talxis/frontend/data'
 import { AT_A_GLANCE } from './atAGlance'
 import { CLOSING_DEALS } from './closingDeals'
 import { PIPELINE_REVIEW, useStageGrouping } from './pipelineReview'

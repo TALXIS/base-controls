@@ -1,6 +1,6 @@
 import React from 'react'
 import { Slider, Stack, Text } from '@fluentui/react'
-import { IRibbonCommand, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 const GridExample = () => {
     const [lastRun, setLastRun] = React.useState('Nothing yet')

@@ -1,4 +1,4 @@
-import { createCellRangeSelectionModule, createClipboardModule, createEditingModule, IGridModule } from '@talxis/base-controls'
+import { createCellRangeSelectionModule, createClipboardModule, createEditingModule, IGridModule } from '@talxis/frontend'
 import type { IFeature } from './features'
 
 //a little roomier than Excel's 20 pixels

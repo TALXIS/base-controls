@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton } from '@fluentui/react'
-import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createCellRangeSelectionModule, createClipboardModule, createEditingModule, DatasetControl } from '@talxis/frontend'
 import { createProductsProvider } from './products'
 
 const SUPPLIER_UPDATE = [

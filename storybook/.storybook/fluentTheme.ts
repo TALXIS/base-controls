@@ -1,5 +1,5 @@
 import { create, getPreferredColorScheme } from 'storybook/theming';
-import type { IThemeColors } from '@talxis/base-controls';
+import type { IThemeColors } from '@talxis/frontend';
 
 export type IColorScheme = 'light' | 'dark';
 
@@ -32,7 +32,7 @@ const createFluentTheme = (scheme: IColorScheme) => {
   const palette = PALETTES[scheme];
   return create({
     base: scheme,
-    brandTitle: '<span style="display: flex; align-items: center; gap: 10px"><img src="logo.png" alt="" width="24" height="24" />Base Controls</span>',
+    brandTitle: '<span style="display: flex; align-items: center; gap: 10px"><img src="logo.png" alt="" width="24" height="24" />@talxis/frontend</span>',
     brandUrl: 'https://github.com/TALXIS/base-controls',
     colorPrimary: palette.primary,
     colorSecondary: palette.primary,

@@ -1,5 +1,5 @@
-import type { ICustomColumnRow, ICustomColumnValuesRow } from '@talxis/base-controls'
-import { DatasetConstants } from '@talxis/base-controls/data'
+import type { ICustomColumnRow, ICustomColumnValuesRow } from '@talxis/frontend'
+import { DatasetConstants } from '@talxis/frontend/data'
 
 //a custom column's full name ends with the suffix
 export const BUDGET = 'budget' + DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX

@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Fields that work together',
     lead: 'Fields that react to each other, fill in from your code and warn in your words.',
     iconName: 'Flow',
-    imports: "import { Form, IFormApi, useField } from '@talxis/base-controls'",
+    imports: "import { Form, IFormApi, useField } from '@talxis/frontend'",
     knowledge: ['form'],
     usedIn: ['Account form'],
     sections: [

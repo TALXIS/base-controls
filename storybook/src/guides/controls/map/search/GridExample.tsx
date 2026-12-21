@@ -1,6 +1,6 @@
 import React from 'react'
-import { Map, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/base-controls'
-import { IDataProvider, Operators, Type } from '@talxis/base-controls/data'
+import { Map, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore } from '@talxis/frontend'
+import { IDataProvider, Operators, Type } from '@talxis/frontend/data'
 import { createOfficesProvider, REGIONS } from './offices'
 import { OfficeCount } from './OfficeCount'
 

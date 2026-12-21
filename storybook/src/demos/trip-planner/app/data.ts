@@ -1,4 +1,4 @@
-import { DataTypes, GetDataEvent, IRetrievedData, MemoryDataProvider } from '@talxis/base-controls/data'
+import { DataTypes, GetDataEvent, IRetrievedData, MemoryDataProvider } from '@talxis/frontend/data'
 
 //the columns a pin's position is read from
 export const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }

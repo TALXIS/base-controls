@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, Decimal, PcfContextProvider, TextField, usePcfContext } from '@talxis/base-controls'
+import { Form, Decimal, PcfContextProvider, TextField, usePcfContext } from '@talxis/frontend'
 
 const CULTURES = [
     { name: 'English (US)', culture: 'en-US', lcid: 1033 },

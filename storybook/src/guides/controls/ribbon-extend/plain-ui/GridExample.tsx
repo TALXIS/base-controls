@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { IUiCommand, Ribbon } from '@talxis/base-controls'
+import { IUiCommand, Ribbon } from '@talxis/frontend'
 
 type Alignment = 'left' | 'center' | 'right'
 

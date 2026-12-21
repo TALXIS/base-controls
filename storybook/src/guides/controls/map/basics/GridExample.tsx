@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, DatasetControl } from '@talxis/base-controls'
+import { Map, DatasetControl } from '@talxis/frontend'
 import { loadCities } from './cities'
 
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }

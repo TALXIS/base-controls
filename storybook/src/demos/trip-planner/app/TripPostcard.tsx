@@ -1,4 +1,4 @@
-import { ILeafletComponents, Map, Field, useMapRecords, usePcfContext } from '@talxis/base-controls'
+import { ILeafletComponents, Map, Field, useMapRecords, usePcfContext } from '@talxis/frontend'
 import { Link } from '@fluentui/react'
 import { TRIP_PINS, useCapital } from './TripPin'
 

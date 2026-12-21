@@ -1,5 +1,5 @@
-import { Map, DatasetControl, useTheme } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+import { Map, DatasetControl, useTheme } from '@talxis/frontend'
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data'
 
 const STORES = [
     { storeid: 'prague', name: 'Prague', lat: 50.0755, lng: 14.4378 },

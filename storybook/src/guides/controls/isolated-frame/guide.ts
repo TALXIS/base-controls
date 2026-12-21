@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     title: 'Isolated frame',
     lead: 'Runs a control in a frame of its own, so the CSS of the page around it cannot reach it.',
     iconName: 'Shield',
-    imports: "import { createIsolatedComponent } from '@talxis/base-controls'",
+    imports: "import { createIsolatedComponent } from '@talxis/frontend'",
     knowledge: ['state-and-layout', 'dataset-control', 'grid'],
     sections: [
         {

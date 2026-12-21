@@ -1,6 +1,6 @@
 import React from 'react'
 import { TextField } from '@fluentui/react'
-import { Grid, createCellRangeSelectionModule, createClipboardModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createCellRangeSelectionModule, createClipboardModule, DatasetControl } from '@talxis/frontend'
 import { createSalesProvider } from './sales'
 
 const PasteBox = () => {

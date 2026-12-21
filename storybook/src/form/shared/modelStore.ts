@@ -1,4 +1,4 @@
-import type { IColumn } from "@talxis/base-controls/data"
+import type { IColumn } from "@talxis/frontend/data"
 import { initialModelColumns } from "./modelDefinition"
 
 export interface IModelStore {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createRowSelectionModule, createSortingModule, DatasetControl, Form, IRibbonCommand } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, createSortingModule, DatasetControl, Form, IRibbonCommand } from '@talxis/frontend'
 import { Stack } from '@fluentui/react'
 import { krakow, loadStores } from './stores'
 

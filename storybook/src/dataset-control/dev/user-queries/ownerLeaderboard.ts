@@ -2,7 +2,7 @@ import type { IGridExampleFile } from '../../../grid/GridLivePreview'
 
 export const OWNER_LEADERBOARD_FILE: IGridExampleFile = {
     name: 'OwnerLeaderboard.tsx',
-    code: `import { usePcfContext } from '@talxis/base-controls'
+    code: `import { usePcfContext } from '@talxis/frontend'
 import { DealCard, OwnerAvatar, useDeals } from './dealParts'
 
 const WON = 4

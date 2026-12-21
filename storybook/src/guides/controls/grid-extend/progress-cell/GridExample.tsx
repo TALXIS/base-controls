@@ -1,5 +1,5 @@
 import React from 'react'
-import { createEditingModule, DatasetControl, Grid, IGrid } from '@talxis/base-controls'
+import { createEditingModule, DatasetControl, Grid, IGrid } from '@talxis/frontend'
 import { ProgressCell } from './ProgressCell'
 import { createProjectsProvider } from './projects'
 

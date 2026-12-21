@@ -1,10 +1,10 @@
 import React from 'react'
-import { Grid, createLocalStorageUserQueriesModule, createSortingModule, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, createLocalStorageUserQueriesModule, createSortingModule, DatasetControl, IDatasetControl, IDatasetControlViewsStore } from '@talxis/frontend'
 import { createEmployeesProvider } from './employees'
 import { getView, VIEWS } from './views'
 
 //names what each view keeps besides its columns
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IUserQuerySavedValueMap {
         filtering: ComponentFramework.PropertyHelper.DataSetApi.FilterExpression | null
         sorting: ComponentFramework.PropertyHelper.DataSetApi.SortStatus[]

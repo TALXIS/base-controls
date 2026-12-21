@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form } from '@talxis/base-controls'
+import { Form } from '@talxis/frontend'
 import { Text } from '@fluentui/react'
 import { account } from './account'
 import { StarRating } from './StarRating'

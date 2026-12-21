@@ -1,6 +1,6 @@
 import React from 'react'
-import { Grid, createFilteringModule, createSortingModule, DatasetControl, IDatasetControlStore } from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/base-controls/data'
+import { Grid, createFilteringModule, createSortingModule, DatasetControl, IDatasetControlStore } from '@talxis/frontend'
+import { Operators, Type } from '@talxis/frontend/data'
 import { createInvoicesProvider } from './invoices'
 
 const PAID = 3

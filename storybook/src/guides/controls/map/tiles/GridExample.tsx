@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, DatasetControl, useTheme } from '@talxis/base-controls'
+import { Map, DatasetControl, useTheme } from '@talxis/frontend'
 import { ChoiceGroup, IChoiceGroupOption } from '@fluentui/react'
 import { loadCities } from './cities'
 

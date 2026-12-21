@@ -43,10 +43,10 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 ### How example code runs
 
 - The entry file is `GridExample.tsx` and defines `const GridExample`. Other files are imported by relative path.
-- Code may import `@talxis/base-controls`, `@talxis/base-controls/data`,
+- Code may import `@talxis/frontend`, `@talxis/frontend/data`,
   `@fluentui/react` and the few other packages `GridLivePreview` maps. Data types and providers come from
-  `@talxis/base-controls/data`, never `@talxis/client-libraries`.
-- `TaskGantt` and the Gantt modules are exported from the root `@talxis/base-controls`; there is no `…/gantt`
+  `@talxis/frontend/data`, never `@talxis/client-libraries`.
+- `TaskGantt` and the Gantt modules are exported from the root `@talxis/frontend`; there is no `…/gantt`
   entry.
 - Every story is wrapped in `App` with the light or dark theme. A guide example that shows how to start an app
   wraps itself in `App` too, because that is the setup consumers should copy.
@@ -161,14 +161,14 @@ the panel as the last step. The sweep reports anything else as `left-open`.
 | `agent/SKILL.md` | The entry point: the levels, what to use for what, the customisation ladder, the rules, the reference index. |
 | `agent/levels/<level>.md` | One per level (React app, code app, PCF, client script): what exists there, the path, which references, pitfalls. |
 | `agent/references/<topic>.md` | One area each: imports, minimal usage, API, extension points, recipes, pitfalls. |
-| `scripts/install-agent.mjs` | `npx base-controls-agent`: copies the skill into a project and points `AGENTS.md` at it. |
+| `scripts/install-agent.mjs` | `npx talxis-frontend-agent`: copies the skill into a project and points `AGENTS.md` at it. |
 
 - Every name in a reference is real: an export, prop, slot, hook point, module, runtime getter or service in
   `src/`.
 - What a runtime builds or is given is a getter on it (`grid.columns`, `control.store`, `gantt.zooming`); only
   what arrives later (`gridApi`, the Gantt's `chart`) or what a module provides is a service. Follow the
   Vocabulary in `CLAUDE.md`.
-- Typecheck every code block. Map `@talxis/base-controls` to `src/index.ts` in a scratch tsconfig.
+- Typecheck every code block. Map `@talxis/frontend` to `src/index.ts` in a scratch tsconfig.
 - When `src/` changes a public API, update the reference that covers it in the same change.
 - A new reference file goes into the index table in `SKILL.md`. `npm --prefix storybook run check:docs` checks both ways.
 - A pitfall you hit while writing a demo belongs in the reference for that area.

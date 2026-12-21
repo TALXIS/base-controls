@@ -1,4 +1,4 @@
-import { CZECH_LABELS, HUNGARIAN_LABELS, POLISH_LABELS, SWEDISH_LABELS } from '@talxis/base-controls'
+import { CZECH_LABELS, HUNGARIAN_LABELS, POLISH_LABELS, SWEDISH_LABELS } from '@talxis/frontend'
 
 export interface ILanguage {
     key: 'en' | 'cs' | 'pl' | 'hu' | 'sv'

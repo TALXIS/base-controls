@@ -2,7 +2,7 @@ import React from 'react'
 import { DefaultButton } from '@fluentui/react'
 import {
     Grid, createRowSelectionModule, DatasetControl, IRibbonCommand, PcfContextProvider,
-} from '@talxis/base-controls'
+} from '@talxis/frontend'
 import { loadDeals } from '../dealViews'
 
 export interface ILayoutDatasetControlProps {

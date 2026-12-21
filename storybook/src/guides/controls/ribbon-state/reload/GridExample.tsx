@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { IRibbon, IRibbonCommand, Ribbon } from '@talxis/base-controls'
+import { IRibbon, IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 type InvoiceStatus = 'Draft' | 'Sent' | 'Paid'
 

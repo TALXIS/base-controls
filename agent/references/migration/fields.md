@@ -60,7 +60,7 @@
 ```
 ```tsx
 //2.x, under PcfApp (core.md Recipe 1)
-import { LabelsProvider, Lookup, usePcfContext } from '@talxis/base-controls'
+import { LabelsProvider, Lookup, usePcfContext } from '@talxis/frontend'
 
 const context = usePcfContext()
 <LabelsProvider labels={{ 'lookup.placeholder': 'Find a tag' }}>
@@ -80,7 +80,7 @@ return <TextField context={{ ...props.context, fluentDesignLanguage: fdl }} para
 ```
 ```tsx
 //2.x
-import { TextField, ThemeProvider, usePcfContext, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { TextField, ThemeProvider, usePcfContext, useTheme, useThemeBuilder } from '@talxis/frontend'
 
 const context = usePcfContext()
 const theme = useThemeBuilder({ theme: useTheme() }, { edit: { key: 'focus-primary', edit: theme => {

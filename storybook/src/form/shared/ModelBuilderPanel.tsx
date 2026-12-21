@@ -14,11 +14,11 @@ import {
     useTheme,
     mergeStyleSets,
 } from "@fluentui/react"
-import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/base-controls/data"
+import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/frontend/data"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Grid, createRowSelectionModule, DatasetControl, IRibbonCommand, IUiCommand, Panel, Ribbon } from "@talxis/base-controls"
-import { usePcfContext } from "@talxis/base-controls"
-import { createMemoryRecord, Form, useField } from "@talxis/base-controls"
+import { Grid, createRowSelectionModule, DatasetControl, IRibbonCommand, IUiCommand, Panel, Ribbon } from "@talxis/frontend"
+import { usePcfContext } from "@talxis/frontend"
+import { createMemoryRecord, Form, useField } from "@talxis/frontend"
 import { IModelOption, TSupportedModelDataType, createModelColumn, getModelTypeDefinition, modelTypeDefinitions } from "./modelDefinition"
 import { parseModelColumns, serializeModelColumns } from "./modelStore"
 import { baseEditorOptions, useMonacoTheme } from "./monacoEditor"

@@ -92,15 +92,15 @@ const config: StorybookConfig = {
     config.resolve.alias = [
       ...(Array.isArray(config.resolve.alias) ? config.resolve.alias : []),
       {
-        find: /^@talxis\/base-controls$/,
+        find: /^@talxis\/frontend$/,
         replacement: path.resolve(storybookDir, '../../src/index.ts'),
       },
       {
-        find: /^@talxis\/base-controls\/data$/,
+        find: /^@talxis\/frontend\/data$/,
         replacement: path.resolve(storybookDir, '../../src/data/client-libraries/index.ts'),
       },
       {
-        find: /^@talxis\/base-controls\/(.*)$/,
+        find: /^@talxis\/frontend\/(.*)$/,
         replacement: path.resolve(storybookDir, '../../src/$1'),
       },
       ...libraryAliases,

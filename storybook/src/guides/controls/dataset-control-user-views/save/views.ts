@@ -1,5 +1,5 @@
-import { IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/base-controls'
-import { IDataProvider, Operators, Type } from '@talxis/base-controls/data'
+import { IDatasetControlView, IDatasetControlViewDefinition } from '@talxis/frontend'
+import { IDataProvider, Operators, Type } from '@talxis/frontend/data'
 import { HIGH, RESOLVED } from './tickets'
 
 export const VIEWS: IDatasetControlView[] = [

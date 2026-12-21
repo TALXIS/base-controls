@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, DateTime, PcfContextProvider, usePcfContext } from '@talxis/base-controls'
+import { Form, DateTime, PcfContextProvider, usePcfContext } from '@talxis/frontend'
 
 const CULTURES = [
     { name: 'Manager in London', culture: 'en-GB', lcid: 2057 },

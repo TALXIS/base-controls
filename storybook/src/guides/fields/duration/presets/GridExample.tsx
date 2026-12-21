@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack, Text } from '@fluentui/react'
-import { Form, Duration, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, usePcfContext } from '@talxis/frontend'
 
 const SLOT_LENGTHS = [15, 30, 45, 60, 90, 120]
 const STARTS_AT = 9 * 60

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text, Toggle } from '@fluentui/react'
-import { createAggregationModule, createCellRangeSelectionModule, createClipboardModule, createEditingModule, createGroupingModule, DatasetControl, Grid, IGrid, IGridModule, PcfContextProvider } from '@talxis/base-controls'
-import { createFormatting, DataType, DataTypes, getLocaleFromLanguageId, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult, MemoryDataProvider, Operators } from '@talxis/base-controls/data'
+import { createAggregationModule, createCellRangeSelectionModule, createClipboardModule, createEditingModule, createGroupingModule, DatasetControl, Grid, IGrid, IGridModule, PcfContextProvider } from '@talxis/frontend'
+import { createFormatting, DataType, DataTypes, getLocaleFromLanguageId, IColumn, IRawRecord, IRecord, IRecordSaveOperationResult, MemoryDataProvider, Operators } from '@talxis/frontend/data'
 import { COLUMNS as SCRATCH_COLUMNS, getDataSource as getScratchDataSource, PRIMARY_ID } from './scratchGridData'
 
 const CULTURES = [

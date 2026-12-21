@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl } from '@talxis/base-controls'
+import { Grid, DatasetControl } from '@talxis/frontend'
 import { dealColumns, deals, DealsProvider, metadata } from './deals'
 import { FeatureFrame, IFeatureSwitches, useFeatures } from './features'
 import './types'

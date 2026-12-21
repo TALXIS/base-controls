@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text, Toggle } from '@fluentui/react'
-import { IRibbonCommand, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 const GridExample = () => {
     const [isLocked, setIsLocked] = React.useState(true)

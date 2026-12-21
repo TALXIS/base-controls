@@ -1,4 +1,4 @@
-import { Runtime } from '@talxis/base-controls'
+import { Runtime } from '@talxis/frontend'
 import { fetchForecast, IForecastDay } from './forecast'
 
 /** One for each time the control mounts: it loads the forecast before anything is drawn. */

@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Duration',
     lead: 'How long something takes, typed in words such as 2 hours, and handed back in minutes.',
     iconName: 'Timer',
-    imports: "import { Duration } from '@talxis/base-controls'",
+    imports: "import { Duration } from '@talxis/frontend'",
     knowledge: ['form', 'localization'],
     sections: [
         {

@@ -140,7 +140,6 @@ export const GuidePage = (props: IGuidePageProps) => {
     return <div className={styles.root}>
         <PageHeader
             title={guide.title}
-            iconName={guide.iconName}
             lead={renderInline(guide.lead)}>
             <div className={styles.imports}>
                 <code className={styles.importsCode}>{renderImports(guide.imports, styles)}</code>

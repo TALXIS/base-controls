@@ -1,4 +1,4 @@
-import { DataTypes, IColumn } from '@talxis/base-controls/data'
+import { DataTypes, IColumn } from '@talxis/frontend/data'
 
 export const DEALS = [
     { dealid: 'd1', name: 'Contoso: CRM rollout', value: 4000, stage: 1 },

@@ -1,6 +1,6 @@
-import { createMemoryRecord } from '@talxis/base-controls'
-import { DataTypes } from '@talxis/base-controls/data'
-import type { IRecord } from '@talxis/base-controls/data'
+import { createMemoryRecord } from '@talxis/frontend'
+import { DataTypes } from '@talxis/frontend/data'
+import type { IRecord } from '@talxis/frontend/data'
 
 export const CREDIT_LIMIT_WITHOUT_APPROVAL = 50000
 

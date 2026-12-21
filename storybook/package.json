@@ -1,5 +1,5 @@
 {
-  "name": "@talxis/base-controls-storybook",
+  "name": "@talxis/frontend-storybook",
   "private": true,
   "version": "0.0.1",
   "scripts": {
@@ -17,7 +17,7 @@
     "@mui/icons-material": "^5.18.0",
     "@mui/material": "^5.16.14",
     "@playwright/test": "^1.62.1",
-    "@talxis/base-controls": "file:..",
+    "@talxis/frontend": "file:..",
     "canvas-confetti": "^1.9.4",
     "dompurify": "^3.4.16",
     "leaflet": "^1.9.4",

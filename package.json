@@ -1,7 +1,20 @@
 {
-  "name": "@talxis/base-controls",
+  "name": "@talxis/frontend",
   "version": "0.0.1",
-  "description": "Set of React components that natively work with Power Apps Component Framework APIs.",
+  "description": "React controls for business apps on Power Apps: code apps, PCF controls in model-driven apps, or an app of your own.",
+  "keywords": [
+    "power-apps",
+    "powerapps",
+    "pcf",
+    "power-apps-component-framework",
+    "model-driven-apps",
+    "code-apps",
+    "dataverse",
+    "dynamics-365",
+    "fluent-ui",
+    "react",
+    "talxis"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/TALXIS/base-controls.git"
@@ -37,7 +50,7 @@
   },
   "sideEffects": false,
   "bin": {
-    "base-controls-agent": "scripts/install-agent.mjs"
+    "talxis-frontend-agent": "scripts/install-agent.mjs"
   },
   "files": [
     "/dist",

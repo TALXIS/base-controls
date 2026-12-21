@@ -1,4 +1,4 @@
-import { Form, useField } from '@talxis/base-controls'
+import { Form, useField } from '@talxis/frontend'
 import { Persona, PersonaSize, Stack } from '@fluentui/react'
 
 //the account's name and industry beside the form's own Save

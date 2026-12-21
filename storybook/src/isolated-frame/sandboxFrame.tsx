@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import React from 'react'
 import { mergeStyles } from '@fluentui/react'
-import { IsolatedFrameScript } from '@talxis/base-controls'
+import { IsolatedFrameScript } from '@talxis/frontend'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 
 //a build emits the entry under a fixed name

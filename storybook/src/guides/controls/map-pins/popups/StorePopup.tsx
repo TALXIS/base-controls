@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map } from '@talxis/base-controls'
+import { Map } from '@talxis/frontend'
 
 export const StorePopup = () => <>
     <Map.Popup.Header statusColumnName='status' />

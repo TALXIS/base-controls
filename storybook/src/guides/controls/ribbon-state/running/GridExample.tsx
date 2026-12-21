@@ -1,7 +1,7 @@
 import React from 'react'
 import dayjs from 'dayjs'
 import { ProgressIndicator, Stack, Text } from '@fluentui/react'
-import { IRibbon, IRibbonCommand, Ribbon, usePcfContext } from '@talxis/base-controls'
+import { IRibbon, IRibbonCommand, Ribbon, usePcfContext } from '@talxis/frontend'
 
 //stands in for a call to your server
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))

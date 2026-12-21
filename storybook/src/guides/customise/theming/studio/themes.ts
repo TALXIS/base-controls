@@ -1,4 +1,4 @@
-import { IThemeColors } from '@talxis/base-controls'
+import { IThemeColors } from '@talxis/frontend'
 
 export interface IPresetTheme {
     name: string
