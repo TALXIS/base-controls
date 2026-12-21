@@ -1,0 +1,126 @@
+import { useState } from "react";
+import { DatasetConstants, IAvailableRelatedColumn, IColumn } from "@talxis/client-libraries";
+import { ErrorBoundary, useEventEmitter, useRerender } from "@core";
+import { useLabels } from "@labels";
+import { ErrorMessageBar, IErrorMessageBarComponents } from "@ui/error-message-bar";
+import { IHeaderButtonComponents } from "../../ui/header/button";
+import { IColumnsPanelComponents } from "../../ui/edit-columns/panel";
+import { IColumnListComponents } from "../../ui/edit-columns/column-list";
+import type { IColumnsSelectorComponents } from "../../ui/edit-columns/selector";
+import { useDatasetControl, useDataProviderEvents } from "../root";
+import { EDIT_COLUMNS_LABELS } from "./labels";
+import type { IEditColumnsEvents } from "./EditColumns";
+import { IEditColumnsSessionEvents } from "./EditColumnsSession";
+import { DatasetControlUi } from "../../ui";
+
+/** Replacements for the pieces of the column editor. */
+export interface IEditColumnsComponents {
+    /** The button that opens the editor. */
+    button?: Partial<IHeaderButtonComponents>;
+    /** The panel the editor sits in. */
+    panel?: Partial<IColumnsPanelComponents>;
+    /** The picker of the entity columns are added from. */
+    scopeSelector?: Partial<IColumnsSelectorComponents<IAvailableRelatedColumn>>;
+    /** The picker of the column to add. */
+    columnSelector?: Partial<IColumnsSelectorComponents<IColumn>>;
+    /** The list of the chosen columns. */
+    columnList?: Partial<IColumnListComponents>;
+    /** How a failed column or scope load looks. */
+    errorMessage?: Partial<IErrorMessageBarComponents>;
+}
+
+/** Props for `DatasetControl.EditColumns`; the columns and related entities it offers come from the provider. */
+export interface IEditColumnsAdapterProps {
+    /** Replacements for the editor's pieces. */
+    components?: IEditColumnsComponents;
+}
+
+const NO_COMPONENTS: IEditColumnsComponents = {};
+
+/** The button that opens the column editor, and the editor while it is open. */
+export const EditColumnsAdapter = (props: IEditColumnsAdapterProps) => {
+    const { editColumns } = useDatasetControl();
+    const provider = useDataProviderEvents(['onLoading']);
+    const labels = useLabels(EDIT_COLUMNS_LABELS);
+    const components = props.components ?? NO_COMPONENTS;
+    const { rerender } = useRerender();
+    const [scopeVersion, setScopeVersion] = useState(0);
+    //mounts the selectors again, which loads them again
+    const [retryCount, setRetryCount] = useState(0);
+    const [addedColumn, setAddedColumn] = useState<IColumn>();
+    const session = editColumns.getSession();
+
+    useEventEmitter<IEditColumnsEvents>(editColumns.events, 'onOpenChanged', rerender);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onColumnsChanged', rerender);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onColumnAdded', setAddedColumn);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onScopeChanged', () => setScopeVersion(version => version + 1));
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onLoadFailed', rerender);
+    useEventEmitter<IEditColumnsSessionEvents>(session?.events, 'onScopesLoaded', rerender);
+
+    const retry = () => {
+        session?.clearError();
+        setRetryCount(count => count + 1);
+    };
+
+    const getTitle = (): string => {
+        const collectionName = session?.getEntityDisplayName();
+        return collectionName ? `${labels.get('editColumns.editColumns')}: ${collectionName}` : labels.get('editColumns.editColumns');
+    };
+
+    const getScopeLabel = (scope: IAvailableRelatedColumn): string => {
+        const name = scope.displayName ?? labels.get('editColumns.unnamed');
+        return scope.relatedEntityDisplayName ? `${name} (${scope.relatedEntityDisplayName})` : name;
+    };
+
+    return <>
+        <DatasetControlUi.Header.Button
+            text={labels.get('editColumns.editColumns')}
+            iconName="ColumnOptions"
+            onClick={() => editColumns.open()}
+            disabled={provider.isLoading()}
+            components={components.button} />
+        {session && <DatasetControlUi.EditColumns.Panel
+            title={getTitle()}
+            saveText={labels.get('editColumns.save')}
+            cancelText={labels.get('editColumns.cancel')}
+            isSaveDisabled={session.getColumns().length === 0}
+            onSave={() => editColumns.save()}
+            onDismiss={() => editColumns.close()}
+            commands={editColumns.getCommands(session)}
+            components={components.panel}>
+            <ErrorBoundary error={session.getError()} onRetry={retry} fallback={error => <ErrorMessageBar.Root {...error} components={components.errorMessage} />}>
+                {session.hasScopes() && <DatasetControlUi.EditColumns.ScopeSelector
+                    key={retryCount}
+                    label={labels.get('editColumns.scopeSelectorLabel')}
+                    defaultValue={session.getMainScope()}
+                    noResultsText={labels.get('editColumns.noResults')}
+                    loadingText={labels.get('editColumns.loading')}
+                    getOptionLabel={getScopeLabel}
+                    loadOptions={query => session.getScopes(query)}
+                    onChange={scope => session.setScope(scope)}
+                    components={components.scopeSelector} />}
+                <DatasetControlUi.EditColumns.ColumnSelector
+                    key={`${scopeVersion}-${retryCount}`}
+                    openMenuOnMount={scopeVersion > 0}
+                    value={session.getColumns()}
+                    placeholder={labels.get('editColumns.columnSelectorPlaceholder')}
+                    noResultsText={labels.get('editColumns.noResults')}
+                    loadingText={labels.get('editColumns.loading')}
+                    noNameText={labels.get('editColumns.unnamed')}
+                    getOptionTooltip={column => column.name.endsWith(DatasetConstants.CUSTOM_COLUMN_NAME_SUFFIX) ? labels.get('editColumns.customColumnTooltip') : column.name}
+                    loadOptions={query => session.getAvailableColumns(query)}
+                    onAdd={column => session.addColumn(column)}
+                    components={components.columnSelector} />
+            </ErrorBoundary>
+            <DatasetControlUi.EditColumns.ColumnList
+                columns={session.getColumns().map(column => ({
+                    column,
+                    text: column.displayName ?? labels.get('editColumns.unnamed'),
+                    commands: editColumns.getColumnCommands(column, session, { key: 'remove', text: labels.get('editColumns.remove'), iconName: 'Cancel', iconOnly: true, onExecute: () => session.removeColumn(column.name) }),
+                }))}
+                scrollToName={addedColumn?.name}
+                onMove={(name, targetName) => session.moveColumn(name, targetName)}
+                components={components.columnList} />
+        </DatasetControlUi.EditColumns.Panel>}
+    </>;
+};

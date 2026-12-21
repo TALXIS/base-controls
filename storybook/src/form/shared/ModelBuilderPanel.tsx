@@ -1,37 +1,27 @@
 import Editor from "@monaco-editor/react"
 import {
     ActionButton,
-    CommandBar,
+    DefaultButton,
     IconButton,
     MessageBar,
     MessageBarType,
-    Panel,
     PanelType,
     SpinButton,
     Stack,
     Text,
     TextField,
-    getTheme,
+    ITheme,
+    useTheme,
     mergeStyleSets,
 } from "@fluentui/react"
-import { DataProvider, DataTypes, Dataset, IColumn, IRawRecord, IRecordSaveOperationResult, MemoryDataProvider } from "@talxis/client-libraries"
-import { ReactElement, useEffect, useMemo, useRef, useState } from "react"
-import { DatasetControl, Grid } from "@talxis/base-controls/components"
-import { DatasetControl as DatasetControlUtil } from "@talxis/base-controls/utils/dataset-control"
-import { usePcfContext } from "@talxis/base-controls/utils"
-import { Form, IMemoryStrategyParams, IOnSaveParams, MemoryStrategy, useField } from "@talxis/base-controls/components/Form"
-import { ICommandBarItemProps } from "@talxis/base-controls/legacy/react-components"
-import type { IComponentProps as IDatasetControlRenderProps, IHeaderProps, IRibbonQuickFindWrapperProps } from "@talxis/base-controls/components/DatasetControl/interfaces"
-import type { IRibbonComponentProps } from "@talxis/base-controls/components/Ribbon/interfaces"
-
-type TRibbonRenderProps = Parameters<IRibbonComponentProps["onRender"]>[0]
-type TRibbonDefaultRender = Parameters<IRibbonComponentProps["onRender"]>[1]
-type TOnRenderCommandBar = TRibbonRenderProps["onRenderCommandBar"]
-type TCommandBarProps = Parameters<TOnRenderCommandBar>[0]
-type TCommandBarDefaultRender = Parameters<TOnRenderCommandBar>[1]
+import { DataTypes, Dataset, IColumn, IRawRecord, MemoryDataProvider } from "@talxis/base-controls/data"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { Grid, createRowSelectionModule, DatasetControl, IRibbonCommand, IUiCommand, Panel, Ribbon } from "@talxis/base-controls"
+import { usePcfContext } from "@talxis/base-controls"
+import { createMemoryRecord, Form, useField } from "@talxis/base-controls"
 import { IModelOption, TSupportedModelDataType, createModelColumn, getModelTypeDefinition, modelTypeDefinitions } from "./modelDefinition"
 import { parseModelColumns, serializeModelColumns } from "./modelStore"
-import { baseEditorOptions } from "./monacoEditor"
+import { baseEditorOptions, useMonacoTheme } from "./monacoEditor"
 
 interface IModelBuilderPanelProps {
     columns: IColumn[]
@@ -44,9 +34,8 @@ interface IModelBuilderPanelProps {
 
 export type TEditorMode = "ui" | "json"
 
-const theme = getTheme()
 
-const styles = mergeStyleSets({
+const getModelBuilderPanelStyles = (theme: ITheme) => mergeStyleSets({
     root: {
         display: "flex",
         flexDirection: "column",
@@ -188,25 +177,13 @@ const describeColumn = (column: IColumn): string => {
     return "—"
 }
 
-class FieldEditorStrategy extends MemoryStrategy {
-    private _onCommit: (updatedData: { [key: string]: any }) => void
-
-    constructor(params: IMemoryStrategyParams, onCommit: (updatedData: { [key: string]: any }) => void) {
-        super(params)
-        this._onCommit = onCommit
-    }
-
-    public async onSave(params: IOnSaveParams): Promise<IRecordSaveOperationResult> {
-        this._onCommit(params.updatedData)
-        return {
-            success: true,
-            fields: Object.keys(params.updatedData),
-            recordId: params.recordId,
-        }
-    }
+const useModelBuilderPanelStyles = () => {
+    const theme = useTheme()
+    return useMemo(() => getModelBuilderPanelStyles(theme), [theme])
 }
 
 const LookupTargetsField = () => {
+    const styles = useModelBuilderPanelStyles()
     const field = useField()
     const targets: string[] = Array.isArray(field?.getValue()) ? field!.getValue() : []
 
@@ -248,6 +225,7 @@ const LookupTargetsField = () => {
 }
 
 const OptionSetField = (props: { maxOptions?: number; restrictValueTo01?: boolean }) => {
+    const styles = useModelBuilderPanelStyles()
     const field = useField()
     const optionSet = normalizeOptions(field?.getValue())
     const atMaxOptions = props.maxOptions !== undefined && optionSet.length >= props.maxOptions
@@ -360,7 +338,7 @@ const FieldMetadataSection = (props: { dataType: string }) => {
             <Form.Column>
                 <Form.Section label="Lookup targets" cellLabelPosition="Top">
                     <Form.Field name="targets" validation={validation}>
-                        <Form.Cell label={null}>
+                        <Form.Cell label="">
                             <Form.Control components={{ onRenderControl: () => <LookupTargetsField /> }} />
                         </Form.Cell>
                     </Form.Field>
@@ -384,7 +362,7 @@ const FieldMetadataSection = (props: { dataType: string }) => {
             <Form.Column>
                 <Form.Section label="Options" cellLabelPosition="Top">
                     <Form.Field name="optionSet" validation={validation}>
-                        <Form.Cell label={null}>
+                        <Form.Cell label="">
                             <Form.Control components={{ onRenderControl: () => <OptionSetField maxOptions={props.dataType === DataTypes.TwoOptions ? 2 : undefined} restrictValueTo01={props.dataType === DataTypes.TwoOptions} /> }} />
                         </Form.Cell>
                     </Form.Field>
@@ -413,6 +391,8 @@ const DuplicateNameWarning = (props: { columns: IColumn[]; selectedIndex: number
 }
 
 export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
+    const styles = useModelBuilderPanelStyles()
+    const monacoTheme = useMonacoTheme()
     const { columns, editorMode, onChange, lockedFieldNames = new Set<string>(), primaryIdAttribute } = props
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
     const [draftColumn, setDraftColumn] = useState<IColumn | null>(null)
@@ -442,31 +422,8 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         return ds
     }, [])
 
-    const datasetControl = useMemo(() => new DatasetControlUtil({
-        state: {},
-        controlId: "model-builder-fields",
-        onGetPcfContext: () => pcfContextRef.current,
-        onGetParameters: () => ({
-            Grid: dataset,
-            Height: { raw: "100%" },
-            RowHeight: { raw: 36 },
-            SelectableRows: { raw: "multiple" },
-            EnableEditing: { raw: false },
-            EnablePagination: { raw: false },
-            EnableFiltering: { raw: true },
-            EnableSorting: { raw: true },
-            EnableNavigation: { raw: true },
-            EnableQuickFind: { raw: true },
-            EnableCommandBar: { raw: true },
-            EnableRecordCount: { raw: false },
-            EnablePageSizeSwitcher: { raw: false },
-            EnableEditColumns: { raw: false },
-            EnableAutoSave: { raw: false },
-            EnableZebra: { raw: true },
-            EnableGroupedColumnsPinning: { raw: false },
-            DestroyDatasetOnUnmount: { raw: false },
-        }),
-    }), [dataset])
+    //the dataset outlives the control, which only shows it
+    const loadFields = useMemo(() => async () => ({ provider: dataset.getDataProvider() }), [dataset])
 
     useEffect(() => {
         dataset.setDataSource(columns.map(toDisplayRow))
@@ -581,25 +538,30 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         )))
     }
 
-    const fieldStrategy = useMemo(() => {
+    const fieldRecord = useMemo(() => {
         const column = draftColumn ?? (selectedIndex !== null ? columns[selectedIndex] ?? null : null)
-        return new FieldEditorStrategy({
-            onGetColumns: () => [
+        const rawTargets = column?.metadata?.Targets
+        return createMemoryRecord({
+            columns: [
                 { name: "name", alias: "name", displayName: "Name", dataType: DataTypes.SingleLineText },
                 { name: "targets", alias: "targets", displayName: "Lookup targets", dataType: DataTypes.Multiple },
                 { name: "optionSet", alias: "optionSet", displayName: "Options", dataType: DataTypes.Multiple },
             ],
-            onGetData: () => {
-                const rawTargets = column?.metadata?.Targets
-                return {
-                    id: column?.name ?? "",
-                    name: column?.name ?? "",
-                    targets: Array.isArray(rawTargets) ? rawTargets : [],
-                    optionSet: normalizeOptions(column?.metadata?.OptionSet),
-                }
+            data: {
+                //a memory record needs a non-empty id
+                id: column?.name || "unselected-field",
+                name: column?.name ?? "",
+                targets: Array.isArray(rawTargets) ? rawTargets : [],
+                optionSet: normalizeOptions(column?.metadata?.OptionSet),
             },
-            onGetMetadata: () => ({ PrimaryIdAttribute: "id", PrimaryNameAttribute: "name" }),
-        }, (updatedData) => commitFieldChangesRef.current(updatedData))
+            metadata: { PrimaryIdAttribute: "id", PrimaryNameAttribute: "name" },
+            save: async (record) => {
+                const fields = record.getColumns().map((fieldColumn) => fieldColumn.name).filter((name) => record.isDirty(name))
+                const rawData = record.toRawData()
+                commitFieldChangesRef.current(Object.fromEntries(fields.map((name) => [name, rawData[name]])))
+                return { success: true, fields, recordId: record.getRecordId() }
+            },
+        })
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [draftColumn, selectedIndex])
 
@@ -664,17 +626,15 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         }
     }
 
-    const addFieldCommandBarItem: ICommandBarItemProps = {
+    const addFieldCommand: IUiCommand = {
         key: "add-field",
         text: "Add field",
-        iconProps: { iconName: "Add" },
-        subMenuProps: {
-            items: modelTypeDefinitions.map((definition) => ({
-                key: definition.key,
-                text: definition.label,
-                onClick: () => addColumn(definition.key),
-            })),
-        },
+        iconName: "Add",
+        commands: modelTypeDefinitions.map((definition) => ({
+            key: definition.key,
+            text: definition.label,
+            onExecute: () => addColumn(definition.key),
+        })),
     }
 
     const deleteSelectedFields = async () => {
@@ -700,13 +660,12 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
         }
     }
 
-    const deleteFieldCommandBarItem: ICommandBarItemProps = {
-        key: "delete-field",
-        text: "Delete",
-        iconProps: { iconName: "Delete" },
-        onClick: () => {
-            void deleteSelectedFields()
-        },
+    //read off the provider: the ribbon reloads on the same selection event that updates the state
+    const loadFieldCommands = async (): Promise<IRibbonCommand[]> => {
+        if (dataset.getDataProvider().getSelectedRecordIds().length === 0) {
+            return []
+        }
+        return [{ id: "delete-field", label: "Delete", icon: { name: "Delete" }, onExecute: deleteSelectedFields }]
     }
 
     useEffect(() => {
@@ -746,7 +705,7 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                             formatOnType: true,
                             padding: { top: 12, bottom: 12 },
                         }}
-                        theme="vs-light"
+                        theme={monacoTheme}
                     />
                 </div>
                 {jsonError && (
@@ -759,46 +718,43 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
 
         {editorMode === "ui" && (
             <div className={styles.tableWrap}>
-                <DatasetControl
-                    onGetDatasetControlInstance={() => datasetControl}
-                    onGetControlComponent={(controlProps) => <Grid {...controlProps} />}
-                    onOverrideComponentProps={() => ({
-                        onRender: (renderProps: IDatasetControlRenderProps, defaultRender: (props: IDatasetControlRenderProps) => ReactElement) => defaultRender({
-                            ...renderProps,
-                            onRenderHeader: (headerProps: IHeaderProps, defaultRenderHeader: (props: IHeaderProps) => ReactElement) => defaultRenderHeader({
-                                ...headerProps,
-                                onRenderRibbonQuickFindWrapper: (wrapperProps: IRibbonQuickFindWrapperProps, defaultRenderWrapper: (props: IRibbonQuickFindWrapperProps) => ReactElement) => defaultRenderWrapper({
-                                    ...wrapperProps,
-                                    onRenderRibbon: (ribbonProps: TRibbonRenderProps, defaultRenderRibbon: TRibbonDefaultRender) => defaultRenderRibbon({
-                                        ...ribbonProps,
-                                        onRenderCommandBar: (commandBarProps: TCommandBarProps, defaultRenderCommandBar: TCommandBarDefaultRender) => ribbonProps.onRenderCommandBar({
-                                            ...commandBarProps,
-                                            items: [
-                                                ...(commandBarProps.items ?? []).filter((item: ICommandBarItemProps) => item.key !== DataProvider.CONST.REFRESH_COMMAND_ID),
-                                                addFieldCommandBarItem,
-                                                ...(selectedRecordNames.length > 0 ? [deleteFieldCommandBarItem] : []),
-                                            ],
-                                        }, defaultRenderCommandBar),
-                                    }),
-                                }),
-                            }),
-                        }),
-                    })}
-                />
+                <DatasetControl.Root onLoad={loadFields} destroyProviderOnUnmount={false} height="100%">
+                    <DatasetControl.Header>
+                        <DatasetControl.Header.Start>
+                            <DatasetControl.Ribbon
+                                onLoad={loadFieldCommands}
+                                components={{ commandBar: { onRender: props => <Ribbon.Ui.CommandBar.Commands {...props} commands={[addFieldCommand, ...props.commands]} /> } }} />
+                        </DatasetControl.Header.Start>
+                        <DatasetControl.Header.End>
+                            <DatasetControl.QuickFind />
+                        </DatasetControl.Header.End>
+                    </DatasetControl.Header>
+                    <DatasetControl.Notifications />
+                    <DatasetControl.Body>
+                        <Grid.ClientSide
+                            modules={[
+                                createRowSelectionModule({ mode: "multiple" }),
+                            ]}
+                            enableNavigation
+                            enableZebra
+                            rowHeight={36} />
+                    </DatasetControl.Body>
+                </DatasetControl.Root>
             </div>
         )}
 
         <Panel
             isOpen={selectedColumn !== null}
+            headerText={selectedColumn?.displayName || 'New field'}
             onDismiss={closePanel}
             type={PanelType.medium}
-            headerText={selectedColumn ? (selectedColumn.displayName || selectedColumn.name) : ""}
+            onRenderFooterContent={() => <DefaultButton text="Close" onClick={closePanel} />}
         >
             {selectedColumn && (
                 <div className={styles.panelSection}>
                     <Form.Root
                         key={selectedColumn.name}
-                        strategy={fieldStrategy}
+                        onLoad={async () => ({ record: fieldRecord })}
                         onAfterSave={({ success }: { success: boolean }) => {
                             if (success) {
                                 closePanel()
@@ -808,21 +764,14 @@ export const ModelBuilderPanel = (props: IModelBuilderPanelProps) => {
                         <Form.Notifications messages={panelNotificationMessages} />
                         <Form.Ribbon
                             components={{
-                                onRenderCommandBar: (commandBarProps) => (
-                                    <CommandBar
-                                        {...commandBarProps}
-                                        items={[
-                                            ...commandBarProps.items,
-                                            {
-                                                key: "remove-field",
-                                                text: draftColumn ? "Discard" : "Remove field",
-                                                iconProps: { iconName: "Delete" },
-                                                onClick: () => {
-                                                    void discardOrRemoveSelected()
-                                                },
-                                            },
-                                        ]}
-                                    />
+                                onRender: (ribbonProps) => (
+                                    <Stack horizontal verticalAlign="center">
+                                        <Form.Ui.Ribbon.CommandBar {...ribbonProps} />
+                                        <ActionButton
+                                            text={draftColumn ? "Discard" : "Remove field"}
+                                            iconProps={{ iconName: "Delete" }}
+                                            onClick={() => void discardOrRemoveSelected()} />
+                                    </Stack>
                                 ),
                             }}
                         />

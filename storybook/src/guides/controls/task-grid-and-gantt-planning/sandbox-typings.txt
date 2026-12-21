@@ -1,0 +1,3 @@
+/** What a `MemoryTaskStore` is built from, kept for a subclass. */
+interface IMemoryTaskStoreParameters { taskRuntime: ITaskRuntime; tasks: MemoryTable<IRawRecord>; metadata: IMemoryProviderEntityMetadata; columns: IColumn[] }
+interface MemoryTaskStore { _parameters: IMemoryTaskStoreParameters }

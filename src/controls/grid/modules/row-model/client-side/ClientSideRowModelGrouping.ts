@@ -1,0 +1,131 @@
+import { GRID_MODULE_PRIORITY } from "../../priorities";
+import { GridApi, IRowNode } from "ag-grid-community";
+import { IDataProvider, IRecord } from "@talxis/client-libraries";
+import type { IGrid } from "../../../runtime/grid";
+import { IGridRowModelGrouping, IGridRowModelGroupingParameters } from "../../../runtime/row-model";
+import { IGridAgGridOptions } from "../../../runtime/grid";
+
+export interface IClientSideRowModelGroupingParameters extends IGridRowModelGroupingParameters {
+    grid: IGrid;
+    /** Hands the rows to the grid again, once every level has arrived. */
+    onRowsLoaded: () => void;
+}
+
+/** Grouping where every level is in the grid at once, as a tree. */
+export class ClientSideRowModelGrouping implements IGridRowModelGrouping {
+    private _grid: IGrid;
+    private _onRowsLoaded: () => void;
+    private _isTree: boolean;
+    /** Which load the walk in flight belongs to. */
+    private _loadToken: number = 0;
+    public isGroupOpenByDefault: (node: IRowNode<IRecord>) => boolean;
+
+    constructor(parameters: IClientSideRowModelGroupingParameters) {
+        this._grid = parameters.grid;
+        this._onRowsLoaded = parameters.onRowsLoaded;
+        this.isGroupOpenByDefault = parameters.isGroupOpenByDefault;
+        this._isTree = this._getIsTree();
+        //`getDataPath` is `@initial`
+        this._grid.hooks.agGridInitialOptions.add(result => result.options.getDataPath = getRecordPath, GRID_MODULE_PRIORITY.rowModel);
+        //ahead of the grid's refresh on the same event
+        const unsubscribe = this._provider.addEventListener('onNewDataLoaded', this._onNewDataLoaded);
+        //the provider outlives the grid
+        this._grid.lifecycle.events.addEventListener('onDestroyed', unsubscribe);
+        //a provider that loaded before the grid mounted sends no event for it
+        if (!this._provider.isLoading()) {
+            this._loadEveryLevel();
+        }
+    }
+
+    /** `treeData` is not `@initial`, so grouping can turn the hierarchy on and off. */
+    public applyAgGridOptions(result: IGridAgGridOptions): void {
+        result.options.treeData = this._isTree;
+    }
+
+    /** Nothing: `rowGroup` would have AG Grid regroup the tree it was handed. */
+    public applyColumnDefinition(): void { }
+
+    /** Every record the tree holds, as far as the child providers have been fetched. */
+    public getRows(): IRecord[] {
+        return flattenGroupedRecords(this._provider.getRecords());
+    }
+
+    private _onNewDataLoaded = (): void => {
+        this._isTree = this._getIsTree();
+        this._loadEveryLevel();
+    };
+
+    /** A tree only while there is something to nest. */
+    private _getIsTree(): boolean {
+        return this._provider.grouping.getGroupBys().length > 0;
+    }
+
+    /** Fetches every group's children, depth first, and hands the rows over again. */
+    private async _loadEveryLevel(): Promise<void> {
+        if (!this._provider.grouping.getGroupBys().length) {
+            return;
+        }
+        const loadToken = ++this._loadToken;
+        await loadGroupedRecords(this._provider.getRecords());
+        const gridApi = this._grid.services.find('gridApi');
+        if (loadToken !== this._loadToken || !gridApi) {
+            return;
+        }
+        this._onRowsLoaded();
+        this._redrawGroupRows(gridApi);
+    }
+
+    //AG Grid turns a drawn leaf into a group without telling its row
+    private _redrawGroupRows(gridApi: GridApi<IRecord>): void {
+        const groupNodes: IRowNode<IRecord>[] = [];
+        gridApi.forEachNode(node => {
+            if (node.allChildrenCount) {
+                groupNodes.push(node);
+            }
+        });
+        gridApi.redrawRows({ rowNodes: groupNodes });
+    }
+
+    private get _provider(): IDataProvider {
+        return this._grid.provider;
+    }
+}
+
+/** The ancestry `treeData` builds a record's place in the hierarchy from. */
+const getRecordPath = (record: IRecord): string[] => {
+    const path: string[] = [];
+    let provider: IDataProvider | null = record.getDataProvider();
+    while (provider?.getParentRecordId()) {
+        path.unshift(provider.getParentRecordId());
+        provider = provider.getParentDataProvider();
+    }
+    path.push(record.getRecordId());
+    return path;
+};
+
+/** Every record under these, in one list, as far as the child providers have been fetched. */
+const flattenGroupedRecords = (records: IRecord[]): IRecord[] =>
+    records.flatMap(record => {
+        const childProvider = record.getDataProvider().getGroupedRecordDataProvider(record.getRecordId());
+        return childProvider
+            ? [record, ...flattenGroupedRecords(childProvider.getRecords())]
+            : [record];
+    });
+
+/** Fetches the children of every group in this list, and of every group under them. */
+const loadGroupedRecords = async (records: IRecord[]): Promise<void> => {
+    const groupRecords = records.filter(record => record.getSummarizationType() === 'grouping');
+    if (!groupRecords.length) {
+        return;
+    }
+    await Promise.all(groupRecords.map(async record => {
+        const childProvider = record.getDataProvider().createGroupedRecordDataProvider(record);
+        try {
+            await childProvider.refresh();
+        }
+        catch {
+            return;
+        }
+        await loadGroupedRecords(childProvider.getRecords());
+    }));
+};

@@ -1,0 +1,145 @@
+import { IPcfContext, IParameters } from "@pcf/interfaces";
+import { DataTypes, IDataProvider, IRecord } from "@talxis/client-libraries";
+import { BaseControls } from "@pcf";
+import { IGridValueRenderer, IGridValueRendererParameters } from "../../value-renderer";
+import type { IGrid } from "../../../runtime/grid";
+import { IGridField } from "../../../runtime/fields";
+import type { ICell } from "../root/Cell";
+import { FieldControl, IFieldControl } from "./FieldControl";
+import { hasResizeGrip } from "../resize-grip/hasResizeGrip";
+import type { IGridCellControl } from "../root/Cells";
+
+export interface IGridControlParameters {
+    grid: IGrid;
+    /** The cell this draws. */
+    cell: ICell;
+    /** The field this draws, where the cell is bound to one. */
+    field?: IGridField;
+    takesInput?: boolean;
+}
+
+/** What one cell shows and what it shows it with. */
+export interface IGridControl {
+    /** What the field behind this control draws with. */
+    getFieldControl(): IFieldControl | undefined;
+    /** Whether something other than the cell renderer draws this cell. */
+    isCustomRendererEnabled(): boolean;
+    /** What draws this cell and what it is given. */
+    getControlProps(): IGridValueRenderer;
+    /** What the host gave the grid, with what a control may do in this cell. */
+    getContext(): IPcfContext;
+    /** The control this cell is drawn or edited with, and its parameters, after the hooks. */
+    getControl(): IGridCellControl;
+}
+
+export class GridControl implements IGridControl {
+    private _grid: IGrid;
+    private _record: IRecord;
+    private _columnName: string;
+    private _takesInput: boolean;
+    private _cell: ICell;
+    private _fieldControl?: IFieldControl;
+    private _context?: { isDisabled: boolean; value: IPcfContext };
+
+    constructor(parameters: IGridControlParameters) {
+        this._grid = parameters.grid;
+        this._cell = parameters.cell;
+        this._record = parameters.cell.getRecord();
+        this._columnName = parameters.cell.getColumnName();
+        this._takesInput = !!parameters.takesInput;
+        this._fieldControl = parameters.field
+            ? new FieldControl({ pcfContext: parameters.grid.pcfContext, settings: parameters.grid.settings, field: parameters.field, cell: parameters.cell, takesInput: this._takesInput })
+            : undefined;
+    }
+
+    public getFieldControl(): IFieldControl | undefined {
+        return this._fieldControl;
+    }
+
+    public isCustomRendererEnabled(): boolean {
+        return this._isCustomRenderer(this.getControl());
+    }
+
+    public getControlProps(): IGridValueRenderer {
+        return {
+            context: this.getContext(),
+            parameters: this.getControl().parameters as IGridValueRendererParameters,
+        };
+    }
+
+    public getContext(): IPcfContext {
+        const isDisabled = this._cell.isLocked();
+        if (this._context?.isDisabled === isDisabled) {
+            return this._context.value;
+        }
+        const pcfContext = this._grid.pcfContext;
+        const value = {
+            ...pcfContext,
+            mode: Object.create(pcfContext.mode, { isControlDisabled: { value: isDisabled } }),
+        };
+        this._context = { isDisabled: isDisabled, value: value };
+        return value;
+    }
+
+    public getControl(): IGridCellControl {
+        const columnControl = this._cell.getContext().control;
+        const modeControl = this._takesInput ? columnControl?.editor : columnControl?.renderer;
+        const result = {
+            control: {
+                name: modeControl?.name ?? this._fieldControl?.getControlName() ?? BaseControls.GridValueRenderer,
+                parameters: { ...this._getCellParameters(), ...columnControl?.parameters, ...modeControl?.parameters },
+            },
+        };
+        this._cells.applyControlHooks(result, this._hookParams);
+        return result.control;
+    }
+
+    private _isCustomRenderer(control: IGridCellControl): boolean {
+        //a cell taking input needs a control since the renderer only draws
+        return this._takesInput || control.name !== BaseControls.GridValueRenderer;
+    }
+
+    /** What a cell hands whatever draws it, before the column and the hooks have their say. */
+    private _getCellParameters(): IParameters {
+        const parameters: IGridValueRendererParameters = {
+            value: { raw: undefined },
+            ColumnAlignment: { raw: this._cell.getAlignment() },
+            CellType: { raw: this._takesInput ? 'editor' : 'renderer' },
+            EnableNavigation: { raw: false, type: DataTypes.TwoOptions },
+            Column: { raw: undefined },
+            Cell: { raw: this._cell },
+            Provider: { raw: this._provider },
+            Record: { raw: this._record },
+            Runtime: { raw: this._grid },
+            PrefixIcon: { raw: null },
+            SuffixIcon: { raw: null },
+            IsPrimaryColumn: { raw: !!this._cell.getContext().isPrimary, type: DataTypes.TwoOptions },
+            //wrapped wherever the row can grow to show it
+            IsMultiline: { raw: hasResizeGrip(this._cell.getColDef()), type: DataTypes.TwoOptions },
+            IsAutoHeight: { raw: !!this._cell.getColDef()?.autoHeight, type: DataTypes.TwoOptions },
+            ShowErrorMessage: { raw: false, type: DataTypes.TwoOptions },
+            AutoFocus: { raw: this._cell.isBeingEdited(), type: DataTypes.TwoOptions },
+            FillAvailableSpace: { raw: true, type: DataTypes.TwoOptions },
+            IsInlineNewEnabled: { raw: false, type: DataTypes.TwoOptions },
+            EnableTypeSuffix: { raw: false, type: DataTypes.TwoOptions },
+            EnableOptionSetColors: { raw: this._settings.isOptionSetColorsEnabled(), type: DataTypes.TwoOptions },
+        };
+        return { ...parameters, ...this._fieldControl?.getParameters() };
+    }
+
+    private get _hookParams() {
+        return { record: this._record, columnName: this._columnName, takesInput: this._takesInput };
+    }
+
+    private get _cells() {
+        return this._grid.cells;
+    }
+
+    private get _settings() {
+        return this._grid.settings;
+    }
+
+    private get _provider(): IDataProvider {
+        return this._grid.provider;
+    }
+}

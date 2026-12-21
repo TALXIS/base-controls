@@ -1,0 +1,99 @@
+import { EventEmitter } from "@talxis/client-libraries";
+import { HookRegistry, IEventSubscriber, IRuntime, Runtime, IHookPoint } from "@core";
+import { IRibbonActionCommand, IRibbonCommand } from "../interfaces";
+
+/** What the ribbon raises; its init and teardown are on `lifecycle.events`. */
+export interface IRibbonEvents {
+    /** The commands were loaded again, after init. */
+    onCommandsChanged: () => void;
+    onBeforeExecute: (command: IRibbonActionCommand) => void;
+    /** Fires once `onExecute` settles, whether it resolved or threw. */
+    onAfterExecute: (command: IRibbonActionCommand) => void;
+}
+
+/** A hook over the commands the ribbon shows, which it adds to or changes in place. */
+export type RibbonCommandsHook = (commands: IRibbonCommand[]) => void;
+
+export interface IRibbonHooks {
+    /** The commands, run after `onLoad` on every load; call `reload` to apply it now. */
+    readonly commands: IHookPoint<RibbonCommandsHook>;
+}
+
+/** The ribbon's commands, and which of them are running. */
+export interface IRibbon extends IRuntime {
+    readonly events: IEventSubscriber<IRibbonEvents>;
+    /** `undefined` until init finishes. */
+    getCommands(): IRibbonCommand[] | undefined;
+    isRunning(commandId: string): boolean;
+    /** Loads the commands again in place; the latest call wins. */
+    reload(): Promise<void>;
+    readonly hooks: IRibbonHooks;
+}
+
+export interface IRibbonRuntimeParameters {
+    onLoad?: (ribbon: IRibbon) => IRibbonCommand[] | Promise<IRibbonCommand[]>;
+}
+
+export class RibbonRuntime extends Runtime implements IRibbon {
+    public readonly events = new EventEmitter<IRibbonEvents>();
+    private _onLoad?: (ribbon: IRibbon) => IRibbonCommand[] | Promise<IRibbonCommand[]>;
+    public readonly hooks = {
+        commands: new HookRegistry<RibbonCommandsHook>(),
+    };
+    private _commands?: IRibbonCommand[];
+    //a slower earlier reload must not overwrite a newer one
+    private _latestReload?: Promise<IRibbonCommand[]>;
+    private _runningCommandIds = new Set<string>();
+
+    constructor(parameters: IRibbonRuntimeParameters) {
+        super();
+        this._onLoad = parameters.onLoad;
+    }
+
+    public getCommands(): IRibbonCommand[] | undefined {
+        return this._commands;
+    }
+
+    public isRunning(commandId: string): boolean {
+        return this._runningCommandIds.has(commandId);
+    }
+
+    public async reload(): Promise<void> {
+        //init applies the hooks itself
+        const status = this.lifecycle.getStatus();
+        if (status !== 'rendering' && status !== 'ready') {
+            return;
+        }
+        const reload = this._loadCommands();
+        this._latestReload = reload;
+        const commands = await this.execute(() => reload, { loading: { show: false }, error: { rethrow: false } });
+        if (commands && reload === this._latestReload && !this.lifecycle.isDestroyed()) {
+            this._commands = commands;
+            this.events.dispatchEvent('onCommandsChanged');
+        }
+    }
+
+    public async executeCommand(command: IRibbonActionCommand): Promise<void> {
+        this._runningCommandIds.add(command.id);
+        this.events.dispatchEvent('onBeforeExecute', command);
+        await this.execute(() => command.onExecute(), { loading: { show: false }, error: { rethrow: false } });
+        this._runningCommandIds.delete(command.id);
+        this.events.dispatchEvent('onAfterExecute', command);
+    }
+
+    protected async onInit(): Promise<void> {
+        this._commands = await this._loadCommands();
+    }
+
+    protected onDestroy(): void {
+        this._latestReload = undefined;
+        this.events.clearEventListeners();
+    }
+
+    private async _loadCommands(): Promise<IRibbonCommand[]> {
+        //a copy: the hooks change it in place, and onLoad may return the same array every time
+        const commands = [...await this._onLoad?.(this) ?? []];
+        this.hooks.commands.apply(commands);
+        return commands;
+    }
+}

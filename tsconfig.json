@@ -5,35 +5,65 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@components": [
-        "src/components/index.ts"
+      "@core": [
+        "src/core/index.ts"
       ],
-      "@components/*": [
-        "src/components/*"
+      "@core/*": [
+        "src/core/*"
       ],
-      "@hooks": [
-        "src/hooks/index.ts"
+      "@theme": [
+        "src/theme/index.ts"
       ],
-      "@hooks/*": [
-        "src/hooks/*"
+      "@theme/*": [
+        "src/theme/*"
       ],
-      "@interfaces": [
-        "src/interfaces/index.ts"
+      "@app": [
+        "src/app/index.ts"
       ],
-      "@interfaces/*": [
-        "src/interfaces/*"
+      "@app/*": [
+        "src/app/*"
+      ],
+      "@ui": [
+        "src/ui/index.ts"
+      ],
+      "@ui/*": [
+        "src/ui/*"
+      ],
+      "@fields": [
+        "src/fields/index.ts"
+      ],
+      "@fields/*": [
+        "src/fields/*"
+      ],
+      "@data": [
+        "src/data/index.ts"
+      ],
+      "@data/*": [
+        "src/data/*"
+      ],
+      "@controls": [
+        "src/controls/index.ts"
+      ],
+      "@controls/*": [
+        "src/controls/*"
+      ],
+      "@labels": [
+        "src/labels/index.ts"
+      ],
+      "@labels/*": [
+        "src/labels/*"
+      ],
+      "@pcf": [
+        "src/pcf/index.ts"
+      ],
+      "@pcf/*": [
+        "src/pcf/*"
       ],
       "@legacy": [
         "src/legacy/react-components/index.ts"
       ],
       "@legacy/*": [
         "src/legacy/react-components/*"
-      ],
-      "@utils": [
-        "src/utils/index.ts"
-      ],
-      "@utils/*": [
-        "src/utils/*"
       ],
       "@/*": [
         "src/*"

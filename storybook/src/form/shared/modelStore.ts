@@ -1,5 +1,5 @@
-import type { IColumn } from "@talxis/client-libraries"
-import { initialModelColumns, ribbonColumn } from "./modelDefinition"
+import type { IColumn } from "@talxis/base-controls/data"
+import { initialModelColumns } from "./modelDefinition"
 
 export interface IModelStore {
     getEditableColumns: () => IColumn[]
@@ -14,7 +14,7 @@ export const createModelStore = (initialColumns = initialModelColumns): IModelSt
 
     return {
         getEditableColumns: () => cloneColumns(currentModelColumns),
-        getRuntimeColumns: () => [...cloneColumns(currentModelColumns), structuredClone(ribbonColumn)],
+        getRuntimeColumns: () => cloneColumns(currentModelColumns),
         setEditableColumns: (columns: IColumn[]) => {
             currentModelColumns = cloneColumns(columns)
         },

@@ -1,10 +1,14 @@
 import type { Monaco } from "@monaco-editor/react"
+import { useTheme } from "@fluentui/react"
 import type { editor } from "monaco-editor"
 
 export type { Monaco }
 
-export const baseEditorOptions: editor.IStandaloneEditorConstructionOptions = {
+//the CDN Monaco has the option, the installed typings do not
+export const baseEditorOptions: editor.IStandaloneEditorConstructionOptions & { editContext?: boolean } = {
     automaticLayout: true,
+    //Storybook reads keys typed outside a textarea as its shortcuts, such as m for Measure
+    editContext: false,
     bracketPairColorization: { enabled: true },
     fontLigatures: true,
     fontSize: 13,
@@ -67,3 +71,6 @@ export const registerExtraLibs = (monaco: Monaco, content: string, filePath: str
         typescript.javascriptDefaults.setExtraLibs([{ content, filePath }])
     }
 }
+
+/** Monaco's light or dark theme, matching the Fluent theme the editor is drawn in. */
+export const useMonacoTheme = (): 'vs-dark' | 'vs-light' => useTheme().isInverted ? 'vs-dark' : 'vs-light'

@@ -1,0 +1,17 @@
+import { CustomEditorModule } from "ag-grid-community";
+import { IGridModule } from "../../interfaces";
+import { Editing } from "./Editing";
+
+export interface IEditingModuleParameters {
+    /** Whether an edit saves its record straight away. */
+    enableAutoSave?: boolean;
+}
+
+export interface IEditingModule extends IGridModule<'editing'> { }
+
+/** Builds the module that lets the grid's cells be edited. */
+export const createEditingModule = (parameters?: IEditingModuleParameters): IEditingModule => ({
+    name: 'editing',
+    agGridModules: [CustomEditorModule],
+    onLoad: grid => new Editing({ grid, enableAutoSave: parameters?.enableAutoSave }),
+});

@@ -1,23 +1,18 @@
+import { useTheme } from '@theme';
 import * as React from 'react';
-import { ICommandBarItemProps, IContextualMenuItem } from "@fluentui/react";
-import { IPickerItemProps } from "@fluentui/react";
-import { ISuggestionModel } from "@fluentui/react";
-import { ISuggestionItemProps } from "@fluentui/react";
-import { IButtonProps } from '@fluentui/react';
-import { TagPicker as TagPickerBase } from '@fluentui/react';
-import { ITag, ITagPickerProps as ITagPickerPropsBase } from '@fluentui/react/lib/Pickers';
-import { CommandBarButton as CommandBarButtonBase } from '@fluentui/react/lib/Button';
-import { IBasePicker, ValidationState } from '@fluentui/react';
+import { ICommandBarItemProps, IContextualMenuItem, IPickerItemProps, ISuggestionModel, ISuggestionItemProps, IButtonProps, IBasePicker, ValidationState, Text } from "@fluentui/react";
+import { TagPicker as TagPickerBase } from '@ui/tag-picker';
+import { ITag, ITagPickerProps as ITagPickerPropsBase } from '@fluentui/react';
+import { CommandBarButton as CommandBarButtonBase } from '@fluentui/react';
 import { CommandBar } from '../CommandBar/CommandBar';
-import { useEffect } from 'react';
-import { useState } from 'react';
-import { Text } from '@fluentui/react'
-import { IDisabled, IErrorMessage, IReadOnly } from '@legacy/interfaces/components';
+import { useEffect, useState } from 'react';
+import { IDisabled, IErrorMessage, IFillAvailableSpace, IReadOnly } from '@legacy/interfaces/components';
 import { getSuggestionsStyles, getTagPickerStyles } from './styles';
-import { useTheme } from '@fluentui/react';
+
 import { useClassNames } from '@legacy/hooks/useClassNames';
 import { InputErrorMessage } from '@legacy/utilities/components/InputErrorMessage/InputErrorMessage';
 import { InputButtons } from '@legacy/utilities/components/InputButtons/InputButtons';
+import { PASSWORD_MANAGER_IGNORE_PROPS } from '@legacy/utilities/passwordManagerProps';
 
 /**  
  * Extented native `ICommandBarItemProps` (https://developer.microsoft.com/en-us/fluentui#/controls/web/commandbar#ICommandBarItemProps) interface to allow showing of buttons only when cursor hovers over the picker.
@@ -65,7 +60,7 @@ export interface ISearchButtonProps extends ICommandBarItemProps {
  * interface. Also adds additional props to support extented functionality.
 */
 export interface ITagPickerProps extends Omit<ITagPickerPropsBase, 'selectedItems' | 'onResolveSuggestions' | 'createGenericItem' | 'onRenderSuggestionsItem' | 'onRenderItem' | 'onItemSelected' | 'onChange' | 'ref'>,
-    IDisabled, IReadOnly, IErrorMessage {
+    IDisabled, IReadOnly, IErrorMessage, IFillAvailableSpace {
     /**  
      * Refer to https://developer.microsoft.com/en-us/fluentui#/controls/web/pickers for additional info about this prop.
     */
@@ -375,11 +370,14 @@ export const TagPicker = React.forwardRef<any, ITagPickerProps>((props, ref) => 
                     className={undefined}
                     ref={ref}
                     componentRef={componentRef}
+                    pickerCalloutProps={{
+                                ...props.pickerCalloutProps
+                    }}
                     pickerSuggestionsProps={
                         {
-                            ...props.pickerSuggestionsProps,
+                                            ...props.pickerSuggestionsProps,
                             className: getSuggestionsClassNames(),
-                        }
+                        } as ITagPickerPropsBase['pickerSuggestionsProps']
                     }
                     itemLimit={props.itemLimit}
                     onChange={async (items) => await onChange(items as IItemProps[])}
@@ -387,6 +385,7 @@ export const TagPicker = React.forwardRef<any, ITagPickerProps>((props, ref) => 
                     createGenericItem={props.createGenericItem as ((input: string, ValidationState: ValidationState) => ITag | ISuggestionModel<ITag>) | undefined}
                     onItemSelected={props.onItemSelected as ((selectedItem?: ITag | undefined) => ITag | PromiseLike<ITag> | null) | undefined}
                     inputProps={{
+                        ...PASSWORD_MANAGER_IGNORE_PROPS,
                         ...props.inputProps,
                         readOnly: props.readOnly,
                         placeholder: props.inputProps?.placeholder || '---',

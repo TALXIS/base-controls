@@ -1,0 +1,76 @@
+<link rel="icon" type="image/png" href="logo.png" />
+<script>
+  //paints the saved or system scheme before Storybook's scripts load
+  (() => {
+    const saved = /[?&]globals=[^&]*\btheme:(light|dark)\b/.exec(decodeURIComponent(location.search));
+    document.documentElement.dataset.colorScheme = saved ? saved[1] : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  })();
+</script>
+<style>
+  /* the web font Fluent loads for the controls, so the UI around them reads the same */
+  @font-face {
+    font-family: "Segoe UI Web (West European)";
+    src: local("Segoe UI"), url("https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/fonts/segoeui-westeuropean/segoeui-regular.woff2") format("woff2"), url("https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/fonts/segoeui-westeuropean/segoeui-regular.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Segoe UI Web (West European)";
+    src: local("Segoe UI SemiBold"), url("https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/fonts/segoeui-westeuropean/segoeui-semibold.woff2") format("woff2"), url("https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/fonts/segoeui-westeuropean/segoeui-semibold.woff") format("woff");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Segoe UI Web (West European)";
+    src: local("Segoe UI Bold"), url("https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/fonts/segoeui-westeuropean/segoeui-bold.woff2") format("woff2"), url("https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/assets/fonts/segoeui-westeuropean/segoeui-bold.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --selected-background: #edebe9;
+    --selected-text: #0078d4;
+    --heading-text: #605e5c;
+    --app-background: #faf9f8;
+  }
+
+  :root[data-color-scheme="dark"] {
+    --selected-background: #3d3d3d;
+    --selected-text: #479ef5;
+    --heading-text: #adadad;
+    --app-background: #1f1f1f;
+  }
+
+  html {
+    background: var(--app-background);
+  }
+
+  /* the selected page reads like Fluent's navigation: a subtle fill, not a solid block */
+  .sidebar-item[data-selected="true"] {
+    background: var(--selected-background) !important;
+    color: var(--selected-text) !important;
+    font-weight: 600;
+  }
+
+  /* the item's menu button carries the selection colour to mask the text under it */
+  .sidebar-item[data-selected="true"] > button {
+    background: var(--selected-background) !important;
+    box-shadow: 0 0 5px 5px var(--selected-background) !important;
+    color: var(--selected-text) !important;
+  }
+
+  .sidebar-item[data-selected="true"] svg {
+    color: var(--selected-text) !important;
+  }
+
+  .sidebar-subheading {
+    color: var(--heading-text);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+</style>

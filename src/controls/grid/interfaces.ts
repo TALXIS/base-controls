@@ -1,0 +1,56 @@
+import { Module } from "ag-grid-community";
+import { IRecord } from "@talxis/client-libraries";
+import type { IGrid } from "./runtime/grid";
+import type { IRuntimeModule, IServiceLocator } from "@core";
+import type { IGridComponents } from "./components";
+
+/** What the grid's modules load, by module name; each module adds its own entry. */
+export interface IGridModuleMap { }
+
+/** An optional feature a grid can be given. */
+export interface IGridModule<TName extends keyof IGridModuleMap = keyof IGridModuleMap> extends IRuntimeModule<IGridModuleMap, TName, IGrid> {
+    agGridModules?: Module[];
+}
+
+/** Where the grid's loaded modules are found, by name. */
+export type IGridModuleLocator = IServiceLocator<IGridModuleMap>;
+
+/** A record the grid is asked to open. */
+export interface IGridOpenRecordParameters {
+    record: IRecord;
+    /** The record to open: the row's own, or the one a lookup link points to. */
+    reference: ComponentFramework.EntityReference;
+    /** None for a double-click on the row. */
+    columnName?: string;
+}
+
+/** The grid reads its provider from the `DatasetControl` around it, once, at mount. */
+export interface IGridProps {
+    /** The grid's modules, loaded by `priority`; read at mount and must hold a row model. */
+    modules: IGridModule[];
+    /** Whether a double click on a row opens its record; read once, at mount. */
+    enableNavigation?: boolean;
+    /** Whether option sets show their colours; read at mount, then control parameter hooks. */
+    enableOptionSetColors?: boolean;
+    /** Whether every other row is shaded; read at mount, then through `cells.hooks.theme`. */
+    enableZebra?: boolean;
+    /** How tall a row is, in pixels; read at mount, then through `rows.hooks.height`. */
+    rowHeight?: number;
+    /** How many rows the grid grows to fit before it starts scrolling instead. */
+    maxVisibleRows?: number;
+    /** How tall the grid is, as a CSS length, unless its DatasetControl has a height. */
+    height?: string;
+    /** Put on the grid's own element, alongside its own classes. */
+    className?: string;
+    /** Overrides for the parts of what the grid draws itself, by piece. */
+    components?: IGridComponents;
+
+    /** The key the grid's state is kept under, per view of its DatasetControl. */
+    stateKey?: string;
+    /** Called with each new grid, before it loads; subscribe and keep refs here. */
+    onSetup?: (grid: IGrid) => void;
+    /** Called once per mount when the control has loaded and is drawn. */
+    onReady?: (grid: IGrid) => void;
+    /** Awaited after the modules load and before AG Grid renders, on every mount. */
+    onLoad?: (grid: IGrid) => void | Promise<void>;
+}

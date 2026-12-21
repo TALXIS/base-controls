@@ -1,8 +1,8 @@
-import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/client-libraries";
+import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/base-controls/data";
+import dayjs from "dayjs";
 import { LexoRank } from "lexorank";
-import { CHECKLIST_COLUMN_NAME, PREDECESSORS_COLUMN_NAME, SUCCESSORS_COLUMN_NAME } from "@talxis/base-controls";
-import type { IChecklistItem, IMemoryEntitySource, IMemoryTaskTemplateNode, IMemoryTemplateSource, ITaskDependency } from "@talxis/base-controls";
-import { personRef, tagRef } from "./memoryLookupManyData";
+import type { IMemoryLookupManyValues } from "@talxis/base-controls";
+import { LOOKUP_MANY_COLUMNS, personRef, tagRef, teamRefs } from "./memoryLookupManyData";
 
 // ─── Column names ─────────────────────────────────────────────────────────────
 
@@ -13,11 +13,6 @@ export const PARENT_ID_COL = 'parentid';
 export const STACK_RANK_COL = 'stackrank';
 export const STATE_CODE_COL = 'statecode';
 export const PERCENT_COMPLETE_COL = 'percentcomplete';
-/** The grid's own dependency columns. Declared here so the demo's views show them out of the box. */
-export const PREDECESSORS_COL = PREDECESSORS_COLUMN_NAME;
-export const SUCCESSORS_COL = SUCCESSORS_COLUMN_NAME;
-/** The grid's own checklist column. Declared here so the demo's views show it out of the box. */
-export const CHECKLIST_COL = CHECKLIST_COLUMN_NAME;
 
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 
@@ -85,6 +80,12 @@ export const COLUMNS: IColumn[] = [
         visualSizeFactor: 130,
     },
     {
+        name: 'scheduleddurationminutes',
+        dataType: 'Whole.Duration',
+        displayName: 'Duration',
+        visualSizeFactor: 120,
+    },
+    {
         name: 'estimatedeffort',
         dataType: 'Decimal',
         displayName: 'Est. Effort (h)',
@@ -106,67 +107,6 @@ export const COLUMNS: IColumn[] = [
             name: 'PercentComplete',
         }]
     },
-    {
-        name: 'assignedto',
-        dataType: 'Lookup.Simple',
-        displayName: 'Assigned To',
-        visualSizeFactor: 150,
-        metadata: {
-            LookupMany: true,
-            //declared empty on purpose: a lookup can only be filtered when it is bound to an actual
-            //Dataverse entity, and these candidates are local fixtures
-            SupportedFilterConditionOperators: [],
-        },
-        controls: [{
-            name: 'PeopleLookupMany',
-            appliesTo: 'both' as const,
-            bindings: {
-                ImageUrlPropertyName: { value: 'imageurl', type: 'SingleLine.Text' as const },
-            },
-        }],
-    },
-    {
-        name: 'tags',
-        dataType: 'Lookup.Simple',
-        displayName: 'Tags',
-        visualSizeFactor: 200,
-        metadata: {
-            LookupMany: true,
-            //declared empty on purpose: a lookup can only be filtered when it is bound to an actual
-            //Dataverse entity, and these candidates are local fixtures
-            SupportedFilterConditionOperators: [],
-        },
-        controls: [{
-            name: 'ColorfulLookupMany',
-            appliesTo: 'both' as const,
-            bindings: {
-                ColorPropertyName: { value: 'color', type: 'SingleLine.Text' as const },
-            },
-        }],
-    },
-    //the grid injects both of these itself when the dependencies module is registered - declared here
-    //only so the demo's views show them without a trip through Edit columns
-    {
-        name: PREDECESSORS_COL,
-        dataType: 'SingleLine.Text',
-        displayName: 'Predecessors',
-        isVirtual: true,
-        visualSizeFactor: 200,
-    },
-    {
-        name: SUCCESSORS_COL,
-        dataType: 'SingleLine.Text',
-        displayName: 'Successors',
-        isVirtual: true,
-        visualSizeFactor: 200,
-    },
-    {
-        name: CHECKLIST_COL,
-        dataType: 'SingleLine.Text',
-        displayName: 'Checklist',
-        isVirtual: true,
-        visualSizeFactor: 200,
-    },
     // ── Native (hidden) columns ──────────────────────────────────────────────
     { name: PRIMARY_ID, dataType: 'SingleLine.Text', displayName: 'ID', visualSizeFactor: 280, isHidden: true },
     {
@@ -182,15 +122,7 @@ export const COLUMNS: IColumn[] = [
     { name: STATE_CODE_COL, dataType: 'Whole.None', displayName: 'State', visualSizeFactor: 100, isHidden: true },
 ];
 
-/**
- * Returns the hidden (native) columns plus the named visible ones, in the order they appear in
- * {@link COLUMNS}. Used to build each saved view's column set.
- */
-/**
- * Builds a view's column list: every entity column is included, and the ones the view does not name
- * arrive hidden — the same shape a Dataverse saved-query layout produces, which is what keeps them
- * available in the *Edit columns* panel.
- */
+/** Every task column, with the ones not named hidden. */
 export const getQueryColumns = (...visibleColumnNames: string[]): IColumn[] =>
     COLUMNS.map(column => ({
         ...column,
@@ -210,72 +142,6 @@ export const SEED_RANKS: string[] = (() => {
     return ranks;
 })();
 
-// ─── Templates ────────────────────────────────────────────────────────────────
-
-export const TEMPLATE_ENTITY_NAME = 'mem_template';
-export const TEMPLATE_METADATA: IMemoryProviderEntityMetadata = {
-    PrimaryIdAttribute: 'mem_templateid',
-    PrimaryNameAttribute: 'subject',
-    LogicalName: TEMPLATE_ENTITY_NAME,
-    QuickFindColumns: ['subject']
-};
-
-export const SAMPLE_TEMPLATES: IRawRecord[] = [
-    {
-        mem_templateid: 'tpl00001-0000-0000-0000-000000000000',
-        subject: 'Bug Fix Template',
-        description: 'Standard template for bug fix tasks',
-    },
-    {
-        mem_templateid: 'tpl00002-0000-0000-0000-000000000000',
-        subject: 'Feature Development Template',
-        description: 'Template for new feature implementation',
-    },
-    {
-        mem_templateid: 'tpl00003-0000-0000-0000-000000000000',
-        subject: 'Research Spike Template',
-        description: 'Time-boxed research and investigation tasks',
-    },
-];
-
-export const TEMPLATE_COLUMNS: IColumn[] = [
-    { name: 'mem_templateid', dataType: 'SingleLine.Text', displayName: 'ID', visualSizeFactor: 280, isHidden: true },
-    { name: 'subject', dataType: 'SingleLine.Text', displayName: 'Subject', visualSizeFactor: 200 },
-    { name: 'description', dataType: 'Multiple', displayName: 'Description', visualSizeFactor: 300 },
-];
-
-/** Child task hierarchy created per template when expanding from a template. */
-export const TEMPLATE_CHILDREN: Record<string, IMemoryTaskTemplateNode[]> = {
-    'tpl00001-0000-0000-0000-000000000000': [
-        //a node may set any task column, not just the subject
-        { values: { [SUBJECT_COL]: 'Reproduce the issue', priority: 2, estimatedeffort: 2 } },
-        { values: { [SUBJECT_COL]: 'Identify root cause', priority: 2, estimatedeffort: 4 } },
-        { values: { [SUBJECT_COL]: 'Implement fix', priority: 2, estimatedeffort: 8 } },
-        { values: { [SUBJECT_COL]: 'Write regression test', estimatedeffort: 3 } },
-        { values: { [SUBJECT_COL]: 'Code review & merge', estimatedeffort: 1 } },
-    ],
-    'tpl00002-0000-0000-0000-000000000000': [
-        {
-            values: { [SUBJECT_COL]: 'Requirements & design', estimatedeffort: 16 },
-            children: [
-                { values: { [SUBJECT_COL]: 'Draft the spec', estimatedeffort: 8 } },
-                { values: { [SUBJECT_COL]: 'Review with stakeholders', estimatedeffort: 8 } },
-            ],
-        },
-        { values: { [SUBJECT_COL]: 'Implementation', estimatedeffort: 40 } },
-        { values: { [SUBJECT_COL]: 'Unit tests', estimatedeffort: 8 } },
-        { values: { [SUBJECT_COL]: 'Integration tests', estimatedeffort: 8 } },
-        { values: { [SUBJECT_COL]: 'Documentation', description: 'Update the public docs and changelog.' } },
-        { values: { [SUBJECT_COL]: 'Code review & merge', estimatedeffort: 2 } },
-    ],
-    'tpl00003-0000-0000-0000-000000000000': [
-        { values: { [SUBJECT_COL]: 'Define research questions' } },
-        { values: { [SUBJECT_COL]: 'Literature / prior art review' } },
-        { values: { [SUBJECT_COL]: 'Prototype or experiment', estimatedeffort: 16 } },
-        { values: { [SUBJECT_COL]: 'Document findings' } },
-        { values: { [SUBJECT_COL]: 'Present conclusions' } },
-    ],
-};
 
 // ─── Task data helpers ────────────────────────────────────────────────────────
 
@@ -285,19 +151,35 @@ function parentRef(taskId: string, name: string) {
 }
 
 /** Generates a deterministic UUID from a compact numeric key. */
-function tid(epic: number, l1 = 0, l2 = 0): string {
+function tid(epic: number, ...levels: number[]): string {
+    const [l1 = 0, l2 = 0, l3 = 0, l4 = 0, l5 = 0, l6 = 0] = levels;
+    const pad = (value: number, length: number) => value.toString().padStart(length, '0');
     return [
-        epic.toString().padStart(2, '0') +
-        l1.toString().padStart(3, '0') +
-        l2.toString().padStart(3, '0'),
-        '0000',
-        '0000',
+        pad(epic, 2) + pad(l1, 3) + pad(l2, 3),
+        pad(l3, 2) + pad(l4, 2),
+        pad(l5, 2) + pad(l6, 2),
         '0000',
         '000000000000',
     ].join('-');
 }
 
-// ─── Raw task records (108 tasks) ─────────────────────────────────────────────
+/** A task below the third level, its status following how far along it is. */
+function deepTask(path: number[], subject: string, parentSubject: string, start: string, end: string, estimatedeffort: number, percentcomplete: number, person: string, tags: string[], description: string): IRawRecord {
+    const [epic, ...rest] = path;
+    const statuscode = percentcomplete === 100 ? 5 : percentcomplete === 0 ? 1 : 2;
+    return {
+        [PRIMARY_ID]: tid(epic, ...rest), subject, [PARENT_ID_COL]: parentRef(tid(epic, ...rest.slice(0, -1)), parentSubject),
+        [STACK_RANK_COL]: SEED_RANKS[rest[rest.length - 1] - 1], [STATE_CODE_COL]: statuscode === 5 ? 1 : 0,
+        statuscode, priority: 1, percentcomplete,
+        scheduledstart: start, scheduledend: end,
+        estimatedeffort, actualeffort: Math.round(estimatedeffort * percentcomplete / 100),
+        assignedto: [personRef(person)], tags: tags.map(tagRef),
+        description,
+    };
+}
+
+
+// ─── Raw task records (137 tasks) ─────────────────────────────────────────────
 
 export const TASKS: IRawRecord[] = [
     // ═════════════════════════════════════════════════════════════════════════
@@ -1343,95 +1225,78 @@ const rollUpEfforts = (columnNames: string[]) => {
     }
 };
 
+/** Subtrees that go down to the seventh level. */
+const DEEP_TASKS: IRawRecord[] = [
+    // under Checkout flow
+    deepTask([1, 3, 4, 1], 'Cart', 'Checkout flow', '2026-01-08', '2026-01-10', 12, 0, 'Alex Chen', ['frontend'], 'Everything the shopper does before paying.'),
+    deepTask([1, 3, 4, 1, 1], 'Cart state management', 'Cart', '2026-01-08', '2026-01-09', 4, 0, 'Alex Chen', ['frontend', 'react'], 'Persist the cart across sessions and devices.'),
+    deepTask([1, 3, 4, 1, 2], 'Cart page UI', 'Cart', '2026-01-09', '2026-01-10', 8, 0, 'Alex Chen', ['frontend', 'ui'], 'The cart page with its line items and totals.'),
+    deepTask([1, 3, 4, 1, 2, 1], 'Line item component', 'Cart page UI', '2026-01-09', '2026-01-09', 3, 0, 'Alex Chen', ['ui'], 'Quantity stepper, price and remove button for one product.'),
+    deepTask([1, 3, 4, 1, 2, 2], 'Promo code field', 'Cart page UI', '2026-01-10', '2026-01-10', 5, 0, 'Chris Kim', ['ui', 'payments'], 'Apply and remove promotional codes.'),
+    deepTask([1, 3, 4, 1, 2, 2, 1], 'Promo validation errors', 'Promo code field', '2026-01-10', '2026-01-10', 2, 0, 'Chris Kim', ['ui'], 'Explain why a code was rejected.'),
+    deepTask([1, 3, 4, 1, 2, 2, 2], 'Stacked promotions', 'Promo code field', '2026-01-10', '2026-01-10', 3, 0, 'Chris Kim', ['payments'], 'Decide which codes can be combined.'),
+    deepTask([1, 3, 4, 2], 'Payment', 'Checkout flow', '2026-01-11', '2026-01-14', 20, 0, 'Maya Patel', ['payments'], 'Take the payment for the order.'),
+    deepTask([1, 3, 4, 2, 1], 'Payment provider integration', 'Payment', '2026-01-11', '2026-01-13', 14, 0, 'Maya Patel', ['payments', 'backend'], 'Connect checkout to the payment provider.'),
+    deepTask([1, 3, 4, 2, 1, 1], 'Card tokenisation', 'Payment provider integration', '2026-01-11', '2026-01-12', 6, 0, 'Maya Patel', ['payments', 'security'], 'Never let card numbers touch our servers.'),
+    deepTask([1, 3, 4, 2, 1, 2], '3-D Secure challenge', 'Payment provider integration', '2026-01-12', '2026-01-13', 8, 0, 'Maya Patel', ['payments', 'security'], 'Handle the bank challenge step in the browser.'),
+    deepTask([1, 3, 4, 2, 2], 'Payment error handling', 'Payment', '2026-01-13', '2026-01-14', 6, 0, 'Chris Kim', ['payments', 'ux'], 'Recover from declined and timed-out payments.'),
+    deepTask([1, 3, 4, 3], 'Order confirmation', 'Checkout flow', '2026-01-15', '2026-01-15', 4, 0, 'Jamie Walsh', ['frontend'], 'Confirmation page and email.'),
+    // under Products & catalog endpoints
+    deepTask([2, 3, 2, 1], 'Product search', 'Products & catalog endpoints', '2025-12-16', '2025-12-31', 24, 100, 'Maya Patel', ['api', 'catalog'], 'Search across the catalog.'),
+    deepTask([2, 3, 2, 1, 1], 'Full-text index', 'Product search', '2025-12-16', '2025-12-23', 12, 100, 'Maya Patel', ['database'], 'Index product names and descriptions.'),
+    deepTask([2, 3, 2, 1, 2], 'Faceted filters', 'Product search', '2025-12-24', '2025-12-31', 12, 100, 'Maya Patel', ['api'], 'Filter results by category, brand and price.'),
+    deepTask([2, 3, 2, 2], 'Pricing rules', 'Products & catalog endpoints', '2026-01-02', '2026-01-15', 30, 40, 'Riley Thompson', ['api', 'billing'], 'Work out the price a customer pays.'),
+    deepTask([2, 3, 2, 2, 1], 'Volume discounts', 'Pricing rules', '2026-01-02', '2026-01-07', 10, 80, 'Riley Thompson', ['billing'], 'Tiered prices for larger quantities.'),
+    deepTask([2, 3, 2, 2, 2], 'Regional price lists', 'Pricing rules', '2026-01-08', '2026-01-15', 20, 0, 'Riley Thompson', ['billing', 'i18n'], 'Different prices per market.'),
+    deepTask([2, 3, 2, 2, 2, 1], 'Currency conversion', 'Regional price lists', '2026-01-08', '2026-01-11', 8, 0, 'Riley Thompson', ['billing'], 'Daily exchange rates with rounding rules.'),
+    deepTask([2, 3, 2, 2, 2, 2], 'Tax inclusion rules', 'Regional price lists', '2026-01-12', '2026-01-15', 12, 0, 'Taylor Morgan', ['billing', 'legal'], 'Show prices with or without tax per market.'),
+    deepTask([2, 3, 2, 2, 2, 2, 1], 'EU VAT rates', 'Tax inclusion rules', '2026-01-12', '2026-01-13', 6, 0, 'Taylor Morgan', ['legal'], 'Rates for every EU member state.'),
+    deepTask([2, 3, 2, 2, 2, 2, 2], 'US sales tax', 'Tax inclusion rules', '2026-01-14', '2026-01-15', 6, 0, 'Taylor Morgan', ['legal'], 'Tax added at checkout by state.'),
+    // under Kubernetes cluster setup
+    deepTask([4, 2, 1, 1], 'Node pools', 'Kubernetes cluster setup', '2025-10-01', '2025-10-20', 20, 100, 'Jordan Lee', ['kubernetes'], 'The machines the cluster runs on.'),
+    deepTask([4, 2, 1, 1, 1], 'System pool', 'Node pools', '2025-10-01', '2025-10-10', 8, 100, 'Jordan Lee', ['kubernetes'], 'Nodes for the cluster add-ons.'),
+    deepTask([4, 2, 1, 1, 2], 'Workload pool', 'Node pools', '2025-10-11', '2025-10-20', 12, 100, 'Jordan Lee', ['kubernetes', 'cloud'], 'Autoscaling nodes for the services.'),
+    deepTask([4, 2, 1, 2], 'Ingress controller', 'Kubernetes cluster setup', '2025-10-21', '2025-11-15', 24, 100, 'Jordan Lee', ['networking'], 'Route outside traffic into the cluster.'),
+    deepTask([4, 2, 1, 2, 1], 'TLS certificates', 'Ingress controller', '2025-10-21', '2025-11-05', 12, 100, 'Jordan Lee', ['security', 'networking'], 'Serve every host over HTTPS.'),
+    deepTask([4, 2, 1, 2, 1, 1], 'cert-manager setup', 'TLS certificates', '2025-10-21', '2025-11-05', 12, 100, 'Jordan Lee', ['automation'], 'Issue and renew certificates automatically.'),
+];
+
+TASKS.push(...DEEP_TASKS);
+
+for (const task of TASKS) {
+    task.teams = teamRefs(task.tags as ComponentFramework.EntityReference[]);
+    task.scheduleddurationminutes = (dayjs(task.scheduledend).diff(dayjs(task.scheduledstart), 'day') + 1) * 24 * 60;
+}
+
 rollUpEfforts(['estimatedeffort', 'actualeffort']);
 
-// ─── Task dependencies ────────────────────────────────────────────────────────
-
-/**
- * The dependencies inside Epic 1, covering all four dependency types. `Frontend Development` and
- * `Launch & QA` each sit on both ends of one, so the cell has something to show in either direction.
- */
-export const TASK_DEPENDENCIES: ITaskDependency[] = [
-    { id: 'dep-01', predecessorTaskId: tid(1, 1), successorTaskId: tid(1, 2), type: 'finishToStart' },
-    { id: 'dep-02', predecessorTaskId: tid(1, 2), successorTaskId: tid(1, 3), type: 'finishToStart' },
-    { id: 'dep-03', predecessorTaskId: tid(1, 3), successorTaskId: tid(1, 4), type: 'startToStart' },
-    { id: 'dep-04', predecessorTaskId: tid(1, 4), successorTaskId: tid(1, 5), type: 'finishToFinish' },
-    { id: 'dep-05', predecessorTaskId: tid(1, 3), successorTaskId: tid(1, 5), type: 'startToFinish' },
-];
-
-// ─── Sources consumed by the memory descriptor ────────────────────────────────
-// The strategy deep-clones these on init, so the fixtures below are never mutated.
-
-// ─── Task checklists ──────────────────────────────────────────────────────────
-
-/**
- * A checklist on three of Epic 1's children, covering what the cell can show: partly done, nothing done
- * yet, and one finished outright so the green state is on screen too.
- */
-/**
- * The three the docs point at by name, with the counts the Checklist story quotes — part-way, not started
- * and finished. Everything else is derived below, so these stay hand-written.
- */
-const NAMED_CHECKLIST_ITEMS: Record<string, IChecklistItem[]> = {
-    [tid(1, 1)]: [
-        { id: 'chk-01', name: 'Book the stakeholder slots', isCompleted: true },
-        { id: 'chk-02', name: 'Write the interview guide', isCompleted: true },
-        { id: 'chk-03', name: 'Summarise the findings', isCompleted: false },
-    ],
-    [tid(1, 2)]: [
-        { id: 'chk-04', name: 'Agree the colour palette', isCompleted: false },
-        { id: 'chk-05', name: 'Pick the type scale', isCompleted: false },
-    ],
-    [tid(1, 4)]: [
-        { id: 'chk-06', name: 'Inventory the old pages', isCompleted: true },
-        { id: 'chk-07', name: 'Map the redirects', isCompleted: true },
-    ],
-};
-
-/** The steps a derived checklist is built from — generic enough to read sensibly under any task. */
-const CHECKLIST_STEPS = [
-    'Agree the scope',
-    'Draft the approach',
-    'Review with the team',
-    'Hand over the outcome',
-];
-
-/**
- * A checklist on most of the other tasks, so the column has something to show wherever it appears rather
- * than only under *Website Redesign* — while leaving every third task without one, because a blank cell is
- * a state worth seeing too.
- *
- * How many items are ticked follows the task's own `percentcomplete`, so a row's checklist and its progress
- * bar never disagree. Derived from the records rather than written out, so it keeps up as the fixture grows.
- */
-const DERIVED_CHECKLIST_ITEMS: Record<string, IChecklistItem[]> = {};
-TASKS.forEach((task, taskIndex) => {
-    const taskId = task[PRIMARY_ID] as string;
-    if (NAMED_CHECKLIST_ITEMS[taskId] || taskIndex % 3 === 2) {
-        return;
+/** Moves the tasks' lookup-many references out of the records, as rows of the lookup-many module's `values` table. */
+export const takeLookupManyValues = (tasks: IRawRecord[]): IMemoryLookupManyValues[] => tasks.map(task => {
+    const values: IMemoryLookupManyValues['values'] = {};
+    for (const columnName of Object.keys(LOOKUP_MANY_COLUMNS)) {
+        values[columnName] = task[columnName] ?? [];
+        delete task[columnName];
     }
-    //two to four steps, varied by position so neighbouring rows do not all look the same
-    const total = 2 + (taskIndex % 3);
-    const percentComplete = (task.percentcomplete as number) ?? 0;
-    const completed = Math.round((percentComplete / 100) * total);
-    DERIVED_CHECKLIST_ITEMS[taskId] = CHECKLIST_STEPS.slice(0, total).map((name, index) => ({
-        id: `chk-${taskId}-${index + 1}`,
-        name: name,
-        isCompleted: index < completed,
-    }));
+    return { taskId: task[PRIMARY_ID] as string, values };
 });
 
-export const CHECKLIST_ITEMS: Record<string, IChecklistItem[]> = { ...NAMED_CHECKLIST_ITEMS, ...DERIVED_CHECKLIST_ITEMS };
+/** The sample tasks' lookup-many references. */
+export const LOOKUP_MANY_VALUES = takeLookupManyValues(TASKS);
 
-export const TASK_SOURCE: IMemoryEntitySource = {
-    records: TASKS,
-    columns: COLUMNS,
-    metadata: ENTITY_METADATA,
-};
 
-export const TEMPLATE_SOURCE: IMemoryTemplateSource = {
-    records: SAMPLE_TEMPLATES,
-    columns: TEMPLATE_COLUMNS,
-    metadata: TEMPLATE_METADATA,
-    children: TEMPLATE_CHILDREN,
-};
+const hashOf = (text: string): number => [...text].reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) | 0, 0) >>> 0;
+
+/** The task columns with a time of day on the start and due dates. */
+export const DATE_TIME_COLUMNS: IColumn[] = COLUMNS.map(column => ['scheduledstart', 'scheduledend'].includes(column.name) ? { ...column, dataType: 'DateAndTime.DateAndTime' } : column);
+
+/** The sample tasks starting in the morning and due in the afternoon, under the same ids. */
+export const DATE_TIME_TASKS: IRawRecord[] = TASKS.map(task => {
+    const hash = hashOf(task[PRIMARY_ID] as string);
+    const start = dayjs(task.scheduledstart as string).hour(8 + hash % 4).minute(hash % 2 * 30);
+    const end = dayjs(task.scheduledend as string).hour(13 + hash % 5).minute(hash % 3 === 0 ? 30 : 0);
+    return { ...task, scheduledstart: start.format('YYYY-MM-DDTHH:mm:ss'), scheduledend: end.format('YYYY-MM-DDTHH:mm:ss'), scheduleddurationminutes: end.diff(start, 'minute') + end.utcOffset() - start.utcOffset() };
+});
+
+/** Every date-time task column, with the ones not named hidden. */
+export const getDateTimeQueryColumns = (...visibleColumnNames: string[]): IColumn[] =>
+    getQueryColumns(...visibleColumnNames).map(column => ({ ...column, dataType: DATE_TIME_COLUMNS.find(dateTimeColumn => dateTimeColumn.name === column.name)?.dataType ?? column.dataType }));

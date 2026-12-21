@@ -1,0 +1,43 @@
+import React from 'react'
+import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createBarDraggingModule, createLibraryModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/base-controls'
+import type { IRawRecord } from '@talxis/base-controls/data'
+import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
+import { DAYS_OFF, FIT_OUT_DAYS, MARKERS } from './calendar'
+
+const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: TASK_ROWS })
+const markers = new MemoryTable<IMemoryMarker>({ idKey: 'id', rows: MARKERS })
+const daysOff = new MemoryTable<IMemoryNonWorkingDay>({ idKey: 'id', rows: DAYS_OFF })
+
+const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
+    store: new MemoryTaskStore({ taskRuntime, tasks, metadata: TASK_METADATA, columns: TASK_COLUMNS }),
+    fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', startDate: 'start', endDate: 'due', percentComplete: 'done' },
+})
+
+const gridModules = [createTaskEditingModule()]
+const ganttModules = [
+    createLibraryModule(),
+    createBarDraggingModule(),
+    createMemoryMarkersModule({ markers }),
+    createMemoryNonWorkingDaysModule({ nonWorkingDays: daysOff }),
+]
+
+const showTheFitOut = (gantt: IGantt) => {
+    gantt.zooming.zoomToRange(FIT_OUT_DAYS)
+}
+
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='520px'>
+    <DatasetControl.Header>
+        <DatasetControl.Header.Start>
+            <TaskGantt.ZoomSlider />
+        </DatasetControl.Header.Start>
+        <DatasetControl.Header.End>
+            <TaskGrid.DatasetControl.Settings />
+        </DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Body>
+        <TaskGantt.Split defaultGanttSize={70}>
+            <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
+            <TaskGantt.Root modules={ganttModules} onReady={showTheFitOut} />
+        </TaskGantt.Split>
+    </DatasetControl.Body>
+</TaskGrid.DatasetControl>

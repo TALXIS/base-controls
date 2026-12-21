@@ -2,22 +2,21 @@ import React, { useMemo } from 'react'
 import Editor from '@monaco-editor/react'
 import { ComboBox, IComboBoxOption, MessageBar, MessageBarType, Pivot, PivotItem, Toggle, mergeStyleSets } from '@fluentui/react'
 import { parseFormXml } from '@talxis/client-metadata'
-import { XrmForm } from '@talxis/base-controls/components/Form'
-import type { IXrmFormStrategy } from '@talxis/base-controls/components/Form'
-import { MemoryStrategy } from '@talxis/base-controls/components/Form'
-import { CommandBar, ICommandBarItemProps } from '@legacy'
-import { PcfContextProvider } from '@talxis/base-controls/utils/adapters/pcf-context/PcfContextProvider'
+import { Form } from '@talxis/base-controls'
+import type { IXrmFormLoadResult } from '@talxis/base-controls'
+import { createMemoryRecord } from '@talxis/base-controls'
+import { CommandBar, ICommandBarItemProps } from '@legacy';
+import { PcfContextProvider } from '@talxis/base-controls'
 import { FormXmlBuilderPanel, FormXmlTranslationsPanel } from '../../form/xrm-form/form-xml-builder-panel'
 import { getFieldEntries, getTabs } from '../../form/xrm-form/formXmlHelpers'
 import { formTranslationLanguageOptions } from '../../form/xrm-form/constants'
 import { FormXmlEditor } from '../../form/xrm-form/FormXmlEditor'
 import { defaultFormXml } from '../../form/xrm-form/defaultFormXml'
 import { createModelStore, serializeModelColumns } from '../../form/shared/modelStore'
-import { baseEditorOptions } from '../../form/shared/monacoEditor'
+import { baseEditorOptions, useMonacoTheme } from '../../form/shared/monacoEditor'
 import { useModelColumns } from '../../form/shared/useModelColumns'
 import { ModelBuilderPanel, TEditorMode } from '../../form/shared/ModelBuilderPanel'
 import { builderMetadata, getBuilderRecord } from '../../form/xrm-form/builderData'
-import { PcfContextFactory } from '@talxis/base-controls/utils/adapters/pcf-context/factory/PcfContextFactory'
 
 const builderModelStore = createModelStore()
 
@@ -25,17 +24,11 @@ let currentFormXml = defaultFormXml
 
 type TBuilderView = 'preview' | 'workspace' | 'model' | 'translations' | 'data'
 
-class StorybookFormXmlBuilderStrategy extends MemoryStrategy implements IXrmFormStrategy {
-    public onGetFormXml(): string {
-        return currentFormXml
-    }
-}
-
 const builderRecord = structuredClone(getBuilderRecord())
-const builderStrategy = new StorybookFormXmlBuilderStrategy({
-    onGetData: () => builderRecord,
-    onGetColumns: () => builderModelStore.getRuntimeColumns(),
-    onGetMetadata: () => builderMetadata,
+
+const loadBuilderForm = async (): Promise<IXrmFormLoadResult> => ({
+    record: createMemoryRecord({ data: builderRecord, columns: builderModelStore.getRuntimeColumns(), metadata: builderMetadata }),
+    formXml: currentFormXml,
 })
 
 const styles = mergeStyleSets({
@@ -99,6 +92,7 @@ const styles = mergeStyleSets({
 })
 
 export const XrmFormXmlBuilderStory = () => {
+    const monacoTheme = useMonacoTheme()
     const [activeView, setActiveView] = React.useState<TBuilderView>('workspace')
     const [formXmlText, setFormXmlText] = React.useState(defaultFormXml)
     const [previewKey, setPreviewKey] = React.useState(0)
@@ -128,13 +122,15 @@ export const XrmFormXmlBuilderStory = () => {
         }
     }, [formXmlText])
 
-    React.useEffect(() => {
-        if (!parsedFormXml.value) {
-            return
-        }
-
+    //set while rendering: the form loads in its own effect, which runs before this component's effects
+    if (parsedFormXml.value) {
         currentFormXml = formXmlText
-        setPreviewKey((value) => value + 1)
+    }
+
+    React.useEffect(() => {
+        if (parsedFormXml.value) {
+            setPreviewKey((value) => value + 1)
+        }
     }, [formXmlText, parsedFormXml.value])
 
     const fieldNamesInFormXml = React.useMemo(() => {
@@ -411,7 +407,7 @@ export const XrmFormXmlBuilderStory = () => {
                                     builderError={parsedFormXml.error}
                                     onFormXmlTextChange={setFormXmlText}
                                     selectedLanguageCode={selectedLanguageCode}
-                                    strategy={builderStrategy}
+                                    onLoad={loadBuilderForm}
                                     columns={modelColumns}
                                     onUndoStackChange={(count, undo) => {
                                         setUndoCount(count)
@@ -464,16 +460,16 @@ export const XrmFormXmlBuilderStory = () => {
                                         formatOnType: true,
                                         padding: { top: 12, bottom: 12 },
                                     }}
-                                    theme="vs-light"
+                                    theme={monacoTheme}
                                 />
                             </div>
                         </div>
                     )}
 
                     {activeView === 'preview' && (
-                        <XrmForm
+                        <Form.Xrm.Root
                             key={`${previewKey}:${selectedLanguageCode}`}
-                            strategy={builderStrategy}
+                            onLoad={loadBuilderForm}
                         />
                     )}
                 </PcfContextProvider>

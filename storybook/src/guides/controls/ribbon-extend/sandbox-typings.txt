@@ -1,0 +1,4 @@
+interface IDatasetControl<TData = unknown> {
+    /** The provider `onLoad` returned; throws until it has returned. */
+    readonly provider: IDataProvider;
+}
