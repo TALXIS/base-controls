@@ -1,0 +1,48 @@
+import { useMemo } from "react";
+import { useTheme } from "@theme";
+import { useLabels } from "@labels";
+import { ErrorStateComponents, IErrorStateComponents } from "./components";
+import { ErrorActions } from "../actions";
+import { StateIllustration } from "../illustration";
+import { ERROR_STATE_LABELS } from "../labels";
+import { getErrorStateStyles } from "./styles";
+
+export interface IErrorStateProps {
+    /** What went wrong, shown below the heading. */
+    title: string;
+    /** Shown by the *Details* button. */
+    details?: string;
+    /** Adds a *Details* button when there are details, such as `ErrorBoundary`'s `onOpenDetails`. */
+    onOpenDetails?: (error: { title: string; details: string }) => void;
+    /** Adds a *Try again* button that calls this. */
+    onRetry?: () => void;
+    components?: Partial<IErrorStateComponents>;
+}
+
+/** An illustration above the error's message and its buttons, sized to the box it fills. */
+export const ErrorStateRoot = (props: IErrorStateProps) => {
+    const components = { ...ErrorStateComponents, ...props.components };
+    const labels = useLabels(ERROR_STATE_LABELS);
+    const theme = useTheme();
+    const styles = useMemo(() => getErrorStateStyles(theme), [theme]);
+    const { title, details, onOpenDetails } = props;
+
+    return components.onRender({
+        role: 'alert',
+        className: styles.errorState,
+        children: components.onRenderBody({
+            className: styles.body,
+            children: <>
+                <StateIllustration components={components.illustration} />
+                {components.onRenderHeading({ className: styles.heading, text: labels.get('errorState.heading') })}
+                {components.onRenderMessage({ className: styles.message, text: title })}
+                <ErrorActions
+                    retryText={labels.get('errorState.tryAgain')}
+                    detailsText={labels.get('errorState.details')}
+                    onRetry={props.onRetry}
+                    onOpenDetails={details && onOpenDetails ? () => onOpenDetails({ title, details }) : undefined}
+                    components={components.actions} />
+            </>,
+        }),
+    });
+};

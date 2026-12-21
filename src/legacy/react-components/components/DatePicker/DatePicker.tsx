@@ -1,17 +1,16 @@
-
 import * as React from 'react';
-import { DatePicker as DatePickerBase, ICommandBarItemProps, IDatePicker, ITextField } from "@fluentui/react";
-import { IReadOnly, IErrorMessage, IDisabled, IDeleteButton, ISuffix, IPrefix, ICopyButton } from '@legacy/interfaces/components';
-import { useTheme } from "@fluentui/react";
-import { IDatePickerProps as IDatePickerPropsBase } from "@fluentui/react";
+import { ICommandBarItemProps, IDatePicker, IDatePickerProps as IDatePickerPropsBase } from "@fluentui/react";
+import { DatePicker as DatePickerBase } from "@ui/date-picker";
+import { IReadOnly, IErrorMessage, IDisabled, IDeleteButton, IFillAvailableSpace, ISuffix, IPrefix, ICopyButton } from '@legacy/interfaces/components';
+
 import { getDatePickerStyles } from './styles';
 import { InputButtons } from '@legacy/utilities/components/InputButtons/InputButtons';
-import { ITheme } from '@legacy/utilities';
+import { PASSWORD_MANAGER_IGNORE_PROPS } from '@legacy/utilities/passwordManagerProps';
+import { ITheme, useTheme } from '@theme';
 import { useClassNames } from '@legacy/hooks/useClassNames';
 
-
 export interface IDatePickerProps extends IDatePickerPropsBase, IReadOnly,
-    IErrorMessage, IDisabled, IDeleteButton, ISuffix, IPrefix, ICopyButton, IDeleteButton {
+    IErrorMessage, IDisabled, IDeleteButton, ISuffix, IPrefix, ICopyButton, IDeleteButton, IFillAvailableSpace {
     keepCalendarOpenAfterDaySelect?: boolean;
     onSelectDate: (date: Date | null | undefined) => void;
     value: Date | undefined;
@@ -21,7 +20,9 @@ export const DatePicker = React.forwardRef<HTMLDivElement, IDatePickerProps>((pr
     const theme: ITheme = useTheme();
     const componentRef = React.useRef<IDatePicker>(null);
     const containerRef = React.useRef<HTMLDivElement>(null);
-    const textFieldComponentRef = React.useRef<ITextField>(null);
+    //the element rather than a `componentRef`: Fluent hands its own text field a ref and spreads the
+    //caller's props over it, so a ref passed here replaces the one its `focus()` reaches for
+    const getInput = () => containerRef.current?.querySelector('input');
     const datePickerStyles = React.useMemo(() => getDatePickerStyles(theme), []);
     const classNames = useClassNames('DatePicker', props, [], [datePickerStyles.root]);
     const calloutClassNames = useClassNames('DatePicker__Callout', {className: props.className}, []).replace('---underlined', '')
@@ -59,19 +60,20 @@ export const DatePicker = React.forwardRef<HTMLDivElement, IDatePickerProps>((pr
                     if(props.clickToCopyProps?.getValueToCopy) {
                         return props.clickToCopyProps.getValueToCopy();
                     }
-                    return textFieldComponentRef.current?.value
+                    return getInput()?.value
                 },
                 onClick: () => {
                     props.clickToCopyProps?.onClick?.();
-                    textFieldComponentRef.current?.focus();
-                    textFieldComponentRef.current?.setSelectionRange(0, textFieldComponentRef.current?.value?.length ?? 0)
+                    const input = getInput();
+                    input?.focus();
+                    input?.setSelectionRange(0, input.value.length);
                 }
             } : undefined}
             deleteButtonProps={props.deleteButtonProps ? {
                 ...props.deleteButtonProps,
                 onClick: () => {
                     props.deleteButtonProps?.onClick?.();
-                    textFieldComponentRef.current?.focus();
+                    getInput()?.focus();
                 }
             } : undefined}
             value={props.value?.toString()}
@@ -152,10 +154,10 @@ export const DatePicker = React.forwardRef<HTMLDivElement, IDatePickerProps>((pr
                 }
             }}
             textField={{
+                ...PASSWORD_MANAGER_IGNORE_PROPS,
                 ...props.textField,
                 readOnly: props.readOnly,
                 errorMessage: props.errorMessage,
-                componentRef: textFieldComponentRef,
                 onRenderPrefix: onRenderPrefix,
                 onRenderSuffix: onRenderSuffix,
             }} />

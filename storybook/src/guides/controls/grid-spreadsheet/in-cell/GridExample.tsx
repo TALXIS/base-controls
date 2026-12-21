@@ -1,0 +1,26 @@
+import React from 'react'
+import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/base-controls'
+import { createStoresProvider } from './stores'
+
+const IN_CELL_COLUMNS = ['seats', 'sunday', 'delivery']
+
+const onSetup = (grid: IGrid) => {
+    grid.columns.hooks.definitions.add(columnDefs => {
+        for (const colDef of columnDefs) {
+            if (IN_CELL_COLUMNS.includes(colDef.colId!)) {
+                colDef.context = { ...colDef.context, oneClickEdit: true }
+            }
+        }
+    })
+}
+
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createStoresProvider() })}>
+    <DatasetControl.Header>
+        <DatasetControl.Header.End>
+            <DatasetControl.Ribbon />
+        </DatasetControl.Header.End>
+    </DatasetControl.Header>
+    <DatasetControl.Body>
+        <Grid.ClientSide onSetup={onSetup} modules={[createEditingModule()]} />
+    </DatasetControl.Body>
+</DatasetControl.Root>

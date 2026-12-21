@@ -1,0 +1,65 @@
+import { ReactNode } from "react";
+import { useLatest, useProvideService, useRerender } from "@core";
+import { useLabels } from "@labels";
+import { IUiCommandGroup } from "@ui/slots";
+import { IDatasetControlView, IDatasetControlViewGroup } from "../../runtime";
+import { useDatasetControl, useDataProviderEvents } from "../root";
+import { VIEW_SWITCHER_LABELS } from "./labels";
+import { IViewSwitcherComponents } from "./components";
+import { DatasetControlUi } from "../../ui";
+
+/** Props for `DatasetControl.ViewSwitcher`. */
+export interface IViewSwitcherAdapterProps {
+    /** Replacements for the switcher's pieces. */
+    components?: IViewSwitcherComponents;
+    /** What adds to the switcher, such as `DatasetControl.UserQueries`. */
+    children?: ReactNode;
+    /** Offers Set as default for the views `onLoad`'s store listed. */
+    enableSetDefault?: boolean;
+}
+
+/** Switches the control between the views its `onLoad` returns, listed by their group. */
+export const ViewSwitcherAdapter = (props: IViewSwitcherAdapterProps) => {
+    const { viewSwitcher } = useDatasetControl();
+    const provider = useDataProviderEvents(['onLoading']);
+    const propsRef = useLatest(props);
+    useProvideService(viewSwitcher.services, 'parameters', () => ({ enableSetDefault: propsRef.current.enableSetDefault }));
+    const labels = useLabels(VIEW_SWITCHER_LABELS);
+    const views = viewSwitcher.getViews();
+    const currentView = viewSwitcher.getView();
+    const { rerender } = useRerender();
+
+    const getGroups = (): Map<string, { group: IDatasetControlViewGroup; views: IDatasetControlView[] }> => {
+        const ungrouped: IDatasetControlViewGroup = { id: 'ungrouped', name: labels.get('viewSwitcher.ungroupedViewsHeader') };
+        const groups = new Map<string, { group: IDatasetControlViewGroup; views: IDatasetControlView[] }>();
+        for (const view of views) {
+            const group = view.group ?? ungrouped;
+            const entry = groups.get(group.id) ?? { group, views: [] };
+            entry.views.push(view);
+            groups.set(group.id, entry);
+        }
+        return groups;
+    };
+
+    const viewGroups: IUiCommandGroup[] = [...getGroups().values()].map(({ group, views: groupViews }) => ({
+        key: group.id,
+        title: group.name,
+        iconName: 'ViewList',
+        commands: groupViews.map(view => ({ key: view.id, text: view.name, secondaryText: view.default ? labels.get('viewSwitcher.default') : undefined, onExecute: () => viewSwitcher.select(view.id) })),
+    }));
+    const commands = viewSwitcher.getCommands(currentView && viewSwitcher.canSetDefault(currentView.id)
+        ? [{ key: 'setAsDefault', text: labels.get('viewSwitcher.setAsDefault'), iconName: 'Pinned', onExecute: () => void viewSwitcher.setDefault(currentView.id) }]
+        : []);
+
+    return <>
+        <DatasetControlUi.ViewSwitcher
+            text={currentView?.name ?? ''}
+            groups={[...viewGroups, { key: 'commands', commands }]}
+            selectedKey={currentView?.id}
+            //the commands are read as the menu opens, so what children added is in it
+            onMenuOpen={rerender}
+            disabled={provider.isLoading()}
+            components={props.components} />
+        {props.children}
+    </>;
+};

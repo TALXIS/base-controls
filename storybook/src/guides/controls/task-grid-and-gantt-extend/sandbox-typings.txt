@@ -1,0 +1,2 @@
+/** A Fluent menu drawn in the application's theme. */
+declare const ContextualMenu: typeof import('@fluentui/react').ContextualMenu;

@@ -1,0 +1,30 @@
+import { useTheme } from "@theme";
+import { useMemo } from "react";
+import { ILoadingOverlayComponents, LoadingOverlayComponents } from "./components";
+import { getLoadingOverlayStyles } from "./styles";
+
+export interface ILoadingOverlayProps {
+    /** Shows the overlay while `true`. */
+    isLoading: boolean;
+    /** What is being waited on, drawn under the spinner. */
+    message?: string;
+    components?: Partial<ILoadingOverlayComponents>;
+}
+
+/** While `isLoading`, a spinner covering the nearest positioned element; place it inside a `position: relative` host. */
+export const LoadingOverlayRoot = (props: ILoadingOverlayProps) => {
+    const components = { ...LoadingOverlayComponents, ...props.components };
+    const theme = useTheme();
+    const styles = useMemo(() => getLoadingOverlayStyles(theme), [theme]);
+
+    if (!props.isLoading) {
+        return null;
+    }
+    return components.onRender({
+        className: styles.overlay,
+        children: <>
+            {components.onRenderSpinner()}
+            {props.message && components.onRenderText({ className: styles.message, text: props.message })}
+        </>,
+    });
+};

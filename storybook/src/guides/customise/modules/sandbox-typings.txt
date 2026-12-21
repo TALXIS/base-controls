@@ -1,0 +1,2 @@
+/** Redraws the component when `rerender` is called, such as from an event listener. */
+declare const useRerender: () => { rerender: () => void; revision: symbol };

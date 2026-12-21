@@ -2,11 +2,11 @@ import { ITheme } from "@fluentui/react";
 import { useRef, useState } from "react";
 import { ICommandBarItemProps } from "@legacy/components/CommandBar/CommandBar";
 import { IInputButtons } from "./InputButtons";
-import { useRerender } from "@legacy/hooks";
+import { useRerender } from "@core";
 
 export const useInputButtons = (props: IInputButtons, theme: ITheme): {items: ICommandBarItemProps[]} => {
     const clickToCopyActiveRef = useRef<boolean>(false);
-    const rerender = useRerender();
+    const { rerender } = useRerender();
     const {clickToCopyProps, deleteButtonProps, value, disabled, buttons, readOnly} = {...props};
     const clickToCopyVisible = clickToCopyProps && value
     const deleteButtonVisible = deleteButtonProps && value && !readOnly;

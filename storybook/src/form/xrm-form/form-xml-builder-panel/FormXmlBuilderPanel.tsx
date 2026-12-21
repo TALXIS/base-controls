@@ -1,12 +1,11 @@
-import { Checkbox, ContextualMenu, Dialog, DialogFooter, DialogType, IContextualMenuItem, PrimaryButton, SearchBox, Stack, Text, TextField, DefaultButton, IconButton, Pivot as FluentPivot } from "@fluentui/react"
+import { Checkbox, ContextualMenu, Dialog, DialogFooter, DialogType, IContextualMenuItem, PrimaryButton, SearchBox, Stack, Text, TextField, DefaultButton, IconButton, Pivot as FluentPivot, PivotItem } from "@fluentui/react"
 import { DndContext, DragEndEvent, DragMoveEvent, DragOverlay, DragOverEvent, DragStartEvent, PointerSensor, useSensor } from "@dnd-kit/core"
 import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable"
-import { XrmForm, Pivot } from "@talxis/base-controls/components/Form"
-import type { IXrmFormContext, ITabsComponentProps } from "@talxis/base-controls/components/Form"
+import { Form } from "@talxis/base-controls"
+import type { IXrmFormContext } from "@talxis/base-controls"
 import { serializeFormXml } from "@talxis/client-metadata"
 import type { FormXml, FormXmlCell, FormXmlSection } from "@talxis/client-metadata"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { TabComponents } from '@talxis/base-controls/components/Form/components/ui';
 import { DEFAULT_LANGUAGE_CODE, getClassIdForColumn } from "../constants"
 import {
     addColumnToFormXml,
@@ -132,7 +131,7 @@ export const FormXmlBuilderPanel = ({
     builderError,
     onFormXmlTextChange,
     selectedLanguageCode,
-    strategy,
+    onLoad,
     columns: modelColumns,
     onUndoStackChange,
 }: IFormXmlBuilderPanelProps) => {
@@ -217,19 +216,28 @@ export const FormXmlBuilderPanel = ({
     }, [fieldOptions, fieldSearchTerm, showOnlyUnusedFields, usedFieldNames])
     const memoizedForm = useMemo(
         () => (
-            <XrmForm
+            <Form.Xrm.Root
                 key={formXmlText}
-                strategy={strategy}
+                onLoad={onLoad}
                 components={{
                     tabs: {
                         // The builder measures every tab header's real DOM position to draw its
                         // drag/edit overlay; Fluent's overflow menu would collapse overflowing tabs
                         // out of the layout entirely, so disable it here (builder-only override).
-                        onRenderTabs: (tabsProps: ITabsComponentProps) => (
-                            <Pivot
+                        onRender: (tabsProps) => (
+                            <Form.Ui.Tabs.Pivot
                                 {...tabsProps}
                                 components={{
-                                    onRenderPivot: (pivotProps) => <FluentPivot {...pivotProps} overflowBehavior="none" />,
+                                    onRenderHeaders: (headersProps) => (
+                                        <FluentPivot
+                                            headersOnly
+                                            overflowBehavior="none"
+                                            selectedKey={headersProps.selectedTabId}
+                                            className={headersProps.className}
+                                            onLinkClick={(item) => item?.props.itemKey && headersProps.onSelect(item.props.itemKey)}>
+                                            {headersProps.tabs.map((tab) => <PivotItem key={tab.id} itemKey={tab.id} headerText={tab.label} headerButtonProps={{ "data-id": `tab-header-${tab.id}` }} />)}
+                                        </FluentPivot>
+                                    ),
                                 }}
                             />
                         ),
@@ -247,7 +255,7 @@ export const FormXmlBuilderPanel = ({
                 }}
             />
         ),
-        [activeTabIndex, formXmlText, strategy, tabs]
+        [activeTabIndex, formXmlText, onLoad, tabs]
     )
 
     const applyFormXmlUpdate = (updater: (formXml: FormXml) => FormXml) => {
@@ -550,13 +558,13 @@ export const FormXmlBuilderPanel = ({
         applyFormXmlUpdate((formXml) =>
             updateSectionInFormXml(formXml, dialog.tabIndex, dialog.columnIndex, dialog.sectionIndex, (current) => ({
                 ...current,
-                labelwidth: String(parsedValue),
+                labelwidth: parsedValue,
             }))
         )
         setSectionLabelWidthDialog(null)
     }
 
-    const openSectionColumnsDialog = (tabIndex: number, columnIndex: number, sectionIndex: number, currentValue: string | undefined) => {
+    const openSectionColumnsDialog = (tabIndex: number, columnIndex: number, sectionIndex: number, currentValue: number | undefined) => {
         setSectionColumnsDialog({
             tabIndex,
             columnIndex,
@@ -584,7 +592,7 @@ export const FormXmlBuilderPanel = ({
         applyFormXmlUpdate((formXml) =>
             updateSectionInFormXml(formXml, dialog.tabIndex, dialog.columnIndex, dialog.sectionIndex, (current) => ({
                 ...current,
-                columns: "1".repeat(parsedValue),
+                columns: Number("1".repeat(parsedValue)),
             }))
         )
         setSectionColumnsDialog(null)
@@ -1076,7 +1084,7 @@ export const FormXmlBuilderPanel = ({
                                     applyFormXmlUpdate((formXml) =>
                                         updateSectionInFormXml(formXml, selected.tabIndex, selected.columnIndex, selected.sectionIndex, (current) => ({
                                             ...current,
-                                            labelwidth: String(preset),
+                                            labelwidth: preset,
                                         }))
                                     )
                                     closeContextMenu()
@@ -1106,7 +1114,7 @@ export const FormXmlBuilderPanel = ({
                                     applyFormXmlUpdate((formXml) =>
                                         updateSectionInFormXml(formXml, selected.tabIndex, selected.columnIndex, selected.sectionIndex, (current) => ({
                                             ...current,
-                                            columns: "1".repeat(preset),
+                                            columns: Number("1".repeat(preset)),
                                         }))
                                     )
                                     closeContextMenu()
@@ -1253,7 +1261,7 @@ export const FormXmlBuilderPanel = ({
                                         selected.cellIndex,
                                         (cell) => ({
                                             ...cell,
-                                            colspan: String(preset),
+                                            colspan: preset,
                                         })
                                     )
                                 )
@@ -1301,7 +1309,7 @@ export const FormXmlBuilderPanel = ({
                                         selected.cellIndex,
                                         (cell) => ({
                                             ...cell,
-                                            rowspan: String(preset),
+                                            rowspan: preset,
                                         })
                                     )
                                 )
@@ -1488,12 +1496,8 @@ export const FormXmlBuilderPanel = ({
         setDragOverId(String(event.active.id))
         setDragOverSide("before")
         const activatorEvent = event.activatorEvent
-        dragStartPointerYRef.current = activatorEvent && "clientY" in activatorEvent
-            ? activatorEvent.clientY
-            : null
-        dragStartPointerXRef.current = activatorEvent && "clientX" in activatorEvent
-            ? activatorEvent.clientX
-            : null
+        dragStartPointerYRef.current = activatorEvent instanceof MouseEvent ? activatorEvent.clientY : null
+        dragStartPointerXRef.current = activatorEvent instanceof MouseEvent ? activatorEvent.clientX : null
         const activeParts = parseDragId(event.active.id)
         if (activeParts[0] !== "tab") return
 

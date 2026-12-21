@@ -1,6 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2020",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "module": "ESNext",
     "jsx": "react-jsx",
     "moduleResolution": "node",
@@ -14,7 +19,73 @@
       "@talxis/base-controls": [
         "../src/index.ts"
       ],
+      "@talxis/base-controls/data": [
+        "../src/data/client-libraries/index.ts"
+      ],
       "@talxis/base-controls/*": [
+        "../src/*"
+      ],
+      "@core": [
+        "../src/core/index.ts"
+      ],
+      "@core/*": [
+        "../src/core/*"
+      ],
+      "@theme": [
+        "../src/theme/index.ts"
+      ],
+      "@theme/*": [
+        "../src/theme/*"
+      ],
+      "@app": [
+        "../src/app/index.ts"
+      ],
+      "@app/*": [
+        "../src/app/*"
+      ],
+      "@ui": [
+        "../src/ui/index.ts"
+      ],
+      "@ui/*": [
+        "../src/ui/*"
+      ],
+      "@fields": [
+        "../src/fields/index.ts"
+      ],
+      "@fields/*": [
+        "../src/fields/*"
+      ],
+      "@data": [
+        "../src/data/index.ts"
+      ],
+      "@data/*": [
+        "../src/data/*"
+      ],
+      "@controls": [
+        "../src/controls/index.ts"
+      ],
+      "@controls/*": [
+        "../src/controls/*"
+      ],
+      "@labels": [
+        "../src/labels/index.ts"
+      ],
+      "@labels/*": [
+        "../src/labels/*"
+      ],
+      "@pcf": [
+        "../src/pcf/index.ts"
+      ],
+      "@pcf/*": [
+        "../src/pcf/*"
+      ],
+      "@legacy": [
+        "../src/legacy/react-components/index.ts"
+      ],
+      "@legacy/*": [
+        "../src/legacy/react-components/*"
+      ],
+      "@/*": [
         "../src/*"
       ]
     }
@@ -22,5 +93,8 @@
   "include": [
     "src",
     ".storybook"
+  ],
+  "exclude": [
+    "src/demos/*/app"
   ]
 }

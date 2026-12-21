@@ -1,12 +1,10 @@
-import { ThemeProvider, useTheme } from "@fluentui/react";
+import { ThemeProvider, useTheme, useThemeBuilder, getTextColorForBackground } from "@theme";
 import { getSuffixStyles } from "./styles";
 import { useInputButtons } from "./useInputButtons";
 import { useMemo } from "react";
 import { CommandBar, ICommandBarItemProps } from "@legacy/components/CommandBar/CommandBar";
 import { useClassNames } from "@legacy/hooks/useClassNames";
 import { ICopyButton } from "@legacy/interfaces/components";
-import { useThemeGenerator } from "@legacy/utilities/theming/hooks/useThemeGenerator";
-import { Theming } from "@legacy/utilities/theming";
 
 export interface IInputButtons {
     /**
@@ -24,13 +22,9 @@ export interface IInputButtons {
 export const InputButtons = (props: IInputButtons) => {
     const parentTheme = useTheme();
     const backgroundColor = props.backgroundColor ?? parentTheme.semanticColors.inputBackground;
-    const textColor = useMemo(() => Theming.GetTextColorForBackground(backgroundColor), [backgroundColor]);
+    const textColor = useMemo(() => getTextColorForBackground(backgroundColor), [backgroundColor]);
 
-    const theme = useThemeGenerator(
-        textColor,
-        backgroundColor,
-        textColor
-    )
+    const theme = useThemeBuilder({ colors: { primary: textColor, background: backgroundColor, text: textColor } })
     //replace due to back comp with old CSS where it often targets the class name directly
     //the decision to add the properties as --propName directly to className instead of creating
     //another class was really unfortunate, we need to abandon this practice
@@ -46,7 +40,6 @@ export const InputButtons = (props: IInputButtons) => {
         className={`${classNames} ${suffixStyles.root}`}
         theme={theme} applyTo="none">
         <CommandBar
-            contextualMenuTheme={parentTheme}
             items={[]}
             theme={theme}
             farItems={items} />

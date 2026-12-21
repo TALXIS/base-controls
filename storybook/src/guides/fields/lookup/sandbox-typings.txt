@@ -1,0 +1,126 @@
+interface IPcfContext {
+    /** Hand a field a copy with `isControlDisabled: true` to make it read-only. */
+    mode: IPcfMode;
+}
+
+interface IPcfMode {
+    isControlDisabled: boolean;
+    allocatedHeight: number;
+    allocatedWidth: number;
+}
+
+interface IFieldFlag {
+    raw: boolean;
+}
+
+interface IFieldText {
+    raw: string | null;
+}
+
+interface IFieldParameters {
+    AutoFocus?: IFieldFlag;
+    /** Fills the height of the element around it. */
+    FillAvailableSpace?: IFieldFlag;
+}
+
+interface IInputFieldParameters extends IFieldParameters {
+    EnableCopyButton?: IFieldFlag;
+    EnableDeleteButton?: IFieldFlag;
+    /** Without it no error shows, not even the red outline. */
+    ShowErrorMessage?: IFieldFlag;
+}
+
+interface IFieldValueState {
+    error?: boolean;
+    errorMessage?: string;
+}
+
+interface IFieldOption {
+    Value: number;
+    Label: string;
+    /** A hex colour, shown when the field has `EnableOptionSetColors`; `''` for none. */
+    Color: string;
+}
+
+/** The props of a field control. */
+interface IFieldControlProps<TParameters, TOutputs, TComponentProps> {
+    context: IPcfContext;
+    parameters: TParameters;
+    /** Fires with the new value; a field the user types in fires when they leave it. */
+    onNotifyOutputChanged?: (outputs: TOutputs) => void;
+    /** Changes the props of the component the field draws; spread the props it is handed. */
+    onOverrideComponentProps?: (props: TComponentProps) => TComponentProps;
+}
+
+interface ILookupValue {
+    id: string;
+    name?: string;
+    /** The table the record is in, such as `account`. */
+    entityType: string;
+}
+
+interface ILookupParameters extends IFieldParameters {
+    value: IFieldValueState & {
+        raw: ILookupValue[];
+        /** `Targets` are the tables to pick from; `DisplayName` names the field in the placeholder. */
+        attributes: { Targets: string[]; DisplayName?: string };
+        /** A table's views; without `onSearch` the lookup searches the default one through the Web API. */
+        getAllViews: (entityName: string) => Promise<{ isDefault: boolean; viewId: string; fetchXml?: string }[]>;
+    };
+    MultipleEnabled?: IFieldFlag;
+    /** `false` hides the New record button, which calls `context.navigation.openForm`. */
+    IsInlineNewEnabled?: IFieldFlag;
+    /** `false` stops a click on a picked record calling `context.navigation.openForm`. */
+    EnableNavigation?: IFieldFlag;
+    /** Without it no error shows, not even the red outline. */
+    ShowErrorMessage?: IFieldFlag;
+}
+
+interface ILookupOutputs {
+    value?: ILookupValue[];
+}
+
+/** A record in the tag picker a Lookup draws: a command bar item. */
+interface ILookupTagProps extends import('@fluentui/react').ICommandBarItemProps {
+    key: string;
+    secondaryText?: string;
+    /** The pill's colour. */
+    itemBackgroundColor?: string;
+    buttons?: import('@fluentui/react').ICommandBarItemProps[];
+    deleteButtonProps?: import('@fluentui/react').ICommandBarItemProps;
+}
+
+/** The props of the tag picker a Lookup draws. */
+interface ILookupTagPickerProps extends Omit<import('@fluentui/react').ITagPickerProps, 'selectedItems' | 'onResolveSuggestions' | 'createGenericItem' | 'onRenderSuggestionsItem' | 'onRenderItem' | 'onItemSelected' | 'onChange' | 'ref'> {
+    /** The picked records. */
+    selectedItems?: ILookupTagProps[];
+    onResolveSuggestions: (filter: string, selectedItems?: ILookupTagProps[]) => ILookupTagProps[] | PromiseLike<ILookupTagProps[]>;
+    onChange?: (items?: ILookupTagProps[]) => void;
+    errorMessage?: string;
+    hideErrorMessage?: boolean;
+    readOnly?: boolean;
+    disabled?: boolean;
+    fillAvailableSpace?: boolean;
+    /** Draws the pills without a background. */
+    transparent?: boolean;
+    /** Each pill takes the whole width. */
+    stackItems?: boolean;
+    searchBtnProps?: import('@fluentui/react').ICommandBarItemProps & { showOnlyOnHover?: boolean };
+}
+
+interface ILookupProps extends IFieldControlProps<ILookupParameters, ILookupOutputs, ILookupTagPickerProps> {
+    /** Finds the records for what the user typed, in the tables they chose. */
+    onSearch?: (entityNames: string[], query: string) => Promise<ILookupValue[]>;
+    /** The values a new record's form starts with. */
+    getOnCreateFormParameters?: (entityName: string) => { [key: string]: string } | undefined;
+}
+
+/** Picks one or more records from one or more tables. */
+declare const Lookup: (props: ILookupProps) => JSX.Element;
+
+declare global {
+    interface Window {
+        /** The fallback Xrm the PCF context makes outside Dataverse; the lookup reads table names from it. */
+        Xrm: { Utility: { getEntityMetadata(entityName: string, attributes?: string[]): Promise<any> } };
+    }
+}

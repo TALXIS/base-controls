@@ -1,0 +1,87 @@
+import React from 'react'
+import { Icon, ITheme, Link, mergeStyleSets, Stack, Text, useTheme } from '@fluentui/react'
+import { GridExampleRunner } from '../grid/GridExampleRunner'
+import { IDemo, storyHref } from './demo'
+import { createProjectFiles } from './project'
+import { PageHeader } from '../guides/page-header'
+import { LicenceNote } from '../guides/licence-note'
+import { ProjectFiles } from './ProjectFiles'
+
+const NO_EXTRAS = () => ({})
+
+
+const getStyles = (theme: ITheme) => mergeStyleSets({
+    root: {
+        maxWidth: 1600,
+        margin: '0 auto',
+        padding: '24px 24px 48px',
+        color: theme.semanticColors.bodyText,
+        '@media (max-width: 640px)': {
+            padding: '16px 12px 32px',
+        },
+    },
+    subtext: {
+        color: theme.semanticColors.bodyText,
+    },
+    runner: {
+        minHeight: 600,
+    },
+    sectionTitle: {
+        ...theme.fonts.large,
+        margin: 0,
+        fontWeight: 600,
+    },
+    code: {
+        fontFamily: 'Consolas, Menlo, monospace',
+        fontSize: 12,
+    },
+    nav: {
+        borderTop: `1px solid ${theme.semanticColors.bodyDivider}`,
+        paddingTop: 16,
+    },
+})
+
+const toPackageName = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+export interface IDemoPageProps {
+    demo: IDemo
+    previous?: IDemo
+    next?: IDemo
+}
+
+/** A demo app with its tour, its code, the AI assistant beside it, and the project that runs it. */
+export const DemoPage = (props: IDemoPageProps) => {
+    const theme = useTheme()
+    const { demo } = props
+    const styles = React.useMemo(() => getStyles(theme), [theme])
+    const extras = (demo.useRunnerExtras ?? NO_EXTRAS)()
+    const projectFiles = React.useMemo(() => createProjectFiles({ name: toPackageName(demo.title), files: demo.files, appProps: demo.appProps }), [demo])
+
+    return <Stack className={styles.root} tokens={{ childrenGap: 24 }}>
+        <PageHeader title={demo.title} iconName={demo.iconName} lead={demo.pitch}>
+            <Text className={styles.subtext}>{demo.features.join(' · ')}</Text>
+        </PageHeader>
+        <LicenceNote files={demo.files} />
+        <section className={styles.runner} aria-label={demo.title}>
+            <GridExampleRunner
+                {...extras}
+                seedCode={demo.files}
+                dataset={demo.dataset}
+                tabs={demo.dataset ? ['preview', 'code', 'data'] : ['preview', 'code']}
+                demo={demo.demo}
+                assistant={{ suggestions: demo.suggestions, knowledge: demo.knowledge }} />
+        </section>
+        <Stack as='section' aria-label='Your app' tokens={{ childrenGap: 8 }}>
+            <Stack horizontal wrap verticalAlign='baseline' horizontalAlign='space-between' tokens={{ childrenGap: 8 }}>
+                <h2 className={styles.sectionTitle}>Your app</h2>
+                <Text className={`${styles.code} ${styles.subtext}`}>npm install &amp;&amp; npm run dev</Text>
+            </Stack>
+            <Text className={styles.subtext}>Built with <span className={styles.code}>{demo.builtWith.join(', ')}</span></Text>
+            <ProjectFiles files={projectFiles} />
+        </Stack>
+        <Stack horizontal horizontalAlign='space-between' className={styles.nav}>
+            {props.previous ? <Link href={storyHref(props.previous.id)} target='_top'>← {props.previous.title}</Link> : <span />}
+            {props.next ? <Link href={storyHref(props.next.id)} target='_top'>{props.next.title} →</Link> : <span />}
+        </Stack>
+    </Stack>
+}

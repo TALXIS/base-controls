@@ -1,0 +1,269 @@
+{
+  "groups": [
+    {
+      "title": "Editing",
+      "features": [
+        {
+          "key": "editing",
+          "label": "Editing",
+          "hint": "Double-click a Value or a Close date to change it, or change Recurring right in its cell. Without Auto-save, changes are kept but not saved."
+        },
+        {
+          "key": "autoSave",
+          "label": "Auto-save",
+          "hint": "Turn on Editing too, then change a value: the row saves as soon as the cell takes it. The CRM refuses a discount over 20%, and the red icon at the start of the row says why."
+        }
+      ]
+    },
+    {
+      "title": "Selection",
+      "features": [
+        {
+          "key": "rowSelection",
+          "label": "Rows",
+          "hint": "Tick deals to select them.",
+          "options": [
+            {
+              "key": "multiple",
+              "label": "Multiple"
+            },
+            {
+              "key": "single",
+              "label": "Single"
+            }
+          ]
+        },
+        {
+          "key": "cellRangeSelection",
+          "isEnterprise": true,
+          "label": "Cell ranges",
+          "hint": "Drag across a block of cells to highlight it, as in a spreadsheet."
+        },
+        {
+          "key": "fillHandle",
+          "isEnterprise": true,
+          "label": "Fill handle",
+          "hint": "Turn on Editing and Cell ranges too, then drag the corner of a cell down to copy it. Two Close dates carry on by the days between them, and holding Alt (Option on a Mac) counts up from one."
+        },
+        {
+          "key": "clipboard",
+          "isEnterprise": true,
+          "label": "Copy",
+          "hint": "Press Ctrl+C on a cell, or on a highlighted range with Cell ranges on, and paste it into a spreadsheet. With Editing on, Ctrl+V pastes back into the grid."
+        }
+      ]
+    },
+    {
+      "title": "Shaping the data",
+      "features": [
+        {
+          "key": "sorting",
+          "label": "Sorting",
+          "hint": "Click a column's header to open its menu, and sort by it."
+        },
+        {
+          "key": "filtering",
+          "label": "Filtering",
+          "hint": "Open the Stage menu, pick Filter By and keep only the deals in negotiation."
+        },
+        {
+          "key": "grouping",
+          "isEnterprise": true,
+          "label": "Grouping",
+          "hint": "Open a column's menu and pick Group to group the deals by it."
+        },
+        {
+          "key": "aggregation",
+          "label": "Totals",
+          "hint": "Open a number column's menu and pick a total; it shows under the rows and in every group row."
+        }
+      ]
+    },
+    {
+      "title": "Look",
+      "isCore": true,
+      "features": [
+        {
+          "key": "optionSetColors",
+          "label": "Option set colours",
+          "hint": "Stage and Recurring are drawn as tags in their own colours."
+        },
+        {
+          "key": "zebra",
+          "label": "Zebra rows",
+          "hint": "Every other row is shaded, except while the deals are grouped."
+        },
+        {
+          "key": "compactRows",
+          "label": "Compact rows",
+          "hint": "Rows are 28 pixels tall, a little roomier than in Excel."
+        }
+      ]
+    },
+    {
+      "title": "This app's modules",
+      "features": [
+        {
+          "key": "statusIcons",
+          "label": "Status icons",
+          "hint": "A warning icon before overdue close dates and a clock before those due this week."
+        },
+        {
+          "key": "colourRules",
+          "label": "Colour rules",
+          "hint": "Close dates turn red when overdue and amber when due this week; the bigger the deal, the greener its Value."
+        },
+        {
+          "key": "headerExtras",
+          "label": "Header legend",
+          "hint": "An info icon in the Close date header says what its colours mean."
+        },
+        {
+          "key": "overdueActions",
+          "label": "Push back overdue deals",
+          "hint": "Hover an overdue deal: Push a week and Push a month move its close date. Turn on Editing and Auto-save to save it."
+        },
+        {
+          "key": "quickViews",
+          "label": "Quick views",
+          "hint": "Open the Close date or the Value menu for ready-made filters such as Overdue."
+        },
+        {
+          "key": "dealForm",
+          "label": "Deal form",
+          "hint": "Click a deal's name to open it in a form in a side panel."
+        },
+        {
+          "key": "groupByStage",
+          "label": "Group by stage",
+          "hint": "The deals open grouped by stage, with each stage's total value and average probability. Turn on Grouping and Totals too."
+        },
+        {
+          "key": "rowActions",
+          "label": "Win and lose commands",
+          "hint": "Hover a deal for Mark as won and Mark as lost at the end of its row; on a selected deal they close every selected one."
+        },
+        {
+          "key": "closedDealColours",
+          "label": "Outcome colours",
+          "hint": "Won deals turn green and lost ones red."
+        },
+        {
+          "key": "lockClosedDeals",
+          "label": "Lock closed deals",
+          "hint": "Won and lost deals cannot be edited. Turn on Editing too."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "key": "glance",
+      "label": "At a glance",
+      "iconName": "Lightbulb",
+      "description": "Icons, colours and hints on the deals that need attention.",
+      "features": [
+        "editing",
+        "autoSave",
+        "rowSelection",
+        "cellRangeSelection",
+        "fillHandle",
+        "clipboard",
+        "sorting",
+        "filtering",
+        "grouping",
+        "aggregation",
+        "optionSetColors",
+        "zebra",
+        "statusIcons",
+        "colourRules",
+        "headerExtras",
+        "overdueActions",
+        "quickViews",
+        "dealForm"
+      ]
+    },
+    {
+      "key": "list",
+      "label": "Read-only list",
+      "iconName": "BulletedList",
+      "description": "A list to browse: sort and filter it, with option sets in colour.",
+      "features": [
+        "sorting",
+        "filtering",
+        "optionSetColors",
+        "zebra"
+      ]
+    },
+    {
+      "key": "sheet",
+      "label": "Spreadsheet",
+      "iconName": "Table",
+      "description": "Edit in place, copy and paste ranges, and drag a corner to fill.",
+      "features": [
+        "editing",
+        "cellRangeSelection",
+        "fillHandle",
+        "clipboard",
+        "sorting",
+        "compactRows"
+      ]
+    },
+    {
+      "key": "review",
+      "label": "Pipeline review",
+      "iconName": "Financial",
+      "description": "The deals grouped by stage, with totals per stage.",
+      "features": [
+        "rowSelection",
+        "sorting",
+        "filtering",
+        "grouping",
+        "aggregation",
+        "groupByStage",
+        "optionSetColors"
+      ]
+    },
+    {
+      "key": "closing",
+      "label": "Closing deals",
+      "iconName": "Trophy2",
+      "description": "Mark deals won or lost from their row: they turn green or red and lock. Select a few to close them at once.",
+      "features": [
+        "editing",
+        "autoSave",
+        "rowSelection",
+        "sorting",
+        "optionSetColors",
+        "rowActions",
+        "closedDealColours",
+        "lockClosedDeals"
+      ]
+    }
+  ],
+  "values": {
+    "editing": true,
+    "autoSave": true,
+    "rowSelection": "multiple",
+    "cellRangeSelection": true,
+    "fillHandle": true,
+    "clipboard": true,
+    "sorting": true,
+    "filtering": true,
+    "grouping": true,
+    "aggregation": true,
+    "optionSetColors": true,
+    "zebra": true,
+    "compactRows": false,
+    "statusIcons": true,
+    "colourRules": true,
+    "headerExtras": true,
+    "overdueActions": true,
+    "quickViews": true,
+    "dealForm": true,
+    "groupByStage": false,
+    "rowActions": false,
+    "closedDealColours": false,
+    "lockClosedDeals": false
+  }
+}

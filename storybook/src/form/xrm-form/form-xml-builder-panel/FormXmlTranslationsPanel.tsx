@@ -179,7 +179,7 @@ export const FormXmlTranslationsPanel = (props: IFormXmlTranslationsPanelProps) 
         <Stack className={styles.root}>
             <div className={styles.controls}>
                 <SearchBox
-                    label={`Search labels for language ${selectedLanguageCode}`}
+                    ariaLabel={`Search labels for language ${selectedLanguageCode}`}
                     placeholder="Search labels"
                     value={searchTerm}
                     onChange={(_event, nextValue) => setSearchTerm(nextValue ?? "")}

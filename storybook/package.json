@@ -4,33 +4,40 @@
   "version": "0.0.1",
   "scripts": {
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "check:docs": "node ./scripts/check-docs.mjs",
+    "play:demos": "node ./scripts/play-demos.cjs"
   },
   "dependencies": {
     "@babel/standalone": "^7.29.7",
     "@emotion/react": "11.11.4",
     "@emotion/styled": "11.11.5",
+    "@fluentui/react-components": "^9.74.9",
     "@monaco-editor/react": "^4.7.0",
     "@mui/icons-material": "^5.18.0",
     "@mui/material": "^5.16.14",
     "@playwright/test": "^1.62.1",
     "@talxis/base-controls": "file:..",
+    "canvas-confetti": "^1.9.4",
+    "dompurify": "^3.4.16",
     "leaflet": "^1.9.4",
     "monaco-editor": "^0.52.2",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "react-leaflet": "^3.2.5"
+    "react-leaflet": "^3.2.5",
+    "react-simple-wysiwyg": "^3.4.1"
   },
   "devDependencies": {
     "@faker-js/faker": "^8.4.1",
     "@storybook/addon-a11y": "^10.5.5",
     "@storybook/addon-docs": "^10.5.5",
     "@storybook/react-vite": "^10.5.5",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20.17.57",
     "@types/react": "17.0.90",
     "@types/react-dom": "^17.0.21",
     "storybook": "^10.5.5",
-    "typescript": "^4.9.5",
+    "typescript": "^5.9.3",
     "vite": "^7.1.0"
   }
 }

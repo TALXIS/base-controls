@@ -1,0 +1,125 @@
+import { HOOK_PRIORITY } from "@core";
+import { ColDef } from "ag-grid-community";
+import { IRecord } from "@talxis/client-libraries";
+import { RECORD_SAVE_COLUMN_KEY, GridCellCommandsHook, IGridColumnContext, IGrid } from "@controls/grid";
+import { IChecklist } from "./Checklist";
+import { CHECKLIST_LABELS } from "../../labels";
+import { CompletionCell } from "../../adapters/completion-cell";
+import { NameCell } from "../../adapters/name-cell";
+import { CONTROL_COLUMN_WIDTH, DELETE_COLUMN_NAME } from "./constants";
+
+//AG Grid's colDef defaults are `{ resizable: true, sortable: true }`
+const CONTROL_COLUMN_DEFINITION: ColDef<IRecord> = {
+    headerName: '',
+    width: CONTROL_COLUMN_WIDTH,
+    minWidth: CONTROL_COLUMN_WIDTH,
+    maxWidth: CONTROL_COLUMN_WIDTH,
+    resizable: false,
+    sortable: false,
+    suppressMovable: true,
+    suppressSizeToFit: true,
+    lockPinned: true,
+};
+
+export interface IColumnsParameters {
+    grid: IGrid;
+    checklist: IChecklist;
+}
+
+/** The checkbox column first, the delete column last, and the stack rank hidden. */
+export class Columns {
+    private _grid: IGrid;
+    private _checklist: IChecklist;
+    private _deleteColumnDefinition: ColDef<IRecord>;
+
+    constructor(parameters: IColumnsParameters) {
+        this._grid = parameters.grid;
+        this._checklist = parameters.checklist;
+        this._deleteColumnDefinition = this._getDeleteColumnDefinition();
+        this._grid.columns.hooks.definitions.add(this._onColumnDefinitions, HOOK_PRIORITY.extension);
+        this._grid.cells.hooks.commands.add(this._onCellCommands, HOOK_PRIORITY.extension);
+    }
+
+    private _onColumnDefinitions = (columnDefs: ColDef<IRecord>[]): void => {
+        const { name, stackRank, completed } = this._checklist.getFieldMapping();
+        this._assertColumnsExist();
+        const hiddenColumnIds = new Set([stackRank, RECORD_SAVE_COLUMN_KEY]);
+        for (let index = columnDefs.length - 1; index >= 0; index--) {
+            if (hiddenColumnIds.has(columnDefs[index].colId!)) {
+                columnDefs.splice(index, 1);
+            }
+        }
+        const completedIndex = columnDefs.findIndex(colDef => colDef.colId === completed);
+        if (completedIndex !== -1) {
+            const [completedColDef] = columnDefs.splice(completedIndex, 1);
+            columnDefs.unshift(this._applyCompletedColumn(completedColDef));
+        }
+        const nameColDef = columnDefs.find(colDef => colDef.colId === name);
+        if (nameColDef) {
+            nameColDef.cellRenderer = NameCell;
+        }
+        if (this._grid.modules.find('editing')) {
+            columnDefs.push(this._deleteColumnDefinition);
+        }
+    };
+
+    //changed in place, so the grid keeps treating it as one of its own columns
+    private _applyCompletedColumn(colDef: ColDef<IRecord>): ColDef<IRecord> {
+        return Object.assign(colDef, CONTROL_COLUMN_DEFINITION, {
+            pinned: 'left',
+            lockPosition: 'left',
+            editable: false,
+            cellRenderer: CompletionCell,
+        } satisfies ColDef<IRecord>);
+    }
+
+    private _getDeleteColumnDefinition(): ColDef<IRecord> {
+        const context: IGridColumnContext = {
+            alignment: 'center',
+        };
+        return this._grid.columns.createUnboundColDef({
+            ...CONTROL_COLUMN_DEFINITION,
+            colId: DELETE_COLUMN_NAME,
+            pinned: 'right',
+            lockPosition: 'right',
+            context: context,
+        });
+    }
+
+    //its own column only, after every other hook
+    private _onCellCommands: GridCellCommandsHook = (result, parameters) => {
+        if (parameters.columnName !== DELETE_COLUMN_NAME || !this._checklist.isItem(parameters.record)) {
+            return;
+        }
+        const label = this._grid.getLabels(CHECKLIST_LABELS).get('checklist.deleteItem');
+        result.commands.push({
+            key: 'delete',
+            text: label,
+            iconName: 'ChromeClose',
+            iconOnly: true,
+            destructive: true,
+            onExecute: () => {
+                this._deleteItem(parameters.record);
+            },
+        });
+    };
+
+    private async _deleteItem(record: IRecord): Promise<void> {
+        const confirmation = await this._grid.pcfContext.navigation.openConfirmDialog({
+            text: this._grid.getLabels(CHECKLIST_LABELS).get('checklist.confirmDialog.deleteItem.text'),
+        });
+        if (!confirmation.confirmed) {
+            return;
+        }
+        await this._grid.provider.deleteRecords([record.getRecordId()]);
+    }
+
+    private _assertColumnsExist(): void {
+        const columnsMap = this._grid.provider.getColumnsMap();
+        for (const [field, columnName] of Object.entries(this._checklist.getFieldMapping())) {
+            if (!columnsMap[columnName]) {
+                throw new Error(`Checklist field mapping points "${field}" at column "${columnName}", which the data provider does not have. Available columns: ${Object.keys(columnsMap).join(', ')}.`);
+            }
+        }
+    }
+}

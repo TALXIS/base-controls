@@ -1,0 +1,2 @@
+/** The ids of the commands `DatasetControl.Ribbon` adds of its own. */
+declare const DATASET_CONTROL_RIBBON_COMMAND_IDS: { readonly save: 'save'; readonly discard: 'discard'; readonly refresh: 'refresh' };

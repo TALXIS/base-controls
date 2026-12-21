@@ -1,5 +1,5 @@
-import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/client-libraries";
-import type { IMemoryEntitySource } from "@talxis/base-controls";
+import { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from "@talxis/base-controls/data";
+import { ILookupManyColumn, MemoryTable } from "@talxis/base-controls";
 
 // ─── People entity ────────────────────────────────────────────────────────────
 
@@ -147,26 +147,59 @@ export const TAGS: IRawRecord[] = [
     { [TAGS_PRIMARY_ID]: '00020087-0000-0000-0000-000000000000', name: 'workshop',       color: C.docs      },
 ];
 
-// ─── Sources consumed by the memory descriptor ────────────────────────────────
+// ─── Teams entity ─────────────────────────────────────────────────────────────
 
-export const PEOPLE_SOURCE: IMemoryEntitySource = {
-    records: PEOPLE,
-    columns: PEOPLE_COLUMNS,
-    metadata: PEOPLE_METADATA,
+export const TEAMS_ENTITY_NAME = 'mem_team';
+export const TEAMS_PRIMARY_ID = 'mem_teamid';
+
+export const TEAMS_METADATA: IMemoryProviderEntityMetadata = {
+    PrimaryIdAttribute: TEAMS_PRIMARY_ID,
+    PrimaryNameAttribute: 'name',
+    LogicalName: TEAMS_ENTITY_NAME,
+    QuickFindColumns: ['name'],
 };
 
-export const TAGS_SOURCE: IMemoryEntitySource = {
-    records: TAGS,
-    columns: TAGS_COLUMNS,
-    metadata: TAGS_METADATA,
+export const TEAMS_COLUMNS: IColumn[] = [
+    { name: 'name', dataType: 'SingleLine.Text', displayName: 'Name', visualSizeFactor: 200, isPrimary: true },
+];
+
+export const TEAMS: IRawRecord[] = ['Design', 'Frontend', 'Backend', 'Platform', 'Quality', 'Content', 'Security', 'Data']
+    .map((name, index) => ({ [TEAMS_PRIMARY_ID]: `0003000${index + 1}-0000-0000-0000-000000000000`, name }));
+
+//the team that owns the work a tag describes
+const TEAM_BY_TAG: { [tag: string]: string } = {
+    design: 'Design', ux: 'Design', ui: 'Design', wireframe: 'Design', research: 'Design', 'design-system': 'Design',
+    frontend: 'Frontend', react: 'Frontend', 'react-native': 'Frontend', mobile: 'Frontend', ios: 'Frontend', android: 'Frontend',
+    backend: 'Backend', api: 'Backend', database: 'Backend', payments: 'Backend', billing: 'Backend', catalog: 'Backend', auth: 'Backend',
+    devops: 'Platform', infrastructure: 'Platform', kubernetes: 'Platform', cloud: 'Platform', networking: 'Platform', 'ci-cd': 'Platform', monitoring: 'Platform',
+    testing: 'Quality', qa: 'Quality', performance: 'Quality',
+    content: 'Content', seo: 'Content', docs: 'Content', training: 'Content',
+    security: 'Security', compliance: 'Security', gdpr: 'Security', audit: 'Security',
+    analytics: 'Data', data: 'Data', etl: 'Data', reports: 'Data', dashboard: 'Data',
 };
+
+export const LOOKUP_MANY_SOURCES = {
+    [PEOPLE_ENTITY_NAME]: { records: new MemoryTable({ idKey: PEOPLE_METADATA.PrimaryIdAttribute, rows: PEOPLE }), metadata: PEOPLE_METADATA, columns: PEOPLE_COLUMNS },
+    [TAGS_ENTITY_NAME]: { records: new MemoryTable({ idKey: TAGS_METADATA.PrimaryIdAttribute, rows: TAGS }), metadata: TAGS_METADATA, columns: TAGS_COLUMNS },
+    [TEAMS_ENTITY_NAME]: { records: new MemoryTable({ idKey: TEAMS_METADATA.PrimaryIdAttribute, rows: TEAMS }), metadata: TEAMS_METADATA, columns: TEAMS_COLUMNS },
+};
+
+/** The sample tasks' lookup-many columns, as the module maps them. */
+export const LOOKUP_MANY_COLUMNS: { [columnName: string]: ILookupManyColumn } = {
+    assignedto: { displayName: 'Assigned to', entityName: PEOPLE_ENTITY_NAME, appearance: { type: 'people' } },
+    tags: { displayName: 'Tags', entityName: TAGS_ENTITY_NAME, appearance: { type: 'colorful' } },
+    teams: { displayName: 'Teams', entityName: TEAMS_ENTITY_NAME },
+};
+
+/** The lookup-many columns as a view names them. */
+export const LOOKUP_MANY_VIEW_COLUMNS: IColumn[] = Object.entries(LOOKUP_MANY_COLUMNS).map(([name, column]) => ({ name, displayName: column.displayName, dataType: 'Lookup.Simple', order: 0, visualSizeFactor: 200 }));
 
 // ─── Reference helpers ────────────────────────────────────────────────────────
 
 const _personByName = new Map<string, IRawRecord>(PEOPLE.map(p => [p.name as string, p]));
 const _tagBySlug    = new Map<string, IRawRecord>(TAGS.map(t => [t.name as string, t]));
 
-/** Returns an EntityReference for an in-memory person record, including imageurl in rawData. */
+/** Returns an EntityReference for an in-memory person record, including imageurl in its data. */
 export function personRef(name: string): ComponentFramework.EntityReference {
     const p = _personByName.get(name);
     if (!p) throw new Error(`personRef: unknown person "${name}"`);
@@ -174,11 +207,11 @@ export function personRef(name: string): ComponentFramework.EntityReference {
         id:         { guid: p[PEOPLE_PRIMARY_ID] as string },
         name:       p.name as string,
         etn: PEOPLE_ENTITY_NAME,
-        rawData:    { imageurl: p.imageurl },
+        data:       { imageurl: p.imageurl },
     } as unknown as ComponentFramework.EntityReference;
 }
 
-/** Returns an EntityReference for an in-memory tag record, including color in rawData. */
+/** Returns an EntityReference for an in-memory tag record, including color in its data. */
 export function tagRef(slug: string): ComponentFramework.EntityReference {
     const t = _tagBySlug.get(slug);
     if (!t) throw new Error(`tagRef: unknown tag "${slug}"`);
@@ -186,6 +219,15 @@ export function tagRef(slug: string): ComponentFramework.EntityReference {
         id:         { guid: t[TAGS_PRIMARY_ID] as string },
         name:       t.name as string,
         etn: TAGS_ENTITY_NAME,
-        rawData:    { color: t.color },
+        data:       { color: t.color },
     } as any
+}
+
+/** The teams owning the work the tags describe, as EntityReferences. */
+export function teamRefs(tags: ComponentFramework.EntityReference[]): ComponentFramework.EntityReference[] {
+    const names = [...new Set(tags.map(tag => TEAM_BY_TAG[tag.name as string]).filter(Boolean))];
+    return names.map(name => {
+        const team = TEAMS.find(candidate => candidate.name === name)!;
+        return { id: { guid: team[TEAMS_PRIMARY_ID] as string }, name, etn: TEAMS_ENTITY_NAME } as ComponentFramework.EntityReference;
+    });
 }
