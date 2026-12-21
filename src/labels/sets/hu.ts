@@ -40,7 +40,7 @@ import { NOTIFICATION_MESSAGE_BAR_LABELS_HU } from '@ui/notifications/message-ba
 import { PCF_REACT_ENTRY_LABELS_HU } from '@pcf/entries/base/labels/hu';
 import type { Labels } from '..';
 
-/** The Hungarian strings of every base-controls component. */
+/** The Hungarian strings of every @talxis/frontend component. */
 export const HUNGARIAN_LABELS: Labels = {
     ...CHECKLIST_LABELS_HU,
     ...EDIT_COLUMNS_LABELS_HU,

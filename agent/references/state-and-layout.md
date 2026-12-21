@@ -5,7 +5,7 @@ Cross-cutting plumbing every control relies on: the PCF context (`usePcfContext`
 ## Imports
 
 ```ts
-import { App, BreakpointCompactProvider, CompactContext, createIsolatedComponent, createIsolatedHost, DEFAULT_MAX_COMPACT_WIDTH, defineIsolatedContent, IIsolatedComponentParameters, IIsolatedComponentProps, IIsolatedFrameProps, IPcfContext, IsolatedFrame, IsolatedFrameScript, IStateDictionary, IStateStore, createPcfContext, PcfContextProvider, PcfHostContextProvider, StateContext, StateProvider, StateStore, useCompact, useCompactItem, useControlStateStore, useOpenErrorDialog, usePcfContext, useResizeEffect, useStateStore, WrapCompactProvider } from '@talxis/base-controls'
+import { App, BreakpointCompactProvider, CompactContext, createIsolatedComponent, createIsolatedHost, DEFAULT_MAX_COMPACT_WIDTH, defineIsolatedContent, IIsolatedComponentParameters, IIsolatedComponentProps, IIsolatedFrameProps, IPcfContext, IsolatedFrame, IsolatedFrameScript, IStateDictionary, IStateStore, createPcfContext, PcfContextProvider, PcfHostContextProvider, StateContext, StateProvider, StateStore, useCompact, useCompactItem, useControlStateStore, useOpenErrorDialog, usePcfContext, useResizeEffect, useStateStore, WrapCompactProvider } from '@talxis/frontend'
 ```
 
 ## Minimal usage
@@ -14,7 +14,7 @@ import { App, BreakpointCompactProvider, CompactContext, createIsolatedComponent
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { IconButton, DefaultButton, TextField } from '@fluentui/react'
-import { App, IStateDictionary, StateStore, TooltipHost, useCompact, useControlStateStore, usePcfContext, WrapCompactProvider } from '@talxis/base-controls'
+import { App, IStateDictionary, StateStore, TooltipHost, useCompact, useControlStateStore, usePcfContext, WrapCompactProvider } from '@talxis/frontend'
 
 //a draft that survives unmount, kept under its stateKey
 const DraftNote = () => {
@@ -107,7 +107,7 @@ A `DatasetControl` with `stateKey='deals'` keeps `{ deals: { viewId, views: { [v
 | `CompactContext` | `React.Context<boolean>` | `<CompactContext.Provider value={false}>` pins a part full size (or `true` compact) |
 | `useResizeEffect(ref, effect)` | `(RefObject<HTMLElement>, () => void) => void` | Runs after every render and every resize, before paint |
 
-Already compact-aware: base-controls' `CommandBar` (icons only when compact) and the `DatasetControl` header (a compact provider).
+Already compact-aware: the library's `CommandBar` (icons only when compact) and the `DatasetControl` header (a compact provider).
 
 ### Fluent UI
 
@@ -115,7 +115,7 @@ Already compact-aware: base-controls' `CommandBar` (icons only when compact) and
 |---|---|
 | Version | Fluent UI v8 (`@fluentui/react` <= 8.121.5). Themes are Fluent `ITheme`; styles are `mergeStyleSets` |
 | Icons | `App` calls `initializeIcons()` once per window; render `App` in each frame too |
-| Use base-controls' versions | `CommandBar` (folds on its own box resize, icon-only when compact, `align`), `ComboBox`, `DatePicker`, `TimePicker`, `TagPicker`, `Callout`, `ContextualMenu`, `TooltipHost`, `Panel`, `Dialog` (all drawn in the app theme, same props as Fluent's), `Spinner` (v9 look), `useSurfaceMenuProps(menuProps)` for a Fluent button's `menuProps`, `getThemedContextualItems(items, theme)`, `useTheme()` |
+| Use the library's versions | `CommandBar` (folds on its own box resize, icon-only when compact, `align`), `ComboBox`, `DatePicker`, `TimePicker`, `TagPicker`, `Callout`, `ContextualMenu`, `TooltipHost`, `Panel`, `Dialog` (all drawn in the app theme, same props as Fluent's), `Spinner` (v9 look), `useSurfaceMenuProps(menuProps)` for a Fluent button's `menuProps`, `getThemedContextualItems(items, theme)`, `useTheme()` |
 | Fluent v9 | Not used by the library. A PCF host's v9 tokens become a v8 theme via `createThemeBuilder({ fluentDesignLanguage })`. v9 components you render (e.g. in slots) need their own `FluentProvider` from `@fluentui/react-components` |
 
 ### Isolated frame
@@ -228,4 +228,4 @@ defineIsolatedContent('deals', FramedDeals)
 - **Frame: new globals not seen.** `prepareWindow` runs once, as the frame loads, and `frame.height` is read at mount; remount the host with a new `key` to change them.
 - **Frame: global read on the page, not in the frame.** Inside the content `window` is the frame's own window; module-level code of a one-bundle app runs in both.
 - **Frame is not a security boundary.** Same origin; it isolates styles and globals only.
-- **Fluent `CommandBar`/`Callout` in a themed area** draw in the local theme and fold only on window resize; use base-controls' versions.
+- **Fluent `CommandBar`/`Callout` in a themed area** draw in the local theme and fold only on window resize; use the library's versions.

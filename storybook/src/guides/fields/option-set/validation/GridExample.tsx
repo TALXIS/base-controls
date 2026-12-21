@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, OptionSet, usePcfContext } from '@talxis/base-controls'
+import { Form, OptionSet, usePcfContext } from '@talxis/frontend'
 import { RETURN_REASONS } from './reasons'
 
 //RequiredLevelEnum.ApplicationRequired

@@ -1,5 +1,5 @@
 import React from 'react'
-import { useMapRecords } from '@talxis/base-controls'
+import { useMapRecords } from '@talxis/frontend'
 import { Text } from '@fluentui/react'
 
 export const OfficeCount = () => {

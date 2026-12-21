@@ -40,7 +40,7 @@ import { NOTIFICATION_MESSAGE_BAR_LABELS_CS } from '@ui/notifications/message-ba
 import { PCF_REACT_ENTRY_LABELS_CS } from '@pcf/entries/base/labels/cs';
 import type { Labels } from '..';
 
-/** The Czech strings of every base-controls component. */
+/** The Czech strings of every @talxis/frontend component. */
 export const CZECH_LABELS: Labels = {
     ...CHECKLIST_LABELS_CS,
     ...EDIT_COLUMNS_LABELS_CS,

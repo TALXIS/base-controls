@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, App, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, usePcfContext } from '@talxis/base-controls'
+import { Grid, App, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, usePcfContext } from '@talxis/frontend'
 import { LanguagePicker } from './LanguagePicker'
 import { ILanguage, LANGUAGES } from './languages'
 import { loadOrders } from './orders'

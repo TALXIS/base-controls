@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, useField } from '@talxis/base-controls'
+import { Form, useField } from '@talxis/frontend'
 import { INVOICE } from './order'
 
 //RequiredLevelEnum.None and RequiredLevelEnum.ApplicationRequired

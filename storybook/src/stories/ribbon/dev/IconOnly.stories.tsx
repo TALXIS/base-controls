@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IRibbonCommand, PcfContextProvider, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, PcfContextProvider, Ribbon } from '@talxis/frontend'
 
 const meta = {
     title: 'Dev/Ribbon/Icon only',

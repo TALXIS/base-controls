@@ -1,6 +1,6 @@
 import React from 'react'
 import dayjs from 'dayjs'
-import { Form, usePcfContext } from '@talxis/base-controls'
+import { Form, usePcfContext } from '@talxis/frontend'
 import { Text } from '@fluentui/react'
 import { contact } from './contact'
 

@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 import { ITheme, keyframes, mergeStyleSets, ProgressIndicator, useTheme } from '@fluentui/react'
-import { NotificationMessageBar } from '@talxis/base-controls'
+import { NotificationMessageBar } from '@talxis/frontend'
 import { DEMO_OVERLAY_ATTRIBUTE, findDemoTarget, IDemoFrame, IDemoHighlight } from './demoPlayer'
 
 const ripple = keyframes({

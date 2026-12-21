@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 export const WAITING = 1
 export const PACKED = 2

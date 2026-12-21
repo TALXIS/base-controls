@@ -152,7 +152,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
     },
 })
 
-const INSTALL = 'npm install @talxis/base-controls'
+const INSTALL = 'npm install @talxis/frontend'
 
 const Command = (props: { text: string }) => {
     const theme = useTheme()
@@ -186,7 +186,7 @@ export const BuildWithAiPage = () => {
     const file = KNOWLEDGE.find(candidate => candidate.name === fileName)
 
     return <div className={styles.root}>
-        <PageHeader title='Build with AI' iconName='Robot' lead='Your coding agent builds with the library, not around it.' />
+        <PageHeader title='Build with AI' lead='Your coding agent builds your Power Apps UI with the library, not around it.' />
 
         <section className={styles.section} aria-label='In your project'>
             <h2 className={styles.sectionTitle}>In your project</h2>
@@ -200,7 +200,7 @@ export const BuildWithAiPage = () => {
                     <span className={styles.stepNumber}>2</span>
                     <Text className={styles.stepTitle}>Give your agent the manual</Text>
                     <div className={styles.stepBody}>
-                        <Command text='npx base-controls-agent' />
+                        <Command text='npx talxis-frontend-agent' />
                         <Text>Works with Claude Code, Copilot, Cursor and Codex.</Text>
                     </div>
                 </li>

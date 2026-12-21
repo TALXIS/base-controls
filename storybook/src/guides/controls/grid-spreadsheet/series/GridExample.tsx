@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createCellRangeSelectionModule, createEditingModule, DatasetControl } from '@talxis/base-controls'
+import { Grid, createCellRangeSelectionModule, createEditingModule, DatasetControl } from '@talxis/frontend'
 import { createDeliveriesProvider } from './deliveries'
 
 const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDeliveriesProvider() })}>

@@ -1,5 +1,5 @@
 import React from 'react'
-import { DatasetControl, ILeafletComponents, Map } from '@talxis/base-controls'
+import { DatasetControl, ILeafletComponents, Map } from '@talxis/frontend'
 import { Toggle } from '@fluentui/react'
 import { loadStores } from './stores'
 import { DeliveriesLayer } from './DeliveriesLayer'

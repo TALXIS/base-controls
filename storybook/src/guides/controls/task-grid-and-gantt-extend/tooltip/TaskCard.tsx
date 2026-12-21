@@ -1,5 +1,5 @@
 import React from 'react'
-import { TaskGantt } from '@talxis/base-controls'
+import { TaskGantt } from '@talxis/frontend'
 
 export const TaskCard = () => <TaskGantt.TaskTooltip.Callout>
     <TaskGantt.TaskTooltip.Header />

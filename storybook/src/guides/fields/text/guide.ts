@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Text',
     lead: 'One field for names, notes, emails, phone numbers and links, each with the right button.',
     iconName: 'TextField',
-    imports: "import { TextField } from '@talxis/base-controls'",
+    imports: "import { TextField } from '@talxis/frontend'",
     knowledge: ['form', 'setup'],
     usedIn: ['Account form'],
     sections: [

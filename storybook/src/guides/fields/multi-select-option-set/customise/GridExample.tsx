@@ -1,6 +1,6 @@
 import React from 'react'
 import { ActionButton, Stack, useTheme } from '@fluentui/react'
-import { Form, MultiSelectOptionSet, usePcfContext } from '@talxis/base-controls'
+import { Form, MultiSelectOptionSet, usePcfContext } from '@talxis/frontend'
 import { DAYS, WEEKDAYS, WEEKEND } from './days'
 
 const GridExample = () => {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl, IGrid } from '@talxis/base-controls'
+import { Grid, DatasetControl, IGrid } from '@talxis/frontend'
 import { Stack, SwatchColorPicker, Toggle } from '@fluentui/react'
 import { isOverTarget, loadStores } from './stores'
 

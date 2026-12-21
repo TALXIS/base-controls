@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl } from '@talxis/base-controls'
+import { Grid, DatasetControl } from '@talxis/frontend'
 import { Label } from '@fluentui/react'
 import { loadEmployees } from './employees'
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, Duration, TextField, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, TextField, usePcfContext } from '@talxis/frontend'
 
 const MAX_MINUTES = 4 * 60
 

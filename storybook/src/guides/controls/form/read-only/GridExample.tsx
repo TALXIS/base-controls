@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form } from '@talxis/base-controls'
+import { Form } from '@talxis/frontend'
 import { Toggle } from '@fluentui/react'
 import { invoice } from './invoice'
 

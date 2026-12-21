@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, useDataProviderEvents, useMapRecord } from '@talxis/base-controls'
+import { Map, useDataProviderEvents, useMapRecord } from '@talxis/frontend'
 
 //redraws when the selection changes
 export const SelectedPin = (props: React.ComponentProps<typeof Map.Ui.Marker.Pin>) => {

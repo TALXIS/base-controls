@@ -1,7 +1,7 @@
 import React from 'react'
 import { CircleMarker, Popup } from 'react-leaflet'
 import { useTheme } from '@fluentui/react'
-import { usePcfContext } from '@talxis/base-controls'
+import { usePcfContext } from '@talxis/frontend'
 import { DELIVERIES } from './deliveries'
 
 export const DeliveriesLayer = () => {

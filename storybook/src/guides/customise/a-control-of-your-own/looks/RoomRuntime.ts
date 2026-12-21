@@ -1,4 +1,4 @@
-import { Runtime } from '@talxis/base-controls'
+import { Runtime } from '@talxis/frontend'
 import { calendarService, ISlot } from './calendar'
 
 export class RoomRuntime extends Runtime {

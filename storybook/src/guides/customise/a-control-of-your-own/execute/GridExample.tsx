@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card, RuntimeHost, usePcfContext, useRerender, useRuntime } from '@talxis/base-controls'
+import { Card, RuntimeHost, usePcfContext, useRerender, useRuntime } from '@talxis/frontend'
 import { PrimaryButton, Separator, Stack, Text } from '@fluentui/react'
 import { InvoiceRuntime } from './InvoiceRuntime'
 

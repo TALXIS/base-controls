@@ -1,6 +1,6 @@
 import React from 'react'
 import { MessageBar, MessageBarType, Stack, Text } from '@fluentui/react'
-import { IRibbonCommand, IRibbonComponents, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, IRibbonComponents, Ribbon } from '@talxis/frontend'
 
 //stands in for a call to your server
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))

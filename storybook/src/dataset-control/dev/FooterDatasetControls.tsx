@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, DatasetControl, IDatasetControlViewParameters, PcfContextProvider } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControlViewParameters, PcfContextProvider } from '@talxis/frontend'
 import { loadDeals } from '../dealViews'
 
 const PERMUTATIONS: IDatasetControlViewParameters[] = [

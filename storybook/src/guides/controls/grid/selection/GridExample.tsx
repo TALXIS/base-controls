@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents, usePcfContext } from '@talxis/frontend'
 import { createShipmentsProvider } from './shipments'
 
 const VAN_LIMIT_KG = 50

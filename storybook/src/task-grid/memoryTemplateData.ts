@@ -1,4 +1,4 @@
-import type { IMemoryTemplate } from "@talxis/base-controls";
+import type { IMemoryTemplate } from "@talxis/frontend";
 import { SUBJECT_COL } from "./memoryTaskData";
 
 /** The templates the sample tasks can be created from. */

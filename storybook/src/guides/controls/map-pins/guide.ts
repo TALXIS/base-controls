@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Pins and popups',
     lead: 'Pins and popups are slots that read the pin\'s record, so they can show anything it holds.',
     iconName: 'MapPin',
-    imports: "import { DatasetControl, Map, useMapRecord } from '@talxis/base-controls'",
+    imports: "import { DatasetControl, Map, useMapRecord } from '@talxis/frontend'",
     knowledge: ['map'],
     usedIn: ['Trip planner'],
     sections: [

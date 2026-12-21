@@ -1,8 +1,8 @@
 import React from 'react'
 import { Dropdown, IDropdownOption, Stack, Text } from '@fluentui/react'
 import type { ColDef } from 'ag-grid-community'
-import { createCellRangeSelectionModule, createClipboardModule, createEditingModule, Grid, IGrid, IGridCellParams, IColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/base-controls'
-import { createFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/base-controls/data'
+import { createCellRangeSelectionModule, createClipboardModule, createEditingModule, Grid, IGrid, IGridCellParams, IColumns, IGridModule, PcfContextProvider, DatasetControl } from '@talxis/frontend'
+import { createFormatting, getLocaleFromLanguageId, IRecord, MemoryDataProvider } from '@talxis/frontend/data'
 import { COLUMNS, DATE_COLUMN_NAMES, getDataSource, PRIMARY_ID } from './parsingScratchData'
 import { mockTimeZone } from './mockTimeZone'
 

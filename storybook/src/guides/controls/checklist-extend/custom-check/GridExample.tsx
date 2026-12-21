@@ -1,6 +1,6 @@
 import React from 'react'
 import { css, Icon, mergeStyleSets } from '@fluentui/react'
-import { Checklist, DatasetControl, IChecklistFieldMapping, IGrid, sortChecklistProvider } from '@talxis/base-controls'
+import { Checklist, DatasetControl, IChecklistFieldMapping, IGrid, sortChecklistProvider } from '@talxis/frontend'
 import { createItemsProvider } from './items'
 
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }

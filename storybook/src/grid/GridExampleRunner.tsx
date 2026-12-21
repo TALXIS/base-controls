@@ -1,7 +1,7 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
 import { ActionButton, ITheme, mergeStyleSets, Pivot, PivotItem, PrimaryButton, Text, useTheme } from '@fluentui/react'
-import type { IDataProvider, IMemoryProvider } from '@talxis/base-controls/data'
+import type { IDataProvider, IMemoryProvider } from '@talxis/frontend/data'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { GridCodeEditor } from './GridCodeEditor'
 import { getGridExampleSyntaxError, GridLivePreview, IGridExampleFile } from './GridLivePreview'

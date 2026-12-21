@@ -1,7 +1,7 @@
 import React from 'react'
 import { ITheme, Stack, Text, Toggle } from '@fluentui/react'
-import { Grid, App, createIsolatedComponent, DatasetControl, useAppTheme, useDataProvider, useEventEmitter } from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/base-controls/data'
+import { Grid, App, createIsolatedComponent, DatasetControl, useAppTheme, useDataProvider, useEventEmitter } from '@talxis/frontend'
+import { Operators, Type } from '@talxis/frontend/data'
 import { loadDeals, WON } from './deals'
 import { FRAME_SCRIPTS } from './frameScripts'
 

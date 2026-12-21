@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton, DialogFooter, PrimaryButton } from '@fluentui/react'
-import { Dialog, useForm, usePcfContext } from '@talxis/base-controls'
+import { Dialog, useForm, usePcfContext } from '@talxis/frontend'
 
 const LIMIT = 20
 

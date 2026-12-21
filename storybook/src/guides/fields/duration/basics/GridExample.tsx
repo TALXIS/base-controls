@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, Duration, usePcfContext } from '@talxis/base-controls'
+import { Form, Duration, usePcfContext } from '@talxis/frontend'
 import { AGENDA, IAgendaItem } from './agenda'
 
 const GridExample = () => {

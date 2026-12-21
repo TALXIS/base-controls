@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, Grid, createRowSelectionModule, DatasetControl, IGrid, ILeaflet, IMap } from '@talxis/base-controls'
+import { Map, Grid, createRowSelectionModule, DatasetControl, IGrid, ILeaflet, IMap } from '@talxis/frontend'
 import { Stack } from '@fluentui/react'
 import { loadStores } from './stores'
 import { SelectedPin } from './SelectedPin'

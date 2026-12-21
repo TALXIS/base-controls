@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
+import { Card, RuntimeHost, usePcfContext, useRuntime } from '@talxis/frontend'
 import { IconButton, Pivot, PivotItem, ProgressIndicator, Stack, Text } from '@fluentui/react'
 import { STORES } from './forecast'
 import { ForecastRuntime } from './ForecastRuntime'

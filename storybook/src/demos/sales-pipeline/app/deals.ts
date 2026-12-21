@@ -1,4 +1,4 @@
-import { IAttributeMetadata, IColumn, IMemoryProviderEntityMetadata, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/base-controls/data'
+import { IAttributeMetadata, IColumn, IMemoryProviderEntityMetadata, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/frontend/data'
 import { DEAL_COLUMNS, DEAL_PRIMARY_ID, DEAL_ROWS } from './dealData'
 
 //a copy of the deals for the provider to save into

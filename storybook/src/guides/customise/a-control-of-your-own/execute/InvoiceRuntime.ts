@@ -1,4 +1,4 @@
-import { Runtime } from '@talxis/base-controls'
+import { Runtime } from '@talxis/frontend'
 import { financeService, IInvoice } from './invoice'
 
 export class InvoiceRuntime extends Runtime {

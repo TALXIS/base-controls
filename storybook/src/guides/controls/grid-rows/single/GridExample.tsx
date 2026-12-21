@@ -1,6 +1,6 @@
 import React from 'react'
 import { Persona, PersonaSize } from '@fluentui/react'
-import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IDatasetControlStore, useDataProviderEvents } from '@talxis/frontend'
 import { createEmployeesProvider } from './employees'
 
 const getPersonaStyles: React.ComponentProps<typeof Persona>['styles'] = ({ theme }) => ({

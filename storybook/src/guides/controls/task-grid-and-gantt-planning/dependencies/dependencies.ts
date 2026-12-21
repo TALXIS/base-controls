@@ -1,4 +1,4 @@
-import type { ITaskDependency } from '@talxis/base-controls'
+import type { ITaskDependency } from '@talxis/frontend'
 
 export const DEPENDENCIES: ITaskDependency[] = [
     { id: 'lease-movers', predecessorTaskId: 'lease', successorTaskId: 'movers', type: 'finishToStart' },

@@ -1,4 +1,4 @@
-import type { MemoryDataProvider } from '@talxis/base-controls/data'
+import type { MemoryDataProvider } from '@talxis/frontend/data'
 import { createDealsProvider } from './deals'
 import { createLaunchPlanProvider } from './launchPlan'
 import { createTicketsProvider } from './tickets'

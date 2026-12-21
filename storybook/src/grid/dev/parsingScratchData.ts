@@ -1,4 +1,4 @@
-import { DataType, DataTypes, DateTimeBehavior, fromServerDate, IColumn, IFormatting, IRawRecord, Operators } from '@talxis/base-controls/data'
+import { DataType, DataTypes, DateTimeBehavior, fromServerDate, IColumn, IFormatting, IRawRecord, Operators } from '@talxis/frontend/data'
 
 export const PRIMARY_ID = 'mem_parseid'
 

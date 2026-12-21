@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton, Icon, Stack, Text, useTheme } from '@fluentui/react'
-import { Grid, createSortingModule, DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/base-controls'
+import { Grid, createSortingModule, DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/frontend'
 import { createProductsProvider } from './products'
 
 interface ILogEntry {

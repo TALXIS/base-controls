@@ -1,6 +1,6 @@
 # Extension model
 
-Every control in `@talxis/base-controls` is extended through the same ladder, from cheapest to deepest: **props → `components` (pieces and slots) → hooks → modules → services → parts → events → a runtime of your own**. Climb only as far as the change needs: a slot changes how something *looks*, a hook changes what it *holds or does*, a module packages hooks and state so they can be reused, and a runtime is for a whole new control. The words below (runtime, module, part, service, hook, slot, surface, adapter) have exactly one meaning each in this library.
+Every control in `@talxis/frontend` is extended through the same ladder, from cheapest to deepest: **props → `components` (pieces and slots) → hooks → modules → services → parts → events → a runtime of your own**. Climb only as far as the change needs: a slot changes how something *looks*, a hook changes what it *holds or does*, a module packages hooks and state so they can be reused, and a runtime is for a whole new control. The words below (runtime, module, part, service, hook, slot, surface, adapter) have exactly one meaning each in this library.
 
 ## Imports
 
@@ -16,8 +16,8 @@ import {
     IDatasetControl, IDatasetControlModule, useDatasetControl, useDatasetControlModule,
     IMapModule, useMap, useMapModule, IFormModule, useFormV2,
     IGanttModule, useGantt, useGanttModule, useGanttService,
-} from '@talxis/base-controls'
-import { EventEmitter } from '@talxis/base-controls/data'
+} from '@talxis/frontend'
+import { EventEmitter } from '@talxis/frontend/data'
 ```
 
 ## Decision table
@@ -174,7 +174,7 @@ Box and pass-through slots: write the element or the shared component yourself, 
 
 Worked example — icon-only commands, a narrower shimmer, a custom mount error:
 ```tsx
-import { ErrorMessageBar, IRibbonComponents, Ribbon } from '@talxis/base-controls'
+import { ErrorMessageBar, IRibbonComponents, Ribbon } from '@talxis/frontend'
 
 const components: IRibbonComponents = {
     commandBar: {
@@ -230,7 +230,7 @@ Common hook points:
 
 Worked example — rules on a grid, added for every mount:
 ```tsx
-import { Grid, createEditingModule, IGrid } from '@talxis/base-controls'
+import { Grid, createEditingModule, IGrid } from '@talxis/frontend'
 
 const onSetup = (grid: IGrid) => {
     grid.hooks.openRecord.add(request => {
@@ -313,7 +313,7 @@ Rules:
 Worked example — a grid module with an instance, a surface and events:
 ```tsx
 // types.ts
-import type { IEventSubscriber } from '@talxis/base-controls'
+import type { IEventSubscriber } from '@talxis/frontend'
 
 export interface IUnsavedChangesEvents { onCountChanged: (count: number) => void }
 export interface IUnsavedChanges {
@@ -321,7 +321,7 @@ export interface IUnsavedChanges {
     readonly events: IEventSubscriber<IUnsavedChangesEvents>
 }
 
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IGridModuleMap {
         unsavedChanges: IUnsavedChanges
     }
@@ -329,8 +329,8 @@ declare module '@talxis/base-controls' {
 ```
 ```tsx
 // unsavedChanges.tsx
-import { IGridModule, useEventEmitter, useGridModule, useRerender } from '@talxis/base-controls'
-import { EventEmitter } from '@talxis/base-controls/data'
+import { IGridModule, useEventEmitter, useGridModule, useRerender } from '@talxis/frontend'
+import { EventEmitter } from '@talxis/frontend/data'
 import { MessageBar } from '@fluentui/react'
 import { IUnsavedChanges, IUnsavedChangesEvents } from './types'
 
@@ -371,7 +371,7 @@ export const createUnsavedChangesModule = (): IGridModule<'unsavedChanges'> => (
 
 DatasetControl module (instance read from anywhere inside the control):
 ```tsx
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IDatasetControlModuleMap { audit: { log(line: string): void } }
 }
 const auditModule: IDatasetControlModule<'audit'> = {
@@ -444,7 +444,7 @@ A child control is a widget's runtime drawn inside a DatasetControl, by key on `
 
 Worked example — a module following every grid its DatasetControl draws:
 ```tsx
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IDatasetControlModuleMap { rowLog: void }
 }
 
@@ -459,7 +459,7 @@ To make a runtime of your own a child control, add its key to `IDatasetControlCo
 
 ## 7. Events
 
-Every runtime object exposes `readonly events: IEventSubscriber<I<Owner>Events>`; the emitter (`EventEmitter` from `@talxis/base-controls/data`) stays private.
+Every runtime object exposes `readonly events: IEventSubscriber<I<Owner>Events>`; the emitter (`EventEmitter` from `@talxis/frontend/data`) stays private.
 
 | Kind | Name | Example |
 |---|---|---|
@@ -473,7 +473,7 @@ Every runtime object exposes `readonly events: IEventSubscriber<I<Owner>Events>`
 - One event name has one signature everywhere. Listeners' return values are ignored.
 - Mount events of any control are on `runtime.lifecycle.events`; failures of `execute` on `runtime.executor.events`.
 - In React use `useEventEmitter(emitter, event | event[], callback)` + `useRerender()`; it subscribes in the commit so early events are not missed.
-- `IDataProvider` events (`onNewDataLoaded`, `onRecordsSelected`, `onRecordColumnValueChanged`, …) are the external `@talxis/client-libraries` API, imported from `@talxis/base-controls/data`; `useDataProviderEvents([...])` re-renders on them inside a DatasetControl.
+- `IDataProvider` events (`onNewDataLoaded`, `onRecordsSelected`, `onRecordColumnValueChanged`, …) are the external `@talxis/client-libraries` API, imported from `@talxis/frontend/data`; `useDataProviderEvents([...])` re-renders on them inside a DatasetControl.
 
 Worked example — events on a runtime of your own:
 ```tsx
@@ -545,7 +545,7 @@ To make it a full widget like `Ribbon`: take `onSetup`/`onReady`/`components` pr
 - **Returning a new value from a hook is ignored.** Mutate the argument.
 - **A slot that calls `useState`** breaks the rules of hooks (it is a plain function call). Return a component instead: `props => <Mine {...props} />`.
 - **Dropping slot props** loses class names, refs and handlers that make the part work; spread them or pass each one on.
-- **Untyped `modules.get('x')`**: augment the module map with `declare module '@talxis/base-controls' { interface IGridModuleMap { x: IX } }` in a file that is part of the compilation (add `export {}` if it has no other import/export).
+- **Untyped `modules.get('x')`**: augment the module map with `declare module '@talxis/frontend' { interface IGridModuleMap { x: IX } }` in a file that is part of the compilation (add `export {}` if it has no other import/export).
 - **Reading another module with `get` in `onLoad`** fails when it loads in the same priority group; use `modules.observe`, or give yours a higher `priority`.
 - **`get('gridApi')` in `onLoad`/`onSetup` throws**: it is deferred; use `services.observe('gridApi', …)`.
 - **`control.controls.get('grid')` throws while no grid is drawn**: reach the grid through its own `onSetup`, or `find`/`observe` it.

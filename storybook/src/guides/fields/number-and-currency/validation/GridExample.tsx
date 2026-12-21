@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, Decimal, usePcfContext } from '@talxis/base-controls'
+import { Form, Decimal, usePcfContext } from '@talxis/frontend'
 
 const UNIT_PRICE = 1200
 const MAX_DISCOUNT = 50

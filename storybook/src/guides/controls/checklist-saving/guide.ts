@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Totals, saving and wording',
     lead: 'Add a total under the list, hold changes until Save, and use your own words.',
     iconName: 'Save',
-    imports: "import { Checklist, createAggregationModule, createEditingModule, LabelsProvider } from '@talxis/base-controls'",
+    imports: "import { Checklist, createAggregationModule, createEditingModule, LabelsProvider } from '@talxis/frontend'",
     knowledge: ['checklist', 'grid', 'localization'],
     usedIn: ['Launch checklist'],
     sections: [

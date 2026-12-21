@@ -1,4 +1,4 @@
-import type { IMemoryTaskChecklistItem } from '@talxis/base-controls'
+import type { IMemoryTaskChecklistItem } from '@talxis/frontend'
 
 export const CHECKLISTS: IMemoryTaskChecklistItem[] = [
     { id: 'rent', taskId: 'lease', name: 'Agree the rent', isCompleted: true },

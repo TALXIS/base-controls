@@ -1,6 +1,6 @@
 import React from 'react'
-import { createMemoryCustomColumnsModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/base-controls'
-import type { IRawRecord } from '@talxis/base-controls/data'
+import { createMemoryCustomColumnsModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/frontend'
+import type { IRawRecord } from '@talxis/frontend/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { BUDGET, CUSTOM_COLUMNS, CUSTOM_VALUES, RISK } from './columns'
 

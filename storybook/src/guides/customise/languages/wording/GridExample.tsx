@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createSortingModule, DatasetControl, LabelsProvider } from '@talxis/base-controls'
+import { Grid, createSortingModule, DatasetControl, LabelsProvider } from '@talxis/frontend'
 import { loadProducts } from './products'
 
 //a new object on every render rebuilds every label

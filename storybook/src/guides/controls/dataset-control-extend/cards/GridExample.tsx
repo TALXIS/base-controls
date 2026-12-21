@@ -1,6 +1,6 @@
 import React from 'react'
 import { DocumentCard, DocumentCardDetails, mergeStyleSets, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
-import { DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { DatasetControl, useDataProviderEvents } from '@talxis/frontend'
 import { createEmployeesProvider } from './employees'
 
 const styles = mergeStyleSets({

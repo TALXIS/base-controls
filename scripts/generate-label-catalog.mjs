@@ -47,7 +47,7 @@ new Function('module', 'exports', 'require', outputFiles[0].text)(bundled, bundl
 const exportsList = execFileSync(process.execPath, [path.join(ROOT, 'scripts/list-exports.mjs')], { cwd: ROOT, encoding: 'utf8' });
 const importOf = name => {
     if (new RegExp(`^\\. ${name} `, 'm').test(exportsList)) {
-        return '`@talxis/base-controls`';
+        return '`@talxis/frontend`';
     }
     return 'not exported; translate its keys by name';
 };

@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'When something fails',
     lead: 'A failing command never breaks the ribbon: the user is told, the rest carries on.',
     iconName: 'ErrorBadge',
-    imports: "import { Ribbon, IRibbonCommand, IRibbonComponents } from '@talxis/base-controls'",
+    imports: "import { Ribbon, IRibbonCommand, IRibbonComponents } from '@talxis/frontend'",
     knowledge: ['ribbon', 'extension-model'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [

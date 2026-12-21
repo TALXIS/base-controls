@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, createFilteringModule, createSortingModule, DatasetControl, useDataProviderEvents, usePcfContext } from '@talxis/base-controls'
+import { Grid, createFilteringModule, createSortingModule, DatasetControl, useDataProviderEvents, usePcfContext } from '@talxis/frontend'
 import { createOrdersProvider } from './orders'
 
 const LastRequest = () => {

@@ -16,13 +16,13 @@
     "strict": true,
     "baseUrl": ".",
     "paths": {
-      "@talxis/base-controls": [
+      "@talxis/frontend": [
         "../src/index.ts"
       ],
-      "@talxis/base-controls/data": [
+      "@talxis/frontend/data": [
         "../src/data/client-libraries/index.ts"
       ],
-      "@talxis/base-controls/*": [
+      "@talxis/frontend/*": [
         "../src/*"
       ],
       "@core": [

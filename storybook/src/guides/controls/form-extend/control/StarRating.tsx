@@ -1,5 +1,5 @@
 import React from 'react'
-import { IControlRenderProps, useField } from '@talxis/base-controls'
+import { IControlRenderProps, useField } from '@talxis/frontend'
 import { Rating, RatingSize } from '@fluentui/react'
 
 export const StarRating = (props: IControlRenderProps) => {

@@ -14,7 +14,7 @@ The layout is driven from FormXml. `onLoad` resolves the record to edit and the 
 - In **PCF hosts**, pass the host `context` into `PcfContextProvider`.
 
 ```tsx
-import { PcfContextProvider } from "@talxis/base-controls";
+import { PcfContextProvider } from "@talxis/frontend";
 
 <PcfContextProvider context={context}>
   <Form.Xrm.Root onLoad={onLoad} />
@@ -26,7 +26,7 @@ Lookup fields currently only work in environments where `window.Xrm` is availabl
 ## Basic usage
 
 ```tsx
-import { Form, createMemoryRecord } from "@talxis/base-controls";
+import { Form, createMemoryRecord } from "@talxis/frontend";
 
 //runs on mount and on `reload()`; remount with a `key` to load another record
 const onLoad = async () => ({
@@ -63,7 +63,7 @@ export const AccountXrmForm = () => {
 
 `columns` is the field-definition array for the record. Each item describes one available field, its logical name, display name, and data type.
 
-This should follow the same `IColumn[]` field shape used across the Base Controls ecosystem.
+This should follow the same `IColumn[]` field shape used across the library.
 
 Example:
 

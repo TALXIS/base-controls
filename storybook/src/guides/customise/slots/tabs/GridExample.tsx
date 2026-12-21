@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl, IUiMenuButtonRenderProps } from '@talxis/base-controls'
+import { Grid, DatasetControl, IUiMenuButtonRenderProps } from '@talxis/frontend'
 import { Pivot, PivotItem } from '@fluentui/react'
 import { loadShipments } from './shipments'
 

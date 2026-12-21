@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, DatasetControl, useDataProviderEvents } from '@talxis/base-controls'
+import { Map, DatasetControl, useDataProviderEvents } from '@talxis/frontend'
 import { DefaultButton, Stack, Text } from '@fluentui/react'
 import { loadVenues } from './venues'
 import { VenuePin, VenuePopup } from './VenueMarker'

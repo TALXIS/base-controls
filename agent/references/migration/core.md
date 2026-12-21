@@ -79,7 +79,7 @@ public updateView(context: ComponentFramework.Context<IInputs>): void {
 ```
 ```tsx
 //2.x
-import { PcfApp, ThemeProvider } from '@talxis/base-controls'
+import { PcfApp, ThemeProvider } from '@talxis/frontend'
 
 public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
     this._container = container
@@ -110,7 +110,7 @@ const InfoCard = (props: { context: ComponentFramework.Context<any> }) => {
 ```
 ```tsx
 //2.x
-import { ThemeProvider, useAppTheme, usePcfContext, useTheme } from '@talxis/base-controls'
+import { ThemeProvider, useAppTheme, usePcfContext, useTheme } from '@talxis/frontend'
 
 const InfoCard = () => {
     const theme = useTheme()
@@ -120,7 +120,7 @@ const InfoCard = () => {
     return <ThemeProvider className={styles.root}>…</ThemeProvider>
 }
 ```
-Watch: needs `PcfApp` or `App` above (else *Base Controls need an AppThemeProvider above them*). Import `useTheme`/`ThemeProvider` from `@talxis/base-controls`, not Fluent; the base-controls `ThemeProvider` takes the theme above, so drop `theme={theme}`. The primary colour now comes from the host's `colorBrandBackground` (1.x: `colorCompoundBrandForeground1`).
+Watch: needs `PcfApp` or `App` above (else *The controls of @talxis/frontend need an AppThemeProvider above them*). Import `useTheme`/`ThemeProvider` from `@talxis/frontend`, not Fluent; the library's `ThemeProvider` takes the theme above, so drop `theme={theme}`. The primary colour now comes from the host's `colorBrandBackground` (1.x: `colorCompoundBrandForeground1`).
 
 ## Recipe 3: host theme outside `PcfApp` (`ControlTheme`, `useControlTheme` drop-in)
 
@@ -131,7 +131,7 @@ const theme = useControlTheme(context.fluentDesignLanguage)
 ```
 ```ts
 //2.x
-import { createThemeBuilder } from '@talxis/base-controls'
+import { createThemeBuilder } from '@talxis/frontend'
 
 this._theme = createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme()
 const theme = React.useMemo(() => createThemeBuilder(context.fluentDesignLanguage && { fluentDesignLanguage: context.fluentDesignLanguage }).getTheme(), [context.fluentDesignLanguage])
@@ -150,7 +150,7 @@ Watch: only for code that cannot sit under `PcfApp`; under it, `useTheme()` retu
 ```
 ```tsx
 //2.x
-import { App, CZECH_LABELS, LabelsProvider, PcfApp } from '@talxis/base-controls'
+import { App, CZECH_LABELS, LabelsProvider, PcfApp } from '@talxis/frontend'
 
 <App userSettings={{ lcid, formatInfoCultureName }} appTheme={theme} stateStore={store} labels={{ service: labelsService }}>{children}</App>
 //in a PCF: the host's context, state, themes and resx labels
@@ -168,7 +168,7 @@ labels.getLocalizedString('selected', { count: '2' })
 ```
 ```tsx
 //2.x
-import { defineLabels, LabelsProvider, TwoOptions, useLabels } from '@talxis/base-controls'
+import { defineLabels, LabelsProvider, TwoOptions, useLabels } from '@talxis/frontend'
 
 //labels/en.ts; translations go in labels/cs.ts with translateLabels
 export const PICKER_LABELS = defineLabels({ 'colorPicker.invalidInput': 'Invalid colour', 'colorPicker.selected': 'Selected {{ count }}' })
@@ -188,7 +188,7 @@ public updateView(context) { this._adapter.updateView(context, props => ReactDOM
 ```
 ```ts
 //2.x
-import { createPcfBoundDatasetFrame, IPcfVirtualDatasetEntryInputs, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout, getPcfBoundDatasetGridParameters } from '@talxis/base-controls'
+import { createPcfBoundDatasetFrame, IPcfVirtualDatasetEntryInputs, IPcfBoundDatasetEntryInputs, IPcfBoundDatasetGridInputs, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout, PcfDatasetGrid, PcfBoundDatasetEntry, PcfBoundDatasetGrid, PcfBoundDatasetLayout, getPcfBoundDatasetGridParameters } from '@talxis/frontend'
 
 export class VirtualGrid extends PcfVirtualDatasetEntry<IPcfVirtualDatasetEntryInputs> {
     constructor() { super({ onRender: props => <PcfVirtualDatasetLayout {...props}><PcfDatasetGrid /></PcfVirtualDatasetLayout> }) }

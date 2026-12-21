@@ -1,4 +1,4 @@
-import { createFilteringModule, createSortingModule } from '@talxis/base-controls'
+import { createFilteringModule, createSortingModule } from '@talxis/frontend'
 import type { IFeature } from './features'
 
 export const READ_ONLY_LIST: { [feature: string]: IFeature } = {

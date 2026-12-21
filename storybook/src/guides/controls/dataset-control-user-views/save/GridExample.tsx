@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, createLocalStorageUserQueriesModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/base-controls'
+import { Grid, createLocalStorageUserQueriesModule, DatasetControl, IDatasetControlViewsStore } from '@talxis/frontend'
 import { createTicketsProvider } from './tickets'
 import { getView, VIEWS } from './views'
 

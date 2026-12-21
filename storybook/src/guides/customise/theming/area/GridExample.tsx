@@ -1,5 +1,5 @@
 import React from 'react'
-import { Grid, DatasetControl, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { Grid, DatasetControl, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/frontend'
 import { DefaultButton, Icon, PrimaryButton, Stack, Text } from '@fluentui/react'
 import { loadShipments } from './shipments'
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, OptionSet, TwoOptions, usePcfContext } from '@talxis/base-controls'
+import { Form, OptionSet, TwoOptions, usePcfContext } from '@talxis/frontend'
 import { INVOICE_STATUSES } from './statuses'
 
 const GridExample = () => {

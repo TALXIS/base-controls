@@ -1,4 +1,4 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/base-controls/data'
+import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 export const REVIEW_COLUMNS: IColumn[] = [
     { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 150 },

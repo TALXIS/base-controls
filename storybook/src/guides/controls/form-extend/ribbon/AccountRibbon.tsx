@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, useField } from '@talxis/base-controls'
+import { Form, useField } from '@talxis/frontend'
 import { Persona, PersonaSize, Stack } from '@fluentui/react'
 
 export const AccountRibbon = (props: React.ComponentProps<typeof Form.Ui.Ribbon.CommandBar>) => {

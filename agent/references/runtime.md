@@ -12,15 +12,15 @@ import {
     LoadingBoundary, LoadingOverlay, ErrorMessageBar, ErrorState, NotificationMessageBar, ErrorBoundary, useErrorBoundary,
     useEventEmitter, useRerender, useControlStateStore, IStateStore, ErrorHelper,
     App,
-} from '@talxis/base-controls'
-import { EventEmitter } from '@talxis/base-controls/data'
+} from '@talxis/frontend'
+import { EventEmitter } from '@talxis/frontend/data'
 ```
 
 ## Minimal usage
 
 ```tsx
 import ReactDOM from 'react-dom'
-import { App, Runtime, RuntimeHost, usePcfContext, useRuntime } from '@talxis/base-controls'
+import { App, Runtime, RuntimeHost, usePcfContext, useRuntime } from '@talxis/frontend'
 import { DefaultButton, PrimaryButton, Text } from '@fluentui/react'
 
 const fetchTotal = async (): Promise<number> => 34500

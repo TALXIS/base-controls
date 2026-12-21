@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, MultiSelectOptionSet, usePcfContext } from '@talxis/base-controls'
+import { Form, MultiSelectOptionSet, usePcfContext } from '@talxis/frontend'
 import { LANGUAGES } from './languages'
 
 const GridExample = () => {

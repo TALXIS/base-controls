@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { IRibbonCommand, Ribbon } from '@talxis/base-controls'
+import { IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 //stands in for a call to your server
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))

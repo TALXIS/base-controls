@@ -5,19 +5,19 @@ A theme is a Fluent UI v8 `ITheme` (colours, fonts, effects) that every control 
 ## Imports
 
 ```ts
-import { App, AppThemeContext, AppThemeProvider, createThemeBuilder, getSelectedOptions, getTextColorForBackground, getTintColors, mixColors, ThemeContext, ThemeProvider, useAppTheme, useTheme, useThemeBuilder } from '@talxis/base-controls'
-import type { ITheme, IThemeBuilderFluentDesignState, IThemeBuilderSource, IThemeColors, IThemeContextProps, IThemeEdit, IThemeProviderProps, ITintColors, ITintStrength, IUseThemeBuilderParameters, ThemeBuilder } from '@talxis/base-controls'
+import { App, AppThemeContext, AppThemeProvider, createThemeBuilder, getSelectedOptions, getTextColorForBackground, getTintColors, mixColors, ThemeContext, ThemeProvider, useAppTheme, useTheme, useThemeBuilder } from '@talxis/frontend'
+import type { ITheme, IThemeBuilderFluentDesignState, IThemeBuilderSource, IThemeColors, IThemeContextProps, IThemeEdit, IThemeProviderProps, ITintColors, ITintStrength, IUseThemeBuilderParameters, ThemeBuilder } from '@talxis/frontend'
 ```
 
-Import `ITheme` from `@talxis/base-controls` (it extends Fluent's with `effects.underlined?`).
+Import `ITheme` from `@talxis/frontend` (it extends Fluent's with `effects.underlined?`).
 
 ## Minimal usage
 
 ```tsx
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { Grid, App, DatasetControl, useThemeBuilder } from '@talxis/base-controls'
-import { DataTypes, MemoryDataProvider } from '@talxis/base-controls/data'
+import { Grid, App, DatasetControl, useThemeBuilder } from '@talxis/frontend'
+import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data'
 
 const createDeals = () => new MemoryDataProvider({
     dataSource: [{ dealid: 'd1', name: 'Contoso: CRM rollout', value: 4000 }],
@@ -65,7 +65,7 @@ Without `theme`, each provider takes the Fluent theme above it, else the builder
 | Name | Signature | Notes |
 |---|---|---|
 | `useTheme()` | `() => ITheme` | Nearest `ThemeProvider`/`ThemeContext` theme; throws outside an `AppThemeProvider` (and so outside `App`) |
-| `useAppTheme()` | `() => ITheme` | The app theme; throws `Base Controls need an AppThemeProvider above them` outside `App` or an `AppThemeProvider` |
+| `useAppTheme()` | `() => ITheme` | The app theme; throws `The controls of @talxis/frontend need an AppThemeProvider above them` outside `App` or an `AppThemeProvider` |
 | `useThemeBuilder(source, parameters?)` | `(IThemeBuilderSource, IUseThemeBuilderParameters) => ITheme` | Memoised on `source.theme`, the three colours, `tint.hue`, `tint.strength`, `edit.key` |
 
 `IThemeBuilderSource = { colors: IThemeColors } | { theme: ITheme } | { fluentDesignLanguage: IThemeBuilderFluentDesignState }`; `IThemeBuilderFluentDesignState` is a PCF host's `ComponentFramework.FluentDesignState` plus `v8FluentOverrides?: PartialTheme`, merged over the theme generated from the v9 tokens
@@ -175,7 +175,7 @@ const StageTag = (props: { name: string; hue: string }) => {
 **To open a popup in the app theme (not the local `ThemeProvider`'s):**
 ```tsx
 import { IconButton } from '@fluentui/react'
-import { Callout } from '@talxis/base-controls'
+import { Callout } from '@talxis/frontend'
 const Help = () => {
     const [isOpen, setIsOpen] = React.useState(false)
     const buttonRef = React.useRef<HTMLElement>(null)
@@ -194,8 +194,8 @@ const Help = () => {
 ## Pitfalls
 
 - **Theme change does not show.** Controls read the theme when they mount. Remount with `key={theme.id}` (generated themes have a stable `id`; a theme passed through unchanged via `{ theme }` may have none, so key on something you control then).
-- **Menus/panels ignore a local `ThemeProvider`.** Surfaces always draw in the app theme. Use base-controls' `Callout`, `ContextualMenu`, `TooltipHost`, `Panel`, `Dialog`, `ComboBox`, `DatePicker`, `TimePicker`, `TagPicker`, `CommandBar` or `useSurfaceMenuProps(menuProps)` instead of Fluent's, or theme your own surface with `useAppTheme()`.
-- **`useTheme` from `@fluentui/react`** does not enforce the app theme and returns Fluent's type; import `useTheme` from `@talxis/base-controls`.
+- **Menus/panels ignore a local `ThemeProvider`.** Surfaces always draw in the app theme. Use the library's `Callout`, `ContextualMenu`, `TooltipHost`, `Panel`, `Dialog`, `ComboBox`, `DatePicker`, `TimePicker`, `TagPicker`, `CommandBar` or `useSurfaceMenuProps(menuProps)` instead of Fluent's, or theme your own surface with `useAppTheme()`.
+- **`useTheme` from `@fluentui/react`** does not enforce the app theme and returns Fluent's type; import `useTheme` from `@talxis/frontend`.
 - **Tint/colour change drops earlier edits.** Tinting a `{ theme }` source regenerates it from its three colours: fonts and earlier edits are lost. Re-apply them with `edit`.
 - **Edit not applied after a change.** `useThemeBuilder` caches by `edit.key`; if the edit reads a variable, put it in the key.
 - **CSS variables as colours** (`var(--brand)`) fail to parse; pass resolved colours.

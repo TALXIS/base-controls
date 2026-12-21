@@ -14,7 +14,7 @@ It provides:
 The intended entry point is the composed `Form` object.
 
 ```tsx
-import { createMemoryRecord, Form } from "@talxis/base-controls";
+import { createMemoryRecord, Form } from "@talxis/frontend";
 
 const record = createMemoryRecord({
   columns,
@@ -65,7 +65,7 @@ export const AccountForm = () => {
 
 `columns` is the field-definition array for the record. Each item describes one field that the form can bind to, including its logical name, display name, and data type.
 
-In practice, this should follow the same field/column shape you already use elsewhere in the Base Controls ecosystem through `IColumn[]`.
+In practice, this should follow the same field/column shape you already use elsewhere in the library through `IColumn[]`.
 
 Example:
 
@@ -222,7 +222,7 @@ const Example = () => {
 - In **PCF hosts**, pass the host `context` into `PcfContextProvider`.
 
 ```tsx
-import { PcfContextProvider } from "@talxis/base-controls";
+import { PcfContextProvider } from "@talxis/frontend";
 
 <PcfContextProvider context={context}>
   <AccountForm />

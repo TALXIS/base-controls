@@ -5,7 +5,7 @@ export const guide: IGuideDefinition = {
     title: 'Theming',
     lead: 'Three colours make a whole theme, and every grid, form, menu and field follows it.',
     iconName: 'Color',
-    imports: "import { AppThemeProvider, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'",
+    imports: "import { AppThemeProvider, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/frontend'",
     knowledge: ['theming', 'setup'],
     usedIn: ['Sales pipeline', 'Launch checklist'],
     sections: [

@@ -1,4 +1,4 @@
-import { Map, useTheme } from '@talxis/base-controls'
+import { Map, useTheme } from '@talxis/frontend'
 
 //OpenStreetMap's own tiles are light only
 const DARK_TILES = {

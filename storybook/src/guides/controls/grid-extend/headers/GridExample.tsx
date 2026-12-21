@@ -1,7 +1,7 @@
 import React from 'react'
 import { Icon } from '@fluentui/react'
-import { Grid, createSortingModule, DatasetControl, IGrid } from '@talxis/base-controls'
-import { Operators, Type } from '@talxis/base-controls/data'
+import { Grid, createSortingModule, DatasetControl, IGrid } from '@talxis/frontend'
+import { Operators, Type } from '@talxis/frontend/data'
 import { createProductsProvider } from './products'
 
 const STOCK_COLUMNS = ['stock', 'reorder', 'delivery']

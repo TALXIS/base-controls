@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card, Field, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/base-controls'
+import { Card, Field, ThemeProvider, useTheme, useThemeBuilder } from '@talxis/frontend'
 import { Icon, Persona, PersonaSize, Stack, SwatchColorPicker } from '@fluentui/react'
 
 const TEAM = [

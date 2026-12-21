@@ -1,6 +1,6 @@
 import React from 'react'
 import { Stack } from '@fluentui/react'
-import { Form, Lookup, TextField, usePcfContext } from '@talxis/base-controls'
+import { Form, Lookup, TextField, usePcfContext } from '@talxis/frontend'
 import { CUSTOMERS, describeTables, IRecordReference, searchCustomers } from './customers'
 
 const GridExample = () => {

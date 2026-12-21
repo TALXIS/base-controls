@@ -1,4 +1,4 @@
-import { Runtime } from '@talxis/base-controls'
+import { Runtime } from '@talxis/frontend'
 import { IParcelEvent, trackingService } from './tracking'
 
 export class ParcelRuntime extends Runtime {

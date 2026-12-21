@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form } from '@talxis/base-controls'
+import { Form } from '@talxis/frontend'
 import { contact } from './contact'
 
 const validateMobile = (mobile: string | null) => mobile && !mobile.startsWith('+')

@@ -14,7 +14,7 @@ export interface IDealViewData {
     layout?: DealLayout
 }
 
-declare module '@talxis/base-controls' {
+declare module '@talxis/frontend' {
     interface IUserQuerySavedValueMap {
         sorting: ComponentFramework.PropertyHelper.DataSetApi.SortStatus[]
         filtering: ComponentFramework.PropertyHelper.DataSetApi.FilterExpression | null

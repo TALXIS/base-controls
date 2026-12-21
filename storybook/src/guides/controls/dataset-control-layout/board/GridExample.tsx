@@ -1,7 +1,7 @@
 import React from 'react'
 import { DocumentCard, DocumentCardDetails, DocumentCardTitle, ITheme, mergeStyleSets, Stack, Text } from '@fluentui/react'
-import { Grid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, useDataProvider, useDatasetControl, useDataProviderEvents, useEventEmitter, usePcfContext, useTheme } from '@talxis/base-controls'
-import { IDataProvider, IDataProviderEventListeners, IRecord } from '@talxis/base-controls/data'
+import { Grid, DatasetControl, IDatasetControlView, IDatasetControlViewDefinition, IDatasetControlViewsStore, useDataProvider, useDatasetControl, useDataProviderEvents, useEventEmitter, usePcfContext, useTheme } from '@talxis/frontend'
+import { IDataProvider, IDataProviderEventListeners, IRecord } from '@talxis/frontend/data'
 import { createTicketsProvider, TICKET_COLUMNS } from './tickets'
 
 interface ITicketViewData {

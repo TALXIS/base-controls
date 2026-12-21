@@ -1,6 +1,6 @@
 import React from 'react'
 import { DefaultButton, Icon, Stack, Text, Toggle, useTheme } from '@fluentui/react'
-import { Grid, DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/base-controls'
+import { Grid, DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/frontend'
 import { createInvoicesProvider } from './invoices'
 
 //stands in for calls to your servers

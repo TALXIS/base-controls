@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, INotificationMessage, useField, usePcfContext } from '@talxis/base-controls'
+import { Form, INotificationMessage, useField, usePcfContext } from '@talxis/frontend'
 
 export const AccountMessages = () => {
     const { formatting } = usePcfContext()

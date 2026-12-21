@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     title: 'Sort, filter, group and total',
     lead: 'Sorting, filtering, grouping and totals in the column menus, done by the provider.',
     iconName: 'Org',
-    imports: "import { Grid, createSortingModule, createFilteringModule, createGroupingModule, createAggregationModule } from '@talxis/base-controls'",
+    imports: "import { Grid, createSortingModule, createFilteringModule, createGroupingModule, createAggregationModule } from '@talxis/frontend'",
     knowledge: ['grid', 'data-providers', 'dataset-control'],
     usedIn: ['Sales pipeline'],
     sections: [

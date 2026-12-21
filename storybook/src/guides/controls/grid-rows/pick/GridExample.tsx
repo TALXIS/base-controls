@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, createRowSelectionModule, DatasetControl, IGrid, useDataProviderEvents } from '@talxis/base-controls'
+import { Grid, createRowSelectionModule, DatasetControl, IGrid, useDataProviderEvents } from '@talxis/frontend'
 import { createDealsProvider } from './deals'
 
 const CLOSED_STAGES = [4, 5]
