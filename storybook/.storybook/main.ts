@@ -16,8 +16,10 @@ const libraryAliases = Object.entries(libraryPaths)
     ? { find: new RegExp(`^${alias.slice(0, -2)}/(.*)$`), replacement: path.resolve(storybookDir, '../..', target.slice(0, -2), '$1') }
     : { find: new RegExp(`^${alias}$`), replacement: path.resolve(storybookDir, '../..', target) });
 
-//the stories under src/stories are the development stories, listed under Dev
-const stories: NonNullable<StorybookConfig['stories']> = ['../src/pages/**/*.stories.@(ts|tsx)', '../src/stories/**/*.stories.@(ts|tsx)'];
+const PAGES = '../src/pages/**/*.stories.@(ts|tsx)';
+//the development stories, listed under Dev, exist only on the local dev server
+const DEV_STORIES = '../src/stories/**/*.stories.@(ts|tsx)';
+const stories: NonNullable<StorybookConfig['stories']> = (_, { configType }) => configType === 'DEVELOPMENT' ? [PAGES, DEV_STORIES] : [PAGES];
 
 const ISOLATED_FRAME_ENTRY = 'isolated-frame-entry';
 
