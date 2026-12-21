@@ -30,10 +30,12 @@ opens the view "Active tickets" in the local host:
 | Data provider over a connector gateway | The API of another service, through the [connector gateway](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#connector-gateway) of the connectors repository (planned), which decides what a caller may do | A workload with nothing else from TALXIS |
 | In-memory data provider and metadata provider | Sample records and sample metadata | Stories and tests of single UI components |
 
+The data provider for the Web API turns a query into FetchXML or OData and an answer into records. Nothing above it sees
+either ([FHS-5](../hosting/host-services.md#fhs-5)).
+
 The data provider for the Web API asks for formatted values and the entities of lookups as annotations. The Web API
-returns them only on request (FA02). It turns a query into FetchXML or OData and an answer into records, and nothing
-above it sees either ([FHS-5](../hosting/host-services.md#fhs-5)). TALXIS/backend describes each request it answers for
-the frontend, this one as BP04.
+returns them only on request (FA02). TALXIS/backend describes each request it answers for the frontend, this one as
+BP04.
 
 A local environment imports sample records as a
 [data package](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-package)
@@ -129,8 +131,7 @@ environment runs
 
 - With no network, the local host renders the support desk from the source files of its solutions on disk, served by a
   local environment
-- A data provider for a back end that doesn't speak the Web API is added with no change in the composites, the pages or
-  the shell
+- A data provider for a back end without the Web API is added with no change in the composites, the pages or the shell
 - A changed label of `sd_priority`, a moved field and an added view reach the running screen within the budget in
   [performance](../structure/performance.md)
 - The view "Active tickets" renders the same against Dataverse and against a local environment, with no change in the

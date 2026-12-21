@@ -64,8 +64,9 @@ with the metadata version
 ([kernel: compiled content](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/metadata-versions.md#compiled-content)).
 The control loader registers the
 [update handler](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#update-handler) for
-code components, which re-creates each instance of the changed control. The browser's developer tools show the control's
-sources through the source map kept with its bundle
+code components, which re-creates each instance of the changed control ([FHS-12](#fhs-12)).
+
+The browser's developer tools show a control's sources through the source map kept with its bundle
 ([kernel: CL-17](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/command-line-and-build.md#cl-17)).
 
 ## Rules
@@ -93,7 +94,7 @@ sources through the source map kept with its bundle
   content hash, never by the `version` in its manifest. A local build changes the bundle without raising that `version`
   ([FUI-10](unified-interface.md#fui-10))
 - <a id="fhs-14"></a>FHS-14 DO let the browser's developer tools reach the source map of each bundle and script library
-  that the local host loads. Debugging then shows the TypeScript, not the bundle
+  that the local host loads
 
 ## How Dataverse does it
 
@@ -107,7 +108,7 @@ sources through the source map kept with its bundle
 | FS06 | A code component implements `init`, `updateView` and `destroy`, and optionally `getOutputs`. The host calls `updateView` whenever a value of the property bag changes: an attribute value, a dataset, the size of the container once `trackContainerResize(true)` asked for it, or the control's label and visibility. The code component calls `notifyOutputChanged`, and the host then calls `getOutputs` | Documentation: [code components](https://learn.microsoft.com/power-apps/developer/component-framework/custom-controls-overview#component-implementation), [StandardControl](https://learn.microsoft.com/power-apps/developer/component-framework/reference/control), [trackContainerResize](https://learn.microsoft.com/power-apps/developer/component-framework/reference/mode/trackcontainerresize) |
 | FS07 | The Client API raises events on the form (`OnLoad`, `Loaded`, `OnSave`), on its data (`OnLoad`), on attributes (`OnChange`), on tabs (`TabStateChange`), on lookups (`PreSearch`, `OnLookupTagClick`), on grids and subgrids, on IFRAMEs, on code components (`OnOutputChange`) and on business process flows. An `OnSave` handler can cancel the save through its event arguments. Handlers of `OnLoad` and `OnSave` may return a promise, which the form waits for up to a timeout once a setting of the app module turns this on | Documentation: [events](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events), [OnSave](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave), [asynchronous handlers](https://learn.microsoft.com/power-apps/maker/model-driven-apps/design-performant-forms#async-support-in-form-onload-and-form-onsave-events) |
 | FS08 | A setting holds a number, a string or a yes/no value, which can't change once the setting exists, and has a release level, generally available or preview. A value for an app module takes effect once the app module is published again | Documentation: [settings](https://learn.microsoft.com/power-apps/maker/data-platform/create-edit-configure-settings#setting-definition) |
-| FS09 | Whether an inactive `settingdefinition` record changes what its setting returns. Two recordings saw no change, also after the app module was published and after 10 minutes: the setting still returned its values for the app module and the environment, and took new ones. An older observation says it returns its default value over every value for an app module | Open. Observed for the recordings: recordings of 9.2.26112, 2026-12 |
+| FS09 | Open: whether an inactive `settingdefinition` record changes what its setting returns. Two recordings saw no change, also after the app module was published and after 10 minutes. The setting still returned its values for the app module and the environment, and took new ones. An older observation says it returns its default value over every value for an app module | Open. Observed for no change: recordings of 9.2.26112, 2026-12 |
 | FS10 | The form's `OnLoad` occurs when the form loads and again once a new record is first saved. The data's `OnLoad` occurs when the form loads, on `formContext.data.refresh` and after a save that changed data. Saving an existing record raises no form `OnLoad`; deleting a record raises no form event | Documentation: [form OnLoad](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onload), [form data OnLoad](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-data-onload). Observed: delete |
 | FS11 | `OnSave` occurs on the commands Save and Refresh and on `formContext.data.entity.save`, even with nothing changed. With unsaved changes it also occurs on leaving the form, on autosave 30 seconds after a change, on `formContext.data.save` and on `formContext.data.refresh(true)` | Documentation: [OnSave](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/form-onsave). Open: whether the command Refresh then reloads the page, which loads the script libraries and raises the form's `OnLoad` again, or reads the data again only |
 

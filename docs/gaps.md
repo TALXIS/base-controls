@@ -4,9 +4,9 @@ Gaps are what the design asks for and the code doesn't do, by milestone of the [
 documents carry no status, so this is the one document that describes the code as it is.
 
 Each row links the rule it misses, or a row under "How Dataverse does it" in a topic, and doesn't repeat it. The Code
-column says what the code does instead.
-[CN-24 to CN-28](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#documents) are the rules
-for this file.
+column says what the code does instead. The kernel's
+[Writing documents](https://github.com/TALXIS/metadata/blob/master/docs/platform/writing-documents.md#gap-rows)
+gives the rules for this file.
 
 The code was read, not run, on the branch `users/dominik.brych/grid-gantt` at `f87107d` and on the TALXIS host as
 deployed. That branch becomes the next major npm package version.

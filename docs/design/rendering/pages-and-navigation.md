@@ -41,8 +41,9 @@ The host services map the navigation calls of the
 the same page input (FP05).
 
 A page can open without the host's navigation and command bar. Dataverse hides them with parameters of the address
-(FP04). The navigation call and the sitemap entry both carry that option (FPN-6). A form hides its command bar, the body
-of its header and its tabs with form display options ([FI03](../hosting/unified-interface.md#how-dataverse-does-it)).
+(FP04). The navigation call and the sitemap entry both carry that option ([FPN-6](#fpn-6)). A form hides its command
+bar, the body of its header and its tabs with form display options
+([FI03](../hosting/unified-interface.md#how-dataverse-does-it)).
 
 ## Rules
 
