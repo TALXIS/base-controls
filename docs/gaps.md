@@ -16,10 +16,10 @@ deployed. That branch becomes the next major npm package version.
 | Id | Design | Code |
 |---|---|---|
 | GF101 | [npm package](design/structure/npm-package.md#acceptance): a new project installs the published npm package | The data tier is a dependency on a file path inside the repository, which the packed npm package doesn't carry |
-| GF102 | [FNP-16](design/structure/npm-package.md#fnp-16) | The data tier is a prebuilt archive under `vendor/`. `./data` re-exports it |
+| GF102 | [FNP-15](design/structure/npm-package.md#fnp-15) | The data tier is a prebuilt archive under `vendor/`. `./data` re-exports it |
 | GF103 | [FTS-1](design/structure/testing.md#fts-1): unit tests | No unit tests. Checks exist for tiers, exports, documents and a consumer build |
-| GF104 | [FRN-6](design/rendering/renderers.md#frn-6), [FNP-14](design/structure/npm-package.md#fnp-14) | `Form` and `FormV2` are both exported. An older FetchXML data provider and newer strategies coexist. `legacy/` is exported |
-| GF105 | [FNP-10](design/structure/npm-package.md#fnp-10), [FNP-11](design/structure/npm-package.md#fnp-11) | The root entry point exports implementation classes beside UI components |
+| GF104 | [FRN-6](design/rendering/renderers.md#frn-6), [FNP-13](design/structure/npm-package.md#fnp-13) | `Form` and `FormV2` are both exported. An older FetchXML data provider and newer strategies coexist. `legacy/` is exported |
+| GF105 | [FNP-9](design/structure/npm-package.md#fnp-9), [FNP-10](design/structure/npm-package.md#fnp-10) | The root entry point exports implementation classes beside UI components |
 | GF106 | Releases come from `master` ([releasing](releasing.md)) | The composites the design describes exist on one long-lived branch only |
 | GF107 | The [controller](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#controller) named as the glossary gives it ([CN-4](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-4)) | The code and the guidance for agents name the controller `Runtime`, with `RuntimeHost` and `useRuntime` |
 | GF108 | [FNP-5](design/structure/npm-package.md#fnp-5) | `package.json` says "MIT"; `LICENSE.md` holds a TALXIS license of its own. Checked on `master` at `5580759` |
@@ -54,6 +54,7 @@ deployed. That branch becomes the next major npm package version.
 | GF308 | [FHO-6](design/hosting/hosts.md#fho-6) | The starter for a hosted code app writes its own slice of the context of the code component contract, and reads data through generated services outside the host services |
 | GF309 | [FTS-1](design/structure/testing.md#fts-1): UI component tests | None |
 | GF310 | [FHS-7](design/hosting/host-services.md#fhs-7): settings as [FS05](design/hosting/host-services.md#how-dataverse-does-it) resolves them | No `getCurrentAppSetting`. Checked on `master` at `5580759` |
+| GF311 | [FHS-12](design/hosting/host-services.md#fhs-12) to [FHS-14](design/hosting/host-services.md#fhs-14) | None in this repository. The control loader and the script loader are in the TALXIS host (GF303), which was not checked for these |
 
 ## 4. Any back end
 
@@ -64,8 +65,8 @@ deployed. That branch becomes the next major npm package version.
 | GF403 | [FDP-4](design/data/data-providers.md#fdp-4) | No mechanism |
 | GF404 | [FHS-5](design/hosting/host-services.md#fhs-5), [FDP-1](design/data/data-providers.md#fdp-1) | Records travel in the Web API's shape with its annotations (`IRawRecord`), entity metadata in the Xrm shape, views as FetchXML text. Composites read the context of the code component contract directly |
 | GF405 | [FHS-6](design/hosting/host-services.md#fhs-6) | The context of the code component contract is the interface of the host services; no interface lies beneath it |
-| GF406 | [FDP-11](design/data/data-providers.md#fdp-11) | No kernel runs in the browser. Checked on `master` at `5580759` |
-| GF407 | [FDP-12](design/data/data-providers.md#fdp-12) | `UserSettings` in `src/utils/adapters/xrm` gives no user id and no security roles. Checked on `master` at `5580759` |
+| GF406 | [FDP-10](design/data/data-providers.md#fdp-10) | No kernel runs in the browser. Checked on `master` at `5580759` |
+| GF407 | [FDP-11](design/data/data-providers.md#fdp-11) | `UserSettings` in `src/utils/adapters/xrm` gives no user id and no security roles. Checked on `master` at `5580759` |
 
 ## 5. One look
 
@@ -90,7 +91,7 @@ deployed. That branch becomes the next major npm package version.
 
 | Id | Design | Code |
 |---|---|---|
-| GF701 | [FNP-15](design/structure/npm-package.md#fnp-15) | The peer dependency range ends at React 17 and at one minor npm package version of the design system. A code app on React 18 or 19 installs it with an override; Microsoft's template for code apps uses React 19 |
+| GF701 | [FNP-14](design/structure/npm-package.md#fnp-14) | The peer dependency range ends at React 17 and at one minor npm package version of the design system. A code app on React 18 or 19 installs it with an override; Microsoft's template for code apps uses React 19 |
 
 ## 8. Other channels
 

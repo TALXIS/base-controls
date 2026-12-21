@@ -57,6 +57,17 @@ Each of Dataverse's contracts lives in one place at the edge of the frontend:
 Behind the edge, code uses what this repository owns: the data tier's records, TypeScript types and query model, typed
 composite definitions and host service interfaces.
 
+### A changed control
+
+A host that follows saved changes gets a rebuilt bundle as a change of the code component's component instance, served
+with the metadata version
+([kernel: compiled content](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/metadata-versions.md#compiled-content)).
+The control loader registers the
+[update handler](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#update-handler) for
+code components, which re-creates each instance of the changed control. The browser's developer tools show the control's
+sources through the source map kept with its bundle
+([kernel: CL-17](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/command-line-and-build.md#cl-17)).
+
 ## Rules
 
 - <a id="fhs-1"></a>FHS-1 DO reach data and metadata only through host services. A UI component holds no address, no
@@ -76,6 +87,13 @@ composite definitions and host service interfaces.
 - <a id="fhs-10"></a>FHS-10 DO NOT use an addition to the Client API in a UI component meant to run in Unified
   Interface, which doesn't have it
 - <a id="fhs-11"></a>FHS-11 DO run form scripts and command scripts isolated from the host's own global variables
+- <a id="fhs-12"></a>FHS-12 DO re-create each instance of a control whose bundle changed, from the control loader's
+  update handler, and keep the route and the open record. A reload of the page would lose them
+- <a id="fhs-13"></a>FHS-13 DO load a control's bundle from the metadata version the screen renders, keyed by its
+  content hash, never by the `version` in its manifest. A local build changes the bundle without raising that `version`
+  ([FUI-10](unified-interface.md#fui-10))
+- <a id="fhs-14"></a>FHS-14 DO let the browser's developer tools reach the source map of each bundle and script library
+  that the local host loads. Debugging then shows the TypeScript, not the bundle
 
 ## How Dataverse does it
 
@@ -99,11 +117,15 @@ composite definitions and host service interfaces.
   the local host and in Unified Interface
 - A form script logs every event of the main form of tickets while a new ticket is created, saved twice and refreshed.
   The local host and Unified Interface log the same events in the same order
+- A rebuilt bundle of the dataset control of "Active tickets" reaches the open view in the local host with no page
+  reload. The view keeps its route
 
 ## Related
 
 - [Hosts](hosts.md): the hosts that run these host services
 - [Unified Interface](unified-interface.md): where Unified Interface's own host services run the frontend's controls
 - [Data providers](../data/data-providers.md): what the data and metadata host services read through
+- [Kernel: changes in a running development environment](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/effective-metadata.md#changes-in-a-running-development-environment):
+  which changes reload a control
 - [Pages and navigation](../rendering/pages-and-navigation.md): the page input that navigation opens
 - [npm package](../structure/npm-package.md): the tier of host services

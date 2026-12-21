@@ -67,24 +67,24 @@ Beside the code, the npm package carries the guidance for agents, the lint rules
 - <a id="fnp-6"></a>FNP-6 DO take a license or an API key that a dependency needs from the host
 - <a id="fnp-7"></a>FNP-7 DO NOT import, in a tier, a tier above it or anything that its row in [Tiers](#tiers) lists
   under "May not know"
-- <a id="fnp-9"></a>FNP-9 DO NOT let a composite fetch what its page should hand it, or a page what its host should hand
+- <a id="fnp-8"></a>FNP-8 DO NOT let a composite fetch what its page should hand it, or a page what its host should hand
   it
-- <a id="fnp-10"></a>FNP-10 DO keep the public API small and typed, with a runnable example for each entry point
-- <a id="fnp-11"></a>FNP-11 DO check the exports of every entry point against a checked-in list of the public API. What
+- <a id="fnp-9"></a>FNP-9 DO keep the public API small and typed, with a runnable example for each entry point
+- <a id="fnp-10"></a>FNP-10 DO check the exports of every entry point against a checked-in list of the public API. What
   no documented entry point exports stays private
-- <a id="fnp-12"></a>FNP-12 DO let a workload take any new package version with no change to its metadata. Within its
+- <a id="fnp-11"></a>FNP-11 DO let a workload take any new package version with no change to its metadata. Within its
   major package version, its code needs no change either. A breaking change touches only the public API, which only code
   uses
-- <a id="fnp-13"></a>FNP-13 DO ship the change for consumers that
+- <a id="fnp-12"></a>FNP-12 DO ship the change for consumers that
   [CN-16](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-16) requires as a script that
   rewrites their code, where it can be one
-- <a id="fnp-14"></a>FNP-14 DO remove from the exports what a consolidation replaces, in the change that consolidates.
+- <a id="fnp-13"></a>FNP-13 DO remove from the exports what a consolidation replaces, in the change that consolidates.
   During a migration, the older code may stay inside the npm package
-- <a id="fnp-15"></a>FNP-15 DO take React and Fluent UI as peer dependencies, covering the package versions that
+- <a id="fnp-14"></a>FNP-14 DO take React and Fluent UI as peer dependencies, covering the package versions that
   manifests declare and that hosts load (FN01)
-- <a id="fnp-16"></a>FNP-16 DO keep the source code of every tier in this repository, and consume none of it as a
+- <a id="fnp-15"></a>FNP-15 DO keep the source code of every tier in this repository, and consume none of it as a
   prebuilt archive
-- <a id="fnp-17"></a>FNP-17 DO ship the guidance for agents in the package version whose code it describes, checked
+- <a id="fnp-16"></a>FNP-16 DO ship the guidance for agents in the package version whose code it describes, checked
   against that code
 
 ## How Dataverse does it

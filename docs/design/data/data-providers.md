@@ -102,16 +102,16 @@ environment runs
 - <a id="fdp-6"></a>FDP-6 DO NOT use the in-memory data provider and metadata provider outside stories and tests of
   single UI components. A prototype runs in the local host on a local environment with sample data, and nothing in a
   browser stands in for its data API
-- <a id="fdp-8"></a>FDP-8 DO test the data provider for the Web API against
+- <a id="fdp-7"></a>FDP-7 DO test the data provider for the Web API against
   [recordings](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#recording) from Dataverse, never
   against a FetchXML or OData evaluator in the frontend
-- <a id="fdp-9"></a>FDP-9 DO provide a data provider over the connector gateway of the connectors repository (planned)
-- <a id="fdp-10"></a>FDP-10 CONSIDER a data provider for another data source, such as a customer's API or the connectors
+- <a id="fdp-8"></a>FDP-8 DO provide a data provider over the connector gateway of the connectors repository (planned)
+- <a id="fdp-9"></a>FDP-9 CONSIDER a data provider for another data source, such as a customer's API or the connectors
   of a Power Apps code app. Data that must obey the workload's rules goes through the back end instead, as a virtual
   entity
-- <a id="fdp-11"></a>FDP-11 DO fetch every input of the kernel in the browser in the metadata provider, and hand over
+- <a id="fdp-10"></a>FDP-10 DO fetch every input of the kernel in the browser in the metadata provider, and hand over
   the answers as Dataverse sent them. The kernel parses them as on a server
-- <a id="fdp-12"></a>FDP-12 DO name the signed-in user's resolution context in every request for effective metadata:
+- <a id="fdp-11"></a>FDP-11 DO name the signed-in user's resolution context in every request for effective metadata:
   app module, user, teams and security roles. Without it, a person sees a form assigned to other security roles
   ([E02](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/effective-metadata.md#how-dataverse-does-it))
 
