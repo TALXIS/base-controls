@@ -15,13 +15,12 @@ deployed. That branch becomes the next major npm package version.
 
 | Id | Design | Code |
 |---|---|---|
-| GF101 | [npm package](design/structure/npm-package.md#acceptance): a new project installs the published npm package | The data tier is a dependency on a file path inside the repository, which the packed npm package doesn't carry |
-| GF102 | [FNP-15](design/structure/npm-package.md#fnp-15) | The data tier is a prebuilt archive under `vendor/`. `./data` re-exports it |
+| GF102 | [FNP-15](design/structure/npm-package.md#fnp-15) | The data tier is the npm package `@talxis/client-libraries`, pinned at 1.2612.1 and built in TALXIS/client-libraries. `./data` re-exports it. Checked on `master` at `7d6f978b` |
 | GF103 | [FTS-1](design/structure/testing.md#fts-1): unit tests | No unit tests. Checks exist for tiers, exports, documents and a consumer build |
 | GF104 | [FRN-6](design/rendering/renderers.md#frn-6), [FNP-13](design/structure/npm-package.md#fnp-13) | `Form` and `FormV2` are both exported. An older FetchXML data provider and newer strategies coexist. `legacy/` is exported |
 | GF105 | [FNP-9](design/structure/npm-package.md#fnp-9), [FNP-10](design/structure/npm-package.md#fnp-10) | The root entry point exports implementation classes beside UI components |
 | GF107 | The [controller](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#controller) named as the glossary gives it ([CN-4](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-4)) | The code and the guidance for agents name the controller `Runtime`, with `RuntimeHost` and `useRuntime` |
-| GF108 | [FNP-5](design/structure/npm-package.md#fnp-5) | `package.json` says "MIT"; `LICENSE.md` holds a TALXIS license of its own. Checked on `master` at `5580759` |
+| GF108 | [FNP-5](design/structure/npm-package.md#fnp-5) | `package.json` says "MIT"; `LICENSE.md` holds a TALXIS license of its own. Checked on `master` at `7d6f978b` and in the published package version 2.2612.4 |
 
 ## 2. Rendering of declarations
 
@@ -90,7 +89,7 @@ deployed. That branch becomes the next major npm package version.
 
 | Id | Design | Code |
 |---|---|---|
-| GF701 | [FNP-14](design/structure/npm-package.md#fnp-14) | The peer dependency range ends at React 17 and at one minor npm package version of the design system. A code app on React 18 or 19 installs it with an override; Microsoft's template for code apps uses React 19 |
+| GF701 | [FNP-14](design/structure/npm-package.md#fnp-14) | The peer dependency range ends at React 17, and at package version 8.121.5 of the design system. Checked in the published package version 2.2612.4. A code app on React 18 or 19 installs it with an override; Microsoft's template for code apps uses React 19 |
 
 ## 8. Other channels
 

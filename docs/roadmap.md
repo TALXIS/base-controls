@@ -12,8 +12,6 @@ Each milestone starts with a thin slice
 
 Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on, and can overlap.
 
-The repository is to be renamed `frontend`, and its npm package `@talxis/frontend`.
-
 ## 1. One npm package that installs
 
 A new project installs the published npm package. Every tier comes from source code in this repository, with one
