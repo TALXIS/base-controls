@@ -55,6 +55,7 @@ const getView = async (viewId: string, provider: IDataProvider): Promise<IDatase
         provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'stage', conditionOperator: Operators.DoesNotEqual.Value, value: String(WON) }] })
         provider.setSorting([{ name: 'closedate', sortDirection: 0 }])
     }
+    //width, total and metadata come from the available column of that name
     return { columns: DEAL_COLUMNS.map(column => ({ name: column.name })) }
 }
 
@@ -292,7 +293,9 @@ export const Deals = (props: { onLoad: () => Promise<IDatasetControlStore> }) =>
         })
     }
 
-    const onDismiss = async () => {
+    const onDismiss = async (event?: { preventDefault: () => void }) => {
+        //Fluent's panel closes itself otherwise
+        event?.preventDefault()
         //writes text that is still being typed
         if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur()

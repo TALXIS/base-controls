@@ -145,7 +145,7 @@ Set them in `onRecordLoaded`, as in the example; it runs again for new and saved
 |---|---|
 | `setValueExpression(name, fn)` | The value; `undefined` keeps the row's own |
 | `setFormattedValueExpression(name, fn)` | The text to show |
-| `setValidationExpression(name, fn)` | `{ error: boolean, errorMessage: string }` |
+| `setValidationExpression(name, fn)` | `{ error: boolean, errorMessage: string }`. Without an error the built-in checks still run |
 | `setRequiredLevelExpression(name, fn)` | `'required'`, `'recommended'` or `'none'` |
 | `setDisabledExpression(name, fn)` | `true` for read-only |
 | `setCurrencySymbolExpression(name, fn)` | `'€'` |
@@ -229,7 +229,7 @@ totals.destroy()
 
 ## Formatting
 
-Every value goes through the library's formatting: no `Intl`, `toLocaleString`, `toFixed`, `dayjs().format` or hand-written `$` for display. The culture is `App`'s: `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>`. `lcid` is the language of month names and durations, `formatInfoCultureName` the patterns, separators and currency symbol.
+Every value goes through the library's formatting: no `Intl`, `toLocaleString`, `toFixed`, `dayjs().format` or hand-written `$` for display. (`dayjs(date).format('YYYY-MM-DD')` to **store** a day is fine.) The culture is `App`'s: `<App userSettings={{ lcid: 1029, formatInfoCultureName: 'cs-CZ' }}>`. `lcid` is the language of month names and durations, `formatInfoCultureName` the patterns, separators and currency symbol.
 
 | Where | Use |
 |---|---|

@@ -65,7 +65,7 @@ const setUpDeals = (grid: IGrid) => {
         if (Number(record.getValue('stage')) === CLOSED) {
             builder.tint(palette.green)
         }
-        if (columnName === 'closedate' && value && new Date(value as string) < new Date()) {
+        if (columnName === 'closedate' && value && new Date(value as string) < new Date(new Date().toDateString())) {
             builder.tint(palette.red, 'strong')
         }
     })
@@ -96,7 +96,7 @@ export const DealsGrid = () => <Grid.ClientSide onSetup={setUpDeals} modules={[c
 
 `grid.cells.hooks.theme` gives you the theme builder of one cell. Everything in the cell, links and editors too, takes its colours from it, in light and in dark.
 
-- `builder.tint(hue, strength)`: `'subtle'` (default) for rows, `'strong'` for a cell, `'solid'` for a filled cell with readable text. Take the hue from `grid.fluentTheme.palette`.
+- `builder.tint(hue, strength)`: `'subtle'` (default) for rows, `'strong'` for a cell, `'solid'` for a filled cell. The hue: `grid.fluentTheme.palette`.
 - The same tint for every column colours the whole row. When several hooks tint a cell, the last one is on top.
 - Bold text: `builder.edit('closed', theme => { theme.fonts.medium.fontWeight = 600 })`. The result is cached under the key: another edit needs another key.
 - A CSS colour on the row does not show: the cells paint over it. `grid.rows.addRowClass(className, ({ record }) => boolean)` is for other styles, such as opacity.

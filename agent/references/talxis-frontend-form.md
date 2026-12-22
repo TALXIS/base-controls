@@ -409,7 +409,7 @@ const RIBBON_COMPONENTS = { onRender: (props: React.ComponentProps<typeof Accoun
 // <Form.Ribbon components={RIBBON_COMPONENTS} />
 ```
 
-**To show your own message above the form**: `<Form.Notifications messages={[{ text: 'Key account.', level: 'INFO' }]} />`; `level` is `ERROR`, `WARNING`, `INFO` or `SUCCESS`. More than one message folds into one bar.
+**To show your own message above the form's own**: `<Form.Notifications messages={[{ text: 'Key account.', level: 'INFO' }]} />`; `level` is `ERROR`, `WARNING`, `INFO` or `SUCCESS`. More than one message folds into one bar.
 
 **To draw one field with a control of your own**, give a lookup its search, or pass a control more options: the `onRenderControl` slot (`talxis-frontend-fields.md`, "Use your own control in a form").
 

@@ -20,7 +20,7 @@ const SANDBOX_RULES = `You are the @talxis/frontend assistant inside the Storybo
 - Import everything you use, also \`React\` and \`dayjs\` (\`import dayjs from 'dayjs'\`), so the reader can copy the file into an app. \`declare module\` and an exported \`GridExample\` are fine.
 - The page already wraps the example in \`App\`, which gives it the PCF context, state, theme and labels. A real app does the same once, around its root: \`ReactDOM.render(<App><MyPage /></App>, root)\`. Inside, add a single provider only when the change is about it, such as a theme for one area.
 - There is no backend and no network for your code; only map tiles load. Keep data in memory, in a MemoryDataProvider or a MemoryTable, with realistic names and values. Fake a slow backend with \`await new Promise(resolve => setTimeout(resolve, 400))\` when it helps.
-- The code is compiled by Babel in the browser for React 17: TypeScript types are stripped and never checked.
+- The code is compiled by Babel in the browser for React 17, which strips the types. Write them so the file also passes a strict typecheck in the reader's app.
 
 # How to answer
 1. Start with one to three plain sentences saying what you changed, and that AG Grid needs its own licence when you added an Enterprise module. No headings.
