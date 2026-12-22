@@ -41,6 +41,11 @@ declare namespace React {
     type ComponentProps<T> = any;
     type FC<P = {}> = any;
     type RefObject<T> = { readonly current: T | null };
+    type MouseEvent<T = Element> = any;
+    type PointerEvent<T = Element> = any;
+    type DragEvent<T = Element> = any;
+    type KeyboardEvent<T = Element> = any;
+    type ChangeEvent<T = Element> = any;
 }
 
 declare const ActionButton: typeof import('@fluentui/react').ActionButton;
