@@ -145,7 +145,7 @@ Locks and rules hold for the user, not for code: a script can set a locked cell.
 grid.fields.get(record, 'contoso_duedate').setValue(new Date(2026, 11, 24));
 ```
 
-The control is drawn in a frame, which is another window, and your script runs on the page. So `instanceof Date` is `false` for a date from a record, and everything else about it works. Months count from 0.
+The control is drawn in a frame, which is another window than the script's. So `instanceof Date` is `false` for a date from a record, and everything else about it works. Months count from 0.
 
 ## Do a common thing
 
@@ -160,7 +160,7 @@ The control is drawn in a frame, which is another window, and your script runs o
 | Refuse a value | `grid.validation.hooks.result`, as above. The message shows in the cell, and the record does not save |
 | Require a value only when another one is over a limit | As `needsNote` above, with your own message. For the standard message: `record.expressions.setRequiredLevelExpression('contoso_note', () => record.getValue('contoso_price') > 5000 ? 'required' : 'none')` in `onRecordLoaded` (below) |
 | Put a button into the row | `grid.cells.hooks.commands`; it shows while the row is hovered, focused or selected. `iconOnly: true` hides the text, `commands: […]` makes a menu, `result.overflowCommands` go under the dots |
-| Put buttons into a column of their own | `grid.columns.hooks.definitions.add(columnDefs => { columnDefs.push(grid.columns.createUnboundColDef({ colId: 'actions', initialWidth: 200 })) })`, then `grid.cells.hooks.commands` for `columnName === 'actions'` |
+| Put buttons into a column of their own | `grid.columns.hooks.definitions.add(columnDefs => { columnDefs.push(grid.columns.createUnboundColDef({ colId: 'actions', initialWidth: 200 })) })`, then `grid.cells.hooks.commands` for `columnName === 'actions'`. Shown on the row the user is at; for always see "Draw a cell yourself" |
 | Change the ribbon's buttons in the rows | `grid.cells.hooks.commands` for `columnName === 'inlineRibbon'`: change `result.commands` |
 | Open something else than the record | `grid.hooks.openRecord.add(request => { request.isHandled = true; openPanel(request.reference) })`. The usual way, later: `datasetControl.provider.openDatasetItem(request.reference)` |
 | Add an icon or a parameter to a cell | `grid.cells.hooks.control.add((result, { columnName }) => { if (columnName === 'contoso_phone') result.control.parameters.PrefixIcon = { raw: { iconName: 'Phone' } } })` |
@@ -169,7 +169,81 @@ The control is drawn in a frame, which is another window, and your script runs o
 | Limit the selection | `grid.modules.observe('rowSelection', rowSelection => rowSelection.hooks.selectRecords.add(selection => { selection.recordIds = selection.recordIds.slice(0, 10) }))` |
 | Add a command to the view switcher | `datasetControl.viewSwitcher.hooks.commands.add(commands => { commands.push({ key: 'help', text: 'About these views', iconName: 'Help', onExecute: () => openHelp() }) })` |
 
-A script cannot hand the grid a React component: the grid has a React of its own. A drawing of your own needs a PCF: `talxis-frontend-pcf-dataset.md`. More on each hook: `talxis-frontend-grid-customize.md`.
+A script cannot hand the grid a React component: the grid has a React of its own. Draw with plain DOM, as below, or build a PCF: `talxis-frontend-pcf-dataset.md`. More on each hook: `talxis-frontend-grid-customize.md`.
+
+## Draw a cell yourself
+
+For buttons that always show, or two lines in a cell:
+
+```js
+//an AG Grid cell renderer made of plain DOM
+const createRenderer = (grid, draw) => class {
+    init(params) {
+        //the grid's document, which is not the script's
+        this.element = params.eGridCell.ownerDocument.createElement('div');
+        this.element.style.cssText = 'display:flex;align-items:center;gap:8px;height:100%;padding:0 9px;line-height:18px';
+        this.refresh(params);
+    }
+
+    getGui() {
+        return this.element;
+    }
+
+    refresh({ data: record, node, colDef, eGridCell }) {
+        this.element.replaceChildren();
+        //group rows and the totals row stay empty
+        if (!node.rowPinned && record?.getSummarizationType() === 'none') {
+            const theme = grid.cells.createCell({ record, node, colDef, element: eGridCell }).getTheme().get();
+            eGridCell.style.backgroundColor = theme.semanticColors.bodyBackground;
+            draw(this.element, record);
+        }
+        return true;
+    }
+};
+
+const setupGrid = grid => {
+    const saving = new Set();
+    const redraw = () => grid.services.find('gridApi')?.refreshCells({ force: true, columns: ['actions'] });
+
+    const finish = async record => {
+        saving.add(record.getRecordId());
+        redraw();
+        record.setValue('contoso_status', '2');
+        if (!(await record.save()).success) {
+            //the row keeps showing why
+            record.clearChanges();
+        }
+        saving.delete(record.getRecordId());
+        redraw();
+    };
+
+    const drawButton = (element, record) => {
+        if (record.getValue('contoso_status') === '2') {
+            return;
+        }
+        const button = element.appendChild(element.ownerDocument.createElement('button'));
+        button.textContent = 'Done';
+        button.disabled = saving.has(record.getRecordId());
+        button.style.cssText = `font:inherit;padding:4px 12px;border:1px solid;border-radius:2px;background:none;color:${grid.fluentTheme.palette.themePrimary}`;
+        button.addEventListener('click', () => finish(record));
+    };
+
+    grid.columns.hooks.definitions.add(columnDefs => {
+        columnDefs.push(grid.columns.createUnboundColDef({
+            colId: 'actions',
+            initialWidth: 120,
+            cellRenderer: createRenderer(grid, drawButton),
+            //a click does not open the row
+            cellRendererParams: { suppressMouseEventHandling: () => true },
+        }));
+    });
+};
+```
+
+- For a column of the view set `columnDef.cellRenderer` in the same hook, and `columnDef.cellRendererSelector = undefined`. Two lines need a `RowHeight` of about 56.
+- **A grid nobody types in still needs `EnableEditing`** when its buttons save: without it a refused save shows no icon. Set `columnDef.editable = false` on every column.
+- **To ask for a value**, such as a new date, open a small form of the record as a dialog: `await Xrm.Navigation.navigateTo({ pageType: 'entityrecord', entityName, entityId, formId }, { target: 2, width: { value: 400, unit: 'px' } })`, then `grid.provider.refresh()`. The form saves and shows a refusal.
+- **The script's own `document` can be that of a hidden frame.** Draw in `ownerDocument` of the cell.
 
 ## Rules for each record, and events
 

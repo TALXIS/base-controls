@@ -161,7 +161,8 @@ The control reads the open view's FetchXML from the host and loads the records i
 | | Where | Good to know |
 |---|---|---|
 | Loading, paging | Server, one page at a time | The page size starts as the host's |
-| Search, view switch | Host | A new query from the host loads the grid again |
+| Search | Host | Loads the grid again |
+| View switch | Host | The library counts on the host building a new control for the other view. Try it in the real app |
 | Sorting, filtering in the column menu | Server, over the whole view | Also set on the host's view, so its commands work on the same query |
 | Grouping | Server: one query for each level, then the records of each group the user opens | At most 5,000 records in a group. Selecting is refused over 50 groups that were not opened. Dates, multi-select, file and virtual columns cannot be grouped |
 | Totals | Server: one query over **all** records of the view, not only the page | Read again after each save, delete and load. Money is added up in the base currency. Over 50,000 records Dataverse refuses, and the grid shows its message in place of the total |
@@ -169,9 +170,9 @@ The control reads the open view's FetchXML from the host and loads the records i
 | Selection | Control, passed on to the host | The host's commands act on it, on 1,000 records at most; a warning says so above that |
 | Opening a record | Host | |
 
-Groups and totals work on saved values. An edit that is not saved yet does not change them.
+Groups and totals use saved values only.
 
-**`CommandRecords`** is a second data-set on the same table, bound to a view **without filters**. Through it the host's commands reach records that are not on the host's own page: in a grouped grid, after moving to page 2, for host buttons in the rows. Leave it out when you need none of that.
+**`CommandRecords`** is a second data-set on the same table, bound to a view **without filters**. Through it the host's commands reach records that are not on the host's own page: in a grouped grid, after moving to page 2, for host buttons in the rows.
 
 ## How an edit is saved
 
@@ -180,9 +181,9 @@ Groups and totals work on saved values. An edit that is not saved yet does not c
 - **Before the server is asked**, the record's own rules run: required columns, lengths, ranges, and your `grid.validation.hooks.result`. A broken rule on *any* column of the record stops the save.
 - **A refused save** keeps the new value in the cell, unsaved. A red icon appears at the start of the row; a click on it opens *Your changes were not saved* with the column and the message, which is your rule's text or the server's. It stays until the user presses *Dismiss* or a save succeeds.
 - **While something is unsaved**, sorting, filtering, paging, a view switch in the host and `provider.refresh()` ask *This action will discard all unsaved changes. Would you like to continue?*
-- **Turning auto save off** (`enableAutoSave: false`) needs a Save button of your own: in Power Apps the bar above a bound control is the host's and has none. Call `datasetControl.provider.save()` from it; `provider.clearChanges()` discards.
+- **Turning auto save off** (`enableAutoSave: false`) needs a Save button of your own: in Power Apps the bar is the host's and has none. Call `datasetControl.provider.save()` from it; `provider.clearChanges()` discards.
 - **A grouped column is locked**, whatever your rules say. Code can still set it; the record moves to its new group after `await datasetControl.provider.refresh()`.
-- **A date-only column** saves the day as it is, with no time zone shift. In a cell opened by double click the calendar takes the keyboard, so the user picks a day, or clicks into the text before typing. With `oneClickEdit` typing works at once. Text that is no date in the user's format is marked *Invalid date format.* and not saved.
+- **A date-only column** saves the day as it is, with no time zone shift. In a cell opened by double click the calendar takes the keyboard, so the user picks a day or clicks into the text first. With `oneClickEdit` typing works at once. Other text than a date is marked *Invalid date format.* and not saved.
 - **Inactive records are not locked by themselves.** Lock them by `statecode`, and have it loaded: add it to `Columns` with `"isHidden": true` when the view does not show it.
 
 ## Set up the grid
@@ -251,7 +252,7 @@ const Names = () => {
 export const NamesFrame = createPcfBoundDatasetFrame('names', props => <PcfBoundDatasetLayout {...props}><Names /></PcfBoundDatasetLayout>)
 ```
 
-`PcfBoundDatasetLayout` draws messages, the footer and, when it is turned on, *Edit columns*, around its children. For things to tick off: `talxis-frontend-checklist.md`, "A checklist over a subgrid, in a PCF".
+`PcfBoundDatasetLayout` draws messages, the footer and, when it is turned on, *Edit columns*, around its children. Without the grid `onConfigureControl` is `() => ({})`. For things to tick off: `talxis-frontend-checklist.md`, "A checklist over a subgrid, in a PCF".
 
 ### Load what the view does not have
 

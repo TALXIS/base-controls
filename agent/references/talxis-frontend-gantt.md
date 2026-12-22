@@ -199,7 +199,7 @@ export const planLookModule: IGanttModule<'planLook'> = {
             }
         })
         gantt.theme.hooks.styles.add((result, theme) => result.styles.push({
-            '.due': { color: theme.palette.neutralSecondary },
+            '.due': { color: theme.semanticColors.bodyText },
             '.critical': { outline: `2px solid ${theme.palette.red}` },
             '.freeze': { backgroundColor: theme.palette.neutralLighter },
         }))

@@ -30,7 +30,7 @@ const getBoardStyles = (theme: ITheme) => mergeStyleSets({
     lanes: { display: 'flex', flexGrow: 1, gap: 12, overflowX: 'auto' },
     lane: { flex: '1 0 240px', display: 'flex', flexDirection: 'column', minHeight: 0, borderRadius: 8, backgroundColor: theme.palette.neutralLighterAlt },
     dropLane: { outline: `2px solid ${theme.palette.themePrimary}`, outlineOffset: -2 },
-    laneHeader: { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px 4px', color: theme.semanticColors.bodySubtext },
+    laneHeader: { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px 4px' },
     cards: { display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, padding: 8, overflowY: 'auto' },
     card: { flexShrink: 0 },
 })
@@ -248,7 +248,7 @@ const HOUR_HEIGHT = 48
 
 const getDayStyles = (theme: ITheme) => mergeStyleSets({
     day: { position: 'relative', flex: '1 0 200px' },
-    hour: { height: HOUR_HEIGHT, boxSizing: 'border-box', borderTop: `1px solid ${theme.semanticColors.bodyDivider}`, color: theme.semanticColors.bodySubtext },
+    hour: { height: HOUR_HEIGHT, boxSizing: 'border-box', borderTop: `1px solid ${theme.semanticColors.bodyDivider}` },
     visit: { position: 'absolute', left: 64, right: 8, boxSizing: 'border-box', overflow: 'hidden', padding: 4, borderRadius: 4, cursor: 'grab' },
 })
 

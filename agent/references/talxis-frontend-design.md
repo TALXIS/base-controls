@@ -104,7 +104,8 @@ Render it directly inside `App`, with the page's list at `height='100%'` as its 
 - **No tiles above a list** with totals and counts worked out by hand. They go stale when the user filters. Use the grid's totals row and groups.
 - **Padding is for your own pages** of text, cards or a form: 16 or 24 on the page, gaps on a 4 px grid (4, 8, 12, 16, 24, 32).
 - **Text sizes** come from `Text variant`: one `xLarge` title (`as='h1'`) on a page of your own, `mediumPlus` for sections, `medium` for text, `small` for details.
-- **Colours** come from `useTheme()` of `@talxis/frontend`: `theme.semanticColors.bodyText`, `bodySubtext`, `bodyDivider`, `bodyStandoutBackground`, `errorText`, `theme.palette.themePrimary`. Status colours come from `getTintColors`. No hex values.
+- **Colours** come from `useTheme()` of `@talxis/frontend`: `theme.semanticColors.bodyText`, `bodyDivider`, `bodyStandoutBackground`, `errorText`, `theme.palette.themePrimary`. Status colours come from `getTintColors`. No hex values.
+- **Secondary text** (a date, a hint) is `mixColors(theme.semanticColors.bodyText, theme.semanticColors.bodyBackground, 0.7)`, which reads on a light and a dark page. `bodySubtext` and the `neutral…` greys of the light theme are too pale for text; keep them for icons and lines.
 - **One primary button** per view; the rest are default buttons or commands.
 - **Sentence case**: "New deal", not "New Deal".
 - **Icons**: `iconProps={{ iconName: 'Add' }}`. An icon-only button has a `title` and an `ariaLabel`.
@@ -115,11 +116,11 @@ Render it directly inside `App`, with the page's list at `height='100%'` as its 
 ```tsx
 import * as React from 'react'
 import { mergeStyleSets, Text } from '@fluentui/react'
-import { useTheme, type ITheme } from '@talxis/frontend'
+import { mixColors, useTheme, type ITheme } from '@talxis/frontend'
 
 const getAboutStyles = (theme: ITheme) => mergeStyleSets({
     root: { padding: 24, display: 'flex', flexDirection: 'column', gap: 12 },
-    note: { color: theme.semanticColors.bodySubtext },
+    note: { color: mixColors(theme.semanticColors.bodyText, theme.semanticColors.bodyBackground, 0.7) },
 })
 
 export const About = () => {
