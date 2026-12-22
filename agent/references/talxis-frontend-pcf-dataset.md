@@ -313,7 +313,7 @@ export class Visits extends PcfVirtualDatasetEntry<IInputs> {
 - `onConfigureViews` may be `async`, to load the records of `Memory`. It runs once, on the first load.
 - `Memory` also needs `EntityMetadata`, at least `{ "PrimaryIdAttribute": "…" }`.
 - With auto save off this control's bar has *Save* and *Discard changes*.
-- Both entries show *Save the record to see this data.* on the form of a new record. `isUnavailable: () => false` turns that off.
+- On a new record's form both entries show *Save the record to see this data.* `isUnavailable: () => false` turns that off.
 - For a header of your own, draw `DatasetControl.Header`, `DatasetControl.Body` and the rest in the frame function instead of the layout. `props.parameters` say what the open view turns on.
 
 ## Try it without Dataverse
@@ -342,7 +342,7 @@ export const visitsMock = createPcfVirtualDatasetMock({
 
 Pass it to the entry as `mock: visitsMock`. It does nothing on a page that has `Xrm`.
 
-**A bound control** does not run in `npm start`: the harness has no query for its data-set. Open the finished bundle in a plain page whose script plays the host. `dev/index.html`:
+**A bound control** does not run in `npm start`. Open the finished bundle in a plain page whose script plays the host. `dev/index.html`:
 
 ```html
 <!doctype html>
