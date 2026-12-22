@@ -207,11 +207,33 @@ const getControl = (inputs: IPcfBoundDatasetGridInputs) => ({
 - Each parameter, its default and its property: `talxis-frontend-packaged-pcf.md`, "Set up the grid". Declare a property in your manifest under that name and type and the maker can set it. Properties you do not declare keep the default. Power Apps fills in a manifest's `default` value, the TALXIS Portal does not: there an unset property has the library's default.
 - `Columns` renames, groups, totals and adds columns, as JSON (`talxis-frontend-packaged-pcf.md`, "Change the columns"). A column of the table that the view does not have is loaded too.
 - A total from code, in `setupGrid`: `grid.modules.find('aggregation')?.addAggregation('contoso_weight', 'sum')`.
-- An AG Grid licence key goes into `licenseKey`. Without one, this grid draws a watermark (`talxis-frontend-grid.md`, "Licence").
+- An AG Grid licence key goes into `licenseKey`. Without one, this grid draws a watermark (`talxis-frontend-grid.md`, "Licence"): see "Do without an AG Grid licence".
 - A script a maker adds runs after your setup, when the manifest has `ClientApiWebresourceName` and `ClientApiFunctionName` (both `SingleLine.Text`): `talxis-frontend-packaged-pcf-script.md`.
 - `onConfigureControl` may be `async`. It runs once for each view.
 
 `npm run build` does not notice a misspelt property name: it is never read. Compare names with the table.
+
+## Do without an AG Grid licence
+
+`Grid.ClientSide` draws the same records without a key; only grouping, cell ranges and the clipboard need one. Put it in place of `PcfBoundDatasetGrid` and choose the modules yourself:
+
+```tsx
+import * as React from 'react'
+import { createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, Grid, useDatasetControl } from '@talxis/frontend'
+import type { IGrid } from '@talxis/frontend'
+
+export const ShipmentsGrid = (props: { onSetup: (grid: IGrid) => void }) => {
+    //what onConfigureControl returned
+    const isEditable = !!useDatasetControl().getView()?.control?.parameters?.enableEditing
+    return <Grid.ClientSide
+        stateKey='grid'
+        onSetup={props.onSetup}
+        modules={[
+            createRowSelectionModule({ mode: 'multiple' }), createSortingModule(), createFilteringModule(), createAggregationModule(),
+            ...(isEditable ? [createEditingModule({ enableAutoSave: true })] : []),
+        ]} />
+}
+```
 
 ## Draw something else than the grid
 
@@ -335,6 +357,7 @@ Pass it to the entry as `mock: visitsMock`. It does nothing on a page that has `
 //what your control is given: the table, the view's columns and the bindings
 const TABLE = { name: 'contoso_shipment', id: 'contoso_shipmentid', primary: 'contoso_name' }
 //AttributeType: 2 date, 3 decimal, 5 whole number, 8 money, 11 choice, 14 text
+//money is totalled from <name>_base, so give the rows that value too
 const COLUMNS = {
     contoso_name: { DisplayName: 'Name', AttributeType: 14, Format: 'Text', FormatName: { Value: 'Text' } },
     contoso_status: { DisplayName: 'Status', AttributeType: 11, OptionSet: [{ Value: 1, Label: 'Open' }, { Value: 2, Label: 'Delivered' }] },
@@ -376,6 +399,7 @@ const names = Object.keys(COLUMNS)
 const viewXml = `<fetch count="25"><entity name="${TABLE.name}">${names.map(name => `<attribute name="${name}"/>`).join('')}</entity></fetch>`
 window.Xrm = {
     Utility: {
+        //a table's list, which needs a Height; for a subgrid 'entityrecord' and the form's table
         getPageContext: () => ({ input: { pageType: 'entitylist', entityName: TABLE.name } }),
         getGlobalContext: () => ({ userSettings: { languageId: 1033 } }),
         getEntityMetadata: async () => ({

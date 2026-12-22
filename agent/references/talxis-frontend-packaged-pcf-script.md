@@ -120,7 +120,7 @@ The function runs **on every load of the control**: when it first shows, when th
 | The records, before the first page | `datasetControl.services.observe('provider', provider => …)` | when they start loading |
 | The records, in a callback | `datasetControl.provider` | after the load; throws before |
 | The open view | `datasetControl.getView()` | after the load |
-| Messages above the grid | `datasetControl.notifications.add({ id, level: 'ERROR', text })`, `.remove(id)`. Levels: `ERROR`, `WARNING`, `INFO` | at once |
+| Messages above the grid | `datasetControl.notifications.add({ id, level: 'ERROR', text })`, `.remove(id)`. Levels: `ERROR`, `WARNING`, `INFO`. `text` is HTML: escape what comes from data or the server | at once |
 
 Hooks change their first argument and return nothing. After data of your own changes, redraw with `grid.cells.render()`.
 

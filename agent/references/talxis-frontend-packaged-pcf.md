@@ -103,6 +103,8 @@ This file describes version 2. The names in the XML tell:
 | Properties of a Grid | also `GridColumns`, `Translations`, `EntityMetadata`, `EnableEditColumns` | none of these |
 | VirtualDataset | `Views` | `Data`, `Columns` |
 
+**A new app that may get either one:** apart from the names above both take the same properties, and `displayName`, `isHidden`, `grouping` and `aggregation` in `Columns` mean the same. Set `EnableAutoSave` and `SelectableRows`, whose defaults differ (off and `single` in the older one), and switch `EnableGrouping` and `EnableAggregation` on when `Columns` groups or totals. A script works with one of them only.
+
 The package `TALXIS.Controls.Grid.Package` on nuget.org still holds the older control. `txc workspace control attach --package TALXIS.Controls.Grid.Package` therefore writes the older setup, also over a version 2 block, whose `Dataset` it turns into `Grid`. Until a version 2 package is published there, write the block by hand as above, or give the command the manifest of the version 2 control:
 
 ```
@@ -115,7 +117,7 @@ txc workspace control attach --output "<solution project>" --entity contoso_acco
 |---|---|
 | Rename a column in this grid only | `Columns`: `[{ "name": "contoso_duedate", "displayName": "Promised by" }]` |
 | Group by a column from the start | `Columns`: `"grouping": { "isGrouped": true }` on it, and `DefaultExpandedGroupLevel` `0` to open the groups |
-| Show a total | `Columns`: `"aggregation": { "aggregationFunction": "sum" }` on it. Also `avg`, `min`, `max`, `count`, `countcolumn` |
+| Show a total | `Columns`: `"aggregation": { "aggregationFunction": "sum" }` on it. Also `avg`, `min`, `max`, `count`, `countcolumn`. It counts the whole view with the user's filters, not only the page |
 | Let users group and total by themselves | `EnableGrouping`, `EnableAggregation` |
 | Hide a column that a script needs | `Columns`: `"isHidden": true` |
 | Add a column the view does not have | `Columns`: an entry with its `name`. If the table has it, it is loaded too |

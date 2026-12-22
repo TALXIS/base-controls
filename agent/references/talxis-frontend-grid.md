@@ -422,4 +422,5 @@ Keep `grid` from `onReady` in a ref. Inside the grid's own cells and headers `us
 - **A module or a prop does not react to state:** it is read at mount. New `key`, or a hook that reads a ref plus a redraw (`talxis-frontend-grid-customize.md`, "Redraw").
 - **`useGrid()` is `undefined`, `useGridModule()` throws:** these work only in what the grid draws. Next to the grid use `onSetup` or `onReady`.
 - **`grid.modules.get()` throws in `onSetup`:** modules load after it. Use `grid.modules.observe('editing', editing => …)`.
+- **A date typed after a double click is lost:** the calendar has the keyboard then. Let people pick the day, or give the column `oneClickEdit`.
 - **A new `modules={[…]}` array on every render is fine**; only the first counts.

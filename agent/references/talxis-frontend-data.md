@@ -141,7 +141,7 @@ const NUMBER_TYPES: string[] = [DataTypes.WholeNone, DataTypes.Decimal, DataType
 export const getReason = (error?: { message: string }): string => {
   const message = error?.message ?? 'The server refused the request.'
   const inner = message.match(/"message"\s*:\s*("(?:[^"\\]|\\.)*")/)
-  //a form draws messages as HTML
+  //a form draws it as HTML
   return (inner ? JSON.parse(inner[1]) as string : message).replace(/</g, '‹')
 }
 
