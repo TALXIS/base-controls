@@ -97,7 +97,7 @@ export const APP_DEMOS = [
             'Lock deals whose close date is more than 30 days overdue',
             'Draw Probability as a small progress bar in its cells',
         ],
-        knowledge: ['grid', 'dataset-control', 'data', 'extending'],
+        knowledge: ['grid', 'grid-customize', 'dataset-control', 'data', 'extending'],
     }),
     define({
         group: 'Example apps',
@@ -131,7 +131,7 @@ export const APP_DEMOS = [
             'Colour each Gantt bar in the colour of its status',
             'Add a right-click menu on the bars with "Add a subtask"',
         ],
-        knowledge: ['task-grid', 'gantt', 'dataset-control', 'data', 'extending'],
+        knowledge: ['task-grid', 'task-stores', 'gantt', 'dataset-control', 'extending'],
     }),
     define({
         group: 'Example apps',

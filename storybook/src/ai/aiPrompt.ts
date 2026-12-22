@@ -72,22 +72,45 @@ export const getAiKnowledgeTitle = (topic: IAiKnowledgeTopic) => TITLES[topic] ?
 /** The length in characters of a reference file. */
 export const getAiKnowledgeSize = (topic: IAiKnowledgeTopic) => TEXTS[topic]?.length ?? 0
 
-//after a page's own topics, the references most requests lean on, then the rest as room allows
+//what a request is about, by the words readers use for it
+const TOPIC_WORDS: Record<IAiKnowledgeTopic, RegExp> = {
+    'task-grid': /\b(tasks?|gantt|project|plan(ner|ning)?|timeline|subtasks?)\b/i,
+    'task-stores': /\b(tasks?|gantt|project|plan(ner|ning)?|timeline|subtasks?)\b/i,
+    gantt: /\b(gantt|timeline|project|schedule|milestones?|bars?)\b/i,
+    map: /\b(maps?|pins?|routes?|places?|locations?|address(es)?)\b/i,
+    checklist: /\b(check ?lists?|to-?dos?|tick(ed)? off)\b/i,
+    form: /\b(forms?|panel|details?|wizard|tabs?|sections?)\b/i,
+    fields: /\b(fields?|inputs?|picker|lookup)\b/i,
+    ribbon: /\b(ribbon|commands?|buttons?|toolbar|menus?)\b/i,
+    views: /\bviews?\b/i,
+    localization: /\b(translat\w*|languages?|wording|labels?|czech|german|french|spanish)\b/i,
+    theming: /\b(themes?|dark|brand\w*|palette)\b/i,
+    'grid-customize': /\b(cells?|columns?|rows?|headers?|colou?r\w*|progress|total)\b/i,
+    formxml: /\bform ?xml\b/i,
+    'isolated-frame': /\b(iframes?|isolated?)\b/i,
+    pcf: /\bpcf\b/i,
+    'pcf-dataset': /\bpcf\b/i,
+}
+
+//after the page's and the request's topics, the references most requests lean on, as room allows
 const TOPIC_PRIORITY: IAiKnowledgeTopic[] = [
-    'extending', 'data', 'records', 'dataset-control', 'grid', 'grid-customize', 'form', 'fields', 'design', 'app', 'ribbon', 'own-control',
-    'views', 'localization', 'theming', 'state', 'checklist', 'map', 'task-grid', 'task-stores', 'gantt', 'pcf', 'packaged-pcf',
+    'extending', 'data', 'records', 'dataset-control', 'grid', 'design', 'grid-customize', 'form', 'fields', 'ribbon', 'views', 'app', 'own-control',
+    'localization', 'theming', 'state', 'checklist', 'map',
 ]
 
 //keeps a hand-off prompt small enough to paste into the common chat apps
 const KNOWLEDGE_BUDGET = 200_000
 
-/** The reference files a prompt carries unless the reader picks others. */
-export const getDefaultAiKnowledge = (topics: IAiKnowledgeTopic[] = []): IAiKnowledgeTopic[] => {
+/** The reference files whose subject a request names. */
+export const getRequestedAiKnowledge = (request: string): IAiKnowledgeTopic[] => Object.keys(TOPIC_WORDS).filter(topic => TEXTS[topic] !== undefined && TOPIC_WORDS[topic].test(request))
+
+/** The reference files a prompt carries unless the reader picks others: the page's, then what the request is about. */
+export const getDefaultAiKnowledge = (topics: IAiKnowledgeTopic[] = [], request = ''): IAiKnowledgeTopic[] => {
     const own = topics.filter(topic => TEXTS[topic] !== undefined)
     let size = own.reduce((total, topic) => total + getAiKnowledgeSize(topic), 0)
     const included = [...own]
-    for (const topic of [...TOPIC_PRIORITY, ...AI_KNOWLEDGE_TOPICS]) {
-        if (!included.includes(topic) && TEXTS[topic] !== undefined && size + getAiKnowledgeSize(topic) <= KNOWLEDGE_BUDGET) {
+    for (const topic of [...getRequestedAiKnowledge(request), ...TOPIC_PRIORITY]) {
+        if (!included.includes(topic) && size + getAiKnowledgeSize(topic) <= KNOWLEDGE_BUDGET) {
             included.push(topic)
             size += getAiKnowledgeSize(topic)
         }
@@ -95,13 +118,14 @@ export const getDefaultAiKnowledge = (topics: IAiKnowledgeTopic[] = []): IAiKnow
     return included
 }
 
+const formatReferences = (topics: IAiKnowledgeTopic[]) => topics.filter(topic => TEXTS[topic] !== undefined).map(topic => `<reference name="${topic}">\n${TEXTS[topic]}\n</reference>`).join('\n\n')
+
 const formatKnowledge = (topics: IAiKnowledgeTopic[]) => {
     const included = topics.filter(topic => TEXTS[topic] !== undefined)
     const left = AI_KNOWLEDGE_TOPICS.filter(topic => !included.includes(topic))
-    const references = included.map(topic => `<reference name="${topic}">\n${TEXTS[topic]}\n</reference>`)
     const start = Object.values(START)[0] ?? ''
     const note = left.length ? `\n\nThe references ${left.join(', ')} are left out for size. The start page's tables still say what the library has: never claim it lacks something because its reference is missing; use what is shown, and name the reference you would need.` : ''
-    return `# Knowledge: @talxis/frontend\n\n<start>\n${start}\n</start>\n\n${references.join('\n\n')}${note}`
+    return `# Knowledge: @talxis/frontend\n\n<start>\n${start}\n</start>\n\n${formatReferences(included)}${note}`
 }
 
 const fence = (file: IGridExampleFile) => `\`\`\`tsx file=${file.name}\n${file.code}\n\`\`\``
@@ -112,7 +136,7 @@ export interface IAiHandoffPromptParameters {
     request: string
     files: IGridExampleFile[]
     previewError?: string | null
-    /** The reference files the prompt carries. */
+    /** The reference files the prompt carries, leaving out what the chat already has. */
     knowledge: IAiKnowledgeTopic[]
     /** Whether the chat is new and needs the rules and the knowledge. */
     isNewChat: boolean
@@ -122,7 +146,7 @@ export interface IAiHandoffPromptParameters {
 export const createAiHandoffPrompt = (parameters: IAiHandoffPromptParameters) => {
     const message = createAiUserMessage(parameters.request, parameters.files, parameters.previewError)
     if (!parameters.isNewChat) {
-        return `Same rules as before: answer with complete file blocks.\n\n${message}`
+        return ['Same rules as before: answer with complete file blocks.', formatReferences(parameters.knowledge), message].filter(Boolean).join('\n\n')
     }
     return [SANDBOX_RULES, HANDOFF_NOTE, formatKnowledge(parameters.knowledge), '# The task', message].join('\n\n')
 }

@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'A drop-down for one value from a fixed list, such as a stage or a status.',
     iconName: 'Dropdown',
     imports: "import { OptionSet } from '@talxis/frontend'",
-    knowledge: ['form', 'theming'],
+    knowledge: ['fields', 'form', 'theming'],
     usedIn: ['Account form', 'Store openings', 'Office move plan'],
     sections: [
         {

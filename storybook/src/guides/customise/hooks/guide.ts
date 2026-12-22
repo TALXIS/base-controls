@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'A hook changes what a control does: which rows lock, how cells look, which commands show.',
     iconName: 'Plug',
     imports: "import { Grid, IGrid } from '@talxis/frontend'",
-    knowledge: ['extending', 'grid', 'dataset-control', 'ribbon'],
+    knowledge: ['extending', 'grid-customize', 'grid', 'dataset-control', 'ribbon'],
     usedIn: ['Sales pipeline', 'Store openings', 'Launch checklist'],
     sections: [
         {

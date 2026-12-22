@@ -3,7 +3,6 @@ import { Dropdown, ITheme, mergeStyleSets, Text, useTheme } from '@fluentui/reac
 import { GridExampleRunner } from '../grid/GridExampleRunner'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 import type { IDemo } from './demo'
-import { AI_KNOWLEDGE_TOPICS } from '../ai/aiPrompt'
 import { PageHeader } from '../guides/page-header'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
@@ -90,5 +89,5 @@ const StarterRunner = (props: { starter?: IDemo }) => {
         dataset={starter?.dataset}
         tabs={starter?.dataset ? ['preview', 'code', 'data'] : ['preview', 'code']}
         editorHeight='640px'
-        assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: AI_KNOWLEDGE_TOPICS }} />
+        assistant={{ suggestions: starter?.suggestions ?? SUGGESTIONS, knowledge: starter?.knowledge }} />
 }

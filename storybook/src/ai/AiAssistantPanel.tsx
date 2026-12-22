@@ -1,7 +1,7 @@
 import React from 'react'
 import { ActionButton, Checkbox, DefaultButton, Dropdown, Icon, IconButton, ITheme, Link, mergeStyleSets, MessageBar, MessageBarButton, MessageBarType, PrimaryButton, Text, TextField, useTheme } from '@fluentui/react'
 import type { IGridExampleFile } from '../grid/GridLivePreview'
-import { AI_KNOWLEDGE_TOPICS, applyAiFiles, createAiHandoffPrompt, getAiKnowledgeSize, getAiKnowledgeTitle, getDefaultAiKnowledge, guessFileName, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
+import { AI_KNOWLEDGE_TOPICS, applyAiFiles, createAiHandoffPrompt, getAiKnowledgeSize, getAiKnowledgeTitle, getDefaultAiKnowledge, getRequestedAiKnowledge, guessFileName, IAiKnowledgeTopic, parseAiReply } from './aiPrompt'
 
 const getStyles = (theme: ITheme) => mergeStyleSets({
     root: {
@@ -225,6 +225,8 @@ interface ITurn {
     isUndone?: boolean
     /** What the reader pastes into their chat. */
     prompt?: string
+    /** The reference files the prompt carries. */
+    knowledge?: IAiKnowledgeTopic[]
     isPromptCopied?: boolean
     /** The names of the files the reply wrote. */
     written?: string[]
@@ -292,7 +294,8 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     const [draft, setDraft] = React.useState('')
     const [pastedReply, setPastedReply] = React.useState('')
     const [pending, setPending] = React.useState<IPendingCode | null>(null)
-    const [knowledge, setKnowledge] = React.useState(() => getDefaultAiKnowledge(props.knowledge))
+    const [pickedKnowledge, setPickedKnowledge] = React.useState<IAiKnowledgeTopic[]>()
+    const knowledge = pickedKnowledge ?? getDefaultAiKnowledge(props.knowledge, draft)
     const [isKnowledgeOpen, setIsKnowledgeOpen] = React.useState(false)
     const filesRef = React.useRef(props.files)
     filesRef.current = props.files
@@ -301,10 +304,6 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     //the reader's chat has the rules and knowledge once it has answered
     const isNewChat = !turns.some(turn => turn.status === 'done' && turn.prompt)
     const showsFixOffer = !!props.previewError && !!lastTurn?.filesBefore && !lastTurn.isUndone
-
-    React.useEffect(() => {
-        setKnowledge(getDefaultAiKnowledge(props.knowledge))
-    }, [props.knowledge?.join()])
 
     React.useEffect(() => {
         conversationRef.current?.scrollTo({ top: conversationRef.current.scrollHeight })
@@ -363,9 +362,12 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
             return
         }
         setDraft('')
-        const prompt = createAiHandoffPrompt({ request: text, files: filesRef.current, previewError: props.previewError, knowledge, isNewChat })
+        const known = turns.flatMap(turn => turn.status === 'done' && turn.knowledge || [])
+        const needed = isNewChat ? pickedKnowledge ?? getDefaultAiKnowledge(props.knowledge, text) : pickedKnowledge ?? getRequestedAiKnowledge(text)
+        const sent = needed.filter(topic => !known.includes(topic))
+        const prompt = createAiHandoffPrompt({ request: text, files: filesRef.current, previewError: props.previewError, knowledge: sent, isNewChat })
         setPastedReply('')
-        setTurns(current => [...current.filter(turn => turn.status !== 'awaiting-reply'), { request: text, reply: '', status: 'awaiting-reply', prompt }])
+        setTurns(current => [...current.filter(turn => turn.status !== 'awaiting-reply'), { request: text, reply: '', status: 'awaiting-reply', prompt, knowledge: sent }])
         copyPrompt(prompt)
     }
 
@@ -435,7 +437,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 {!isNewChat && <ActionButton
                     iconProps={{ iconName: 'Page' }}
                     text='Copy for a new chat'
-                    onClick={() => copyPrompt(createAiHandoffPrompt({ request: turn.request, files: filesRef.current, previewError: props.previewError, knowledge, isNewChat: true }))} />}
+                    onClick={() => copyPrompt(createAiHandoffPrompt({ request: turn.request, files: filesRef.current, previewError: props.previewError, knowledge: pickedKnowledge ?? getDefaultAiKnowledge(props.knowledge, turn.request), isNewChat: true }))} />}
             </div>
         </>, turn.isPromptCopied)}
         {renderStep(2, isNewChat ? 'Paste it into a new chat' : 'Paste it into the same chat as before', <div className={styles.handoffLinks}>
@@ -480,7 +482,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
     }
 
     const toggleTopic = (topic: IAiKnowledgeTopic, isIncluded?: boolean) =>
-        setKnowledge(current => AI_KNOWLEDGE_TOPICS.filter(candidate => candidate === topic ? isIncluded : current.includes(candidate)))
+        setPickedKnowledge(AI_KNOWLEDGE_TOPICS.filter(candidate => candidate === topic ? isIncluded : knowledge.includes(candidate)))
 
     const renderKnowledge = () => {
         const size = knowledge.reduce((total, topic) => total + getAiKnowledgeSize(topic), 0)
@@ -501,8 +503,8 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                         onChange={(_event, checked) => toggleTopic(topic, checked)} />)}
                 </div>
                 <div className={styles.knowledgePresets}>
-                    <ActionButton text='All' onClick={() => setKnowledge(AI_KNOWLEDGE_TOPICS)} />
-                    <ActionButton text='For this page' onClick={() => setKnowledge(getDefaultAiKnowledge(props.knowledge))} />
+                    <ActionButton text='All' onClick={() => setPickedKnowledge(AI_KNOWLEDGE_TOPICS)} />
+                    <ActionButton text='For this request' onClick={() => setPickedKnowledge(undefined)} />
                 </div>
             </>}
         </div>

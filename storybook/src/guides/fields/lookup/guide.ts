@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'A search box that picks records from your other tables, one or many.',
     iconName: 'Search',
     imports: "import { Lookup } from '@talxis/frontend'",
-    knowledge: ['form', 'app'],
+    knowledge: ['fields', 'form', 'app'],
     sections: [
         {
             title: 'Search and pick',

@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'An editable tree of tasks, with a Gantt chart that draws them on a timeline.',
     iconName: 'TimelineProgress',
     imports: "import { TaskGrid, TaskGantt } from '@talxis/frontend'",
-    knowledge: ['task-grid', 'gantt', 'dataset-control'],
+    knowledge: ['task-grid', 'task-stores', 'gantt', 'dataset-control'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [
         {

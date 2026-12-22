@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Users save views of their own and choose the view the list opens on.',
     iconName: 'SaveAs',
     imports: "import { DatasetControl, createLocalStorageUserQueriesModule } from '@talxis/frontend'",
-    knowledge: ['dataset-control', 'state', 'data'],
+    knowledge: ['views', 'dataset-control', 'state', 'data'],
     usedIn: ['Store openings'],
     sections: [
         {

@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'A switch for a yes or no value, such as consent, a status or a flag.',
     iconName: 'ToggleRight',
     imports: "import { TwoOptions } from '@talxis/frontend'",
-    knowledge: ['form', 'theming', 'localization'],
+    knowledge: ['fields', 'form', 'theming', 'localization'],
     usedIn: ['Account form'],
     sections: [
         {

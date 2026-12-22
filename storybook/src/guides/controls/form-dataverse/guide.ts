@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Draws a Dataverse FormXml and runs its form scripts, with no Dataverse behind it.',
     iconName: 'Code',
     imports: "import { Form, IXrmFormContext, createMemoryRecord } from '@talxis/frontend'",
-    knowledge: ['form'],
+    knowledge: ['formxml', 'form'],
     sections: [
         {
             title: 'Show and require a field',

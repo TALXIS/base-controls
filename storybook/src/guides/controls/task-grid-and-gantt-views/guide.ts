@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Show tasks as a tree or a sorted list, start work from templates, and hide finished tasks.',
     iconName: 'ViewList',
     imports: "import { TaskGrid, createMemoryTemplatesModule, PATH_COLUMN_NAME } from '@talxis/frontend'",
-    knowledge: ['task-grid', 'dataset-control'],
+    knowledge: ['task-grid', 'task-stores', 'views', 'dataset-control'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [
         {

@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'Numbers and money, typed in the user\'s own format and handed back as plain numbers.',
     iconName: 'NumberField',
     imports: "import { Decimal } from '@talxis/frontend'",
-    knowledge: ['form', 'app', 'localization'],
+    knowledge: ['fields', 'form', 'app', 'localization'],
     usedIn: ['Account form'],
     sections: [
         {

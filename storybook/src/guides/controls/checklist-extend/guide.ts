@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Every grid hook and cell slot works on the checklist.',
     iconName: 'Puzzle',
     imports: "import { Checklist, IChecklistFieldMapping, IGrid } from '@talxis/frontend'",
-    knowledge: ['checklist', 'grid', 'extending'],
+    knowledge: ['checklist', 'grid-customize', 'grid', 'extending'],
     usedIn: ['Launch checklist'],
     sections: [
         {
