@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'A table that draws each value by its type, with editing, selection and grouping as modules.',
     iconName: 'GridViewMedium',
     imports: "import { Grid, createEditingModule, createRowSelectionModule } from '@talxis/frontend'",
-    knowledge: ['grid', 'dataset-control', 'data-providers', 'extension-model'],
+    knowledge: ['grid', 'dataset-control', 'data', 'extending'],
     usedIn: ['Store openings', 'Sales pipeline'],
     sections: [
         {

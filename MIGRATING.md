@@ -20,7 +20,7 @@ The second command installs the `@talxis/frontend` skill for Claude Code (`.clau
 other agent at it from `AGENTS.md`. Then ask your agent:
 
 > Upgrade this project from @talxis/base-controls 1.x to @talxis/frontend. Follow the @talxis/frontend skill's upgrade guide,
-> `references/migration.md`.
+> `references/talxis-frontend-upgrade.md`.
 
 The agent upgrades the packages, rewrites the imports and the code around them, typechecks until the project builds,
 and reports what it could not migrate.
@@ -48,6 +48,6 @@ later, rewrite `@talxis/base-controls` and `@talxis/base-controls/data` imports 
 Check by hand what a typecheck cannot: labels and translations, theme colours, saved views and user queries, and
 anything the agent's report flags.
 
-To read the full mapping yourself, see [`agent/references/migration.md`](./agent/references/migration.md). The
+To read the full mapping yourself, see [`agent/references/talxis-frontend-upgrade.md`](./agent/references/talxis-frontend-upgrade.md). The
 [Storybook](https://talxis.github.io/frontend/) documents the newest stable version. To read the 2.x guides
 before 2.x is stable, run Storybook from a 2.x tag (see [Releasing](./RELEASING.md#storybook)).

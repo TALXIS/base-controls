@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Commands that follow your state, lock when needed and report as they run.',
     iconName: 'Sync',
     imports: "import { Ribbon, IRibbon, IRibbonCommand } from '@talxis/frontend'",
-    knowledge: ['ribbon', 'extension-model'],
+    knowledge: ['ribbon', 'extending'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [
         {

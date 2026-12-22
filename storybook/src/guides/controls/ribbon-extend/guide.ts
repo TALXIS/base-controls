@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Add commands, restyle the bar from its defaults and put any UI in a menu.',
     iconName: 'Puzzle',
     imports: "import { Ribbon, IRibbonCommand, IRibbonComponents, IUiCommand } from '@talxis/frontend'",
-    knowledge: ['ribbon', 'extension-model', 'dataset-control'],
+    knowledge: ['ribbon', 'extending', 'dataset-control'],
     usedIn: ['Store openings', 'Trip planner'],
     sections: [
         {

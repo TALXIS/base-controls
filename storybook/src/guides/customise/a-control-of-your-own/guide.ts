@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'Build your own control on the library\'s runtime, with its spinner, errors and retry.',
     iconName: 'Processing',
     imports: "import { Runtime, RuntimeHost, useRuntime } from '@talxis/frontend'",
-    knowledge: ['runtime', 'extension-model'],
+    knowledge: ['own-control', 'extending'],
     sections: [
         {
             title: 'Load before it draws',

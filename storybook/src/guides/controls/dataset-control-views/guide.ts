@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Views, a search box and paging decide which records the user sees.',
     iconName: 'Filter',
     imports: "import { Grid, DatasetControl, IDatasetControlViewsStore } from '@talxis/frontend'",
-    knowledge: ['dataset-control', 'data-providers', 'state-and-layout'],
+    knowledge: ['dataset-control', 'data', 'state'],
     usedIn: ['Sales pipeline', 'Store openings'],
     sections: [
         {

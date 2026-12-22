@@ -12,7 +12,8 @@ asks for it in that turn.
 ## Docs
 
 `agent/` (the knowledge base shipped to consumers) and the Storybook are updated after development, as a step of
-their own, by the docs-writer agent.
+their own, by the docs-writer agent. `agent/references/` is also the library's part of the `frontend` skill in
+TALXIS/skills, byte for byte; `npm run sync-agent-skill -- <checkout>` copies it there.
 
 - While developing, do not fix or update them, even when a change makes them stale.
 - The exception is the `Dev/…` story you are working on, with its files in a `dev/` folder.

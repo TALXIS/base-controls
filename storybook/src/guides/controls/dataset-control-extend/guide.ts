@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Draw the records your own way, change any part through its slots, add your own commands.',
     iconName: 'Puzzle',
     imports: "import { DatasetControl, IDatasetControl, MenuButton, useDataProviderEvents } from '@talxis/frontend'",
-    knowledge: ['dataset-control', 'extension-model', 'state-and-layout'],
+    knowledge: ['dataset-control', 'extending', 'state'],
     usedIn: ['Trip planner', 'Launch checklist'],
     sections: [
         {

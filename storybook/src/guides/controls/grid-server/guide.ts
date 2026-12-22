@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'A provider over your API keeps the records on your server, and the grid asks it for each page.',
     iconName: 'Database',
     imports: "import { Grid, createGroupingModule, createAggregationModule } from '@talxis/frontend'",
-    knowledge: ['grid', 'data-providers', 'dataset-control'],
+    knowledge: ['grid', 'data', 'dataset-control'],
     sections: [
         {
             title: 'Every sort is a request',

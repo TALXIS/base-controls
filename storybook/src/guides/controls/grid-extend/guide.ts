@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Change how cells and headers draw, add columns of your own, and colour cells with hooks.',
     iconName: 'Puzzle',
     imports: "import { Grid, IGrid, useGridCell, useGridField } from '@talxis/frontend'",
-    knowledge: ['grid', 'extension-model'],
+    knowledge: ['grid', 'extending'],
     usedIn: ['Sales pipeline', 'Store openings'],
     sections: [
         {

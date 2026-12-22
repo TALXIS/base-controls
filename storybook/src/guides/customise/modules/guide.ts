@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'A module is a feature a control loads: switch on built-in ones, or pack your own.',
     iconName: 'Puzzle',
     imports: "import { Grid, createEditingModule, IGridModule } from '@talxis/frontend'",
-    knowledge: ['extension-model', 'grid', 'dataset-control', 'data-providers'],
+    knowledge: ['extending', 'grid', 'dataset-control', 'data'],
     usedIn: ['Sales pipeline', 'Store openings', 'Office move plan'],
     sections: [
         {

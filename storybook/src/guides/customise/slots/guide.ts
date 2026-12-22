@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'Every piece a control draws is a slot you can tweak, wrap, leave out or replace.',
     iconName: 'Edit',
     imports: "import { Grid, Ribbon, useGridCell } from '@talxis/frontend'",
-    knowledge: ['extension-model', 'dataset-control', 'grid', 'map'],
+    knowledge: ['extending', 'dataset-control', 'grid', 'map'],
     usedIn: ['Trip planner', 'Sales pipeline'],
     sections: [
         {

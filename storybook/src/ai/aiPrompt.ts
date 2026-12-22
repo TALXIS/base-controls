@@ -1,13 +1,12 @@
 import type { IGridExampleFile } from '../grid/GridLivePreview'
 
-const SKILL = import.meta.glob('../../../agent/SKILL.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-const REFERENCES = import.meta.glob('../../../agent/references/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-const REACT_APP_LEVEL = import.meta.glob('../../../agent/levels/react-app.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const START = import.meta.glob('../../../agent/references/talxis-frontend.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const REFERENCES = import.meta.glob(['../../../agent/references/talxis-frontend-*.md', '!**/talxis-frontend-upgrade-*.md'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
-/** A reference file of the agent knowledge base, named without its extension, such as `grid`. */
+/** A reference file of the agent knowledge base, such as `grid` for `talxis-frontend-grid.md`. */
 export type IAiKnowledgeTopic = string
 
-const topicOf = (path: string) => path.split('/').pop()!.replace(/\.md$/, '')
+const topicOf = (path: string) => path.split('/').pop()!.replace(/^talxis-frontend-|\.md$/g, '')
 
 /** Every reference file the knowledge base has. */
 export const AI_KNOWLEDGE_TOPICS: IAiKnowledgeTopic[] = Object.keys(REFERENCES).map(topicOf).sort()
@@ -50,14 +49,21 @@ Files you do not write stay as they are. Usually that means your answer is one b
 const TEXTS: Record<IAiKnowledgeTopic, string> = Object.fromEntries(Object.entries(REFERENCES).map(([path, text]) => [topicOf(path), text]))
 
 const TITLES: Record<IAiKnowledgeTopic, string> = {
-    'extension-model': 'Extending: slots, hooks, modules',
-    'data-providers': 'Data and records',
-    'client-libraries': 'Data layer and formatting (client libraries)',
+    app: 'App setup and context',
+    design: 'Page layout and design',
+    data: 'Loading and saving data',
+    records: 'Columns, records and formatting',
     'dataset-control': 'Dataset control',
-    'state-and-layout': 'State and layout',
+    'grid-customize': 'Grid cells and rows',
     'task-grid': 'Task grid',
-    setup: 'Setup and providers',
+    formxml: 'Forms from FormXml',
     localization: 'Languages and labels',
+    extending: 'Extending: slots, hooks, modules',
+    'own-control': 'A control of your own',
+    pcf: 'PCF controls',
+    'pcf-dataset': 'PCF over a view',
+    'packaged-pcf': 'Packaged PCF controls',
+    'packaged-pcf-script': 'Packaged PCF scripts',
 }
 
 /** The name a reader sees for a reference file. */
@@ -68,8 +74,8 @@ export const getAiKnowledgeSize = (topic: IAiKnowledgeTopic) => TEXTS[topic]?.le
 
 //after a page's own topics, the references most requests lean on, then the rest as room allows
 const TOPIC_PRIORITY: IAiKnowledgeTopic[] = [
-    'extension-model', 'data-providers', 'client-libraries', 'dataset-control', 'grid', 'form', 'setup', 'ribbon', 'runtime',
-    'localization', 'theming', 'state-and-layout', 'checklist', 'map', 'task-grid', 'gantt', 'pcf', 'dataset-pcf',
+    'extending', 'data', 'records', 'dataset-control', 'grid', 'grid-customize', 'form', 'fields', 'design', 'app', 'ribbon', 'own-control',
+    'views', 'localization', 'theming', 'state', 'checklist', 'map', 'task-grid', 'task-stores', 'gantt', 'pcf', 'packaged-pcf',
 ]
 
 //keeps a hand-off prompt small enough to paste into the common chat apps
@@ -93,10 +99,9 @@ const formatKnowledge = (topics: IAiKnowledgeTopic[]) => {
     const included = topics.filter(topic => TEXTS[topic] !== undefined)
     const left = AI_KNOWLEDGE_TOPICS.filter(topic => !included.includes(topic))
     const references = included.map(topic => `<reference name="${topic}">\n${TEXTS[topic]}\n</reference>`)
-    const skill = Object.values(SKILL)[0] ?? ''
-    const level = Object.values(REACT_APP_LEVEL)[0] ?? ''
-    const note = left.length ? `\n\nThe references ${left.join(', ')} are left out for size. The skill's tables still say what the library has: never claim it lacks something because its reference is missing; use what is shown, and name the reference you would need.` : ''
-    return `# Knowledge: @talxis/frontend\n\n<skill>\n${skill}\n</skill>\n\n<level name="react-app">\n${level}\n</level>\n\n${references.join('\n\n')}${note}`
+    const start = Object.values(START)[0] ?? ''
+    const note = left.length ? `\n\nThe references ${left.join(', ')} are left out for size. The start page's tables still say what the library has: never claim it lacks something because its reference is missing; use what is shown, and name the reference you would need.` : ''
+    return `# Knowledge: @talxis/frontend\n\n<start>\n${start}\n</start>\n\n${references.join('\n\n')}${note}`
 }
 
 const fence = (file: IGridExampleFile) => `\`\`\`tsx file=${file.name}\n${file.code}\n\`\`\``

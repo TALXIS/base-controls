@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Add to a pin, steer the map from your own buttons and draw layers of your own inside it.',
     iconName: 'Puzzle',
     imports: "import { DatasetControl, Map, useMap, useMapModule, useMapRecord, useMapRecords } from '@talxis/frontend'",
-    knowledge: ['map', 'extension-model'],
+    knowledge: ['map', 'extending'],
     usedIn: ['Trip planner'],
     sections: [
         {

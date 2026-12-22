@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'The control fits any width, and each view can draw its records its own way.',
     iconName: 'GridViewSmall',
     imports: "import { DatasetControl, useDatasetControl, useDataProviderEvents } from '@talxis/frontend'",
-    knowledge: ['dataset-control', 'state-and-layout', 'grid'],
+    knowledge: ['dataset-control', 'state', 'grid'],
     usedIn: ['Store openings', 'Trip planner'],
     sections: [
         {

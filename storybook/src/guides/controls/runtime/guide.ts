@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'Every control runs on a runtime: an object your page can hold, call and watch.',
     iconName: 'SyncStatus',
     imports: "import { DatasetControl, IDatasetControl, IGrid, IRuntime } from '@talxis/frontend'",
-    knowledge: ['runtime', 'dataset-control', 'grid', 'extension-model'],
+    knowledge: ['own-control', 'dataset-control', 'grid', 'extending'],
     usedIn: ['Store openings', 'Sales pipeline'],
     sections: [
         {

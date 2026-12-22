@@ -25,7 +25,8 @@ if (definitions.length === 0) {
     report('catalog.ts', 'no demo definitions found');
 }
 
-const topics = new Set(globSync(`${AGENT}/references/*.md`).map(file => path.basename(file, '.md')));
+const references = globSync(`${AGENT}/references/*.md`).sort();
+const topics = new Set(references.map(file => path.basename(file, '.md').replace(/^talxis-frontend-/, '')));
 
 for (const demo of definitions) {
     const where = `demo "${demo.title}"`;
@@ -189,22 +190,47 @@ for (const [parent, titles] of Object.entries(guideSubpages)) {
     }
 }
 
-const skill = read(path.join(AGENT, 'SKILL.md'));
-const indexed = new Set([...skill.matchAll(/`references\/([a-z-]+)\.md`/g)].map(([, topic]) => topic));
-for (const topic of indexed) {
-    if (!topics.has(topic)) {
-        report('agent/SKILL.md', `names references/${topic}.md, which does not exist`);
+const START = 'talxis-frontend.md';
+//an agent reads a file whole, and its tools cut the output at 30,000 characters
+const MAX_REFERENCE = 28_000;
+const index = new Set([...read(path.join(AGENT, 'references', START)).matchAll(/^\| `(talxis-frontend-[a-z-]+\.md)` \|/gm)].map(([, name]) => name));
+
+for (const file of [path.join(AGENT, 'SKILL.md'), ...references]) {
+    const text = read(file);
+    const where = `agent/${path.relative(AGENT, file)}`;
+    for (const name of new Set(text.match(/\btalxis-frontend(?:-[a-z]+)*\.md\b/g))) {
+        if (!fs.existsSync(path.join(AGENT, 'references', name))) {
+            report(where, `names ${name}, which does not exist`);
+        }
     }
-}
-for (const topic of topics) {
-    if (!indexed.has(topic)) {
-        report('agent/SKILL.md', `does not list references/${topic}.md`);
+    const headings = new Map();
+    for (const [, name, heading] of text.matchAll(/`(talxis-frontend(?:-[a-z]+)*\.md)`, "([^"]+)"/g)) {
+        headings.set(`${name}, "${heading}"`, [name, heading]);
+    }
+    for (const [label, [name, heading]] of headings) {
+        const target = path.join(AGENT, 'references', name);
+        const titles = fs.existsSync(target) ? [...read(target).matchAll(/^#+ (.+)$/gm)].map(([, title]) => title.replace(/`/g, '').trim()) : [];
+        if (!titles.includes(heading.replace(/`/g, '').trim())) {
+            report(where, `points to ${label}, which is no heading there`);
+        }
+    }
+    if (path.basename(file) === 'SKILL.md') {
+        continue;
+    }
+    if (!/^> \*\*Needed because:\*\*/m.test(text) || !/^> \*\*Remove when:\*\*/m.test(text)) {
+        report(where, 'has no "Needed because" and "Remove when" lines');
+    }
+    if (text.length > MAX_REFERENCE) {
+        report(where, `is ${text.length} characters, over ${MAX_REFERENCE}`);
+    }
+    if (path.basename(file) !== START && !index.has(path.basename(file))) {
+        report(where, `is not in the "All files" table of ${START}`);
     }
 }
 
 const labelCatalog = spawnSync(process.execPath, [path.resolve(STORYBOOK, '../scripts/generate-label-catalog.mjs'), '--check'], { encoding: 'utf8' });
 if (labelCatalog.status !== 0) {
-    problems.push(labelCatalog.stderr.trim() || 'agent/references/localization.md: the label catalog check failed');
+    problems.push(labelCatalog.stderr.trim() || 'agent/references/talxis-frontend-label-keys.md: the label catalog check failed');
 }
 
 if (problems.length > 0) {

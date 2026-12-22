@@ -55,7 +55,6 @@
   "files": [
     "/dist",
     "/agent/SKILL.md",
-    "/agent/levels",
     "/agent/references",
     "/scripts/install-agent.mjs",
     "/package.json",
@@ -83,7 +82,8 @@
     "storybook": "npm --prefix ./storybook run storybook",
     "build-storybook": "npm --prefix ./storybook run build-storybook",
     "check:layers": "node ./scripts/check-layers.mjs",
-    "label-catalog": "node ./scripts/generate-label-catalog.mjs"
+    "label-catalog": "node ./scripts/generate-label-catalog.mjs",
+    "sync-agent-skill": "node ./scripts/sync-agent-skill.mjs"
   },
   "browserslist": {
     "production": [

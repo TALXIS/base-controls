@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'A date, or a date and time, typed in the user\'s format or picked from a calendar.',
     iconName: 'Calendar',
     imports: "import { DateTime } from '@talxis/frontend'",
-    knowledge: ['form', 'setup', 'localization'],
+    knowledge: ['form', 'app', 'localization'],
     usedIn: ['Store openings', 'Account form'],
     sections: [
         {

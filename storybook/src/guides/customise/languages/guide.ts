@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'Translate or reword every word a control draws, with dates and money in the user\'s culture.',
     iconName: 'LocaleLanguage',
     imports: "import { App, CZECH_LABELS, LabelsProvider } from '@talxis/frontend'",
-    knowledge: ['localization', 'setup'],
+    knowledge: ['localization', 'app'],
     sections: [
         {
             title: 'Switch the language',

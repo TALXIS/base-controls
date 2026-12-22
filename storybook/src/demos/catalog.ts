@@ -58,7 +58,7 @@ export const APP_DEMOS = [
             'Add a view "Opening soon" with the stores that open in the next three months',
             'Add a view "By country" that groups the stores by country, with each country\'s floor area summed',
         ],
-        knowledge: ['dataset-control', 'grid', 'map', 'form', 'data-providers'],
+        knowledge: ['dataset-control', 'grid', 'map', 'form', 'data'],
     }),
     define({
         group: 'Example apps',
@@ -97,7 +97,7 @@ export const APP_DEMOS = [
             'Lock deals whose close date is more than 30 days overdue',
             'Draw Probability as a small progress bar in its cells',
         ],
-        knowledge: ['grid', 'dataset-control', 'data-providers', 'extension-model'],
+        knowledge: ['grid', 'dataset-control', 'data', 'extending'],
     }),
     define({
         group: 'Example apps',
@@ -131,7 +131,7 @@ export const APP_DEMOS = [
             'Colour each Gantt bar in the colour of its status',
             'Add a right-click menu on the bars with "Add a subtask"',
         ],
-        knowledge: ['task-grid', 'gantt', 'dataset-control', 'data-providers', 'extension-model'],
+        knowledge: ['task-grid', 'gantt', 'dataset-control', 'data', 'extending'],
     }),
     define({
         group: 'Example apps',
@@ -161,7 +161,7 @@ export const APP_DEMOS = [
             'Add a "Distance from Prague" line to every postcard',
             'Show the capitals in a grid under the map',
         ],
-        knowledge: ['map', 'dataset-control', 'ribbon', 'data-providers', 'extension-model'],
+        knowledge: ['map', 'dataset-control', 'ribbon', 'data', 'extending'],
     }),
     define({
         group: 'Example apps',
@@ -196,7 +196,7 @@ export const APP_DEMOS = [
             'Lock the credit limit while the relationship is Prospect',
             'Ask "Save Contoso?" in a dialog before every save',
         ],
-        knowledge: ['form', 'data-providers', 'setup'],
+        knowledge: ['form', 'data', 'app'],
     }),
     define({
         group: 'Example apps',
@@ -229,7 +229,7 @@ export const APP_DEMOS = [
             'Add an "Assign to me" command to items without an owner',
             'Show the total estimate under the list',
         ],
-        knowledge: ['checklist', 'dataset-control', 'data-providers'],
+        knowledge: ['checklist', 'dataset-control', 'data'],
     }),
 ]
 

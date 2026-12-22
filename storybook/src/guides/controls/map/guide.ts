@@ -6,7 +6,7 @@ export const guide: IGuideDefinition = {
     lead: 'Shows records as pins on a map, each with a popup about its record.',
     iconName: 'MapPin',
     imports: "import { DatasetControl, Map } from '@talxis/frontend'\nimport 'leaflet/dist/leaflet.css'",
-    knowledge: ['map', 'dataset-control', 'data-providers'],
+    knowledge: ['map', 'dataset-control', 'data'],
     usedIn: ['Trip planner', 'Store openings'],
     sections: [
         {
