@@ -33,7 +33,7 @@ moves through three pages:
 
 The host services map the navigation calls of the
 [Client API](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#client-api), such as
-`Xrm.Navigation.navigateTo` and `openForm`, to page inputs ([host services](../hosting/host-services.md)).
+`Xrm.Navigation.navigateTo` and `openForm`, to page inputs ([host services](../hosts/host-services.md)).
 
 ### Where a page opens
 
@@ -43,7 +43,7 @@ the same page input (FP05).
 A page can open without the host's navigation and command bar. Dataverse hides them with parameters of the address
 (FP04). The navigation call and the sitemap entry both carry that option ([FPN-6](#fpn-6)). A form hides its command
 bar, the body of its header and its tabs with form display options
-([FI03](../hosting/unified-interface.md#how-dataverse-does-it)).
+([FI03](../hosts/unified-interface.md#how-dataverse-does-it)).
 
 ## Rules
 
@@ -60,7 +60,7 @@ bar, the body of its header and its tabs with form display options
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FP01 | `Xrm.Navigation.navigateTo` takes a page input of one of six kinds: entity list, entity record, dashboard, HTML web resource, custom page and generative page. None of them opens a code component alone | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) |
 | FP02 | `navigateTo` opens a page inline or in a dialog, and a dialog in the center or on the far side. An entity list opens only inline. A record opened in create mode in a dialog returns the saved record; a generative page in a dialog returns its output value | Documentation: [navigateTo](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto#return-value) |
@@ -78,6 +78,6 @@ bar, the body of its header and its tabs with form display options
 ## Related
 
 - [Renderers](renderers.md): what fills a page
-- [Host services](../hosting/host-services.md): navigation as a service of the host
-- [Unified Interface](../hosting/unified-interface.md): where a control page sits in Unified Interface
+- [Host services](../hosts/host-services.md): navigation as a service of the host
+- [Unified Interface](../hosts/unified-interface.md): where a control page sits in Unified Interface
 - [Extension levels](../extending/extension-levels.md): the control page as a level of extension

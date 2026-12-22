@@ -1,15 +1,11 @@
-# Host services
-
-Host services are what a [host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host) gives a
-[UI component](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component): data, metadata,
-navigation, the loading of controls and scripts, settings and the theme. The frontend implements them once, behind
-interfaces it owns.
+# Code component context and Client API
 
 Dataverse's contracts with existing code are documented: the context of a
 [code component](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#code-component), the
 [Client API](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#client-api) and the Web API. The
-frontend supports them in full at its edge and builds them from the host services. So a control written for Unified
-Interface runs in every host.
+frontend supports them in full at its edge and builds them from the [host services](host-services.md). So a control
+written for Unified Interface runs in every
+[host](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#host).
 
 ## Example
 
@@ -25,24 +21,9 @@ service:
 | `context.fluentDesignLanguage.tokenTheme` | Theme |
 
 In the test harness, which has no pages, the call to `openForm` fails with an error that names `openForm`
-([FHS-8](#fhs-8)).
+([FCX-4](#fcx-4)).
 
 ## How it works
-
-### The host services
-
-| Host service | What it does |
-|---|---|
-| Transport | Sends every request. The first transport speaks the data API and the metadata API, which Dataverse and the backend both answer |
-| Data | Reads and writes records through [data providers](../data/data-providers.md), with queries in the query model of the data tier. `Xrm.WebApi` and `context.webAPI` come from the data provider for the Web API |
-| Metadata | Reads entities, attributes, forms, views, app modules, sitemaps, commands and control manifests through the metadata provider, and follows changes of metadata |
-| Navigation | Opens pages, dialogs, panels and lookups, and shows errors, for `Xrm.Navigation` and `context.navigation`. A page input is the route ([pages and navigation](../rendering/pages-and-navigation.md)) |
-| Control loader | Finds the control that a cell or a view names, reads its manifest, builds its context and parameters, loads its bundle and resources, and calls its lifecycle methods (FS06) |
-| Script loader | Loads the script libraries that a form or a command names, and runs their event handlers with the form context (FS03, FS07, FS10, FS11) |
-| Settings | User settings, languages, formatting, organization settings, environment variables, and the value of each setting for the app module (FS05, FS08, FS09) |
-| Theme | Turns the theme of the app module into tokens and into `fluentDesignLanguage` ([design system](../look/design-system.md)) |
-
-### The edge
 
 Each of Dataverse's contracts lives in one place at the edge of the frontend:
 
@@ -52,53 +33,28 @@ Each of Dataverse's contracts lives in one place at the edge of the frontend:
 | The Client API and the form context | Their implementation over the host services |
 | The Web API, its annotations, and FetchXML as text | The data provider for the Web API, and its transport |
 | Dataverse's metadata shapes and requests | The metadata provider |
-| FormXml, the layout of a view, sitemap XML and command XML | The kernel, behind the metadata provider ([data providers](../data/data-providers.md)) |
+| FormXml, the layout of a view, sitemap XML and command XML | The kernel, behind the [metadata provider](../data/metadata-provider.md) |
 
 Behind the edge, code uses what this repository owns: the data tier's records, TypeScript types and query model, typed
 composite definitions and host service interfaces.
 
-### A changed control
-
-A host that follows saved changes gets a rebuilt bundle as a change of the code component's component instance, served
-with the metadata version
-([kernel: compiled content](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/metadata-versions.md#compiled-content)).
-The control loader registers the
-[update handler](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#update-handler) for
-code components, which re-creates each instance of the changed control ([FHS-12](#fhs-12)).
-
-The browser's developer tools show a control's sources through the source map kept with its bundle
-([kernel: CL-17](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/command-line-and-build.md#cl-17)).
-
 ## Rules
 
-- <a id="fhs-1"></a>FHS-1 DO reach data and metadata only through host services. A UI component holds no address, no
-  access token and no HTTP request
-- <a id="fhs-2"></a>FHS-2 DO NOT read a global variable, test for a host or branch on the host in code beneath the host
-  services. In Unified Interface, that code runs as a control inside a host it doesn't own
-- <a id="fhs-3"></a>FHS-3 DO define each host service as an interface of this repository, and implement it once, here
-- <a id="fhs-4"></a>FHS-4 DO send every request through the transport, which a host can replace
-- <a id="fhs-5"></a>FHS-5 DO keep each of Dataverse's contracts in the place that [the edge](#the-edge) gives it
-- <a id="fhs-6"></a>FHS-6 DO build the code component context and the Client API from the host services, never the host
+- <a id="fcx-1"></a>FCX-1 DO keep each of Dataverse's contracts in the place that [the edge](#how-it-works) gives it
+- <a id="fcx-2"></a>FCX-2 DO build the code component context and the Client API from the host services, never the host
   services from them. Otherwise every host would have to imitate Unified Interface
-- <a id="fhs-7"></a>FHS-7 DO implement every member of the code component context and the Client API that FS01 and FS02
+- <a id="fcx-3"></a>FCX-3 DO implement every member of the code component context and the Client API that FS01 and FS02
   list. Each behaves as FS03 and FS05 to FS11 describe
-- <a id="fhs-8"></a>FHS-8 DO make a call that a host doesn't implement fail with an error that names the call. A call
+- <a id="fcx-4"></a>FCX-4 DO make a call that a host doesn't implement fail with an error that names the call. A call
   that returns nothing looks like an empty answer
-- <a id="fhs-9"></a>FHS-9 DO put each addition to the Client API in one documented namespace of its own
-- <a id="fhs-10"></a>FHS-10 DO NOT use an addition to the Client API in a UI component meant to run in Unified
-  Interface, which doesn't have it
-- <a id="fhs-11"></a>FHS-11 DO run form scripts and command scripts isolated from the host's own global variables
-- <a id="fhs-12"></a>FHS-12 DO re-create each instance of a control whose bundle changed, from the control loader's
-  update handler, and keep the route and the open record. A reload of the page would lose them
-- <a id="fhs-13"></a>FHS-13 DO load a control's bundle from the metadata version the screen renders, keyed by its
-  content hash, never by the `version` in its manifest. A local build changes the bundle without raising that `version`
-  ([FUI-10](unified-interface.md#fui-10))
-- <a id="fhs-14"></a>FHS-14 DO let the browser's developer tools reach the source map of each bundle and script library
-  that the local host loads
+- <a id="fcx-5"></a>FCX-5 DO put each addition to the Client API in one documented namespace of its own
+- <a id="fcx-6"></a>FCX-6 DO NOT use an addition to the Client API in a UI component meant to run in Unified Interface,
+  which doesn't have it
+- <a id="fcx-7"></a>FCX-7 DO run form scripts and command scripts isolated from the host's own global variables
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FS01 | The context of a code component has `client`, `copilot`, `device`, `events`, `factory`, `formatting`, `mode`, `navigation`, `parameters`, `resources`, `updatedProperties`, `userSettings`, `utils`, `webAPI` and `fluentDesignLanguage`, which the theming reference documents. Learn's pages for `webAPI`, `navigation` and `utils` name app modules as their host (`webAPI` portals too), while the API index lists `navigation` for canvas apps as well. The theming guide also uses `context.appSettings`, which the context reference doesn't list | Documentation: [context](https://learn.microsoft.com/power-apps/developer/component-framework/reference/context), [API reference](https://learn.microsoft.com/power-apps/developer/component-framework/reference/), [theming](https://learn.microsoft.com/power-apps/developer/component-framework/reference/theming) |
 | FS02 | The Client API has the namespaces `Xrm.App`, `Xrm.Copilot`, `Xrm.Device`, `Xrm.Encoding`, `Xrm.Navigation`, `Xrm.Panel`, `Xrm.Utility` and `Xrm.WebApi`. A form script gets the form context from the execution context with `getFormContext()`. `Xrm.Page` is deprecated | Documentation: [Xrm object](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/clientapi-xrm), [form context](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/clientapi-form-context) |
@@ -118,15 +74,10 @@ The browser's developer tools show a control's sources through the source map ke
   the local host and in Unified Interface
 - A form script logs every event of the main form of tickets while a new ticket is created, saved twice and refreshed.
   The local host and Unified Interface log the same events in the same order
-- A rebuilt bundle of the dataset control of "Active tickets" reaches the open view in the local host with no page
-  reload. The view keeps its route
 
 ## Related
 
-- [Hosts](hosts.md): the hosts that run these host services
+- [Host services](host-services.md): what the code component context and the Client API are built from
+- [Hosts](hosts.md): Unified Interface among the hosts of the frontend
 - [Unified Interface](unified-interface.md): where Unified Interface's own host services run the frontend's controls
-- [Data providers](../data/data-providers.md): what the data and metadata host services read through
-- [Kernel: changes in a running development environment](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/effective-metadata.md#changes-in-a-running-development-environment):
-  which changes reload a control
-- [Pages and navigation](../rendering/pages-and-navigation.md): the page input that navigation opens
-- [npm package](../structure/npm-package.md): the tier of host services
+- [Where logic belongs](../extending/where-logic-belongs.md): when a form script or a command script is the right place

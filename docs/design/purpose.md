@@ -22,8 +22,7 @@ In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design
 | Colors and logo | The theme |
 
 In Unified Interface, controls of the frontend replace parts of the same screen
-([Unified Interface](hosting/unified-interface.md)). A test scenario addresses `sd_priority` by that name in either
-host.
+([Unified Interface](hosts/unified-interface.md)). A test scenario addresses `sd_priority` by that name in either host.
 
 ## What it takes and gives
 
@@ -42,16 +41,17 @@ Prototypes run the same UI components in the local host, on a local environment 
 
 A program that calls the API, an
 [AI agent](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ai-agent) and a conversation get the
-same workload from the same metadata, without a screen ([other channels](channels/other-channels.md)).
+same workload from the same metadata, without a screen
+([screens for AI agents and tests](rendering/screens-for-ai-agents-and-tests.md)).
 
 ## Out of scope
 
 The frontend doesn't interpret solutions, reach data except through its host, or own a rule that every caller must obey.
-The kernel resolves and checks the metadata, in the browser too, behind the metadata provider
-([data providers](data/data-providers.md)). The back end stores records and enforces rules
-([logic on a screen](channels/logic-on-a-screen.md)).
-[Platform overview](https://github.com/TALXIS/metadata/blob/master/docs/platform/overview.md) names the repository that
-owns each concern.
+The kernel resolves and checks the metadata, in the browser too, behind the
+[metadata provider](data/metadata-provider.md). The back end stores records and enforces rules
+([where logic belongs](extending/where-logic-belongs.md)). The page
+[TALXIS repositories](https://github.com/TALXIS/metadata/blob/master/docs/platform/repositories.md) names the repository
+that owns each concern.
 
 ## Related
 

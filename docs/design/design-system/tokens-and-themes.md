@@ -1,4 +1,4 @@
-# Design system
+# Tokens and themes
 
 The design system is how the frontend draws: Fluent UI, tokens and themes. Like things look alike in every workload and
 host, and no screen styles itself.
@@ -26,9 +26,8 @@ that runs it wants its brand color and logo. The team puts both into the theme a
 | Layout | One of a fixed set of layouts of the shell and of pages, chosen in a declaration |
 | Density | How tightly the UI is drawn: a setting of the app module and a preference of each user (FY04) |
 | Icon | One icon set, addressed by name |
-| Text | A label, in every language the frontend supports |
 
-The theme service of the host resolves a theme into tokens once ([host services](../hosting/host-services.md)). A
+The theme service of the host resolves a theme into tokens once ([host services](../hosts/host-services.md)). A
 [UI component](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#ui-component) reads tokens and
 the region it is drawn in, never the theme itself.
 
@@ -40,12 +39,6 @@ names, both in a solution (FY02). Deployments change it. The options of this rep
 configured component type and no records hold a theme, and Unified Interface ignores the records of classic themes
 (FY01).
 
-### Generations of Fluent UI
-
-A generation of Fluent UI is a major line with npm packages of its own, such as Fluent UI React v8 and v9. A host may
-supply another generation than the frontend uses, as Unified Interface supplies v9 tokens to code components (FY03). The
-theme service then maps the host's tokens to those of the frontend.
-
 ## Rules
 
 - <a id="fds-1"></a>FDS-1 DO NOT write a literal color, size, space, font, radius, elevation or motion in a
@@ -56,26 +49,16 @@ theme service then maps the host's tokens to those of the frontend.
   new UI component
 - <a id="fds-4"></a>FDS-4 AVOID a style sheet of a workload. Where a host allows one, it is outside what the frontend
   supports on upgrade
-- <a id="fds-5"></a>FDS-5 DO make a UI component work in any region and in a dark theme. A UI component assumes no
-  background
 - <a id="fds-6"></a>FDS-6 DO NOT give a UI component a density of its own. Density comes from the app module and the
   user
 - <a id="fds-7"></a>FDS-7 DO apply a change of theme to every UI component of a mounted screen
-- <a id="fds-8"></a>FDS-8 DO declare one generation of Fluent UI in each control, and load one in a browser page of a
-  host of this repository. In Unified Interface the host decides
-  ([FN01](../structure/npm-package.md#how-dataverse-does-it))
-- <a id="fds-9"></a>FDS-9 DO build keyboard use, focus, contrast and screen reader support into each UI component, and
-  test them there
-- <a id="fds-10"></a>FDS-10 DO take every text that a UI component shows from labels. A consumer then adds or rewords a
-  text without editing the UI component
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FY01 | A classic theme is a record of the `theme` entity: logo, navigation bar color, link colors, default colors of entities and more. Themes are created, changed and published in the environment, without code. One published theme is the default. Themes are not solution-aware; the Configuration Migration tool moves them. With the new look, which every app module uses from the April 2026 semiannual release, Unified Interface ignores classic themes | Documentation: [themes](https://learn.microsoft.com/power-apps/maker/model-driven-apps/create-themes-organization-branding), [query and edit a theme](https://learn.microsoft.com/power-apps/developer/model-driven-apps/query-and-edit-an-organization-theme), [honoring classic theming](https://learn.microsoft.com/power-apps/user/modern-fluent-design#honoring-classic-theming) |
 | FY02 | A modern theme is XML in a web resource: a seed color that a palette of 16 slots is generated from, single slots overridden, a font, a logo and header colors. The environment value of the setting "Custom theme definition" names the web resource. The documented steps add both to a solution. It needs the new look, and some areas, such as legacy grids, don't use it. Once it is defined, the setting "Override app header color" is ignored | Documentation: [modern themes](https://learn.microsoft.com/power-apps/maker/model-driven-apps/modern-theme-overrides) |
-| FY03 | The modern look of Unified Interface draws with the tokens of Fluent UI v9. A code component reads them from `context.fluentDesignLanguage`; one that uses Fluent UI v8 maps them with `createV8Theme` | Documentation: [modern theming](https://learn.microsoft.com/power-apps/developer/component-framework/fluent-modern-theming) |
 | FY04 | Display density (Comfortable, Cozy or Compact) changes four spacing tokens: `spacingVerticalS`, `spacingVerticalM`, `spacingVerticalL` and `spacingHorizontalL`. It exists only in app modules with the header and navigation refresh. Unified Interface resolves it from the setting of the app module and the user's preference; a code component gets neither, only the tokens | Documentation: [modern theming](https://learn.microsoft.com/power-apps/developer/component-framework/fluent-modern-theming#make-spacing-respond-to-display-density) |
 | FY05 | A code component reads the current theme each time `updateView` runs, and keeps no theme from an earlier run | Documentation: [modern theming](https://learn.microsoft.com/power-apps/developer/component-framework/fluent-modern-theming#make-spacing-respond-to-display-density) |
 | FY06 | With the modern look, a person can't switch themes or turn on a dark mode | Documentation: [known limitations](https://learn.microsoft.com/power-apps/user/modern-fluent-design#known-limitations) |
@@ -92,7 +75,9 @@ theme service then maps the host's tokens to those of the frontend.
 
 ## Related
 
-- [Host services](../hosting/host-services.md): the theme service
-- [Guardrails](../extending/guardrails.md): the lint rule that finds literal values and style sheets
+- [Fluent UI generations](fluent-ui-generations.md): which Fluent UI draws, and whose tokens it takes
+- [Accessibility and languages](accessibility-and-languages.md): what every UI component brings for the people who use
+  it, and that it works in any region and in a dark theme ([FAL-1](accessibility-and-languages.md#fal-1))
+- [Host services](../hosts/host-services.md): the theme service
+- [Lint rules](../extending/lint-rules.md): the lint rule that finds literal values and style sheets
 - [Testing](../structure/testing.md): stories compared in each theme and density
-- [npm package](../structure/npm-package.md): the generations of Fluent UI that Unified Interface loads (FN01)

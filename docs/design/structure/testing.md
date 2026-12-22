@@ -31,12 +31,12 @@ field control for option set attributes, which shows `sd_priority`, meets each k
 The in-memory data provider and metadata provider serve UI component tests and stories only
 ([FDP-6](../data/data-providers.md#fdp-6)). A scenario in a host of this repository runs on a local environment with
 sample data, as a prototype does. The test harness that runs UI component tests is described in
-[hosts](../hosting/hosts.md#the-test-harness).
+[hosts](../hosts/hosts.md#the-test-harness).
 
 Open: how a control written for the Client API gets its data in a UI component test. Its calls to `Xrm.WebApi` and
 `context.webAPI` carry OData or FetchXML, which the in-memory data provider doesn't answer. Either the transport replays
 [recordings](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#recording) from Dataverse, or each
-such call fails with an error that names it ([FHS-8](../hosting/host-services.md#fhs-8)).
+such call fails with an error that names it ([FCX-4](../hosts/code-component-context-and-client-api.md#fcx-4)).
 
 ## Rules
 
@@ -48,7 +48,7 @@ such call fails with an error that names it ([FHS-8](../hosting/host-services.md
 
 ## Related
 
-- [Hosts](../hosting/hosts.md): the hosts a scenario runs in, and the test harness
+- [Hosts](../hosts/hosts.md): the hosts a scenario runs in, and the test harness
 - [Data providers](../data/data-providers.md): the in-memory data provider and metadata provider
-- [Design system](../look/design-system.md): the themes and densities that stories cover
+- [Tokens and themes](../design-system/tokens-and-themes.md): the themes and densities that stories cover
 - [npm package](npm-package.md): what the consumer build installs

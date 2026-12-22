@@ -1,10 +1,10 @@
-# Logic on a screen
+# Where logic belongs
 
 Logic on a screen is what runs while a person edits a form: requirement levels, visibility, default values, command
 rules and scripts. The frontend shows rules and may check them early. A rule that must hold for every caller belongs to
 the back end, which enforces the
-[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md) for every
-[channel](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#channel).
+[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md) for
+every [channel](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#channel).
 
 ## Example
 
@@ -12,7 +12,7 @@ In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design
 scoped to the entity `sd_ticket` shows an error when `sd_priority` is Critical and the description is empty. It also
 marks the description required. The main form of tickets shows the description as required once `sd_priority` is
 Critical. The error is what the server enforces (kernel
-[W02](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md#how-dataverse-does-it)).
+[W02](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md#how-dataverse-does-it)).
 The backend refuses a ticket without a description, whether it comes from the form, the data API or an AI agent.
 
 A form script that hides the section "SLA" for tickets with priority Low is form logic. Only the form has it, so the
@@ -20,14 +20,12 @@ report of [FLS-3](#fls-3) lists it.
 
 ## How it works
 
-### Kinds of logic
-
 | Kind | Declared in | Holds for |
 |---|---|---|
 | Constraint on data: what is valid, allowed and required | Metadata that the back end enforces, such as a business rule scoped to the entity that shows an error (kernel W02) | Every caller |
 | Form logic: visible, read-only, default, required on the form | The form, a business rule scoped to forms, a business-required attribute (kernel W03), and what a business rule scoped to the entity locks, hides or requires (kernel W02) | The form only |
 | Command rules | The declaration of the command | The command bar, which evaluates them |
-| Form scripts and command scripts | The script libraries that a form or a command names | The form or the command. The script loader runs them for compatibility ([host services](../hosting/host-services.md)) |
+| Form scripts and command scripts | The script libraries that a form or a command names | The form or the command. The script loader runs them for compatibility ([host services](../hosts/host-services.md)) |
 | Logic inside a control | The code of the control | Its presentation |
 
 On a form, business rules run as FL05 to FL07 describe.
@@ -40,15 +38,15 @@ On a form, business rules run as FL05 to FL07 describe.
   kept for compatibility
 - <a id="fls-3"></a>FLS-3 DO report, for a workload, the form scripts, command scripts and controls that hold logic of
   their own. The kernel reports the rules that only forms apply
-  ([WC-5](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md#wc-5))
+  ([WC-5](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md#wc-5))
 
 ## How Dataverse does it
 
 Where business rules run, and which requirement levels the APIs enforce, are in the kernel's
-[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md#how-dataverse-does-it),
+[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md#how-dataverse-does-it),
 rows W01 to W04.
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FL01 | A business-required attribute doesn't block a save on a form when it is hidden, sits on a hidden tab or section, or has its requirement level lowered by a script. Nor does it block a save through the API. For data integrity, Learn points to business rules scoped to the entity and to plug-ins | Documentation: [troubleshoot form issues](https://learn.microsoft.com/power-apps/developer/model-driven-apps/troubleshoot-forms) |
 | FL02 | `setRequiredLevel` changes the requirement level on the form only. Lowering it for an attribute that the server requires makes the save fail when the value is empty | Documentation: [setRequiredLevel](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/attributes/setrequiredlevel) |
@@ -60,8 +58,8 @@ rows W01 to W04.
 
 ## Related
 
-- [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md):
+- [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md):
   what every caller may do, business rules included
-- [Other channels](other-channels.md): the callers that never see a form
-- [Host services](../hosting/host-services.md): the script loader
-- [Extension levels](../extending/extension-levels.md): why a script or a control is the last choice
+- [Screens for AI agents and tests](../rendering/screens-for-ai-agents-and-tests.md): the callers that never see a form
+- [Host services](../hosts/host-services.md): the script loader
+- [Extension levels](extension-levels.md): why a script or a control is the last choice

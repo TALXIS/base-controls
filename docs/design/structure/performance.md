@@ -25,12 +25,12 @@ A baseline is the number of the first measurement. A change may lower it.
 The budget for the whole path of a change, from a saved source file to the running screen, belongs to TALXIS/backend. It
 covers a local environment that follows a workspace. The frontend's share is the first row: the
 [metadata provider](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-provider)
-refetches only what changed ([FDP-4](../data/data-providers.md#fdp-4)), and the screen redraws. On Dataverse the row
-doesn't apply. Dataverse sends no event when metadata changes ([FA03](../data/data-providers.md#how-dataverse-does-it)),
-and a change arrives by import and publish.
+refetches only what changed ([FFM-1](../data/following-metadata-changes.md#ffm-1)), and the screen redraws. On Dataverse
+the row doesn't apply. Dataverse sends no event when metadata changes
+([FA03](../data/following-metadata-changes.md#how-dataverse-does-it)), and a change arrives by import and publish.
 
-What a workload loads also depends on its entry points ([npm package](npm-package.md)). The kernel runs in the browser
-behind the metadata provider, within its own
+What a workload loads also depends on its [entry points](entry-points.md). The kernel runs in the browser behind the
+metadata provider, within its own
 [budgets](https://github.com/TALXIS/metadata/blob/master/docs/design/structure/performance.md#budgets).
 
 ## Rules
@@ -40,8 +40,9 @@ behind the metadata provider, within its own
 
 ## Related
 
-- [npm package](npm-package.md): entry points, which decide what a workload loads
-- [Data providers](../data/data-providers.md): how cached metadata follows a change
+- [Entry points](entry-points.md): what a workload loads
+- [Following metadata changes](../data/following-metadata-changes.md): how cached metadata follows a change
 - [Kernel performance](https://github.com/TALXIS/metadata/blob/master/docs/design/structure/performance.md): the budgets
   of the kernel in the browser
-- [CN-9](https://github.com/TALXIS/metadata/blob/master/docs/platform/contributing.md#cn-9): who may change a baseline
+- [CHK-3](https://github.com/TALXIS/metadata/blob/master/docs/contributing/checks-in-the-build.md#chk-3): who may change
+  a baseline

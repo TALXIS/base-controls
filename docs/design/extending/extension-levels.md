@@ -33,7 +33,7 @@ Levels 1 and 2 are metadata. Levels 3 to 5 are code shipped as a
 [control](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#control), and level 6 is code.
 
 In Unified Interface, levels 2 to 4 are code components bound on a form or a view
-([FI01, FI02](../hosting/unified-interface.md#how-dataverse-does-it)). Unified Interface opens no control as a page
+([FI01, FI02](../hosts/unified-interface.md#how-dataverse-does-it)). Unified Interface opens no control as a page
 ([FP01](../rendering/pages-and-navigation.md#how-dataverse-does-it)), so a control page sits on a custom page there
 (FE02). A code app shows in an app module only in an iframe (FE04).
 
@@ -58,14 +58,14 @@ agents in the npm package documents the extension model of each control.
 Whoever owns the workload tests, supports and upgrades every line of its code. Levels 3 to 6 are for what levels 1 and 2
 can't express ([FEL-1](#fel-1)).
 
-Every level runs on the same [host services](../hosting/host-services.md), a code app included. Code above level 2 still
+Every level runs on the same [host services](../hosts/host-services.md), a code app included. Code above level 2 still
 gets navigation, data, metadata and the theme from its host.
 
 ## Rules
 
 - <a id="fel-1"></a>FEL-1 DO use the lowest level that meets the requirement
 - <a id="fel-2"></a>FEL-2 DO state in the code of each control above level 2, and of each code app, why a lower level
-  doesn't serve. The lint rules of [guardrails](guardrails.md) check the statement
+  doesn't serve. The [lint rules](lint-rules.md) check the statement
 - <a id="fel-3"></a>FEL-3 DO move the smallest part up a level: a cell before its section, a section before its tab, a
   tab before the page
 - <a id="fel-4"></a>FEL-4 DO ship code at levels 3 to 5 as a control with a manifest. Every host, Unified Interface
@@ -76,20 +76,20 @@ gets navigation, data, metadata and the theme from its host.
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FE02 | A custom page is a canvas page in an app module. The sitemap, or `Xrm.Navigation.navigateTo` with `pageType` set to `custom`, opens it as a full page, a dialog or a pane | Documentation: [custom pages](https://learn.microsoft.com/power-apps/maker/model-driven-apps/model-app-page-overview), [navigate to a custom page](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples) |
 | FE04 | A Power Apps code app is written in code, with React or another framework, and hosted in Power Platform. It reaches data through the Power Apps client library for code apps. An app module shows it only in an iframe | Documentation: [code apps](https://learn.microsoft.com/power-apps/developer/code-apps/overview), [architecture](https://learn.microsoft.com/power-apps/developer/code-apps/architecture), [embedding](https://learn.microsoft.com/power-platform/architecture/reference-architectures/modernize-legacy-applications#components) |
 
 ## Acceptance
 
-- The report of the support desk ([FGR-3](guardrails.md#fgr-3)) lists the parts of the example's screens with the levels
+- The report of the support desk ([FGR-3](lint-rules.md#fgr-3)) lists the parts of the example's screens with the levels
   that the example gives
 
 ## Related
 
-- [Guardrails](guardrails.md): the lint rules that check code above level 2
+- [Lint rules](lint-rules.md): the lint rules that check code above level 2
 - [Composite definitions](../rendering/composite-definitions.md): what the strict mode takes
-- [Host services](../hosting/host-services.md): what every level gets from its host
-- [Hosts](../hosting/hosts.md): where a control and a code app run
-- [npm package](../structure/npm-package.md): the guidance for agents that ships with the controls
+- [Host services](../hosts/host-services.md): what every level gets from its host
+- [Hosts](../hosts/hosts.md): where a control and a code app run
+- [Guidance for agents](guidance-for-agents.md): the guidance for agents that ships with the controls

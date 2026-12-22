@@ -77,6 +77,6 @@ What Dataverse doesn't declare, such as a task plan, gets a [composite definitio
 - [User layers](user-layers.md): one person's changes to a declaration
 - [Extension levels](../extending/extension-levels.md): what code does where a declaration can't, and the reason each
   level above it needs
-- [Logic on a screen](../channels/logic-on-a-screen.md): rules on data, which hold for every caller
-- [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md):
+- [Where logic belongs](../extending/where-logic-belongs.md): rules on data, which hold for every caller
+- [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md):
   what a conversation is presented from

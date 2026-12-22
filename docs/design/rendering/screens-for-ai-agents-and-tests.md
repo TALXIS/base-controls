@@ -1,4 +1,7 @@
-# Other channels
+# Screens for AI agents and tests
+
+A screen of the frontend can be read as data and addressed by names from the metadata, and its declarations can be
+rendered in a conversation.
 
 A [channel](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#channel) is a way a workload is
 used. A person at a screen is one caller among several, beside
@@ -6,9 +9,7 @@ used. A person at a screen is one caller among several, beside
 programs that call the API.
 
 Every channel presents the same
-[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md). The
-frontend's part is a screen that can be read as data and addressed by names from the metadata, and declarations rendered
-in a conversation.
+[workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md).
 
 ## Example
 
@@ -45,7 +46,7 @@ scenario of TALXIS/testkit finds the same field and command the same way, in eve
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FO01 | Unified Interface marks the control of a field with a `data-id` that starts with the attribute's logical name, such as `<logical name>.fieldControl-text-box-text` for a text attribute. Microsoft's UI test samples find fields by it, read and set values through the form context by logical name, and click commands by their labels | Documentation: [UI tests through the form context](https://learn.microsoft.com/power-platform/developer/playwright-samples/api-testing) |
 
@@ -56,8 +57,8 @@ scenario of TALXIS/testkit finds the same field and command the same way, in eve
 
 ## Related
 
-- [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/workload-contract.md):
+- [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md):
   what every channel presents
-- [Logic on a screen](logic-on-a-screen.md): which rules a form alone applies
-- [Composite definitions](../rendering/composite-definitions.md): the data that describes a screen
+- [Where logic belongs](../extending/where-logic-belongs.md): which rules a form alone applies
+- [Composite definitions](composite-definitions.md): the data that describes a screen
 - [Testing](../structure/testing.md): acceptance scenarios that address fields and commands by name

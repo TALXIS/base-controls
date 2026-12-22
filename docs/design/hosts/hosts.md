@@ -27,11 +27,11 @@ control of the view "Active tickets" runs in five places from one npm package ve
 | TALXIS host | This repository's | This repository's | Dataverse or the backend, at the addresses of its deployment |
 | Local host | This repository's | This repository's | A [local environment](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#environment) of the backend, on the same machine |
 | Code app | Its own layout, with pages of this repository where it wants them | This repository's | As for the TALXIS host |
-| Power Apps code app | Its own layout | This repository's, mounted by the code app | Dataverse, through the Power Apps client library for code apps (FH01) |
+| Power Apps code app | Its own layout | This repository's, mounted by the code app | Dataverse, through the Power Apps client library for code apps ([FH01](power-apps-code-apps.md#how-dataverse-does-it)) |
 
 The TALXIS host is one static website: the shell, the pages and the host services, with no server of its own. In Unified
 Interface, the tiers from composites down run as controls, inside a shell and host services that Unified Interface owns
-([npm package](../structure/npm-package.md)).
+([tiers](../structure/tiers.md)).
 
 ### The test harness
 
@@ -46,14 +46,6 @@ A prototype is the local host on a local environment with sample data ([FDP-6](.
 shows the product's own UI components. TALXIS/designkit builds prototypes this way from the source files of a workload,
 with no renderer of its own ([principles](../principles.md)).
 
-### Power Apps code apps
-
-A [code app](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#code-app) is the last level of
-extension ([extension levels](../extending/extension-levels.md)). A Power Apps code app gets the same UI components and
-host services, with a transport over the Power Apps client library for code apps. Its TypeScript types are generated
-from the same metadata
-([kernel: code generation](https://github.com/TALXIS/metadata/blob/master/docs/design/serving/code-generation.md)).
-
 ## Rules
 
 - <a id="fho-1"></a>FHO-1 DO ship each UI component from one code base to run in Unified Interface, the TALXIS host,
@@ -64,16 +56,11 @@ from the same metadata
   adds its addresses, its sign-in and its deployment, and nothing a user sees
 - <a id="fho-4"></a>FHO-4 DO give a code app and the test harness the host services of this repository. Neither needs
   the shell
-- <a id="fho-5"></a>FHO-5 DO keep a Power Apps code app working as a host. Many developers who come from Dataverse start
-  there
-- <a id="fho-6"></a>FHO-6 DO NOT let a Power Apps code app build its own code component context or its own stand-in for
-  the Client API. It mounts the host services of this repository
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
-| FH01 | A Power Apps code app runs in the Power Apps host, which signs the user in with Microsoft Entra ID and loads the code app. The Power Apps client library for code apps reaches data through Power Platform connectors, Dataverse among them | Documentation: [code apps architecture](https://learn.microsoft.com/power-apps/developer/code-apps/architecture), [connect a code app to Dataverse](https://learn.microsoft.com/power-apps/developer/code-apps/how-to/connect-to-dataverse) |
 | FH02 | The test harness of the Power Platform CLI runs a code component in a browser, with inputs typed by hand or read from a CSV file. Calls to `context.webAPI`, and dataset paging, sorting and filtering, throw there. Navigation and utility methods aren't available. `updatedProperties` stays empty, and lookup and option set attributes get minimal metadata | Documentation: [debug code components](https://learn.microsoft.com/power-apps/developer/component-framework/debugging-custom-controls) |
 
 ## Acceptance
@@ -89,8 +76,8 @@ from the same metadata
 
 - [Host services](host-services.md): what every host gives a UI component
 - [Unified Interface](unified-interface.md): how a control takes the place of what Unified Interface draws
+- [Power Apps code apps](power-apps-code-apps.md): the frontend in a code app that Power Apps hosts
 - [Data providers](../data/data-providers.md): the back ends behind a host
 - [Testing](../structure/testing.md): the test harness and acceptance scenarios in every host
-- [Extension levels](../extending/extension-levels.md): a code app as the last level
-- [Platform overview](https://github.com/TALXIS/metadata/blob/master/docs/platform/overview.md): the repositories behind
-  each host
+- [TALXIS repositories](https://github.com/TALXIS/metadata/blob/master/docs/platform/repositories.md): the repositories
+  behind each host

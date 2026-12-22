@@ -69,7 +69,7 @@ controls are bound to no entity.
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FI01 | A code component can replace the control of an attribute on a form, configured for each form and for each client: web, phone or tablet | Documentation: [add code components to forms and views](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity) |
 | FI02 | A dataset code component can replace the grid of all views of an entity, of one view, or of one subgrid on a form | Documentation: [dataset code component tutorial](https://learn.microsoft.com/power-apps/developer/component-framework/tutorial-create-model-driven-app-dataset-component) |
@@ -92,7 +92,8 @@ controls are bound to no entity.
 ## Related
 
 - [Hosts](hosts.md): Unified Interface among the hosts of the frontend
-- [Host services](host-services.md): the Client API and the code component context that a control gets
+- [Code component context and Client API](code-component-context-and-client-api.md): the Client API and the
+  code component context that a control gets
 - [Extension levels](../extending/extension-levels.md): a control binding at level 2
 - [Composite definitions](../rendering/composite-definitions.md): how a composite bound in a form is configured
 - [Pages and navigation](../rendering/pages-and-navigation.md): the pages that `navigateTo` opens

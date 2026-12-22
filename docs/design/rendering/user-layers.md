@@ -26,9 +26,9 @@ without doing anything.
 ### What a person leaves behind
 
 What a person changes on a screen for themselves goes into their user layer, as far as the kernel allows
-([UL-5](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-5)). For a view, that is
-its columns, their order and its filter. An AI agent that acts for a person changes the screen the same way. Nothing is
-generated or deployed.
+([ULC-3](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/what-a-user-layer-may-change.md#ulc-3)).
+For a view, that is its columns, their order and its filter. An AI agent that acts for a person changes the screen the
+same way. Nothing is generated or deployed.
 
 Open: the view a person selected for an entity. The kernel's list doesn't hold it, so it goes into a user layer once the
 kernel allows it. Until then the frontend keeps it as Unified Interface does (FU02, FU04).
@@ -46,11 +46,11 @@ code resolves none ([FRN-3](renderers.md#frn-3)).
 | Back end | Where the kernel resolves them | Where they are stored |
 |---|---|---|
 | The backend | In the backend, which serves the effective metadata for each [resolution context](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#resolution-context) | In the backend |
-| Dataverse | In the browser, behind the metadata provider ([FDP-3](../data/data-providers.md#fdp-3)) | Open |
+| Dataverse | In the browser, behind the metadata provider ([FMP-2](../data/metadata-provider.md#fmp-2)) | Open |
 
 On Dataverse, a user layer shows only in a host of this repository. Unified Interface shows the view as deployed. A
 metadata snapshot holds no user layers
-([MS-7](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-snapshots.md#ms-7)).
+([MS-7](https://github.com/TALXIS/metadata/blob/master/docs/design/formats/metadata-snapshots.md#ms-7)).
 
 Open: where Dataverse stores user layers. The direction is a configured component type for each of user-defined
 attributes, forms and sitemaps. They come first in TALXIS's own solutions, later as well-known component types of the
@@ -71,7 +71,7 @@ Open: who edits the user layer of a team, and who sets the team's priority
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FU01 | A change to the columns, filter, sort or column widths of a view on a grid page stays unsaved. Switching the view or leaving the page reverts it. To keep it, the person saves a new personal view, or overwrites a view they may write | Documentation: [save your view](https://learn.microsoft.com/power-apps/user/grid-filters-advanced#save-your-view) |
 | FU02 | A person can set a view as their default for an entity, in every app module of the environment, and reset it to the default the administrator set | Documentation: [change the default view](https://learn.microsoft.com/power-apps/user/grid-filters-advanced#change-the-default-view) |
@@ -89,8 +89,10 @@ Open: who edits the user layer of a team, and who sets the team's priority
 ## Related
 
 - [Kernel: user layers](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md): the design,
-  what a user layer may change, variants, and how user layers stack
+  variants, and how user layers stack
+- [Kernel: what a user layer may change](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/what-a-user-layer-may-change.md):
+  forms, views, navigation and commands
 - [Kernel: effective metadata](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/effective-metadata.md):
   resolution contexts
 - [Renderers](renderers.md): where the kernel's result reaches the screen
-- [Composite definitions](composite-definitions.md): the user layer as a carrier
+- [Where composite definitions are stored](where-composite-definitions-are-stored.md): the user layer as a carrier

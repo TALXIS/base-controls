@@ -40,7 +40,7 @@ A renderer never reads XML. The
 [metadata provider](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-provider) gives it
 each form, view and sitemap as the kernel parsed and resolved them, solution layers and [user layers](user-layers.md)
 included. Where that happens in the browser, the kernel runs behind the metadata provider
-([FDP-3](../data/data-providers.md#fdp-3)). The renderer maps the result into the typed
+([FMP-2](../data/metadata-provider.md#fmp-2)). The renderer maps the result into the typed
 [composite definition](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#composite-definition)
 that its composite takes.
 
@@ -62,7 +62,7 @@ that its composite takes.
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#evidence) |
+| Id | Behavior | [Evidence](https://github.com/TALXIS/metadata/blob/master/docs/contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | FR01 | A form cell holds a `<control>` XML element with the XML attributes `id` and `classid`, and `<parameters>` that configure the control, such as the views of a subgrid | Documentation: [FormXML of dashboards](https://learn.microsoft.com/power-apps/developer/model-driven-apps/understand-dashboards-dashboard-components-formxml#formxml-elements-supported-for-dashboards), [Form XML schema](https://learn.microsoft.com/power-apps/developer/model-driven-apps/form-xml-schema) |
 | FR02 | A form binds a code component to an attribute for each client: web, phone or tablet. Each property of the code component gets a static value or an attribute | Documentation: [add code components to a column](https://learn.microsoft.com/power-apps/developer/component-framework/add-custom-controls-to-a-field-or-entity) |
@@ -90,7 +90,7 @@ that its composite takes.
 - [Declarations](declarations.md): why the frontend renders declarations before code
 - [Composite definitions](composite-definitions.md): what a renderer hands a composite
 - [Pages and navigation](pages-and-navigation.md): the pages renderers fill
-- [Data providers](../data/data-providers.md): the kernel in the browser, behind the metadata provider
-- [Host services](../hosting/host-services.md): the control loader and the metadata provider
-- [Kernel: metadata snapshots](https://github.com/TALXIS/metadata/blob/master/docs/design/loading-and-saving/metadata-snapshots.md):
+- [Metadata provider](../data/metadata-provider.md): the kernel in the browser, behind the metadata provider
+- [Host services](../hosts/host-services.md): the control loader and the metadata provider
+- [Kernel: metadata snapshots](https://github.com/TALXIS/metadata/blob/master/docs/design/formats/metadata-snapshots.md):
   how the kernel reads metadata in the browser

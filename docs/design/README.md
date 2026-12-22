@@ -1,10 +1,10 @@
 # Frontend design documents
 
 The frontend's design documents describe where the frontend will end up. The code converges on them, and a review of
-every pull request checks the change against their rules ([Review](review.md)).
+every pull request checks the change against their rules ([Review questions](review-questions.md)).
 
 The documents are written as the kernel's
-[Writing documents](https://github.com/TALXIS/metadata/blob/master/docs/platform/writing-documents.md#topic-headings)
+[Writing documents](https://github.com/TALXIS/metadata/blob/master/docs/contributing/README.md#writing-documents)
 says: each topic answers one question under its topic headings. Each rule has an anchor that a review comment cites,
 such as [FPR-1](principles.md#fpr-1).
 
@@ -19,8 +19,8 @@ in them is corrected in a pull request of its own.
 |---|---|
 | [Purpose](purpose.md) | What the frontend is for, who uses it, and what it leaves to other repositories |
 | [Principles](principles.md) | The stances that decide a design question anywhere in the frontend |
-| [Review](review.md) | How a reviewer checks a frontend pull request against these documents |
-| [Platform overview](https://github.com/TALXIS/metadata/blob/master/docs/platform/overview.md) | Every TALXIS repository and what it owns; the glossary, contributing and reviewing pages beside it hold for all of them |
+| [Review questions](review-questions.md) | How a reviewer checks a frontend pull request against these documents |
+| [TALXIS repositories](https://github.com/TALXIS/metadata/blob/master/docs/platform/repositories.md) | Every TALXIS repository and what it owns; the glossary beside it and the contributing pages hold for all of them |
 | [Using the controls](../../README.md) | How to use the published npm package |
 
 ## How the parts fit
@@ -29,60 +29,79 @@ Metadata becomes a screen in steps:
 
 | Step | Done by |
 |---|---|
-| 1. Records and metadata come from Dataverse, the backend or a metadata snapshot | [Data providers](data/data-providers.md) |
+| 1. Records and metadata come from Dataverse, the backend or a metadata snapshot | [Data providers](data/data-providers.md), [Metadata provider](data/metadata-provider.md) |
 | 2. The kernel parses and resolves each declaration behind the metadata provider, and a renderer maps it into the composite definition of its composite | [Renderers](rendering/renderers.md) |
-| 3. Composites draw UI components with the tokens of the theme | [Composite definitions](rendering/composite-definitions.md), [Design system](look/design-system.md) |
+| 3. Composites draw UI components with the tokens of the theme | [Composite definitions](rendering/composite-definitions.md), [Tokens and themes](design-system/tokens-and-themes.md) |
 | 4. Pages and the shell put composites on the screen and let a person move between them | [Pages and navigation](rendering/pages-and-navigation.md) |
-| 5. The host gives every UI component data, metadata, navigation, settings and the theme | [Host services](hosting/host-services.md), [Hosts](hosting/hosts.md) |
+| 5. The host gives every UI component data, metadata, navigation, settings and the theme | [Host services](hosts/host-services.md), [Hosts](hosts/hosts.md) |
 
 ## Rendering
 
-| Topic | Covers |
+How metadata becomes a screen.
+
+| Page | Holds |
 |---|---|
-| [Declarations](rendering/declarations.md) | What a declaration is, such as a form in FormXml or a view as a saved query, and why it comes before code |
+| [Declarations](rendering/declarations.md) | What a declaration is, such as a form in FormXml, and why it comes before code |
 | [Renderers](rendering/renderers.md) | How each kind of declaration becomes UI components, the same way in every host |
-| [Composite definitions](rendering/composite-definitions.md) | The data that configures a composite, such as a list, a map or a task plan, and which carrier holds it |
+| [Composite definitions](rendering/composite-definitions.md) | The data that configures a composite, such as a list, a map or a task plan |
+| [Where composite definitions are stored](rendering/where-composite-definitions-are-stored.md) | Where a composite definition is kept, by who changes it |
 | [Pages and navigation](rendering/pages-and-navigation.md) | Pages, page inputs and the shell, and how a person moves between pages |
-| [User layers](rendering/user-layers.md) | Where a person makes, switches off and removes changes to a screen for themselves, and how user layers apply on Dataverse |
+| [User layers](rendering/user-layers.md) | Where a person makes, switches off and removes changes to a screen for themselves |
+| [Screens for AI agents and tests](rendering/screens-for-ai-agents-and-tests.md) | A screen as data, automation names from the metadata, and declarations in a conversation |
 
 ## Hosting
 
-| Topic | Covers |
+Where a UI component runs, and what it gets there.
+
+| Page | Holds |
 |---|---|
-| [Hosts](hosting/hosts.md) | Where a UI component runs: Unified Interface, the TALXIS host, the local host and code apps, and the test harness |
-| [Unified Interface](hosting/unified-interface.md) | What a control of the frontend can replace in Unified Interface, and how |
-| [Host services](hosting/host-services.md) | What a host gives a UI component, and the code component context and the Client API made from it |
-
-## Extending
-
-| Topic | Covers |
-|---|---|
-| [Extension levels](extending/extension-levels.md) | The six levels of extension, from metadata to a code app, and the strict mode and the free mode of a composite |
-| [Guardrails](extending/guardrails.md) | The lint rules that ship in the npm package, their suppressions, and the report of a workload's levels of extension |
-
-## Look
-
-| Topic | Covers |
-|---|---|
-| [Design system](look/design-system.md) | How the frontend draws: Fluent UI, tokens, themes, regions, density, texts and accessibility |
+| [Hosts](hosts/hosts.md) | Unified Interface, the TALXIS host, the local host, code apps and the test harness |
+| [Unified Interface](hosts/unified-interface.md) | What a control of the frontend can replace in Unified Interface, and how |
+| [Power Apps code apps](hosts/power-apps-code-apps.md) | The frontend in a code app that Power Apps hosts |
+| [Host services](hosts/host-services.md) | What every host gives a UI component |
+| [Code component context and Client API](hosts/code-component-context-and-client-api.md) | Dataverse's own contracts for controls and scripts, built from the host services |
+| [Reloading a changed control](hosts/reloading-a-changed-control.md) | How a rebuilt control replaces the old one on a running screen |
 
 ## Data
 
-| Topic | Covers |
-|---|---|
-| [Data providers](data/data-providers.md) | Where records and metadata come from: Dataverse, the backend, a metadata snapshot, a connector gateway, or sample records for stories and tests. How metadata and the resolution context reach the kernel in the browser |
+Where records and metadata come from.
 
-## Channels
-
-| Topic | Covers |
+| Page | Holds |
 |---|---|
-| [Logic on a screen](channels/logic-on-a-screen.md) | Form logic that runs while a person edits, and which rules belong to the back end |
-| [Other channels](channels/other-channels.md) | A screen as data for AI agents and tests, automation names from the metadata, and declarations in a conversation |
+| [Data providers](data/data-providers.md) | Records from Dataverse, the backend, a connector gateway or samples |
+| [Metadata provider](data/metadata-provider.md) | Metadata, resolved by the kernel in the browser |
+| [Resolution context](data/resolution-context.md) | For whom the metadata is resolved: app module, user, teams and security roles |
+| [Following metadata changes](data/following-metadata-changes.md) | How a running screen shows a change of metadata without a reload |
+
+## Extending
+
+How a workload adds to what the frontend draws.
+
+| Page | Holds |
+|---|---|
+| [Extension levels](extending/extension-levels.md) | The six levels, from metadata to a code app, and the strict and the free mode of a composite |
+| [Where logic belongs](extending/where-logic-belongs.md) | Which logic runs on a screen, and which belongs to the back end |
+| [Lint rules](extending/lint-rules.md) | What is checked in code that uses the frontend, and how an exception is reported |
+| [Guidance for agents](extending/guidance-for-agents.md) | The instructions for coding agents that ship in the npm package |
+
+## Design system
+
+How the frontend looks.
+
+| Page | Holds |
+|---|---|
+| [Tokens and themes](design-system/tokens-and-themes.md) | Colors, sizes and density, and what a customer may change |
+| [Fluent UI generations](design-system/fluent-ui-generations.md) | Which generation of Fluent UI a control uses |
+| [Accessibility and languages](design-system/accessibility-and-languages.md) | Keyboard, contrast, screen readers, regions and texts |
 
 ## Structure
 
-| Topic | Covers |
+How the code is organized and shipped.
+
+| Page | Holds |
 |---|---|
-| [npm package](structure/npm-package.md) | How the frontend ships: one npm package, its entry points and tiers, its public API and its package versions |
-| [Testing](structure/testing.md) | The kinds of test and what each proves, from unit tests to scenarios in every host |
-| [Performance](structure/performance.md) | The budgets a screen meets: a change of metadata, the first render of a page, the size of the root entry point |
+| [npm package](structure/npm-package.md) | One npm package: its licenses, peer dependencies and package versions |
+| [Tiers](structure/tiers.md) | What each part of the code may know |
+| [Entry points](structure/entry-points.md) | The paths a workload imports from, and the public API |
+| [Testing](structure/testing.md) | The kinds of test and what each proves |
+| [Performance](structure/performance.md) | The budgets a screen meets |
