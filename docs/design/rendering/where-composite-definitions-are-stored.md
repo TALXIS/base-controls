@@ -9,15 +9,15 @@ composite definition decides its carrier.
 ## Example
 
 In the [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), support engineers
-see open tickets on a map and plan escalations on a task plan:
+see open tickets on a map and on a gantt:
 
 | Composite definition | Who changes it | Carrier |
 |---|---|---|
 | The main form of tickets | Developers, through deployments | The form, a component instance of Dataverse |
 | The switches of the grid in the subgrid of related tickets | Developers, through deployments | Parameters of the control binding |
 | The map of open tickets: the attributes that hold a position, and the map service | Developers, through deployments | Parameters of the control binding |
-| The escalation plan, a task plan the team ships | Developers, through deployments | A component instance of a configured component type |
-| The task plan a support manager sets up for one project | The support manager, at runtime | Records of an entity |
+| The gantt of tickets, which several pages show: its columns, and the attributes where a bar starts and ends | Developers, through deployments | A component instance of a configured component type |
+| The gantt a support manager sets up for one project | The support manager, at runtime | Records of an entity |
 | One support engineer's order of columns in "Active tickets" | That support engineer | A [user layer](user-layers.md) |
 
 ## How it works
@@ -54,7 +54,7 @@ composite has its own. Dataverse makes each solution-aware entity a component ty
 
 ## Acceptance
 
-- A task plan that a support manager sets up at runtime is a record and needs no deployment
+- A gantt that a support manager sets up at runtime is a record and needs no deployment
 - The map of open tickets joins the support desk as a control binding with its parameters, with no code
 - The list "Active tickets" takes its query and layout from the saved query
 

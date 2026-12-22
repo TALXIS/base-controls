@@ -54,7 +54,7 @@ The frontend keeps Dataverse's declarations: FormXml, saved queries, sitemaps. E
 and validation, layering and deployment exist for them. Unified Interface renders them, so a workload adopts the
 frontend one control at a time and can leave the same way.
 
-What Dataverse doesn't declare, such as a task plan, gets a [composite definition](composite-definitions.md).
+What Dataverse doesn't declare, such as a gantt, gets a [composite definition](composite-definitions.md).
 
 ## Rules
 

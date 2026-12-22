@@ -43,7 +43,7 @@ How metadata becomes a screen.
 |---|---|
 | [Declarations](rendering/declarations.md) | What a declaration is, such as a form in FormXml, and why it comes before code |
 | [Renderers](rendering/renderers.md) | How each kind of declaration becomes UI components, the same way in every host |
-| [Composite definitions](rendering/composite-definitions.md) | The data that configures a composite, such as a list, a map or a task plan |
+| [Composite definitions](rendering/composite-definitions.md) | The data that configures a composite, such as a list, a map or a gantt |
 | [Where composite definitions are stored](rendering/where-composite-definitions-are-stored.md) | Where a composite definition is kept, by who changes it |
 | [Pages and navigation](rendering/pages-and-navigation.md) | Pages, page inputs and the shell, and how a person moves between pages |
 | [User layers](rendering/user-layers.md) | Where a person makes, switches off and removes changes to a screen for themselves |

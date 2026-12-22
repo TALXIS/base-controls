@@ -3,7 +3,7 @@
 A [composite definition](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#composite-definition)
 is the data that configures a
 [composite](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#composite), such as a form, a list,
-a map or a task plan. Each composite publishes its JSON schema. Who changes a composite definition decides
+a map or a gantt. Each composite publishes its JSON schema. Who changes a composite definition decides
 [where it is stored](where-composite-definitions-are-stored.md).
 
 ## How it works
@@ -33,7 +33,7 @@ schema, and workloads declare it from then on. Composition stays for what isn't 
 | Form | Tabs, form columns, sections, fields, events | The form, a component instance of Dataverse |
 | List | Views with their dataset columns, grouping and data source; switches; modules with their parameters | The saved query for query and layout. The rest by who changes it |
 | Grid | Switches, sizes, modules | Parameters of the control binding |
-| Task plan with its chart | Its grid columns and settings | By who changes it |
+| Gantt with its grid | Its grid columns and settings, such as the attributes where a bar starts and ends | By who changes it |
 | Map | The attributes that hold a position, the map service | Parameters of the control binding |
 | Command bar | Commands and their rules | The commands as Dataverse declares them |
 
