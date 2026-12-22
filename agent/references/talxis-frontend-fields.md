@@ -278,6 +278,8 @@ export const ValueEditor = (props: { column: IColumn; value: any; onChange: (val
 ## Pitfalls
 
 - **Money starts empty** without `value.formatted`. And `formatCurrency(null)` is *$0.00*, which then becomes the value: pass `undefined` for no value.
+- **An edited amount changes when its field unmounts**: the `Currency` field reports what it shows once more, so 1234.567 becomes 1234.57 and an amount in euros the text `'€1,234.57'`. Take the value on save, not after the field is gone, and ignore a value that is not a number.
+- **A message under a multi-line text is cut off** in `Form.Section`. Show it beside the field.
 - **A duration typed by hand** is reported when the focus leaves the whole field, also past its arrow button.
 - **`Precision` rounds what is shown, not the value.** Typing 2.456 with two places shows 2.46 and reports 2.456.
 - **A new-record menu of a lookup with several targets** has a heading that is not translated. Turn `IsInlineNewEnabled` off or give one target.

@@ -164,7 +164,7 @@ const LocalizedApp = (props: { children: React.ReactNode }) => {
 }
 ```
 
-The `key` mounts the controls again: a drawn grid keeps the texts and formats of its cells and headers. A provider keeps the culture the page started with, so pass it `formatting: usePcfContext().formatting`. Unsaved edits are lost with it. The messages of the built-in checks keep the language they first showed in until the page is loaded again.
+The `key` mounts the controls again: a drawn grid keeps the texts and formats of its cells and headers. A provider keeps the culture the page started with, so pass it `formatting: usePcfContext().formatting`. Unsaved edits are lost with it, so save them first. The messages of the built-in checks keep the language they first showed in until the page is loaded again.
 
 To show one part of a page in another language, wrap it in a `LabelsProvider` with the labels and a `PcfContextProvider` with the `userSettings`. That context is a stand-in of its own: in a PCF, dialogs and navigation inside it no longer reach the host.
 
