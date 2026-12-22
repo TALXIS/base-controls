@@ -38,6 +38,7 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 | `grid/gridSandboxDeclarations.ts`, `gridSandboxScope.ts` | What example code may import, and its typings in the editor. |
 | `isolated-frame/sandboxFrame.tsx`, `frameEntry.ts` | How an example runs inside an isolated frame. |
 | `ai/` | The assistant: settings, client, prompt and panel. |
+| `form/xrm-form/builder-page/` | The Form builder page, a tool and not a guide. |
 | `storybook/.storybook/preview.tsx` | The `App` wrapper around every story, and `storySort`. |
 | `stories/` | Old development stories, out of the sidebar. Leave them alone. |
 
@@ -136,6 +137,8 @@ step. Steps are `{ say, do, target, text, by, hold, pause }`, typed in `grid/dem
 - Actions: `click`, `doubleClick`, `hover`, `type` (replaces the focused input's text), `press` (a key with
   modifiers, such as `Control+C` or `Shift+ArrowDown`), `drag` (by `{ x, y }` pixels, with `hold: 'Alt'` to keep Alt down) and `show`.
 - Dates in example data are relative to today, so a target worked out from a date works on any day.
+- A date-only column has `metadata: { Behavior: DateTimeBehavior.DateOnly }`, or it shows a day early west of Greenwich.
+- `isPrimary` draws a link: set it only when a click opens something.
 
 ### What the player cannot do
 
