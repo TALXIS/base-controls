@@ -1,3 +1,5 @@
+import { installXrm } from '@talxis/frontend'
+
 export interface IRecordReference {
     entityType: string
     id: string
@@ -13,15 +15,13 @@ const CUSTOMERS: IRecordReference[] = [
     { entityType: 'contact', id: 'c-3003', name: 'Lidia Holloway' },
 ]
 
-const TABLES: Record<string, object> = {
+export const TABLES: Record<string, { LogicalName: string, DisplayName: string, PrimaryIdAttribute: string, PrimaryNameAttribute: string }> = {
     account: { LogicalName: 'account', DisplayName: 'Company', PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' },
     contact: { LogicalName: 'contact', DisplayName: 'Person', PrimaryIdAttribute: 'contactid', PrimaryNameAttribute: 'fullname' },
 }
 
 //outside Dataverse the lookup reads its tables' names from Xrm
-export const describeTables = () => {
-    Object.assign(window.Xrm.Utility, { getEntityMetadata: async (entityName: string) => TABLES[entityName] })
-}
+Object.assign(installXrm().Utility, { getEntityMetadata: async (entityName: string) => TABLES[entityName] })
 
 export const searchCustomers = async (entityNames: string[], query: string) => CUSTOMERS
     .filter(record => entityNames.includes(record.entityType) && (record.name ?? '').toLowerCase().includes(query.toLowerCase()))

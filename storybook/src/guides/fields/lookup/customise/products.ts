@@ -1,3 +1,5 @@
+import { installXrm } from '@talxis/frontend'
+
 export interface IRecordReference {
     entityType: string
     id: string
@@ -21,11 +23,9 @@ export const PRODUCTS: IProduct[] = [
 ]
 
 //outside Dataverse the lookup reads its tables' names from Xrm
-export const describeTables = () => {
-    Object.assign(window.Xrm.Utility, {
-        getEntityMetadata: async () => ({ LogicalName: 'product', DisplayName: 'Product', PrimaryIdAttribute: 'productid', PrimaryNameAttribute: 'name' }),
-    })
-}
+Object.assign(installXrm().Utility, {
+    getEntityMetadata: async () => ({ LogicalName: 'product', DisplayName: 'Product', PrimaryIdAttribute: 'productid', PrimaryNameAttribute: 'name' }),
+})
 
 export const searchProducts = async (entityNames: string[], query: string) => PRODUCTS
     .filter(product => product.name.toLowerCase().includes(query.toLowerCase()))

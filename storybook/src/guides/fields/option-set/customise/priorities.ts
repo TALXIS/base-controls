@@ -5,9 +5,9 @@ export const PRIORITIES = [
     { Value: 4, Label: 'Urgent', Color: '' },
 ]
 
-export const PRIORITY_ICONS: Record<string, { iconName: string, color: string }> = {
-    1: { iconName: 'SortDown', color: '#8a8886' },
-    2: { iconName: 'CircleRing', color: '#0078d4' },
-    3: { iconName: 'SortUp', color: '#ca5010' },
-    4: { iconName: 'Warning', color: '#d13438' },
+export const PRIORITY_DETAILS: Record<string, { iconName: string, color: 'bodyText' | 'errorText', answerWithin: string }> = {
+    1: { iconName: 'SortDown', color: 'bodyText', answerWithin: '3 days' },
+    2: { iconName: 'CircleRing', color: 'bodyText', answerWithin: '1 day' },
+    3: { iconName: 'SortUp', color: 'errorText', answerWithin: '4 hours' },
+    4: { iconName: 'Warning', color: 'errorText', answerWithin: '30 minutes' },
 }

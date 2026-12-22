@@ -1,4 +1,15 @@
+import dayjs from 'dayjs'
 import type { IGuideDefinition } from '../../guide'
+
+const FIRST_OF_APRIL = dayjs().add(1, 'year').month(3).date(1)
+//the example ends a week before it starts, in the next month
+const LATER_END = dayjs().add(1, 'month').startOf('month').date(25)
+
+//both days are in this week, so the calendar shows them whatever the date
+const MONDAY = dayjs().day(1)
+const FREE_EVENING = dayjs().day() === 1 ? dayjs().add(1, 'day') : dayjs()
+
+const getDayTarget = (day: dayjs.Dayjs) => `.ms-Callout button[aria-label="${day.format('D, MMMM, YYYY')}"]`
 
 export const guide: IGuideDefinition = {
     group: 'Fields',
@@ -15,11 +26,11 @@ export const guide: IGuideDefinition = {
             example: 'date',
             demo: {
                 steps: [
-                    { say: 'The London manager types 1/4/2026: the first of April.', do: 'click', target: '[data-id="cell-en-GB"] input', pause: 300 },
-                    { say: 'The London manager types 1/4/2026: the first of April.', do: 'press', text: 'Escape', pause: 200 },
-                    { say: 'The London manager types 1/4/2026: the first of April.', do: 'type', text: '1/4/2026', pause: 600 },
-                    { say: 'New York reads 4/1/2026 and Prague 1. 4. 2026: the same day.', do: 'click', target: '[data-id="cell-cs-CZ"] input', pause: 200 },
-                    { say: 'New York reads 4/1/2026 and Prague 1. 4. 2026: the same day.', do: 'press', text: 'Escape', pause: 3000 },
+                    { say: `The opening moves. London types ${FIRST_OF_APRIL.format('D/M/YYYY')}: the first of April.`, do: 'click', target: '[data-id="cell-en-GB"] input', pause: 300 },
+                    { say: `The opening moves. London types ${FIRST_OF_APRIL.format('D/M/YYYY')}: the first of April.`, do: 'press', text: 'Escape', pause: 200 },
+                    { say: `The opening moves. London types ${FIRST_OF_APRIL.format('D/M/YYYY')}: the first of April.`, do: 'type', text: FIRST_OF_APRIL.format('D/M/YYYY'), pause: 600 },
+                    { say: 'New York reads 4/1, not 1/4, and Prague 1. 4.: nobody opens in January.', do: 'click', target: '[data-id="cell-cs-CZ"] input', pause: 200 },
+                    { say: 'New York reads 4/1, not 1/4, and Prague 1. 4.: nobody opens in January.', do: 'press', text: 'Escape', pause: 3200 },
                 ],
             },
             suggestions: ['Add a manager in Berlin', 'Start with no date'],
@@ -29,75 +40,44 @@ export const guide: IGuideDefinition = {
             text: 'The calendar asks for a time as well, and the input shows both.',
             example: 'date-time',
             demo: {
-                highlights: [{ target: '[data-id="cell-starts"] .ms-Button [data-icon-name="Calendar"]', label: 'Calendar with a time' }],
                 steps: [
                     { say: 'The kick-off moves to the afternoon of the 18th. Open the calendar.', do: 'click', target: '[data-id="cell-starts"] .ms-Button [data-icon-name="Calendar"]', pause: 1000 },
-                    { say: 'Pick the 18th: the time stays at 9:30 for now.', do: 'click', target: 'text:18', pause: 1500 },
+                    { say: 'Pick the 18th.', do: 'click', target: 'text:18', pause: 1000 },
                     { say: 'Type the new time under the days.', do: 'click', target: '.ms-Callout .ms-ComboBox input', pause: 300 },
                     { say: 'Type the new time under the days.', do: 'type', text: '2:00 PM', pause: 400 },
                     { say: 'Type the new time under the days.', do: 'press', text: 'Enter', pause: 600 },
-                    { say: 'Close the calendar: one value, the 18th at 2:00 PM.', do: 'press', text: 'Escape', pause: 2500 },
+                    { say: 'Close the calendar: the 18th at 2:00 PM, and it ends at 4:00 PM.', do: 'press', text: 'Escape', pause: 2800 },
                 ],
             },
-            suggestions: ['Write the time as 9:30 AM in the card'],
+            suggestions: ['Show how many days are left until the kick-off'],
         },
         {
-            title: 'Days you rule out',
-            text: 'Week days and dates you rule out are greyed out in the calendar.',
-            example: 'restricted',
+            title: 'Only the days you allow',
+            text: 'Set a first and a last day, and rule out week days and dates.',
+            example: 'allowed-days',
             demo: {
-                highlights: [{ target: '[data-id="cell-delivery"] .ms-Button [data-icon-name="Calendar"]', label: 'Weekends and holidays off' }],
                 steps: [
-                    { say: 'The flour arrives after Easter. Open the calendar.', do: 'click', target: '[data-id="cell-delivery"] .ms-Button [data-icon-name="Calendar"]', pause: 1600 },
-                    { say: 'Easter Monday is a bank holiday: click it, and nothing happens.', do: 'click', target: 'text:6', pause: 1600 },
-                    { say: 'Tuesday the 7th is a working day: it is taken.', do: 'click', target: 'text:7', pause: 2500 },
+                    { say: 'The restaurant takes bookings two weeks ahead and closes on Mondays.', do: 'click', target: '[data-id="cell-evening"] .ms-Button [data-icon-name="Calendar"]', pause: 2200 },
+                    { say: 'Mondays are grey: click one, and nothing happens.', do: 'click', target: getDayTarget(MONDAY), pause: 1600 },
+                    { say: 'Pick the first free evening: the table is booked.', do: 'click', target: getDayTarget(FREE_EVENING), pause: 2500 },
                 ],
             },
-            suggestions: ['Also block Fridays', 'Add 25 December as a holiday'],
+            suggestions: ['Take bookings 30 days ahead', 'Close on Sundays as well', 'Start the week on Monday with `firstDayOfWeek`'],
         },
         {
-            title: 'Validation messages',
-            text: 'Check the date your way, such as an end after the start, and show your message.',
+            title: 'Dates that must fit together',
+            text: 'Check one date against another, and the field shows your message.',
             example: 'validation',
             demo: {
                 steps: [
-                    { say: 'It ends before it starts, so your rule refuses it. Type a later end.', do: 'click', target: '[data-id="cell-end"] input', pause: 300 },
-                    { say: 'It ends before it starts, so your rule refuses it. Type a later end.', do: 'press', text: 'Escape', pause: 200 },
-                    { say: 'It ends before it starts, so your rule refuses it. Type a later end.', do: 'type', text: '3/20/2026', pause: 400 },
-                    { say: 'Leave the field: the message goes and the length shows.', do: 'click', target: '[data-id="cell-start"] input', pause: 200 },
-                    { say: 'Leave the field: the message goes and the length shows.', do: 'press', text: 'Escape', pause: 2500 },
+                    { say: 'The work ends before it starts, so your rule refuses it. Type a later end.', do: 'click', target: '[data-id="cell-end"] input', pause: 300 },
+                    { say: 'The work ends before it starts, so your rule refuses it. Type a later end.', do: 'press', text: 'Escape', pause: 200 },
+                    { say: 'The work ends before it starts, so your rule refuses it. Type a later end.', do: 'type', text: LATER_END.format('M/D/YYYY'), pause: 400 },
+                    { say: 'Leave the field: the message goes, and the work takes 14 days.', do: 'click', target: '[data-id="cell-start"] input', pause: 200 },
+                    { say: 'Leave the field: the message goes, and the work takes 14 days.', do: 'press', text: 'Escape', pause: 2500 },
                 ],
             },
-            suggestions: ['Make the phase at most 30 days', 'Refuse a start in the past'],
-        },
-        {
-            title: 'Read only',
-            text: 'A read-only date drops its calendar button and keeps the user\'s format.',
-            example: 'read-only',
-            demo: {
-                steps: [
-                    { say: 'Order 1042 is dispatched, so its delivery date is locked: no calendar button.', do: 'show', target: '[data-id="cell-delivery"] input', pause: 1800 },
-                    { say: 'The customer will be away on the 5th. Undo the dispatch: the button is back.', do: 'click', target: '[data-id="cell-dispatched"] button', pause: 1200 },
-                    { say: 'Open the calendar and move the delivery to the 6th.', do: 'click', target: '[data-id="cell-delivery"] .ms-Button [data-icon-name="Calendar"]', pause: 1200 },
-                    { say: 'Open the calendar and move the delivery to the 6th.', do: 'click', target: 'text:6', pause: 1200 },
-                    { say: 'Dispatch it again: locked on the 6th, still in the user\'s format.', do: 'click', target: '[data-id="cell-dispatched"] button', pause: 2400 },
-                ],
-            },
-            suggestions: ['Lock the delivery date once it has passed'],
-        },
-        {
-            title: 'A booking window',
-            text: 'Change the date picker the field draws: here only the next 14 days can be picked.',
-            example: 'customise',
-            demo: {
-                highlights: [{ target: '[data-id="cell-date"] .ms-Button [data-icon-name="Calendar"]', label: 'Only the next 14 days' }],
-                steps: [
-                    { say: 'Book a table for four. The calendar offers only the next 14 days.', do: 'click', target: '[data-id="cell-date"] .ms-Button [data-icon-name="Calendar"]', pause: 1800 },
-                    { say: 'A greyed-out day is outside the window: click one, and nothing happens.', do: 'click', target: '.ms-Callout button[class*=dayButton][disabled]', pause: 1600 },
-                    { say: 'Tonight is free: pick today, and the calendar closes on it.', do: 'click', target: '.ms-Callout .ms-CalendarDay-dayIsToday', pause: 2500 },
-                ],
-            },
-            suggestions: ['Make the window 30 days', 'Start the week on Monday with `firstDayOfWeek`'],
+            suggestions: ['Allow at most 30 days', 'Refuse a start in the past'],
         },
     ],
 }

@@ -1,3 +1,5 @@
+import { installXrm } from '@talxis/frontend'
+
 export interface ISupplier {
     entityType: string
     id: string
@@ -13,11 +15,9 @@ export const SUPPLIERS: ISupplier[] = [
 ]
 
 //outside Dataverse the lookup reads its tables' names from Xrm
-export const describeTables = () => {
-    Object.assign(window.Xrm.Utility, {
-        getEntityMetadata: async () => ({ LogicalName: 'account', DisplayName: 'Supplier', PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' }),
-    })
-}
+Object.assign(installXrm().Utility, {
+    getEntityMetadata: async () => ({ LogicalName: 'account', DisplayName: 'Supplier', PrimaryIdAttribute: 'accountid', PrimaryNameAttribute: 'name' }),
+})
 
 export const searchSuppliers = async (entityNames: string[], query: string) => SUPPLIERS
     .filter(supplier => (supplier.name ?? '').toLowerCase().includes(query.toLowerCase()))

@@ -1,5 +1,5 @@
 import React from 'react'
-import { DefaultButton, Dialog, DialogFooter, PrimaryButton, TextField } from '@fluentui/react'
+import { DefaultButton, Dialog, DialogFooter, PrimaryButton, Text, TextField } from '@fluentui/react'
 import { ISupplier } from './suppliers'
 
 export interface ISupplierDialogProps {
@@ -14,8 +14,8 @@ export const SupplierDialog = (props: ISupplierDialogProps) => {
     const { supplier } = props
     return <Dialog hidden={false} onDismiss={props.onClose} dialogContentProps={{
         title: supplier ? supplier.name : 'New supplier',
-        subText: supplier ? `${supplier.category} · approved supplier` : 'Your own form opens in place of the Dataverse one.',
     }}>
+        {supplier && <Text>{supplier.category}, approved supplier</Text>}
         {!supplier && <TextField label='Name' value={name} onChange={(event, text) => setName(text ?? '')} autoFocus />}
         <DialogFooter>
             {!supplier && <PrimaryButton text='Save' disabled={!name} onClick={() => props.onSave(name)} />}

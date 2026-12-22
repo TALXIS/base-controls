@@ -1,7 +1,6 @@
 import React from 'react'
-import { Stack } from '@fluentui/react'
-import { Form, Lookup, usePcfContext } from '@talxis/frontend'
-import { describeTables, ISupplier, searchSuppliers, SUPPLIERS } from './suppliers'
+import { Form, Lookup, TextField, usePcfContext } from '@talxis/frontend'
+import { ISupplier, searchSuppliers, SUPPLIERS } from './suppliers'
 import { SupplierDialog } from './SupplierDialog'
 
 interface IOpenForm {
@@ -11,7 +10,7 @@ interface IOpenForm {
 
 const GridExample = () => {
     const context = usePcfContext()
-    describeTables()
+    const [subject, setSubject] = React.useState<string | null>('Office fit-out, Prague')
     const [suppliers, setSuppliers] = React.useState<ISupplier[]>(SUPPLIERS.slice(0, 2))
     const [form, setForm] = React.useState<IOpenForm>()
     const navigation = {
@@ -30,9 +29,15 @@ const GridExample = () => {
         SUPPLIERS.push(supplier)
         close([supplier])
     }
-    return <Stack styles={{ root: { maxWidth: 480 } }}>
-        <Form.Ui.Section label='Tender: office fit-out'>
-            <Form.Ui.Cell label='Invited suppliers'>
+    return <>
+        <Form.Ui.Section label='Tender' cellLabelPosition='Top' layout={{ lg: 3 }}>
+            <Form.Ui.Cell id='subject' label='Subject'>
+                <TextField
+                    context={context}
+                    parameters={{ value: { raw: subject } }}
+                    onNotifyOutputChanged={outputs => setSubject(outputs.value || null)} />
+            </Form.Ui.Cell>
+            <Form.Ui.Cell id='suppliers' label='Invited suppliers' colspan={2}>
                 <Lookup
                     context={{ ...context, navigation }}
                     parameters={{
@@ -44,5 +49,5 @@ const GridExample = () => {
             </Form.Ui.Cell>
         </Form.Ui.Section>
         {form && <SupplierDialog supplier={form.supplier} onSave={create} onClose={() => close()} />}
-    </Stack>
+    </>
 }
