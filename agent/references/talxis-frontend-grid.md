@@ -264,7 +264,7 @@ The row and cell hooks are in `talxis-frontend-grid-customize.md`, "Lock rows an
 
 A record opens when the user clicks a value in the `isPrimary` column, which is drawn as a link, or double-clicks a row in a grid **without** the editing module. A lookup value is a link to the record it points to; e-mail, phone, URL and file values are links too.
 
-- In Dataverse (`FetchXmlDataProvider`) the record's form opens. `MemoryDataProvider` opens nothing: handle it yourself, or leave `isPrimary` out and set `enableNavigation={false}`, so that no link leads nowhere.
+- In Dataverse (`FetchXmlDataProvider`) the record's form opens. `MemoryDataProvider` opens nothing: handle it yourself, or leave `isPrimary` out, so that no link leads nowhere. `enableNavigation={false}` also turns the links of e-mails, phones and lookups into text.
 - Your own page or panel: add an `openRecord` hook and set `isHandled`.
 
 ```tsx

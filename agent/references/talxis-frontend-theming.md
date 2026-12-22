@@ -140,6 +140,6 @@ const createBrandTheme = (): ITheme => {
 ## Pitfalls
 
 - **A CSS variable is not a colour here.** `var(--brand)` fails; pass a hex, `rgb()`, `hsl()` or named colour.
-- **A tint drops the edits and fonts of the theme it starts from,** since it works the theme out again from three colours. Tint first, then `edit`.
+- **A tint drops the edits and fonts of the theme it starts from,** since it works the theme out again from three colours. Tint first, then `edit`. A grid tints its striped and coloured cells, so they lose the fonts of an `edit` too: set `enableZebra={false}`.
 - **`useTheme` of `@fluentui/react`** gives the same colours but not the library's `ITheme`. Import `useTheme` and `ITheme` from `@talxis/frontend`.
 - **A theme that did not come from the builder may have no `id`.** Then `key={theme.id}` changes nothing: use a key of your own, such as `isDark`.

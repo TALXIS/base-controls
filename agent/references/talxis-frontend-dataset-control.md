@@ -335,7 +335,7 @@ export const Deals = (props: { onLoad: () => Promise<IDatasetControlStore> }) =>
 - A field needs its column on the provider. List it in the view with `isHidden: true` when the grid should not show it.
 - A saved record is already up to date in the row. Load the page again only because the new values may change the order, the filter or columns the server works out.
 - A refused save stays in the panel, with its reasons in `Form.Notifications`.
-- To redraw cells for a reason the record does not know: `grid.cells.render({ recordIds: [id] })`.
+- With the list in reach beside the form, give its ribbon `enableSave={false}`: the form misses a save made there.
 
 **A new record** has no row yet, so give the same form a blank one:
 

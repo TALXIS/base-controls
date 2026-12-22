@@ -427,7 +427,7 @@ import { Grid } from '@talxis/frontend'
 import type { IGridComponents } from '@talxis/frontend'
 
 const components: IGridComponents = {
-    overlays: { emptyState: { onRenderText: props => <span className={props.className}>No open deals. Enjoy the silence.</span> } },
+    overlays: { emptyState: { onRenderText: props => <span className={props.className}>No open deals.</span> } },
 }
 
 const DealsGrid = () => <Grid.ClientSide components={components} />
@@ -435,7 +435,7 @@ const DealsGrid = () => <Grid.ClientSide components={components} />
 
 | Where | Slots |
 |---|---|
-| Grid `components` | `overlays.emptyState`: `onRender`, `onRenderIcon`, `onRenderText`. `rows.loading`: `onRender`. `rows.error`: `onRender({ className, message })` |
+| Grid `components` | `overlays.emptyState`: `onRender`, `onRenderIcon`, `onRenderText`; no clicks reach it. `rows.loading`: `onRender`. `rows.error`: `onRender({ className, message })` |
 | `cellRendererParams.components` (type `IGridCellRendererComponents`) | `columnControl.onRender(props, defaultRender)`, `lockIcon.onRender({ className, message })`, `fieldError`: `onRenderOutline`, `onRenderIcon({ className, message })`, `commands`: `onRender`, `onRenderCommandBar`, `loading`, `control`, `container`: `onRender` |
 | `cellEditorParams.components` | `columnControl`, `control`, `loading`, `container` |
 | `headerComponentParams.components` | `label.onRender({ className, text })`, `button.onRender({ className, title, children, onOpenMenu })`, `prefix`, `suffix`, `content`, `requiredMarker`, `menu`, `container` |

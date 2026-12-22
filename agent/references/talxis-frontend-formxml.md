@@ -139,6 +139,7 @@ const IndustryForm = () => <Form.Xrm.Root onLoad={loadAccount} components={{ con
 - Rows are not kept: cells follow one another by the section's column count. A cell without a control keeps its place.
 - Labels are taken in the user's language (`App`'s `userSettings.lcid`), else 1033, else the first one.
 - Not drawn: header, footer, navigation, form libraries and event handlers. Run a library's code in `onFormReady`.
+- **A `datafieldname` that names no column of the record takes the page down** (*Column … does not exists.*). Add a column for each, also when you paste the XML of a real form.
 - A control without `datafieldname` (a subgrid, a web resource) draws an error in its cell. Take it out of the FormXml or draw it in the `control` slot.
 - At least one tab must be visible, or the form throws.
 
