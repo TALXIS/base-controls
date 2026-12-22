@@ -1,34 +1,26 @@
 import React from 'react'
-import { createEditingModule, DatasetControl, Grid, IGrid } from '@talxis/frontend'
-import { ProgressCell } from './ProgressCell'
-import { createProjectsProvider } from './projects'
+import { createEditingModule, DatasetControl, Grid, IGrid, useGridCell, useGridField, usePcfContext } from '@talxis/frontend'
+import { ProgressMeter, ProgressMeterLevel } from './ProgressMeter'
+import { AT_RISK, BLOCKED, createProjectsProvider, ON_TRACK } from './projects'
 
-const STEP = 10
+const LEVELS: { [health: number]: ProgressMeterLevel } = { [ON_TRACK]: 'onTrack', [AT_RISK]: 'atRisk', [BLOCKED]: 'blocked' }
 
-const onSetup = (grid: IGrid) => {
-    const fields = grid.fields
-    grid.columns.hooks.definitions.add(columnDefs => {
-        const progress = columnDefs.find(columnDef => columnDef.colId === 'progress')
-        if (progress) {
-            progress.cellRenderer = ProgressCell
-            progress.context = { ...progress.context, alignment: 'left' }
-        }
-    })
-    grid.cells.hooks.commands.add((result, { record, columnName, row }) => {
-        if (row === 'record' && columnName === 'progress' && Number(record.getValue('progress')) < 100) {
-            result.commands.push({
-                key: 'step',
-                text: `Add ${STEP} %`,
-                iconName: 'Add',
-                iconOnly: true,
-                title: `Add ${STEP} %`,
-                onExecute: () => fields.get(record, 'progress').setValue(Math.min(Number(record.getValue('progress')) + STEP, 100)),
-            })
-        }
-    })
+const Progress = () => {
+    const percent = Number(useGridField()?.getValue() ?? 0)
+    const health = Number(useGridCell().getRecord().getValue('health'))
+    const { formatting } = usePcfContext()
+    return <ProgressMeter percent={percent} level={LEVELS[health]} text={formatting.formatPercent(percent / 100, 0)} />
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createProjectsProvider() })} height='420px'>
+const onSetup = (grid: IGrid) => grid.columns.hooks.definitions.add(columnDefs => {
+    const progress = columnDefs.find(columnDef => columnDef.colId === 'progress')
+    if (progress) {
+        progress.cellRendererParams = { ...progress.cellRendererParams, components: { columnControl: { onRender: () => <Progress /> } } }
+        progress.context = { ...progress.context, alignment: 'left' }
+    }
+})
+
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createProjectsProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>

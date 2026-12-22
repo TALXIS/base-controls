@@ -10,7 +10,7 @@ export const createStepsProvider = () => new MemoryDataProvider({
     ],
     metadata: { PrimaryIdAttribute: 'stepid', PrimaryNameAttribute: 'name', LogicalName: 'recipestep' },
     columns: [
-        { name: 'name', displayName: 'Step', dataType: DataTypes.SingleLineText, visualSizeFactor: 320 },
+        { name: 'name', displayName: 'Step', dataType: DataTypes.SingleLineText, visualSizeFactor: 240 },
         { name: 'completed', displayName: 'Done', dataType: DataTypes.TwoOptions },
         { name: 'stackrank', displayName: 'Rank', dataType: DataTypes.SingleLineText },
     ],

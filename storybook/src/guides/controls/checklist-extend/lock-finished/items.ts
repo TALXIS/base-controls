@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { DataTypes, MemoryDataProvider } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior, MemoryDataProvider } from '@talxis/frontend/data'
 
 const inDays = (days: number) => dayjs().add(days, 'day').format('YYYY-MM-DD')
 
@@ -13,10 +13,10 @@ export const createItemsProvider = () => new MemoryDataProvider({
     ],
     metadata: { PrimaryIdAttribute: 'itemid', PrimaryNameAttribute: 'name', LogicalName: 'closeitem' },
     columns: [
-        { name: 'name', displayName: 'Task', dataType: DataTypes.SingleLineText, visualSizeFactor: 300 },
+        { name: 'name', displayName: 'Task', dataType: DataTypes.SingleLineText, visualSizeFactor: 200 },
         { name: 'completed', displayName: 'Done', dataType: DataTypes.TwoOptions },
         { name: 'stackrank', displayName: 'Rank', dataType: DataTypes.SingleLineText },
-        { name: 'owner', displayName: 'Owner', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
-        { name: 'duedate', displayName: 'Due', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 130 },
+        { name: 'owner', displayName: 'Owner', dataType: DataTypes.SingleLineText, visualSizeFactor: 130 },
+        { name: 'duedate', displayName: 'Due', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 120, metadata: { Behavior: DateTimeBehavior.DateOnly } },
     ],
 })

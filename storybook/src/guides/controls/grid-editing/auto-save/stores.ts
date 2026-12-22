@@ -1,11 +1,8 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
+import { DataTypes, IColumn, IRecord, IRecordSaveOperationResult, MemoryDataProvider } from '@talxis/frontend/data'
 
-export const STORE_COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 190 },
-    { name: 'city', displayName: 'City', dataType: DataTypes.SingleLineText, visualSizeFactor: 120 },
-    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
-    { name: 'seats', displayName: 'Seats', dataType: DataTypes.WholeNone, visualSizeFactor: 90 },
-    { name: 'sunday', displayName: 'Open on Sunday', dataType: DataTypes.TwoOptions, visualSizeFactor: 140, metadata: { OptionSet: [
+const STORE_COLUMNS: IColumn[] = [
+    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, visualSizeFactor: 170 },
+    { name: 'sunday', displayName: 'On Sunday', dataType: DataTypes.TwoOptions, visualSizeFactor: 130, metadata: { OptionSet: [
         { Value: 0, Label: 'Closed', Color: '#8a8886' },
         { Value: 1, Label: 'Open', Color: '#107c10' },
     ] } },
@@ -13,9 +10,12 @@ export const STORE_COLUMNS: IColumn[] = [
         { Value: 0, Label: 'No', Color: '#8a8886' },
         { Value: 1, Label: 'Yes', Color: '#107c10' },
     ] } },
+    { name: 'seats', displayName: 'Seats', dataType: DataTypes.WholeNone, visualSizeFactor: 110 },
+    { name: 'city', displayName: 'City', dataType: DataTypes.SingleLineText, visualSizeFactor: 120 },
+    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
 ]
 
-export const STORES = [
+const STORES = [
     { storeid: 'st1', name: 'Old Town Roastery', city: 'Prague', manager: 'Anna Novak', seats: 42, sunday: true, delivery: true },
     { storeid: 'st2', name: 'Riverside Kiosk', city: 'Vienna', manager: 'Hugo Weber', seats: 8, sunday: false, delivery: false },
     { storeid: 'st3', name: 'Central Station', city: 'Berlin', manager: 'Lena Fischer', seats: 30, sunday: true, delivery: true },
@@ -24,7 +24,15 @@ export const STORES = [
     { storeid: 'st6', name: 'Airport Gate B', city: 'Munich', manager: 'Paul Wagner', seats: 16, sunday: true, delivery: false },
 ]
 
-export const createStoresProvider = () => new MemoryDataProvider({
+//stands in for your API, which takes a moment to save
+class StoresProvider extends MemoryDataProvider {
+    public async onRecordSave(record: IRecord): Promise<IRecordSaveOperationResult> {
+        await new Promise(resolve => setTimeout(resolve, 900))
+        return super.onRecordSave(record)
+    }
+}
+
+export const createStoresProvider = () => new StoresProvider({
     dataSource: STORES,
     metadata: { PrimaryIdAttribute: 'storeid', PrimaryNameAttribute: 'name', LogicalName: 'store' },
     columns: STORE_COLUMNS,

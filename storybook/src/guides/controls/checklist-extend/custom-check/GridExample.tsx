@@ -10,7 +10,7 @@ const provider = createItemsProvider()
 const styles = mergeStyleSets({
     star: { fontSize: 18 },
     filledStar: { fontSize: 18, color: '#c19c00' },
-    finished: { opacity: 0.5 },
+    finished: { opacity: 0.7 },
 })
 
 //a star looks like nothing the default draws, so the check is replaced

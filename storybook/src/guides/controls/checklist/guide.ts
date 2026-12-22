@@ -7,11 +7,11 @@ export const guide: IGuideDefinition = {
     iconName: 'CheckList',
     imports: "import { Checklist, DatasetControl, sortChecklistProvider } from '@talxis/frontend'",
     knowledge: ['checklist', 'grid', 'data', 'dataset-control'],
-    usedIn: ['Launch checklist'],
+    usedIn: ['New starters'],
     sections: [
         {
             title: 'A list to tick off',
-            text: 'Items tick off, rename, reorder and delete, and each change saves at once.',
+            text: 'Tick off, rename, drag, add and delete. Every change saves at once.',
             example: 'basics',
             demo: {
                 steps: [
@@ -27,7 +27,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Owners and due dates',
-            text: 'Other columns show beside each name, and a hook turns late dates red.',
+            text: 'Add any columns beside the name. A small rule turns late dates red.',
             example: 'columns',
             demo: {
                 steps: [
@@ -39,17 +39,18 @@ export const guide: IGuideDefinition = {
             suggestions: ['Make the owner a choice of three people', 'Colour items due in the next three days orange'],
         },
         {
-            title: 'A list to read',
-            text: 'With no modules the list only shows its items.',
-            example: 'read-only',
+            title: 'Lock the list once it is signed off',
+            text: 'The same list turns into a record of what was done: nothing ticks, renames or moves.',
+            example: 'sign-off',
             demo: {
                 steps: [
-                    { say: 'The fire safety check is signed off. Try to tick the first aid kit.', do: 'click', target: 'cell:First aid kit restocked/completed', pause: 1600 },
-                    { say: 'It stays open, and renaming does nothing either.', do: 'doubleClick', target: 'cell:First aid kit restocked/name', pause: 1600 },
-                    { say: 'No empty row offers a new item.', do: 'show', target: 'row:Evacuation map in every room', pause: 2000 },
+                    { say: 'A fire safety round, with two checks to go. Do them both.', do: 'click', target: 'cell:First aid kit restocked/completed', pause: 1100 },
+                    { say: 'A fire safety round, with two checks to go. Do them both.', do: 'click', target: 'cell:Escape plan in every room/completed', pause: 1100 },
+                    { say: 'All five are done, so you can sign off.', do: 'click', target: 'text:Sign off', pause: 1800 },
+                    { say: 'Now try to untick the alarm test. It stays as it was signed.', do: 'click', target: 'cell:Alarm tested on Monday/completed', pause: 2400 },
                 ],
             },
-            suggestions: ['Let the user tick items but not add or delete them'],
+            suggestions: ['Add a button that opens the list again', 'Write the date of the sign-off beside the button'],
         },
     ],
 }

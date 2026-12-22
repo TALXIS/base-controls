@@ -1,7 +1,7 @@
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
-export const EMPLOYEE_COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Name', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 170 },
+const EMPLOYEE_COLUMNS: IColumn[] = [
+    { name: 'name', displayName: 'Name', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
     { name: 'role', displayName: 'Role', dataType: DataTypes.SingleLineText, visualSizeFactor: 190 },
     { name: 'department', displayName: 'Department', dataType: DataTypes.OptionSet, visualSizeFactor: 130, metadata: { OptionSet: [
         { Value: 1, Label: 'Sales', Color: '#0078d4' },
@@ -14,7 +14,7 @@ export const EMPLOYEE_COLUMNS: IColumn[] = [
     { name: 'email', displayName: 'Email', dataType: DataTypes.SingleLineEmail, visualSizeFactor: 210 },
 ]
 
-export const EMPLOYEES = [
+const EMPLOYEES = [
     { employeeid: 'e1', name: 'Anna Novak', role: 'Account manager', department: 1, location: 'Prague', holiday: 12, email: 'anna.novak@contoso.example' },
     { employeeid: 'e2', name: 'Ben Carter', role: 'Account manager', department: 1, location: 'London', holiday: 4, email: 'ben.carter@contoso.example' },
     { employeeid: 'e3', name: 'Chloé Martin', role: 'Frontend developer', department: 2, location: 'Paris', holiday: 18, email: 'chloe.martin@contoso.example' },
@@ -28,6 +28,6 @@ export const EMPLOYEES = [
 
 export const createEmployeesProvider = () => new MemoryDataProvider({
     dataSource: EMPLOYEES,
-    metadata: { PrimaryIdAttribute: 'employeeid', PrimaryNameAttribute: 'name', LogicalName: 'employee', QuickFindColumns: ['name', 'role', 'location'] },
+    metadata: { PrimaryIdAttribute: 'employeeid', PrimaryNameAttribute: 'name', LogicalName: 'employee' },
     columns: EMPLOYEE_COLUMNS,
 })

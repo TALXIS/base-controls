@@ -1,17 +1,9 @@
 import React from 'react'
-import { Grid, createAggregationModule, createGroupingModule, DatasetControl, IDatasetControlStore } from '@talxis/frontend'
-import { createEmployeesProvider } from './employees'
+import { Grid, createAggregationModule, createGroupingModule, DatasetControl } from '@talxis/frontend'
+import { createDealsProvider } from './deals'
 
-//grouping and totals are set on the provider before it loads
-const loadEmployees = async (): Promise<IDatasetControlStore> => {
-    const provider = createEmployeesProvider()
-    provider.grouping.addGroupBy({ columnName: 'department', alias: 'department_group' })
-    provider.aggregation.addAggregation({ columnName: 'holiday', alias: 'holiday_sum', aggregationFunction: 'sum' })
-    return { provider }
-}
-
-const GridExample = () => <DatasetControl.Root onLoad={loadEmployees}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDealsProvider() })} height='480px'>
     <DatasetControl.Body>
-        <Grid.ClientSide enableOptionSetColors modules={[createGroupingModule({ defaultExpandedLevel: 0 }), createAggregationModule()]} />
+        <Grid.ClientSide enableOptionSetColors modules={[createGroupingModule(), createAggregationModule()]} />
     </DatasetControl.Body>
 </DatasetControl.Root>

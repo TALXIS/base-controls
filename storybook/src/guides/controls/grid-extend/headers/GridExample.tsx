@@ -29,7 +29,7 @@ const onSetup = (grid: IGrid) => {
     })
     headers.hooks.adornments.add((adornments, header) => {
         if (header.getColumn()?.name === 'reorder') {
-            adornments.push({ key: 'help', placement: 'suffix', title: 'restocked below this', onRender: () => <Icon iconName='Info' /> })
+            adornments.push({ key: 'help', placement: 'suffix', title: 'Order more when stock falls below this', onRender: () => <Icon iconName='Info' /> })
         }
     })
     headers.hooks.menuSections.add((sections, header) => {
@@ -48,7 +48,7 @@ const onSetup = (grid: IGrid) => {
     })
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createProductsProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createProductsProvider() })} height='380px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createSortingModule()]} />
     </DatasetControl.Body>

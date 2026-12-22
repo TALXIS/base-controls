@@ -4,15 +4,15 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Checklist',
     title: 'Extend it',
-    lead: 'Every grid hook and cell slot works on the checklist.',
+    lead: 'Lock items, draw the tick your way and add buttons: whatever you can do to a grid.',
     iconName: 'Puzzle',
     imports: "import { Checklist, IChecklistFieldMapping, IGrid } from '@talxis/frontend'",
     knowledge: ['checklist', 'grid-customize', 'grid', 'extending'],
-    usedIn: ['Launch checklist'],
+    usedIn: ['New starters'],
     sections: [
         {
             title: 'Lock finished items',
-            text: 'A lock hook stops users editing an item once it is ticked off.',
+            text: 'A rule stops anyone from changing an item once it is ticked off.',
             example: 'lock-finished',
             demo: {
                 steps: [
@@ -28,7 +28,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Change how items look',
-            text: 'A slot draws the check as a star, and finished names fade.',
+            text: 'Here a tick is a gold star, and the names of finished items fade.',
             example: 'custom-check',
             demo: {
                 steps: [
@@ -41,7 +41,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'A command on an item',
-            text: 'A cell hook adds Assign to me to items with no owner.',
+            text: 'Offer an action where it is needed: Assign to me, only on items with no owner.',
             example: 'item-command',
             demo: {
                 steps: [

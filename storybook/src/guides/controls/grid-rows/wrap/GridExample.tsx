@@ -1,14 +1,9 @@
 import React from 'react'
-import { Grid, createEditingModule, DatasetControl } from '@talxis/frontend'
+import { Grid, DatasetControl } from '@talxis/frontend'
 import { createReviewsProvider } from './reviews'
 
-const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createReviewsProvider() })}>
-    <DatasetControl.Header>
-        <DatasetControl.Header.End>
-            <DatasetControl.Ribbon />
-        </DatasetControl.Header.End>
-    </DatasetControl.Header>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createReviewsProvider() })} height='400px'>
     <DatasetControl.Body>
-        <Grid.ClientSide enableOptionSetColors modules={[createEditingModule()]} />
+        <Grid.ClientSide enableOptionSetColors />
     </DatasetControl.Body>
 </DatasetControl.Root>

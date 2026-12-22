@@ -23,6 +23,6 @@ const onSetup = (grid: IGrid) => grid.columns.hooks.definitions.add(columnDefs =
 
 const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
-        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
+        <Grid.ClientSide onSetup={onSetup} modules={[createEditingModule()]} />
     </DatasetControl.Body>
 </DatasetControl.Root>

@@ -17,11 +17,11 @@ const DueIn = () => {
     const invoice = useGridCell().getRecord()
     const due = invoice.getValue('due')
     if (!due || Number(invoice.getValue('status')) === PAID) {
-        return <Grid.Ui.ValueRenderer value={{ type: 'placeholder', text: '---' }} alignment='right' />
+        return <Grid.Ui.ValueRenderer value={{ type: 'placeholder', text: '---' }} />
     }
     const days = dayjs(due).startOf('day').diff(dayjs().startOf('day'), 'day')
     const suffixIcon = days < 0 ? { iconName: 'Warning', title: 'Overdue' } : undefined
-    return <Grid.Ui.ValueRenderer value={{ type: 'text', text: describe(days) }} alignment='right' suffixIcon={suffixIcon} />
+    return <Grid.Ui.ValueRenderer value={{ type: 'text', text: describe(days) }} suffixIcon={suffixIcon} />
 }
 
 const DueInCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
@@ -35,7 +35,7 @@ const DueInCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
 const onSetup = (grid: IGrid) => {
     const columns = grid.columns
     columns.hooks.definitions.add(columnDefs => {
-        const dueIn = columns.createUnboundColDef({ colId: 'duein', headerName: 'Due in', initialWidth: 140, cellRenderer: DueInCell, context: { alignment: 'right' } })
+        const dueIn = columns.createUnboundColDef({ colId: 'duein', headerName: 'Due in', initialWidth: 150, cellRenderer: DueInCell })
         columnDefs.splice(columnDefs.findIndex(columnDef => columnDef.colId === 'due') + 1, 0, dueIn)
     })
     //not a provider column, so it is redrawn when what it reads changes
