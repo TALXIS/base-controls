@@ -293,7 +293,7 @@ There is no built-in indent command or key. `'child'` puts the task first under 
 
 | `taskRuntime.tasks` | Notes |
 |---|---|
-| `create(parentId?, { position?, data? })` | `position`: `'first'`, `'last'` or `{ before: siblingId }`. The new record, or `null` without `enableCreation` or when it failed |
+| `create(parentId?, { position?, data? })` | `position`: `'first'`, `'last'` or `{ before: siblingId }`; left out, the grid's `defaultCreatePosition` (`'first'`). Give dates in `data` when a Gantt should draw a bar. The new record, or `null` without `enableCreation` or when it failed |
 | `move(taskId, targetId, 'above' \| 'below' \| 'child')` | `true`, or `null` when refused. Rejects when the save fails, after showing why |
 | `getMoveRefusal(taskId, { taskId, position }?)` | `undefined` when it may move, else `'sorted'`, `'flatList'`, `'locked'`, `'pending'`, `'saving'`, `'ownSubtree'`, `'parentLocked'`, `'parentPending'` or `'parentSaving'` |
 | `delete(taskIds)` | Asks first. Does nothing without `enableDeletion` |

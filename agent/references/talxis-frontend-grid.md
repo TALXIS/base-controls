@@ -98,7 +98,7 @@ The header click opens the column menu once some module puts something into it.
 | Prop | Default | Read | Notes |
 |---|---|---|---|
 | `modules` | `[]` | mount | |
-| `enableNavigation` | `true` | mount | Links in cells; double click opens the record in a read-only grid |
+| `enableNavigation` | `true` | mount | Links in cells: records, lookups, e-mail, phone and URL; double click opens the record in a read-only grid |
 | `enableOptionSetColors` | `false` | mount | Draws options that have a `Color` as coloured tags |
 | `enableZebra` | `true` | mount | Shades every other row; off while grouped |
 | `rowHeight` | `42` | mount | Pixels; the header has the same height |
