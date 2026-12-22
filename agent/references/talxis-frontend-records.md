@@ -129,7 +129,7 @@ A `'2026-01-10'` in a column **without** `DateOnly` is read as midnight UTC: wes
 | `isDirty(name?)`, `clearChanges()` | |
 | `getFields().filter(field => field.isDirty())` | **What changed**: `field.getColumn().name`, `field.getValue()` |
 | `toRawData()`, `getRawData()` | The row with the unsaved edits; the row as loaded |
-| `setRawData(row)` | Replaces the row and drops the record's edits |
+| `setRawData(row)` | Replaces the row and drops the record's edits. A grid shows it after `grid.cells.render({ recordIds: [id] })` |
 | `isValid()`, `getField(name).isValid()` | A boolean; `{ error, errorMessage }` |
 | `getField(name).isDisabled()`, `.getRequiredLevel()` | With the record's rules |
 | `save()` | `{ recordId, success, fields, errors? }` (`talxis-frontend-data.md`, "Saving") |

@@ -108,7 +108,7 @@ Only the parts you write are drawn. Each reads the control by itself; none takes
 | `ViewSwitcher` | The open view's name with a menu of views | `getViews` from `onLoad`. Without views it is an empty button: leave it out |
 | `Ribbon` | **Refresh** always; **Save** and **Discard changes** only while something is unsaved; your commands after them | Nothing. Your commands: `onLoad` (`talxis-frontend-ribbon.md`) |
 | `EditColumns` | A button with a panel to add, remove and move columns | The provider's available columns (`talxis-frontend-views.md`, "Edit columns") |
-| `QuickFind` | The search box | Searchable columns: metadata `QuickFindColumns`, or `isPrimary` columns. Without any it is disabled |
+| `QuickFind` | The search box | Searchable columns: metadata `QuickFindColumns` (in memory only those in the open view, hidden ones too), or `isPrimary` columns. Without any it is disabled |
 | `Notifications` | Messages, and errors of later loads | Place it always: without it a failed search or page shows **nothing** |
 | `Body` | The box of the grid, map or your component | One child that draws records |
 | `PageSizeSwitcher` | "1 - 25 of 120" with a menu of page sizes (25, 50, 75, 100, 250; own with `pageSizes`) | A `pageSize` on the provider. `MemoryDataProvider` without one shows everything on one page |

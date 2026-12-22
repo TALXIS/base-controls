@@ -321,6 +321,52 @@ Call it in `onLoad`: `{ record: withRules(await loadAccount(id)) }`. `Form.Field
 
 ## Recipes
 
+**To edit a record with its lines (an order)**: the form's record saves both, and the lines never save themselves. They stay in a provider of their own that a grid in the form edits:
+
+```tsx
+const openOrder = (stored: IRawRecord & { lines: IRawRecord[] }) => {
+  const { lines: rows, ...data } = stored
+  const lines = new MemoryDataProvider({ dataSource: rows.map(row => ({ ...row })), columns: LINE_COLUMNS, metadata: { PrimaryIdAttribute: 'lineid', PrimaryNameAttribute: 'product', LogicalName: 'orderline' } })
+  const record = createMemoryRecord({
+    columns: ORDER_COLUMNS, data, metadata: { PrimaryIdAttribute: 'orderid', PrimaryNameAttribute: 'number' },
+    save: async order => {
+      const recordId = order.getRecordId()
+      if (!lines.getRecords().every(line => line.isValid())) {
+        return { recordId, success: false, fields: [], errors: [{ message: 'Correct the lines first.' }] }
+      }
+      await saveOrder({ ...order.toRawData(), lines: lines.getRecords().map(line => line.toRawData()) })
+      return { recordId, success: true, fields: [] }
+    },
+  })
+  return { record, lines }
+}
+
+//the sum is a field of the order, so a changed line makes the form dirty
+const OrderTotal = ({ lines }: { lines: IDataProvider }) => {
+  const total = useField('total')
+  useEventEmitter<IDataProviderEventListeners>(lines, ['onRecordColumnValueChanged', 'onAfterRecordsDeleted'], () => {
+    total?.setValue(lines.getRecords().reduce((sum, line) => sum + (line.getValue('price') ?? 0), 0))
+  })
+  return <Text>Total {total?.getFormattedValue()}</Text>
+}
+
+const OrderLines = ({ lines }: { lines: IDataProvider }) => <DatasetControl.Root onLoad={async () => ({ provider: lines })}>
+  <DatasetControl.Body><Grid.ClientSide modules={LINE_MODULES} /></DatasetControl.Body>
+  <DatasetControl.Footer><OrderTotal lines={lines} /></DatasetControl.Footer>
+</DatasetControl.Root>
+
+const OrderForm = ({ stored }: { stored: IRawRecord & { lines: IRawRecord[] } }) => {
+  const [{ record, lines }] = useState(() => openOrder(stored))
+  return <Form.Root onLoad={async () => ({ record })}>
+    <Form.Ribbon />
+    <Form.Notifications />
+    <Form.Section label='Lines' layout={{ lg: 1 }}><OrderLines lines={lines} /></Form.Section>
+  </Form.Root>
+}
+```
+
+`LINE_MODULES` is `[createEditingModule()]`, kept outside the component. A `DatasetControl.Ribbon` over the lines needs `enableSave={false} enableDiscard={false} enableRefresh={false}`.
+
 **To make a field read-only**: `<Form.Control disabled />`; a lock shows by its label. The form does not read `IsValidForUpdate` or the record's disabled expression. For a whole form, pass the same flag to every control.
 
 **To show a field only when another has a value**: `useField(name)` draws your component again when that field changes. Keep the `Form.Field` and drop what is inside it: a `requiredLevel` stays in force after its `Form.Field` is gone.

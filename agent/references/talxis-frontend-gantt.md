@@ -69,7 +69,7 @@ Four things the chart cannot do without:
 - A drawn `TaskGrid.Root` in the same `TaskGrid.DatasetControl`. The chart takes its rows, order, open branches, filter and row heights from the grid, and stays a skeleton without it.
 - `height` on `TaskGrid.DatasetControl`: a CSS length, or `'100%'` inside a parent that has a height. The split fills what the header leaves.
 
-`TaskGantt.Split` takes exactly two children, the grid first. `defaultGanttSize` is the chart's share in percent (60 when left out). The user can drag the divider. Both sides scroll together.
+`TaskGantt.Split` takes exactly two children, the grid first. `defaultGanttSize` is the chart's share in percent (60 when left out). It is read once, as the split mounts. The user can drag the divider. Both sides scroll together. On a phone give the chart less, or the task names disappear: `defaultGanttSize={useCompact() ? 30 : 55}` in a component inside `<BreakpointCompactProvider>` (both from `@talxis/frontend`).
 
 The three `stateKey`s keep the divider, the scroll position and the zoom. Without them a Refresh or a view switch, which build the parts anew, puts them back to the start. Each is kept for each view, and past the control's own life when `TaskGrid.DatasetControl` has a `stateKey` too (`talxis-frontend-state.md`).
 

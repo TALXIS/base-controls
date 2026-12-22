@@ -291,6 +291,7 @@ const addViewCommands = (control: IDatasetControl) => {
 ## Pitfalls
 
 - **`DatasetControl.UserQueries.Root` throws** without a user queries module. With the module but without the component, **Manage views** opens nothing.
+- **The columns ignore the view's order:** the same column objects went into the provider's `columns` and into `availableColumns`. The provider numbers the ones it is given, so push copies: `columns.push(...COLUMNS.map(column => ({ ...column })))`.
 - **An own view shows no columns:** `getAvailableColumns()` of the provider does not offer them. An own view keeps only names, so everything else has to come from there.
 - **The name question is the browser's `prompt`**, also inside Power Apps. Only its text can change (`userQueries.viewName`).
 - **`parameters` of a view do not come back with an own view** made from it; keep such settings with `saveWithView`.
