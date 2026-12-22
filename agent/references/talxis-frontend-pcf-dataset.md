@@ -251,11 +251,16 @@ const Names = () => {
 export const NamesFrame = createPcfBoundDatasetFrame('names', props => <PcfBoundDatasetLayout {...props}><Names /></PcfBoundDatasetLayout>)
 ```
 
-`PcfBoundDatasetLayout` draws messages, the footer and, when it is turned on, *Edit columns*, around its children.
+`PcfBoundDatasetLayout` draws messages, the footer and, when it is turned on, *Edit columns*, around its children. For things to tick off: `talxis-frontend-checklist.md`, "A checklist over a subgrid, in a PCF".
+
+### Load what the view does not have
+
+- **Columns.** The maker adds them to the view, or the control asks for them itself, before `super.init(…)` and `super.updateView(…)`: `Object.assign(context.parameters, { Columns: { raw: JSON.stringify([{ name: 'contoso_note', isHidden: true }]) } })`.
+- **All records on one page.** In `onSetup`: `control.services.observe('provider', provider => provider.addEventListener('onBeforeFirstDataLoaded', () => provider.getPaging().setPageSize(5000)))`. Dataverse returns no more than that at once.
 
 ## Views of your own
 
-`PcfVirtualDatasetEntry` shows the views in the `Views` property, with its own switcher, search, bar and footer. Beside `<resources>` and `<feature-usage>` as above, the manifest needs one bound property, which the host insists on and the entry does not read:
+`PcfVirtualDatasetEntry` shows the views in the `Views` property, with its own switcher, search, bar and footer. The manifest needs one bound property for the host; the entry does not read it:
 
 ```xml
 <property name="bindingField" display-name-key="BindingField" of-type="SingleLine.Text" usage="bound" required="true" />
@@ -304,16 +309,16 @@ export class Visits extends PcfVirtualDatasetEntry<IInputs> {
 }
 ```
 
-- The JSON of a view, key by key: `talxis-frontend-packaged-pcf.md`, "Write the views of a VirtualDataset".
-- `onConfigureViews` may be `async`, such as to load records into `dataSource` for `Memory`. It runs once, on the first load.
-- `Memory` also needs `EntityMetadata` with at least `{ "PrimaryIdAttribute": "…" }`.
-- With auto save off this control does have *Save* and *Discard changes* in its bar.
+- The JSON of a view, key by key: `talxis-frontend-packaged-pcf.md`, "Write its views".
+- `onConfigureViews` may be `async`, to load the records of `Memory`. It runs once, on the first load.
+- `Memory` also needs `EntityMetadata`, at least `{ "PrimaryIdAttribute": "…" }`.
+- With auto save off this control's bar has *Save* and *Discard changes*.
 - Both entries show *Save the record to see this data.* on the form of a new record. `isUnavailable: () => false` turns that off.
-- For a header of your own, put `DatasetControl.Header`, `DatasetControl.Body` and the other parts into the frame function instead of the layout (`talxis-frontend-dataset-control.md`). `props.parameters` say what the open view turns on.
+- For a header of your own, draw `DatasetControl.Header`, `DatasetControl.Body` and the rest in the frame function instead of the layout. `props.parameters` say what the open view turns on.
 
 ## Try it without Dataverse
 
-**A virtual control** runs in `npm start` with a mock that hands it views with records in memory:
+**A virtual control** runs in `npm start` with a mock that hands it records in memory:
 
 ```ts
 import { createPcfVirtualDatasetMock, type IPcfDatasetScriptParameters, type IPcfVirtualDatasetConfig } from '@talxis/frontend'
@@ -464,5 +469,5 @@ Build, serve the project folder with any static web server and open `/dev/`. Loa
 - **"The host has no query for the "Dataset" data-set; bind it to a view."** The control runs in the test harness, or the data-set is not bound.
 - **A host command says nothing is selected, or acts on too few rows.** `CommandRecords` is not bound, or its view has filters.
 - **A binding does nothing.** It is not in the manifest, is misspelt, or `getPcfBoundDatasetGridParameters` is missing in `onConfigureControl`.
-- **Sorting or columns set on the provider in `services.observe('provider', …)` are gone.** The view's own come after it. Set columns in `Columns`, not on the provider.
+- **Sorting or columns set on the provider in `services.observe('provider', …)` are gone.** The view's own come after it. Set columns in `Columns`.
 - **The control stays on its skeleton.** The maker's script did not call `setConfig` (`talxis-frontend-packaged-pcf-script.md`).

@@ -8,7 +8,7 @@ The library's grid ships as finished PCF controls. You set them up with bindings
 | | Grid | VirtualDataset | Portal View |
 |---|---|---|---|
 | Name in XML | `talxis_TALXIS.PCF.Grid` | `talxis_TALXIS.PCF.VirtualDataset` | none of its own: part of the TALXIS Portal |
-| Placed on | A subgrid, or a table's view | A text column on a form | Every list and subgrid of the Portal |
+| Placed on | A subgrid, or a table's view | An empty text column on a form | Every list and subgrid of the Portal |
 | Records | The view that is open there (**bound**) | Its own `Views` property: FetchXML or JSON records (**virtual**) | The view that is open there (**bound**) |
 | View switcher, search, command bar | Power Apps draws them | The control draws them | The Portal draws them |
 | The setup is in | One property for each setting | JSON for each view | One property for each setting |
@@ -111,6 +111,8 @@ The package `TALXIS.Controls.Grid.Package` on nuget.org still holds the older co
 txc workspace control attach --output "<solution project>" --entity contoso_account --form-id <form id> --target-control repairs --package "<path to the version 2 ControlManifest.xml>" --control-name talxis_TALXIS.PCF.Grid --param EnableEditing=true
 ```
 
+VirtualDataset has no package on nuget.org: write its setup and tell the user that they have to get the control.
+
 ## Do a common thing
 
 | To | Set |
@@ -188,9 +190,39 @@ A column has two descriptions. A setting in the wrong one does nothing.
 - **A column of a related table** is named `<link-entity alias>.<column>`. The alias is in the view's FetchXML.
 - **A column that is not in Dataverse** needs `"isVirtual": true` and a `dataType`, and `"metadata": { "IsValidForUpdate": false }` unless it can be edited. A script gives it its values. Data types: `talxis-frontend-records.md`, "What each data type holds".
 
-## Write the views of a VirtualDataset
+## A VirtualDataset on a form
 
-The control sits on a text column of the form. The attach command refuses fields, so choose the control in the form designer, or write its `<customControl>` blocks by hand. Its settings are `DataProvider` (Enum, `Memory` or `FetchXml`) and `Views` (Multiple):
+It sits on a text column of the form's table that stays empty; make one for it, such as `contoso_repairlist`. The attach command refuses columns, so choose the control in the form designer or write it by hand. The column's control on the form, with a `uniqueid`:
+
+```xml
+<control id="contoso_repairlist" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="contoso_repairlist" uniqueid="{3B7C2E90-5D14-4A6F-9C83-1E0D7F42B6A5}" />
+```
+
+In `<controlDescriptions>` directly under `<form>`:
+
+```xml
+<controlDescription forControl="{3B7C2E90-5D14-4A6F-9C83-1E0D7F42B6A5}">
+  <customControl id="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}">
+    <parameters><datafieldname>contoso_repairlist</datafieldname></parameters>
+  </customControl>
+  <customControl formFactor="0" name="talxis_TALXIS.PCF.VirtualDataset">
+    <parameters>
+      <bindingField>contoso_repairlist</bindingField>
+      <DataProvider type="Enum" static="true">FetchXml</DataProvider>
+      <Views type="Multiple" static="true">[…]</Views>
+      <Height type="SingleLine.Text" static="true">500px</Height>
+    </parameters>
+  </customControl>
+  <!-- the same customControl twice more, with formFactor="1" and formFactor="2" -->
+</controlDescription>
+```
+
+- `bindingField` names the column, so it has no `static`. `DataProvider` is `Memory` or `FetchXml`, one for all views.
+- The control does not know the open record: its lists show the whole table until a script filters them (`talxis-frontend-packaged-pcf-script.md`, "Show only the records of the open form").
+
+### Write its views
+
+`Views` is an array with one entry for each list the user can switch to:
 
 ```json
 [{

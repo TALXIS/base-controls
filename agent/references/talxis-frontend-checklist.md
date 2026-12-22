@@ -37,6 +37,8 @@ class ItemsProvider extends MemoryDataProvider {
 
 const loadItems = async (): Promise<IDatasetControlStore> => {
     const provider = new ItemsProvider({ dataSource: items, metadata: { PrimaryIdAttribute: 'itemid', PrimaryNameAttribute: 'name', LogicalName: 'launchitem' }, columns })
+    //a delete draws the items in the order they were loaded in, before any dragging
+    provider.addEventListener('onAfterRecordsDeleted', () => { provider.refresh() })
     return { provider: sortChecklistProvider(provider, FIELD_MAPPING) }
 }
 
@@ -79,6 +81,10 @@ const withRanks = <T extends object>(rows: T[]) => {
     })
 }
 ```
+
+### Without a rank column
+
+When the items keep the order of a view or a date and nobody moves them, the table needs no rank. Name any column that is not shown under `stackRank`, sort the provider your way, and turn off adding and dragging ("Let people tick, but not rename, add or delete"): then nothing is ever written there. The console still warns that the provider is not sorted by the rank; ignore it.
 
 ## Choose what people may do
 
@@ -226,12 +232,48 @@ const Steps = () => <LabelsProvider labels={{ 'checklist.newItemPlaceholder': 'N
 
 The other keys are `checklist.deleteItem` and `checklist.confirmDialog.deleteItem.text`. Languages: `talxis-frontend-localization.md`.
 
+## A checklist over a subgrid, in a PCF
+
+`Checklist.Root` goes where the grid would be in a PCF over a view's records (`talxis-frontend-pcf-dataset.md`); host, manifest and saving work as described there, and it needs no AG Grid licence.
+
+```tsx
+import * as React from 'react'
+import { Checklist, createEditingModule, createPcfBoundDatasetFrame, PcfBoundDatasetLayout, usePcfContext } from '@talxis/frontend'
+import type { IChecklistFieldMapping, IDatasetControl } from '@talxis/frontend'
+//the function of "Let people tick, but not rename, add or delete"
+import { allowOnlyTicking } from './allowOnlyTicking'
+
+//the points stay in the view's order, so the rank is a column nobody sees and nothing writes
+const FIELD_MAPPING: IChecklistFieldMapping = { name: 'contoso_name', completed: 'contoso_isdone', stackRank: 'contoso_iscritical' }
+
+const Points = () => {
+    const isReadOnly = usePcfContext().mode.isControlDisabled
+    //modules are read once, so another key mounts the list again
+    return <Checklist.Root key={String(isReadOnly)} fieldMapping={FIELD_MAPPING} onSetup={allowOnlyTicking}
+        modules={isReadOnly ? [] : [createEditingModule({ enableAutoSave: true })]} />
+}
+
+//a subgrid's page would cut the list
+const loadAllRecords = (control: IDatasetControl) => {
+    control.services.observe('provider', provider => {
+        provider.addEventListener('onBeforeFirstDataLoaded', () => provider.getPaging().setPageSize(5000))
+    })
+}
+
+export const PointsFrame = createPcfBoundDatasetFrame('points', props => <PcfBoundDatasetLayout {...props}><Points /></PcfBoundDatasetLayout>, { onSetup: loadAllRecords })
+```
+
+- In `index.ts`: `super({ frame: { component: PointsFrame }, onConfigureControl: () => ({ name: 'checklist' }) })`.
+- The three columns must be loaded, or the checklist throws: `talxis-frontend-pcf-dataset.md`, "Load what the view does not have".
+- A property of your manifest, such as a yes/no column that closes the list, is in `usePcfContext().parameters`. Put it into the `key` too when it changes the modules.
+
 ## Use the check outside the list
 
 `Checklist.Ui.CompletionCheckbox` is the round check alone: `{ isChecked, label, onToggle, disabled? }`. `Checklist.Ui.NameCell` is a name that is struck through: `{ isCompleted, children }`.
 
 ## Pitfalls
 
+- **Dragged items jump back when one is deleted:** refresh the provider after a delete, as `loadItems` above does. The ranks themselves are saved.
 - **`completed` reads back as text:** `record.getValue('completed')` is `'1'` or `'0'`, and both are truthy. Use `isCompleted(record)` or compare with `'1'`.
 - **Two items with the same rank** keep no fixed order, and dropping an item between them does not work. Give every record its own rank.
 - **Ticks are gone after a remount:** `onLoad` runs again. Keep the rows outside the component, as `items` above, or load them from your API.

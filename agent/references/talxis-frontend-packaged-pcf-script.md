@@ -219,7 +219,24 @@ const onLoad = ({ config, setConfig }) => {
 - The keys: `talxis-frontend-packaged-pcf.md`, "Set up the grid". `{{t 'key'}}` works in the columns here as well. For texts you show yourself read the language from `Xrm.Utility.getGlobalContext().userSettings.languageId`.
 - **What the user changed wins** on later loads: columns, sorting, filters, search and page come back as they were left.
 
-Records from an API in a VirtualDataset, with `DataProvider` `Memory`:
+### Show only the records of the open form
+
+A VirtualDataset reads the whole table. Put a condition for the parent into the FetchXML of each view in `Views`, with an id that matches nothing, and fill in the open record on every load:
+
+```js
+const PARENT = /(attribute='contoso_accountid' operator='eq' value=')[^']*/;
+
+const onLoad = ({ config, setConfig }) => {
+    const { entityId } = Xrm.Utility.getPageContext().input;
+    setConfig({ ...config, views: config.views.map(view => ({ ...view, dataSource: view.dataSource.replace(PARENT, `$1${entityId}`) })) });
+};
+```
+
+The expression matches any id, because after a reload `config` is the one your script set before. The id is read when the control loads: check in the real app that the list changes when the form moves straight on to the next record. A bound Grid on a subgrid is filtered by the host.
+
+### Load records from an API
+
+In a VirtualDataset with `DataProvider` `Memory`:
 
 ```js
 const onLoad = async ({ config, setConfig, datasetControl }) => {

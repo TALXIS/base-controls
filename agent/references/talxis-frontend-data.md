@@ -3,7 +3,7 @@
 > **Needed because:** the CLI has no documentation of the `@talxis/frontend` library; this file covers data providers: loading, paging, filtering, saving, creating, deleting.
 > **Remove when:** the CLI's `txc docs` serves the library's guide for the version a project uses (TOOLING-BACKLOG T38).
 
-A data provider holds a list's records, columns, sorting, filter, search, pages and unsaved edits; every list control reads and saves through it. Read this file to choose or write one. For columns, what a row holds for each data type, validation, events, formatting and the provider's members read `talxis-frontend-records.md`, for the list around it `talxis-frontend-dataset-control.md`.
+A data provider holds a list's records, columns, sorting, filter, search, pages and unsaved edits; every list control reads and saves through it. This file is for choosing or writing one. Columns, what a row holds for each data type, validation, events and the provider's members: `talxis-frontend-records.md`. The list around it: `talxis-frontend-dataset-control.md`.
 
 ## Show records held in memory
 
@@ -51,7 +51,7 @@ ReactDOM.render(<App><Loans /></App>, document.getElementById('root'))
 ```
 
 - Create the provider in `onLoad`, the rows outside it. The control loads and destroys the provider.
-- The provider writes numbers and dates in the culture of `App`; when it needs its `formatting` option: `talxis-frontend-records.md`, "Formatting".
+- Numbers and dates follow the culture of `App`; when the provider needs `formatting`: `talxis-frontend-records.md`, "Formatting".
 - List **every** key a row carries as a column, with `isHidden: true` if nobody should see it: a save drops the other keys from the row.
 - A search reads `metadata.QuickFindColumns`, or without it the `isPrimary` columns. With neither it finds nothing.
 - Without `pageSize` all rows are one page.
@@ -72,13 +72,20 @@ ReactDOM.render(<App><Loans /></App>, document.getElementById('root'))
 
 ```ts
 class ContainsSearchProvider extends MemoryDataProvider {
-  public setSearchQuery(query: string): void {
-    super.setSearchQuery(query && !query.startsWith('*') ? `*${query}` : query)
+  public getDataSync(...args: Parameters<MemoryDataProvider['getDataSync']>) {
+    const query = this.getSearchQuery()
+    //only while filtering: the search box shows this text
+    this.setSearchQuery(query && !query.startsWith('*') ? `*${query}` : query)
+    try {
+      return super.getDataSync(...args)
+    } finally {
+      this.setSearchQuery(query)
+    }
   }
 }
 ```
 
-The search box hint then still says "begins with": set the label `quickFind.columnsHintOperator` to `contains` (`talxis-frontend-localization.md`).
+The hint in the box still says "begins with": set the label `quickFind.columnsHintOperator` to `contains` (`talxis-frontend-localization.md`).
 
 **Sorting**: choices by **label**, lookups by name, *Yes* before *No*. Blanks come last ascending and first descending. Sorting by an unknown column fails the load.
 
@@ -222,7 +229,7 @@ export abstract class TableProvider extends MemoryDataProvider {
 }
 ```
 
-A list over it. `Cts_loansService` is the generated service, from `'../generated'`; `TableProvider` and `readAll` come from the file above:
+A list over it. `Cts_loansService` is the generated service, from `'../generated'`:
 
 ```ts
 const columns: IColumn[] = [
@@ -261,13 +268,13 @@ export const LoansPage = () => <DatasetControl.Root onLoad={load} onSetup={onSet
 ```
 
 - **The generated models type numbers and money as `string`**; `toRow` makes them numbers. A number left as text sorts wrongly, fails the load when filtered, and stops every save of its row with *"Invalid number format."*
-- A date column's `Behavior` is `<Behavior>` of the attribute in the table's `Entity.xml` in the data-model solution: `1` user local, `2` date only, `3` time zone independent. User-local values come in UTC (`2026-01-10T05:00:00Z`), also for a column that shows only the date; date-only ones as `2026-01-10`.
+- A date column's `Behavior` is `<Behavior>` of the attribute in the table's `Entity.xml` in the data-model solution: `1` user local, `2` date only, `3` time zone independent. User-local values come in UTC (`2026-01-10T05:00:00Z`), also when only the date shows; date-only ones as `2026-01-10`.
 - An editable lookup must be in `lookups` (also in `toChanges(record, lookups)`), or its change is not sent. `property` is its schema name; case counts.
 - A provider copies itself for groups and totals with its one constructor argument. Give a subclass no second parameter and no required option; keep the service in a field.
 
 ## Code app: a big table
 
-The provider sends its page, sorting, filter and search to the server, here as OData to a generated service. What it does not declare comes from `table-provider.ts`.
+The provider sends its page, sorting, filter and search to the server as OData. What it does not declare comes from `table-provider.ts`.
 
 ```ts
 import { DataProvider, Operators as O } from '@talxis/frontend/data'
@@ -386,9 +393,9 @@ export abstract class PagedTableProvider extends DataProvider {
 }
 ```
 
-Use it like the small one, without `dataSource` and `onSetup`: `new LoansProvider({ columns, metadata })`. Name only text columns in `QuickFindColumns`, and put `DatasetControl.Pagination` in the footer.
+Use it like the small one, without `dataSource` and `onSetup`: `new LoansProvider({ columns, metadata })`. `QuickFindColumns` may name only text columns. Put `DatasetControl.Pagination` in the footer.
 
-An API with page numbers needs no tokens: send `pageNumber` and `pageSize`. With a `totalRecordCount` of `undefined` the footer shows no page count and *Next* still works.
+An API with page numbers needs no tokens: send `pageNumber` and `pageSize`. Without a `totalRecordCount` the footer shows no page count and *Next* still works.
 
 ## Saving
 
@@ -408,7 +415,7 @@ A record with an invalid value is not sent. A change made while its record saves
 | returns `success: false, errors: [{ fieldName?, message }]` | A red icon at the start of the row; a click lists the messages, each under the column of its `fieldName` | Stays in the cell, unsaved; the next save sends it again |
 | throws an `Error` | The same with its message; a thrown plain object shows as `[object Object]` | The same |
 
-Prefer returning: it can name fields and give several reasons. `record.save()` and `provider.save()` resolve with these results, also when refused; they reject only when `onRecordSave` returned nothing. To list the reasons above the grid: `talxis-frontend-dataset-control.md`, "Where failures show".
+Prefer returning: it names fields and gives several reasons. `record.save()` and `provider.save()` resolve with these results, also when refused. Reasons above the grid: `talxis-frontend-dataset-control.md`, "Where failures show".
 
 **Values the server computes**: `saveRow` above puts the returned row into the record in `onAfterRecordSaved`. In `onRecordSave` it is too early: a value the server changed counts as a new edit. For a value the browser can compute use `setValueExpression` (`talxis-frontend-records.md`, "Rules for each record").
 
