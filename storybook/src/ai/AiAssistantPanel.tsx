@@ -532,14 +532,14 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
 
     return <div className={styles.root}>
         <div className={styles.header}>
-            <Text className={styles.title}><Icon iconName='Lightbulb' className={styles.sparkle} />Ask AI to change this</Text>
+            <Text className={styles.title}><Icon iconName='Lightbulb' className={styles.sparkle} />Ask AI</Text>
             {turns.length > 0 && <IconButton iconProps={{ iconName: 'Broom' }} title='Start a new conversation' onClick={() => setTurns([])} />}
             {props.onClose && <IconButton iconProps={{ iconName: 'ChromeClose' }} title='Close' onClick={props.onClose} />}
         </div>
         <div className={styles.conversation} ref={conversationRef}>
             {turns.length === 0 && <>
                 <Text className={styles.intro}>
-                    Pick or describe a change, paste the prompt into any AI chat, paste its reply back.
+                    Say what you want. You get a prompt for any AI chat; paste its reply here and it runs.
                 </Text>
                 {(props.suggestions?.length ?? 0) > 0 && <div className={styles.suggestions}>
                     {props.suggestions!.map(suggestion => <ActionButton key={suggestion} className={styles.suggestion} iconProps={{ iconName: 'Lightbulb' }} text={suggestion} onClick={() => send(suggestion)} />)}
@@ -559,7 +559,7 @@ export const AiAssistantPanel = (props: IAiAssistantPanelProps) => {
                 rows={3}
                 resizable={false}
                 value={draft}
-                placeholder='Describe a change, or paste an AI reply'
+                placeholder='Describe what you want, or paste an AI reply'
                 onChange={(_event, value) => setDraft(value ?? '')}
                 onPaste={onComposerPaste}
                 onKeyDown={onKeyDown} />

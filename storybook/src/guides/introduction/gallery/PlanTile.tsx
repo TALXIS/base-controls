@@ -64,9 +64,12 @@ const ganttModules = [
     createMemoryNonWorkingDaysModule({ nonWorkingDays: daysOff }),
 ]
 
+//on a phone the tree keeps enough room for the task names
+const GANTT_SIZE = window.matchMedia('(max-width: 640px)').matches ? 45 : 70
+
 export const PlanTile = () => <TaskGrid.DatasetControl onLoad={loadPlan} modules={taskModules} enableEditing height='480px'>
     <DatasetControl.Body>
-        <TaskGantt.Split defaultGanttSize={70}>
+        <TaskGantt.Split defaultGanttSize={GANTT_SIZE}>
             <TaskGrid.Root defaultExpandedLevel={0} />
             <TaskGantt.Root modules={ganttModules} onReady={showThePlan} />
         </TaskGantt.Split>

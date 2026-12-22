@@ -180,19 +180,41 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             flexDirection: 'column',
             overflow: 'hidden',
         },
+        tiles: {
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 20,
+            '@media (max-width: 960px)': {
+                gridTemplateColumns: 'minmax(0, 1fr)',
+            },
+        },
+        tileWide: {
+            gridColumn: '1 / -1',
+        },
         tilePreview: {
-            height: 320,
+            minHeight: 320,
             padding: 8,
             overflow: 'hidden',
             boxSizing: 'border-box',
             borderBottom: `1px solid ${theme.semanticColors.bodyDivider}`,
         },
-        tileTall: {
-            height: 'auto',
-            minHeight: 320,
-        },
-        tileScroll: {
+        tilePreviewHalf: {
+            height: 320,
             overflowY: 'auto',
+        },
+        sources: {
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            gap: 28,
+            margin: 0,
+            padding: '8px 24px',
+            listStyle: 'none',
+        },
+        source: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
         },
         tileFooter: {
             display: 'flex',
@@ -228,15 +250,10 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             whiteSpace: 'nowrap',
             color: theme.palette.themePrimary,
         },
-        dataLayer: {
-            ...tile,
-            boxShadow: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 14,
-            padding: '16px 20px',
-            background: theme.palette.neutralLighterAlt,
+        tileActionText: {
+            '@media (max-width: 640px)': {
+                display: 'none',
+            },
         },
         ladder: {
             display: 'flex',
@@ -300,7 +317,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
         },
         apps: {
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
             gap: 20,
         },
         appIcon: {

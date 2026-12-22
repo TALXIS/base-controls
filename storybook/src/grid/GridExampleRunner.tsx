@@ -15,6 +15,21 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
+        scrollMarginTop: 8,
+    },
+    withDock: {
+        '@media (min-width: 1100px)': {
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) 400px',
+            gap: 20,
+            alignItems: 'start',
+        },
+    },
+    example: {
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        minWidth: 0,
     },
     toolbar: {
         display: 'flex',
@@ -33,6 +48,13 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         selectors: {
             '.ms-Button-label': {
                 whiteSpace: 'nowrap',
+            },
+        },
+    },
+    compact: {
+        '@media (max-width: 640px)': {
+            '.ms-Button-label': {
+                display: 'none',
             },
         },
     },
@@ -55,6 +77,17 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         boxSizing: 'border-box',
         boxShadow: theme.effects.elevation64,
         background: theme.semanticColors.bodyBackground,
+    },
+    dock: {
+        '@media (min-width: 1100px)': {
+            position: 'sticky',
+            top: 16,
+            zIndex: 'auto',
+            width: 'auto',
+            height: 'min(760px, calc(100vh - 32px))',
+            padding: 0,
+            boxShadow: 'none',
+        },
     },
     edited: {
         color: theme.semanticColors.bodyText,
@@ -102,8 +135,8 @@ export interface IExampleAssistant {
     suggestions?: string[]
     /** The reference files of the page, read before the others. */
     knowledge?: IAiKnowledgeTopic[]
-    /** Whether the panel is open when the page loads. */
-    isOpen?: boolean
+    /** Keeps the panel open beside the example where there is room, instead of over it. */
+    isDocked?: boolean
 }
 
 export interface IGridExampleRunnerProps {
@@ -143,13 +176,14 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
     const [revision, setRevision] = React.useState(0)
     const [previewError, setPreviewError] = React.useState<string | null>(null)
     const [isCopied, setIsCopied] = React.useState(false)
-    const [isAssistantOpen, setIsAssistantOpen] = React.useState(props.assistant?.isOpen ?? false)
+    const [isAssistantOpen, setIsAssistantOpen] = React.useState(() => !!props.assistant?.isDocked && window.matchMedia('(min-width: 1100px)').matches)
     const debouncedFiles = useDebounced(files)
     const debouncedCode = debouncedFiles.find(file => file.name === activeFile)?.code ?? ''
     const createProvider = () => props.onCreateProvider?.() ?? createDocsDataset(props.dataset ?? 'deals')
     const [provider, setProvider] = React.useState(createProvider)
     const [renderedProvider, setRenderedProvider] = React.useState<IDataProvider>()
     const isEdited = JSON.stringify(files) !== JSON.stringify(seedFiles)
+    const rootRef = React.useRef<HTMLDivElement>(null)
     const previewRef = React.useRef<HTMLDivElement | null>(null)
     const [previewElement, setPreviewElement] = React.useState<HTMLDivElement | null>(null)
     const demoController = React.useRef<AbortController>()
@@ -194,6 +228,9 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
             setRevision(current => current + 1)
         }
         setHasPlayed(true)
+        if (rootRef.current!.getBoundingClientRect().bottom > window.innerHeight) {
+            rootRef.current!.scrollIntoView({ block: 'start', behavior: 'smooth' })
+        }
         try {
             await new Promise(resolve => window.setTimeout(resolve, 900))
             await playDemo({
@@ -245,9 +282,9 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         switch (tab) {
             case 'preview':
                 return <>
-                    {demoFrame && <DemoCaption caption={demoFrame.caption ?? ''} step={demoFrame.step ?? 0} total={demoSteps.length} error={demoError} onDismiss={stopDemo} />}
                     {props.renderAbovePreview?.()}
                     {renderPreview()}
+                    {demoFrame && <DemoCaption caption={demoFrame.caption ?? ''} step={demoFrame.step ?? 0} total={demoSteps.length} error={demoError} onDismiss={stopDemo} />}
                 </>
             case 'code':
                 return renderEditor()
@@ -258,40 +295,44 @@ export const GridExampleRunner = (props: IGridExampleRunnerProps) => {
         }
     }
 
-    return <div className={styles.root}>
-        <div className={styles.toolbar}>
-            <Pivot headersOnly selectedKey={tab} onLinkClick={item => selectTab(item?.props.itemKey as IRunnerTab)}>
-                {tabs.includes('preview') && <PivotItem itemKey='preview' headerText='Preview' itemIcon='View' />}
-                {tabs.includes('code') && <PivotItem itemKey='code' headerText='Code' itemIcon='Code' />}
-                {tabs.includes('data') && <PivotItem itemKey='data' headerText='Data' itemIcon='Database' />}
-            </Pivot>
-            <div className={styles.actions}>
-                {demoSteps.length > 0 && <PrimaryButton
-                    className={styles.play}
-                    iconProps={{ iconName: isPlaying ? 'Stop' : 'Play' }}
-                    text={isPlaying ? 'Stop' : hasPlayed ? 'Play again' : 'Play demo'}
-                    title={isEdited ? 'Puts the example back as it was, then plays it' : 'Watch the example being used'}
-                    onClick={() => isPlaying ? stopDemo() : play()} />}
-                {props.assistant && <ActionButton iconProps={{ iconName: 'Lightbulb' }} text='Ask AI to change this' checked={isAssistantOpen} onClick={() => setIsAssistantOpen(open => !open)} />}
-                {isEdited && <Text variant='small' className={styles.edited}>Edited</Text>}
-                <ActionButton iconProps={{ iconName: 'Undo' }} text='Reset' title="Restore the example's code and data" onClick={reset} />
-                <ActionButton iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} text={isCopied ? 'Copied' : files.length > 1 ? 'Copy file' : 'Copy code'} onClick={copy} />
+    const isDocked = !!props.assistant?.isDocked && isAssistantOpen
+
+    return <div ref={rootRef} className={`${styles.root} ${isDocked ? styles.withDock : ''}`}>
+        <div className={styles.example}>
+            <div className={styles.toolbar}>
+                <Pivot headersOnly selectedKey={tab} onLinkClick={item => selectTab(item?.props.itemKey as IRunnerTab)}>
+                    {tabs.includes('preview') && <PivotItem itemKey='preview' headerText='Preview' itemIcon='View' />}
+                    {tabs.includes('code') && <PivotItem itemKey='code' headerText='Code' itemIcon='Code' />}
+                    {tabs.includes('data') && <PivotItem itemKey='data' headerText='Data' itemIcon='Database' />}
+                </Pivot>
+                <div className={styles.actions}>
+                    {demoSteps.length > 0 && <PrimaryButton
+                        className={styles.play}
+                        iconProps={{ iconName: isPlaying ? 'Stop' : 'Play' }}
+                        text={isPlaying ? 'Stop' : hasPlayed ? 'Play again' : 'Play demo'}
+                        title={isEdited ? 'Puts the example back as it was, then plays it' : 'Watch the example being used'}
+                        onClick={() => isPlaying ? stopDemo() : play()} />}
+                    {props.assistant && <ActionButton iconProps={{ iconName: 'Lightbulb' }} text='Ask AI' title='Describe a change and let an AI chat write it' checked={isAssistantOpen} onClick={() => setIsAssistantOpen(open => !open)} />}
+                    {isEdited && <Text variant='small' className={styles.edited}>Edited</Text>}
+                    <ActionButton className={styles.compact} ariaLabel='Reset' iconProps={{ iconName: 'Undo' }} text='Reset' title="Restore the example's code and data" onClick={reset} />
+                    <ActionButton className={styles.compact} ariaLabel={files.length > 1 ? 'Copy file' : 'Copy code'} iconProps={{ iconName: isCopied ? 'CheckMark' : 'Copy' }} text={isCopied ? 'Copied' : files.length > 1 ? 'Copy file' : 'Copy code'} onClick={copy} />
+                </div>
             </div>
+            {renderTab()}
+            {isPlaying && demoFrame && <DemoCursor frame={demoFrame} />}
+            {tab === 'preview' && props.demo?.highlights && <DemoHighlights root={previewElement} highlights={props.demo.highlights} hidden={!isPlaying} />}
+            {tab !== 'preview' && syntaxError && <Text variant='small' className={styles.error}>{syntaxError}</Text>}
+            {tab !== 'preview' && !syntaxError && previewError && <Text variant='small' className={styles.error}>The last preview failed: {previewError}</Text>}
         </div>
-        {renderTab()}
-        {isPlaying && demoFrame && <DemoCursor frame={demoFrame} />}
-        {tab === 'preview' && props.demo?.highlights && <DemoHighlights root={previewElement} highlights={props.demo.highlights} hidden={!isPlaying} />}
-        {tab !== 'preview' && syntaxError && <Text variant='small' className={styles.error}>{syntaxError}</Text>}
-        {tab !== 'preview' && !syntaxError && previewError && <Text variant='small' className={styles.error}>The last preview failed: {previewError}</Text>}
         {/* hidden rather than unmounted, so closing keeps the conversation */}
-        {props.assistant && <div className={styles.drawer} hidden={!isAssistantOpen} role='complementary' aria-label='AI assistant'>
-                <AiAssistantPanel
-                    files={files}
-                    onFilesChange={replaceFiles}
-                    previewError={previewError}
-                    suggestions={props.assistant.suggestions}
-                    knowledge={props.assistant.knowledge}
-                    onClose={() => setIsAssistantOpen(false)} />
+        {props.assistant && <div className={`${styles.drawer} ${props.assistant.isDocked ? styles.dock : ''}`} hidden={!isAssistantOpen} role='complementary' aria-label='AI assistant'>
+            <AiAssistantPanel
+                files={files}
+                onFilesChange={replaceFiles}
+                previewError={previewError}
+                suggestions={props.assistant.suggestions}
+                knowledge={props.assistant.knowledge}
+                onClose={() => setIsAssistantOpen(false)} />
         </div>}
     </div>
 }
