@@ -121,7 +121,7 @@
         {
           "key": "overdueActions",
           "label": "Push back overdue deals",
-          "hint": "Hover an overdue deal: Push a week and Push a month move its close date. Turn on Editing and Auto-save to save it."
+          "hint": "Hover an overdue deal: Push a week moves its close date to a week from today. Turn on Editing and Auto-save to save it."
         },
         {
           "key": "quickViews",

@@ -4,12 +4,12 @@ import { DemoPage } from '../../demos/DemoPage'
 import { DEMOS } from '../../demos/catalog'
 
 const meta = {
-    title: 'Example apps/Trip planner',
+    title: 'Example apps/Service visits',
 } satisfies Meta
 
 export default meta
 
-export const TripPlanner: StoryObj = {
-    name: 'Trip planner',
-    render: () => <DemoPage demo={DEMOS[3]} previous={DEMOS[2]} next={DEMOS[4]} />,
+export const ServiceVisits: StoryObj = {
+    name: 'Service visits',
+    render: () => <DemoPage demo={DEMOS[4]} previous={DEMOS[3]} next={DEMOS[5]} />,
 }

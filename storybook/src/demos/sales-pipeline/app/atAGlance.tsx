@@ -1,6 +1,8 @@
 import dayjs from 'dayjs'
-import { Form, IGrid, IGridModule, ITintStrength } from '@talxis/frontend'
-import { IRecord, Operators, Type } from '@talxis/frontend/data'
+import { Form } from '@talxis/frontend'
+import type { IGrid, IGridModule, ITintStrength } from '@talxis/frontend'
+import { Operators, Type } from '@talxis/frontend/data'
+import type { IRecord } from '@talxis/frontend/data'
 import { Icon, Panel, PanelType } from '@fluentui/react'
 import { getCloseDateState, getValueShare, isClosed, isOverdue, isSummaryRow, LOST, WON } from './pipeline'
 import type { IFeature } from './features'
@@ -73,22 +75,21 @@ const LEGENDS: { [columnName: string]: string } = {
     closedate: 'Red when overdue, amber when due this week',
 }
 
-/** Commands in the close date of an overdue deal that push it back. */
+/** A command in the close date of an overdue deal that pushes it back. */
 const overdueActions: IGridModule = {
     name: 'overdueActions',
     onLoad: grid => {
-        //room for the commands beside the date
+        //room for the command beside the date
         grid.columns.hooks.definitions.add(columnDefs => {
-            columnDefs.find(colDef => colDef.colId === 'closedate')!.initialWidth = 320
+            columnDefs.find(colDef => colDef.colId === 'closedate')!.initialWidth = 230
         })
         //the field saves the deal while auto-save is on
-        const pushBack = (deal: IRecord, days: number) => grid.fields.get(deal, 'closedate').setValue(dayjs().add(days, 'day').startOf('day').toDate())
+        const pushBack = (deal: IRecord) => grid.fields.get(deal, 'closedate').setValue(dayjs().add(7, 'day').startOf('day').toDate())
         grid.cells.hooks.commands.add((result, { record, columnName }) => {
             if (columnName !== 'closedate' || !isOverdue(record) || getShownValue(grid, record, columnName) == null) {
                 return
             }
-            result.commands.push({ key: 'pushWeek', text: 'Push a week', iconName: 'Forward', onExecute: () => { pushBack(record, 7) } })
-            result.commands.push({ key: 'pushMonth', text: 'Push a month', iconName: 'Calendar', onExecute: () => { pushBack(record, 30) } })
+            result.commands.push({ key: 'pushWeek', text: 'Push a week', iconName: 'Forward', onExecute: () => { pushBack(record) } })
         })
     },
 }

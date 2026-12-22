@@ -11,7 +11,7 @@ export const PEOPLE: IRawRecord[] = [
     { personid: 'jana', name: 'Jana Nováková', initials: 'JN' },
     { personid: 'tomas', name: 'Tomáš Dvořák', initials: 'TD' },
     { personid: 'petra', name: 'Petra Svobodová', initials: 'PS' },
-    { personid: 'martin', name: 'Martin Černý', initials: 'MČ' },
+    { personid: 'martin', name: 'Martin Kučera', initials: 'MK' },
     { personid: 'lucie', name: 'Lucie Králová', initials: 'LK' },
 ]
 

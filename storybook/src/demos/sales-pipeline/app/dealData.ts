@@ -1,5 +1,6 @@
 import dayjs from 'dayjs'
-import { AggregationFunction, DataType, DataTypes, IColumn, IRawRecord, Operators } from '@talxis/frontend/data'
+import { DataTypes, Operators } from '@talxis/frontend/data'
+import type { AggregationFunction, DataType, IColumn, IRawRecord } from '@talxis/frontend/data'
 
 export const DEAL_PRIMARY_ID = 'docs_dealid'
 
@@ -18,7 +19,7 @@ const column = (name: string, displayName: string, dataType: DataType, visualSiz
 })
 
 export const DEAL_COLUMNS: IColumn[] = [
-    column('name', 'Deal', DataTypes.SingleLineText, 230),
+    column('name', 'Deal', DataTypes.SingleLineText, 250),
     column('stage', 'Stage', DataTypes.OptionSet, 130, { OptionSet: [
         { Value: 1, Label: 'Qualify', Color: '#605e5c' },
         { Value: 2, Label: 'Propose', Color: '#0078d4' },
@@ -35,8 +36,8 @@ export const DEAL_COLUMNS: IColumn[] = [
         { Value: 0, Label: 'No', Color: '#605e5c' },
         { Value: 1, Label: 'Yes', Color: '#107c10' },
     ] }),
-    column('nextstep', 'Next step', DataTypes.SingleLineTextArea, 170),
-    column('notes', 'Notes', DataTypes.Multiple, 280),
+    //in the form, not in the grid
+    { ...column('nextstep', 'Next step', DataTypes.SingleLineTextArea, 170), isHidden: true },
 ]
 
 const ACCOUNTS = ['Contoso', 'Fabrikam', 'Northwind', 'Adventure Works', 'Litware', 'Tailspin Toys', 'Woodgrove Bank', 'Proseware', 'Alpine Ski House', 'Wide World Importers']
@@ -44,7 +45,6 @@ const DEALS = ['CRM rollout', 'Support renewal', 'Data migration', 'Licence upgr
 const OWNERS = ['Anna Novak', 'Ben Carter', 'Chloé Martin', 'David Kim']
 const PROBABILITIES = [20, 45, 70, 100]
 const NEXT_STEPS = ['Send the proposal', 'Book a demo', 'Chase the signature', 'Agree the scope', 'Review the contract']
-const NOTES = ['Waiting on legal.', 'The new sponsor wants a fresh demo.', 'Asked for a discount on the second year.', 'Procurement needs three references.', 'No reply since the last call.']
 
 const today = dayjs().startOf('day')
 
@@ -60,5 +60,4 @@ export const DEAL_ROWS: IRawRecord[] = Array.from({ length: 30 }, (_, index) => 
     recurring: index % 3 !== 0,
     discount: (index % 5) * 2.5,
     nextstep: NEXT_STEPS[index % NEXT_STEPS.length],
-    notes: NOTES[index % NOTES.length],
 }))

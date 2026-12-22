@@ -1,4 +1,5 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior, MemoryDataProvider } from '@talxis/frontend/data'
+import type { IColumn } from '@talxis/frontend/data'
 import dayjs from 'dayjs'
 
 export const OPEN = 3
@@ -15,12 +16,12 @@ const COLUMNS: IColumn[] = [
     //the primary column, drawn as a link in the grid
     { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 160 },
     { name: 'country', displayName: 'Country', dataType: DataTypes.SingleLineText, visualSizeFactor: 100 },
-    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 140 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, metadata: { OptionSet: STATUSES }, visualSizeFactor: 110 },
-    { name: 'openingdate', displayName: 'Opening date', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 120 },
+    { name: 'openingdate', displayName: 'Opening date', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 120, metadata: { Behavior: DateTimeBehavior.DateOnly } },
     //summed in the row pinned under the grid, in whole square metres
     { name: 'floorarea', displayName: 'Floor area (m²)', dataType: DataTypes.WholeNone, visualSizeFactor: 120, aggregation: { aggregationFunction: 'sum' }, metadata: { Precision: 0 } },
     { name: 'seats', displayName: 'Seats', dataType: DataTypes.WholeNone, visualSizeFactor: 80 },
+    { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 140 },
 ]
 
 //the columns the list opens with
@@ -37,11 +38,11 @@ const saturdayIn = (weeks: number) => dayjs().day(6).add(weeks, 'week').format('
 export const STORES = [
     { storeid: 'lyon', name: 'Lyon Part-Dieu', country: 'France', manager: 'Camille Durand', status: 3, openingdate: saturdayIn(-33), floorarea: 180, seats: 46, lat: 45.7606, lng: 4.8597 },
     { storeid: 'porto', name: 'Porto Ribeira', country: 'Portugal', manager: 'Inês Costa', status: 3, openingdate: saturdayIn(-13), floorarea: 140, seats: 38, lat: 41.1406, lng: -8.6132 },
-    { storeid: 'krakow', name: 'Kraków Kazimierz', country: 'Poland', manager: 'Marta Nowak', status: 2, openingdate: saturdayIn(1), floorarea: 210, seats: 54, lat: 50.0517, lng: 19.945 },
-    { storeid: 'ghent', name: 'Ghent Korenmarkt', country: 'Belgium', manager: 'Pieter Claes', status: 2, openingdate: saturdayIn(9), floorarea: 120, seats: 30, lat: 51.0545, lng: 3.7216 },
+    { storeid: 'krakow', name: 'Kraków Kazimierz', country: 'Poland', manager: 'Piotr Nowak', status: 2, openingdate: saturdayIn(-2), floorarea: 210, seats: 54, lat: 50.0517, lng: 19.945 },
+    { storeid: 'ghent', name: 'Ghent Korenmarkt', country: 'Belgium', manager: 'Pieter Claes', status: 2, openingdate: saturdayIn(-1), floorarea: 120, seats: 30, lat: 51.0545, lng: 3.7216 },
     { storeid: 'ljubljana', name: 'Ljubljana Stari trg', country: 'Slovenia', manager: 'Nika Kranjc', status: 2, openingdate: saturdayIn(15), floorarea: 110, seats: 28, lat: 46.0476, lng: 14.5068 },
     { storeid: 'bologna', name: 'Bologna Santo Stefano', country: 'Italy', manager: 'Giulia Romano', status: 1, openingdate: saturdayIn(21), floorarea: 160, seats: 42, lat: 44.4914, lng: 11.348 },
-    { storeid: 'gothenburg', name: 'Gothenburg Haga', country: 'Sweden', manager: 'Erik Lindqvist', status: 1, openingdate: saturdayIn(27), floorarea: 195, seats: 50, lat: 57.6985, lng: 11.9555 },
+    { storeid: 'gothenburg', name: 'Gothenburg Haga', country: 'Sweden', manager: 'Axel Lindqvist', status: 1, openingdate: saturdayIn(27), floorarea: 195, seats: 50, lat: 57.6985, lng: 11.9555 },
     { storeid: 'dublin', name: 'Dublin Portobello', country: 'Ireland', manager: 'Aoife Byrne', status: 1, openingdate: saturdayIn(34), floorarea: 150, seats: 40, lat: 53.3302, lng: -6.2654 },
 ]
 
