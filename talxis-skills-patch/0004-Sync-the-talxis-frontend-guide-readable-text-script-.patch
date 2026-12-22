@@ -1,0 +1,247 @@
+From 231c07408390bee543bb31cd093bb619920352bc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:51:00 +0000
+Subject: [PATCH 4/5] Sync the @talxis/frontend guide: readable text,
+ script-drawn buttons, the cut last column
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0188SttVWHJ3by3v4Y58PX7f
+---
+ .../references/talxis-frontend-design.md      |  7 +-
+ .../references/talxis-frontend-gantt.md       |  2 +-
+ .../references/talxis-frontend-grid.md        |  1 +
+ .../references/talxis-frontend-own-control.md |  4 +-
+ .../talxis-frontend-packaged-pcf-script.md    | 80 ++++++++++++++++++-
+ .../references/talxis-frontend-pcf-dataset.md | 13 +--
+ 6 files changed, 92 insertions(+), 15 deletions(-)
+
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-design.md b/plugins/implement/skills/frontend/references/talxis-frontend-design.md
+index 649030e..f6642f6 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-design.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-design.md
+@@ -104,7 +104,8 @@ Render it directly inside `App`, with the page's list at `height='100%'` as its
+ - **No tiles above a list** with totals and counts worked out by hand. They go stale when the user filters. Use the grid's totals row and groups.
+ - **Padding is for your own pages** of text, cards or a form: 16 or 24 on the page, gaps on a 4 px grid (4, 8, 12, 16, 24, 32).
+ - **Text sizes** come from `Text variant`: one `xLarge` title (`as='h1'`) on a page of your own, `mediumPlus` for sections, `medium` for text, `small` for details.
+-- **Colours** come from `useTheme()` of `@talxis/frontend`: `theme.semanticColors.bodyText`, `bodySubtext`, `bodyDivider`, `bodyStandoutBackground`, `errorText`, `theme.palette.themePrimary`. Status colours come from `getTintColors`. No hex values.
++- **Colours** come from `useTheme()` of `@talxis/frontend`: `theme.semanticColors.bodyText`, `bodyDivider`, `bodyStandoutBackground`, `errorText`, `theme.palette.themePrimary`. Status colours come from `getTintColors`. No hex values.
++- **Secondary text** (a date, a hint) is `mixColors(theme.semanticColors.bodyText, theme.semanticColors.bodyBackground, 0.7)`, which reads on a light and a dark page. `bodySubtext` and the `neutral…` greys of the light theme are too pale for text; keep them for icons and lines.
+ - **One primary button** per view; the rest are default buttons or commands.
+ - **Sentence case**: "New deal", not "New Deal".
+ - **Icons**: `iconProps={{ iconName: 'Add' }}`. An icon-only button has a `title` and an `ariaLabel`.
+@@ -115,11 +116,11 @@ Render it directly inside `App`, with the page's list at `height='100%'` as its
+ ```tsx
+ import * as React from 'react'
+ import { mergeStyleSets, Text } from '@fluentui/react'
+-import { useTheme, type ITheme } from '@talxis/frontend'
++import { mixColors, useTheme, type ITheme } from '@talxis/frontend'
+ 
+ const getAboutStyles = (theme: ITheme) => mergeStyleSets({
+     root: { padding: 24, display: 'flex', flexDirection: 'column', gap: 12 },
+-    note: { color: theme.semanticColors.bodySubtext },
++    note: { color: mixColors(theme.semanticColors.bodyText, theme.semanticColors.bodyBackground, 0.7) },
+ })
+ 
+ export const About = () => {
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-gantt.md b/plugins/implement/skills/frontend/references/talxis-frontend-gantt.md
+index f7e85b8..dfabd38 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-gantt.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-gantt.md
+@@ -199,7 +199,7 @@ export const planLookModule: IGanttModule<'planLook'> = {
+             }
+         })
+         gantt.theme.hooks.styles.add((result, theme) => result.styles.push({
+-            '.due': { color: theme.palette.neutralSecondary },
++            '.due': { color: theme.semanticColors.bodyText },
+             '.critical': { outline: `2px solid ${theme.palette.red}` },
+             '.freeze': { backgroundColor: theme.palette.neutralLighter },
+         }))
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-grid.md b/plugins/implement/skills/frontend/references/talxis-frontend-grid.md
+index 8e94c5b..973a86f 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-grid.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-grid.md
+@@ -179,6 +179,7 @@ const Deals = () => <Grid.ClientSide onSetup={setUpColumns} />
+ 
+ - While all widths together fit into the grid, the columns **stretch in proportion** to fill it: 100 and 300 stay one to three. When they do not fit, every column keeps its own width and the grid scrolls sideways. Nothing ever gets narrower than its `visualSizeFactor`.
+ - So a value that is cut off needs a bigger `visualSizeFactor` on its column. 200 suits a name; a money, number or date column needs about 120 to 140, a long title 300. Longer text ends with an ellipsis and shows whole in the tooltip.
++- **The end of the last column is hidden where scrollbars float over the page**: on a Mac, on touch screens and in a headless browser. In `onSetup`: `grid.hooks.agGridOptions.add(result => { result.options.alwaysShowVerticalScroll = false })`. The cost: a grid that is shown again starts at its top, not where the user left it.
+ - Pinned columns, and those with `resizable: false` or `suppressSizeToFit: true` in the definition, never stretch.
+ - The user can drag any column between 40 px and any width. After the first drag nothing stretches any more. Width and position go back to the provider as `visualSizeFactor` and `order`, and `grid.columns.events` fires `onColumnsChanged(columns)`.
+ - In a definitions hook `columnDef.width` wins over `visualSizeFactor`. Status, lock and checkbox columns are 40 px each.
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md b/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md
+index a3f70d0..1dff993 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md
+@@ -30,7 +30,7 @@ const getBoardStyles = (theme: ITheme) => mergeStyleSets({
+     lanes: { display: 'flex', flexGrow: 1, gap: 12, overflowX: 'auto' },
+     lane: { flex: '1 0 240px', display: 'flex', flexDirection: 'column', minHeight: 0, borderRadius: 8, backgroundColor: theme.palette.neutralLighterAlt },
+     dropLane: { outline: `2px solid ${theme.palette.themePrimary}`, outlineOffset: -2 },
+-    laneHeader: { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px 4px', color: theme.semanticColors.bodySubtext },
++    laneHeader: { display: 'flex', alignItems: 'center', gap: 8, padding: '12px 12px 4px' },
+     cards: { display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, padding: 8, overflowY: 'auto' },
+     card: { flexShrink: 0 },
+ })
+@@ -248,7 +248,7 @@ const HOUR_HEIGHT = 48
+ 
+ const getDayStyles = (theme: ITheme) => mergeStyleSets({
+     day: { position: 'relative', flex: '1 0 200px' },
+-    hour: { height: HOUR_HEIGHT, boxSizing: 'border-box', borderTop: `1px solid ${theme.semanticColors.bodyDivider}`, color: theme.semanticColors.bodySubtext },
++    hour: { height: HOUR_HEIGHT, boxSizing: 'border-box', borderTop: `1px solid ${theme.semanticColors.bodyDivider}` },
+     visit: { position: 'absolute', left: 64, right: 8, boxSizing: 'border-box', overflow: 'hidden', padding: 4, borderRadius: 4, cursor: 'grab' },
+ })
+ 
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md b/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md
+index 2625aa1..4e1e37a 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md
+@@ -145,7 +145,7 @@ Locks and rules hold for the user, not for code: a script can set a locked cell.
+ grid.fields.get(record, 'contoso_duedate').setValue(new Date(2026, 11, 24));
+ ```
+ 
+-The control is drawn in a frame, which is another window, and your script runs on the page. So `instanceof Date` is `false` for a date from a record, and everything else about it works. Months count from 0.
++The control is drawn in a frame, which is another window than the script's. So `instanceof Date` is `false` for a date from a record, and everything else about it works. Months count from 0.
+ 
+ ## Do a common thing
+ 
+@@ -160,7 +160,7 @@ The control is drawn in a frame, which is another window, and your script runs o
+ | Refuse a value | `grid.validation.hooks.result`, as above. The message shows in the cell, and the record does not save |
+ | Require a value only when another one is over a limit | As `needsNote` above, with your own message. For the standard message: `record.expressions.setRequiredLevelExpression('contoso_note', () => record.getValue('contoso_price') > 5000 ? 'required' : 'none')` in `onRecordLoaded` (below) |
+ | Put a button into the row | `grid.cells.hooks.commands`; it shows while the row is hovered, focused or selected. `iconOnly: true` hides the text, `commands: […]` makes a menu, `result.overflowCommands` go under the dots |
+-| Put buttons into a column of their own | `grid.columns.hooks.definitions.add(columnDefs => { columnDefs.push(grid.columns.createUnboundColDef({ colId: 'actions', initialWidth: 200 })) })`, then `grid.cells.hooks.commands` for `columnName === 'actions'` |
++| Put buttons into a column of their own | `grid.columns.hooks.definitions.add(columnDefs => { columnDefs.push(grid.columns.createUnboundColDef({ colId: 'actions', initialWidth: 200 })) })`, then `grid.cells.hooks.commands` for `columnName === 'actions'`. Shown on the row the user is at; for always see "Draw a cell yourself" |
+ | Change the ribbon's buttons in the rows | `grid.cells.hooks.commands` for `columnName === 'inlineRibbon'`: change `result.commands` |
+ | Open something else than the record | `grid.hooks.openRecord.add(request => { request.isHandled = true; openPanel(request.reference) })`. The usual way, later: `datasetControl.provider.openDatasetItem(request.reference)` |
+ | Add an icon or a parameter to a cell | `grid.cells.hooks.control.add((result, { columnName }) => { if (columnName === 'contoso_phone') result.control.parameters.PrefixIcon = { raw: { iconName: 'Phone' } } })` |
+@@ -169,7 +169,81 @@ The control is drawn in a frame, which is another window, and your script runs o
+ | Limit the selection | `grid.modules.observe('rowSelection', rowSelection => rowSelection.hooks.selectRecords.add(selection => { selection.recordIds = selection.recordIds.slice(0, 10) }))` |
+ | Add a command to the view switcher | `datasetControl.viewSwitcher.hooks.commands.add(commands => { commands.push({ key: 'help', text: 'About these views', iconName: 'Help', onExecute: () => openHelp() }) })` |
+ 
+-A script cannot hand the grid a React component: the grid has a React of its own. A drawing of your own needs a PCF: `talxis-frontend-pcf-dataset.md`. More on each hook: `talxis-frontend-grid-customize.md`.
++A script cannot hand the grid a React component: the grid has a React of its own. Draw with plain DOM, as below, or build a PCF: `talxis-frontend-pcf-dataset.md`. More on each hook: `talxis-frontend-grid-customize.md`.
++
++## Draw a cell yourself
++
++For buttons that always show, or two lines in a cell:
++
++```js
++//an AG Grid cell renderer made of plain DOM
++const createRenderer = (grid, draw) => class {
++    init(params) {
++        //the grid's document, which is not the script's
++        this.element = params.eGridCell.ownerDocument.createElement('div');
++        this.element.style.cssText = 'display:flex;align-items:center;gap:8px;height:100%;padding:0 9px;line-height:18px';
++        this.refresh(params);
++    }
++
++    getGui() {
++        return this.element;
++    }
++
++    refresh({ data: record, node, colDef, eGridCell }) {
++        this.element.replaceChildren();
++        //group rows and the totals row stay empty
++        if (!node.rowPinned && record?.getSummarizationType() === 'none') {
++            const theme = grid.cells.createCell({ record, node, colDef, element: eGridCell }).getTheme().get();
++            eGridCell.style.backgroundColor = theme.semanticColors.bodyBackground;
++            draw(this.element, record);
++        }
++        return true;
++    }
++};
++
++const setupGrid = grid => {
++    const saving = new Set();
++    const redraw = () => grid.services.find('gridApi')?.refreshCells({ force: true, columns: ['actions'] });
++
++    const finish = async record => {
++        saving.add(record.getRecordId());
++        redraw();
++        record.setValue('contoso_status', '2');
++        if (!(await record.save()).success) {
++            //the row keeps showing why
++            record.clearChanges();
++        }
++        saving.delete(record.getRecordId());
++        redraw();
++    };
++
++    const drawButton = (element, record) => {
++        if (record.getValue('contoso_status') === '2') {
++            return;
++        }
++        const button = element.appendChild(element.ownerDocument.createElement('button'));
++        button.textContent = 'Done';
++        button.disabled = saving.has(record.getRecordId());
++        button.style.cssText = `font:inherit;padding:4px 12px;border:1px solid;border-radius:2px;background:none;color:${grid.fluentTheme.palette.themePrimary}`;
++        button.addEventListener('click', () => finish(record));
++    };
++
++    grid.columns.hooks.definitions.add(columnDefs => {
++        columnDefs.push(grid.columns.createUnboundColDef({
++            colId: 'actions',
++            initialWidth: 120,
++            cellRenderer: createRenderer(grid, drawButton),
++            //a click does not open the row
++            cellRendererParams: { suppressMouseEventHandling: () => true },
++        }));
++    });
++};
++```
++
++- For a column of the view set `columnDef.cellRenderer` in the same hook, and `columnDef.cellRendererSelector = undefined`. Two lines need a `RowHeight` of about 56.
++- **A grid nobody types in still needs `EnableEditing`** when its buttons save: without it a refused save shows no icon. Set `columnDef.editable = false` on every column.
++- **To ask for a value**, such as a new date, open a small form of the record as a dialog: `await Xrm.Navigation.navigateTo({ pageType: 'entityrecord', entityName, entityId, formId }, { target: 2, width: { value: 400, unit: 'px' } })`, then `grid.provider.refresh()`. The form saves and shows a refusal.
++- **The script's own `document` can be that of a hidden frame.** Draw in `ownerDocument` of the cell.
+ 
+ ## Rules for each record, and events
+ 
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md b/plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md
+index b991b09..9f3b4d3 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md
+@@ -161,7 +161,8 @@ The control reads the open view's FetchXML from the host and loads the records i
+ | | Where | Good to know |
+ |---|---|---|
+ | Loading, paging | Server, one page at a time | The page size starts as the host's |
+-| Search, view switch | Host | A new query from the host loads the grid again |
++| Search | Host | Loads the grid again |
++| View switch | Host | The library counts on the host building a new control for the other view. Try it in the real app |
+ | Sorting, filtering in the column menu | Server, over the whole view | Also set on the host's view, so its commands work on the same query |
+ | Grouping | Server: one query for each level, then the records of each group the user opens | At most 5,000 records in a group. Selecting is refused over 50 groups that were not opened. Dates, multi-select, file and virtual columns cannot be grouped |
+ | Totals | Server: one query over **all** records of the view, not only the page | Read again after each save, delete and load. Money is added up in the base currency. Over 50,000 records Dataverse refuses, and the grid shows its message in place of the total |
+@@ -169,9 +170,9 @@ The control reads the open view's FetchXML from the host and loads the records i
+ | Selection | Control, passed on to the host | The host's commands act on it, on 1,000 records at most; a warning says so above that |
+ | Opening a record | Host | |
+ 
+-Groups and totals work on saved values. An edit that is not saved yet does not change them.
++Groups and totals use saved values only.
+ 
+-**`CommandRecords`** is a second data-set on the same table, bound to a view **without filters**. Through it the host's commands reach records that are not on the host's own page: in a grouped grid, after moving to page 2, for host buttons in the rows. Leave it out when you need none of that.
++**`CommandRecords`** is a second data-set on the same table, bound to a view **without filters**. Through it the host's commands reach records that are not on the host's own page: in a grouped grid, after moving to page 2, for host buttons in the rows.
+ 
+ ## How an edit is saved
+ 
+@@ -180,9 +181,9 @@ Groups and totals work on saved values. An edit that is not saved yet does not c
+ - **Before the server is asked**, the record's own rules run: required columns, lengths, ranges, and your `grid.validation.hooks.result`. A broken rule on *any* column of the record stops the save.
+ - **A refused save** keeps the new value in the cell, unsaved. A red icon appears at the start of the row; a click on it opens *Your changes were not saved* with the column and the message, which is your rule's text or the server's. It stays until the user presses *Dismiss* or a save succeeds.
+ - **While something is unsaved**, sorting, filtering, paging, a view switch in the host and `provider.refresh()` ask *This action will discard all unsaved changes. Would you like to continue?*
+-- **Turning auto save off** (`enableAutoSave: false`) needs a Save button of your own: in Power Apps the bar above a bound control is the host's and has none. Call `datasetControl.provider.save()` from it; `provider.clearChanges()` discards.
++- **Turning auto save off** (`enableAutoSave: false`) needs a Save button of your own: in Power Apps the bar is the host's and has none. Call `datasetControl.provider.save()` from it; `provider.clearChanges()` discards.
+ - **A grouped column is locked**, whatever your rules say. Code can still set it; the record moves to its new group after `await datasetControl.provider.refresh()`.
+-- **A date-only column** saves the day as it is, with no time zone shift. In a cell opened by double click the calendar takes the keyboard, so the user picks a day, or clicks into the text before typing. With `oneClickEdit` typing works at once. Text that is no date in the user's format is marked *Invalid date format.* and not saved.
++- **A date-only column** saves the day as it is, with no time zone shift. In a cell opened by double click the calendar takes the keyboard, so the user picks a day or clicks into the text first. With `oneClickEdit` typing works at once. Other text than a date is marked *Invalid date format.* and not saved.
+ - **Inactive records are not locked by themselves.** Lock them by `statecode`, and have it loaded: add it to `Columns` with `"isHidden": true` when the view does not show it.
+ 
+ ## Set up the grid
+@@ -251,7 +252,7 @@ const Names = () => {
+ export const NamesFrame = createPcfBoundDatasetFrame('names', props => <PcfBoundDatasetLayout {...props}><Names /></PcfBoundDatasetLayout>)
+ ```
+ 
+-`PcfBoundDatasetLayout` draws messages, the footer and, when it is turned on, *Edit columns*, around its children. For things to tick off: `talxis-frontend-checklist.md`, "A checklist over a subgrid, in a PCF".
++`PcfBoundDatasetLayout` draws messages, the footer and, when it is turned on, *Edit columns*, around its children. Without the grid `onConfigureControl` is `() => ({})`. For things to tick off: `talxis-frontend-checklist.md`, "A checklist over a subgrid, in a PCF".
+ 
+ ### Load what the view does not have
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,55 @@
+From a5671699af526af9cb4838a8f3c44c405a5bc42c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 13:02:50 +0000
+Subject: [PATCH 5/5] Sync the @talxis/frontend guide: silent differences
+ between the 1.x and 2.x task grid
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0188SttVWHJ3by3v4Y58PX7f
+---
+ .../references/talxis-frontend-upgrade-task-grid.md       | 8 +++++---
+ .../skills/frontend/references/talxis-frontend-upgrade.md | 2 +-
+ 2 files changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-task-grid.md b/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-task-grid.md
+index 606d486..0fe5a3e 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-task-grid.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-task-grid.md
+@@ -263,7 +263,7 @@ const checklistModule = createTaskChecklistModule({ createStore: () => new ApiCh
+ | `onInitialize` | `load(provider)` |
+ | `onRecordSave(record)`, `onMoveTask` | `saveTask(task)`. A move changes the parent and the rank, and is saved like an edit |
+ | `onCreateTask` | `createTask({ taskId, parentRecord?, stackRank, data? })`, which returns `{ record }`. The rank is worked out for you |
+-| `onDeleteTasks` | `deleteTasks({ taskIds, tree })` |
++| `onDeleteTasks`, called once with the tasks the user picked | `deleteTasks({ taskIds, tree })`, called once for each level of the tree, deepest first, with the subtasks among them |
+ | `onOpenDatasetItems(references, isTaskEntity)` | `openTasks(taskIds)`, and `openRelatedRecord(reference, columnName)` for lookups |
+ | `onGetRawRecords`, and `updatedRecords` of a result | `synchronize()`, called after every save |
+ | `onGetAvailableColumns`, `onGetAvailableRelatedColumns` | `getAvailableColumns`, `getAvailableRelatedColumns` |
+@@ -394,8 +394,10 @@ Every other `TaskGrid` name of 1.x was internal and has no successor.
+ | Change | Do |
+ |---|---|
+ | A click on a task's name opens it. In 1.x only with `enableNavigation: true` | `enableNavigation={false}` on `TaskGrid.Root` |
+-| In Dataverse a new task is created at once, under the name "(No Name)", and its name opens for typing. 1.x opened the create form unless `enableInlineCreation` was on | To keep a form, open it in an override of `createTask` |
+-| Deleting a task deletes its subtasks, after a question that gives their number. 1.x refused, unless `isDeletingTasksWithChildrenEnabled` or `isCascadeDeleteEnabled` was set | Override `canDeleteTask(task)` in the store and return `false` |
++| A new task's name opens for typing when the grid has the editing module. 1.x did that only with `enableInlineCreation`; in Dataverse it opened the create form without it. There the task is now created at once, under the name "(No Name)" | To keep a form, open it in an override of `createTask` |
++| A move is saved like an edit: `saveTask` gets the task with its rank, and maybe its parent, changed. In 1.x only `onMoveTask` saw it | Where your save reports edits, decide what a move does |
++| Deleting a task deletes its subtasks, after a question that gives their number. Over Dataverse 1.x refused, unless `isDeletingTasksWithChildrenEnabled` or `isCascadeDeleteEnabled` was set | Override `canDeleteTask(task)` in the store and return `false` |
++| Switching the view asks before it drops a value the server refused, and a view opens with the tasks the user left open in it. 1.x dropped the value and closed them all | Nothing; tell the user |
+ | `MemoryTaskStore.openTasks` shows an alert; the memory strategy did nothing | Override it; return `null` |
+ | Edits in memory stay after an unmount, because the `MemoryTable` lives outside. In 1.x they were lost | Create the table in the component to lose them |
+ | `getValue()` gives a `Date` for a date, not text: a string comparison in a row class or a hook is always `false`. A date-only column without `Behavior: 2` is a day early west of Greenwich | `talxis-frontend-upgrade.md`, "What the typecheck does not see" |
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-upgrade.md b/plugins/implement/skills/frontend/references/talxis-frontend-upgrade.md
+index 5ff3c1a..792098d 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-upgrade.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-upgrade.md
+@@ -128,7 +128,7 @@ A 1.x name that no upgrade file lists: import it from `@talxis/frontend`. If it
+ 2. **Swap the packages** (next section).
+ 3. **Move the root** to `App` or `PcfApp`. Without one the controls throw.
+ 4. **Move one area at a time**, with its file. Rename imports first; then the constructs the file's recipes show.
+-5. **Typecheck until clean.** Fix unresolved imports first, they hide the errors behind them. Never silence an error with `any` or `@ts-ignore`; leave a `TODO` where 2.x has no counterpart, and say so in your report.
++5. **Typecheck until clean.** Fix unresolved imports first, they hide the errors behind them. Never silence an error with `any` or `@ts-ignore`; leave a `TODO` where 2.x has no counterpart, and say so in your report. A small difference in look or behaviour that has no option in 2.x goes there too; do not replace a method of a runtime to hide it.
+ 6. **Go through "What the typecheck does not see"** and the same section of the area's file, against the project's code.
+ 7. **Report** what has no counterpart and what to look at in the running app: dates, wording, colours, saving, users' saved columns.
+ 
+-- 
+2.43.0
+

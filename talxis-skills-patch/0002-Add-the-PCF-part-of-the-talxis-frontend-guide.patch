@@ -1,0 +1,1629 @@
+From 812ae3c840e76a49e0ad1f06253589abd521638c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:42:14 +0000
+Subject: [PATCH 2/5] Add the PCF part of the @talxis/frontend guide
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0188SttVWHJ3by3v4Y58PX7f
+---
+ .../frontend/references/pcf-controls.md       |  10 +-
+ .../references/talxis-frontend-app.md         |  10 +-
+ .../references/talxis-frontend-data.md        |   7 +-
+ .../talxis-frontend-dataset-control.md        |   2 +
+ .../references/talxis-frontend-grid.md        |  12 +-
+ .../references/talxis-frontend-own-control.md |   7 +-
+ .../talxis-frontend-packaged-pcf-script.md    | 376 +++++++++++++++
+ .../talxis-frontend-packaged-pcf.md           | 261 ++++++++++
+ .../references/talxis-frontend-pcf-dataset.md | 444 ++++++++++++++++++
+ .../references/talxis-frontend-pcf.md         | 292 ++++++++++++
+ .../references/talxis-frontend-records.md     |   2 +-
+ .../talxis-frontend-upgrade-packaged-pcf.md   |   4 +-
+ 12 files changed, 1408 insertions(+), 19 deletions(-)
+ create mode 100644 plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md
+ create mode 100644 plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf.md
+ create mode 100644 plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md
+ create mode 100644 plugins/implement/skills/frontend/references/talxis-frontend-pcf.md
+
+diff --git a/plugins/implement/skills/frontend/references/pcf-controls.md b/plugins/implement/skills/frontend/references/pcf-controls.md
+index 5a2c92e..598a43c 100644
+--- a/plugins/implement/skills/frontend/references/pcf-controls.md
++++ b/plugins/implement/skills/frontend/references/pcf-controls.md
+@@ -24,11 +24,13 @@ No per-control template is needed.
+ 3. **Target control** — the id of the form control to overlay, e.g. `subgrid`
+    (a subgrid created by `pp-form-subgrid` keeps its binding — view and
+    `RelationshipName` are copied into the attached control, nothing patched by hand).
+-   VirtualDataset goes on the field of a text column instead.
+-4. **NuGet package** — the control's package id, e.g. `TALXIS.Controls.Grid.Package`.
+-5. **Parameters** — from the control's manifest. For the TALXIS Grid and VirtualDataset,
+-   what each one does and the JSON of `Columns`, `GridColumns` and `Views` is in
++   The command takes subgrids only. VirtualDataset stands on a text column: choose it in the
++   form designer, or write its `customControl` blocks by hand.
++4. **NuGet package** — the control's package id, e.g. `TALXIS.Controls.Grid.Package`. Check
++   which version of the control it holds: "Which version a setup is written for" in
+    [talxis-frontend-packaged-pcf.md](talxis-frontend-packaged-pcf.md).
++5. **Parameters** — from the control's manifest. For the TALXIS Grid and VirtualDataset,
++   what each one does and the JSON of `Columns`, `GridColumns` and `Views` is in the same file.
+ 
+ ## Step 2 — Script (only for what no parameter does)
+ 
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-app.md b/plugins/implement/skills/frontend/references/talxis-frontend-app.md
+index 9664fc4..4c5682d 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-app.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-app.md
+@@ -56,7 +56,7 @@ CSS: none to import, except `import 'leaflet/dist/leaflet.css'` for `Map.Leaflet
+ | React | |
+ |---|---|
+ | 16.8 to 17 | The versions the package declares. Take 17 for a new app |
+-| 18 | Works, also with `createRoot` and `StrictMode`, but npm refuses the install without the `overrides` below. Use it when something else in the app needs it, such as React Router 7 or a code app starter |
++| 18 | Works with `createRoot`, but **not inside `<StrictMode>`**: in development the page stays blank or shows *Nothing is provided as "provider"*. npm refuses the install without the `overrides` below. Use it when something else in the app needs it, such as React Router 7 or a code app starter |
+ | 19 | Does not work: it has no `ReactDOM.render`, which the library calls |
+ 
+ React 18 in `package.json`:
+@@ -71,7 +71,7 @@ React 18 in `package.json`:
+ 
+ ## A Power Apps code app
+ 
+-A code app (`power.config.json`, `@microsoft/power-apps`) is a React app like any other: `App` at the root, no `window.Xrm`, no PCF context. Its records come from the services it generates, through a provider you write: `talxis-frontend-data.md`, "Code app: a small table". `FetchXmlDataProvider` and the Dataverse and TALXIS stores do not work in it.
++A code app (`power.config.json`, `@microsoft/power-apps`) is a React app like any other: `App` at the root, no `window.Xrm`, no PCF context. Take the starter's `<StrictMode>` out of `main.tsx`. Its records come from the services it generates, through a provider you write: `talxis-frontend-data.md`, "Code app: a small table". `FetchXmlDataProvider` and the Dataverse and TALXIS stores do not work in it.
+ 
+ **The starter still has the library's old package.** A freshly scaffolded code app lists `@talxis/base-controls` and `@talxis/client-libraries` 1.x, and its build can fail on them. Move it before you write anything:
+ 
+@@ -128,13 +128,13 @@ Render `App` once, around everything. It also loads Fluent's icons, so never cal
+ 
+ A mounted control keeps the theme, culture and labels it started with. After changing one, remount it with a new `key`.
+ 
+-## The context: `usePcfContext()`
++## The context
+ 
+-Controls and your own components read the user and the host from it.
++`usePcfContext()` tells controls and your own components about the user and the host.
+ 
+ | Member | In a React or code app |
+ |---|---|
+-| `formatting` | The library's, in the user's culture: `formatCurrency(n)`, `formatDecimal(n)`, `formatDateShort(date)`, `parser`, … `formatTime(date)` writes the date too; for a time alone use `date.toLocaleTimeString(formatting.formatInfoCultureName, { timeStyle: 'short' })`. More: `talxis-frontend-records.md`, "Formatting" |
++| `formatting` | The library's, in the user's culture: `formatCurrency(n)`, `formatDecimal(n)`, `formatDateShort(date)`, `parser`, … (`talxis-frontend-records.md`, "Formatting") |
+ | `userSettings` | From `App`; the user's id and name are empty |
+ | `navigation.openAlertDialog`, `openConfirmDialog`, `openErrorDialog` | The browser's own `alert` and `confirm`; see below |
+ | `navigation.openForm`, `navigateTo`, `openUrl`, `openFile` | Throw: open a `Form` in a `Panel` instead (`talxis-frontend-dataset-control.md`) |
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-data.md b/plugins/implement/skills/frontend/references/talxis-frontend-data.md
+index d16e387..356bb24 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-data.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-data.md
+@@ -141,10 +141,11 @@ const NUMBER_TYPES: string[] = [DataTypes.WholeNone, DataTypes.Decimal, DataType
+ export const getReason = (error?: { message: string }): string => {
+   const message = error?.message ?? 'The server refused the request.'
+   const inner = message.match(/"message"\s*:\s*("(?:[^"\\]|\\.)*")/)
+-  return inner ? JSON.parse(inner[1]) : message
++  //a form draws messages as HTML
++  return (inner ? JSON.parse(inner[1]) as string : message).replace(/</g, '‹')
+ }
+ 
+-/** A row of the service as a raw record: a number that came as text becomes a number. */
++/** A row of the service as a raw record, with numbers that came as text. */
+ export const toRow = (row: IRawRecord, columns: IColumn[]): IRawRecord => {
+   const result = { ...row }
+   for (const { name, dataType } of columns) {
+@@ -434,7 +435,7 @@ const createLoanDraft = (onCreated: (row: IRawRecord) => void) => createMemoryRe
+ })
+ ```
+ 
+-Then show the row. A server's provider only needs `await provider.refresh()`. In memory, add it to the rows and refresh; when other rows have unsaved edits, which a refresh drops, add only the one row:
++Then show the row. A server's provider only needs `await provider.refresh()`. In memory, add it to the rows and refresh; a refresh drops unsaved edits, so with any add only the one row:
+ 
+ ```ts
+ const showNewRow = async (grid: IGrid, row: IRawRecord) => {
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-dataset-control.md b/plugins/implement/skills/frontend/references/talxis-frontend-dataset-control.md
+index 79df1fe..aa0b789 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-dataset-control.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-dataset-control.md
+@@ -281,6 +281,8 @@ export const Deals = (props: { onLoad: () => Promise<IDatasetControlStore> }) =>
+     const { navigation } = usePcfContext()
+ 
+     const onGridSetup = (grid: IGrid) => {
++        //a cell keeps the record of the load before
++        grid.events.addEventListener('onDataLoaded', () => grid.services.get('gridApi').redrawRows())
+         grid.hooks.openRecord.add(request => {
+             //a click on a lookup names another record
+             if (request.reference.id.guid === request.record.getRecordId()) {
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-grid.md b/plugins/implement/skills/frontend/references/talxis-frontend-grid.md
+index 18ae18b..0e78f95 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-grid.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-grid.md
+@@ -197,11 +197,19 @@ Add `createEditingModule()`. Every data type has an editor except `File` and `Im
+ | Two options | Switch |
+ | Lookup | Search box. It needs Dataverse; elsewhere draw an editor of your own. |
+ 
+-- **Start:** double click, F2, or typing. To have the control in the cell from the start (one click, no editor to open) set `oneClickEdit: true` in the column's `context`, as above. Good for two options and option sets.
++- **Start:** double click, F2, or typing. To have the control in the cell from the start (one click, no editor to open) set `oneClickEdit: true` in the column's `context`, as above. Good for two options and option sets. In `Grid.ClientSide` add the line of "Keep cells on the current records" with it.
+ - **Finish:** Enter moves down, Shift+Enter up, Tab to the next cell. **Escape keeps what was typed.** Text and number boxes write the value when they lose focus; pickers, drop-downs and switches at once.
+ - `Delete` clears the cell.
+ - Other ways to draw or replace an editor: `talxis-frontend-grid-customize.md`, "Replace an editor".
+ 
++### Keep cells on the current records
++
++Every load, a sort too, makes new record objects, but a cell of `Grid.ClientSide` whose value stayed the same keeps the old one. A link then opens the record with its old values, and what the user types into a `oneClickEdit` cell or a command in the row sets is lost: **the save reports success without it**. With any of these draw the rows again after each load, in `onSetup`:
++
++```ts
++grid.events.addEventListener('onDataLoaded', () => grid.services.get('gridApi').redrawRows())
++```
++
+ ### Save
+ 
+ | | `createEditingModule()` | `createEditingModule({ enableAutoSave: true })` |
+@@ -269,6 +277,8 @@ const DealsGrid = () => {
+     const [openedRecord, setOpenedRecord] = React.useState<IRecord>()
+ 
+     const onSetup = (grid: IGrid) => {
++        //"Keep cells on the current records"
++        grid.events.addEventListener('onDataLoaded', () => grid.services.get('gridApi').redrawRows())
+         grid.hooks.openRecord.add(request => {
+             request.isHandled = true
+             setOpenedRecord(request.record)
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md b/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md
+index e2dd6fe..a3f70d0 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-own-control.md
+@@ -79,7 +79,7 @@ const BoardCard = (props: IBoardCardProps) => {
+                 <Card.Title><Link onClick={props.onOpen}>{record.getNamedReference().name}</Link></Card.Title>
+             </Card.Header.Start>
+             <Card.Header.End>
+-                <IconButton componentRef={menuButtonRef} iconProps={{ iconName: 'More' }} menuIconProps={{ hidden: true }} menuProps={menuProps}
++                <IconButton componentRef={menuButtonRef} iconProps={{ iconName: 'More' }} onRenderMenuIcon={() => null} menuProps={menuProps}
+                     disabled={!canMove} title={labels.get('board.moveTo')} ariaLabel={labels.get('board.moveTo')} />
+             </Card.Header.End>
+         </Card.Header>
+@@ -120,7 +120,7 @@ export const Board = (props: IBoardProps) => {
+         if (getLaneValue(record) === value) {
+             return
+         }
+-        const messageId = `board-${record.getRecordId()}`
++        const messageId = 'board-move'
+         control.notifications.remove(messageId)
+         setMovedId(record.getRecordId())
+         record.setValue(laneColumn, value)
+@@ -229,8 +229,9 @@ What to keep in one of your own:
+ - **Redraw** with `useDataProviderEvents([...])`. The five events above cover search, paging, refresh, edits, saves and deletes.
+ - **`getRecords()` is the current page.** A `MemoryDataProvider` loads everything by default; over a server set a page size that fits the board, or add `<DatasetControl.Pagination />` in a footer.
+ - **Save** with `setValue` and `await record.save()`. A refused save does not throw: it resolves with `success: false` and `errors`, and the value stays unsaved. Put it back with `clearChanges()` (every unsaved value of the record) and show the reason. To save by a button instead, leave out `save()` and put `<DatasetControl.Ribbon enableSave enableDiscard />` in the header.
+-- **Messages** show only where a `<DatasetControl.Notifications />` stands.
++- **Messages** show only where a `<DatasetControl.Notifications />` stands. Several with different `id`s fold into one line the user has to open.
+ - **Locked records:** `record.getField(name).isDisabled()` is `true` for an inactive record, a column that cannot be updated or a disabled expression.
++- **A card that opens on a click** also gets the clicks of its menu: act only when `event.currentTarget.contains(event.target)`.
+ - **Open a record** in a `Form` over the same `IRecord`: the board follows its edits and saves. `provider.openDatasetItem(record.getNamedReference())` opens the host's own form in a PCF; over a `MemoryDataProvider` it opens nothing.
+ - **Keyboard.** Whatever dragging does needs a second way: here a menu. The title is a `Link`, so Tab and Enter work. Focus the moved card; its old element is gone.
+ - **Dragging** with the browser's own events needs no package, but does not work by touch. `dataTransfer.getData` is empty until the drop: keep the dragged record in state when a lane must refuse it on hover.
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md b/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md
+new file mode 100644
+index 0000000..8521274
+--- /dev/null
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf-script.md
+@@ -0,0 +1,376 @@
++# Script the ready-made Grid, VirtualDataset and Portal View
++
++> **Needed because:** the CLI has no documentation of the `@talxis/frontend` library; this file covers the script a shipped dataset PCF runs from a web resource: when it runs, what it gets, and what it can change.
++> **Remove when:** the CLI's `txc docs` serves the library's guide for the version a project uses (TOOLING-BACKLOG T38).
++
++Read this to lock rows, colour them, check values, add buttons, or load data in the shipped grids, with JavaScript in a web resource. Set what a property can do there instead: renaming, grouping, totals and the rest are in `talxis-frontend-packaged-pcf.md`. A script written for the old controls takes `{ dataset }`: `talxis-frontend-upgrade-packaged-pcf.md`.
++
++## A complete script
++
++A list of repairs. Finished ones are locked, late ones are red, a price over 5,000 needs a note before the record saves, and a button in the row and one in the bar mark repairs as done and save them. The groups by status, the sum of the price and the name *Promised by* come from the bindings.
++
++The bindings, on `talxis_TALXIS.PCF.Grid` (where they stand: `talxis-frontend-packaged-pcf.md`, "A grid on a subgrid"):
++
++```xml
++<EnableEditing type="Enum" static="true">true</EnableEditing>
++<Columns type="Multiple" static="true">[{"name":"contoso_status","grouping":{"isGrouped":true}},{"name":"contoso_price","aggregation":{"aggregationFunction":"sum"}},{"name":"contoso_duedate","displayName":"Promised by"}]</Columns>
++<ClientApiWebresourceName type="SingleLine.Text" static="true">contoso_repairs.js</ClientApiWebresourceName>
++<ClientApiFunctionName type="SingleLine.Text" static="true">Contoso.Repairs.onLoad</ClientApiFunctionName>
++```
++
++The web resource `contoso_repairs.js`:
++
++```js
++var Contoso = window.Contoso || {};
++window.Contoso = Contoso;
++
++Contoso.Repairs = (() => {
++    //a choice's value is text
++    const STATUS = { open: '1', done: '2' };
++    const PRICE_LIMIT = 5000;
++
++    //group rows and the totals row are records too
++    const isRepair = record => record.getSummarizationType() === 'none';
++    const isDone = record => record.getValue('contoso_status') === STATUS.done;
++    const isLate = record => !isDone(record) && record.getValue('contoso_duedate')?.getTime?.() < new Date().setHours(0, 0, 0, 0);
++    const needsNote = record => !isDone(record) && record.getValue('contoso_price') > PRICE_LIMIT && !record.getValue('contoso_note');
++
++    const markDone = async (datasetControl, records) => {
++        const results = await Promise.all(records.map(async record => {
++            record.setValue('contoso_status', STATUS.done);
++            const result = await record.save();
++            if (!result.success) {
++                //the row keeps showing why
++                record.clearChanges();
++            }
++            return result;
++        }));
++        if (results.every(result => result.success)) {
++            //moves the records to their new group
++            await datasetControl.provider.refresh();
++        }
++    };
++
++    const getSelected = provider => {
++        const selectedIds = new Set(provider.getSelectedRecordIds());
++        //in a grouped list each open group has a provider of its own
++        return [provider, ...provider.getGroupedRecordDataProviders(true)]
++            .flatMap(source => source.getRecords())
++            .filter(record => isRepair(record) && selectedIds.has(record.getRecordId()));
++    };
++
++    const setupGrid = (datasetControl, grid) => {
++        grid.modules.observe('editing', editing => {
++            editing.locks.hooks.row.add((result, { record }) => {
++                result.isLocked ||= isDone(record);
++            });
++        });
++        grid.validation.hooks.result.add((result, { record, columnName }) => {
++            if (columnName === 'contoso_note' && isRepair(record) && needsNote(record)) {
++                result.error = true;
++                result.errorMessage = 'Write a note: the price is over 5,000.';
++            }
++        });
++        grid.cells.hooks.theme.add((builder, { record, row }) => {
++            if (row === 'record' && isLate(record)) {
++                builder.tint(grid.fluentTheme.palette.red);
++            }
++        });
++        grid.cells.hooks.commands.add((result, { record, columnName, row }) => {
++            if (row === 'record' && columnName === 'contoso_name' && !isDone(record)) {
++                result.commands.push({ key: 'contoso.done', text: 'Done', iconName: 'CheckMark', onExecute: () => markDone(datasetControl, [record]) });
++            }
++        });
++    };
++
++    const onLoad = ({ datasetControl, config, setConfig }) => {
++        datasetControl.controls.observe('grid', grid => setupGrid(datasetControl, grid));
++        //the bar of a VirtualDataset and of the Portal
++        datasetControl.ribbon.hooks.commands.add(commands => {
++            const open = getSelected(datasetControl.provider).filter(record => !isDone(record));
++            commands.unshift({ id: 'contoso.done', label: 'Done', icon: { name: 'CheckMark' }, disabled: open.length === 0, onExecute: () => markDone(datasetControl, open) });
++        });
++        setConfig(config);
++    };
++
++    return { onLoad };
++})();
++```
++
++- **`setConfig` has to be called on every load, also when nothing changed.** The control waits for it. A script that throws first makes the control show the error.
++- **In Power Apps the bar above a Grid is the host's**, so the button in the bar shows only in a VirtualDataset and in the Portal. Add it to the table's ribbon there, or use the row button.
++- The control loads the web resource by itself. The form needs no library and no event handler for it.
++- After a change publish the web resource; the browser may keep the old one for one load.
++
++## When the script runs
++
++The function runs **on every load of the control**: when it first shows, when the user switches the view, saves *Edit columns*, or the control reloads.
++
++| Parameter | |
++|---|---|
++| `datasetControl` | The control that is loading. A new one each time: add hooks to this one, keep none from before |
++| `controlId` | VirtualDataset only: `<bound column>.fieldControl`. For a bound Grid compare `config.view.id` (lower case, no braces) |
++| `config` | `{ view, metadata }` of a Grid or Portal View, `{ views, metadata }` of a VirtualDataset: the bindings on the first load, what you last passed to `setConfig` later |
++| `setConfig(config)` | Hands the setup over; the control loads once this is called |
++
++| To reach | Use | There from |
++|---|---|---|
++| The grid | `datasetControl.controls.observe('grid', grid => …)` | each time a grid is drawn |
++| The bar, view switcher, column editor | `datasetControl.ribbon`, `.viewSwitcher`, `.editColumns` | at once |
++| The records, before the first page | `datasetControl.services.observe('provider', provider => …)` | when they start loading |
++| The records, in a callback | `datasetControl.provider` | after the load; throws before |
++| The open view | `datasetControl.getView()` | after the load |
++| Messages above the grid | `datasetControl.notifications.add({ id, level: 'ERROR', text })`, `.remove(id)`. Levels: `ERROR`, `WARNING`, `INFO` | at once |
++
++Hooks change their first argument and return nothing. After data of your own changes, redraw with `grid.cells.render()`.
++
++## Save what a script changes
++
++| Call | Saves by itself | Returns |
++|---|---|---|
++| `grid.fields.get(record, name).setValue(value)` | Yes, with auto save on (the default), like the user's own edit | A promise of the result; `null` with auto save off |
++| `record.setValue(name, value)`, then `await record.save()` | No: only `save()` does | A promise of the result |
++
++The result is `{ recordId, success, fields, errors: [{ fieldName, message }] }`. Neither call throws. To change several values, use `setValue` for each and one `save()`.
++
++A refused save, by your validation or by the server, shows a red icon at the start of the row. A click on it opens *Your changes were not saved* with the column and the message. The value stays in the cell, unsaved, until it is corrected or you call `record.clearChanges()`. While a record has unsaved changes, sorting, paging and `provider.refresh()` ask the user whether to discard them.
++
++Locks and rules hold for the user, not for code: a script can set a locked cell. A column the grid is grouped by is always locked for the user.
++
++## Read and set dates
++
++`record.getValue(name)` of a date column is a `Date`, or `null`; it is text while the user has typed something that is no date. Read it with `?.getTime?.()` and compare numbers, as `isLate` does. Set it with a `Date`:
++
++```js
++grid.fields.get(record, 'contoso_duedate').setValue(new Date(2026, 11, 24));
++```
++
++The control is drawn in a frame, which is another window, and your script runs on the page. So `instanceof Date` is `false` for a date from a record, and everything else about it works. Months count from 0.
++
++## Do a common thing
++
++`grid` is the one from `controls.observe('grid', …)`. The second argument of a cell hook is `{ record, columnName, row, value, formattedValue }`; `row` is `'record'`, `'group'` or `'total'`.
++
++| To | Do |
++|---|---|
++| Rename, group, total, hide a column | No script: `Columns`, see `talxis-frontend-packaged-pcf.md`, "Do a common thing". When it depends on something: "Change the setup" below |
++| Mark a row red | `grid.cells.hooks.theme.add((builder, { record, row }) => { if (row === 'record' && isLate(record)) builder.tint(grid.fluentTheme.palette.red) })` |
++| Mark one cell | The same with `columnName === '…'`, and `builder.tint(hue, 'strong')`, or `'solid'` to fill it. Other hues: `palette.green`, `.yellow`, `.themePrimary` |
++| Lock a row, a cell, a column | `editing.locks.hooks.row`, `.cell`, `.column`, inside `grid.modules.observe('editing', …)` |
++| Refuse a value | `grid.validation.hooks.result`, as above. The message shows in the cell, and the record does not save |
++| Require a value only when another one is over a limit | As `needsNote` above, with your own message. For the standard message: `record.expressions.setRequiredLevelExpression('contoso_note', () => record.getValue('contoso_price') > 5000 ? 'required' : 'none')` in `onRecordLoaded` (below) |
++| Put a button into the row | `grid.cells.hooks.commands`; it shows while the row is hovered, focused or selected. `iconOnly: true` hides the text, `commands: […]` makes a menu, `result.overflowCommands` go under the dots |
++| Put buttons into a column of their own | `grid.columns.hooks.definitions.add(columnDefs => { columnDefs.push(grid.columns.createUnboundColDef({ colId: 'actions', initialWidth: 200 })) })`, then `grid.cells.hooks.commands` for `columnName === 'actions'` |
++| Change the ribbon's buttons in the rows | `grid.cells.hooks.commands` for `columnName === 'inlineRibbon'`: change `result.commands` |
++| Open something else than the record | `grid.hooks.openRecord.add(request => { request.isHandled = true; openPanel(request.reference) })`. The usual way, later: `datasetControl.provider.openDatasetItem(request.reference)` |
++| Add an icon or a parameter to a cell | `grid.cells.hooks.control.add((result, { columnName }) => { if (columnName === 'contoso_phone') result.control.parameters.PrefixIcon = { raw: { iconName: 'Phone' } } })` |
++| Draw or edit a cell with a PCF | The same hook: `result.control.name = 'talxis_TALXIS.PCF.ColorPicker'`; `takesInput` in its second argument is `true` for the editor |
++| Set a row's height | `grid.rows.hooks.height.add((result, { record }) => { result.height = 80 })` |
++| Limit the selection | `grid.modules.observe('rowSelection', rowSelection => rowSelection.hooks.selectRecords.add(selection => { selection.recordIds = selection.recordIds.slice(0, 10) }))` |
++| Add a command to the view switcher | `datasetControl.viewSwitcher.hooks.commands.add(commands => { commands.push({ key: 'help', text: 'About these views', iconName: 'Help', onExecute: () => openHelp() }) })` |
++
++A script cannot hand the grid a React component: the grid has a React of its own. A drawing of your own needs a PCF: `talxis-frontend-pcf-dataset.md`. More on each hook: `talxis-frontend-grid-customize.md`.
++
++## Rules for each record, and events
++
++```js
++datasetControl.services.observe('provider', provider => {
++    provider.addEventListener('onRecordLoaded', record => {
++        if (record.getSummarizationType() !== 'none') {
++            return;
++        }
++        record.expressions.setValueExpression('contoso_total', () => (record.getValue('contoso_price') ?? 0) + (record.getValue('contoso_tax') ?? 0));
++        record.expressions.setRequiredLevelExpression('contoso_note', () => record.getValue('contoso_price') > 5000 ? 'required' : 'none');
++    });
++    provider.addEventListener('onAfterRecordSaved', result => console.log(result.recordId, result.success));
++});
++```
++
++- One listener on this provider sees every record, those in groups too. A reload clears a record's expressions, so set them here.
++- `contoso_total` here is a column the table does not have; see "Change the setup". All expressions: `talxis-frontend-records.md`, "Rules for each record".
++- `setValidationExpression` works too, until something adds a `grid.validation.hooks.result`: that hook then takes its place on every column.
++- Events: `onNewDataLoaded`, `onRecordLoaded`, `onRecordColumnValueChanged(record, columnName, newValue)`, `onRecordsSelected(ids)`, `onBeforeRecordSaved(record)`, `onAfterRecordSaved(result)`, `onAfterSaved(results)`. With auto save on, the last three run after every cell: open no dialog from them.
++
++## Change the setup
++
++What a binding would set, a script can set in `config`, before `setConfig`:
++
++```js
++const TOTAL = { name: 'contoso_total', displayName: 'Total', dataType: 'Decimal', isVirtual: true, metadata: { IsValidForUpdate: false } };
++
++const onLoad = ({ config, setConfig }) => {
++    const { view } = config;
++    //the config may be your own from the load before
++    const columns = view.columns.some(column => column.name === TOTAL.name) ? view.columns : [...view.columns, TOTAL];
++    setConfig({
++        ...config,
++        view: {
++            ...view,
++            columns: columns.map(column => column.name === 'contoso_duedate' ? { ...column, displayName: 'Promised by' } : column),
++            control: { ...view.control, parameters: { ...view.control?.parameters, enableOptionSetColors: true } },
++        },
++    });
++};
++```
++
++- On a VirtualDataset do the same to each of `config.views`. There `columns` holds only what the binding lists.
++- **It must give the same result when it is applied twice.** Add a column only when it is not there.
++- Keep `control.parameters` when you change it. The control's own licence key is in there.
++- The keys: `talxis-frontend-packaged-pcf.md`, "Set up the grid". `{{t 'key'}}` works in the columns here as well. For texts you show yourself read the language from `Xrm.Utility.getGlobalContext().userSettings.languageId`.
++- **What the user changed wins** on later loads: columns, sorting, filters, search and page come back as they were left.
++
++Records from an API in a VirtualDataset, with `DataProvider` `Memory`:
++
++```js
++const onLoad = async ({ config, setConfig, datasetControl }) => {
++    let deals = [];
++    try {
++        deals = await (await fetch('/api/deals')).json();
++    }
++    catch (error) {
++        datasetControl.notifications.add({ id: 'contoso.load', level: 'ERROR', text: `The deals could not be loaded: ${error.message}` });
++    }
++    const [view] = config.views;
++    setConfig({ metadata: { PrimaryIdAttribute: 'id' }, views: [{ ...view, id: 'deals', name: 'Deals', dataSource: deals, columns: [{ name: 'name', displayName: 'Deal', dataType: 'SingleLine.Text' }] }] });
++};
++```
++
++Bind `Views` to a starter such as `[{ "id": "deals" }]`: the control puts its licence key on the views of the binding only.
++
++## Fill a column with data that arrives later
++
++`contoso_info` is a column with `isVirtual`. Values load once for each page; the cells show as loading until then:
++
++```js
++const addInfo = (datasetControl, loadInfo) => {
++    const values = new Map();
++    let pending = [];
++    const loadPending = async () => {
++        const records = pending;
++        pending = [];
++        const results = await loadInfo(records.map(record => record.getRecordId()));
++        records.forEach((record, index) => values.set(record.getRecordId(), results[index]));
++        datasetControl.controls.find('grid')?.cells.render({ columnNames: ['contoso_info'] });
++    };
++    datasetControl.services.observe('provider', provider => provider.addEventListener('onRecordLoaded', record => {
++        if (record.getSummarizationType() !== 'none') {
++            return;
++        }
++        record.expressions.setValueExpression('contoso_info', () => values.get(record.getRecordId()) ?? null);
++        //a page hands over its records one after another
++        if (pending.push(record) === 1) {
++            setTimeout(loadPending);
++        }
++    }));
++    datasetControl.controls.observe('grid', grid => grid.cells.hooks.loading.add((result, { record, columnName, row }) => {
++        result.isLoading ||= columnName === 'contoso_info' && row === 'record' && !values.has(record.getRecordId());
++    }));
++};
++```
++
++## Write it in TypeScript
++
++A script project that a bundler turns into the web resource can take the library's types. Install them together, or npm refuses:
++
++```bash
++npm install -D -E @talxis/frontend @fluentui/react@8.121.5 react@17 react-dom@17 @types/react@17 @types/react-dom@17
++```
++
++```ts
++import type { IGrid, IPcfBoundDatasetConfig, IPcfDatasetScriptParameters } from '@talxis/frontend'
++import type { IRecord } from '@talxis/frontend/data'
++
++const isDone = (record: IRecord) => record.getValue('contoso_status') === '2'
++
++const setupGrid = (grid: IGrid) => {
++    grid.modules.observe('editing', editing => {
++        editing.locks.hooks.row.add((result, { record }) => {
++            result.isLocked ||= isDone(record)
++        })
++    })
++}
++
++export const onLoad = ({ datasetControl, config, setConfig }: IPcfDatasetScriptParameters<IPcfBoundDatasetConfig>) => {
++    datasetControl.controls.observe('grid', setupGrid)
++    setConfig(config)
++}
++```
++
++- **Import types only**, always with `import type`. A real import would put a second copy of the library into the web resource, which knows nothing of the grid on the page.
++- `IRecord`, `IColumn` and `IDataProvider` come from `@talxis/frontend/data`. Do not install `@talxis/client-libraries`.
++- For a VirtualDataset the config is `IPcfVirtualDatasetConfig`.
++- `ClientApiFunctionName` starts with the global name of the bundle: with `name: 'Contoso'` for a UMD bundle and `export * as Repairs from './repairs'` in its entry file it is `Contoso.Repairs.onLoad`.
++- Rollup only warns about type errors. Run `npx tsc --noEmit`. For `flatMap` and other newer methods set `"lib": ["ES2022", "DOM"]` in `tsconfig.json`.
++
++## Try it without Power Apps
++
++Run the script on records in memory, in the PCF test harness. It needs a small control project that is never shipped. Create it as in `talxis-frontend-pcf.md`, "A field control, from an empty folder to a build", named `ScriptTest`, and put the script beside its `package.json`: in the control's folder the build's ESLint refuses it. The properties in `ControlManifest.Input.xml`:
++
++```xml
++<property name="bindingField" display-name-key="BindingField" of-type="SingleLine.Text" usage="bound" required="true" />
++<property name="DataProvider" display-name-key="DataProvider" of-type="Enum" usage="input" required="true">
++  <value name="Memory" display-name-key="Memory" default="true">Memory</value>
++  <value name="FetchXml" display-name-key="FetchXml">FetchXml</value>
++</property>
++<property name="Height" display-name-key="Height" of-type="SingleLine.Text" usage="input" required="false" />
++<property name="ClientApiWebresourceName" display-name-key="ClientApiWebresourceName" of-type="SingleLine.Text" usage="input" required="false" />
++<property name="ClientApiFunctionName" display-name-key="ClientApiFunctionName" of-type="SingleLine.Text" usage="input" required="false" />
++```
++
++`ScriptTest/index.ts`; the view stands for what the bindings and the host would give:
++
++```ts
++import * as React from 'react'
++import { createPcfVirtualDatasetMock, PcfDatasetGrid, PcfVirtualDatasetEntry, PcfVirtualDatasetLayout } from '@talxis/frontend'
++import type { IPcfBoundDatasetConfig, IPcfDatasetScriptParameters, IPcfDatasetView, IPcfVirtualDatasetConfig } from '@talxis/frontend'
++import type { IInputs } from './generated/ManifestTypes'
++import '../contoso_repairs.js'
++
++const VIEW: IPcfDatasetView = {
++    id: 'test',
++    name: 'Repairs',
++    dataSource: [
++        { id: 'r1', contoso_name: 'Coffee machine', contoso_status: 1, contoso_duedate: '2026-01-12', contoso_price: 7200, contoso_note: null },
++        { id: 'r2', contoso_name: 'Lift, building B', contoso_status: 1, contoso_duedate: '2030-05-02', contoso_price: 900, contoso_note: null },
++        { id: 'r3', contoso_name: 'Front door', contoso_status: 2, contoso_duedate: '2026-01-05', contoso_price: 300, contoso_note: null },
++    ],
++    columns: [
++        { name: 'contoso_name', displayName: 'Name', dataType: 'SingleLine.Text' },
++        { name: 'contoso_status', displayName: 'Status', dataType: 'OptionSet', grouping: { isGrouped: true }, metadata: { OptionSet: [{ Value: 1, Label: 'Open', Color: '#0078d4' }, { Value: 2, Label: 'Done', Color: '#107c10' }] } },
++        { name: 'contoso_duedate', displayName: 'Promised by', dataType: 'DateAndTime.DateOnly', metadata: { Behavior: 2 } },
++        { name: 'contoso_price', displayName: 'Price', dataType: 'Decimal', aggregation: { aggregationFunction: 'sum' } },
++        { name: 'contoso_note', displayName: 'Note', dataType: 'SingleLine.Text' },
++    ],
++    control: { name: 'grid', parameters: { enableEditing: true, grouping: { defaultExpandedLevel: 0 } } },
++}
++
++declare const Contoso: { Repairs: { onLoad: (parameters: IPcfDatasetScriptParameters<IPcfBoundDatasetConfig>) => void } }
++
++//hands the script the config a bound Grid would
++const onLoadConfig = ({ datasetControl, setConfig }: IPcfDatasetScriptParameters<IPcfVirtualDatasetConfig>) => Contoso.Repairs.onLoad({
++    datasetControl,
++    config: { view: VIEW, metadata: { LogicalName: 'contoso_repair', PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'contoso_name' } },
++    setConfig: ({ view, metadata }) => setConfig({ metadata, views: [{ ...VIEW, ...view }] }),
++})
++
++export class ScriptTest extends PcfVirtualDatasetEntry<IInputs> {
++    constructor() {
++        super({
++            onRender: props => React.createElement(PcfVirtualDatasetLayout, props, React.createElement(PcfDatasetGrid)),
++            mock: createPcfVirtualDatasetMock({ onLoadConfig }),
++        })
++    }
++}
++```
++
++`npm start` shows the list with the script's locks, colours, rules and buttons, and saves into memory. Nothing of Dataverse or of the host is there: no ribbon buttons, no lookups, no `Xrm.WebApi`.
++
++## When it does not behave
++
++- **The placeholder rows never go away.** A path through your function does not call `setConfig`.
++- **The control shows an error instead of records.** The function threw, or `ClientApiFunctionName` is not found from `window`. Set the global by `window.… =`; a `const` at the top of a file is not on `window`.
++- **`datasetControl.provider` throws.** The control has not loaded; use `services.observe('provider', …)`.
++- **A hook runs for groups and totals and fails.** Check `row === 'record'`, or `record.getSummarizationType() === 'none'`.
++- **A value is always different from what you compare.** A choice is text (`'2'`), a yes/no `'1'` or `'0'`, a lookup an array.
++- **A column the script reads is empty.** It is not loaded: add it in `Columns`, hidden if need be.
++- **Sorting or a filter the script sets is gone after a reload.** The control put back what the user left.
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf.md b/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf.md
+new file mode 100644
+index 0000000..ec48a14
+--- /dev/null
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-packaged-pcf.md
+@@ -0,0 +1,261 @@
++# Set up the ready-made Grid, VirtualDataset and Portal View
++
++> **Needed because:** the CLI has no documentation of the `@talxis/frontend` library; this file covers the bindings of the shipped dataset PCFs: properties, columns, views, translations, and where they stand in FormXml and in a view.
++> **Remove when:** the CLI's `txc docs` serves the library's guide for the version a project uses (TOOLING-BACKLOG T38).
++
++The library's grid ships as finished PCF controls. You set them up with bindings and compile nothing. What no binding does, a script in a web resource does: `talxis-frontend-packaged-pcf-script.md`. Settings written for the old controls: `talxis-frontend-upgrade-packaged-pcf.md`. A PCF of your own: `talxis-frontend-pcf-dataset.md`.
++
++| | Grid | VirtualDataset | Portal View |
++|---|---|---|---|
++| Name in XML | `talxis_TALXIS.PCF.Grid` | `talxis_TALXIS.PCF.VirtualDataset` | none of its own: part of the TALXIS Portal |
++| Placed on | A subgrid, or a table's view | A text column on a form | Every list and subgrid of the Portal |
++| Records | The view that is open there (**bound**) | Its own `Views` property: FetchXML or JSON records (**virtual**) | The view that is open there (**bound**) |
++| View switcher, search, command bar | Power Apps draws them | The control draws them | The Portal draws them |
++| The setup is in | One property for each setting | JSON for each view | One property for each setting |
++
++## A grid on a subgrid
++
++Repairs under a customer: editing, groups by status, the price added up, a renamed column, and a script. This stands in the form's XML, in `<controlDescriptions>` directly under `<form>`; `forControl` is the `uniqueid` of the subgrid's `<control>`:
++
++```xml
++<controlDescriptions>
++  <controlDescription forControl="{0F6E7A52-3A4B-4C8E-9B1D-2A7C5D9E1F30}">
++    <customControl id="{E7A81278-8635-4D9E-8D4D-59480B391C5B}">
++      <parameters />
++    </customControl>
++    <customControl formFactor="0" name="talxis_TALXIS.PCF.Grid">
++      <parameters>
++        <data-set name="Dataset">
++          <ViewId>{5C1E9D34-7B62-4F0A-8E15-6D3B2A9C4E71}</ViewId>
++          <TargetEntityType>contoso_repair</TargetEntityType>
++          <IsUserView>false</IsUserView>
++          <EnableViewPicker>false</EnableViewPicker>
++          <RelationshipName>contoso_account_contoso_repair_accountid</RelationshipName>
++          <FilteredViewIds>{5C1E9D34-7B62-4F0A-8E15-6D3B2A9C4E71}</FilteredViewIds>
++        </data-set>
++        <data-set name="CommandRecords">
++          <ViewId>{A84D0C17-2E5F-4B39-91C6-7F0E3D8B5A22}</ViewId>
++          <TargetEntityType>contoso_repair</TargetEntityType>
++          <IsUserView>false</IsUserView>
++          <EnableViewPicker>false</EnableViewPicker>
++        </data-set>
++        <EnableEditing type="Enum" static="true">true</EnableEditing>
++        <EnableOptionSetColors type="Enum" static="true">true</EnableOptionSetColors>
++        <DefaultExpandedGroupLevel type="Whole.None" static="true">0</DefaultExpandedGroupLevel>
++        <Columns type="Multiple" static="true">[{"name":"contoso_status","grouping":{"isGrouped":true}},{"name":"contoso_price","aggregation":{"aggregationFunction":"sum"}},{"name":"contoso_duedate","displayName":"Promised by"}]</Columns>
++        <ClientApiWebresourceName type="SingleLine.Text" static="true">contoso_repairs.js</ClientApiWebresourceName>
++        <ClientApiFunctionName type="SingleLine.Text" static="true">Contoso.Repairs.onLoad</ClientApiFunctionName>
++      </parameters>
++    </customControl>
++    <!-- the same customControl twice more, with formFactor="1" and formFactor="2" -->
++  </controlDescription>
++</controlDescriptions>
++```
++
++- **One `<customControl>` for each form factor**, `0`, `1` and `2`, with the same content. A change in only one of them shows on some devices only.
++- **A setting is an element named after the property**, with `static="true"` and the property's type: `<RowHeight type="Whole.None" static="true">48</RowHeight>`. Types are in the table below. JSON stands as text; write `&` and `<` in it as `&amp;` and `&lt;`.
++- **Leave out what you do not set.** The property keeps its default.
++- **`CommandRecords`** is a view of the same table **without filters**. The host's commands reach rows through it that are not on its own page, in groups for example. `txc workspace control attach` does not write it; add it by hand.
++- After a change publish, and load the page twice: a browser that had it open keeps the old settings for one more load.
++
++`txc workspace control attach` writes this block for a subgrid. It takes the property names and the data-sets from the manifest it is given, so read "Which version a setup is written for" first.
++
++## A grid on a table's list
++
++The settings of a view stand in the saved query's own XML, `Entities/<table>/SavedQueries/{…}.xml`, inside `<layoutxml>`: one `<controlDescriptions>` in `<grid>`, after the `<row>`. The attach command does not write this one.
++
++```xml
++<layoutxml>
++  <grid name="resultset" jump="contoso_name" select="1" icon="1" preview="1">
++    <row name="result" id="contoso_repairid">
++      <cell name="contoso_name" width="200" />
++      <cell name="contoso_status" width="120" />
++      <cell name="contoso_price" width="120" />
++    </row>
++    <controlDescriptions>
++      <controlDescription>
++        <customControl formFactor="0" name="talxis_TALXIS.PCF.Grid">
++          <parameters>
++            <EnableEditing type="Enum" static="true">true</EnableEditing>
++            <Columns type="Multiple" static="true">[{"name":"contoso_price","aggregation":{"aggregationFunction":"sum"}}]</Columns>
++            <ClientApiWebresourceName type="SingleLine.Text" static="true">contoso_repairs.js</ClientApiWebresourceName>
++            <ClientApiFunctionName type="SingleLine.Text" static="true">Contoso.Repairs.onLoad</ClientApiFunctionName>
++          </parameters>
++        </customControl>
++        <!-- the same customControl twice more, with formFactor="1" and formFactor="2" -->
++      </controlDescription>
++    </controlDescriptions>
++  </grid>
++</layoutxml>
++```
++
++- The settings have the same names, types and form as on a subgrid.
++- `Dataset` is the view that is open. What Power Apps writes for it and for `CommandRecords` inside a view may differ from the subgrid's block. For the first view of a solution, choose the control in the view's designer, export, and copy the `<data-set>` elements from there.
++- To use the grid for every view of a table, make it the table's default control: the same `<controlDescriptions>`, in `CustomControlDefaultConfigs` of the table's XML.
++
++## Which version a setup is written for
++
++This file describes version 2. The names in the XML tell:
++
++| | Version 2 | The older control |
++|---|---|---|
++| Data-sets of a Grid | `Dataset`, `CommandRecords` | `Grid`, `RibbonGroupingDataset` |
++| Properties of a Grid | also `GridColumns`, `Translations`, `EntityMetadata`, `EnableEditColumns` | none of these |
++| VirtualDataset | `Views` | `Data`, `Columns` |
++
++The package `TALXIS.Controls.Grid.Package` on nuget.org still holds the older control. `txc workspace control attach --package TALXIS.Controls.Grid.Package` therefore writes the older setup, also over a version 2 block, whose `Dataset` it turns into `Grid`. Until a version 2 package is published there, write the block by hand as above, or give the command the manifest of the version 2 control:
++
++```
++txc workspace control attach --output "<solution project>" --entity contoso_account --form-id <form id> --target-control repairs --package "<path to the version 2 ControlManifest.xml>" --control-name talxis_TALXIS.PCF.Grid --param EnableEditing=true
++```
++
++## Do a common thing
++
++| To | Set |
++|---|---|
++| Rename a column in this grid only | `Columns`: `[{ "name": "contoso_duedate", "displayName": "Promised by" }]` |
++| Group by a column from the start | `Columns`: `"grouping": { "isGrouped": true }` on it, and `DefaultExpandedGroupLevel` `0` to open the groups |
++| Show a total | `Columns`: `"aggregation": { "aggregationFunction": "sum" }` on it. Also `avg`, `min`, `max`, `count`, `countcolumn` |
++| Let users group and total by themselves | `EnableGrouping`, `EnableAggregation` |
++| Hide a column that a script needs | `Columns`: `"isHidden": true` |
++| Add a column the view does not have | `Columns`: an entry with its `name`. If the table has it, it is loaded too |
++| Set the order | `Columns`: `"order": 0`, `1`, … on every column. The place in the array does not count |
++| Pin a column, centre its values | `GridColumns`: `[{ "colId": "contoso_name", "pinned": "left" }, { "colId": "contoso_price", "context": { "alignment": "center" } }]` |
++| Edit with one click | `GridColumns`: `"context": { "oneClickEdit": true }` |
++| Edit a cell with a PCF | `GridColumns`: `"context": { "control": { "editor": { "name": "talxis_TALXIS.PCF.ColorPicker" } } }`; `renderer` for the cell while it is not edited |
++| Put buttons of the ribbon into the rows | `InlineRibbonButtonIds` |
++| Lock rows, colour rows, check values, add buttons of your own | A script |
++
++## Set up the grid
++
++Every setting of the grid, as a property of a bound control and as a key of `control.parameters` in a view of a VirtualDataset. A script changes the second one on both. An Enum holds `true` or `false` unless the last column says otherwise.
++
++| Property | Type | `control.parameters` | Unset | |
++|---|---|---|---|---|
++| `EnableEditing` | Enum | `enableEditing` | off | |
++| `EnableAutoSave` | Enum | `enableAutoSave` | **on** | Saves a record as soon as a cell changes |
++| `SelectableRows` | Enum | `selectableRows` | **`multiple`** | `none`, `single`, `multiple` |
++| `EnableSorting`, `EnableFiltering` | Enum | `enableSorting`, `enableFiltering` | on | |
++| `EnableNavigation` | Enum | `enableNavigation` | on | Links open the record; with editing off a double click does too |
++| `EnableOptionSetColors` | Enum | `enableOptionSetColors` | off | Choices in their colours |
++| `EnableZebra` | Enum | `enableZebra` | on | |
++| `RowHeight` | Whole.None | `rowHeight` | `42` | |
++| `EnableGrouping` | Enum | `grouping`: `{}` | off | *Group by* in the column menu. Columns grouped in `Columns` are grouped either way |
++| `DefaultExpandedGroupLevel` | Whole.None | `grouping.defaultExpandedLevel` | `-1` | `-1` all closed, `0` the first level open, `1` the first two |
++| `EnableGroupedColumnsPinning` | Enum | `grouping.pinGroupedColumns` | on | |
++| `EnableAggregation` | Enum | `aggregation`: `{}` | off | *Totals* in the column menu |
++| `EnableCellRangeSelection` | Enum | `cellRangeSelection`: `{}` | off | |
++| `EnableFillHandle` | Enum | `cellRangeSelection`: `{ "handle": { "mode": "fill" } }` | off | Turns ranges on too; shows only with editing |
++| `EnableClipboard` | Enum | `clipboard`: `{}` | off | |
++| `GridColumns` | Multiple | `colDefs` | | How columns are drawn |
++| `InlineRibbonButtonIds` | SingleLine.Text | `inlineRibbon`: `{ "commandButtonIds": [] }` | none | Bound only. Ids separated by commas |
++| `LicenseKey` | Multiple | `licenseKey` | the control's own | AG Grid key. An expired one replaces the control's own and draws a watermark |
++
++There is no `enableGrouping` or `enableAggregation` in `control.parameters`. A key that does not exist is ignored without a message.
++
++The rest is not about the grid itself. In a view of a VirtualDataset it has the place in the third column:
++
++| Property | Type | In a view | Unset | |
++|---|---|---|---|---|
++| `Columns` | Multiple | `columns` | the view's columns | |
++| `GroupingType` | Enum | `grouping.type` | `nested` | `nested`: a level for each column; `flat`: one level for each combination |
++| `EnablePagination`, `EnablePageSizeSwitcher`, `EnableRecordCount` | Enum | the same in `parameters`, in camelCase | on | All three off: no footer |
++| `EnableEditColumns` | Enum | `parameters.enableEditColumns` | off | For subgrids; a table's list has the host's own column editor |
++| `EntityMetadata` | Multiple | same property | | JSON laid over the table's metadata |
++| `Translations` | Multiple | same property | | See "Translate" |
++| `Height` | SingleLine.Text | same property | as its rows, up to 15; a table's list fills the page | `500px`, or `100%` to fill the section, which needs a tab with *Expand to full tab* |
++| `ClientApiWebresourceName`, `ClientApiFunctionName` | SingleLine.Text | same properties | no script | The function needs the web resource |
++
++**Row buttons.** `InlineRibbonButtonIds` takes the `commandButtonId`s of the host's ribbon, such as `Mscrm.SubGrid.contoso_repair.Edit` on a subgrid and `Mscrm.HomepageGrid.contoso_repair.Edit` on a list. List both for a view shown in both places; unknown ids are skipped. The buttons appear in the row that is hovered, focused or selected, in a column named `inlineRibbon`, 160 wide; widen it with `GridColumns`: `[{ "colId": "inlineRibbon", "headerName": "", "width": 360 }]`.
++
++How an edit is saved, and what the server computes: `talxis-frontend-pcf-dataset.md`, "How an edit is saved" and "What the host, the server and the control each do".
++
++## Change the columns
++
++A column has two descriptions. A setting in the wrong one does nothing.
++
++| | `Columns` / a view's `columns` | `GridColumns` / `colDefs` |
++|---|---|---|
++| Says | What the column **is** | How the grid **draws** it |
++| Matched by | `name` | `colId`, which is the column's `name` |
++| A new entry | Adds the column, at the end unless it has an `order` | Is ignored |
++| Holds | `displayName`, `dataType`, `isHidden`, `isPrimary`, `isVirtual`, `isPersistent`, `visualSizeFactor` (width), `order`, `disableSorting`, `grouping`, `aggregation`, `metadata` | AG Grid's own `pinned`, `autoHeight`, `suppressMovable`, …, and `context` |
++
++- `metadata` describes the column's rules, such as `"RequiredLevel": 2` (required), `"IsValidForUpdate": false` (read-only), `OptionSet`, `MinValue`, `MaxLength`: `talxis-frontend-records.md`, "Define a column".
++- `context`: `alignment` (`left`, `center`, `right`), `oneClickEdit`, `control`. In `control`, `parameters` go to the cell and its editor, `renderer` and `editor` to one of them: `{ "renderer": { "parameters": { "PrefixIcon": { "raw": { "iconName": "Phone" } } } } }`.
++- **A column of a related table** is named `<link-entity alias>.<column>`. The alias is in the view's FetchXML.
++- **A column that is not in Dataverse** needs `"isVirtual": true` and a `dataType`, and `"metadata": { "IsValidForUpdate": false }` unless it can be edited. A script gives it its values. Data types: `talxis-frontend-records.md`, "What each data type holds".
++
++## Write the views of a VirtualDataset
++
++The control sits on a text column of the form. The attach command refuses fields, so choose the control in the form designer, or write its `<customControl>` blocks by hand. Its settings are `DataProvider` (Enum, `Memory` or `FetchXml`) and `Views` (Multiple):
++
++```json
++[{
++  "id": "open",
++  "name": "Open repairs",
++  "group": { "id": "repairs", "name": "Repairs" },
++  "dataSource": "<fetch count='50'><entity name='contoso_repair'><attribute name='contoso_name'/><attribute name='contoso_price'/><filter><condition attribute='contoso_status' operator='eq' value='1'/></filter></entity></fetch>",
++  "columns": [{ "name": "contoso_name" }, { "name": "contoso_price", "displayName": "{{ displayName }} (CZK)", "aggregation": { "aggregationFunction": "sum" } }],
++  "control": { "name": "grid", "parameters": { "enableEditing": true, "enableAutoSave": false, "grouping": {} } },
++  "parameters": { "enableViewSwitcher": true, "enableEditColumns": true }
++}]
++```
++
++| Key | |
++|---|---|
++| `id` | Unique. What the user changed is kept under it; a new `id` starts afresh |
++| `name`, `group` | Shown in the view switcher |
++| `dataSource` | FetchXML as a string, or an array of records for `Memory`. The page size is the FetchXML's `count`. With `savedqueryid` on `<fetch>` the saved view's layout gives the columns |
++| `columns` | Without a saved view **only the columns listed here show**; the FetchXML's other ones load hidden. For `Memory` each needs `name`, `displayName` and `dataType` |
++| `control.parameters` | The grid, by the table above |
++| `parameters` | The parts around it: `enableViewSwitcher` and `enableEditColumns` are **off** when unset; `enableQuickFind`, `enableCommandBar`, `enablePagination`, `enablePageSizeSwitcher`, `enableRecordCount` are **on** |
++| `data` | Anything, for your script: `datasetControl.getView().data` |
++
++- For `Memory` the property `EntityMetadata` has to hold at least `{ "PrimaryIdAttribute": "id" }`. `QuickFindColumns` in it lists the columns the search reads.
++- With `enableAutoSave` `false`, *Save* and *Discard changes* appear in the control's bar.
++- *Edit columns* offers every column named in any of the views, also hidden ones.
++
++## Translate
++
++`Translations` holds your texts by language id. `{{t 'key'}}` puts one in; `{{ field }}` puts in what the column or the metadata says itself:
++
++```json
++{
++  "views.open": { "1033": "Open repairs", "1029": "Otevřené opravy" },
++  "columns.price": { "1033": "{{ displayName }} incl. VAT", "1029": "{{ displayName }} s DPH" }
++}
++```
++
++```json
++[{ "name": "contoso_price", "displayName": "{{t 'columns.price'}}" }]
++```
++
++- `{{t}}` works in a view's `name` and `group.name`, in everything in `columns`, and in `EntityMetadata`; `{{ field }}` in the last two. Neither works in `GridColumns`/`colDefs`, `dataSource` and `data`: set a header as `displayName` in the column, not as `headerName`.
++- The text is the one in the user's language, else `1033`, else the first. An unknown key shows as the key.
++- A choice is matched by its value: `{ "OptionSet": [{ "Value": 1, "Label": "{{t 'status.open'}}" }] }`.
++- The control's own words, such as *Filter by*, come with the control.
++
++## In the TALXIS Portal
++
++The Portal draws its own View wherever a list or subgrid is, and reads the same properties: from the view's `<customControl>`, then, on a form, from the subgrid's. The later one wins. It also knows:
++
++| Property | |
++|---|---|
++| `DisplayCommandBar`, `EnableViewPicker`, `EnableQuickFind` | The parts around the grid |
++| `EnableUserQueries` | The user's own views |
++| `ViewId`, `ViewIds` | The view to open, and the ones to offer |
++| `RecordsPerPage` | Page size |
++| `RelationshipName` | Filters a related subgrid by the form's record |
++
++## When it does not behave
++
++- **The placeholder rows never go away.** The script did not call `setConfig` (`talxis-frontend-packaged-pcf-script.md`).
++- **An error about `ClientApiWebresourceName`.** The function is set and the web resource is not.
++- **A setting does nothing.** It is in the wrong description (see "Change the columns"), or misspelt.
++- **`{{t '…'}}` shows as written.** It stands where markers do not work.
++- **No row buttons.** The ids are of the other place, the ribbon hides the button for that record, or the row is not hovered.
++- **A host command says nothing is selected or acts on too few rows.** `CommandRecords` is missing, or its view has filters. Commands take at most 1,000 records.
++- **The grid is one row high.** `Height` is `100%` in a normal section. Empty it or set pixels.
++- ***Save the record to see this data.*** The form's record is new.
++- **A new setting does not show.** It is not published, only one form factor has it, or the browser still has the old one: load twice.
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md b/plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md
+new file mode 100644
+index 0000000..b41b2d5
+--- /dev/null
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-pcf-dataset.md
+@@ -0,0 +1,444 @@
++# A PCF over a view's records
++
++> **Needed because:** the CLI has no documentation of the `@talxis/frontend` library; this file covers a PCF of your own that shows the records of a Dataverse view or subgrid, or of views you define, and what of loading, saving, grouping and totals is done where.
++> **Remove when:** the CLI's `txc docs` serves the library's guide for the version a project uses (TOOLING-BACKLOG T38).
++
++Read this to write a PCF with a grid over records. Read `talxis-frontend-pcf.md` first for the project, the packages and the build. If bindings and a script are enough to get what you need, take the ready-made controls instead and compile nothing: `talxis-frontend-packaged-pcf.md`.
++
++| | Bound: `PcfBoundDatasetEntry` | Virtual: `PcfVirtualDatasetEntry` |
++|---|---|---|
++| Records | The host's view or subgrid | Views from the `Views` property: FetchXML, or records as JSON |
++| Placed on | A table's view or a subgrid | A text column of a form |
++| View switcher, search, command bar | The host draws them | The control draws them |
++
++## A grid over the host's view
++
++Shipments: weight drawn as a bar, late ones tinted, delivered ones locked, a button in the row. Create the project as in `talxis-frontend-pcf.md`, with `--name ShipmentGrid --template dataset`.
++
++`ShipmentGrid/ControlManifest.Input.xml`:
++
++```xml
++<?xml version="1.0" encoding="utf-8" ?>
++<manifest>
++  <control namespace="Contoso" constructor="ShipmentGrid" version="1.0.0" display-name-key="ShipmentGrid" description-key="ShipmentGrid_Desc" control-type="standard">
++    <data-set name="Dataset" display-name-key="Dataset" cds-data-set-options="displayCommandBar:true;displayViewSelector:true;displayQuickFind:true" />
++    <data-set name="CommandRecords" display-name-key="CommandRecords" />
++    <property name="Height" display-name-key="Height" of-type="SingleLine.Text" usage="input" required="false" />
++    <property name="Columns" display-name-key="Columns" of-type="Multiple" usage="input" required="false" />
++    <property name="EnableEditing" display-name-key="EnableEditing" of-type="Enum" usage="input" required="false">
++      <value name="true" display-name-key="Yes" default="true">true</value>
++      <value name="false" display-name-key="No">false</value>
++    </property>
++    <resources>
++      <code path="index.ts" order="1" />
++      <resx path="strings/ShipmentGrid.1033.resx" version="1.0.0" />
++    </resources>
++    <feature-usage>
++      <uses-feature name="Utility" required="true" />
++      <uses-feature name="WebAPI" required="true" />
++    </feature-usage>
++  </control>
++</manifest>
++```
++
++`ShipmentGrid/index.ts`:
++
++```ts
++import { getPcfBoundDatasetGridParameters, PcfBoundDatasetEntry } from '@talxis/frontend'
++import type { IInputs } from './generated/ManifestTypes'
++import { ShipmentFrame } from './ShipmentFrame'
++
++export class ShipmentGrid extends PcfBoundDatasetEntry<IInputs> {
++    constructor() {
++        super({
++            frame: { component: ShipmentFrame },
++            onConfigureControl: context => ({
++                parameters: { ...getPcfBoundDatasetGridParameters(context.parameters), enableOptionSetColors: true },
++            }),
++        })
++    }
++}
++```
++
++`ShipmentGrid/ShipmentFrame.tsx`:
++
++```tsx
++import * as React from 'react'
++import { createPcfBoundDatasetFrame, PcfBoundDatasetGrid, PcfBoundDatasetLayout } from '@talxis/frontend'
++import { setupShipments } from './setupShipments'
++
++export const ShipmentFrame = createPcfBoundDatasetFrame('shipments', props => <PcfBoundDatasetLayout {...props}>
++    <PcfBoundDatasetGrid {...props} />
++</PcfBoundDatasetLayout>, { onSetup: setupShipments })
++```
++
++`ShipmentGrid/setupShipments.ts`, the changes to the grid:
++
++```ts
++import * as React from 'react'
++import type { IDatasetControl, IGrid, IGridCellRendererComponents } from '@talxis/frontend'
++import type { IRecord } from '@talxis/frontend/data'
++import { WeightCell } from './WeightCell'
++
++const STATUS = { open: '1', delivered: '2' }
++
++//inside the cell, so the lock, the row buttons and the editor stay
++const weightComponents: IGridCellRendererComponents = { columnControl: { onRender: () => React.createElement(WeightCell) } }
++
++const isDelivered = (record: IRecord) => record.getValue('contoso_status') === STATUS.delivered
++
++const isLate = (record: IRecord) => {
++    const deliverBy = record.getValue('contoso_deliverby')
++    return !isDelivered(record) && deliverBy instanceof Date && deliverBy.getTime() < new Date().setHours(0, 0, 0, 0)
++}
++
++const setupGrid = (grid: IGrid) => {
++    grid.columns.hooks.definitions.add(columnDefs => {
++        const weight = columnDefs.find(columnDef => columnDef.colId === 'contoso_weight')
++        if (weight) {
++            weight.cellRendererParams = { ...weight.cellRendererParams, components: weightComponents }
++        }
++    })
++    grid.modules.observe('editing', editing => {
++        editing.locks.hooks.row.add((result, { record }) => {
++            result.isLocked ||= isDelivered(record)
++        })
++    })
++    grid.cells.hooks.theme.add((builder, { record, row }) => {
++        if (row === 'record' && isLate(record)) {
++            builder.tint(grid.fluentTheme.palette.red)
++        }
++    })
++    grid.cells.hooks.commands.add((result, { record, columnName, row }) => {
++        if (row !== 'record' || columnName !== 'contoso_name' || isDelivered(record)) {
++            return
++        }
++        result.commands.push({
++            key: 'deliver',
++            text: 'Delivered',
++            iconName: 'CheckMark',
++            onExecute: async () => {
++                record.setValue('contoso_status', STATUS.delivered)
++                await record.save()
++            },
++        })
++    })
++}
++
++export const setupShipments = (datasetControl: IDatasetControl) => {
++    datasetControl.controls.observe('grid', setupGrid)
++}
++```
++
++`ShipmentGrid/WeightCell.tsx`:
++
++```tsx
++import * as React from 'react'
++import { mergeStyleSets } from '@fluentui/react'
++import { Field, useGridField } from '@talxis/frontend'
++
++const MAX_WEIGHT = 1000
++
++export const WeightCell = () => {
++    const field = useGridField()
++    const styles = React.useMemo(() => mergeStyleSets({ root: { alignSelf: 'center', padding: '0 9px' } }), [])
++    return <div className={styles.root}>
++        <Field.Progress percent={Number(field?.getValue() ?? 0) / MAX_WEIGHT * 100} text={field?.getFormattedValue() ?? ''} />
++    </div>
++}
++```
++
++- **Name the data-set `Dataset`.** The entry reads it by that name, and `extends PcfBoundDatasetEntry<IInputs>` does not compile without it.
++- **`onSetup` belongs to the frame**, and so do your components: a React component from `index.ts` runs on the page's copy of React and fails with *Invalid hook call*.
++- `setupShipments` runs for every load of the control, before there is a provider or a view.
++- To draw in place, pass `onRender` and `onSetup` to the entry instead of `frame`. The page's global CSS then reaches the grid.
++- Everything else you can change in `setupGrid`: `talxis-frontend-grid-customize.md`.
++
++## What the host, the server and the control each do
++
++The control reads the open view's FetchXML from the host and loads the records itself, with its own Web API calls. The host's own rows are not used.
++
++| | Where | Good to know |
++|---|---|---|
++| Loading, paging | Server, one page at a time | The page size starts as the host's |
++| Search, view switch | Host | A new query from the host loads the grid again |
++| Sorting, filtering in the column menu | Server, over the whole view | Also set on the host's view, so its commands work on the same query |
++| Grouping | Server: one query for each level, then the records of each group the user opens | At most 5,000 records in a group. Selecting is refused over 50 groups that were not opened. Dates, multi-select, file and virtual columns cannot be grouped |
++| Totals | Server: one query over **all** records of the view, not only the page | Read again after each save, delete and load. Money is added up in the base currency. Over 50,000 records Dataverse refuses, and the grid shows its message in place of the total |
++| Saving | Control: `updateRecord` with the changed columns only | See the next section |
++| Selection | Control, passed on to the host | The host's commands act on it, on 1,000 records at most; a warning says so above that |
++| Opening a record | Host | |
++
++Groups and totals work on saved values. An edit that is not saved yet does not change them.
++
++**`CommandRecords`** is a second data-set on the same table, bound to a view **without filters**. Through it the host's commands reach records that are not on the host's own page: in a grouped grid, after moving to page 2, for host buttons in the rows. Leave it out when you need none of that.
++
++## How an edit is saved
++
++- **Auto save is on by default** in a PCF grid. A changed cell, a paste, a fill and `grid.fields.get(record, name).setValue(value)` save the record at once.
++- **`record.setValue(name, value)` never saves.** Call `await record.save()` after it, as the button above does. It returns `{ recordId, success, fields, errors }` and does not throw.
++- **Before the server is asked**, the record's own rules run: required columns, lengths, ranges, and your `grid.validation.hooks.result`. A broken rule on *any* column of the record stops the save.
++- **A refused save** keeps the new value in the cell, unsaved. A red icon appears at the start of the row; a click on it opens *Your changes were not saved* with the column and the message, which is your rule's text or the server's. It stays until the user presses *Dismiss* or a save succeeds.
++- **While something is unsaved**, sorting, filtering, paging, a view switch in the host and `provider.refresh()` ask *This action will discard all unsaved changes. Would you like to continue?*
++- **Turning auto save off** (`enableAutoSave: false`) needs a Save button of your own: in Power Apps the bar above a bound control is the host's and has none. Call `datasetControl.provider.save()` from it; `provider.clearChanges()` discards.
++- **A grouped column is locked**, whatever your rules say. Code can still set it; the record moves to its new group after `await datasetControl.provider.refresh()`.
++- **A date-only column** saves the day as it is, with no time zone shift. In a cell opened by double click the calendar takes the keyboard, so the user picks a day, or clicks into the text before typing. With `oneClickEdit` typing works at once. Text that is no date in the user's format is marked *Invalid date format.* and not saved.
++- **Inactive records are not locked by themselves.** Lock them by `statecode`, and have it loaded: add it to `Columns` with `"isHidden": true` when the view does not show it.
++
++## Set up the grid
++
++`onConfigureControl` returns the `control` of the view. `getPcfBoundDatasetGridParameters` turns the maker's bindings into its parameters; what you write after the spread wins over them.
++
++```ts
++import { getPcfBoundDatasetGridParameters, type IPcfBoundDatasetGridInputs } from '@talxis/frontend'
++
++const getControl = (inputs: IPcfBoundDatasetGridInputs) => ({
++    parameters: {
++        ...getPcfBoundDatasetGridParameters(inputs),
++        enableEditing: true,
++        selectableRows: 'single' as const,
++        grouping: { defaultExpandedLevel: 0 },
++        aggregation: {},
++        colDefs: [{ colId: 'contoso_name', pinned: 'left' as const }],
++    },
++})
++```
++
++- Each parameter, its default and its property: `talxis-frontend-packaged-pcf.md`, "Set up the grid". Declare a property in your manifest under that name and type and the maker can set it. Properties you do not declare keep the default. Power Apps fills in a manifest's `default` value, the TALXIS Portal does not: there an unset property has the library's default.
++- `Columns` renames, groups, totals and adds columns, as JSON (`talxis-frontend-packaged-pcf.md`, "Change the columns"). A column of the table that the view does not have is loaded too.
++- A total from code, in `setupGrid`: `grid.modules.find('aggregation')?.addAggregation('contoso_weight', 'sum')`.
++- An AG Grid licence key goes into `licenseKey`. Without one, this grid draws a watermark (`talxis-frontend-grid.md`, "Licence").
++- A script a maker adds runs after your setup, when the manifest has `ClientApiWebresourceName` and `ClientApiFunctionName` (both `SingleLine.Text`): `talxis-frontend-packaged-pcf-script.md`.
++- `onConfigureControl` may be `async`. It runs once for each view.
++
++`npm run build` does not notice a misspelt property name: it is never read. Compare names with the table.
++
++## Draw something else than the grid
++
++The layout takes anything that reads the dataset control, such as a map, or a component of your own:
++
++```tsx
++import * as React from 'react'
++import { createPcfBoundDatasetFrame, PcfBoundDatasetLayout, useDataProviderEvents } from '@talxis/frontend'
++
++const Names = () => {
++    const provider = useDataProviderEvents(['onNewDataLoaded', 'onRecordColumnValueChanged', 'onAfterRecordSaved'])
++    return <ul>{provider.getRecords().map(record => <li key={record.getRecordId()}>{record.getFormattedValue('contoso_name')}</li>)}</ul>
++}
++
++export const NamesFrame = createPcfBoundDatasetFrame('names', props => <PcfBoundDatasetLayout {...props}><Names /></PcfBoundDatasetLayout>)
++```
++
++`PcfBoundDatasetLayout` draws messages, the footer and, when it is turned on, *Edit columns*, around its children.
++
++## Views of your own
++
++`PcfVirtualDatasetEntry` shows the views in the `Views` property, with its own switcher, search, bar and footer. Beside `<resources>` and `<feature-usage>` as above, the manifest needs one bound property, which the host insists on and the entry does not read:
++
++```xml
++<property name="bindingField" display-name-key="BindingField" of-type="SingleLine.Text" usage="bound" required="true" />
++<property name="DataProvider" display-name-key="DataProvider" of-type="Enum" usage="input" required="true">
++  <value name="Memory" display-name-key="Memory">Memory</value>
++  <value name="FetchXml" display-name-key="FetchXml" default="true">FetchXml</value>
++</property>
++<property name="Views" display-name-key="Views" of-type="Multiple" usage="input" required="false" />
++<property name="EntityMetadata" display-name-key="EntityMetadata" of-type="Multiple" usage="input" required="false" />
++<property name="Height" display-name-key="Height" of-type="SingleLine.Text" usage="input" required="false" />
++```
++
++`VisitsFrame.tsx`:
++
++```tsx
++import * as React from 'react'
++import { createPcfVirtualDatasetFrame, PcfDatasetGrid, PcfVirtualDatasetLayout } from '@talxis/frontend'
++
++export const VisitsFrame = createPcfVirtualDatasetFrame('visits', props => <PcfVirtualDatasetLayout {...props}><PcfDatasetGrid /></PcfVirtualDatasetLayout>)
++```
++
++`index.ts`:
++
++```ts
++import { PcfVirtualDatasetEntry, type IPcfDatasetView } from '@talxis/frontend'
++import type { IInputs } from './generated/ManifestTypes'
++import { VisitsFrame } from './VisitsFrame'
++
++const VISITS: IPcfDatasetView = {
++    id: 'planned',
++    name: 'Planned visits',
++    dataSource: '<fetch count="50"><entity name="contoso_visit"><attribute name="contoso_name" /><attribute name="contoso_date" /></entity></fetch>',
++    columns: [{ name: 'contoso_name' }, { name: 'contoso_date', displayName: 'Day' }],
++    control: { name: 'grid', parameters: { enableEditing: true } },
++    parameters: { enableViewSwitcher: true },
++}
++
++export class Visits extends PcfVirtualDatasetEntry<IInputs> {
++    constructor() {
++        super({
++            frame: { component: VisitsFrame },
++            //the maker's views, or these when the property is empty
++            onConfigureViews: views => views.length > 0 ? views : [VISITS],
++        })
++    }
++}
++```
++
++- The JSON of a view, key by key: `talxis-frontend-packaged-pcf.md`, "Write the views of a VirtualDataset".
++- `onConfigureViews` may be `async`, such as to load records into `dataSource` for `Memory`. It runs once, on the first load.
++- `Memory` also needs `EntityMetadata` with at least `{ "PrimaryIdAttribute": "…" }`.
++- With auto save off this control does have *Save* and *Discard changes* in its bar.
++- Both entries show *Save the record to see this data.* on the form of a new record. `isUnavailable: () => false` turns that off.
++- For a header of your own, put `DatasetControl.Header`, `DatasetControl.Body` and the other parts into the frame function instead of the layout (`talxis-frontend-dataset-control.md`). `props.parameters` say what the open view turns on.
++
++## Try it without Dataverse
++
++**A virtual control** runs in `npm start` with a mock that hands it views with records in memory:
++
++```ts
++import { createPcfVirtualDatasetMock, type IPcfDatasetScriptParameters, type IPcfVirtualDatasetConfig } from '@talxis/frontend'
++
++export const visitsMock = createPcfVirtualDatasetMock({
++    onLoadConfig: ({ setConfig }: IPcfDatasetScriptParameters<IPcfVirtualDatasetConfig>) => setConfig({
++        metadata: { LogicalName: 'contoso_visit', PrimaryIdAttribute: 'id', PrimaryNameAttribute: 'contoso_name' },
++        views: [{
++            id: 'planned',
++            name: 'Planned visits',
++            dataSource: [{ id: 'v1', contoso_name: 'Contoso, Prague', contoso_date: '2026-05-04' }, { id: 'v2', contoso_name: 'Fabrikam, Brno', contoso_date: '2026-05-06' }],
++            columns: [
++                { name: 'contoso_name', displayName: 'Name', dataType: 'SingleLine.Text' },
++                { name: 'contoso_date', displayName: 'Day', dataType: 'DateAndTime.DateOnly', metadata: { Behavior: 2 } },
++            ],
++            control: { name: 'grid', parameters: { enableEditing: true } },
++        }],
++    }),
++})
++```
++
++Pass it to the entry as `mock: visitsMock`. It does nothing on a page that has `Xrm`.
++
++**A bound control** does not run in `npm start`: the harness has no query for its data-set. Open the finished bundle in a plain page whose script plays the host. `dev/index.html`:
++
++```html
++<!doctype html>
++<html>
++<head><meta charset="utf-8" /><title>Shipments</title></head>
++<body style="margin: 0; font-family: 'Segoe UI', sans-serif">
++    <div id="root" style="height: 100vh; display: flex; flex-direction: column"></div>
++    <script src="host.js"></script>
++    <script src="../out/controls/ShipmentGrid/bundle.js"></script>
++</body>
++</html>
++```
++
++`dev/host.js`; change the first part to your table:
++
++```js
++//what your control is given: the table, the view's columns and the bindings
++const TABLE = { name: 'contoso_shipment', id: 'contoso_shipmentid', primary: 'contoso_name' }
++//AttributeType: 2 date, 3 decimal, 5 whole number, 8 money, 11 choice, 14 text
++const COLUMNS = {
++    contoso_name: { DisplayName: 'Name', AttributeType: 14, Format: 'Text', FormatName: { Value: 'Text' } },
++    contoso_status: { DisplayName: 'Status', AttributeType: 11, OptionSet: [{ Value: 1, Label: 'Open' }, { Value: 2, Label: 'Delivered' }] },
++    contoso_deliverby: { DisplayName: 'Deliver by', AttributeType: 2, Format: 'DateOnly', Behavior: 2 },
++    contoso_weight: { DisplayName: 'Weight', AttributeType: 3, Precision: 1 },
++}
++const INPUTS = { EnableEditing: 'true', Height: '100%', Columns: '[{ "name": "contoso_weight", "aggregation": { "aggregationFunction": "sum" } }]' }
++const rows = Array.from({ length: 40 }, (_, index) => ({
++    contoso_shipmentid: `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}`,
++    contoso_name: `Shipment ${index + 1}`, contoso_status: index % 3 ? 1 : 2, contoso_deliverby: `2026-05-${String(index % 28 + 1).padStart(2, '0')}`, contoso_weight: 50 * (index % 9 + 1),
++}))
++
++const attributes = Object.fromEntries(Object.entries({ [TABLE.id]: { DisplayName: 'Id', AttributeType: 15 }, ...COLUMNS }).map(([name, { DisplayName, AttributeType, OptionSet, ...descriptor }]) => [name, {
++    LogicalName: name, DisplayName, AttributeType, OptionSet, IsValidForGrid: true, attributeDescriptor: { IsValidForUpdate: true, IsValidForAdvancedFind: true, ...descriptor },
++}]))
++const total = (records, column) => {
++    const values = records.map(record => record[column.getAttribute('name')]).filter(value => value != null)
++    const sum = values.reduce((result, value) => result + value, 0)
++    return { sum, avg: sum / values.length, min: Math.min(...values), max: Math.max(...values) }[column.getAttribute('aggregate')] ?? values.length
++}
++//answers a page, groups and totals; of the filters only "equals", which opening a group needs
++const runFetch = fetchXml => {
++    const fetch = new DOMParser().parseFromString(fetchXml, 'text/xml').documentElement
++    const attribute = (element, name) => element.getAttribute(name)
++    const conditions = [...fetch.querySelectorAll('condition[operator=eq]')]
++    const found = rows.filter(row => conditions.every(condition => String(row[attribute(condition, 'attribute')]) === attribute(condition, 'value')))
++    if (attribute(fetch, 'aggregate') === 'true') {
++        const columns = [...fetch.querySelectorAll('entity > attribute')]
++        const keys = columns.filter(column => attribute(column, 'groupby') === 'true').map(column => attribute(column, 'name'))
++        const groups = Map.groupBy(found, row => JSON.stringify(keys.map(key => row[key])))
++        return [...groups.values()].map(records => Object.fromEntries(columns.map(column => [attribute(column, 'alias'), attribute(column, 'groupby') === 'true' ? records[0][attribute(column, 'name')] : total(records, column)])))
++    }
++    const order = fetch.querySelector('order')
++    const direction = order && attribute(order, 'descending') === 'true' ? -1 : 1
++    return order ? found.sort((a, b) => (a[attribute(order, 'attribute')] > b[attribute(order, 'attribute')] ? 1 : -1) * direction) : found
++}
++
++const names = Object.keys(COLUMNS)
++const viewXml = `<fetch count="25"><entity name="${TABLE.name}">${names.map(name => `<attribute name="${name}"/>`).join('')}</entity></fetch>`
++window.Xrm = {
++    Utility: {
++        getPageContext: () => ({ input: { pageType: 'entitylist', entityName: TABLE.name } }),
++        getGlobalContext: () => ({ userSettings: { languageId: 1033 } }),
++        getEntityMetadata: async () => ({
++            LogicalName: TABLE.name, EntitySetName: `${TABLE.name}s`, PrimaryIdAttribute: TABLE.id, PrimaryNameAttribute: TABLE.primary, DisplayName: 'Shipment', DisplayCollectionName: 'Shipments',
++            _entityDescriptor: { AttributeNames: Object.keys(attributes) }, Attributes: { get: name => name ? attributes[name] : Object.values(attributes) },
++        }),
++        //runs the script a ClientApiFunctionName binding names
++        executeFunction: async (_webResource, name, parameters) => name.split('.').reduce((scope, key) => scope[key], window)(...parameters),
++    },
++    WebApi: {
++        retrieveMultipleRecords: async (entity, options) => {
++            if (entity !== TABLE.name) {
++                //the table's quick find view
++                return { entities: entity === 'savedquery' ? [{ fetchxml: viewXml }] : [] }
++            }
++            const fetchXml = decodeURIComponent(options.match(/fetchXml=([^&]*)/)[1])
++            const found = runFetch(fetchXml)
++            const count = Number(fetchXml.match(/ count="(\d+)"/)?.[1] ?? 50)
++            const end = count * Number(fetchXml.match(/ page="(\d+)"/)?.[1] ?? 1)
++            return { entities: found.slice(end - count, end), _totalRecordCount: found.length, fetchXmlPagingCookie: end < found.length ? 'more' : undefined }
++        },
++        updateRecord: async (entity, id, changes) => {
++            console.log('saved', id, changes)
++            //throw { message: 'Refused.' } here to see a refused save
++            Object.assign(rows.find(row => row[TABLE.id] === id), changes)
++            return { id, entityType: entity }
++        },
++    },
++    Navigation: { navigateTo: async page => console.log('opened', page) },
++}
++
++const context = {
++    parameters: {
++        Dataset: {
++            loading: false, error: false, records: {}, sortedRecordIds: [], sorting: [],
++            columns: names.map((name, order) => ({ name, order, displayName: COLUMNS[name].DisplayName, visualSizeFactor: 150 })),
++            paging: { pageSize: 25, pageNumber: 1, setPageSize() { }, loadExactPage() { } }, filtering: { setFilter() { }, clearFilter() { } },
++            getViewId: () => 'local', getTitle: () => 'All shipments', getTargetEntityType: () => TABLE.name, setSelectedRecordIds() { }, clearSelectedRecordIds() { }, refresh() { },
++        },
++        ...Object.fromEntries(Object.entries(INPUTS).map(([name, raw]) => [name, { raw }])),
++    },
++    //where Power Apps keeps the query of the open view
++    factory: { _customControlProperties: { dynamicData: { parameters: { Dataset: { cachedQueryState: { fetchXml: viewXml, searchString: '', key: '1' } } } } }, fireEvent() { }, requestRender() { } },
++    mode: { allocatedHeight: -1, allocatedWidth: -1, isVisible: true, contextInfo: {}, trackContainerResize() { }, setControlState: () => true },
++    userSettings: { languageId: 1033, userId: '', userName: '', isRTL: false, securityRoles: [] },
++    resources: { getString: key => key }, utils: {}, webAPI: window.Xrm.WebApi, navigation: window.Xrm.Navigation, client: {}, device: {}, formatting: {},
++}
++//the bundle calls this when it has loaded
++window.ComponentFramework = {
++    registerControl: (_name, Control) => {
++        const control = new Control()
++        control.init(context, () => { }, {}, document.getElementById('root'))
++        control.updateView(context)
++    },
++}
++```
++
++Build, serve the project folder with any static web server and open `/dev/`. Loading, sorting, paging, editing, saving, opening groups and totals work; the filters of the column menu need more operators in `runFetch`. The place of the query (`_customControlProperties…cachedQueryState`) is inside Power Apps and undocumented, so check the control in Power Apps too.
++
++## Pitfalls
++
++- **"The host has no query for the "Dataset" data-set; bind it to a view."** The control runs in the test harness, or the data-set is not bound.
++- **A host command says nothing is selected, or acts on too few rows.** `CommandRecords` is not bound, or its view has filters.
++- **A binding does nothing.** It is not in the manifest, is misspelt, or `getPcfBoundDatasetGridParameters` is missing in `onConfigureControl`.
++- **Sorting or columns set on the provider in `services.observe('provider', …)` are gone.** The view's own come after it. Set columns in `Columns`, not on the provider.
++- **The control stays on its skeleton.** The maker's script did not call `setConfig` (`talxis-frontend-packaged-pcf-script.md`).
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-pcf.md b/plugins/implement/skills/frontend/references/talxis-frontend-pcf.md
+new file mode 100644
+index 0000000..16486f5
+--- /dev/null
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-pcf.md
+@@ -0,0 +1,292 @@
++# Build a PCF control
++
++> **Needed because:** the CLI has no documentation of the `@talxis/frontend` library; this file covers a PCF project on the library: packages, manifest, entry class, bundle, frame and trying it locally.
++> **Remove when:** the CLI's `txc docs` serves the library's guide for the version a project uses (TOOLING-BACKLOG T38).
++
++Read this to write a PCF (Power Apps Component Framework) control of your own with the library's controls in it. For a PCF that shows a view's records, read this file up to "Build settings that matter", then `talxis-frontend-pcf-dataset.md`. To put the ready-made Grid or VirtualDataset on a form without writing a control, read `talxis-frontend-packaged-pcf.md`.
++
++## A field control, from an empty folder to a build
++
++Run this in a new, empty folder. `pac pcf init` fails when the folder already has a `package.json` or a project file (`*.csproj`, `*.pcfproj`), and says little about why.
++
++```bash
++mkdir NoteField && cd NoteField
++pac pcf init --namespace Contoso --name NoteField --template field --run-npm-install false
++npm pkg set overrides.webpack=5.113.0
++npm install -D -E @types/react@17 @types/react-dom@17
++npm install -E @talxis/frontend @fluentui/react@8.121.5 react@17 react-dom@17
++```
++
++Do not add `--framework react`: that makes a virtual control, which shares the host's React, and the library's entries are standard controls that bring their own.
++
++Replace the scaffolded files and delete the ones you do not use. `NoteField/ControlManifest.Input.xml`:
++
++```xml
++<?xml version="1.0" encoding="utf-8" ?>
++<manifest>
++  <control namespace="Contoso" constructor="NoteField" version="1.0.0" display-name-key="NoteField" description-key="NoteField_Desc" control-type="standard">
++    <property name="value" display-name-key="Value" of-type="SingleLine.Text" usage="bound" required="true" />
++    <resources>
++      <code path="index.ts" order="1" />
++      <resx path="strings/NoteField.1033.resx" version="1.0.0" />
++    </resources>
++  </control>
++</manifest>
++```
++
++`NoteField/index.ts`, the entry. Its class has the manifest's `constructor` name and is the file's only export:
++
++```ts
++import * as React from 'react'
++import { PcfReactEntry } from '@talxis/frontend'
++import type { IInputs, IOutputs } from './generated/ManifestTypes'
++import { NoteEditor } from './NoteEditor'
++
++export class NoteField extends PcfReactEntry<IInputs, IOutputs> {
++    constructor() {
++        super({ onRender: props => React.createElement(NoteEditor, props) })
++    }
++}
++```
++
++`NoteField/NoteEditor.tsx`, everything the control draws:
++
++```tsx
++import * as React from 'react'
++import { TextField, usePcfContext, type IPcfReactEntryProps } from '@talxis/frontend'
++import type { IInputs, IOutputs } from './generated/ManifestTypes'
++
++export const NoteEditor = (props: IPcfReactEntryProps<IInputs, IOutputs>) => {
++    const context = usePcfContext()
++    return <TextField
++        context={context}
++        parameters={props.context.parameters}
++        onNotifyOutputChanged={outputs => props.onNotifyOutputChanged({ value: outputs.value ?? undefined })}
++    />
++}
++```
++
++`NoteField/strings/NoteField.1033.resx` holds the texts the manifest names, one `<data name="Value" xml:space="preserve"><value>Note</value></data>` for each.
++
++```bash
++npm run build                             # development
++npm run build -- --buildMode production   # what you ship
++```
++
++`npm run build` writes `generated/ManifestTypes.d.ts` from the manifest, so `IInputs` exists after the first run. The result is `out/controls/NoteField/bundle.js`, about 0.6 MB in production.
++
++The names line up because the bound property is called `value`: a field control reads `parameters.value`, so `props.context.parameters` fits as it is. For the other field controls and their parameters read `talxis-frontend-fields.md`.
++
++## Build settings that matter
++
++| Setting | Why |
++|---|---|
++| `"overrides": { "webpack": "5.113.0" }` | `pcf-scripts` takes the newest webpack 5. The minifier in 5.114.0 to 5.114.2 breaks some of the library's code: the production build passes, then the control fails with `TypeError: 0?.isColPendingInference is not a function`. After a production build, `grep -c "void 0?\." out/controls/*/bundle.js` must print `0` |
++| Production build | A development bundle of a control with a grid is about 12.4 MB, a production one 3.1 MB. A production build stops with an error above 5 MB. For the solution build put `"buildMode": "production"` into `pcfconfig.json`, beside `outDir` |
++| React 17 and its types, installed exactly as above | The library supports React 16.8 to 17 here. Installing `react` without a version brings 19, which does not work |
++| `@fluentui/react` 8.121.5 | The highest version the library accepts |
++| `tsconfig.json`, `eslint.config.mjs` | Keep the template's |
++| CSS, fonts, icons | Nothing to configure: the controls carry their styles, and Fluent UI loads its icon font from Microsoft's CDN |
++| `featureconfig.json`, own webpack config, esbuild | Not needed. Leave the feature flags alone |
++
++Two rules of `pcf-scripts` shape the files:
++
++- **`index.ts` exports one class and nothing else.** Put JSX into `.tsx` files beside it, as above.
++- **The bundle is one file.** `import()` does not split it, so a lazy import saves nothing.
++
++Import records, columns and providers from `@talxis/frontend/data`. Do not install `@talxis/client-libraries`: a second copy enlarges the bundle and breaks `instanceof`.
++
++## Choose the entry class
++
++| The control shows | Extend | Read |
++|---|---|---|
++| One field, or anything of your own: an app, a map, a task grid | `PcfReactEntry` | this file |
++| The records of a view or a subgrid | `PcfBoundDatasetEntry` | `talxis-frontend-pcf-dataset.md` |
++| One or more views you define as JSON | `PcfVirtualDatasetEntry` | `talxis-frontend-pcf-dataset.md` |
++| A form described by FormXml | your own class with the helper `PcfXrmFormEntry` | `talxis-frontend-formxml.md`, "Host it in a PCF" |
++
++`PcfReactEntry` does what a PCF class has to: draws your content on every `updateView`, keeps the last outputs for `getOutputs`, hands the state back to the host in `destroy`, and wraps the content in `PcfApp`. Do not add an `App` of your own.
++
++`PcfApp` is `App` for a PCF. Your content gets from it:
++
++- **The context.** `usePcfContext()` returns the host's context with the library's `formatting` added. Dates, numbers and money follow the user's settings in the host. For anything else the context offers read `talxis-frontend-app.md`, "The context".
++- **The theme.** `useTheme()` returns the host's theme as a Fluent UI theme, so the control looks like the app around it.
++- **The texts**, from the control's resx files (below).
++- **The state.** A `stateKey` on a list is enough for it to come back as the user left it; the host keeps it for the session (`talxis-frontend-state.md`).
++- **An error screen.** What the content throws while it renders shows as a bar with *Details* and *Try again*.
++
++## Draw in a frame of its own
++
++In place, the host page's global CSS reaches your control. When that breaks the look, or the control is large, draw it in an iframe. `DealsFrame.tsx`:
++
++```tsx
++import * as React from 'react'
++import { createPcfFrame, type IPcfReactEntryProps } from '@talxis/frontend'
++import type { IInputs } from './generated/ManifestTypes'
++import { DealsApp } from './DealsApp'
++
++export const DealsFrame = createPcfFrame('deals', (props: IPcfReactEntryProps<IInputs>) => <DealsApp height={props.height} />)
++```
++
++`index.ts`:
++
++```ts
++import * as React from 'react'
++import { PcfReactEntry } from '@talxis/frontend'
++import type { IInputs } from './generated/ManifestTypes'
++import { DealsFrame } from './DealsFrame'
++
++export class Deals extends PcfReactEntry<IInputs> {
++    constructor() {
++        super({ onRenderFrame: props => React.createElement(DealsFrame, { ...props, frame: { ...props.frame, title: 'Deals' } }) })
++    }
++}
++```
++
++- Call `createPcfFrame` at the top of a module, with a key that is unique in the bundle.
++- The bundle runs twice, on the page and in the frame. Keep top-level code to declarations.
++- The frame is another window with its own React. Create providers, components and hooks inside the content. A React component made in `index.ts` and handed in fails with *Invalid hook call*.
++- `window.Xrm` is there: the page's one is copied in before your code runs.
++- Menus and panels cannot leave the frame. Give it room.
++- More about frames: `talxis-frontend-isolated-frame.md`, "What is different inside a frame".
++
++## Set the height
++
++Declare the property in the manifest and the maker decides:
++
++```xml
++<property name="Height" display-name-key="Height" of-type="SingleLine.Text" usage="input" required="false" />
++```
++
++| `Height` | |
++|---|---|
++| empty | The control is as tall as its content |
++| `500px` | That height |
++| `100%` | Fills the section. A normal section has no height of its own, so this needs a tab with *Expand to full tab* |
++
++Your content gets the value as `props.height`; pass it to the list or form in it (`height={props.height}`). To decide it in code, pass `getHeight: context => '400px'` to the entry.
++
++## Wait until the record is saved
++
++A control that needs the record's id cannot work on a new form. While `isUnavailable` returns `true`, the control shows *Save the record to see this data.* and does not draw your content:
++
++```ts
++import * as React from 'react'
++import { isNewForm, PcfReactEntry } from '@talxis/frontend'
++import type { IInputs } from './generated/ManifestTypes'
++import { VisitsPage } from './VisitsPage'
++
++export class Visits extends PcfReactEntry<IInputs> {
++    constructor() {
++        super({ onRender: () => React.createElement(VisitsPage), isUnavailable: isNewForm })
++    }
++}
++```
++
++## Load Dataverse records
++
++Use `FetchXmlDataProvider` inside `onLoad` as in any app (`talxis-frontend-data.md`, "Dataverse with FetchXML"); it calls `window.Xrm`. For a single call use `usePcfContext().webAPI`. The manifest has to ask for both features, inside `<control>` after `<resources>`:
++
++```xml
++<feature-usage>
++  <uses-feature name="Utility" required="true" />
++  <uses-feature name="WebAPI" required="true" />
++</feature-usage>
++```
++
++## Translate the control
++
++List one resx file per language in the manifest (`strings/NoteField.1029.resx` for Czech, 1029 being the language id). Two kinds of text go in:
++
++- your own and the manifest's, read with `usePcfContext().resources.getString('Deals_Title')`;
++- the library's, by its label keys, such as `<data name="grid.valueLocked" xml:space="preserve"><value>Hodnotu nelze změnit.</value></data>`. A key you leave out stays English. All keys: `talxis-frontend-label-keys.md`. The package has some languages ready: wrap the content in `<LabelsProvider labels={CZECH_LABELS}>` when `usePcfContext().userSettings.languageId` is 1029 (`talxis-frontend-localization.md`).
++
++`PcfApp` reads every defined key, also of labels you defined yourself. A `userSettings` of yours has no effect in a PCF: the host decides the language and the formats.
++
++## Try it without Dataverse
++
++`npm start` opens the PCF test harness. A field control works in it as it is. The harness has no `Xrm`, so give a control that needs one a stand-in and its inputs:
++
++```ts
++import * as React from 'react'
++import { createPcfHarnessMock, PcfReactEntry } from '@talxis/frontend'
++import type { IInputs } from './generated/ManifestTypes'
++import { DealsPage } from './DealsPage'
++
++export class Deals extends PcfReactEntry<IInputs> {
++    constructor() {
++        super({
++            onRender: props => React.createElement(DealsPage, props),
++            mock: createPcfHarnessMock<IInputs>({ inputs: { Height: '100%' } }),
++        })
++    }
++}
++```
++
++The mock acts only on a page without `Xrm`, so it may stay in the shipped control. Its `Xrm` has no Web API: a call throws. Load memory records when `window.Xrm` had none, or answer the calls yourself in a plain page as in `talxis-frontend-pcf-dataset.md`, "Try it without Dataverse", which works for every PCF.
++
++## Write the class yourself
++
++Only when `PcfReactEntry` is in the way, such as in an existing control. Wrap the content in `PcfApp` and keep the order in `destroy`:
++
++```tsx
++import * as React from 'react'
++import * as ReactDOM from 'react-dom'
++import { PcfApp } from '@talxis/frontend'
++import type { IInputs, IOutputs } from './generated/ManifestTypes'
++import { DealsPage } from './DealsPage'
++
++export class Deals implements ComponentFramework.StandardControl<IInputs, IOutputs> {
++    private _container!: HTMLDivElement
++    private _context!: ComponentFramework.Context<IInputs>
++    private _state: ComponentFramework.Dictionary = {}
++
++    public init(context: ComponentFramework.Context<IInputs>, _notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement): void {
++        this._container = container
++        this._state = state ?? {}
++    }
++
++    public updateView(context: ComponentFramework.Context<IInputs>): void {
++        this._context = context
++        ReactDOM.render(<PcfApp context={context} state={this._state}><DealsPage /></PcfApp>, this._container)
++    }
++
++    public getOutputs(): IOutputs {
++        return {}
++    }
++
++    public destroy(): void {
++        //the controls write their state as they unmount
++        ReactDOM.unmountComponentAtNode(this._container)
++        this._context.mode.setControlState(this._state)
++    }
++}
++```
++
++## Reference
++
++`new PcfReactEntry<IInputs, IOutputs>(parameters)`:
++
++| Parameter | |
++|---|---|
++| `onRender(props)` | Draws in place. `props`: `context` (the host's, typed by `IInputs`), `height`, `state`, `onNotifyOutputChanged(outputs)` |
++| `onRenderFrame(props)` | Instead of `onRender`: draws the component from `createPcfFrame`. Spread all of `props` on it |
++| `isUnavailable(context)` | Shows the message instead of the content |
++| `getHeight(context)` | Replaces the `Height` property |
++| `components` | `error` and `unavailable`: the slots of the two messages the entry draws |
++| `mock` | The stand-in for the harness |
++
++| Name | |
++|---|---|
++| `PcfApp` | Props `context`, `state?`, `components?: { error }` |
++| `createPcfFrame(key, Content)` | A component for `onRenderFrame` |
++| `createPcfHarnessMock({ inputs, functions })` | `functions` are what `Xrm.Utility.executeFunction` finds by name |
++| `isNewForm(context)`, `getPcfHeight(context)` | The defaults the entries use |
++
++## Pitfalls
++
++- **`onNotifyOutputChanged` is not called while typing.** Text, number, date and duration fields report on blur, and only a value that differs from the input. An empty field reports `undefined`.
++- **"The frame has no script to load; pass `scripts`."** The frame loads the bundle again from its `<script src>`. A page that evaluates the bundle as text has none.
++- **Nothing is drawn and the console shows a broken regular expression.** A test page of your own needs `<meta charset="utf-8">`.
++- **A watermark over a grid.** The grid of both dataset entries, grouping and cell ranges need an AG Grid licence key (`talxis-frontend-grid.md`, "Licence").
++- **A new version does not show in Power Apps.** Raise `version` in the manifest with every import.
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-records.md b/plugins/implement/skills/frontend/references/talxis-frontend-records.md
+index 70966df..affd920 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-records.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-records.md
+@@ -253,7 +253,7 @@ A provider follows the culture of `App` by itself. Pass it `formatting: usePcfCo
+ 
+ - The date functions take a `Date`. For a date as the server wrote it: `fromServerDate('2026-01-10T05:00:00Z', DateTimeBehavior.UserLocal)`; back with `toServerDate(date, { behavior, dateOnly })`. These and `getValueType` come from `@talxis/frontend/data`.
+ - `formatting.format(value, getValueType(column))` writes a value for a column's data type, precision and options.
+-- For a time alone: `dayjs(date).format(formatting.dateFormattingInfo.shortTimePattern)`; `formatTime` writes the date too.
++- A time alone is the one thing it lacks (`formatTime` writes the date too): `date.toLocaleTimeString(formatting.formatInfoCultureName, { timeStyle: 'short' })`.
+ - `formatting.numberFormattingInfo.currencySymbol` and `formatting.dateFormattingInfo.firstDayOfWeek` hold the culture's own settings.
+ 
+ **Read what the user typed** with `formatting.parser`, never `parseFloat` or `new Date(text)`. Each call returns `{ success: true, value }` or `{ success: false }`:
+diff --git a/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-packaged-pcf.md b/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-packaged-pcf.md
+index 2c4ae7f..745c30b 100644
+--- a/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-packaged-pcf.md
++++ b/plugins/implement/skills/frontend/references/talxis-frontend-upgrade-packaged-pcf.md
+@@ -41,7 +41,7 @@ The new ones:
+ <EnableEditing type="Enum" static="true">true</EnableEditing>
+ <EnableAutoSave type="Enum" static="true">false</EnableAutoSave>
+ <SelectableRows type="Enum" static="true">single</SelectableRows>
+-<InlineRibbonButtonIds type="Multiple" static="true">contoso.order.Approve,contoso.order.Reject</InlineRibbonButtonIds>
++<InlineRibbonButtonIds type="SingleLine.Text" static="true">contoso.order.Approve,contoso.order.Reject</InlineRibbonButtonIds>
+ <ClientApiWebresourceName type="SingleLine.Text" static="true">contoso_orders.js</ClientApiWebresourceName>
+ <ClientApiFunctionName type="SingleLine.Text" static="true">Orders.onGridInitialized</ClientApiFunctionName>
+ ```
+@@ -59,7 +59,7 @@ Orders.onGridInitialized = ({ datasetControl, config, setConfig }) => {
+     datasetControl.controls.observe('grid', grid => {
+         grid.cells.hooks.theme.add((builder, { columnName, value, row }) => {
+             if (row === 'record' && columnName === 'amount' && value > 50000) {
+-                builder.tint('#d13438', 'subtle')
++                builder.tint(grid.fluentTheme.palette.red, 'subtle')
+             }
+         })
+     })
+-- 
+2.43.0
+
