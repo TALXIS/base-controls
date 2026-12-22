@@ -128,7 +128,7 @@ A 1.x name that no upgrade file lists: import it from `@talxis/frontend`. If it 
 2. **Swap the packages** (next section).
 3. **Move the root** to `App` or `PcfApp`. Without one the controls throw.
 4. **Move one area at a time**, with its file. Rename imports first; then the constructs the file's recipes show.
-5. **Typecheck until clean.** Fix unresolved imports first, they hide the errors behind them. Never silence an error with `any` or `@ts-ignore`; leave a `TODO` where 2.x has no counterpart, and say so in your report.
+5. **Typecheck until clean.** Fix unresolved imports first, they hide the errors behind them. Never silence an error with `any` or `@ts-ignore`; leave a `TODO` where 2.x has no counterpart, and say so in your report. A small difference in look or behaviour that has no option in 2.x goes there too; do not replace a method of a runtime to hide it.
 6. **Go through "What the typecheck does not see"** and the same section of the area's file, against the project's code.
 7. **Report** what has no counterpart and what to look at in the running app: dates, wording, colours, saving, users' saved columns.
 

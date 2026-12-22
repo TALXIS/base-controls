@@ -263,7 +263,7 @@ const checklistModule = createTaskChecklistModule({ createStore: () => new ApiCh
 | `onInitialize` | `load(provider)` |
 | `onRecordSave(record)`, `onMoveTask` | `saveTask(task)`. A move changes the parent and the rank, and is saved like an edit |
 | `onCreateTask` | `createTask({ taskId, parentRecord?, stackRank, data? })`, which returns `{ record }`. The rank is worked out for you |
-| `onDeleteTasks` | `deleteTasks({ taskIds, tree })` |
+| `onDeleteTasks`, called once with the tasks the user picked | `deleteTasks({ taskIds, tree })`, called once for each level of the tree, deepest first, with the subtasks among them |
 | `onOpenDatasetItems(references, isTaskEntity)` | `openTasks(taskIds)`, and `openRelatedRecord(reference, columnName)` for lookups |
 | `onGetRawRecords`, and `updatedRecords` of a result | `synchronize()`, called after every save |
 | `onGetAvailableColumns`, `onGetAvailableRelatedColumns` | `getAvailableColumns`, `getAvailableRelatedColumns` |
@@ -394,8 +394,10 @@ Every other `TaskGrid` name of 1.x was internal and has no successor.
 | Change | Do |
 |---|---|
 | A click on a task's name opens it. In 1.x only with `enableNavigation: true` | `enableNavigation={false}` on `TaskGrid.Root` |
-| In Dataverse a new task is created at once, under the name "(No Name)", and its name opens for typing. 1.x opened the create form unless `enableInlineCreation` was on | To keep a form, open it in an override of `createTask` |
-| Deleting a task deletes its subtasks, after a question that gives their number. 1.x refused, unless `isDeletingTasksWithChildrenEnabled` or `isCascadeDeleteEnabled` was set | Override `canDeleteTask(task)` in the store and return `false` |
+| A new task's name opens for typing when the grid has the editing module. 1.x did that only with `enableInlineCreation`; in Dataverse it opened the create form without it. There the task is now created at once, under the name "(No Name)" | To keep a form, open it in an override of `createTask` |
+| A move is saved like an edit: `saveTask` gets the task with its rank, and maybe its parent, changed. In 1.x only `onMoveTask` saw it | Where your save reports edits, decide what a move does |
+| Deleting a task deletes its subtasks, after a question that gives their number. Over Dataverse 1.x refused, unless `isDeletingTasksWithChildrenEnabled` or `isCascadeDeleteEnabled` was set | Override `canDeleteTask(task)` in the store and return `false` |
+| Switching the view asks before it drops a value the server refused, and a view opens with the tasks the user left open in it. 1.x dropped the value and closed them all | Nothing; tell the user |
 | `MemoryTaskStore.openTasks` shows an alert; the memory strategy did nothing | Override it; return `null` |
 | Edits in memory stay after an unmount, because the `MemoryTable` lives outside. In 1.x they were lost | Create the table in the component to lose them |
 | `getValue()` gives a `Date` for a date, not text: a string comparison in a row class or a hook is always `false`. A date-only column without `Behavior: 2` is a day early west of Greenwich | `talxis-frontend-upgrade.md`, "What the typecheck does not see" |
