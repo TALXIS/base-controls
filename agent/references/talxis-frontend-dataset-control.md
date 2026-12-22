@@ -156,7 +156,7 @@ const showStage = async (control: IDatasetControl, stage: number) => {
 }
 ```
 
-`setFiltering` replaces the whole filter, the view's and the user's included. For a list that always belongs to one parent (the deals of an account), give `onLoad` only that parent's rows and remount with `<Deals key={accountId} accountId={accountId} />`.
+`setFiltering` replaces the whole filter, the view's and the user's included. A variable of conditions is a `ComponentFramework.PropertyHelper.DataSetApi.ConditionExpression[]`. For a list that always belongs to one parent (the deals of an account), give `onLoad` only that parent's rows and remount with `<Deals key={accountId} accountId={accountId} />`.
 
 ## Reach the control from the page
 

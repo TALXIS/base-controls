@@ -156,7 +156,7 @@ ReactDOM.render(<App><Plan /></App>, document.getElementById('root'))
 | `canDeleteTask?(task)` | Before the question | `false` keeps the task and its parents. Synchronous |
 | `openTasks(taskIds)` | Edit, a click on the name, a double click on a bar | `null` when nothing changed, else `{ success: true }`: the rows are then read again |
 | `openRelatedRecord(reference, columnName)` | A click on a lookup | |
-| `synchronize?()` | After every save, create and delete, and after `openTasks` | `{ updatedRecords }`: whole or partial rows with their id |
+| `synchronize?()` | After every save, create and delete of a task or a dependency, and after `openTasks` | `{ updatedRecords }`: whole or partial rows with their id |
 
 - `data` holds what the task starts with: the name, a template's values, and `Date` objects and minutes when it was drawn in the chart.
 - `task.getValue(column)` gives a `Date` for dates, and `JSON.stringify` turns that into the day before for users east of Greenwich: write it with `toServerDate`, as above. For a lookup it gives `[{ id: { guid }, etn, name }]` or `null`.
@@ -237,7 +237,7 @@ class RollUpTaskStore extends MemoryTaskStore {
 
 ## Keep tasks in memory
 
-`new MemoryTaskStore({ taskRuntime, tasks, metadata, columns })` reads and writes a `MemoryTable`. A save never fails. Extend the class to refuse a save or to open a form; its parameters are in `this._parameters`.
+`new MemoryTaskStore({ taskRuntime, tasks, metadata, columns })` reads and writes a `MemoryTable`. A save never fails. Extend the class to refuse a save, to fill in a new task or to open a form: `createTask` and `saveTask` may call `super`. Its parameters are in `this._parameters`.
 
 `new MemoryTable({ idKey, rows })` copies its rows, so they must be plain data (no functions, no Dayjs): `getRow(id)`, `getRows(predicate?)`, `insert(rows)` (replaces rows with the same id), `update(id, values)` (merges; does nothing for an unknown id), `delete(ids)`.
 

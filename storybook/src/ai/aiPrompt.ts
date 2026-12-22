@@ -131,7 +131,7 @@ const formatKnowledge = (topics: IAiKnowledgeTopic[]) => {
 
 const fence = (file: IGridExampleFile) => `\`\`\`tsx file=${file.name}\n${file.code}\n\`\`\``
 
-const HANDOFF_NOTE = 'The reader pastes your whole answer back into the page, which applies the file blocks. Write them exactly in the format below, and never as a canvas, artifact or attachment.'
+const HANDOFF_NOTE = 'The reader pastes your whole answer back into the page, which applies the file blocks. Write them exactly in the format of "How to answer", and never as a canvas, artifact or attachment.'
 
 export interface IAiHandoffPromptParameters {
     request: string

@@ -99,7 +99,7 @@ Leave out `enableEditing` and `enableCreation`: bars, links and drawing are then
 
 ### Draw and edit dependencies
 
-Load a dependencies module on the control and `createLinksModule()` on the chart, as in the example. With `enableEditing` the user drags from the dot at the end of a bar to another bar; the two ends decide the type (finish to start, start to start, finish to finish, start to finish). A double click on an arrow deletes it after a question. A link to itself, a second link between two tasks and a loop are refused with a message. A link to a task without dates is not drawn.
+Load a dependencies module on the control and `createLinksModule()` on the chart, as in the example. With `enableEditing` the user drags from the dot at the end of a bar to another bar; the two ends decide the type (`'finishToStart'`, `'startToStart'`, `'finishToFinish'`, `'startToFinish'`). A double click on an arrow deletes it after a question. A link to itself, a second link between two tasks and a loop are refused with a message. A link to a task without dates is not drawn.
 
 ### Mark dates and holidays
 
@@ -182,7 +182,7 @@ export const planLookModule: IGanttModule<'planLook'> = {
     onLoad: gantt => {
         gantt.tasks.hooks.task.add((task, { record }) => {
             task.color = COLOURS[Number(record.getValue('status'))]
-            task.due = record.getFormattedValue('due')
+            task.note = `${record.getFormattedValue('due')} · ${Math.round((task.progress ?? 0) * 100)}%`
         })
         gantt.tasks.hooks.taskClass.add((classNames, { record }) => {
             if (record.getValue('iscritical')) {
@@ -190,8 +190,7 @@ export const planLookModule: IGanttModule<'planLook'> = {
             }
         })
         gantt.hooks.chartConfig.add(chart => {
-            chart.templates.task_text = (_start, _end, task) => task.progress ? `${Math.round(task.progress * 100)}%` : ''
-            chart.templates.rightside_text = (_start, _end, task) => `<span class="due">${task.due}</span>`
+            chart.templates.rightside_text = (_start, _end, task) => `<span class="note">${task.note}</span>`
         })
         gantt.timeline.hooks.cellClass.add((classNames, { date }) => {
             if (date >= FREEZE.start && date < FREEZE.end) {
@@ -199,7 +198,7 @@ export const planLookModule: IGanttModule<'planLook'> = {
             }
         })
         gantt.theme.hooks.styles.add((result, theme) => result.styles.push({
-            '.due': { color: theme.semanticColors.bodyText },
+            '.note': { color: theme.semanticColors.bodyText },
             '.critical': { outline: `2px solid ${theme.palette.red}` },
             '.freeze': { backgroundColor: theme.palette.neutralLighter },
         }))
@@ -207,7 +206,7 @@ export const planLookModule: IGanttModule<'planLook'> = {
 }
 ```
 
-- Bars have no text of their own. Templates return HTML: escape text that users typed.
+- Bars have no text of their own. Write it **beside** the bar as above: text on a bar (`task_text`) crosses the dark done part and the light rest, so no colour is readable on both. Templates return HTML: escape text that users typed.
 - The hooks read only columns the view loads. List `status` and `iscritical` in the view, with `isHidden: true` if the grid should not show them.
 - After something a hook reads has changed outside the tasks, call `gantt.tasks.parse()` for task hooks, `gantt.render()` for the rest.
 - `chart.config` and `chart.templates` are those of dhtmlx-gantt. Set them only in `chartConfig`: it runs before the chart is drawn.

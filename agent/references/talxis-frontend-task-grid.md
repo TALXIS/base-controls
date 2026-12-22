@@ -135,7 +135,7 @@ To lock single tasks or columns of an editable plan, use the grid's locks (`talx
 ## What happens on an edit, a create, a move and a delete
 
 - **Edit**: the cell saves its task at once. The task, its subtasks, ancestors and successors stay locked until the save is done.
-- **Create**: the row shows at once, loading, until the store answers. The name starts as "(No Name)" and its editor opens. New goes to the top level, **+** under its row; both put the task first among its siblings (`defaultCreatePosition='last'` changes it). A new task stays visible until the view loads again, even if a filter leaves it out.
+- **Create**: the row shows at once, loading, until the store answers. The name starts as "(No Name)" and its editor opens. New goes to the top level, **+** under its row; both put the task first among its siblings (`<TaskGrid.DatasetControl defaultCreatePosition='last'>` changes it). A new task stays visible until the view loads again, even if a filter leaves it out.
 - **Move**: a drag sets the parent and the rank and saves the task like an edit. Dragging sideways changes the level; resting on a row drops into it. Moving is refused while the plan is sorted by another column than the rank, shown as a flat list, or the task or its new parent is inactive, being created or being saved.
 - **Delete**: a dialog asks, naming the number of subtasks that go too. The subtree is deleted, deepest level first. Inactive tasks can be deleted.
 
