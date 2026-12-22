@@ -1,5 +1,5 @@
 import React from 'react'
-import Editor, { Monaco, OnMount } from '@monaco-editor/react'
+import Editor, { BeforeMount, Monaco } from '@monaco-editor/react'
 import { Dropdown, ITheme, mergeStyleSets, useTheme } from '@fluentui/react'
 import { baseEditorOptions, configureTypeScriptCompiler, registerExtraLibs, useMonacoTheme } from '../form/shared/monacoEditor'
 import { gridSandboxDeclarations, gridSandboxImportOnlyDeclarations } from './gridSandboxDeclarations'
@@ -149,7 +149,8 @@ export const GridCodeEditor = (props: IGridCodeEditorProps) => {
 
     React.useEffect(syncModels, [props.files])
 
-    const handleMount: OnMount = (_editor, monaco) => {
+    //an open file is not checked again when the files it imports arrive
+    const handleBeforeMount: BeforeMount = monaco => {
         monacoRef.current = monaco
         configureTypeScriptCompiler(monaco)
         const { typescriptDefaults } = monaco.languages.typescript
@@ -167,7 +168,7 @@ export const GridCodeEditor = (props: IGridCodeEditorProps) => {
         defaultLanguage="typescript"
         language={getLanguage(activeFile.name)}
         value={activeFile.code}
-        onMount={handleMount}
+        beforeMount={handleBeforeMount}
         onChange={nextValue => props.onChange(activeFile.name, nextValue ?? '')}
         options={{
             ...baseEditorOptions,

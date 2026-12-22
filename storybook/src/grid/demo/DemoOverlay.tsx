@@ -19,7 +19,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         position: 'fixed',
         left: 0,
         top: 0,
-        zIndex: 1000001,
+        zIndex: 1000002,
         pointerEvents: 'none',
         transformOrigin: '4px 2px',
         transition: 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -62,7 +62,8 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         position: 'sticky',
         bottom: 88,
         height: 0,
-        zIndex: 1000000,
+        //Fluent's layers open at 1000000
+        zIndex: 1000001,
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'flex-start',
