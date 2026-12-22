@@ -32,6 +32,7 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 | `guides/page-header/`, `guides/licence-note/` | The header every page opens with, and the AG Grid licence note. |
 | `demos/catalog.ts`, `demos/<id>/app/` | The example apps, their tours, and their code with `order.json`. |
 | `demos/DemoPage.tsx`, `PlaygroundPage.tsx`, `BuildWithAiPage.tsx` | The other page layouts. |
+| `demos/chat-apps/` | The apps on Build with AI. A chat wrote each from its request: replace a file with a new answer, never edit it. |
 | `grid/demo/demoPlayer.ts`, `DemoOverlay.tsx` | The demo player: steps, targets, the cursor and captions. |
 | `grid/GridExampleRunner.tsx`, `GridLivePreview.tsx`, `GridCodeEditor.tsx` | The live preview and editor. |
 | `grid/gridSandboxDeclarations.ts`, `gridSandboxScope.ts` | What example code may import, and its typings in the editor. |
@@ -122,6 +123,7 @@ step. Steps are `{ say, do, target, text, by, hold, pause }`, typed in `grid/dem
   it", not "Click the cell. Type a value." A viewer should want to try it.
 - Pick the one moment the section is about and make it visible: a total that follows, a refusal that names the
   field, a pin that gets a tick.
+- The caption is a subtitle under the preview that floats at the bottom of a long page; keep it to one line.
 - `say` is what the viewer is about to see. Steps of one beat repeat the same `say`, so the caption holds.
 - Keep a demo under about 30 seconds and an app tour under about 40.
 - Every caption must come true. Play the demo and read the end screenshot before you keep a claim.

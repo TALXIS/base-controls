@@ -465,7 +465,7 @@ const showNewRow = async (grid: IGrid, row: IRawRecord) => {
 
 ## Delete records
 
-`const { results } = await provider.deleteRecords(ids)` calls `onRecordsDelete`; deleted rows leave the list. **Nobody shows an `errorMessage`**: read `results` and tell the user (a ribbon command: `talxis-frontend-dataset-control.md`, "Act on the selected records"). Refresh a paged list afterwards: its total is wrong.
+`const { results } = await provider.deleteRecords(ids)` calls `onRecordsDelete`; the rows leave the list. **Nobody shows an `errorMessage`**: read `results` and tell the user (a ribbon command: `talxis-frontend-dataset-control.md`, "Act on the selected records"). Refresh a paged list afterwards: its total is off.
 
 Saves change the array you gave a `MemoryDataProvider`, deletions do not. Take `provider.getDataSource()` back, or the row returns on the next `onLoad`.
 
