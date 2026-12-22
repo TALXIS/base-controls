@@ -235,6 +235,17 @@ class RollUpTaskStore extends MemoryTaskStore {
 }
 ```
 
+An edit in such a parent would be undone at once, so lock its cells: `<TaskGrid.Root onSetup={lockParents} />`.
+
+```ts
+const lockParents = (grid: IGrid) => grid.modules.observe('editing', editing => editing.locks.hooks.cell.add((result, { record, columnName }) => {
+    const { structure } = (record.getDataProvider() as ITaskDataProvider).getRecordTree()
+    if (columnName === 'done' && structure.getChildren(record.getRecordId()).length > 0) {
+        result.isLocked = true
+    }
+}))
+```
+
 ## Keep tasks in memory
 
 `new MemoryTaskStore({ taskRuntime, tasks, metadata, columns })` reads and writes a `MemoryTable`. A save never fails. Extend the class to refuse a save, to fill in a new task or to open a form: `createTask` and `saveTask` may call `super`. Its parameters are in `this._parameters`.
