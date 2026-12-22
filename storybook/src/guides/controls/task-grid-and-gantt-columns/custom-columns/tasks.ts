@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { DateTimeBehavior } from '@talxis/frontend/data'
 import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/frontend/data'
 
 //the plan started last Monday
@@ -13,13 +14,14 @@ export const TASK_ROWS: IRawRecord[] = [
     { taskid: 'carpentry', subject: 'Build the walls', parentid: parent('stand'), stackrank: '0|200000:', statecode: 0, due: day(15) },
     { taskid: 'screens', subject: 'Hire the screens', parentid: parent('stand'), stackrank: '0|300000:', statecode: 0, due: day(18) },
     { taskid: 'show', subject: 'Run the show', parentid: null, stackrank: '0|200000:', statecode: 0, due: day(25) },
-    { taskid: 'brochures', subject: 'Print the brochures', parentid: parent('show'), stackrank: '0|100000:', statecode: 0, due: day(21) },
+    { taskid: 'brochures', subject: 'Print brochures', parentid: parent('show'), stackrank: '0|100000:', statecode: 0, due: day(21) },
     { taskid: 'staff', subject: 'Staff the stand', parentid: parent('show'), stackrank: '0|200000:', statecode: 0, due: day(25) },
 ]
 
 export const TASK_COLUMNS: IColumn[] = [
     { name: 'subject', displayName: 'Task', dataType: 'SingleLine.Text', isPrimary: true },
-    { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly' },
+    //without the behaviour a date shows as the day before west of Greenwich
+    { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', metadata: { Behavior: DateTimeBehavior.DateOnly } },
     { name: 'taskid', displayName: 'ID', dataType: 'SingleLine.Text', isHidden: true },
     { name: 'parentid', displayName: 'Parent', dataType: 'Lookup.Simple', isHidden: true },
     { name: 'stackrank', displayName: 'Rank', dataType: 'SingleLine.Text', isHidden: true },

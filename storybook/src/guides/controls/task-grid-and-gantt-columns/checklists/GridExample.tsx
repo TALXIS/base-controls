@@ -26,7 +26,7 @@ const GridExample = () => {
         fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', endDate: 'due' },
         getViews: async () => [{ id: 'plan', name: 'Plan' }],
         getView: async () => ({
-            columns: [{ name: 'subject', visualSizeFactor: 260 }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 120 }, { name: 'due', visualSizeFactor: 120 }],
+            columns: [{ name: 'subject', visualSizeFactor: 190 }, { name: TASK_CHECKLIST_COLUMN_NAME, visualSizeFactor: 100 }, { name: 'owner', visualSizeFactor: 120 }, { name: 'due', visualSizeFactor: 100 }],
         }),
     })
 

@@ -1,8 +1,8 @@
 import React from 'react'
-import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createBarDraggingModule, createLibraryModule, createTaskTooltipModule, TaskGantt } from '@talxis/frontend'
+import { BreakpointCompactProvider, createBarDraggingModule, createLibraryModule, createTaskEditingModule, createTaskTooltipModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGantt, TaskGrid, useCompact } from '@talxis/frontend'
 import type { IRawRecord } from '@talxis/frontend/data'
-import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 import { TaskCard } from './TaskCard'
+import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
 const tasks = new MemoryTable<IRawRecord>({ idKey: 'taskid', rows: TASK_ROWS })
 
@@ -18,11 +18,16 @@ const ganttModules = [
     createTaskTooltipModule({ statusColumnName: 'status', components: { onRender: () => <TaskCard /> } }),
 ]
 
-const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='440px'>
-    <DatasetControl.Body>
-        <TaskGantt.Split defaultGanttSize={70}>
-            <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
-            <TaskGantt.Root modules={ganttModules} />
-        </TaskGantt.Split>
-    </DatasetControl.Body>
-</TaskGrid.DatasetControl>
+//on a phone the tasks keep most of the width
+const PlanAndChart = () => <TaskGantt.Split defaultGanttSize={useCompact() ? 30 : 55}>
+    <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
+    <TaskGantt.Root modules={ganttModules} />
+</TaskGantt.Split>
+
+const GridExample = () => <BreakpointCompactProvider>
+    <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='440px'>
+        <DatasetControl.Body>
+            <PlanAndChart />
+        </DatasetControl.Body>
+    </TaskGrid.DatasetControl>
+</BreakpointCompactProvider>

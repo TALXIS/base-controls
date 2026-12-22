@@ -1,4 +1,3 @@
-import dayjs from 'dayjs'
 import type { IGanttModule } from '@talxis/frontend'
 
 declare module '@talxis/frontend' {
@@ -9,7 +8,7 @@ declare module '@talxis/frontend' {
 
 const escape = (text: string) => text.replace(/[&<>"]/g, char => `&#${char.charCodeAt(0)};`)
 
-export const createChartTextModule = (planStart: string): IGanttModule<'chartText'> => ({
+export const chartTextModule: IGanttModule<'chartText'> = {
     name: 'chartText',
     onLoad: gantt => {
         gantt.tasks.hooks.task.add((task, { record }) => {
@@ -18,14 +17,8 @@ export const createChartTextModule = (planStart: string): IGanttModule<'chartTex
         gantt.hooks.chartConfig.add(chart => {
             chart.templates.rightside_text = (start, end, task) => task.owner ? `<span class="owner">${escape(task.owner)}</span>` : ''
         })
-        gantt.zooming.hooks.scaleLabel.add((result, { date, unit, step }) => {
-            const week = Math.round(dayjs(date).diff(planStart, 'day') / 7) + 1
-            if (unit === 'week' && week >= 1) {
-                result.label = step === 1 ? `Week ${week}` : `Weeks ${week}–${week + step - 1}`
-            }
-        })
         gantt.theme.hooks.styles.add((result, theme) => {
-            result.styles.push({ '.owner': { color: theme.palette.neutralSecondary, fontSize: 12 } })
+            result.styles.push({ '.owner': { color: theme.semanticColors.bodyText, fontSize: 12 } })
         })
     },
-})
+}

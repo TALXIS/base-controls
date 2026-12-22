@@ -1,10 +1,10 @@
 import React from 'react'
-import { Text } from '@fluentui/react'
+import { TextField } from '@fluentui/react'
 import { Grid, DatasetControl, IDatasetControl, IRibbonCommand } from '@talxis/frontend'
 import { createInvoicesProvider } from './invoices'
 
 const GridExample = () => {
-    const [exported, setExported] = React.useState('')
+    const [csv, setCsv] = React.useState('')
 
     const createExportCommand = (control: IDatasetControl): IRibbonCommand => ({
         id: 'export',
@@ -12,7 +12,7 @@ const GridExample = () => {
         icon: { name: 'ExcelDocument' },
         onExecute: () => {
             const lines = control.provider.getRecords().map(invoice => [invoice.getValue('number'), invoice.getValue('customer'), invoice.getValue('amount')].join(','))
-            setExported(['Invoice,Customer,Amount', ...lines].join('\n'))
+            setCsv(['Invoice,Customer,Amount', ...lines].join('\n'))
         },
     })
 
@@ -31,6 +31,6 @@ const GridExample = () => {
                 <Grid.ClientSide enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl.Root>
-        {exported && <pre><Text>{exported}</Text></pre>}
+        {csv && <TextField label='invoices.csv' value={csv} multiline readOnly autoAdjustHeight />}
     </div>
 }

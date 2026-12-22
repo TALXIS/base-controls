@@ -1,12 +1,13 @@
 import type { IMemoryLookupManyValues } from '@talxis/frontend'
 import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/frontend/data'
+import { PHOTOS } from './photos'
 
 export const PEOPLE: IRawRecord[] = [
-    { personid: 'alba', name: 'Alba Reyes' },
-    { personid: 'finn', name: 'Finn Walker' },
-    { personid: 'mei', name: 'Mei Tanaka' },
-    { personid: 'omar', name: 'Omar Haddad' },
-    { personid: 'sofia', name: 'Sofia Rossi' },
+    { personid: 'alba', name: 'Alba Reyes', imageurl: PHOTOS.alba },
+    { personid: 'finn', name: 'Finn Walker', imageurl: PHOTOS.finn },
+    { personid: 'mei', name: 'Mei Tanaka', imageurl: PHOTOS.mei },
+    { personid: 'omar', name: 'Omar Haddad', imageurl: PHOTOS.omar },
+    { personid: 'sofia', name: 'Sofia Rossi', imageurl: PHOTOS.sofia },
 ]
 
 export const PERSON_METADATA: IMemoryProviderEntityMetadata = { PrimaryIdAttribute: 'personid', PrimaryNameAttribute: 'name', LogicalName: 'person', QuickFindColumns: ['name'] }
@@ -26,7 +27,7 @@ export const TAG_COLUMNS: IColumn[] = [
     { name: 'color', displayName: 'Colour', dataType: 'SingleLine.Text' },
 ]
 
-//a reference carries its record as data, which the pill takes its colour from
+//the pill takes its photo or colour from the reference's data
 const references = (etn: string, rows: IRawRecord[], idKey: string) => (...ids: string[]) => ids.map(id => {
     const row = rows.find(candidate => candidate[idKey] === id)!
     return { id: { guid: id }, etn, name: row.name, data: row }

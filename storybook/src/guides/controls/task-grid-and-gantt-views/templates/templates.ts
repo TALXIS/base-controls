@@ -3,17 +3,17 @@ import type { IMemoryTemplate } from '@talxis/frontend'
 export const TEMPLATES: IMemoryTemplate[] = [
     {
         id: 'usability',
-        name: 'Run a usability test',
+        name: 'Usability test',
         data: { owner: 'Maya Cohen', done: 0 },
         children: [
-            { data: { subject: 'Recruit five shoppers', owner: 'Maya Cohen', done: 0 } },
-            { data: { subject: 'Run the sessions', owner: 'Arjun Rao', done: 0 } },
-            { data: { subject: 'Write up what we learned', owner: 'Maya Cohen', done: 0 } },
+            { data: { subject: 'Find testers', owner: 'Maya Cohen', done: 0 } },
+            { data: { subject: 'Run sessions', owner: 'Arjun Rao', done: 0 } },
+            { data: { subject: 'Write it up', owner: 'Maya Cohen', done: 0 } },
         ],
     },
     {
         id: 'abtest',
-        name: 'Run an A/B test',
+        name: 'A/B test',
         data: { owner: 'Arjun Rao', done: 0 },
         children: [
             { data: { subject: 'Pick the metric', owner: 'Maya Cohen', done: 0 } },

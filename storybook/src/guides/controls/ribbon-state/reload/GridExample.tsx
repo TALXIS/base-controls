@@ -1,13 +1,12 @@
 import React from 'react'
-import { Text } from '@fluentui/react'
-import { IRibbon, IRibbonCommand, Ribbon } from '@talxis/frontend'
+import { Stack, Text } from '@fluentui/react'
+import { Card, IRibbon, IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 type InvoiceStatus = 'Draft' | 'Sent' | 'Paid'
 
-const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
-
 const GridExample = () => {
     const [status, setStatus] = React.useState<InvoiceStatus>('Draft')
+    const [reminders, setReminders] = React.useState(0)
     const ribbonRef = React.useRef<IRibbon>()
 
     //the ribbon loads its commands again only when told
@@ -22,14 +21,24 @@ const GridExample = () => {
         if (status === 'Sent') {
             return [
                 { id: 'paid', label: 'Mark as paid', icon: { name: 'Money' }, onExecute: () => setStatus('Paid') },
-                { id: 'remind', label: 'Send reminder', icon: { name: 'Mail' }, onExecute: () => wait(1000) },
+                { id: 'remind', label: 'Send reminder', icon: { name: 'Mail' }, onExecute: () => setReminders(count => count + 1) },
             ]
         }
-        return [{ id: 'reopen', label: 'Start again', icon: { name: 'Undo' }, onExecute: () => setStatus('Draft') }]
+        return [{ id: 'reopen', label: 'Back to draft', icon: { name: 'Undo' }, onExecute: () => setStatus('Draft') }]
     }
 
-    return <div>
+    return <Card.Root>
+        <Card.Header>
+            <Card.Header.Start>
+                <Card.Title>Invoice INV-2041 for Fabrikam</Card.Title>
+            </Card.Header.Start>
+        </Card.Header>
         <Ribbon.Root onLoad={loadCommands} onSetup={ribbon => { ribbonRef.current = ribbon }} />
-        <Text>Invoice INV-2041 is {status.toLowerCase()}.</Text>
-    </div>
+        <Card.Body>
+            <Stack tokens={{ childrenGap: 8 }}>
+                <Text>Status: {status}</Text>
+                <Text>Reminders sent: {reminders}</Text>
+            </Stack>
+        </Card.Body>
+    </Card.Root>
 }

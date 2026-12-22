@@ -1,66 +1,52 @@
+import dayjs from 'dayjs'
 import type { IGuideDefinition } from '../../guide'
 
 export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Ribbon',
     title: 'Extend it',
-    lead: 'Add commands, restyle the bar from its defaults and put any UI in a menu.',
+    lead: 'Add your command to a bar you did not write, or put a colour picker in its menu.',
     iconName: 'Puzzle',
     imports: "import { Ribbon, IRibbonCommand, IRibbonComponents, IUiCommand } from '@talxis/frontend'",
     knowledge: ['ribbon', 'extending', 'dataset-control'],
-    usedIn: ['Store openings', 'Trip planner'],
+    usedIn: ['Store openings', 'Service visits'],
     sections: [
         {
             title: 'A command of your own',
-            text: 'Add a command to a ribbon another part of the app owns.',
+            text: 'Add your button beside the ones a list already has.',
             example: 'hooks',
             demo: {
                 steps: [
-                    { say: 'The grid\'s ribbon brings Refresh. Your hook adds Export to CSV beside it.', do: 'show', target: 'text:Export to CSV', pause: 1400 },
-                    { say: 'Run it. It reads the rows straight from the grid\'s provider.', do: 'click', target: 'text:Export to CSV', pause: 400 },
-                    { say: 'Seven invoices, ready for a spreadsheet.', do: 'show', target: 'text:Invoice,Customer,Amount', pause: 2200 },
+                    { say: 'The list brings Refresh by itself. Export to CSV beside it is a few lines of yours.', do: 'show', target: 'text:Export to CSV', pause: 2000 },
+                    { say: 'The accountant wants these invoices in a spreadsheet. Run it.', do: 'click', target: 'text:Export to CSV', pause: 800 },
+                    { say: 'There they are, ready to paste.', do: 'show', target: 'textarea', pause: 2400 },
                 ],
             },
             suggestions: ['Put Export first', 'Export only the selected invoices'],
         },
         {
-            title: 'Icons only',
-            text: 'Call the bar\'s default with one prop changed: every command as an icon.',
-            example: 'icon-only',
-            demo: {
-                steps: [
-                    { say: 'One changed prop draws every command as an icon. Point at one.', do: 'hover', target: 'button[aria-label="Archive"]', pause: 1600 },
-                    { say: 'Its label becomes the tooltip, and a click runs it as before.', do: 'click', target: 'button[aria-label="Archive"]', pause: 800 },
-                    { say: 'Its label becomes the tooltip, and a click runs it as before.', do: 'show', target: 'text:last command: Archive', pause: 1200 },
-                    { say: 'Escape puts the tooltip away.', do: 'press', text: 'Escape', pause: 1000 },
-                ],
-            },
-            suggestions: ['Line the commands up on the right', 'Show a spinner while the commands load'],
-        },
-        {
             title: 'Menus of your own',
-            text: 'Put any UI in a command\'s menu: a colour picker, a calendar.',
+            text: 'A menu can hold any UI, such as a colour picker or a calendar.',
             example: 'menus',
             demo: {
                 steps: [
-                    { say: 'The Leeds opening is now urgent. Colour opens a swatch picker.', do: 'click', target: 'text:Colour', pause: 900 },
-                    { say: 'Pick red, and the task follows.', do: 'click', target: '.ms-ContextualMenu button[title="Red"]', pause: 1200 },
-                    { say: 'It is also late. Due date opens a calendar.', do: 'click', target: 'text:Due date', pause: 900 },
-                    { say: 'Move it to the 23rd.', do: 'click', target: 'button[aria-label="23, December, 2026"]', pause: 2000 },
+                    { say: 'The Leeds opening has become urgent. Give it a colour.', do: 'click', target: 'text:Colour', pause: 1000 },
+                    { say: 'Red, so that everyone sees it.', do: 'click', target: '.ms-ContextualMenu button[title="Red"]', pause: 1400 },
+                    { say: 'It is late as well. The calendar opens right in the bar.', do: 'click', target: 'text:Due date', pause: 1200 },
+                    { say: 'Give it a new date: today.', do: 'click', target: `button[aria-label="${dayjs().format('D, MMMM, YYYY')}"]`, pause: 2000 },
                 ],
             },
-            suggestions: ['Add a Priority menu with High, Normal and Low as a choice group', 'Show the picked colour as the Colour command\'s icon'],
+            suggestions: ['Add a Priority menu with High, Normal and Low as a choice group', 'Show the picked colour as the icon of the Colour command'],
         },
         {
             title: 'The bar on its own',
-            text: 'Use the bar alone as a toolbar whose buttons stay pressed.',
+            text: 'Use the same bar as a toolbar, with buttons that stay pressed.',
             example: 'plain-ui',
             demo: {
                 steps: [
-                    { say: 'Dress up the sign for the shop window. Bold stays pressed.', do: 'click', target: 'button[aria-label="Bold"]', pause: 1000 },
-                    { say: 'Italic too: each button keeps its own state.', do: 'click', target: 'button[aria-label="Italic"]', pause: 1000 },
-                    { say: 'Align is a menu that marks the current choice.', do: 'click', target: 'text:Align', pause: 1000 },
-                    { say: 'Centre the sign.', do: 'click', target: 'text:Centre', pause: 1800 },
+                    { say: 'This sign goes in the shop window. Make it bold: the button stays pressed.', do: 'click', target: 'button[aria-label="Bold"]', pause: 1300 },
+                    { say: 'Align is a menu with a tick at the current choice.', do: 'click', target: 'text:Align', pause: 1300 },
+                    { say: 'Centre it.', do: 'click', target: 'text:Centre', pause: 1800 },
                 ],
             },
             suggestions: ['Add Underline', 'Disable the toolbar while the text is read-only'],
