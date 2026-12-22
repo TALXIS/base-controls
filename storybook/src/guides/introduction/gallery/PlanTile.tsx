@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { createMemoryDependenciesModule, DatasetControl, ITaskDependency, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid } from '@talxis/frontend'
 import { createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, IMemoryNonWorkingDay, TaskGantt } from '@talxis/frontend'
-import type { IColumn, IRawRecord } from '@talxis/frontend/data'
+import { DateTimeBehavior, IColumn, IRawRecord } from '@talxis/frontend/data'
 
 //the plan started last Monday
 const day = (offset: number) => dayjs().startOf('week').add(1, 'day').subtract(1, 'week').add(offset, 'day').format('YYYY-MM-DD')
@@ -37,9 +37,9 @@ const daysOff = new MemoryTable<IMemoryNonWorkingDay>({ idKey: 'id', rows: [
 const COLUMNS: IColumn[] = [
     { name: 'subject', displayName: 'Task', dataType: 'SingleLine.Text', isPrimary: true, visualSizeFactor: 170 },
     { name: 'owner', displayName: 'Owner', dataType: 'SingleLine.Text', visualSizeFactor: 120 },
-    { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 100 },
+    { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 100, metadata: { Behavior: DateTimeBehavior.DateOnly } },
     { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 80, metadata: { MinValue: 0, MaxValue: 100 } },
-    { name: 'start', displayName: 'Start', dataType: 'DateAndTime.DateOnly', isHidden: true },
+    { name: 'start', displayName: 'Start', dataType: 'DateAndTime.DateOnly', isHidden: true, metadata: { Behavior: DateTimeBehavior.DateOnly } },
     { name: 'taskid', displayName: 'ID', dataType: 'SingleLine.Text', isHidden: true },
     { name: 'parentid', displayName: 'Parent', dataType: 'Lookup.Simple', isHidden: true },
     { name: 'stackrank', displayName: 'Rank', dataType: 'SingleLine.Text', isHidden: true },

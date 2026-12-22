@@ -140,7 +140,7 @@ export const getIntroductionPageStyles = (theme: ITheme) => {
             color: theme.semanticColors.bodyText,
         },
         codeKeyword: {
-            color: theme.palette.themePrimary,
+            color: theme.palette.themeDarkAlt,
         },
         codeTag: {
             fontWeight: 600,
