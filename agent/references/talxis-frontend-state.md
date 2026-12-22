@@ -69,6 +69,8 @@ render()
 
 `JSON.stringify(state)` **without** the unmount misses the open list: while a list is on screen the store knows only which view is open.
 
+In React 18 call `root.unmount()` of the `createRoot` root, and create a new root when the page comes back. Taking the lists off the page with a state change works only inside `flushSync(() => setIsLeaving(true))`; without it the page is gone before React unmounts them.
+
 ## How long state lives
 
 | You give | A list remembers |

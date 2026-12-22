@@ -309,7 +309,20 @@ const watchSelection = (provider: IDataProvider, onSelected: (records: IRecord[]
 - **Every load of the provider clears the selection**: a sort, a filter, another page.
 - In a grouped grid ticking a group selects all its records, loading them first; the ids you get are those of the records, never of the groups. `maxSelectionGroupLoads` of the grouping module limits how many groups one tick may load.
 - Buttons that act on the selection go into the ribbon: `talxis-frontend-ribbon.md`.
-- To show details of a clicked row without selection: `grid.rows.events.addEventListener('onRowClicked', record => …)`.
+- To show details of a clicked row: `grid.rows.events.addEventListener('onRowClicked', record => …)`.
+- When a click opens something and only the **checkbox** should select, pass this as the grid's `onSetup`:
+
+```ts
+import type { IGrid } from '@talxis/frontend'
+
+const selectByCheckbox = (grid: IGrid) => {
+    grid.hooks.agGridOptions.add(({ options }) => {
+        if (typeof options.rowSelection === 'object') {
+            options.rowSelection.enableClickSelection = false
+        }
+    })
+}
+```
 
 ## Sort and filter
 
