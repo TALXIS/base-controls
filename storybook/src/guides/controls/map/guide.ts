@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     iconName: 'MapPin',
     imports: "import { DatasetControl, Map } from '@talxis/frontend'\nimport 'leaflet/dist/leaflet.css'",
     knowledge: ['map', 'dataset-control', 'data'],
-    usedIn: ['Trip planner', 'Store openings'],
+    usedIn: ['Service visits', 'Store openings'],
     sections: [
         {
             title: 'Records as pins',
@@ -15,36 +15,46 @@ export const guide: IGuideDefinition = {
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'Six capitals, six pins, and the map fits them all in view. Open Berlin.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 1000 },
-                    { say: 'The popup shows the name, then each column that is not hidden: the country.', do: 'show', target: '.leaflet-popup', pause: 2000 },
-                    { say: 'Open Warsaw: one popup at a time, so Berlin\'s closes.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 2200 },
-                    { say: 'Click the pin again to close it.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 1200 },
+                    { say: 'A customer near Kraków wants to visit us. Open that office.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(7)', pause: 1200 },
+                    { say: 'The address and the phone number, straight from the record.', do: 'show', target: '.leaflet-popup', pause: 2200 },
+                    { say: 'The head office is Prague, with four times the people.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(1)', pause: 2400 },
+                    { say: 'Click the pin again to close it.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(1)', pause: 1000 },
                 ],
             },
-            suggestions: [
-                'Add Rome and Paris to the map',
-                'Show the population of each city in its popup',
-            ],
+            suggestions: ['Add an office in Zurich', 'Show the opening hours in each popup'],
         },
         {
-            title: 'Views and search move pins',
-            text: 'The pins follow the view and the search, and the map fits whatever is left.',
+            title: 'Search and views on a map',
+            text: 'The same views and search box as over a list, and the map zooms to what is left.',
             example: 'search',
             demo: {
                 steps: [
-                    { say: 'Which offices are in the north? Pick the region from the views.', do: 'click', target: 'text:All offices', pause: 800 },
-                    { say: 'Which offices are in the north? Pick the region from the views.', do: 'click', target: 'text:North region', pause: 2200 },
-                    { say: 'Search inside it for Oslo: the map zooms to the one match.', do: 'click', target: 'input[placeholder*="Search"]', pause: 300 },
-                    { say: 'Search inside it for Oslo: the map zooms to the one match.', do: 'type', text: 'Oslo', pause: 300 },
-                    { say: 'Search inside it for Oslo: the map zooms to the one match.', do: 'press', text: 'Enter', pause: 2500 },
-                    { say: 'Lisbon has no office, so the map keeps its view.', do: 'type', text: 'Lisbon', pause: 300 },
-                    { say: 'Lisbon has no office, so the map keeps its view.', do: 'press', text: 'Enter', pause: 2500 },
+                    { say: 'Whom should sales visit before the contract runs out?', do: 'click', target: 'button[class*="viewSwitcher"]', pause: 700 },
+                    { say: 'Whom should sales visit before the contract runs out?', do: 'click', target: 'text:Contract ends soon', pause: 2000 },
+                    { say: 'Which of them are Anna\'s? Search for her.', do: 'click', target: 'input[placeholder*="Search"]', pause: 200 },
+                    { say: 'Which of them are Anna\'s? Search for her.', do: 'type', text: 'Anna', pause: 200 },
+                    { say: 'Which of them are Anna\'s? Search for her.', do: 'press', text: 'Enter', pause: 2000 },
+                    { say: 'Three customers, a drive apart. Open the one in Prague.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(1)', pause: 1000 },
+                    { say: 'The contract with Contoso ends first. Anna starts there.', do: 'show', target: '.leaflet-popup', pause: 2200 },
+                    { say: 'The contract with Contoso ends first. Anna starts there.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(1)', pause: 800 },
                 ],
             },
-            suggestions: [
-                'Add a view of the offices with more than 50 staff',
-                'Show the total staff of the offices on the map',
-            ],
+            suggestions: ['Add a view of the contracts that end this year', 'Colour the pins by account manager'],
+        },
+        {
+            title: 'A list beside the map',
+            text: 'A grid beside the map shares its records, its search and its selection.',
+            example: 'side-by-side',
+            demo: {
+                steps: [
+                    { say: 'Two stores are picked, and their pins are red. Tick Cologne too.', do: 'click', target: 'cell:Cologne Schildergasse/__checkbox__virtual', pause: 1800 },
+                    { say: 'Where is Ghent? Click its name, and the map flies there.', do: 'click', target: 'text:Ghent Veldstraat', pause: 2800 },
+                    { say: 'One search filters the list and the pins.', do: 'click', target: 'input[placeholder*="Search"]', pause: 300 },
+                    { say: 'One search filters the list and the pins.', do: 'type', text: 'Antwerp', pause: 300 },
+                    { say: 'One search filters the list and the pins.', do: 'press', text: 'Enter', pause: 2400 },
+                ],
+            },
+            suggestions: ['Fit the map to the selected stores when the selection changes', 'Show the total sales of the selected stores under the list'],
         },
         {
             title: 'Pick records on the map',
@@ -66,13 +76,13 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Tiles of your choice',
-            text: 'Pass the tiles you like. They ignore the app theme, so this starts dark in the dark theme.',
+            text: 'Streets, dark or satellite: pass the address of any tile service.',
             example: 'tiles',
             demo: {
                 steps: [
-                    { say: 'The Helsinki team wants to see its harbour. Open the Helsinki pin first.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 1500 },
-                    { say: 'Switch to satellite tiles.', do: 'click', target: 'text:Satellite', pause: 1800 },
-                    { say: 'New tiles mount the map again: the same pins, fitted afresh, and the popup closed.', do: 'show', target: '.leaflet-container', pause: 2200 },
+                    { say: 'Where exactly is Helsinki? Open its pin.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(4)', pause: 1500 },
+                    { say: 'See it from space.', do: 'click', target: 'text:Satellite', pause: 1800 },
+                    { say: 'The same pins, now on photos from above.', do: 'show', target: '.leaflet-container', pause: 2200 },
                     { say: 'Back to the street map.', do: 'click', target: 'text:Streets', pause: 1800 },
                 ],
             },

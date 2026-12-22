@@ -175,6 +175,9 @@ type IInterceptor<T extends { [K in keyof T]: (parameters: any) => any }, K exte
 
 type DataType = 'SingleLine.Text' | 'SingleLine.TextArea' | 'SingleLine.Email' | 'SingleLine.Phone' | 'SingleLine.URL' | 'Multiple' | 'Whole.None' | 'Decimal' | 'DateAndTime.DateAndTime' | 'DateAndTime.DateOnly' | 'Currency' | 'OptionSet' | 'MultiSelectPicklist' | 'TwoOptions' | 'Lookup.Simple' | 'Lookup.Owner' | 'Lookup.Customer' | 'Lookup.Regarding' | 'Whole.Language' | 'Whole.Duration' | 'Whole.TimeZone' | 'File' | 'Image' | 'Enum' | 'Object';
 
+/** Goes into a date column's metadata.Behavior; DateOnly keeps a day the same in every time zone. */
+declare const DateTimeBehavior: { readonly UserLocal: 1; readonly DateOnly: 2; readonly TimeZoneIndependent: 3 };
+
 declare class DataTypes {
     static readonly SingleLineText: 'SingleLine.Text';
     static readonly SingleLineTextArea: 'SingleLine.TextArea';

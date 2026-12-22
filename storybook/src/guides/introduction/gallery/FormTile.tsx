@@ -1,5 +1,5 @@
 import { createMemoryRecord, Form } from '@talxis/frontend'
-import { DataTypes } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior } from '@talxis/frontend/data'
 
 const contact = createMemoryRecord({
     columns: [
@@ -7,7 +7,7 @@ const contact = createMemoryRecord({
         { name: 'email', displayName: 'Email', dataType: DataTypes.SingleLineEmail },
         { name: 'phone', displayName: 'Phone', dataType: DataTypes.SingleLinePhone },
         { name: 'website', displayName: 'Website', dataType: DataTypes.SingleLineUrl },
-        { name: 'birthday', displayName: 'Birthday', dataType: DataTypes.DateAndTimeDateOnly },
+        { name: 'birthday', displayName: 'Birthday', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly } },
         { name: 'level', displayName: 'Level', dataType: DataTypes.OptionSet, metadata: { OptionSet: [
             { Value: 1, Label: 'Bronze', Color: '#a5673f' },
             { Value: 2, Label: 'Silver', Color: '#8a8886' },

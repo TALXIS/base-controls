@@ -135,7 +135,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                             </span>
                         </li>)}
                     </ul>
-                    {renderTileFooter({ title: 'Data', label: 'One data layer under every control', iconName: 'Database', guide: 'Dataset control' })}
+                    {renderTileFooter({ title: 'Data', label: 'One data layer under every control', iconName: 'Database', guide: 'Data' })}
                 </div>
             </div>
         </section>

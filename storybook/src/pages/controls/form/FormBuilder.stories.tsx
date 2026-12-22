@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { XrmFormXmlBuilderStory } from '../../../stories/form/XrmFormXmlBuilderStory'
+import { FormBuilderPage } from '../../../form/xrm-form/builder-page'
 
 const meta = {
     title: 'Controls/Form/Form builder',
@@ -13,5 +13,5 @@ export default meta
 
 export const FormBuilder: StoryObj = {
     name: 'Form builder',
-    render: () => <XrmFormXmlBuilderStory />,
+    render: () => <FormBuilderPage />,
 }

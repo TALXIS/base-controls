@@ -1,9 +1,10 @@
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
+import dayjs from 'dayjs'
+import { DataTypes, DateTimeBehavior, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const CUSTOMERS = ['Contoso', 'Fabrikam', 'Northwind', 'Litware', 'Tailspin Toys', 'Woodgrove', 'Proseware', 'Alpine Ski House']
 
 export const ORDER_COLUMNS: IColumn[] = [
-    { name: 'number', displayName: 'Order', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 120 },
+    { name: 'number', displayName: 'Order', dataType: DataTypes.SingleLineText, visualSizeFactor: 120 },
     { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, visualSizeFactor: 170 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, visualSizeFactor: 110, metadata: { OptionSet: [
         { Value: 1, Label: 'Open', Color: '#0078d4' },
@@ -11,7 +12,7 @@ export const ORDER_COLUMNS: IColumn[] = [
         { Value: 3, Label: 'Paid', Color: '#107c10' },
     ] } },
     { name: 'amount', displayName: 'Amount', dataType: DataTypes.Currency, visualSizeFactor: 120 },
-    { name: 'orderdate', displayName: 'Ordered on', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 120 },
+    { name: 'orderdate', displayName: 'Ordered on', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 120, metadata: { Behavior: DateTimeBehavior.DateOnly } },
 ]
 
 export const ORDERS = Array.from({ length: 64 }, (_, index) => ({
@@ -20,7 +21,7 @@ export const ORDERS = Array.from({ length: 64 }, (_, index) => ({
     customer: CUSTOMERS[(index * 5) % CUSTOMERS.length],
     status: 1 + (index * 7) % 3,
     amount: 120 + (index * 379) % 2900,
-    orderdate: new Date(2026, 10, 30 - Math.floor(index / 3)).toISOString().slice(0, 10),
+    orderdate: dayjs().subtract(Math.floor(index / 3), 'day').format('YYYY-MM-DD'),
 }))
 
 export const createOrdersProvider = (pageSize: number) => new MemoryDataProvider({

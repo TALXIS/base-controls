@@ -1,49 +1,29 @@
 import React from 'react'
-import { DocumentCard, DocumentCardDetails, mergeStyleSets, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
-import { DatasetControl, useDataProviderEvents } from '@talxis/frontend'
-import { createEmployeesProvider } from './employees'
+import { DatasetControl, Grid, useDatasetControl } from '@talxis/frontend'
+import { IPeopleViewData, loadPeople } from './people'
+import { PeopleCards } from './PeopleCards'
 
-const styles = mergeStyleSets({
-    cards: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
-        gap: 16,
-        padding: '12px 4px',
-    },
-    card: {
-        minWidth: 0,
-        maxWidth: 'none',
-    },
-})
-
-const getPersonaStyles: React.ComponentProps<typeof Persona>['styles'] = ({ theme }) => ({
-    secondaryText: { color: theme.semanticColors.bodyText },
-})
-
-const EmployeeCards = () => {
-    const provider = useDataProviderEvents(['onNewDataLoaded'])
-    return <div className={styles.cards}>
-        {provider.getRecords().map(employee => <DocumentCard key={employee.getRecordId()} className={styles.card}>
-            <DocumentCardDetails>
-                <Stack tokens={{ childrenGap: 12, padding: 16 }}>
-                    <Persona text={employee.getFormattedValue('name') ?? ''} secondaryText={employee.getFormattedValue('role') ?? ''} size={PersonaSize.size48} styles={getPersonaStyles} />
-                    <Text>{employee.getFormattedValue('department')}, {employee.getFormattedValue('location')}, {employee.getFormattedValue('holiday')} days off left</Text>
-                </Stack>
-            </DocumentCardDetails>
-        </DocumentCard>)}
-    </div>
+//the open view says how its records are drawn
+const People = () => {
+    const layout = useDatasetControl<IPeopleViewData>().getView()?.data?.layout
+    if (layout === 'list') {
+        return <Grid.ClientSide enableOptionSetColors />
+    }
+    return <DatasetControl.EmptyState><PeopleCards /></DatasetControl.EmptyState>
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createEmployeesProvider(6) })}>
+const GridExample = () => <DatasetControl.Root onLoad={loadPeople}>
     <DatasetControl.Header>
+        <DatasetControl.Header.Start>
+            <DatasetControl.ViewSwitcher />
+        </DatasetControl.Header.Start>
         <DatasetControl.Header.End>
             <DatasetControl.QuickFind />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
+    <DatasetControl.Notifications />
     <DatasetControl.Body>
-        <DatasetControl.EmptyState>
-            <EmployeeCards />
-        </DatasetControl.EmptyState>
+        <People />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.End>
