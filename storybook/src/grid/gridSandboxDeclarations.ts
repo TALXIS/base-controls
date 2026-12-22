@@ -878,10 +878,6 @@ declare const DEAL_COLUMNS: IColumn[];
 declare const DEAL_DETAIL_COLUMNS: IColumn[];
 /** The id attribute of the deals. */
 declare const DEAL_PRIMARY_ID: string;
-/** A new, unloaded provider over a support desk's 36 tickets. */
-declare function createTicketsProvider(): MemoryDataProvider;
-/** A new, unloaded provider over a product launch's checklist of 6 items: name, completed, stackrank, priority, owner, duedate and estimate, a duration in minutes that is totalled. */
-declare function createLaunchPlanProvider(): MemoryDataProvider;
 
 interface Sorting {
     /** Sorts the provider by one column from its next refresh. */
