@@ -246,8 +246,7 @@ class RollUpTaskStore extends MemoryTaskStore {
 `openTasks` of the memory store only shows an alert. Return a promise that ends when your form closes; until then the grid is covered:
 
 ```tsx
-import { Panel } from '@fluentui/react'
-import { Form, MemoryTaskStore } from '@talxis/frontend'
+import { Form, MemoryTaskStore, Panel } from '@talxis/frontend'
 import type { IMemoryTaskStoreParameters } from '@talxis/frontend'
 import type { IRecord } from '@talxis/frontend/data'
 

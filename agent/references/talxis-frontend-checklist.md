@@ -93,7 +93,7 @@ When the items keep the order of a view or a date and nobody moves them, the tab
 | `modules` | Result |
 |---|---|
 | left out | `[createEditingModule({ enableAutoSave: true })]`: every change is saved at once |
-| `[createEditingModule()]` | Changes wait for **Save** (`<DatasetControl.Ribbon enableSave enableDiscard />`) or `provider.save()`. Deleting is still immediate |
+| `[createEditingModule()]` | Changes wait for **Save** (`<DatasetControl.Ribbon />`) or `provider.save()`. Deleting is still immediate |
 | `[]` | Read-only: no ticking, adding, moving or deleting |
 | `[createEditingModule({ enableAutoSave: true }), createAggregationModule()]` | Also a totals row, for example for estimates |
 

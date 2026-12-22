@@ -71,7 +71,7 @@ const GRID_MODULES = [createEditingModule(), createUnsavedOrdersModule()]
 
 const Orders = () => <DatasetControl.Root onLoad={loadOrders} onSetup={onControlSetup} height='400px'>
     <DatasetControl.Header>
-        <DatasetControl.Header.End><DatasetControl.Ribbon enableSave enableDiscard /></DatasetControl.Header.End>
+        <DatasetControl.Header.End><DatasetControl.Ribbon /></DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>
         <Grid.ClientSide enableZebra onSetup={onGridSetup} modules={GRID_MODULES} />

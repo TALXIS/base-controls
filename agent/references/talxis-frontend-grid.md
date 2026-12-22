@@ -43,7 +43,7 @@ const loadDeals = async (): Promise<IDatasetControlStore> => ({
 const Deals = () => <DatasetControl.Root onLoad={loadDeals} height='480px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
-            <DatasetControl.Ribbon enableSave enableDiscard />
+            <DatasetControl.Ribbon />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Notifications />
@@ -215,7 +215,7 @@ grid.events.addEventListener('onDataLoaded', () => grid.services.get('gridApi').
 
 | | `createEditingModule()` | `createEditingModule({ enableAutoSave: true })` |
 |---|---|---|
-| When | Edits stay on the records until **Save** in the ribbon (`<DatasetControl.Ribbon enableSave enableDiscard />`) or `provider.save()` | The record is saved after each changed cell; after a paste or fill once per record |
+| When | Edits stay on the records until **Save** in the ribbon (`<DatasetControl.Ribbon />`) or `provider.save()` | The record is saved after each changed cell; after a paste or fill once per record |
 | Ribbon | **Save** and **Discard changes** | Both are removed |
 | Use | People change several values and check them | Quick lists, checklists |
 
@@ -269,8 +269,7 @@ A record opens when the user clicks a value in the `isPrimary` column, which is 
 
 ```tsx
 import React from 'react'
-import { Panel } from '@fluentui/react'
-import { createSortingModule, Grid } from '@talxis/frontend'
+import { createSortingModule, Grid, Panel } from '@talxis/frontend'
 import type { IGrid } from '@talxis/frontend'
 import type { IRecord } from '@talxis/frontend/data'
 

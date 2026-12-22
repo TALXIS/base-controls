@@ -42,7 +42,7 @@ const COLUMNS: IColumn[] = [
   { name: 'name', displayName: 'Account name', dataType: DataTypes.SingleLineText, metadata: { RequiredLevel: 2, MaxLength: 100 } },
   { name: 'industrycode', displayName: 'Industry', dataType: DataTypes.OptionSet, metadata: { OptionSet: [{ Value: 1, Label: 'Retail', Color: '#4f6bed' }, { Value: 2, Label: 'Transport', Color: '#038387' }] } },
   { name: 'creditlimit', displayName: 'Credit limit', dataType: DataTypes.Currency },
-  { name: 'customersince', displayName: 'Customer since', dataType: DataTypes.DateAndTimeDateOnly, metadata: { DateTimeBehavior: DateTimeBehavior.DateOnly } },
+  { name: 'customersince', displayName: 'Customer since', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly } },
   { name: 'isactive', displayName: 'Active', dataType: DataTypes.TwoOptions, metadata: { OptionSet: [{ Value: 1, Label: 'Yes', Color: '' }, { Value: 0, Label: 'No', Color: '' }] } },
 ]
 

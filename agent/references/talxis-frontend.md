@@ -101,7 +101,7 @@ ReactDOM.render(<App><Orders /></App>, document.getElementById('root'))
 - `modules`, `onSetup` and most other props are read once, at mount. Keep them outside the component or in `useMemo`, and remount with a new `key` to change them.
 - Set `isPrimary` on a column only when a click on it opens something; it draws the value as a link.
 - A control with `height='100%'` needs a height on every box above it (`talxis-frontend-design.md`, "Fill the window").
-- Colours come from `useTheme()`, styles from `mergeStyleSets`. No hex colours, no CSS files, no second UI kit.
+- Colours come from `useTheme()`, styles from `mergeStyleSets`. No hex colours (an option's `Color` is data and takes one), no CSS files, no second UI kit.
 - Report a refused save from the provider; never catch it and carry on (`talxis-frontend-data.md`).
 
 ## 5. Changing a control, cheapest first

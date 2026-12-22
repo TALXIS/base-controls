@@ -138,7 +138,7 @@ In a form (`Form.Control`) and in a grid the control follows the column, so set 
 | Options | `metadata: { OptionSet: [{ Value, Label, Color }] }`, for `OptionSet`, `MultiSelectOptionSet` and the two labels of `TwoOptions` |
 | Decimal places | `metadata: { Precision: 2 }` |
 | A date with time | `dataType: DataTypes.DateAndTimeDateAndTime` |
-| A date without time | `dataType: DataTypes.DateAndTimeDateOnly`, `metadata: { DateTimeBehavior: DateTimeBehavior.DateOnly }` |
+| A date without time | `dataType: DataTypes.DateAndTimeDateOnly`, `metadata: { Behavior: DateTimeBehavior.DateOnly }` |
 | Tables of a lookup | `metadata: { Targets: ['contact'] }` |
 
 `Form.Control` hands the control only the value and this metadata. So in a form an option set **has no way to be emptied** once chosen, shows no colours, a duration counts a day as 24 hours, and a lookup searches Dataverse. To change that, draw the control yourself.

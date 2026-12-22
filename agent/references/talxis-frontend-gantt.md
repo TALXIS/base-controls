@@ -267,8 +267,7 @@ A surface is a component of yours drawn inside the chart. `useGantt()` works in 
 
 ```tsx
 import React from 'react'
-import { ContextualMenu } from '@fluentui/react'
-import { useGantt, useGanttService } from '@talxis/frontend'
+import { ContextualMenu, useGantt, useGanttService } from '@talxis/frontend'
 import type { IGanttModule } from '@talxis/frontend'
 
 declare module '@talxis/frontend' {
