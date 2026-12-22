@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import { DataTypes, DateTimeBehavior, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 export const INVOICE_COLUMNS: IColumn[] = [
-    { name: 'number', displayName: 'Invoice', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 120 },
+    { name: 'number', displayName: 'Invoice', dataType: DataTypes.SingleLineText, visualSizeFactor: 120 },
     { name: 'supplier', displayName: 'Supplier', dataType: DataTypes.SingleLineText, visualSizeFactor: 190 },
     { name: 'currency', displayName: 'Currency', dataType: DataTypes.SingleLineText, visualSizeFactor: 90 },
     { name: 'amount', displayName: 'Amount', dataType: DataTypes.WholeNone, visualSizeFactor: 110 },

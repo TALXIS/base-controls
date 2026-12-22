@@ -1,7 +1,7 @@
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 140 },
+    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, visualSizeFactor: 140 },
     { name: 'value', displayName: 'Value', dataType: DataTypes.Currency, visualSizeFactor: 110 },
     { name: 'owner', displayName: 'Owner', dataType: DataTypes.SingleLineText, visualSizeFactor: 100 },
 ]

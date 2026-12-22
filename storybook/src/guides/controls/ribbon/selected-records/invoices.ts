@@ -6,7 +6,7 @@ export const SENT = 2
 export const PAID = 3
 
 const COLUMNS: IColumn[] = [
-    { name: 'number', displayName: 'Invoice', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 100 },
+    { name: 'number', displayName: 'Invoice', dataType: DataTypes.SingleLineText, visualSizeFactor: 100 },
     { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, visualSizeFactor: 120 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, visualSizeFactor: 90, metadata: { OptionSet: [
         { Value: DRAFT, Label: 'Draft', Color: '#605e5c' },

@@ -8,7 +8,7 @@ export const DEALS = [
 ]
 
 export const DEAL_COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 240 },
+    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, visualSizeFactor: 240 },
     { name: 'value', displayName: 'Value', dataType: DataTypes.Currency, visualSizeFactor: 120 },
     { name: 'stage', displayName: 'Stage', dataType: DataTypes.OptionSet, visualSizeFactor: 120, metadata: { OptionSet: [
         { Value: 1, Label: 'Qualify', Color: '#605e5c' },

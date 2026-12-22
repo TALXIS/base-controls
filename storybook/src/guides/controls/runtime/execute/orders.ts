@@ -5,7 +5,7 @@ export const PACKED = 2
 export const SHIPPED = 3
 
 export const ORDER_COLUMNS: IColumn[] = [
-    { name: 'number', displayName: 'Order', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 90 },
+    { name: 'number', displayName: 'Order', dataType: DataTypes.SingleLineText, visualSizeFactor: 90 },
     { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, visualSizeFactor: 120 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, visualSizeFactor: 100, metadata: { OptionSet: [
         { Value: WAITING, Label: 'Waiting', Color: '#c19c00' },

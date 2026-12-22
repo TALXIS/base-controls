@@ -1,7 +1,7 @@
 import { DataTypes, DateTimeBehavior, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Name', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 150 },
+    { name: 'name', displayName: 'Name', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
     { name: 'role', displayName: 'Role', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
     { name: 'office', displayName: 'Office', dataType: DataTypes.SingleLineText, isHidden: true },
     { name: 'phone', displayName: 'Phone', dataType: DataTypes.SingleLineText, isHidden: true },

@@ -3,7 +3,7 @@ import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 export const WON = 3
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 140 },
+    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, visualSizeFactor: 140 },
     { name: 'value', displayName: 'Value', dataType: DataTypes.Currency, visualSizeFactor: 110 },
     { name: 'stage', displayName: 'Stage', dataType: DataTypes.OptionSet, visualSizeFactor: 90, metadata: { OptionSet: [
         { Value: 1, Label: 'Qualify', Color: '#605e5c' },

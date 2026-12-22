@@ -7,7 +7,7 @@ export const DELAYED = 3
 export const DELIVERED = 4
 
 export const SHIPMENT_COLUMNS: IColumn[] = [
-    { name: 'reference', displayName: 'Shipment', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 105 },
+    { name: 'reference', displayName: 'Shipment', dataType: DataTypes.SingleLineText, visualSizeFactor: 105 },
     { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, visualSizeFactor: 125 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, visualSizeFactor: 100, metadata: { OptionSet: [
         { Value: BOOKED, Label: 'Booked', Color: '#0078d4' },
