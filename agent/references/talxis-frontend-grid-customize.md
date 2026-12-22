@@ -86,7 +86,7 @@ export const DealsGrid = () => <Grid.ClientSide onSetup={setUpDeals} modules={[c
 
 - `x.hooks.<thing>.add(hook)` returns the function that removes the hook. Hooks added in `onSetup` go with the grid.
 - A hook **changes its first argument** and returns nothing.
-- Your hook runs after the library's own, so what you set wins. `add(hook, priority)` with a lower number runs earlier; you rarely need it.
+- Your hook runs after the library's own, so what you set wins. `add(hook, priority)` with a lower number runs earlier.
 - Hooks of a module do not exist in `onSetup`: use `grid.modules.observe('editing', editing => …)`.
 - **Check `row === 'record'` in cell hooks.** Group rows and the totals row go through the same hooks, and `record.getValue()` gives `null` there.
 - Cell hooks get `{ record, columnName, row, value, formattedValue }`. `value` is what this cell shows: the record's value, the group's or the total, `undefined` where nothing is shown. Colour a cell for its value from `value`, not from the record.
@@ -344,13 +344,15 @@ const lockClosedDeals = (grid: IGrid) => grid.modules.observe('editing', editing
 ```ts
 const onSetup = (grid: IGrid) => {
     grid.validation.hooks.result.add((result, { record, columnName }) => {
-        if (columnName === 'discount' && Number(record.getValue('discount')) > 20) {
+        const value = record.getValue(columnName)
+        if (columnName === 'discount' && record.isDirty(columnName) && Number(value) > 20) {
             result.error = true
             result.errorMessage = 'At most 20 %.'
         }
-        if (columnName === 'closedate' && record.isDirty('closedate') && new Date(record.getValue('closedate') as string) < new Date()) {
+        //text not read as a date, such as 12/29/26, would be sent as it is
+        if (typeof value === 'string' && grid.provider.getColumnsMap()[columnName]?.dataType.startsWith('DateAndTime')) {
             result.error = true
-            result.errorMessage = 'Pick a date in the future.'
+            result.errorMessage = 'Write the date in full, with a four-digit year.'
         }
     })
 }
@@ -481,7 +483,7 @@ A change of the record draws its cells again by itself: an edit, `record.setValu
 | An AG Grid option | `grid.refreshAgGridOptions()` |
 | AG Grid theme, styles, start options, module parameters | a new `key` on the grid |
 
-`provider.refresh()` loads again and asks the user first when there are unsaved edits.
+`provider.refresh()` loads again and asks first when there are unsaved edits.
 
 ```tsx
 const DealsGrid = (props: { highlightedOwner?: string }) => {

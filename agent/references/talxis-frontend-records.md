@@ -152,7 +152,7 @@ Set them in `onRecordLoaded`, as in the example; it runs again for new and saved
 
 A computed value is in `toRawData()` but is **not a changed field**: `toChanges` does not send it. Send it yourself when the server should store it.
 
-**Checked by themselves**: required, `MaxLength`, `MinValue` and `MaxValue` as above, the shape of e-mail addresses and URLs, numbers and dates that cannot be read. The texts, such as *"Value is required."* and *"Invalid number format."*, are English or Czech (`talxis-frontend-localization.md`); a validation expression gives your own. An invalid value stays in the cell with its message, and the record is not sent until it is fixed.
+**Checked by themselves**: required, `MaxLength`, `MinValue` and `MaxValue` as above, the shape of e-mail addresses and URLs, numbers that cannot be read, and text that is no date. `12/29/26`, with its two-digit year, is not caught and stays text: refuse it with a validation expression, where `typeof record.getValue(name) === 'string'`. The texts, such as *"Value is required."* and *"Invalid number format."*, are English or Czech (`talxis-frontend-localization.md`); a validation expression gives your own. An invalid value stays in the cell with its message, and the record is not sent until it is fixed.
 
 ## One currency symbol for a column or a list
 

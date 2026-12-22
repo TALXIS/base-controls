@@ -76,6 +76,13 @@ The settings of a view stand in the saved query's own XML, `Entities/<table>/Sav
       <controlDescription>
         <customControl formFactor="0" name="talxis_TALXIS.PCF.Grid">
           <parameters>
+            <data-set name="Dataset">
+              <ViewId>00000000-0000-0000-0000-000000000000</ViewId>
+            </data-set>
+            <data-set name="CommandRecords">
+              <TargetEntityType>contoso_repair</TargetEntityType>
+              <ViewId>{A84D0C17-2E5F-4B39-91C6-7F0E3D8B5A22}</ViewId>
+            </data-set>
             <EnableEditing type="Enum" static="true">true</EnableEditing>
             <Columns type="Multiple" static="true">[{"name":"contoso_price","aggregation":{"aggregationFunction":"sum"}}]</Columns>
             <ClientApiWebresourceName type="SingleLine.Text" static="true">contoso_repairs.js</ClientApiWebresourceName>
@@ -90,7 +97,8 @@ The settings of a view stand in the saved query's own XML, `Entities/<table>/Sav
 ```
 
 - The settings have the same names, types and form as on a subgrid.
-- `Dataset` is the view that is open. What Power Apps writes for it and for `CommandRecords` inside a view may differ from the subgrid's block. For the first view of a solution, choose the control in the view's designer, export, and copy the `<data-set>` elements from there.
+- **`Dataset`** has the all-zero `ViewId`, which stands for the view that is open.
+- **`CommandRecords`** is a view of the table **without filters**, as on a subgrid. Without it the grid still draws, edits and groups, but Power Apps does not see the selection of a record that is not on the host's own first page (50 records unless the user changed it), in a group for example: *Edit*, *Activate*, *Deactivate*, *Assign* and *Share* are missing from the command bar.
 - To use the grid for every view of a table, make it the table's default control: the same `<controlDescriptions>`, in `CustomControlDefaultConfigs` of the table's XML.
 
 ## Which version a setup is written for
@@ -289,7 +297,7 @@ The Portal draws its own View wherever a list or subgrid is, and reads the same 
 - **A setting does nothing.** It is in the wrong description (see "Change the columns"), or misspelt.
 - **`{{t '…'}}` shows as written.** It stands where markers do not work.
 - **No row buttons.** The ids are of the other place, the ribbon hides the button for that record, or the row is not hovered.
-- **A host command says nothing is selected or acts on too few rows.** `CommandRecords` is missing, or its view has filters. Commands take at most 1,000 records.
+- **A host command is missing, says nothing is selected or acts on too few rows.** `CommandRecords` is missing, or its view has filters. Commands take at most 1,000 records.
 - **The grid is one row high.** `Height` is `100%` in a normal section. Empty it or set pixels.
 - ***Save the record to see this data.*** The form's record is new.
 - **A new setting does not show.** It is not published, only one form factor has it, or the browser still has the old one: load twice.

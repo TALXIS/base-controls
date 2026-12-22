@@ -3,7 +3,7 @@
 > **Needed because:** the CLI has no documentation of the `@talxis/frontend` library; this file covers the script a shipped dataset PCF runs from a web resource: when it runs, what it gets, and what it can change.
 > **Remove when:** the CLI's `txc docs` serves the library's guide for the version a project uses (TOOLING-BACKLOG T38).
 
-Read this to lock rows, colour them, check values, add buttons, or load data in the shipped grids, with JavaScript in a web resource. Set what a property can do there instead: renaming, grouping, totals and the rest are in `talxis-frontend-packaged-pcf.md`. A script written for the old controls takes `{ dataset }`: `talxis-frontend-upgrade-packaged-pcf.md`.
+Read this to lock rows, colour them, check values, add buttons, or load data in the shipped grids, with JavaScript in a web resource. Set what a property can do there instead (renaming, grouping, totals, …): `talxis-frontend-packaged-pcf.md`. A script written for the old controls takes `{ dataset }`: `talxis-frontend-upgrade-packaged-pcf.md`.
 
 ## A complete script
 
@@ -99,12 +99,12 @@ Contoso.Repairs = (() => {
 
 - **`setConfig` has to be called on every load, also when nothing changed.** The control waits for it. A script that throws first makes the control show the error.
 - **In Power Apps the bar above a Grid is the host's**, so the button in the bar shows only in a VirtualDataset and in the Portal. Add it to the table's ribbon there, or use the row button.
-- The control loads the web resource by itself. The form needs no library and no event handler for it.
+- The control loads the web resource by itself; the form needs no library or event handler for it.
 - After a change publish the web resource; the browser may keep the old one for one load.
 
 ## When the script runs
 
-The function runs **on every load of the control**: when it first shows, when the user switches the view, saves *Edit columns*, or the control reloads.
+The function runs **on every load of the control**: the first one, a view switch, a save of *Edit columns*, a reload.
 
 | Parameter | |
 |---|---|
@@ -131,21 +131,21 @@ Hooks change their first argument and return nothing. After data of your own cha
 | `grid.fields.get(record, name).setValue(value)` | Yes, with auto save on (the default), like the user's own edit | A promise of the result; `null` with auto save off |
 | `record.setValue(name, value)`, then `await record.save()` | No: only `save()` does | A promise of the result |
 
-The result is `{ recordId, success, fields, errors: [{ fieldName, message }] }`. Neither call throws. To change several values, use `setValue` for each and one `save()`.
+The result is `{ recordId, success, fields, errors: [{ fieldName, message }] }`. Neither call throws. For several values, `setValue` each and `save()` once.
 
-A refused save, by your validation or by the server, shows a red icon at the start of the row. A click on it opens *Your changes were not saved* with the column and the message. The value stays in the cell, unsaved, until it is corrected or you call `record.clearChanges()`. While a record has unsaved changes, sorting, paging and `provider.refresh()` ask the user whether to discard them.
+A refused save, by your validation or by the server, shows a red icon at the start of the row. A click on it opens *Your changes were not saved* with the column and the message. The value stays in the cell, unsaved, until it is corrected or you call `record.clearChanges()`. While a record has unsaved changes, sorting, paging and `provider.refresh()` ask whether to discard them.
 
-Locks and rules hold for the user, not for code: a script can set a locked cell. A column the grid is grouped by is always locked for the user.
+Locks and rules hold for the user, not for code: a script can set a locked cell. A grouped column is always locked for the user.
 
 ## Read and set dates
 
-`record.getValue(name)` of a date column is a `Date`, or `null`; it is text while the user has typed something that is no date. Read it with `?.getTime?.()` and compare numbers, as `isLate` does. Set it with a `Date`:
+`record.getValue(name)` of a date column is a `Date`, or `null`; it is text while what the user typed is not read as a date, such as `12/29/26`. Read it with `?.getTime?.()` and compare numbers, as `isLate` does. Set it with a `Date`:
 
 ```js
 grid.fields.get(record, 'contoso_duedate').setValue(new Date(2026, 11, 24));
 ```
 
-The control is drawn in a frame, which is another window than the script's. So `instanceof Date` is `false` for a date from a record, and everything else about it works. Months count from 0.
+The control is drawn in another window than the script's, so `instanceof Date` is `false` for a date from a record. Months count from 0.
 
 ## Do a common thing
 
@@ -179,7 +179,7 @@ For buttons that always show, or two lines in a cell:
 //an AG Grid cell renderer made of plain DOM
 const createRenderer = (grid, draw) => class {
     init(params) {
-        //the grid's document, which is not the script's
+        //the grid's document, not the script's
         this.element = params.eGridCell.ownerDocument.createElement('div');
         this.element.style.cssText = 'display:flex;align-items:center;gap:8px;height:100%;padding:0 9px;line-height:18px';
         this.refresh(params);
@@ -243,7 +243,7 @@ const setupGrid = grid => {
 - For a column of the view set `columnDef.cellRenderer` in the same hook, and `columnDef.cellRendererSelector = undefined`. Two lines need a `RowHeight` of about 56.
 - **A grid nobody types in still needs `EnableEditing`** when its buttons save: without it a refused save shows no icon. Set `columnDef.editable = false` on every column.
 - **To ask for a value**, such as a new date, open a small form of the record as a dialog: `await Xrm.Navigation.navigateTo({ pageType: 'entityrecord', entityName, entityId, formId }, { target: 2, width: { value: 400, unit: 'px' } })`, then `grid.provider.refresh()`. The form saves and shows a refusal.
-- **The script's own `document` can be that of a hidden frame.** Draw in `ownerDocument` of the cell.
+- **Never put a dialog or other UI into the script's own `document`.** On a form it is in a hidden frame of 0 by 0 pixels: nobody sees a `<dialog>` opened there and code that awaits it never continues. Draw a cell in its `ownerDocument`; ask for a value as above.
 
 ## Rules for each record, and events
 
@@ -289,7 +289,7 @@ const onLoad = ({ config, setConfig }) => {
 
 - On a VirtualDataset do the same to each of `config.views`. There `columns` holds only what the binding lists.
 - **It must give the same result when it is applied twice.** Add a column only when it is not there.
-- Keep `control.parameters` when you change it. The control's own licence key is in there.
+- Keep `control.parameters` when you change it: the control's licence key is in there.
 - The keys: `talxis-frontend-packaged-pcf.md`, "Set up the grid". `{{t 'key'}}` works in the columns here as well. For texts you show yourself read the language from `Xrm.Utility.getGlobalContext().userSettings.languageId`.
 - **What the user changed wins** on later loads: columns, sorting, filters, search and page come back as they were left.
 
@@ -306,7 +306,7 @@ const onLoad = ({ config, setConfig }) => {
 };
 ```
 
-The expression matches any id, because after a reload `config` is the one your script set before. The id is read when the control loads: check in the real app that the list changes when the form moves straight on to the next record. A bound Grid on a subgrid is filtered by the host.
+The expression matches any id, because after a reload `config` is the one your script set before. The id is read when the control loads: check that the list changes when the form moves straight on to the next record. A bound Grid on a subgrid is filtered by the host.
 
 ### Load records from an API
 
@@ -387,7 +387,7 @@ export const onLoad = ({ datasetControl, config, setConfig }: IPcfDatasetScriptP
 }
 ```
 
-- **Import types only**, always with `import type`. A real import would put a second copy of the library into the web resource, which knows nothing of the grid on the page.
+- **Import types only**, always with `import type`. A real import puts a second copy of the library into the web resource, which knows nothing of the grid on the page.
 - `IRecord`, `IColumn` and `IDataProvider` come from `@talxis/frontend/data`. Do not install `@talxis/client-libraries`.
 - For a VirtualDataset the config is `IPcfVirtualDatasetConfig`.
 - `ClientApiFunctionName` starts with the global name of the bundle: with `name: 'Contoso'` for a UMD bundle and `export * as Repairs from './repairs'` in its entry file it is `Contoso.Repairs.onLoad`.

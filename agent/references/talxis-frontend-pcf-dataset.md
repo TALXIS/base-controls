@@ -3,7 +3,7 @@
 > **Needed because:** the CLI has no documentation of the `@talxis/frontend` library; this file covers a PCF of your own that shows the records of a Dataverse view or subgrid, or of views you define, and what of loading, saving, grouping and totals is done where.
 > **Remove when:** the CLI's `txc docs` serves the library's guide for the version a project uses (TOOLING-BACKLOG T38).
 
-Read this to write a PCF with a grid over records. Read `talxis-frontend-pcf.md` first for the project, the packages and the build. If bindings and a script are enough to get what you need, take the ready-made controls instead and compile nothing: `talxis-frontend-packaged-pcf.md`.
+Read this to write a PCF with a grid over records. Read `talxis-frontend-pcf.md` first for the project, the packages and the build. If bindings and a script are enough, take the ready-made controls and compile nothing: `talxis-frontend-packaged-pcf.md`.
 
 | | Bound: `PcfBoundDatasetEntry` | Virtual: `PcfVirtualDatasetEntry` |
 |---|---|---|
@@ -152,17 +152,17 @@ export const WeightCell = () => {
 - **`onSetup` belongs to the frame**, and so do your components: a React component from `index.ts` runs on the page's copy of React and fails with *Invalid hook call*.
 - `setupShipments` runs for every load of the control, before there is a provider or a view.
 - To draw in place, pass `onRender` and `onSetup` to the entry instead of `frame`. The page's global CSS then reaches the grid.
-- Everything else you can change in `setupGrid`: `talxis-frontend-grid-customize.md`.
+- What else `setupGrid` can change: `talxis-frontend-grid-customize.md`.
 
 ## What the host, the server and the control each do
 
-The control reads the open view's FetchXML from the host and loads the records itself, with its own Web API calls. The host's own rows are not used.
+The control reads the open view's FetchXML from the host and loads the records itself, with its own Web API calls; the host's rows are not used.
 
 | | Where | Good to know |
 |---|---|---|
 | Loading, paging | Server, one page at a time | The page size starts as the host's |
 | Search | Host | Loads the grid again |
-| View switch | Host | The library counts on the host building a new control for the other view. Try it in the real app |
+| View switch | Host | The host removes the old control's container and builds a new control for the other view |
 | Sorting, filtering in the column menu | Server, over the whole view | Also set on the host's view, so its commands work on the same query |
 | Grouping | Server: one query for each level, then the records of each group the user opens | At most 5,000 records in a group. Selecting is refused over 50 groups that were not opened. Dates, multi-select, file and virtual columns cannot be grouped |
 | Totals | Server: one query over **all** records of the view, not only the page | Read again after each save, delete and load. Money is added up in the base currency. Over 50,000 records Dataverse refuses, and the grid shows its message in place of the total |
@@ -183,8 +183,8 @@ Groups and totals use saved values only.
 - **While something is unsaved**, sorting, filtering, paging, a view switch in the host and `provider.refresh()` ask *This action will discard all unsaved changes. Would you like to continue?*
 - **Turning auto save off** (`enableAutoSave: false`) needs a Save button of your own: in Power Apps the bar is the host's and has none. Call `datasetControl.provider.save()` from it; `provider.clearChanges()` discards.
 - **A grouped column is locked**, whatever your rules say. Code can still set it; the record moves to its new group after `await datasetControl.provider.refresh()`.
-- **A date-only column** saves the day as it is, with no time zone shift. In a cell opened by double click the calendar takes the keyboard, so the user picks a day or clicks into the text first. With `oneClickEdit` typing works at once. Other text than a date is marked *Invalid date format.* and not saved.
-- **Inactive records are not locked by themselves.** Lock them by `statecode`, and have it loaded: add it to `Columns` with `"isHidden": true` when the view does not show it.
+- **A date-only column** saves the day with no time zone shift. After a double click the calendar has the keyboard: typing needs a click into the text first, or `oneClickEdit`. Text that is no date is marked *Invalid date format.* and not saved, but `12/29/26`, with its two-digit year, is sent as typed: Dataverse refuses it, and Power Apps shows `<REDACTED>` in place of the reason. Refuse it yourself: `talxis-frontend-grid-customize.md`, "Check values".
+- **Inactive records are not locked by themselves.** Lock them by `statecode`; when the view does not show it, add it to `Columns` with `"isHidden": true`.
 
 ## Set up the grid
 
@@ -205,18 +205,18 @@ const getControl = (inputs: IPcfBoundDatasetGridInputs) => ({
 })
 ```
 
-- Each parameter, its default and its property: `talxis-frontend-packaged-pcf.md`, "Set up the grid". Declare a property in your manifest under that name and type and the maker can set it. Properties you do not declare keep the default. Power Apps fills in a manifest's `default` value, the TALXIS Portal does not: there an unset property has the library's default.
+- Each parameter, its default and its property: `talxis-frontend-packaged-pcf.md`, "Set up the grid". Declare a property in your manifest under that name and type and the maker can set it; the others keep the default. Power Apps fills in a manifest's `default` value, the TALXIS Portal does not: there an unset property has the library's default.
 - `Columns` renames, groups, totals and adds columns, as JSON (`talxis-frontend-packaged-pcf.md`, "Change the columns"). A column of the table that the view does not have is loaded too.
 - A total from code, in `setupGrid`: `grid.modules.find('aggregation')?.addAggregation('contoso_weight', 'sum')`.
 - An AG Grid licence key goes into `licenseKey`. Without one, this grid draws a watermark (`talxis-frontend-grid.md`, "Licence"): see "Do without an AG Grid licence".
 - A script a maker adds runs after your setup, when the manifest has `ClientApiWebresourceName` and `ClientApiFunctionName` (both `SingleLine.Text`): `talxis-frontend-packaged-pcf-script.md`.
 - `onConfigureControl` may be `async`. It runs once for each view.
 
-`npm run build` does not notice a misspelt property name: it is never read. Compare names with the table.
+A misspelt property is ignored, and `npm run build` does not notice: compare names with the table.
 
 ## Do without an AG Grid licence
 
-`Grid.ClientSide` draws the same records without a key; only grouping, cell ranges and the clipboard need one. Put it in place of `PcfBoundDatasetGrid` and choose the modules yourself:
+`Grid.ClientSide` draws the same records without a key; only grouping, cell ranges and the clipboard need one. Put it in place of `PcfBoundDatasetGrid`, with the modules you choose:
 
 ```tsx
 import * as React from 'react'
@@ -238,7 +238,7 @@ export const ShipmentsGrid = (props: { onSetup: (grid: IGrid) => void }) => {
 
 ## Draw something else than the grid
 
-The layout takes anything that reads the dataset control, such as a map, or a component of your own:
+The layout takes anything that reads the dataset control, such as a map or your own component:
 
 ```tsx
 import * as React from 'react'
@@ -257,7 +257,7 @@ export const NamesFrame = createPcfBoundDatasetFrame('names', props => <PcfBound
 ### Load what the view does not have
 
 - **Columns.** The maker adds them to the view, or the control asks for them itself, before `super.init(…)` and `super.updateView(…)`: `Object.assign(context.parameters, { Columns: { raw: JSON.stringify([{ name: 'contoso_note', isHidden: true }]) } })`.
-- **All records on one page.** In `onSetup`: `control.services.observe('provider', provider => provider.addEventListener('onBeforeFirstDataLoaded', () => provider.getPaging().setPageSize(5000)))`. Dataverse returns no more than that at once.
+- **All records on one page.** In `onSetup`: `control.services.observe('provider', provider => provider.addEventListener('onBeforeFirstDataLoaded', () => provider.getPaging().setPageSize(5000)))`. Dataverse returns no more at once.
 
 ## Views of your own
 
@@ -360,7 +360,7 @@ Pass it to the entry as `mock: visitsMock`. It does nothing on a page that has `
 `dev/host.js`; change the first part to your table:
 
 ```js
-//what your control is given: the table, the view's columns and the bindings
+//the table, the view's columns and the bindings
 const TABLE = { name: 'contoso_shipment', id: 'contoso_shipmentid', primary: 'contoso_name' }
 //AttributeType: 2 date, 3 decimal, 5 whole number, 8 money, 11 choice, 14 text
 //money is totalled from <name>_base, so give the rows that value too
@@ -463,12 +463,12 @@ window.ComponentFramework = {
 }
 ```
 
-Build, serve the project folder with any static web server and open `/dev/`. Loading, sorting, paging, editing, saving, opening groups and totals work; the filters of the column menu need more operators in `runFetch`. The place of the query (`_customControlProperties…cachedQueryState`) is inside Power Apps and undocumented, so check the control in Power Apps too.
+Build, serve the project folder with any static web server and open `/dev/`. Loading, sorting, paging, editing, saving, opening groups and totals work; the filters of the column menu need more operators in `runFetch`. The place of the query (`_customControlProperties…cachedQueryState`) is inside Power Apps and undocumented, so check in Power Apps too.
 
 ## Pitfalls
 
 - **"The host has no query for the "Dataset" data-set; bind it to a view."** The control runs in the test harness, or the data-set is not bound.
-- **A host command says nothing is selected, or acts on too few rows.** `CommandRecords` is not bound, or its view has filters.
+- **A host command is missing, says nothing is selected, or acts on too few rows.** `CommandRecords` is not bound, or its view has filters.
 - **A binding does nothing.** It is not in the manifest, is misspelt, or `getPcfBoundDatasetGridParameters` is missing in `onConfigureControl`.
 - **Sorting or columns set on the provider in `services.observe('provider', …)` are gone.** The view's own come after it. Set columns in `Columns`.
 - **The control stays on its skeleton.** The maker's script did not call `setConfig` (`talxis-frontend-packaged-pcf-script.md`).
