@@ -99,6 +99,7 @@ const guides = globSync(`${GUIDES}/*/*/guide.ts`).map(file => {
         title: source.match(/title: '((?:[^'\\]|\\.)*)'/)?.[1].replace(/\\'/g, "'"),
         parent: source.match(/parent: '((?:[^'\\]|\\.)*)'/)?.[1].replace(/\\'/g, "'"),
         examples: [...source.matchAll(/example: '([^']+)'/g)].map(([, example]) => example),
+        usedIn: parseTitles(source.match(/usedIn: \[([^\]]*)\]/)?.[1] ?? ''),
         knowledge: source.match(/knowledge: \[([^\]]*)\]/)?.[1].match(/'([^']+)'/g)?.map(topic => topic.slice(1, -1)) ?? [],
         texts: [...source.matchAll(/^\s*(lead|text): '((?:[^'\\]|\\.)*)'/gm)].map(([, kind, text]) => ({ kind, text: text.replace(/\\'/g, "'") })),
     };
@@ -126,6 +127,11 @@ for (const guide of guides) {
     }
     else if (!guideOrder[guide.group]?.includes(guide.title)) {
         report(where, `"${guide.title}" is not in GUIDE_ORDER.${guide.group} in order.ts`);
+    }
+    for (const title of guide.usedIn) {
+        if (!definitions.some(definition => definition.title === title)) {
+            report(where, `usedIn names "${title}", which is no example app`);
+        }
     }
     for (const { kind, text } of guide.texts) {
         if (text.length > MAX_TEXT) {

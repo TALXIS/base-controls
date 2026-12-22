@@ -57,7 +57,12 @@ const playDemo = async (browser, id, index) => {
                 break
             }
             if (caption === null && seen) {
-                break
+                //a blocked page reads as no caption too
+                const isPlaying = await section.getByRole('button', { name: /^Stop$/ }).count().catch(() => 1)
+                if (!isPlaying) {
+                    break
+                }
+                continue
             }
             last = caption
         }
