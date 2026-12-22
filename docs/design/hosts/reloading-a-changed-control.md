@@ -13,7 +13,7 @@ The control loader registers the
 code components, which re-creates each instance of the changed control ([FRL-1](#frl-1)).
 
 The browser's developer tools show a control's sources through the source map kept with its bundle
-([kernel: DBG-2](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/debugging-and-tracing.md#dbg-2)).
+([kernel: BCP-4](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/building-code-projects.md#bcp-4)).
 
 ## Rules
 
@@ -22,8 +22,8 @@ The browser's developer tools show a control's sources through the source map ke
 - <a id="frl-2"></a>FRL-2 DO load a control's bundle from the metadata version the screen renders, keyed by its content
   hash, never by the `version` in its manifest. A local build changes the bundle without raising that `version`
   ([FUI-10](unified-interface.md#fui-10))
-- <a id="frl-3"></a>FRL-3 DO let the browser's developer tools reach the source map of each bundle and script library
-  that the local host loads
+- <a id="frl-3"></a>FRL-3 DO load each bundle and script library in the local host so that the browser's developer tools
+  can resolve its source map
 
 ## Acceptance
 
@@ -35,4 +35,6 @@ The browser's developer tools show a control's sources through the source map ke
 - [Following metadata changes](../data/following-metadata-changes.md): how a running screen follows changes of metadata
 - [Kernel: changes in a running development environment](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/from-edit-to-screen.md#changes-in-a-running-development-environment):
   which changes reload a control
+- [Debugging and tracing](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/debugging-and-tracing.md) in
+  TALXIS/cli: where the local process serves a source map
 - [Unified Interface](unified-interface.md): the `version` in a manifest, which Unified Interface goes by

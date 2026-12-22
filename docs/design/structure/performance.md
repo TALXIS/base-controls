@@ -7,8 +7,9 @@ change of metadata, the first render of a page and the code a workload loads. A 
 
 In a local environment that follows the workspace of the
 [support desk](https://github.com/TALXIS/metadata/blob/master/docs/design/purpose.md#example), a developer adds the
-column `sd_priority` to the view "Active tickets". The open view shows the new column with no reload, within the
-backend's budget for the whole path.
+column `sd_priority` to the view "Active tickets". The open view shows the new column with no reload, within the budget
+for the
+[whole path](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/from-edit-to-screen.md#budget-of-the-whole-path).
 
 ## How it works
 
@@ -22,8 +23,9 @@ backend's budget for the whole path.
 
 A baseline is the number of the first measurement. A change may lower it.
 
-The budget for the whole path of a change, from a saved source file to the running screen, belongs to TALXIS/backend. It
-covers a local environment that follows a workspace. The frontend's share is the first row: the
+The budget for the whole path of a change, from a saved source file to the running screen, is in
+[kernel: from an edit to the screen](https://github.com/TALXIS/metadata/blob/master/docs/platform/local-development/from-edit-to-screen.md#budget-of-the-whole-path).
+It covers a local environment that follows a workspace. The frontend's share is the first row: the
 [metadata provider](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#metadata-provider)
 refetches only what changed ([FFM-1](../data/following-metadata-changes.md#ffm-1)), and the screen redraws. On Dataverse
 the row doesn't apply. Dataverse sends no event when metadata changes

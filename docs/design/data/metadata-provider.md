@@ -41,8 +41,15 @@ names.
   one host is an optimization behind it, with the same results
 - <a id="fmp-2"></a>FMP-2 DO NOT parse solution files, merge solution layers, validate or describe entities, forms and
   views in the frontend's own code. The kernel does it behind the metadata provider
+  ([PR-11](https://github.com/TALXIS/metadata/blob/master/docs/design/principles.md#pr-11))
 - <a id="fmp-3"></a>FMP-3 DO fetch every input of the kernel in the browser in the metadata provider, and hand over the
   answers as Dataverse sent them. The kernel parses them as on a server
+
+## Acceptance
+
+- In a browser with no backend, the metadata provider gets the answer to the query of the
+  [kernel's example](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/metadata-api.md#example)
+- The frontend opens the app module "Support desk" from a metadata snapshot in static storage, with no server code
 
 ## Related
 

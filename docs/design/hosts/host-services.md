@@ -29,6 +29,8 @@ services.
   services. In Unified Interface, that code runs as a control inside a host it doesn't own
 - <a id="fhs-3"></a>FHS-3 DO define each host service as an interface of this repository, and implement it once, here
 - <a id="fhs-4"></a>FHS-4 DO send every request through the transport, which a host can replace
+- <a id="fhs-15"></a>FHS-15 DO send the browser's trace context with every request to TALXIS/backend, in the transport.
+  The backend carries it on, so one trace covers the screen, the backend and the plug-in
 
 ## Related
 

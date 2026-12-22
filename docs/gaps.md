@@ -48,11 +48,12 @@ deployed. That branch becomes the next major npm package version.
 | GF304 | [FHS-2](design/hosts/host-services.md#fhs-2) | `window.Xrm` is read directly in about fifteen places. The data tier tests for one particular host |
 | GF305 | [FDP-5](design/data/data-providers.md#fdp-5) | The in-memory data provider applies one level of filter conditions. There is no in-memory Xrm; consumers wrote their own |
 | GF306 | [FCX-4](design/hosts/code-component-context-and-client-api.md#fcx-4) | Several calls return nothing |
-| GF307 | [FPR-1](design/principles.md#fpr-1), [FDP-6](design/data/data-providers.md#fdp-6) | One prototype tool carries its own shell, pages, in-memory Xrm and solution reader |
+| GF307 | [FPR-1](design/principles.md#fpr-1), [FDP-6](design/data/data-providers.md#fdp-6) | No shell, pages or local host to use (GF302), so prototype tools carry their own, with an in-memory Xrm and a solution reader |
 | GF308 | [FCA-2](design/hosts/power-apps-code-apps.md#fca-2) | The starter for a hosted code app writes its own slice of the context of the code component contract, and reads data through generated services outside the host services |
 | GF309 | [FTS-1](design/structure/testing.md#fts-1): UI component tests | None |
 | GF310 | [FCX-3](design/hosts/code-component-context-and-client-api.md#fcx-3): settings as [FS05](design/hosts/code-component-context-and-client-api.md#how-dataverse-does-it) resolves them | No `getCurrentAppSetting`. Checked on `master` at `5580759` |
 | GF311 | [FRL-1](design/hosts/reloading-a-changed-control.md#frl-1) to [FRL-3](design/hosts/reloading-a-changed-control.md#frl-3) | None in this repository. The control loader and the script loader are in the TALXIS host (GF303), which was not checked for these |
+| GF312 | [FHS-15](design/hosts/host-services.md#fhs-15) | None. Checked on `master` at `7d6f978b` |
 
 ## 4. Any back end
 

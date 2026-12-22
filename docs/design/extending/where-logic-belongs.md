@@ -56,6 +56,10 @@ rows W01 to W04.
 | FL06 | Every action of a business rule targets an attribute: set a value or a default, show an error, lock, hide, require or recommend. No action targets a tab or a section | Documentation: [business rule actions](https://learn.microsoft.com/power-apps/maker/model-driven-apps/create-business-rules-recommendations-apply-logic-form) |
 | FL07 | A value that a business rule sets on a form raises no `OnChange` event, as a value that `setValue` sets raises none | Observed. For `setValue`: Documentation: [OnChange](https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/events/attribute-onchange) |
 
+## Acceptance
+
+- A Critical ticket without a description shows the message on the form that the data API returns
+
 ## Related
 
 - [Kernel: workload contract](https://github.com/TALXIS/metadata/blob/master/docs/design/apis-and-tools/workload-contract.md):

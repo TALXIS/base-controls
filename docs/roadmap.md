@@ -45,7 +45,7 @@ Needs the kernel in the browser (kernel milestone 4, Offline loop).
 ## 3. Host services and shell
 
 The host services, the shell and the pages move into this repository, free of any one host's addresses, sign-in and
-global variables.
+global variables. The local host needs the local process of TALXIS/cli.
 
 | Topic | Part this milestone adds |
 |---|---|
@@ -63,8 +63,9 @@ global variables.
 ## 4. Any back end
 
 The same workload runs against Dataverse and against the backend, and a running screen follows changes of metadata.
-Needs the data API of TALXIS/backend (its milestone 2). From the kernel it needs the change feed (kernel milestone 3,
-Feedback on edit) and metadata snapshots (kernel milestone 6, Metadata as a service).
+Needs the data API of TALXIS/backend, and the local process of TALXIS/cli for the scenarios in the local host. From the
+kernel it needs the change feed (kernel milestone 3, Feedback on edit) and metadata snapshots (kernel milestone 6,
+Metadata as a service).
 
 | Topic | Part this milestone adds |
 |---|---|
@@ -118,7 +119,7 @@ An agent, a test or a conversation gets what a person sees on a screen, as data.
 
 Composites take their composite definitions as data that the kernel checks, and a person changes a screen for themselves
 in a user layer. Follows milestone 6. Needs the kernel's configured component types and user layers (kernel milestones 2
-and 8), and the storage for user layers of TALXIS/backend (its milestone 6).
+and 8), and the storage for user layers of TALXIS/backend.
 
 | Topic | Part this milestone adds |
 |---|---|

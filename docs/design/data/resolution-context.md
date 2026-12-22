@@ -14,7 +14,8 @@ metadata provider names this
 | User | The id of the signed-in user (FA07) |
 | Teams and security roles | The user's teams, and the security roles of the user and of those teams, read through the data API. Unified Interface gives the security roles in its user settings (FA07) |
 
-TALXIS/backend resolves metadata itself: it gets the app module with each request and the user from its token.
+TALXIS/backend resolves metadata itself: it gets the app module with each request and the user from its token. Open: how
+a request in Dataverse's protocols names its app module.
 
 ## Rules
 

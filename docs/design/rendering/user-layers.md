@@ -54,7 +54,9 @@ metadata snapshot holds no user layers
 
 Open: where Dataverse stores user layers. The direction is a configured component type for each of user-defined
 attributes, forms and sitemaps. They come first in TALXIS's own solutions, later as well-known component types of the
-kernel. Until then, nothing stores general user layers on Dataverse.
+kernel. Until then, nothing stores general user layers on Dataverse. Each solution layer of a configured component type
+holds a whole record
+([kernel: subcomponents](https://github.com/TALXIS/metadata/blob/master/docs/design/metadata/subcomponents.md#sub-parts-with-solution-layers-of-their-own)).
 
 Open: who edits the user layer of a team, and who sets the team's priority
 ([UL-11](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-11)).
@@ -63,11 +65,12 @@ Open: who edits the user layer of a team, and who sets the team's priority
 
 - <a id="ful-1"></a>FUL-1 DO save what a person, or an AI agent for them, changes on a screen for themselves into their
   user layer ([UL-1](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-1))
-- <a id="ful-2"></a>FUL-2 DO let a person see what their user layer changes, choose among their variants
-  ([UL-6](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-6)) and remove a
+- <a id="ful-2"></a>FUL-2 DO let a person see what their user layer changes, keep several variants and choose the one in
+  use ([UL-6](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-6)), and remove a
   user layer
 - <a id="ful-3"></a>FUL-3 DO show a person, on the screen concerned, each difference that a deployment dropped from
-  their user layer ([UL-2](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-2))
+  their user layer or from the user layer of their team
+  ([UL-2](https://github.com/TALXIS/metadata/blob/master/docs/design/layering/user-layers.md#ul-2))
 
 ## How Dataverse does it
 

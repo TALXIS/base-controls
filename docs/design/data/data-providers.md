@@ -27,12 +27,7 @@ The data provider for the Web API turns a query into FetchXML or OData and an an
 either ([FCX-1](../hosts/code-component-context-and-client-api.md#fcx-1)).
 
 The data provider for the Web API asks for formatted values and the entities of lookups as annotations. The Web API
-returns them only on request (FA02). TALXIS/backend describes each request it answers for the frontend, this one as
-BP04.
-
-A local environment imports sample records as a
-[data package](https://github.com/TALXIS/metadata/blob/master/docs/platform/glossary.md#data-package)
-([kernel: data packages](https://github.com/TALXIS/metadata/blob/master/docs/design/libraries/data-packages-library.md)).
+returns them only on request (FA02).
 
 ## Rules
 
@@ -60,8 +55,6 @@ A local environment imports sample records as a
 
 ## Acceptance
 
-- With no network, the local host renders the support desk from the source files of its solutions on disk, served by a
-  local environment
 - A data provider for a back end without the Web API is added with no change in the composites, the pages or the shell
 - The view "Active tickets" renders the same against Dataverse and against a local environment, with no change in the
   frontend
@@ -71,4 +64,6 @@ A local environment imports sample records as a
 - [Metadata provider](metadata-provider.md): how the frontend reads metadata
 - [Host services](../hosts/host-services.md): the data and metadata host services, and the transport
 - [Hosts](../hosts/hosts.md): which back end each host uses
+- [What the local process holds](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/what-the-local-process-holds.md)
+  in TALXIS/cli: how a local environment gets its sample data
 - [Testing](../structure/testing.md): what runs on the in-memory data provider and metadata provider

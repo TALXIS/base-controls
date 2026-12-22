@@ -13,7 +13,7 @@ control of the view "Active tickets" runs in five places from one npm package ve
 |---|---|
 | Unified Interface | A control binding on the view, in a Dataverse environment ([Unified Interface](unified-interface.md)) |
 | The TALXIS host | The shell and the pages of this repository, against Dataverse or the backend |
-| A local host | The same shell, against a local environment with sample data, both started by `txc` |
+| A local host | The same shell, against a local environment with sample data, both started by `txc` ([running the local stack](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/running-the-local-stack.md)) |
 | A Power Apps code app | A layout of its own, which mounts the host services of this repository |
 | The test harness | A test of the dataset control, over the in-memory data provider and metadata provider |
 
