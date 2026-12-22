@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     iconName: 'FormLibrary',
     imports: "import { TextField, Decimal, DateTime, Duration, Lookup, OptionSet, MultiSelectOptionSet, TwoOptions } from '@talxis/frontend'",
     knowledge: ['fields', 'form', 'app', 'localization'],
-    usedIn: ['Account form', 'Store openings'],
+    usedIn: ['Customer orders', 'Store openings'],
     sections: [
         {
             title: 'Every type of value, in each user\'s format',

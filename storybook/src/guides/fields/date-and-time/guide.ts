@@ -18,7 +18,7 @@ export const guide: IGuideDefinition = {
     iconName: 'Calendar',
     imports: "import { DateTime } from '@talxis/frontend'",
     knowledge: ['fields', 'form', 'app', 'localization'],
-    usedIn: ['Store openings', 'Account form'],
+    usedIn: ['Store openings', 'Customer orders'],
     sections: [
         {
             title: 'In the user\'s format',

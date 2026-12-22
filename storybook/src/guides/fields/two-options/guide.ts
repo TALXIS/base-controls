@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     iconName: 'ToggleRight',
     imports: "import { TwoOptions } from '@talxis/frontend'",
     knowledge: ['fields', 'form', 'theming'],
-    usedIn: ['Account form'],
+    usedIn: ['Sales pipeline'],
     sections: [
         {
             title: 'A switch with your words',

@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     iconName: 'Dropdown',
     imports: "import { OptionSet } from '@talxis/frontend'",
     knowledge: ['fields', 'form', 'theming'],
-    usedIn: ['Account form', 'Store openings', 'Office move plan'],
+    usedIn: ['Customer orders', 'Store openings', 'Office move plan'],
     sections: [
         {
             title: 'Pick one option',

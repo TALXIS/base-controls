@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     iconName: 'NumberField',
     imports: "import { Decimal } from '@talxis/frontend'",
     knowledge: ['fields', 'form', 'app', 'localization'],
-    usedIn: ['Account form'],
+    usedIn: ['Customer orders'],
     sections: [
         {
             title: 'In the user\'s format',

@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     iconName: 'TextField',
     imports: "import { TextField } from '@talxis/frontend'",
     knowledge: ['fields', 'form', 'app'],
-    usedIn: ['Account form'],
+    usedIn: ['Customer orders'],
     sections: [
         {
             title: 'Name, email, phone and web',
