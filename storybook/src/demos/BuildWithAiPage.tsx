@@ -1,9 +1,10 @@
 import React from 'react'
 import Editor from '@monaco-editor/react'
-import { DefaultButton, Dropdown, Icon, IconButton, ITheme, mergeStyleSets, Text, useTheme } from '@fluentui/react'
+import { Dropdown, Icon, IconButton, ITheme, mergeStyleSets, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { baseEditorOptions, useMonacoTheme } from '../form/shared/monacoEditor'
 import { storyHref, toStoryId } from './demo'
 import { PageHeader } from '../guides/page-header'
+import { ChatApps } from './chat-apps'
 
 const SKILL = import.meta.glob('../../../agent/SKILL.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const REFERENCES = import.meta.glob('../../../agent/references/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -32,6 +33,11 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         flexDirection: 'column',
         alignItems: 'flex-start',
         gap: 16,
+    },
+    sectionHead: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
     },
     sectionTitle: {
         margin: 0,
@@ -186,7 +192,19 @@ export const BuildWithAiPage = () => {
     const file = KNOWLEDGE.find(candidate => candidate.name === fileName)
 
     return <div className={styles.root}>
-        <PageHeader title='Build with AI' lead='Your coding agent builds your Power Apps UI with the library, not around it.' />
+        <PageHeader title='Build with AI' lead='The package ships its own manual for AI, so your agent builds with the library, not around it.' />
+
+        <section className={styles.section} aria-label='One request, one app'>
+            <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>One request, one app</h2>
+                <Text className={styles.sectionLead}>A chat wrote each of these from one sentence and this manual. Nobody touched the code.</Text>
+            </div>
+            <ChatApps />
+            <div className={`${styles.tile} ${styles.strip}`}>
+                <Text className={styles.stripText}>Say what you want, copy the prompt into any AI chat, paste its reply back. No key needed.</Text>
+                <PrimaryButton iconProps={{ iconName: 'TestBeaker' }} text='Try your own in the playground' onClick={() => window.open(storyHref(toStoryId('Playground', 'Playground')), '_top')} />
+            </div>
+        </section>
 
         <section className={styles.section} aria-label='In your project'>
             <h2 className={styles.sectionTitle}>In your project</h2>
@@ -217,13 +235,6 @@ export const BuildWithAiPage = () => {
             </ol>
         </section>
 
-        <section className={styles.section} aria-label='Here in the docs'>
-            <h2 className={styles.sectionTitle}>Here in the docs</h2>
-            <div className={`${styles.tile} ${styles.strip}`}>
-                <Text className={styles.stripText}>Every example has Ask AI: describe a change, copy the prompt, paste the reply back. No key needed.</Text>
-                <DefaultButton iconProps={{ iconName: 'TestBeaker' }} text='Try it in the playground' onClick={() => window.open(storyHref(toStoryId('Playground', 'Playground')), '_top')} />
-            </div>
-        </section>
 
         <section className={styles.section} aria-label='The knowledge base'>
             <h2 className={styles.sectionTitle}>The knowledge base</h2>
