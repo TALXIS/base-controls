@@ -9,11 +9,11 @@ const STAGES = [
 ]
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 220 },
-    { name: 'owner', displayName: 'Account manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
+    { name: 'name', displayName: 'Deal', dataType: DataTypes.SingleLineText, visualSizeFactor: 220 },
     { name: 'stage', displayName: 'Stage', dataType: DataTypes.OptionSet, metadata: { OptionSet: STAGES }, visualSizeFactor: 120 },
     { name: 'value', displayName: 'Value', dataType: DataTypes.Currency, visualSizeFactor: 120 },
-    { name: 'probability', displayName: 'Probability', dataType: DataTypes.WholeNone, metadata: { MinValue: 0, MaxValue: 100 }, visualSizeFactor: 180 },
+    { name: 'probability', displayName: 'Probability', dataType: DataTypes.WholeNone, metadata: { MinValue: 0, MaxValue: 100 }, visualSizeFactor: 120 },
+    { name: 'owner', displayName: 'Account manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
 ]
 
 const DEALS = [

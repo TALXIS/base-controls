@@ -14,13 +14,13 @@ export interface IFinishedRowsParameters {
     editableColumns?: string[]
 }
 
-/** Greys out and locks finished rows, all but the columns it is told to leave editable. */
+/** Turns finished rows green and locks them, all but the columns it is told to leave editable. */
 export const createFinishedRowsModule = (parameters: IFinishedRowsParameters): IGridModule<'finishedRows'> => ({
     name: 'finishedRows',
     onLoad: grid => {
         grid.cells.hooks.theme.add((builder, { record, row }) => {
             if (row === 'record' && parameters.isFinished(record)) {
-                builder.tint('#8a8886', 'strong')
+                builder.tint(grid.fluentTheme.palette.green)
             }
         })
         //the editing module may load at the same time as this one

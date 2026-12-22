@@ -1,5 +1,5 @@
 import { IDatasetControlViewsStore } from '@talxis/frontend'
-import { DataTypes, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior, IColumn, MemoryDataProvider, Operators, Type } from '@talxis/frontend/data'
 
 export const STATUSES = [
     { Value: 1, Label: 'Planned', Color: '#8764b8' },
@@ -11,7 +11,7 @@ const COLUMNS: IColumn[] = [
     { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 180 },
     { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, metadata: { OptionSet: STATUSES }, visualSizeFactor: 120 },
-    { name: 'openingdate', displayName: 'Opening date', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 120 },
+    { name: 'openingdate', displayName: 'Opening date', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly }, visualSizeFactor: 120 },
     { name: 'lat', displayName: 'Latitude', dataType: DataTypes.Decimal, isHidden: true },
     { name: 'lng', displayName: 'Longitude', dataType: DataTypes.Decimal, isHidden: true },
 ]

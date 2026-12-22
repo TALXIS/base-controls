@@ -8,11 +8,11 @@ const CATEGORIES = [
 ]
 
 const COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Product', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 200 },
+    { name: 'name', displayName: 'Product', dataType: DataTypes.SingleLineText, visualSizeFactor: 200 },
     { name: 'category', displayName: 'Category', dataType: DataTypes.OptionSet, metadata: { OptionSet: CATEGORIES }, visualSizeFactor: 120 },
-    { name: 'supplier', displayName: 'Supplier', dataType: DataTypes.SingleLineText, visualSizeFactor: 160 },
     { name: 'price', displayName: 'Price', dataType: DataTypes.Currency, visualSizeFactor: 100 },
     { name: 'stock', displayName: 'In stock', dataType: DataTypes.WholeNone, visualSizeFactor: 90 },
+    { name: 'supplier', displayName: 'Supplier', dataType: DataTypes.SingleLineText, visualSizeFactor: 160 },
 ]
 
 const PRODUCTS = [

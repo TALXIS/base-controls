@@ -3,7 +3,7 @@ import { Grid, createEditingModule, DatasetControl } from '@talxis/frontend'
 import { createBudgetModule } from './budget'
 import { loadExpenses } from './expenses'
 
-const GridExample = () => <DatasetControl.Root onLoad={loadExpenses} height='390px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadExpenses} height='360px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createEditingModule(), createBudgetModule({ limit: 6000, columnName: 'amount' })]} />
     </DatasetControl.Body>

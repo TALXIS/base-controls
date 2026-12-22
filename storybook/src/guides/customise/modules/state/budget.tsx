@@ -1,7 +1,7 @@
 import React from 'react'
-import { IEventSubscriber, IGridModule, useEventEmitter, useGridModule, usePcfContext, useRerender } from '@talxis/frontend'
+import { Field, IEventSubscriber, IGridModule, useEventEmitter, useGridModule, usePcfContext, useRerender, useTheme } from '@talxis/frontend'
 import { EventEmitter } from '@talxis/frontend/data'
-import { MessageBar, MessageBarType, ProgressIndicator, Stack } from '@fluentui/react'
+import { Stack, Text } from '@fluentui/react'
 
 export interface IBudgetEvents {
     /** Fires when an amount changes. */
@@ -30,19 +30,21 @@ export interface IBudgetParameters {
 const BudgetBar = () => {
     const budget = useGridModule('budget')
     const { formatting } = usePcfContext()
+    const { semanticColors } = useTheme()
     const { rerender } = useRerender()
     useEventEmitter<IBudgetEvents>(budget.events, 'onSpentChanged', rerender)
-    const spent = budget.getSpent()
-    const limit = budget.getLimit()
+    const left = budget.getLimit() - budget.getSpent()
+    const isOver = left < 0
+    const amount = formatting.formatCurrency(Math.abs(left), 0)
 
-    return <Stack tokens={{ childrenGap: 8, padding: '8px 16px' }}>
-        <ProgressIndicator
-            label='Team budget'
-            description={`${formatting.formatCurrency(spent, 0)} of ${formatting.formatCurrency(limit, 0)}`}
-            percentComplete={Math.min(spent / limit, 1)} />
-        {spent > limit && <MessageBar messageBarType={MessageBarType.severeWarning}>
-            Over budget by {formatting.formatCurrency(spent - limit, 0)}.
-        </MessageBar>}
+    return <Stack tokens={{ childrenGap: 4, padding: '12px 16px' }}>
+        <Text style={{ fontWeight: 600, color: isOver ? semanticColors.errorText : undefined }}>
+            {isOver ? `Over budget by ${amount}` : `${amount} left in the team budget`}
+        </Text>
+        <Field.Progress
+            percent={budget.getSpent() / budget.getLimit() * 100}
+            text={`${formatting.formatCurrency(budget.getSpent(), 0)} of ${formatting.formatCurrency(budget.getLimit(), 0)}`}
+            color={isOver ? semanticColors.errorIcon : undefined} />
     </Stack>
 }
 

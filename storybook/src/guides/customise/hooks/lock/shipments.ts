@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { IDatasetControlStore } from '@talxis/frontend'
-import { DataTypes, IColumn, IRecord, MemoryDataProvider } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior, IColumn, IRecord, MemoryDataProvider } from '@talxis/frontend/data'
 
 const DELIVERED = 3
 
@@ -12,11 +12,11 @@ const STATUSES = [
 ]
 
 const COLUMNS: IColumn[] = [
-    { name: 'shipment', displayName: 'Shipment', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 110 },
+    { name: 'shipment', displayName: 'Shipment', dataType: DataTypes.SingleLineText, visualSizeFactor: 110 },
     { name: 'route', displayName: 'Route', dataType: DataTypes.SingleLineText, visualSizeFactor: 200 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, metadata: { OptionSet: STATUSES }, visualSizeFactor: 120 },
     { name: 'weight', displayName: 'Weight (kg)', dataType: DataTypes.Decimal, metadata: { Precision: 0 }, visualSizeFactor: 110 },
-    { name: 'eta', displayName: 'ETA', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 110 },
+    { name: 'eta', displayName: 'ETA', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly }, visualSizeFactor: 110 },
     { name: 'notes', displayName: 'Notes', dataType: DataTypes.SingleLineText, visualSizeFactor: 220 },
 ]
 
