@@ -1,4 +1,4 @@
-import { MessageBar, MessageBarType, SearchBox, Stack, Text, TextField, mergeStyleSets } from "@fluentui/react"
+import { MessageBar, MessageBarType, SearchBox, Stack, TextField, mergeStyleSets } from "@fluentui/react"
 import { serializeFormXml } from "@talxis/client-metadata"
 import { useMemo, useState } from "react"
 import { DEFAULT_LANGUAGE_CODE } from "../constants"
@@ -27,34 +27,16 @@ const styles = mergeStyleSets({
         flexDirection: "column",
         gap: 12,
     },
-    helperText: {
-        color: "#605e5c",
-    },
     list: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-    },
-    card: {
-        border: "1px solid #edebe9",
-        borderRadius: 8,
-        padding: 16,
-        background: "#fff",
-    },
-    location: {
-        color: "#605e5c",
-        marginBottom: 4,
-    },
-    defaultLabel: {
-        color: "#605e5c",
-        marginBottom: 12,
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))",
+        gap: 16,
     },
     emptyState: {
         padding: 24,
-        border: "1px dashed #c8c6c4",
+        border: "1px dashed rgba(128, 128, 128, 0.5)",
         borderRadius: 8,
         textAlign: "center",
-        color: "#605e5c",
     },
 })
 
@@ -69,7 +51,7 @@ export const FormXmlTranslationsPanel = (props: IFormXmlTranslationsPanelProps) 
             const tabEntry: TTranslationEntry = {
                 key: `tab:${tabIndex}`,
                 kind: "tab",
-                location: `Tab ${tabIndex + 1}`,
+                location: "Tab",
                 defaultLabel: tabLabel,
                 tabIndex,
                 tab,
@@ -79,7 +61,7 @@ export const FormXmlTranslationsPanel = (props: IFormXmlTranslationsPanelProps) 
                 getSectionsFromColumn(column).map((section, sectionIndex) => ({
                     key: `section:${tabIndex}:${columnIndex}:${sectionIndex}`,
                     kind: "section" as const,
-                    location: `${tabLabel} / Column ${columnIndex + 1} / Section ${sectionIndex + 1}`,
+                    location: `Section in ${tabLabel}`,
                     defaultLabel: getLabel(section.labels, DEFAULT_LANGUAGE_CODE) || section.name || `Section ${sectionIndex + 1}`,
                     tabIndex,
                     columnIndex,
@@ -91,7 +73,7 @@ export const FormXmlTranslationsPanel = (props: IFormXmlTranslationsPanelProps) 
             const fieldEntries = getFieldEntries(tab).map((entry) => ({
                 key: `field:${tabIndex}:${entry.columnIndex}:${entry.sectionIndex}:${entry.rowIndex}:${entry.cellIndex}`,
                 kind: "field" as const,
-                location: `${tabLabel} / Column ${entry.columnIndex + 1} / Section ${entry.sectionIndex + 1} / Field`,
+                location: `Field in ${tabLabel}`,
                 defaultLabel:
                     getLabel(entry.cell.labels, DEFAULT_LANGUAGE_CODE)
                     || getLabel(entry.cell.control?.labels, DEFAULT_LANGUAGE_CODE)
@@ -186,13 +168,9 @@ export const FormXmlTranslationsPanel = (props: IFormXmlTranslationsPanelProps) 
                 />
             </div>
 
-            <Text variant="small" className={styles.helperText}>
-                Edit translations for tabs, sections, and fields. Changes update the shared FormXml immediately.
-            </Text>
-
             {builderError && (
                 <MessageBar messageBarType={MessageBarType.error}>
-                    Fix the raw FormXml first to enable translation editing.
+                    Fix the FormXml first: it cannot be read.
                 </MessageBar>
             )}
 
@@ -207,10 +185,9 @@ export const FormXmlTranslationsPanel = (props: IFormXmlTranslationsPanelProps) 
                         const draftKey = `${selectedLanguageCode}:${entry.key}`
 
                         return (
-                            <div key={entry.key} className={styles.card}>
-                                <Text variant="smallPlus" className={styles.location}>{entry.location} </Text>
-                                <Text variant="small" className={styles.defaultLabel}>{`(${entry.defaultLabel || "---"})`}</Text>
+                            <div key={entry.key}>
                                 <TextField
+                                    label={entry.kind === "field" ? entry.defaultLabel : `${entry.defaultLabel} (${entry.kind})`}
                                     value={translatedValue}
                                     onChange={(_event, nextValue) => {
                                         setDraftValues((current) => ({

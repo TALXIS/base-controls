@@ -14,7 +14,7 @@ export const styles = mergeStyleSets({
         gap: 16,
     },
     helperText: {
-        color: theme.palette.neutralSecondary,
+        color: "inherit",
     },
     toolbar: {
         display: "flex",
@@ -32,7 +32,7 @@ export const styles = mergeStyleSets({
         background: "transparent",
         cursor: "pointer",
         fontSize: 16,
-        color: theme.palette.neutralSecondary,
+        color: "inherit",
         pointerEvents: "auto",
         selectors: {
             "&:hover": {
@@ -100,7 +100,7 @@ export const styles = mergeStyleSets({
         borderRadius: 8,
         border: "1px dashed rgba(0, 120, 212, 0.58)",
         background: "rgba(222, 236, 255, 0.12)",
-        color: theme.palette.neutralSecondary,
+        color: "inherit",
         opacity: 0.72,
         cursor: "grabbing",
         pointerEvents: "none",
@@ -208,15 +208,19 @@ export const styles = mergeStyleSets({
         background: "rgba(0, 120, 212, 0.04)",
         border: `1px dashed ${theme.palette.neutralTertiaryAlt}`,
         borderTop: "none",
-        color: theme.palette.neutralTertiary,
+        color: "inherit",
         fontSize: theme.fonts.small.fontSize,
         cursor: "default",
         pointerEvents: "auto",
         minHeight: 32,
+        //stacked columns have no room for the footer
+        "@media (max-width: 640px)": {
+            display: "none",
+        },
         selectors: {
             "&:hover": {
                 background: "rgba(0, 120, 212, 0.08)",
-                color: theme.palette.neutralSecondary,
+                color: "inherit",
             },
         },
     },
@@ -230,9 +234,12 @@ export const styles = mergeStyleSets({
         borderTop: `1px dashed ${theme.palette.neutralTertiaryAlt}`,
         borderRadius: 7,
         background: "rgba(96, 94, 92, 0.035)",
-        color: theme.palette.neutralSecondary,
+        color: "inherit",
     },
     columnResizeHandle: {
+        "@media (max-width: 640px)": {
+            display: "none",
+        },
         position: "absolute",
         top: 0,
         right: -4,
@@ -273,7 +280,7 @@ export const styles = mergeStyleSets({
         },
     },
     columnMeta: {
-        color: theme.palette.neutralSecondary,
+        color: "inherit",
     },
     sectionWrapper: {
         position: "absolute",
@@ -308,7 +315,7 @@ export const styles = mergeStyleSets({
         background: "transparent",
         margin: -4,
         padding: 4,
-        color: theme.palette.neutralSecondary,
+        color: "inherit",
         cursor: "grab",
         pointerEvents: "auto",
         zIndex: 3,
@@ -322,13 +329,13 @@ export const styles = mergeStyleSets({
         },
     },
     fieldMeta: {
-        color: theme.palette.neutralTertiary,
+        color: "inherit",
     },
     emptyState: {
         padding: 16,
         borderRadius: 8,
         border: `1px dashed ${theme.palette.neutralQuaternaryAlt}`,
-        color: theme.palette.neutralSecondary,
+        color: "inherit",
         textAlign: "center",
     },
     activeDropTarget: {

@@ -4,14 +4,29 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Form',
     title: 'Forms from Dataverse FormXml',
-    lead: 'Draws a Dataverse FormXml and runs its form scripts, with no Dataverse behind it.',
+    lead: 'Draws a Dataverse FormXml and runs its form scripts. The Form builder page makes one for you.',
     iconName: 'Code',
     imports: "import { Form, IXrmFormContext, createMemoryRecord } from '@talxis/frontend'",
     knowledge: ['formxml', 'form'],
     sections: [
         {
+            title: 'One record, two forms',
+            text: 'Hand over the FormXml you have, and the form is drawn from it: tabs, sections and labels.',
+            example: 'two-forms',
+            demo: {
+                steps: [
+                    { say: 'Sales works with Fourth Coffee in this form. The FormXml came from Dataverse.', do: 'show', target: 'text:Opportunity', pause: 1800 },
+                    { say: 'They want 14 machines now, not ten.', do: 'click', target: '[data-id="cell-machines"] input', pause: 200 },
+                    { say: 'They want 14 machines now, not ten.', do: 'type', text: '14', pause: 600 },
+                    { say: 'Service opens the same customer in a form of its own…', do: 'click', target: 'text:Service form', pause: 1600 },
+                    { say: '…and sees the 14 machines at once. It is one record.', do: 'show', target: '[data-id="cell-machines"] input', pause: 2400 },
+                ],
+            },
+            suggestions: ['Add a third form with only the name and the phone', 'Move the visits to the first tab of the service form'],
+        },
+        {
             title: 'Show and require a field',
-            text: 'A Dataverse script shows and requires Reason while credit is on hold.',
+            text: 'Your form script runs as it is: here it shows and requires Reason while credit is on hold.',
             example: 'show-and-require',
             demo: {
                 steps: [

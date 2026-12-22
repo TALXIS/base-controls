@@ -8,7 +8,7 @@ export const guide: IGuideDefinition = {
     iconName: 'Flow',
     imports: "import { Form, IFormApi, useField } from '@talxis/frontend'",
     knowledge: ['form'],
-    usedIn: ['Account form'],
+    usedIn: ['Customer orders'],
     sections: [
         {
             title: 'One answer changes others',

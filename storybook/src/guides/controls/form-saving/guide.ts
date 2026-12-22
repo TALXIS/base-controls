@@ -4,7 +4,7 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Form',
     title: 'Saving your way',
-    lead: 'Save every change as it happens, or stop a save to ask the user first.',
+    lead: 'Save on a click or on every change, ask the user first, and show what the server says.',
     iconName: 'Save',
     imports: "import { Dialog, Form, useForm } from '@talxis/frontend'",
     knowledge: ['form'],
@@ -27,6 +27,27 @@ export const guide: IGuideDefinition = {
                 ],
             },
             suggestions: ['Show the time of the last save in the form\'s ribbon', 'Save only after the user stops typing in Notes'],
+        },
+        {
+            title: 'A save the server refuses',
+            text: 'The form saves through your API, and what your server refuses comes back as a message.',
+            example: 'refused',
+            demo: {
+                steps: [
+                    { say: 'Northwind asks for a 60,000 credit limit.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
+                    { say: 'Northwind asks for a 60,000 credit limit.', do: 'type', text: '60000', pause: 300 },
+                    { say: 'Save. The form waits for your server…', do: 'click', target: 'text:Save', pause: 1200 },
+                    { say: '…which refuses. The message names the field and says why.', do: 'show', target: '.ms-MessageBar', pause: 2200 },
+                    { say: 'Settle for 50,000, the most you can give without finance.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
+                    { say: 'Settle for 50,000, the most you can give without finance.', do: 'type', text: '50000', pause: 300 },
+                    { say: 'Save again.', do: 'click', target: 'text:Save', pause: 1400 },
+                    { say: 'Accepted: the message goes, and nothing is left to save.', do: 'show', target: '[data-id="cell-creditlimit"] input', pause: 2000 },
+                ],
+            },
+            suggestions: [
+                'Save on its own after each change',
+                'Show a success message after every save',
+            ],
         },
         {
             title: 'Ask before saving',

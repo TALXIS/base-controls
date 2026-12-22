@@ -1,7 +1,8 @@
 import Editor from "@monaco-editor/react"
 import { Stack, Text, mergeStyleSets } from "@fluentui/react"
-import { useMemo } from "react"
+import { useState } from "react"
 import { baseEditorOptions, useMonacoTheme } from "../shared/monacoEditor"
+import { formatXml } from "./formatXml"
 
 interface IFormXmlEditorProps {
     value: string
@@ -31,7 +32,8 @@ const styles = mergeStyleSets({
 export const FormXmlEditor = (props: IFormXmlEditorProps) => {
     const monacoTheme = useMonacoTheme()
     const { hideLabel, onChange, value } = props
-    const formattedValue = useMemo(() => formatXml(value), [value])
+    //formatting what is being typed would move the cursor
+    const [initialValue] = useState(() => formatXml(value))
 
     return <Stack className={styles.root}>
         {!hideLabel && (
@@ -44,8 +46,8 @@ export const FormXmlEditor = (props: IFormXmlEditorProps) => {
                 height="520px"
                 defaultLanguage="xml"
                 language="xml"
-                value={formattedValue}
-                onChange={(nextValue) => onChange(formatXml(nextValue ?? ""))}
+                defaultValue={initialValue}
+                onChange={(nextValue) => onChange(nextValue ?? "")}
                 options={{
                     ...baseEditorOptions,
                     formatOnPaste: true,
@@ -56,43 +58,4 @@ export const FormXmlEditor = (props: IFormXmlEditorProps) => {
             />
         </div>
     </Stack>
-}
-
-const formatXml = (xml: string) => {
-    const normalized = xml
-        .replace(/>\s+</g, "><")
-        .replace(/</g, "~::~<")
-        .split("~::~")
-        .filter(Boolean)
-
-    let depth = 0
-
-    return normalized
-        .map((part) => {
-            const trimmed = part.trim()
-            if (!trimmed) {
-                return ""
-            }
-
-            if (trimmed.startsWith("</")) {
-                depth = Math.max(depth - 1, 0)
-            }
-
-            const line = `${"  ".repeat(depth)}${trimmed}`
-
-            if (
-                trimmed.startsWith("<")
-                && !trimmed.startsWith("</")
-                && !trimmed.endsWith("/>")
-                && !trimmed.includes("</")
-                && !trimmed.startsWith("<?")
-                && !trimmed.startsWith("<!")
-            ) {
-                depth += 1
-            }
-
-            return line
-        })
-        .filter(Boolean)
-        .join("\n")
 }

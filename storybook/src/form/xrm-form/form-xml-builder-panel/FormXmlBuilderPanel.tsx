@@ -125,6 +125,13 @@ const toCanvasRect = (element: HTMLElement, canvasRect: DOMRect): ICanvasRect =>
     }
 }
 
+//a tooltip host keeps a hidden copy of the text inside the label
+const readLabel = (element: HTMLElement) => {
+    const copy = element.cloneNode(true) as HTMLElement
+    copy.querySelectorAll("[hidden]").forEach((hidden) => hidden.remove())
+    return (copy.textContent ?? "").trim()
+}
+
 export const FormXmlBuilderPanel = ({
     formXmlText,
     parsedFormXml,
@@ -197,7 +204,7 @@ export const FormXmlBuilderPanel = ({
         () =>
             formColumns.map((column) => ({
                 key: column.name,
-                text: `${column.name}${column.displayName ? ` - ${column.displayName}` : ""}`,
+                text: column.displayName ? `${column.displayName} (${column.name})` : column.name,
             })),
         []
     )
@@ -706,13 +713,14 @@ export const FormXmlBuilderPanel = ({
         sel?.removeAllRanges()
         sel?.addRange(range)
 
+        const initialValue = readLabel(labelEl)
         let initialTextPending = true
 
         const commit = () => {
             labelEl!.removeEventListener("blur", commit)
             labelEl!.removeEventListener("keydown", onKeyDown)
             labelEl!.removeEventListener("beforeinput", onBeforeInput)
-            const value = (labelEl!.textContent ?? "").trim()
+            const value = readLabel(labelEl!)
             labelEl!.contentEditable = "false"
             labelEl!.style.outline = ""
             labelEl!.style.borderRadius = ""
@@ -721,7 +729,7 @@ export const FormXmlBuilderPanel = ({
             labelEl!.style.lineHeight = ""
             labelEl!.style.verticalAlign = ""
 
-            if (!value) {
+            if (!value || value === initialValue) {
                 setInlineEdit(null)
                 return
             }
@@ -898,7 +906,7 @@ export const FormXmlBuilderPanel = ({
                 tabIndex,
                 columnIndex,
                 sectionIndex,
-                buildNewFieldRow(DEFAULT_LANGUAGE_CODE, datafieldname, getClassIdForColumn(column), datafieldname)
+                buildNewFieldRow(DEFAULT_LANGUAGE_CODE, datafieldname, getClassIdForColumn(column), column?.displayName || datafieldname)
             )
         )
     }
