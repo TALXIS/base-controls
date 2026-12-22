@@ -281,6 +281,8 @@ export const Deals = (props: { onLoad: () => Promise<IDatasetControlStore> }) =>
     const { navigation } = usePcfContext()
 
     const onGridSetup = (grid: IGrid) => {
+        //a cell keeps the record of the load before
+        grid.events.addEventListener('onDataLoaded', () => grid.services.get('gridApi').redrawRows())
         grid.hooks.openRecord.add(request => {
             //a click on a lookup names another record
             if (request.reference.id.guid === request.record.getRecordId()) {

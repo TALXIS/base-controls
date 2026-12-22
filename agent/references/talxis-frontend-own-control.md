@@ -79,7 +79,7 @@ const BoardCard = (props: IBoardCardProps) => {
                 <Card.Title><Link onClick={props.onOpen}>{record.getNamedReference().name}</Link></Card.Title>
             </Card.Header.Start>
             <Card.Header.End>
-                <IconButton componentRef={menuButtonRef} iconProps={{ iconName: 'More' }} menuIconProps={{ hidden: true }} menuProps={menuProps}
+                <IconButton componentRef={menuButtonRef} iconProps={{ iconName: 'More' }} onRenderMenuIcon={() => null} menuProps={menuProps}
                     disabled={!canMove} title={labels.get('board.moveTo')} ariaLabel={labels.get('board.moveTo')} />
             </Card.Header.End>
         </Card.Header>
@@ -120,7 +120,7 @@ export const Board = (props: IBoardProps) => {
         if (getLaneValue(record) === value) {
             return
         }
-        const messageId = `board-${record.getRecordId()}`
+        const messageId = 'board-move'
         control.notifications.remove(messageId)
         setMovedId(record.getRecordId())
         record.setValue(laneColumn, value)
@@ -229,8 +229,9 @@ What to keep in one of your own:
 - **Redraw** with `useDataProviderEvents([...])`. The five events above cover search, paging, refresh, edits, saves and deletes.
 - **`getRecords()` is the current page.** A `MemoryDataProvider` loads everything by default; over a server set a page size that fits the board, or add `<DatasetControl.Pagination />` in a footer.
 - **Save** with `setValue` and `await record.save()`. A refused save does not throw: it resolves with `success: false` and `errors`, and the value stays unsaved. Put it back with `clearChanges()` (every unsaved value of the record) and show the reason. To save by a button instead, leave out `save()` and put `<DatasetControl.Ribbon enableSave enableDiscard />` in the header.
-- **Messages** show only where a `<DatasetControl.Notifications />` stands.
+- **Messages** show only where a `<DatasetControl.Notifications />` stands. Several with different `id`s fold into one line the user has to open.
 - **Locked records:** `record.getField(name).isDisabled()` is `true` for an inactive record, a column that cannot be updated or a disabled expression.
+- **A card that opens on a click** also gets the clicks of its menu: act only when `event.currentTarget.contains(event.target)`.
 - **Open a record** in a `Form` over the same `IRecord`: the board follows its edits and saves. `provider.openDatasetItem(record.getNamedReference())` opens the host's own form in a PCF; over a `MemoryDataProvider` it opens nothing.
 - **Keyboard.** Whatever dragging does needs a second way: here a menu. The title is a `Link`, so Tab and Enter work. Focus the moved card; its old element is gone.
 - **Dragging** with the browser's own events needs no package, but does not work by touch. `dataTransfer.getData` is empty until the drop: keep the dragged record in state when a lane must refuse it on hover.

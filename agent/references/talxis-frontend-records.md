@@ -253,7 +253,7 @@ A provider follows the culture of `App` by itself. Pass it `formatting: usePcfCo
 
 - The date functions take a `Date`. For a date as the server wrote it: `fromServerDate('2026-01-10T05:00:00Z', DateTimeBehavior.UserLocal)`; back with `toServerDate(date, { behavior, dateOnly })`. These and `getValueType` come from `@talxis/frontend/data`.
 - `formatting.format(value, getValueType(column))` writes a value for a column's data type, precision and options.
-- For a time alone: `dayjs(date).format(formatting.dateFormattingInfo.shortTimePattern)`; `formatTime` writes the date too.
+- A time alone is the one thing it lacks (`formatTime` writes the date too): `date.toLocaleTimeString(formatting.formatInfoCultureName, { timeStyle: 'short' })`.
 - `formatting.numberFormattingInfo.currencySymbol` and `formatting.dateFormattingInfo.firstDayOfWeek` hold the culture's own settings.
 
 **Read what the user typed** with `formatting.parser`, never `parseFloat` or `new Date(text)`. Each call returns `{ success: true, value }` or `{ success: false }`:

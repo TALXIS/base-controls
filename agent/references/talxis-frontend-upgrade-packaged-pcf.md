@@ -41,7 +41,7 @@ The new ones:
 <EnableEditing type="Enum" static="true">true</EnableEditing>
 <EnableAutoSave type="Enum" static="true">false</EnableAutoSave>
 <SelectableRows type="Enum" static="true">single</SelectableRows>
-<InlineRibbonButtonIds type="Multiple" static="true">contoso.order.Approve,contoso.order.Reject</InlineRibbonButtonIds>
+<InlineRibbonButtonIds type="SingleLine.Text" static="true">contoso.order.Approve,contoso.order.Reject</InlineRibbonButtonIds>
 <ClientApiWebresourceName type="SingleLine.Text" static="true">contoso_orders.js</ClientApiWebresourceName>
 <ClientApiFunctionName type="SingleLine.Text" static="true">Orders.onGridInitialized</ClientApiFunctionName>
 ```
@@ -59,7 +59,7 @@ Orders.onGridInitialized = ({ datasetControl, config, setConfig }) => {
     datasetControl.controls.observe('grid', grid => {
         grid.cells.hooks.theme.add((builder, { columnName, value, row }) => {
             if (row === 'record' && columnName === 'amount' && value > 50000) {
-                builder.tint('#d13438', 'subtle')
+                builder.tint(grid.fluentTheme.palette.red, 'subtle')
             }
         })
     })

@@ -197,10 +197,18 @@ Add `createEditingModule()`. Every data type has an editor except `File` and `Im
 | Two options | Switch |
 | Lookup | Search box. It needs Dataverse; elsewhere draw an editor of your own. |
 
-- **Start:** double click, F2, or typing. To have the control in the cell from the start (one click, no editor to open) set `oneClickEdit: true` in the column's `context`, as above. Good for two options and option sets.
+- **Start:** double click, F2, or typing. To have the control in the cell from the start (one click, no editor to open) set `oneClickEdit: true` in the column's `context`, as above. Good for two options and option sets. In `Grid.ClientSide` add the line of "Keep cells on the current records" with it.
 - **Finish:** Enter moves down, Shift+Enter up, Tab to the next cell. **Escape keeps what was typed.** Text and number boxes write the value when they lose focus; pickers, drop-downs and switches at once.
 - `Delete` clears the cell.
 - Other ways to draw or replace an editor: `talxis-frontend-grid-customize.md`, "Replace an editor".
+
+### Keep cells on the current records
+
+Every load, a sort too, makes new record objects, but a cell of `Grid.ClientSide` whose value stayed the same keeps the old one. A link then opens the record with its old values, and what the user types into a `oneClickEdit` cell or a command in the row sets is lost: **the save reports success without it**. With any of these draw the rows again after each load, in `onSetup`:
+
+```ts
+grid.events.addEventListener('onDataLoaded', () => grid.services.get('gridApi').redrawRows())
+```
 
 ### Save
 
@@ -269,6 +277,8 @@ const DealsGrid = () => {
     const [openedRecord, setOpenedRecord] = React.useState<IRecord>()
 
     const onSetup = (grid: IGrid) => {
+        //"Keep cells on the current records"
+        grid.events.addEventListener('onDataLoaded', () => grid.services.get('gridApi').redrawRows())
         grid.hooks.openRecord.add(request => {
             request.isHandled = true
             setOpenedRecord(request.record)

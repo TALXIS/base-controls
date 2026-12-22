@@ -141,10 +141,11 @@ const NUMBER_TYPES: string[] = [DataTypes.WholeNone, DataTypes.Decimal, DataType
 export const getReason = (error?: { message: string }): string => {
   const message = error?.message ?? 'The server refused the request.'
   const inner = message.match(/"message"\s*:\s*("(?:[^"\\]|\\.)*")/)
-  return inner ? JSON.parse(inner[1]) : message
+  //a form draws messages as HTML
+  return (inner ? JSON.parse(inner[1]) as string : message).replace(/</g, '‹')
 }
 
-/** A row of the service as a raw record: a number that came as text becomes a number. */
+/** A row of the service as a raw record, with numbers that came as text. */
 export const toRow = (row: IRawRecord, columns: IColumn[]): IRawRecord => {
   const result = { ...row }
   for (const { name, dataType } of columns) {
@@ -434,7 +435,7 @@ const createLoanDraft = (onCreated: (row: IRawRecord) => void) => createMemoryRe
 })
 ```
 
-Then show the row. A server's provider only needs `await provider.refresh()`. In memory, add it to the rows and refresh; when other rows have unsaved edits, which a refresh drops, add only the one row:
+Then show the row. A server's provider only needs `await provider.refresh()`. In memory, add it to the rows and refresh; a refresh drops unsaved edits, so with any add only the one row:
 
 ```ts
 const showNewRow = async (grid: IGrid, row: IRawRecord) => {

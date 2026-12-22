@@ -56,7 +56,7 @@ CSS: none to import, except `import 'leaflet/dist/leaflet.css'` for `Map.Leaflet
 | React | |
 |---|---|
 | 16.8 to 17 | The versions the package declares. Take 17 for a new app |
-| 18 | Works, also with `createRoot` and `StrictMode`, but npm refuses the install without the `overrides` below. Use it when something else in the app needs it, such as React Router 7 or a code app starter |
+| 18 | Works with `createRoot`, but **not inside `<StrictMode>`**: in development the page stays blank or shows *Nothing is provided as "provider"*. npm refuses the install without the `overrides` below. Use it when something else in the app needs it, such as React Router 7 or a code app starter |
 | 19 | Does not work: it has no `ReactDOM.render`, which the library calls |
 
 React 18 in `package.json`:
@@ -71,7 +71,7 @@ React 18 in `package.json`:
 
 ## A Power Apps code app
 
-A code app (`power.config.json`, `@microsoft/power-apps`) is a React app like any other: `App` at the root, no `window.Xrm`, no PCF context. Its records come from the services it generates, through a provider you write: `talxis-frontend-data.md`, "Code app: a small table". `FetchXmlDataProvider` and the Dataverse and TALXIS stores do not work in it.
+A code app (`power.config.json`, `@microsoft/power-apps`) is a React app like any other: `App` at the root, no `window.Xrm`, no PCF context. Take the starter's `<StrictMode>` out of `main.tsx`. Its records come from the services it generates, through a provider you write: `talxis-frontend-data.md`, "Code app: a small table". `FetchXmlDataProvider` and the Dataverse and TALXIS stores do not work in it.
 
 **The starter still has the library's old package.** A freshly scaffolded code app lists `@talxis/base-controls` and `@talxis/client-libraries` 1.x, and its build can fail on them. Move it before you write anything:
 
@@ -128,13 +128,13 @@ Render `App` once, around everything. It also loads Fluent's icons, so never cal
 
 A mounted control keeps the theme, culture and labels it started with. After changing one, remount it with a new `key`.
 
-## The context: `usePcfContext()`
+## The context
 
-Controls and your own components read the user and the host from it.
+`usePcfContext()` tells controls and your own components about the user and the host.
 
 | Member | In a React or code app |
 |---|---|
-| `formatting` | The library's, in the user's culture: `formatCurrency(n)`, `formatDecimal(n)`, `formatDateShort(date)`, `parser`, … `formatTime(date)` writes the date too; for a time alone use `date.toLocaleTimeString(formatting.formatInfoCultureName, { timeStyle: 'short' })`. More: `talxis-frontend-records.md`, "Formatting" |
+| `formatting` | The library's, in the user's culture: `formatCurrency(n)`, `formatDecimal(n)`, `formatDateShort(date)`, `parser`, … (`talxis-frontend-records.md`, "Formatting") |
 | `userSettings` | From `App`; the user's id and name are empty |
 | `navigation.openAlertDialog`, `openConfirmDialog`, `openErrorDialog` | The browser's own `alert` and `confirm`; see below |
 | `navigation.openForm`, `navigateTo`, `openUrl`, `openFile` | Throw: open a `Form` in a `Panel` instead (`talxis-frontend-dataset-control.md`) |
