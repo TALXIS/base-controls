@@ -179,7 +179,7 @@ const Deals = () => <Grid.ClientSide onSetup={setUpColumns} />
 
 - While all widths together fit into the grid, the columns **stretch in proportion** to fill it: 100 and 300 stay one to three. When they do not fit, every column keeps its own width and the grid scrolls sideways. Nothing ever gets narrower than its `visualSizeFactor`.
 - So a value that is cut off needs a bigger `visualSizeFactor` on its column. 200 suits a name; a money, number or date column needs about 120 to 140, a long title 300. Longer text ends with an ellipsis and shows whole in the tooltip.
-- **The end of the last column is hidden where scrollbars float over the page**: on a Mac, on touch screens and in a headless browser. In `onSetup`: `grid.hooks.agGridOptions.add(result => { result.options.alwaysShowVerticalScroll = false })`. The cost: a grid that is shown again starts at its top, not where the user left it.
+- **Where scrollbars float over the page** (touch screens, some Macs, headless browsers) they cover the end of the last column, half of the last row when the grid scrolls sideways, and the fill handle there. End a wide grid in a left-aligned column, or in `onSetup`: `grid.hooks.agGridOptions.add(result => { result.options.alwaysShowVerticalScroll = false })`. The cost: a grid that is shown again starts at its top, not where the user left it.
 - Pinned columns, and those with `resizable: false` or `suppressSizeToFit: true` in the definition, never stretch.
 - The user can drag any column between 40 px and any width. After the first drag nothing stretches any more. Width and position go back to the provider as `visualSizeFactor` and `order`, and `grid.columns.events` fires `onColumnsChanged(columns)`.
 - In a definitions hook `columnDef.width` wins over `visualSizeFactor`. Status, lock and checkbox columns are 40 px each.
@@ -195,7 +195,7 @@ Add `createEditingModule()`. Every data type has an editor except `File` and `Im
 | `Whole.Duration` | Duration box with suggestions |
 | Dates | Date picker, with a time for date and time |
 | Option set, multi-select | Drop-down |
-| Two options | Switch |
+| Two options | Drop-down; a switch with `oneClickEdit` |
 | Lookup | Search box. It needs Dataverse; elsewhere draw an editor of your own. |
 
 - **Start:** double click, F2, or typing. To have the control in the cell from the start (one click, no editor to open) set `oneClickEdit: true` in the column's `context`, as above. Good for two options and option sets. In `Grid.ClientSide` add the line of "Keep cells on the current records" with it.
