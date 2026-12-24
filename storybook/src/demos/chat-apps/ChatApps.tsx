@@ -2,7 +2,7 @@ import React from 'react'
 import { Pivot, PivotItem, Text, useTheme } from '@fluentui/react'
 import { GridExampleRunner } from '../../grid/GridExampleRunner'
 import { LicenceNote } from '../../guides/licence-note'
-import { CHAT_APPS } from './chatApps'
+import { CHAT_APPS } from './catalog'
 import { getChatAppsStyles } from './styles'
 
 /** Apps chats wrote from one request, live beside the request. */
