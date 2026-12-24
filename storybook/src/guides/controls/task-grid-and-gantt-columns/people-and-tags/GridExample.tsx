@@ -22,7 +22,7 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', endDate: 'due' },
     getViews: async () => [{ id: 'plan', name: 'Plan' }],
     getView: async () => ({
-        columns: [{ name: 'subject', visualSizeFactor: 260 }, { name: 'assignedto', visualSizeFactor: 140 }, { name: 'tags', visualSizeFactor: 180 }, { name: 'due', visualSizeFactor: 120 }],
+        columns: [{ name: 'subject', visualSizeFactor: 190 }, { name: 'assignedto', visualSizeFactor: 130 }, { name: 'tags', visualSizeFactor: 180 }, { name: 'due', visualSizeFactor: 120 }],
     }),
 })
 

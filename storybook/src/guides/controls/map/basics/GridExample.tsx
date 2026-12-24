@@ -1,9 +1,10 @@
 import React from 'react'
-import { Map, DatasetControl } from '@talxis/frontend'
-import { loadCities } from './cities'
+import { DatasetControl, Map } from '@talxis/frontend'
+import { loadOffices } from './offices'
 
+//the columns a pin's position comes from
 const FIELD_MAPPING = { latitude: 'lat', longitude: 'lng' }
 
-const GridExample = () => <DatasetControl.Root onLoad={loadCities}>
-    <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} height='440px' />
+const GridExample = () => <DatasetControl.Root onLoad={loadOffices}>
+    <Map.Leaflet.Root fieldMapping={FIELD_MAPPING} height='420px' />
 </DatasetControl.Root>

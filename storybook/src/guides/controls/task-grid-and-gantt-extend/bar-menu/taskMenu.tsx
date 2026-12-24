@@ -24,15 +24,26 @@ const TaskMenu = () => {
         if (!chart) {
             return
         }
-        const eventId = chart.attachEvent('onContextMenu', (taskId, _linkId, event) => {
-            if (taskId) {
-                const { clientX, clientY } = event as MouseEvent
-                event.preventDefault()
-                setTarget({ taskId: String(taskId), left: clientX, top: clientY })
-            }
-            return true
-        })
-        return () => chart.detachEvent(eventId)
+        const open = (taskId: string | number, event: Event) => {
+            const { clientX, clientY } = event as MouseEvent
+            event.preventDefault()
+            setTarget({ taskId: String(taskId), left: clientX, top: clientY })
+        }
+        const eventIds = [
+            chart.attachEvent('onTaskClick', (taskId, event) => {
+                if (event) {
+                    open(taskId, event)
+                }
+                return true
+            }),
+            chart.attachEvent('onContextMenu', (taskId, _linkId, event) => {
+                if (taskId) {
+                    open(taskId, event)
+                }
+                return true
+            }),
+        ]
+        return () => eventIds.forEach(eventId => chart.detachEvent(eventId))
     }, [chart])
 
     const record = target && gantt.tasks.getRecord(target.taskId)

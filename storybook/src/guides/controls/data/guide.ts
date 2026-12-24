@@ -1,0 +1,121 @@
+import type { IGuideDefinition } from '../../guide'
+
+export const guide: IGuideDefinition = {
+    group: 'Controls',
+    title: 'Data',
+    lead: 'One data provider holds your records, and every control reads, edits and saves through it.',
+    iconName: 'Database',
+    imports: "import { DataProvider, MemoryDataProvider, FetchXmlDataProvider } from '@talxis/frontend/data'",
+    knowledge: ['data', 'records', 'dataset-control'],
+    usedIn: ['Store openings', 'Service visits', 'Customer orders'],
+    sections: [
+        {
+            title: 'One list, every control',
+            text: 'A grid, a map and a counter share one provider, so a change in one shows in all.',
+            example: 'one-list',
+            demo: {
+                steps: [
+                    { say: 'Petr calls: Fabrikam is finished. The office sets the visit to Done.', do: 'doubleClick', target: 'cell:Fabrikam/status', pause: 400 },
+                    { say: 'Petr calls: Fabrikam is finished. The office sets the visit to Done.', do: 'type', text: 'Done', pause: 400 },
+                    { say: 'Petr calls: Fabrikam is finished. The office sets the visit to Done.', do: 'press', text: 'Enter', pause: 900 },
+                    { say: 'Its pin turns green, and the bar moves on to 2 of 7.', do: 'show', target: 'text:2 of 7 visits done', pause: 2000 },
+                    { say: 'Jana works from the map. She opens Northwind and marks it as done.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 1200 },
+                    { say: 'Jana works from the map. She opens Northwind and marks it as done.', do: 'click', target: 'text:Mark as done', pause: 1200 },
+                    { say: 'The list in the office has it at once: 3 of 7.', do: 'show', target: 'cell:Northwind/status', pause: 2200 },
+                    { say: 'The list in the office has it at once: 3 of 7.', do: 'click', target: '.leaflet-marker-pane > .leaflet-marker-icon:nth-child(3)', pause: 900 },
+                ],
+            },
+            suggestions: ['Show how many visits each technician still has', 'Turn the bar green when every visit is done'],
+        },
+        {
+            title: 'Your own API behind it',
+            text: 'Extend `DataProvider` with your requests, and paging, sorting, search and saving use them.',
+            example: 'your-api',
+            demo: {
+                highlights: [{ target: 'text:Requests to your API', label: 'What your server sees' }],
+                steps: [
+                    { say: '240 orders stay on the server. Page 2 is one small request.', do: 'click', target: 'button[aria-label="Next"]', pause: 1600 },
+                    { say: 'Which orders are the biggest? Sorting is a request too.', do: 'click', target: 'header:amount', pause: 600 },
+                    { say: 'Which orders are the biggest? Sorting is a request too.', do: 'click', target: 'text:Sort larger to smaller', pause: 1600 },
+                    { say: 'So is a search.', do: 'click', target: 'input[placeholder^="Search"]', pause: 200 },
+                    { say: 'So is a search.', do: 'type', text: 'Fabrikam', pause: 200 },
+                    { say: 'So is a search.', do: 'press', text: 'Enter', pause: 1600 },
+                    { say: 'Fabrikam gets a better price. Your server is sent only the amount.', do: 'doubleClick', target: 'cell:SO-1059/amount', pause: 400 },
+                    { say: 'Fabrikam gets a better price. Your server is sent only the amount.', do: 'type', text: '4500', pause: 400 },
+                    { say: 'Fabrikam gets a better price. Your server is sent only the amount.', do: 'press', text: 'Enter', pause: 700 },
+                    { say: 'Fabrikam gets a better price. Your server is sent only the amount.', do: 'show', target: 'text:PATCH', pause: 2200 },
+                ],
+            },
+            suggestions: ['Send the filters of the column menus to the server too', 'Show how long each request took'],
+        },
+        {
+            title: 'Review before saving',
+            text: 'The provider knows every unsaved change, so users can check them all and save at once.',
+            example: 'review',
+            demo: {
+                steps: [
+                    { say: 'New prices are in. The desk lamp goes up to $45.', do: 'doubleClick', target: 'cell:Desk lamp/price', pause: 300 },
+                    { say: 'New prices are in. The desk lamp goes up to $45.', do: 'type', text: '45', pause: 300 },
+                    { say: 'New prices are in. The desk lamp goes up to $45.', do: 'press', text: 'Enter', pause: 900 },
+                    { say: 'The office chair is on sale for $99.', do: 'doubleClick', target: 'cell:Office chair/price', pause: 300 },
+                    { say: 'The office chair is on sale for $99.', do: 'type', text: '99', pause: 300 },
+                    { say: 'The office chair is on sale for $99.', do: 'press', text: 'Enter', pause: 900 },
+                    { say: 'Both wait beside the list, the old price next to the new. Save them.', do: 'click', target: 'text:Save all', pause: 1500 },
+                    { say: 'The lamp is saved. The chair is refused: $99 is under its cost.', do: 'show', target: 'text:Refused', pause: 2600 },
+                    { say: 'Make it $119 and save again.', do: 'doubleClick', target: 'cell:Office chair/price', pause: 300 },
+                    { say: 'Make it $119 and save again.', do: 'type', text: '119', pause: 300 },
+                    { say: 'Make it $119 and save again.', do: 'press', text: 'Enter', pause: 600 },
+                    { say: 'Make it $119 and save again.', do: 'click', target: 'text:Save all', pause: 1200 },
+                    { say: 'Every price is on the server.', do: 'show', target: 'text:No unsaved changes', pause: 1800 },
+                ],
+            },
+            suggestions: ['Show by how many percent each price changes', 'Let the user untick a change before saving'],
+        },
+        {
+            title: 'Rules every control obeys',
+            text: 'Set sums and checks on the record once, and a list and a card of your own both follow them.',
+            example: 'rules',
+            demo: {
+                steps: [
+                    { say: 'Fabrikam wants half price. Type 50% in the list.', do: 'doubleClick', target: 'cell:Fabrikam/discount', pause: 300 },
+                    { say: 'Fabrikam wants half price. Type 50% in the list.', do: 'type', text: '50', pause: 300 },
+                    { say: 'Fabrikam wants half price. Type 50% in the list.', do: 'press', text: 'Enter', pause: 700 },
+                    { say: 'Too much: the list and the card both refuse it.', do: 'show', target: 'text:No quote goes over 40%.', pause: 2200 },
+                    { say: 'Then 25%, this time on the slider. The total follows in both.', do: 'click', target: '.ms-Slider-slideBox', pause: 2400 },
+                    { say: 'Over 15% needs a reason. Give it in the list.', do: 'doubleClick', target: 'cell:Fabrikam/reason', pause: 400 },
+                    { say: 'Over 15% needs a reason. Give it in the list.', do: 'type', text: 'Pays a year ahead', pause: 300 },
+                    { say: 'Over 15% needs a reason. Give it in the list.', do: 'press', text: 'Enter', pause: 700 },
+                    { say: 'The quote is ready to send.', do: 'show', target: 'text:Ready to send.', pause: 2000 },
+                ],
+            },
+            suggestions: ['Lock the discount once the quote is accepted', 'Add a column with the margin'],
+        },
+        {
+            title: 'Totals for a dashboard',
+            text: 'The provider groups and adds up records for any chart or tile, with no grid needed.',
+            example: 'dashboard',
+            demo: {
+                steps: [
+                    { say: '60 deals added up by region. Who sold them? Group by salesperson.', do: 'click', target: 'text:Salesperson', pause: 1800 },
+                    { say: 'What is behind the longest bar? Click it.', do: 'click', target: 'button[type=button]:first-child', pause: 2200 },
+                    { say: 'The same deals by product, added up again.', do: 'click', target: 'text:Product', pause: 2200 },
+                ],
+            },
+            suggestions: ['Show the number of deals beside each total', 'Show the average deal in place of the total'],
+        },
+        {
+            title: 'Live updates from your server',
+            text: 'Your server pushes a change, `setRawData` hands it to the record, and the screen follows.',
+            example: 'live',
+            demo: {
+                steps: [
+                    { say: 'Four vans, 96 parcels. Switch on the feed to follow them.', do: 'click', target: 'button[role=switch]', pause: 2600 },
+                    { say: 'Every message moves a pin, with no reload. Lena is stuck: her pin is red.', do: 'show', target: 'text:Lena Fischer', pause: 3000 },
+                    { say: 'Anna has arrived, and the parcels go down as she unloads.', do: 'show', target: 'text:parcels to deliver', pause: 2600 },
+                    { say: 'Switch the feed off, and everything stays where it was.', do: 'click', target: 'button[role=switch]', pause: 1400 },
+                ],
+            },
+            suggestions: ['Show the time of the last message under each driver', 'Put the driver with the most parcels first'],
+        },
+    ],
+}

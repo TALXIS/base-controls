@@ -1,30 +1,31 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { Grid, createRowSelectionModule, DatasetControl, IGrid, useDataProviderEvents } from '@talxis/frontend'
-import { createDealsProvider } from './deals'
+import { Grid, createRowSelectionModule, DatasetControl, IGrid, useDataProviderEvents, usePcfContext } from '@talxis/frontend'
+import { createClaimsProvider } from './claims'
 
-const CLOSED_STAGES = [4, 5]
+//a yes or no column holds '1' or '0'
+const YES = '1'
 
-const onSetup = (grid: IGrid) => {
-    grid.modules.observe('rowSelection', rowSelection => rowSelection.hooks.selectRecords.add((selection, { provider }) => {
-        const records = provider.getRecordsMap()
-        selection.recordIds = selection.recordIds.filter(id => !CLOSED_STAGES.includes(Number(records[id]?.getValue('stage'))))
-    }))
-}
+const onSetup = (grid: IGrid) => grid.modules.observe('rowSelection', rowSelection => rowSelection.hooks.selectRecords.add((selection, { provider }) => {
+    const claims = provider.getRecordsMap()
+    selection.recordIds = selection.recordIds.filter(id => claims[id]?.getValue('receipt') === YES)
+}))
 
-const PickedDeals = () => {
+const PickedClaims = () => {
+    const { formatting } = usePcfContext()
     const provider = useDataProviderEvents(['onRecordsSelected'])
-    const count = provider.getSelectedRecordIds().length
-    return <Text>{count === 1 ? '1 open deal picked' : `${count} open deals picked`}</Text>
+    const claims = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id])
+    const amount = claims.reduce((sum, claim) => sum + Number(claim.getValue('amount')), 0)
+    return <Text>{claims.length === 1 ? '1 claim' : `${claims.length} claims`} to pay, {formatting.formatCurrency(amount, 2)}</Text>
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDealsProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createClaimsProvider() })}>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>
     <DatasetControl.Footer>
         <DatasetControl.Footer.Start>
-            <PickedDeals />
+            <PickedClaims />
         </DatasetControl.Footer.Start>
     </DatasetControl.Footer>
 </DatasetControl.Root>

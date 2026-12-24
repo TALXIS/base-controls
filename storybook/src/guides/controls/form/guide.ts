@@ -6,27 +6,26 @@ export const guide: IGuideDefinition = {
     lead: 'Edits one record: the right input per field, layout, checks, unsaved changes and saving.',
     iconName: 'Questionnaire',
     imports: "import { Form, createMemoryRecord } from '@talxis/frontend'",
-    knowledge: ['form', 'setup'],
-    usedIn: ['Account form', 'Store openings'],
+    knowledge: ['form', 'app'],
+    usedIn: ['Customer orders', 'Store openings'],
     sections: [
         {
             title: 'A record you can edit',
-            text: 'Hand it a record and every field gets the input its type needs.',
+            text: 'Nine columns, nine right inputs: money, a date, a choice, a switch. You only name them.',
             example: 'basics',
             demo: {
                 steps: [
-                    { say: 'Contoso is growing. Raise its credit limit to 55,000.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
-                    { say: 'Contoso is growing. Raise its credit limit to 55,000.', do: 'type', text: '55000', pause: 300 },
-                    { say: 'Leave the field: it shows as money, and your handler hears the change.', do: 'click', target: '[data-id="cell-phone"] input', pause: 1000 },
-                    { say: 'Leave the field: it shows as money, and your handler hears the change.', do: 'show', target: 'text:Last changed field: creditlimit', pause: 1200 },
-                    { say: 'The ribbon marks the record as changed.', do: 'show', target: 'text:Unsaved changes', pause: 1300 },
-                    { say: 'Now a slip: words where a number belongs.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
-                    { say: 'Now a slip: words where a number belongs.', do: 'type', text: 'a lot', pause: 300 },
-                    { say: 'Save checks every field first, and this one is not a number.', do: 'click', target: 'text:Save', pause: 2400 },
+                    { say: 'Contoso doubled its orders. Raise its credit limit to 55,000…', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
+                    { say: 'Contoso doubled its orders. Raise its credit limit to 55,000…', do: 'type', text: '55000', pause: 300 },
+                    { say: '…and leave the field: the number turns into money.', do: 'click', target: '[data-id="cell-phone"] input', pause: 300 },
+                    { say: '…and leave the field: the number turns into money.', do: 'show', target: '[data-id="cell-creditlimit"] input', pause: 1600 },
+                    { say: 'That makes it a key customer.', do: 'click', target: '[role=switch]', pause: 1200 },
+                    { say: 'The ribbon tells you two changes wait to be saved.', do: 'show', target: 'text:Unsaved changes', pause: 1600 },
+                    { say: 'Save, and the record has them.', do: 'click', target: 'text:Save', pause: 2000 },
                 ],
             },
             suggestions: [
-                'Add a website field to the form',
+                'Add an email field to the form',
                 'Show the form\'s current values as JSON under it',
             ],
         },
@@ -71,27 +70,6 @@ export const guide: IGuideDefinition = {
             suggestions: [
                 'Make the postal code required',
                 'Only accept email addresses at contoso.example',
-            ],
-        },
-        {
-            title: 'A save the server refuses',
-            text: 'The form saves through your API, and what your server refuses comes back as a message.',
-            example: 'saving',
-            demo: {
-                steps: [
-                    { say: 'Northwind asks for a 60,000 credit limit.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
-                    { say: 'Northwind asks for a 60,000 credit limit.', do: 'type', text: '60000', pause: 300 },
-                    { say: 'Save. The form waits for your server…', do: 'click', target: 'text:Save', pause: 1200 },
-                    { say: '…which refuses. The message names the field and says why.', do: 'show', target: '.ms-MessageBar', pause: 2200 },
-                    { say: 'Settle for 50,000, the most you can give without finance.', do: 'click', target: '[data-id="cell-creditlimit"] input', pause: 200 },
-                    { say: 'Settle for 50,000, the most you can give without finance.', do: 'type', text: '50000', pause: 300 },
-                    { say: 'Save again.', do: 'click', target: 'text:Save', pause: 1400 },
-                    { say: 'Saved, with no unsaved changes left.', do: 'show', target: 'text:Last save: saved', pause: 1800 },
-                ],
-            },
-            suggestions: [
-                'Save on its own after each change',
-                'Show a success message after every save',
             ],
         },
         {

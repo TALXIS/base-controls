@@ -13,7 +13,7 @@ const getView = async (viewId: string, provider: IDataProvider): Promise<IDatase
     if (viewId === 'delayed') {
         provider.setFiltering({ filterOperator: Type.And.Value, conditions: [{ attributeName: 'status', conditionOperator: Operators.Equal.Value, value: String(DELAYED) }] })
     }
-    return { columns: [{ name: 'reference' }, { name: 'customer' }, { name: 'destination' }, { name: 'status' }, { name: 'due' }] }
+    return { columns: [{ name: 'reference' }, { name: 'customer' }, { name: 'status' }, { name: 'destination' }, { name: 'due' }] }
 }
 
 const GridExample = () => {

@@ -1,16 +1,10 @@
 import type { MemoryDataProvider } from '@talxis/frontend/data'
 import { createDealsProvider } from './deals'
-import { createLaunchPlanProvider } from './launchPlan'
-import { createTicketsProvider } from './tickets'
 
 export * from './deals'
-export * from './launchPlan'
-export * from './tickets'
 
 const DATASETS = {
     deals: createDealsProvider,
-    tickets: createTicketsProvider,
-    launchPlan: createLaunchPlanProvider,
 }
 
 /** The datasets the live examples are handed. */

@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { DateTimeBehavior } from '@talxis/frontend/data'
 import type { IColumn, IMemoryProviderEntityMetadata, IRawRecord } from '@talxis/frontend/data'
 
 //the plan started last Monday
@@ -15,17 +16,20 @@ export const TASK_ROWS: IRawRecord[] = [
     { taskid: 'agencies', subject: 'Call the agencies', parentid: parent('cast'), stackrank: '0|100000:', statecode: 0, owner: 'Ana Lima', start: day(7), due: day(8), done: 60 },
     { taskid: 'fittings', subject: 'Run the fittings', parentid: parent('cast'), stackrank: '0|200000:', statecode: 0, owner: 'Ana Lima', start: day(9), due: day(11), done: 0 },
     { taskid: 'shoot', subject: 'Shoot and edit', parentid: null, stackrank: '0|300000:', statecode: 0, owner: 'Jonas Weber', start: day(14), due: day(25), done: 0 },
-    { taskid: 'photos', subject: 'Shoot the spring range', parentid: parent('shoot'), stackrank: '0|100000:', statecode: 0, owner: 'Jonas Weber', start: day(14), due: day(16), done: 0 },
-    { taskid: 'retouch', subject: 'Retouch the photos', parentid: parent('shoot'), stackrank: '0|200000:', statecode: 0, owner: 'Mia Rossi', start: day(17), due: day(23), done: 0 },
+    { taskid: 'photos', subject: 'Take the photos', parentid: parent('shoot'), stackrank: '0|100000:', statecode: 0, owner: 'Jonas Weber', start: day(14), due: day(16), done: 0 },
+    { taskid: 'retouch', subject: 'Retouch them', parentid: parent('shoot'), stackrank: '0|200000:', statecode: 0, owner: 'Mia Rossi', start: day(17), due: day(23), done: 0 },
     { taskid: 'print', subject: 'Send to print', parentid: parent('shoot'), stackrank: '0|300000:', statecode: 0, owner: 'Mia Rossi', start: null, due: day(25), done: 0 },
 ]
 
+//without it a date shows as the day before west of Greenwich
+const DATE_ONLY = { Behavior: DateTimeBehavior.DateOnly }
+
 export const TASK_COLUMNS: IColumn[] = [
-    { name: 'subject', displayName: 'Task', dataType: 'SingleLine.Text', isPrimary: true, visualSizeFactor: 260 },
-    { name: 'owner', displayName: 'Photographer', dataType: 'SingleLine.Text', visualSizeFactor: 130 },
-    { name: 'start', displayName: 'Start', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 120 },
-    { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 120 },
-    { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 130, metadata: { MinValue: 0, MaxValue: 100 } },
+    { name: 'subject', displayName: 'Task', dataType: 'SingleLine.Text', isPrimary: true, visualSizeFactor: 190 },
+    { name: 'done', displayName: '% done', dataType: 'Whole.None', visualSizeFactor: 110, metadata: { MinValue: 0, MaxValue: 100 } },
+    { name: 'owner', displayName: 'Owner', dataType: 'SingleLine.Text', visualSizeFactor: 120 },
+    { name: 'start', displayName: 'Start', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 100, metadata: DATE_ONLY },
+    { name: 'due', displayName: 'Due', dataType: 'DateAndTime.DateOnly', visualSizeFactor: 100, metadata: DATE_ONLY },
     { name: 'taskid', displayName: 'ID', dataType: 'SingleLine.Text', isHidden: true },
     { name: 'parentid', displayName: 'Parent', dataType: 'Lookup.Simple', isHidden: true },
     { name: 'stackrank', displayName: 'Rank', dataType: 'SingleLine.Text', isHidden: true },

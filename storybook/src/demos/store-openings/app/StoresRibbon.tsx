@@ -1,4 +1,5 @@
-import { DatasetControl, IRibbonCommand, useDataProvider, useDatasetControl } from '@talxis/frontend'
+import { DatasetControl, useDataProvider, useDatasetControl } from '@talxis/frontend'
+import type { IRibbonCommand } from '@talxis/frontend'
 import { OPEN } from './stores'
 
 //DatasetControl.Ribbon calls onLoad again on every selection

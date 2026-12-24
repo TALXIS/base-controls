@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { createMemoryRecord } from '@talxis/frontend'
-import { DataTypes } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior } from '@talxis/frontend/data'
 
 const PAYMENT_TERMS = [
     { Value: 1, Label: 'Net 15', Color: '#107c10' },
@@ -14,7 +14,7 @@ export const invoice = createMemoryRecord({
         { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText },
         { name: 'amount', displayName: 'Amount', dataType: DataTypes.Currency },
         { name: 'paymentterms', displayName: 'Payment terms', dataType: DataTypes.OptionSet, metadata: { OptionSet: PAYMENT_TERMS } },
-        { name: 'duedate', displayName: 'Due', dataType: DataTypes.DateAndTimeDateOnly },
+        { name: 'duedate', displayName: 'Due', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly } },
     ],
     data: {
         invoiceid: 'e2c4a9f1-6b3d-4a87-9f05-1d8b7c3e2a64',

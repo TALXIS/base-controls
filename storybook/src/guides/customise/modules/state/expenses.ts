@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { IDatasetControlStore } from '@talxis/frontend'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const CATEGORIES = [
     { Value: 1, Label: 'Travel', Color: '#0078d4' },
@@ -10,11 +10,11 @@ const CATEGORIES = [
 ]
 
 const COLUMNS: IColumn[] = [
-    { name: 'expense', displayName: 'Expense', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 220 },
+    { name: 'expense', displayName: 'Expense', dataType: DataTypes.SingleLineText, visualSizeFactor: 220 },
     { name: 'employee', displayName: 'Employee', dataType: DataTypes.SingleLineText, visualSizeFactor: 140 },
     { name: 'category', displayName: 'Category', dataType: DataTypes.OptionSet, metadata: { OptionSet: CATEGORIES }, visualSizeFactor: 110 },
-    { name: 'date', displayName: 'Date', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 110 },
     { name: 'amount', displayName: 'Amount', dataType: DataTypes.Currency, visualSizeFactor: 110 },
+    { name: 'date', displayName: 'Date', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly }, visualSizeFactor: 110 },
 ]
 
 const daysAgo = (days: number) => dayjs().startOf('day').subtract(days, 'day').format('YYYY-MM-DD')

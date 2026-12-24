@@ -1,13 +1,14 @@
 import React from 'react'
-import { Grid, DatasetControl, IGrid, Panel } from '@talxis/frontend'
+import { DatasetControl, Field, Grid, IGrid, Panel } from '@talxis/frontend'
 import { IRecord } from '@talxis/frontend/data'
-import { Icon, Persona, PersonaSize, Stack, Text } from '@fluentui/react'
+import { DefaultButton, PrimaryButton, Stack } from '@fluentui/react'
 import { loadEmployees } from './employees'
 
-const CONTACTS = [
-    { columnName: 'email', iconName: 'Mail' },
-    { columnName: 'phone', iconName: 'Phone' },
-    { columnName: 'office', iconName: 'CityNext' },
+const DETAILS = [
+    { columnName: 'jobtitle', label: 'Job title', iconName: 'Work' },
+    { columnName: 'department', label: 'Department', iconName: 'Group' },
+    { columnName: 'office', label: 'Office', iconName: 'CityNext' },
+    { columnName: 'phone', label: 'Phone', iconName: 'Phone' },
 ]
 
 const GridExample = () => {
@@ -22,23 +23,21 @@ const GridExample = () => {
     }
 
     return <>
-        <DatasetControl.Root onLoad={loadEmployees} height='260px'>
+        <DatasetControl.Root onLoad={loadEmployees} height='270px'>
             <DatasetControl.Body>
                 <Grid.ClientSide onSetup={onSetup} enableOptionSetColors />
             </DatasetControl.Body>
         </DatasetControl.Root>
-        <Panel isOpen={!!employee} headerText='Employee' isLightDismiss onDismiss={() => setEmployee(undefined)}>
-            {employee && <Stack tokens={{ childrenGap: 24 }}>
-                <Persona
-                    size={PersonaSize.size72}
-                    text={employee.getFormattedValue('fullname') ?? undefined}
-                    secondaryText={employee.getFormattedValue('jobtitle') ?? undefined}
-                    tertiaryText={employee.getFormattedValue('department') ?? undefined} />
-                <Stack tokens={{ childrenGap: 12 }}>
-                    {CONTACTS.map(contact => <Stack key={contact.columnName} horizontal verticalAlign='center' tokens={{ childrenGap: 12 }}>
-                        <Icon iconName={contact.iconName} />
-                        <Text>{employee.getFormattedValue(contact.columnName)}</Text>
-                    </Stack>)}
+        <Panel isOpen={!!employee} headerText={employee?.getFormattedValue('fullname') ?? ''} isLightDismiss onDismiss={() => setEmployee(undefined)}>
+            {employee && <Stack tokens={{ childrenGap: 24, padding: '16px 0' }}>
+                <Field.List>
+                    {DETAILS.map(({ columnName, label, iconName }) => <Field.Value key={columnName} label={label} iconName={iconName}>
+                        {employee.getFormattedValue(columnName)}
+                    </Field.Value>)}
+                </Field.List>
+                <Stack horizontal tokens={{ childrenGap: 8 }}>
+                    <PrimaryButton text='Call' iconProps={{ iconName: 'Phone' }} href={`tel:${employee.getValue('phone')}`} />
+                    <DefaultButton text='Send email' iconProps={{ iconName: 'Mail' }} href={`mailto:${employee.getValue('email')}`} />
                 </Stack>
             </Stack>}
         </Panel>

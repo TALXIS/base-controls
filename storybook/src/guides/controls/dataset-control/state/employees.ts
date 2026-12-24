@@ -1,7 +1,7 @@
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 export const EMPLOYEE_COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Name', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 170 },
+    { name: 'name', displayName: 'Name', dataType: DataTypes.SingleLineText, visualSizeFactor: 170 },
     { name: 'role', displayName: 'Role', dataType: DataTypes.SingleLineText, visualSizeFactor: 190 },
     { name: 'department', displayName: 'Department', dataType: DataTypes.OptionSet, visualSizeFactor: 130, metadata: { OptionSet: [
         { Value: 1, Label: 'Sales', Color: '#0078d4' },

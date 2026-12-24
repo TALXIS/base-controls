@@ -4,13 +4,19 @@ import { createSalesProvider } from './sales'
 
 const onSetup = (grid: IGrid) => {
     grid.columns.hooks.definitions.add(columnDefs => {
-        columnDefs.find(colDef => colDef.colId === 'store')!.pinned = 'left'
-        columnDefs.find(colDef => colDef.colId === 'total')!.pinned = 'right'
+        for (const columnDef of columnDefs) {
+            if (columnDef.colId === 'store') {
+                columnDef.pinned = 'left'
+            }
+            if (columnDef.colId === 'target') {
+                columnDef.pinned = 'right'
+            }
+        }
     })
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createSalesProvider() })}>
+const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createSalesProvider() })} height='380px'>
     <DatasetControl.Body>
-        <Grid.ClientSide onSetup={onSetup} />
+        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} />
     </DatasetControl.Body>
 </DatasetControl.Root>

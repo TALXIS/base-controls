@@ -1,4 +1,9 @@
-import { createMemoryCustomColumnsModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryTaskChecklistModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskEditingModule, DatasetControl, ICustomColumnRow, ICustomColumnValuesRow, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule, IGantt, IMemoryMarker, createTaskDrawingModule, createTaskSelectionModule, createTaskTooltipModule, TaskGantt } from '@talxis/frontend'
+import {
+    createBarDraggingModule, createLibraryModule, createLinksModule, createMemoryCustomColumnsModule, createMemoryDependenciesModule, createMemoryLookupManyModule, createMemoryMarkersModule, createMemoryNonWorkingDaysModule,
+    createMemoryTaskChecklistModule, createMemoryTemplatesModule, createRowSelectionModule, createTaskDraggingModule, createTaskDrawingModule, createTaskEditingModule, createTaskSelectionModule, createTaskTooltipModule,
+    DatasetControl, MemoryTable, MemoryTaskStore, TaskGantt, TaskGrid, useCompact,
+} from '@talxis/frontend'
+import type { ICustomColumnRow, ICustomColumnValuesRow, IGantt, IMemoryMarker, IMemoryTemplate, ITaskGridLoadResult, ITaskRuntime } from '@talxis/frontend'
 import type { IRecord } from '@talxis/frontend/data'
 import dayjs from 'dayjs'
 import React from 'react'
@@ -19,6 +24,7 @@ const toMarkers = (openingDay: string): IMemoryMarker[] => openingDay ? [{ id: '
 
 //the store's own TaskGrid.DatasetControl, with a Gantt beside its task grid
 export const OpeningPlan = (props: IOpeningPlanProps) => {
+    const isCompact = useCompact()
     const tasks = PLANS[props.store.getRecordId()]
     const openingDay = props.openingDate ? dayjs(props.openingDate).format('YYYY-MM-DD') : ''
     const [gantt, setGantt] = React.useState<IGantt>()
@@ -82,7 +88,7 @@ export const OpeningPlan = (props: IOpeningPlanProps) => {
             </DatasetControl.Header.End>
         </DatasetControl.Header>
         <DatasetControl.Body>
-            <TaskGantt.Split defaultGanttSize={75}>
+            <TaskGantt.Split defaultGanttSize={isCompact ? 0 : 62}>
                 <TaskGrid.Root defaultExpandedLevel={0} modules={[createRowSelectionModule({ mode: 'multiple' }), createTaskEditingModule()]} />
                 <TaskGantt.Root modules={ganttModules} onSetup={setGantt} />
             </TaskGantt.Split>

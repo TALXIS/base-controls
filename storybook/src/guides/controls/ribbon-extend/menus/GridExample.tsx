@@ -1,6 +1,7 @@
 import React from 'react'
+import dayjs from 'dayjs'
 import { Calendar, Icon, Stack, SwatchColorPicker, Text } from '@fluentui/react'
-import { IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, usePcfContext } from '@talxis/frontend'
+import { Card, IRibbonCommand, IRibbonComponents, IUiCommand, Ribbon, usePcfContext } from '@talxis/frontend'
 
 const COLOURS = [
     { id: 'red', label: 'Red', color: '#d13438' },
@@ -17,7 +18,7 @@ const COMMANDS: IRibbonCommand[] = [
 const GridExample = () => {
     const { formatting } = usePcfContext()
     const [colour, setColour] = React.useState(COLOURS[3])
-    const [due, setDue] = React.useState(new Date(2026, 11, 18))
+    const [due, setDue] = React.useState(dayjs().subtract(3, 'day').toDate())
 
     const withMenu = (command: IUiCommand): IUiCommand => {
         switch (command.key) {
@@ -36,6 +37,7 @@ const GridExample = () => {
                     value={due}
                     showGoToToday={false}
                     isMonthPickerVisible={false}
+                    showSixWeeksByDefault
                     onSelectDate={date => {
                         setDue(date)
                         menu.onDismiss()
@@ -51,14 +53,18 @@ const GridExample = () => {
         },
     }
 
-    return <Stack tokens={{ childrenGap: 8 }}>
+    return <Card.Root>
+        <Card.Header>
+            <Card.Header.Start>
+                <Card.Title>Open the store in Leeds</Card.Title>
+            </Card.Header.Start>
+        </Card.Header>
         <Ribbon.Root onLoad={() => COMMANDS} components={components} />
-        <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 12, padding: '0 12px' }}>
-            <Icon iconName='TaskSolid' styles={{ root: { color: colour.color, fontSize: 24 } }} />
-            <Stack>
-                <Text variant='mediumPlus'>Open the store in Leeds</Text>
-                <Text variant='small'>{colour.label} · due {formatting.formatDateLong(due)}</Text>
+        <Card.Body>
+            <Stack horizontal verticalAlign='center' tokens={{ childrenGap: 12 }}>
+                <Icon iconName='TagSolid' title={colour.label} styles={{ root: { color: colour.color, fontSize: 24 } }} />
+                <Text>Due {formatting.formatDateLong(due)}</Text>
             </Stack>
-        </Stack>
-    </Stack>
+        </Card.Body>
+    </Card.Root>
 }

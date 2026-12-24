@@ -10,7 +10,7 @@ export const createItemsProvider = () => new MemoryDataProvider({
     ],
     metadata: { PrimaryIdAttribute: 'itemid', PrimaryNameAttribute: 'name', LogicalName: 'openingitem' },
     columns: [
-        { name: 'name', displayName: 'Item', dataType: DataTypes.SingleLineText, visualSizeFactor: 320 },
+        { name: 'name', displayName: 'Item', dataType: DataTypes.SingleLineText, visualSizeFactor: 240 },
         { name: 'completed', displayName: 'Done', dataType: DataTypes.TwoOptions },
         { name: 'stackrank', displayName: 'Rank', dataType: DataTypes.SingleLineText },
     ],

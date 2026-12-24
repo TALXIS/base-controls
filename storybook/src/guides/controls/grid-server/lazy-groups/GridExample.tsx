@@ -9,7 +9,7 @@ const loadOrders = async (): Promise<IDatasetControlStore> => {
     return { provider }
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={loadOrders}>
+const GridExample = () => <DatasetControl.Root onLoad={loadOrders} height='520px'>
     <DatasetControl.Body>
         <Grid.ServerSide enableOptionSetColors modules={[createGroupingModule(), createAggregationModule()]} />
     </DatasetControl.Body>

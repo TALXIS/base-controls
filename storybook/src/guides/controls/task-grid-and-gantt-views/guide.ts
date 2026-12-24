@@ -7,7 +7,7 @@ export const guide: IGuideDefinition = {
     lead: 'Show tasks as a tree or a sorted list, start work from templates, and hide finished tasks.',
     iconName: 'ViewList',
     imports: "import { TaskGrid, createMemoryTemplatesModule, PATH_COLUMN_NAME } from '@talxis/frontend'",
-    knowledge: ['task-grid', 'dataset-control'],
+    knowledge: ['task-grid', 'task-stores', 'views', 'dataset-control'],
     usedIn: ['Office move plan', 'Store openings'],
     sections: [
         {
@@ -16,7 +16,7 @@ export const guide: IGuideDefinition = {
             example: 'views',
             demo: {
                 steps: [
-                    { say: 'What is due next? This view lists every task by date, with its path.', do: 'show', target: 'cell:Write the last chapter/path__virtual', pause: 2200 },
+                    { say: 'What is due next? This view lists every task by date, and says what it belongs to.', do: 'show', target: 'cell:Last chapter/path__virtual', pause: 2200 },
                     { say: 'The same tasks as a tree are one click away.', do: 'click', target: 'text:By due date', pause: 800 },
                     { say: 'The same tasks as a tree are one click away.', do: 'click', target: 'text:Whole plan', pause: 2000 },
                     { say: 'Search for the print run: the match keeps its parent around it.', do: 'click', target: 'input[placeholder^="Search"]', pause: 300 },
@@ -32,10 +32,10 @@ export const guide: IGuideDefinition = {
             example: 'templates',
             demo: {
                 steps: [
-                    { say: 'The prototype needs testing with shoppers. Open the + on its phase.', do: 'hover', target: 'row:Redesign the checkout', pause: 400 },
-                    { say: 'The prototype needs testing with shoppers. Open the + on its phase.', do: 'click', target: '.ag-row[row-id="redesign"] button[data-id="addChild"]', pause: 900 },
+                    { say: 'The new checkout needs a test with shoppers. Open the + on its row.', do: 'hover', target: 'row:New checkout', pause: 400 },
+                    { say: 'The new checkout needs a test with shoppers. Open the + on its row.', do: 'click', target: '.ag-row[row-id="redesign"] button[data-id="addChild"]', pause: 900 },
                     { say: 'From template lists the plans the team keeps.', do: 'click', target: 'text:From template', pause: 1000 },
-                    { say: 'Pick the usability test: it lands under the redesign.', do: 'click', target: 'text:Run a usability test', pause: 1800 },
+                    { say: 'Pick the usability test: it lands under the new checkout.', do: 'click', target: 'text:Usability test', pause: 1800 },
                     { say: 'Open it: its three steps came with it, owners and all.', do: 'click', target: '[aria-label="Expand one level"], [title="Expand one level"]', pause: 2500 },
                 ],
             },
@@ -47,7 +47,7 @@ export const guide: IGuideDefinition = {
             example: 'finished',
             demo: {
                 steps: [
-                    { say: 'The walls are up and the task is closed: it no longer opens for editing.', do: 'doubleClick', target: 'cell:Raise the walls/owner', pause: 1800 },
+                    { say: 'The walls are up, so that task is closed: a double click no longer edits it.', do: 'doubleClick', target: 'cell:Raise the walls/owner', pause: 1800 },
                     { say: 'Hide the closed tasks to see only the work left.', do: 'click', target: 'text:Settings', pause: 700 },
                     { say: 'Hide the closed tasks to see only the work left.', do: 'click', target: 'text:Hide inactive tasks', pause: 2500 },
                 ],

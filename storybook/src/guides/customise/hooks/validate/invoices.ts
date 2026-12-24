@@ -1,13 +1,13 @@
 import dayjs from 'dayjs'
 import { IDatasetControlStore } from '@talxis/frontend'
-import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 const COLUMNS: IColumn[] = [
-    { name: 'invoice', displayName: 'Invoice', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 110 },
+    { name: 'invoice', displayName: 'Invoice', dataType: DataTypes.SingleLineText, visualSizeFactor: 110 },
     { name: 'customer', displayName: 'Customer', dataType: DataTypes.SingleLineText, visualSizeFactor: 190 },
-    { name: 'issued', displayName: 'Issued', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 110 },
     { name: 'amount', displayName: 'Amount', dataType: DataTypes.Currency, visualSizeFactor: 120 },
     { name: 'discount', displayName: 'Discount (%)', dataType: DataTypes.Decimal, metadata: { Precision: 0 }, visualSizeFactor: 120 },
+    { name: 'issued', displayName: 'Issued', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly }, visualSizeFactor: 110 },
 ]
 
 const daysAgo = (days: number) => dayjs().startOf('day').subtract(days, 'day').format('YYYY-MM-DD')

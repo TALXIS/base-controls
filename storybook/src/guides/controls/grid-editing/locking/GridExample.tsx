@@ -1,9 +1,6 @@
 import React from 'react'
 import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/frontend'
-import { createDealsProvider } from './deals'
-
-const WON = 4
-const LOST = 5
+import { createDealsProvider, LOST, WON } from './deals'
 
 //the editing module loads after onSetup
 const onSetup = (grid: IGrid) => grid.modules.observe('editing', editing => editing.locks.hooks.row.add((result, { record }) => {
@@ -15,6 +12,6 @@ const onSetup = (grid: IGrid) => grid.modules.observe('editing', editing => edit
 
 const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Body>
-        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule()]} />
+        <Grid.ClientSide enableOptionSetColors onSetup={onSetup} modules={[createEditingModule({ enableAutoSave: true })]} />
     </DatasetControl.Body>
 </DatasetControl.Root>

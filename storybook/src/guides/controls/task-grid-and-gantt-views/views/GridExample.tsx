@@ -14,11 +14,11 @@ const getView = async (viewId: string, provider: ITaskDataProvider): Promise<IDa
     if (viewId === 'due') {
         provider.setSorting([{ name: 'due', sortDirection: 0 }])
         return {
-            columns: [{ name: 'subject', visualSizeFactor: 220 }, { name: 'due', visualSizeFactor: 120 }, { name: 'owner', visualSizeFactor: 120 }, { name: PATH_COLUMN_NAME, visualSizeFactor: 200 }],
+            columns: [{ name: 'subject' }, { name: 'due' }, { name: 'done' }, { name: 'owner' }, { name: PATH_COLUMN_NAME, visualSizeFactor: 220 }],
             data: { isFlatList: true },
         }
     }
-    return { columns: [{ name: 'subject', visualSizeFactor: 260 }, { name: 'owner', visualSizeFactor: 130 }, { name: 'start', visualSizeFactor: 120 }, { name: 'due', visualSizeFactor: 120 }, { name: 'done', visualSizeFactor: 130 }] }
+    return { columns: [{ name: 'subject' }, { name: 'done' }, { name: 'owner' }, { name: 'start' }, { name: 'due' }] }
 }
 
 const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({

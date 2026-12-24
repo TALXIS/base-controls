@@ -14,7 +14,7 @@ const loadInvoices = async (): Promise<IDatasetControlStore> => {
     return { provider }
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={loadInvoices}>
+const GridExample = () => <DatasetControl.Root onLoad={loadInvoices} height='390px'>
     <DatasetControl.Body>
         <Grid.ClientSide enableOptionSetColors modules={[createSortingModule(), createFilteringModule()]} />
     </DatasetControl.Body>

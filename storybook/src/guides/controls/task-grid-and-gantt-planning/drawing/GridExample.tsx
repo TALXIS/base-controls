@@ -1,6 +1,5 @@
 import React from 'react'
-import { MessageBar, Stack } from '@fluentui/react'
-import { createRowSelectionModule, createTaskEditingModule, DatasetControl, IDatasetControl, ITaskGridLoadResult, ITaskRuntime, ITaskViewData, MemoryTable, MemoryTaskStore, TaskGrid, createBarDraggingModule, createLibraryModule, createTaskDrawingModule, createTaskSelectionModule, TaskGantt } from '@talxis/frontend'
+import { BreakpointCompactProvider, createBarDraggingModule, createLibraryModule, createRowSelectionModule, createTaskDrawingModule, createTaskEditingModule, createTaskSelectionModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGantt, TaskGrid, useCompact } from '@talxis/frontend'
 import type { IRawRecord } from '@talxis/frontend/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
@@ -14,31 +13,21 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 const gridModules = [createTaskEditingModule(), createRowSelectionModule({ mode: 'multiple' })]
 const ganttModules = [createLibraryModule(), createBarDraggingModule(), createTaskDrawingModule(), createTaskSelectionModule()]
 
-const GridExample = () => {
-    const [selected, setSelected] = React.useState('nothing')
+//on a phone the tasks keep most of the width
+const PlanAndChart = () => <TaskGantt.Split defaultGanttSize={useCompact() ? 30 : 55}>
+    <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
+    <TaskGantt.Root modules={ganttModules} />
+</TaskGantt.Split>
 
-    const onSetup = (control: IDatasetControl<ITaskViewData>) => {
-        control.modules.observe('taskRuntime', taskRuntime => taskRuntime.services.observe('provider', provider =>
-            provider.addEventListener('onRecordsSelected', () => {
-                const subjects = provider.getSelectedRecordIds().map(id => provider.getRecordsMap()[id]?.getValue('subject'))
-                setSelected(subjects.length > 0 ? subjects.join(', ') : 'nothing')
-            })))
-    }
-
-    return <Stack tokens={{ childrenGap: 8 }}>
-        <TaskGrid.DatasetControl onLoad={loadTasks} onSetup={onSetup} enableCreation enableEditing height='560px'>
-            <DatasetControl.Header>
-                <DatasetControl.Header.Start>
-                    <TaskGantt.ZoomSlider />
-                </DatasetControl.Header.Start>
-            </DatasetControl.Header>
-            <DatasetControl.Body>
-                <TaskGantt.Split defaultGanttSize={70}>
-                    <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
-                    <TaskGantt.Root modules={ganttModules} />
-                </TaskGantt.Split>
-            </DatasetControl.Body>
-        </TaskGrid.DatasetControl>
-        <MessageBar>Selected: {selected}</MessageBar>
-    </Stack>
-}
+const GridExample = () => <BreakpointCompactProvider>
+    <TaskGrid.DatasetControl onLoad={loadTasks} enableCreation enableEditing height='520px'>
+        <DatasetControl.Header>
+            <DatasetControl.Header.Start>
+                <TaskGantt.ZoomSlider />
+            </DatasetControl.Header.Start>
+        </DatasetControl.Header>
+        <DatasetControl.Body>
+            <PlanAndChart />
+        </DatasetControl.Body>
+    </TaskGrid.DatasetControl>
+</BreakpointCompactProvider>

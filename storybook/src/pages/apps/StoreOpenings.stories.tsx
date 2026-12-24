@@ -11,5 +11,5 @@ export default meta
 
 export const StoreOpenings: StoryObj = {
     name: 'Store openings',
-    render: () => <DemoPage demo={DEMOS[0]} next={DEMOS[1]} />,
+    render: () => <DemoPage demo={DEMOS[1]} previous={DEMOS[0]} next={DEMOS[2]} />,
 }

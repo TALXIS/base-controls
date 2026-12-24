@@ -1,5 +1,7 @@
-import { ILookupManyColumn, IMemoryLookupManySource, IMemoryLookupManyValues, IMemoryTaskChecklistItem, IMemoryTemplate, ITaskDependency, MemoryTable, IMemoryNonWorkingDay } from '@talxis/frontend'
-import { DataTypes, IColumn, IRawRecord } from '@talxis/frontend/data'
+import { MemoryTable } from '@talxis/frontend'
+import type { ILookupManyColumn, IMemoryLookupManySource, IMemoryLookupManyValues, IMemoryNonWorkingDay, IMemoryTaskChecklistItem, IMemoryTemplate, ITaskDependency } from '@talxis/frontend'
+import { DataTypes, DateTimeBehavior } from '@talxis/frontend/data'
+import type { IColumn, IRawRecord } from '@talxis/frontend/data'
 import dayjs from 'dayjs'
 import type { Dayjs } from 'dayjs'
 import { STORES } from './stores'
@@ -11,8 +13,8 @@ export const PLAN_FIELD_MAPPING = { parentId: 'parentid', subject: 'subject', st
 export const TASK_COLUMNS: IColumn[] = [
     { name: 'subject', displayName: 'Task', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 250 },
     { name: 'percentcomplete', displayName: 'Progress', dataType: DataTypes.WholeNone, visualSizeFactor: 100 },
-    { name: 'start', displayName: 'Start', dataType: DataTypes.DateAndTimeDateOnly, isHidden: true },
-    { name: 'end', displayName: 'End', dataType: DataTypes.DateAndTimeDateOnly, isHidden: true },
+    { name: 'start', displayName: 'Start', dataType: DataTypes.DateAndTimeDateOnly, isHidden: true, metadata: { Behavior: DateTimeBehavior.DateOnly } },
+    { name: 'end', displayName: 'End', dataType: DataTypes.DateAndTimeDateOnly, isHidden: true, metadata: { Behavior: DateTimeBehavior.DateOnly } },
     { name: 'taskid', displayName: 'ID', dataType: DataTypes.SingleLineText, isHidden: true },
     { name: 'parentid', displayName: 'Parent', dataType: DataTypes.LookupSimple, isHidden: true },
     { name: 'stackrank', displayName: 'Rank', dataType: DataTypes.SingleLineText, isHidden: true },
@@ -39,7 +41,7 @@ const TAGS = [
 ]
 
 //the head office team, and every store's manager
-const PEOPLE = ['Sofia Berg', 'Lukas Weber', 'Amélie Laurent', 'Jonas Peeters', 'Hana Kovač', ...STORES.map(store => store.manager)].map(name => ({ personid: name, name }))
+const PEOPLE = ['Nina Berg', 'Paul Weber', 'Amélie Laurent', 'Jonas Peeters', 'Hana Kovač', ...STORES.map(store => store.manager)].map(name => ({ personid: name, name }))
 
 //what the Assigned to and Tags pickers offer, by entity
 export const LOOKUP_MANY_SOURCES: { [entityName: string]: IMemoryLookupManySource } = {
@@ -82,15 +84,15 @@ interface IStep {
 
 //the standard opening, in weeks before the opening day, negative for weeks after it
 const STEPS: IStep[] = [
-    { key: 'lease', subject: 'Sign the lease', weeks: [30, 27], people: ['Sofia Berg'], tags: ['legal'] },
-    { key: 'permits', subject: 'Get the permits', weeks: [26, 20], people: ['Sofia Berg', 'manager'], tags: ['legal'], after: 'lease', checklist: ['Building permit', 'Food hygiene licence', 'Signage permit'] },
-    { key: 'fitout', subject: 'Fit out the store', weeks: [19, 3], people: ['Lukas Weber'], tags: ['construction'] },
+    { key: 'lease', subject: 'Sign the lease', weeks: [30, 27], people: ['Nina Berg'], tags: ['legal'] },
+    { key: 'permits', subject: 'Get the permits', weeks: [26, 20], people: ['Nina Berg', 'manager'], tags: ['legal'], after: 'lease', checklist: ['Building permit', 'Food hygiene licence', 'Signage permit'] },
+    { key: 'fitout', subject: 'Fit out the store', weeks: [19, 3], people: ['Paul Weber'], tags: ['construction'] },
     { key: 'design', parent: 'fitout', subject: 'Design the interior', weeks: [19, 16], people: ['Amélie Laurent'], tags: ['design'], after: 'permits' },
-    { key: 'counter', parent: 'fitout', subject: 'Build the counter and seating', weeks: [15, 8], people: ['Lukas Weber'], tags: ['construction'], after: 'design' },
-    { key: 'machines', parent: 'fitout', subject: 'Install the coffee machines', weeks: [7, 3], people: ['Lukas Weber'], tags: ['equipment', 'construction'], after: 'counter', checklist: ['Espresso machines', 'Grinders', 'Water filters'] },
+    { key: 'counter', parent: 'fitout', subject: 'Build the counter', weeks: [15, 8], people: ['Paul Weber'], tags: ['construction'], after: 'design' },
+    { key: 'machines', parent: 'fitout', subject: 'Fit the coffee machines', weeks: [7, 3], people: ['Paul Weber'], tags: ['equipment', 'construction'], after: 'counter', checklist: ['Espresso machines', 'Grinders', 'Water filters'] },
     { key: 'team', subject: 'Hire and train the team', weeks: [10, 1], people: ['manager', 'Hana Kovač'], tags: ['hiring'], checklist: ['Post the jobs', 'Interview the candidates', 'Barista training'] },
     { key: 'launch', subject: 'Plan the opening day', weeks: [6, 0], people: ['manager', 'Jonas Peeters'], tags: ['marketing'], checklist: ['Send the invitations', 'Brief the local press', 'Opening offer'] },
-    { key: 'review', subject: 'Review the first month', weeks: [-1, -5], people: ['manager', 'Sofia Berg'], tags: ['operations'], after: 'launch', checklist: ['Sales against the forecast', 'Customer feedback', 'Staff rota'] },
+    { key: 'review', subject: 'Review the first month', weeks: [-1, -5], people: ['manager', 'Nina Berg'], tags: ['operations'], after: 'launch', checklist: ['Sales against the forecast', 'Customer feedback', 'Staff rota'] },
 ]
 
 //From template adds these steps, without dates, under a task named after it

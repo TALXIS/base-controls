@@ -1,6 +1,6 @@
 import React from 'react'
 import dayjs from 'dayjs'
-import { createTaskEditingModule, DatasetControl, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGrid, createLibraryModule, createTaskTooltipModule, IGantt, TaskGantt } from '@talxis/frontend'
+import { BreakpointCompactProvider, createBarDraggingModule, createLibraryModule, createTaskEditingModule, DatasetControl, IGantt, ITaskGridLoadResult, ITaskRuntime, MemoryTable, MemoryTaskStore, TaskGantt, TaskGrid, useCompact } from '@talxis/frontend'
 import type { IRawRecord } from '@talxis/frontend/data'
 import { TASK_COLUMNS, TASK_METADATA, TASK_ROWS } from './tasks'
 
@@ -12,7 +12,7 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
 })
 
 const gridModules = [createTaskEditingModule()]
-const ganttModules = [createLibraryModule(), createTaskTooltipModule()]
+const ganttModules = [createLibraryModule(), createBarDraggingModule()]
 
 const colourBars = (gantt: IGantt) => {
     gantt.tasks.hooks.task.add((task, { record }) => {
@@ -22,11 +22,16 @@ const colourBars = (gantt: IGantt) => {
     })
 }
 
-const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='480px'>
-    <DatasetControl.Body>
-        <TaskGantt.Split defaultGanttSize={70}>
-            <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
-            <TaskGantt.Root modules={ganttModules} onSetup={colourBars} />
-        </TaskGantt.Split>
-    </DatasetControl.Body>
-</TaskGrid.DatasetControl>
+//on a phone the tasks keep most of the width
+const PlanAndChart = () => <TaskGantt.Split defaultGanttSize={useCompact() ? 30 : 55}>
+    <TaskGrid.Root defaultExpandedLevel={0} modules={gridModules} />
+    <TaskGantt.Root modules={ganttModules} onSetup={colourBars} />
+</TaskGantt.Split>
+
+const GridExample = () => <BreakpointCompactProvider>
+    <TaskGrid.DatasetControl onLoad={loadTasks} enableEditing height='520px'>
+        <DatasetControl.Body>
+            <PlanAndChart />
+        </DatasetControl.Body>
+    </TaskGrid.DatasetControl>
+</BreakpointCompactProvider>

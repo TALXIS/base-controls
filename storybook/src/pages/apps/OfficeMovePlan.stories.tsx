@@ -11,5 +11,5 @@ export default meta
 
 export const OfficeMovePlan: StoryObj = {
     name: 'Office move plan',
-    render: () => <DemoPage demo={DEMOS[2]} previous={DEMOS[1]} next={DEMOS[3]} />,
+    render: () => <DemoPage demo={DEMOS[3]} previous={DEMOS[2]} next={DEMOS[4]} />,
 }

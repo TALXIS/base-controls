@@ -1,7 +1,7 @@
 import { DataTypes, IColumn, MemoryDataProvider } from '@talxis/frontend/data'
 
 export const STORE_COLUMNS: IColumn[] = [
-    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 190 },
+    { name: 'name', displayName: 'Store', dataType: DataTypes.SingleLineText, visualSizeFactor: 190 },
     { name: 'city', displayName: 'City', dataType: DataTypes.SingleLineText, visualSizeFactor: 120 },
     { name: 'manager', displayName: 'Manager', dataType: DataTypes.SingleLineText, visualSizeFactor: 150 },
     { name: 'seats', displayName: 'Seats', dataType: DataTypes.WholeNone, visualSizeFactor: 90 },

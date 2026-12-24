@@ -1,4 +1,4 @@
-import { ITheme, mergeStyleSets } from '@fluentui/react'
+import { IStyle, ITheme, mergeStyleSets } from '@fluentui/react'
 import type { ProgressMeterLevel } from './ProgressMeter'
 
 const getLevelColor = (theme: ITheme, level: ProgressMeterLevel) => {
@@ -12,37 +12,28 @@ const getLevelColor = (theme: ITheme, level: ProgressMeterLevel) => {
     }
 }
 
+const SEGMENT: IStyle = { width: 8, height: 16, borderRadius: 3 }
+
 export const getProgressMeterStyles = (theme: ITheme, level: ProgressMeterLevel) => {
     const color = getLevelColor(theme, level)
     return mergeStyleSets({
         root: {
             display: 'flex',
             alignItems: 'center',
+            alignSelf: 'center',
             gap: 10,
-            minWidth: 0,
+            padding: '0 9px',
         },
         segments: {
             display: 'flex',
             gap: 3,
-            padding: 3,
-            borderRadius: 6,
-            background: theme.palette.neutralLighter,
-            flexShrink: 0,
         },
-        segment: {
-            width: 8,
-            height: 16,
-            borderRadius: 3,
-            background: theme.palette.neutralQuaternaryAlt,
-        },
-        filled: {
-            background: color,
-            boxShadow: `0 0 4px ${color}`,
-        },
+        filled: [SEGMENT, { background: color }],
+        empty: [SEGMENT, { background: theme.palette.neutralQuaternaryAlt }],
         text: {
             fontWeight: 600,
             fontVariantNumeric: 'tabular-nums',
-            color,
+            color: theme.semanticColors.bodyText,
         },
         done: {
             fontSize: 16,

@@ -1,5 +1,7 @@
-import { Grid, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, IDatasetControlView, IDatasetControlViewsStore, IGrid, Panel, useDatasetControl } from '@talxis/frontend'
-import { IRecord, Operators, Type } from '@talxis/frontend/data'
+import { BreakpointCompactProvider, createAggregationModule, createEditingModule, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, Grid, Panel, useDatasetControl } from '@talxis/frontend'
+import type { IDatasetControlView, IDatasetControlViewsStore, IGrid } from '@talxis/frontend'
+import { Operators, Type } from '@talxis/frontend/data'
+import type { IRecord } from '@talxis/frontend/data'
 import { PanelType } from '@fluentui/react'
 import React from 'react'
 import { createStoresProvider, OPEN, VIEW_COLUMNS } from './stores'
@@ -17,6 +19,8 @@ const VIEWS: IDatasetControlView[] = [
     { id: 'notopen', name: 'Not open yet' },
     { id: 'map', name: 'On the map' },
 ]
+
+const gridModules = [createRowSelectionModule({ mode: 'multiple' }), createEditingModule(), createSortingModule(), createFilteringModule(), createAggregationModule()]
 
 //the view the user made their default, kept while the page is open
 let defaultViewId = 'all'
@@ -57,6 +61,12 @@ const Stores = (props: IStoresProps) => {
             request.isHandled = true
             props.onOpenStore(request.record)
         })
+        //only the checkbox selects, so a click to edit does not
+        grid.hooks.agGridOptions.add(({ options }) => {
+            if (typeof options.rowSelection === 'object') {
+                options.rowSelection.enableClickSelection = false
+            }
+        })
     }
 
     return <>
@@ -78,7 +88,7 @@ const Stores = (props: IStoresProps) => {
                 : <Grid.ClientSide
                     onSetup={onSetup}
                     enableOptionSetColors
-                    modules={[createRowSelectionModule({ mode: 'multiple' }), createEditingModule(), createSortingModule(), createFilteringModule(), createAggregationModule()]} />}
+                    modules={gridModules} />}
         </DatasetControl.Body>
     </>
 }
@@ -86,12 +96,12 @@ const Stores = (props: IStoresProps) => {
 export const StoreOpenings = () => {
     const [openedStore, setOpenedStore] = React.useState<IRecord>()
 
-    return <>
+    return <BreakpointCompactProvider>
         <DatasetControl.Root onLoad={loadStores} height='520px'>
             <Stores onOpenStore={setOpenedStore} />
         </DatasetControl.Root>
         <Panel isOpen={!!openedStore} type={PanelType.extraLarge} headerText={openedStore?.getNamedReference().name} isLightDismiss onDismiss={() => setOpenedStore(undefined)}>
             {openedStore && <StoreForm key={openedStore.getRecordId()} store={openedStore} />}
         </Panel>
-    </>
+    </BreakpointCompactProvider>
 }

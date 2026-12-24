@@ -4,14 +4,14 @@ export const guide: IGuideDefinition = {
     group: 'Controls',
     parent: 'Grid',
     title: 'Big data on the server',
-    lead: 'A provider over your API keeps the records on your server, and the grid asks it for each page.',
+    lead: 'Records stay on your server, however many there are. The grid asks for what is on screen.',
     iconName: 'Database',
     imports: "import { Grid, createGroupingModule, createAggregationModule } from '@talxis/frontend'",
-    knowledge: ['grid', 'data-providers', 'dataset-control'],
+    knowledge: ['grid', 'data', 'dataset-control'],
     sections: [
         {
             title: 'Every sort is a request',
-            text: 'Sorting, filtering, search and paging go to your server, and the grid waits for each answer.',
+            text: 'Search, sort, filter and paging all go to your server, which has every record.',
             example: 'requests',
             demo: {
                 steps: [
@@ -27,15 +27,15 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'Groups that load when opened',
-            text: 'Groups fetch their rows only when they open, and their totals come from the server too.',
+            text: 'A group fetches its rows only when it opens, and its total comes from the server too.',
             example: 'lazy-groups',
             demo: {
                 steps: [
-                    { say: 'Twelve countries with their totals, and not one of the 20,000 orders loaded yet.', do: 'show', target: 'row:Germany', pause: 1800 },
-                    { say: 'Open Germany. Only now does the server send its orders.', do: 'click', target: '.ag-row[row-id="group_Germany"] button[aria-label="Expand"]', pause: 1800 },
+                    { say: 'Twelve countries with their totals, and not one of the 20,000 orders loaded yet.', do: 'show', target: 'row:Austria', pause: 2000 },
+                    { say: 'Open Austria. Only now does the server send its orders.', do: 'click', target: '.ag-row[row-id="group_Austria"] button[aria-label="Expand"]', pause: 1800 },
                     { say: 'Group by Status as well.', do: 'click', target: 'header:status', pause: 900 },
-                    { say: 'Group by Status as well.', do: 'click', target: 'text:Group', pause: 1600 },
-                    { say: 'Germany splits by status, and the server adds up each part.', do: 'show', target: '.ag-row-group.ag-row-level-1', pause: 2200 },
+                    { say: 'Group by Status as well.', do: 'click', target: 'text:Group', pause: 2600 },
+                    { say: 'Austria splits by status, and the server adds up each part.', do: 'show', target: '.ag-row-group.ag-row-level-1', pause: 2200 },
                 ],
             },
             suggestions: ['Group by Customer inside each country', 'Show the average amount of each country instead of the sum'],

@@ -32,11 +32,13 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
 | `guides/page-header/`, `guides/licence-note/` | The header every page opens with, and the AG Grid licence note. |
 | `demos/catalog.ts`, `demos/<id>/app/` | The example apps, their tours, and their code with `order.json`. |
 | `demos/DemoPage.tsx`, `PlaygroundPage.tsx`, `BuildWithAiPage.tsx` | The other page layouts. |
+| `demos/chat-apps/` | The apps on Build with AI. A chat wrote each from its request: replace a file with a new answer, never edit it. |
 | `grid/demo/demoPlayer.ts`, `DemoOverlay.tsx` | The demo player: steps, targets, the cursor and captions. |
 | `grid/GridExampleRunner.tsx`, `GridLivePreview.tsx`, `GridCodeEditor.tsx` | The live preview and editor. |
 | `grid/gridSandboxDeclarations.ts`, `gridSandboxScope.ts` | What example code may import, and its typings in the editor. |
 | `isolated-frame/sandboxFrame.tsx`, `frameEntry.ts` | How an example runs inside an isolated frame. |
 | `ai/` | The assistant: settings, client, prompt and panel. |
+| `form/xrm-form/builder-page/` | The Form builder page, a tool and not a guide. |
 | `storybook/.storybook/preview.tsx` | The `App` wrapper around every story, and `storySort`. |
 | `stories/` | Old development stories, out of the sidebar. Leave them alone. |
 
@@ -107,7 +109,7 @@ All paths are under `storybook/src/` unless they start with `storybook/`.
   out; replace a slot only when the piece must look like something else entirely. A piece the control has
   no slot for, such as a new cell, is composed from the widget's adapters (`Grid.Cell.Root >
   Loading > Control`), never from raw markup or AG Grid params. See
-  `agent/references/extension-model.md`.
+  `agent/references/talxis-frontend-extending.md`.
 - Follow the comment rules in `CLAUDE.md`: few comments, one line each, no change narration.
 - Give an element a demo needs to reach an `id` or a label, rather than a deep selector.
 
@@ -122,6 +124,7 @@ step. Steps are `{ say, do, target, text, by, hold, pause }`, typed in `grid/dem
   it", not "Click the cell. Type a value." A viewer should want to try it.
 - Pick the one moment the section is about and make it visible: a total that follows, a refusal that names the
   field, a pin that gets a tick.
+- The caption is a subtitle under the preview that floats at the bottom of a long page; keep it to one line.
 - `say` is what the viewer is about to see. Steps of one beat repeat the same `say`, so the caption holds.
 - Keep a demo under about 30 seconds and an app tour under about 40.
 - Every caption must come true. Play the demo and read the end screenshot before you keep a claim.
@@ -134,6 +137,8 @@ step. Steps are `{ say, do, target, text, by, hold, pause }`, typed in `grid/dem
 - Actions: `click`, `doubleClick`, `hover`, `type` (replaces the focused input's text), `press` (a key with
   modifiers, such as `Control+C` or `Shift+ArrowDown`), `drag` (by `{ x, y }` pixels, with `hold: 'Alt'` to keep Alt down) and `show`.
 - Dates in example data are relative to today, so a target worked out from a date works on any day.
+- A date-only column has `metadata: { Behavior: DateTimeBehavior.DateOnly }`, or it shows a day early west of Greenwich.
+- `isPrimary` draws a link: set it only when a click opens something.
 
 ### What the player cannot do
 
@@ -158,19 +163,27 @@ the panel as the last step. The sweep reports anything else as `left-open`.
 
 | Path | Holds |
 |---|---|
-| `agent/SKILL.md` | The entry point: the levels, what to use for what, the customisation ladder, the rules, the reference index. |
-| `agent/levels/<level>.md` | One per level (React app, code app, PCF, client script): what exists there, the path, which references, pitfalls. |
-| `agent/references/<topic>.md` | One area each: imports, minimal usage, API, extension points, recipes, pitfalls. |
+| `agent/SKILL.md` | The entry point of the npm copy: when to use the skill and which file to read first. Under 70 lines. |
+| `agent/references/talxis-frontend.md` | The start page: which control for what, how the pieces fit, the rules, and the table of all files. |
+| `agent/references/talxis-frontend-<topic>.md` | One area each: minimal usage, API, extension points, recipes, pitfalls. |
 | `scripts/install-agent.mjs` | `npx talxis-frontend-agent`: copies the skill into a project and points `AGENTS.md` at it. |
+| `scripts/sync-agent-skill.mjs` | Copies `agent/references/` to the `frontend` skill in a checkout of TALXIS/skills; `--check` compares. |
 
+- The references are byte-identical in both repositories and follow the `CONTRIBUTING.md` of TALXIS/skills: a flat
+  folder, the "Needed because" and "Remove when" lines, no version checks, no path of one host. They never name
+  `SKILL.md`, a file of that repository, or this repository.
+- A file stays under 28,000 characters, so an agent reads it whole. Each fact is in one file; others link to it as
+  `` `talxis-frontend-grid.md`, "Heading" ``, and `check:docs` checks the file and the heading.
 - Every name in a reference is real: an export, prop, slot, hook point, module, runtime getter or service in
   `src/`.
 - What a runtime builds or is given is a getter on it (`grid.columns`, `control.store`, `gantt.zooming`); only
   what arrives later (`gridApi`, the Gantt's `chart`) or what a module provides is a service. Follow the
   Vocabulary in `CLAUDE.md`.
-- Typecheck every code block. Map `@talxis/frontend` to `src/index.ts` in a scratch tsconfig.
+- Typecheck every code block. Map `@talxis/frontend` to `src/index.ts` in a scratch tsconfig, with
+  `verbatimModuleSyntax` and `erasableSyntaxOnly` on, as the code app template has them.
 - When `src/` changes a public API, update the reference that covers it in the same change.
-- A new reference file goes into the index table in `SKILL.md`. `npm --prefix storybook run check:docs` checks both ways.
+- A new reference file goes into the "All files" table of `talxis-frontend.md`; `npm --prefix storybook run check:docs`
+  checks it.
 - A pitfall you hit while writing a demo belongs in the reference for that area.
 - Write for an agent that has never seen the library: state the contract and the pitfall, skip the history.
 

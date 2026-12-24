@@ -15,7 +15,7 @@ const loadItems = async () => ({
         dataSource: ITEMS,
         metadata: { PrimaryIdAttribute: 'itemid', PrimaryNameAttribute: 'name', LogicalName: 'item' },
         columns: [
-            { name: 'name', displayName: 'Item', dataType: DataTypes.SingleLineText, visualSizeFactor: 260 },
+            { name: 'name', displayName: 'Team day', dataType: DataTypes.SingleLineText, visualSizeFactor: 260 },
             { name: 'completed', displayName: 'Done', dataType: DataTypes.TwoOptions },
             { name: 'stackrank', displayName: 'Rank', dataType: DataTypes.SingleLineText },
         ],

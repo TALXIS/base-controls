@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text } from '@fluentui/react'
-import { IUiCommand, Ribbon } from '@talxis/frontend'
+import { Card, IUiCommand, Ribbon } from '@talxis/frontend'
 
 type Alignment = 'left' | 'center' | 'right'
 
@@ -23,10 +23,12 @@ const GridExample = () => {
         ] },
     ]
 
-    return <div>
+    return <Card.Root>
         <Ribbon.Ui.CommandBar commands={commands} />
-        <Text block style={{ fontWeight: isBold ? 600 : 400, fontStyle: isItalic ? 'italic' : 'normal', textAlign: alignment }}>
-            The store opens on Saturday at nine.
-        </Text>
-    </div>
+        <Card.Body>
+            <Text block variant='xxLarge' styles={{ root: { fontWeight: isBold ? 600 : 400, fontStyle: isItalic ? 'italic' : 'normal', textAlign: alignment } }}>
+                Grand opening, Saturday at nine
+            </Text>
+        </Card.Body>
+    </Card.Root>
 }

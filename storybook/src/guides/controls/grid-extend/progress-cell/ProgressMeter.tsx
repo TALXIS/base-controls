@@ -1,5 +1,5 @@
 import React from 'react'
-import { css, Icon } from '@fluentui/react'
+import { Icon } from '@fluentui/react'
 import { useTheme } from '@talxis/frontend'
 import { getProgressMeterStyles } from './styles'
 
@@ -17,11 +17,11 @@ const SEGMENTS = 10
 export const ProgressMeter = (props: IProgressMeterProps) => {
     const theme = useTheme()
     const styles = React.useMemo(() => getProgressMeterStyles(theme, props.level), [theme, props.level])
-    const filled = Math.round(Math.min(Math.max(props.percent, 0), 100) / 100 * SEGMENTS)
+    const filled = Math.round(props.percent / 100 * SEGMENTS)
 
     return <div className={styles.root}>
         <div className={styles.segments}>
-            {Array.from({ length: SEGMENTS }, (_, index) => <span key={index} className={css(styles.segment, index < filled && styles.filled)} />)}
+            {Array.from({ length: SEGMENTS }, (_, index) => <span key={index} className={index < filled ? styles.filled : styles.empty} />)}
         </div>
         <span className={styles.text}>{props.text}</span>
         {props.percent === 100 && <Icon iconName='CompletedSolid' className={styles.done} />}

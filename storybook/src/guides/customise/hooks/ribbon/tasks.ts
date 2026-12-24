@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { IDatasetControlStore } from '@talxis/frontend'
-import { DataTypes, IColumn, IDataProvider, MemoryDataProvider } from '@talxis/frontend/data'
+import { DataTypes, DateTimeBehavior, IColumn, IDataProvider, MemoryDataProvider } from '@talxis/frontend/data'
 
 const DONE = 3
 
@@ -11,10 +11,10 @@ const STATUSES = [
 ]
 
 const COLUMNS: IColumn[] = [
-    { name: 'task', displayName: 'Task', dataType: DataTypes.SingleLineText, isPrimary: true, visualSizeFactor: 220 },
+    { name: 'task', displayName: 'Task', dataType: DataTypes.SingleLineText, visualSizeFactor: 220 },
     { name: 'owner', displayName: 'Owner', dataType: DataTypes.SingleLineText, visualSizeFactor: 130 },
     { name: 'status', displayName: 'Status', dataType: DataTypes.OptionSet, metadata: { OptionSet: STATUSES }, visualSizeFactor: 120 },
-    { name: 'due', displayName: 'Due', dataType: DataTypes.DateAndTimeDateOnly, visualSizeFactor: 110 },
+    { name: 'due', displayName: 'Due', dataType: DataTypes.DateAndTimeDateOnly, metadata: { Behavior: DateTimeBehavior.DateOnly }, visualSizeFactor: 110 },
 ]
 
 const inDays = (days: number) => dayjs().startOf('day').add(days, 'day').format('YYYY-MM-DD')

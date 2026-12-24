@@ -20,7 +20,8 @@ const WeightedCell = (props: IGridCellParams) => <Grid.Cell.Root {...props}>
 const onSetup = (grid: IGrid) => {
     const columns = grid.columns
     columns.hooks.definitions.add(columnDefs => {
-        columnDefs.push(columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted value', initialWidth: 150, cellRenderer: WeightedCell, context: { alignment: 'right' } }))
+        //before the last column
+        columnDefs.splice(-1, 0, columns.createUnboundColDef({ colId: 'weighted', headerName: 'Weighted value', initialWidth: 150, cellRenderer: WeightedCell, context: { alignment: 'right' } }))
     })
     grid.services.observe('gridApi', () => grid.provider.addEventListener('onRecordColumnValueChanged', (_record, columnName) => {
         if (columnName === 'value' || columnName === 'probability') {
@@ -29,7 +30,7 @@ const onSetup = (grid: IGrid) => {
     }))
 }
 
-const GridExample = () => <DatasetControl.Root onLoad={loadDeals} height='300px'>
+const GridExample = () => <DatasetControl.Root onLoad={loadDeals} height='315px'>
     <DatasetControl.Body>
         <Grid.ClientSide onSetup={onSetup} enableZebra enableOptionSetColors modules={[createEditingModule(), createRowSelectionModule({ mode: 'multiple' })]} />
     </DatasetControl.Body>

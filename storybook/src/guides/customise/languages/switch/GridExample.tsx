@@ -1,36 +1,16 @@
 import React from 'react'
-import { Grid, App, createFilteringModule, createRowSelectionModule, createSortingModule, DatasetControl, usePcfContext } from '@talxis/frontend'
+import { App } from '@talxis/frontend'
+import { mergeStyleSets } from '@fluentui/react'
+import { DeliveryForm } from './DeliveryForm'
 import { LanguagePicker } from './LanguagePicker'
-import { ILanguage, LANGUAGES } from './languages'
-import { loadOrders } from './orders'
+import { LANGUAGES } from './languages'
+import { OrderList } from './OrderList'
 
-const Orders = (props: { language: ILanguage }) => {
-    //dates and money are written in the culture of the PCF context
-    const { formatting } = usePcfContext()
-
-    return <DatasetControl.Root onLoad={() => loadOrders(props.language, formatting)} height='350px'>
-        <DatasetControl.Header>
-            <DatasetControl.Header.Start>
-                <DatasetControl.ViewSwitcher />
-            </DatasetControl.Header.Start>
-            <DatasetControl.Header.End>
-                <DatasetControl.Ribbon />
-                <DatasetControl.QuickFind />
-            </DatasetControl.Header.End>
-        </DatasetControl.Header>
-        <DatasetControl.Body>
-            <Grid.ClientSide enableOptionSetColors modules={[createRowSelectionModule({ mode: 'multiple' }), createSortingModule(), createFilteringModule()]} />
-        </DatasetControl.Body>
-        <DatasetControl.Footer>
-            <DatasetControl.Footer.Start>
-                <DatasetControl.PageSizeSwitcher pageSizes={[5, 10]} />
-            </DatasetControl.Footer.Start>
-            <DatasetControl.Footer.End>
-                <DatasetControl.Pagination />
-            </DatasetControl.Footer.End>
-        </DatasetControl.Footer>
-    </DatasetControl.Root>
-}
+const styles = mergeStyleSets({
+    page: { display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 12 },
+    list: { flex: '2 1 520px', minWidth: 0 },
+    form: { flex: '1 1 280px', minWidth: 0 },
+})
 
 const GridExample = () => {
     const [language, setLanguage] = React.useState(LANGUAGES[1])
@@ -39,7 +19,10 @@ const GridExample = () => {
         <LanguagePicker language={language} onChange={setLanguage} />
         <App userSettings={{ lcid: language.lcid, formatInfoCultureName: language.culture }} labels={{ labels: language.labels }}>
             {/* a control keeps the words it has drawn until it mounts again */}
-            <Orders key={language.key} language={language} />
+            <div key={language.key} className={styles.page}>
+                <div className={styles.list}><OrderList language={language} /></div>
+                <div className={styles.form}><DeliveryForm language={language} /></div>
+            </div>
         </App>
     </>
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import { DefaultButton, Icon, IconButton, Link, PrimaryButton, Text, useTheme } from '@fluentui/react'
+import { DefaultButton, Icon, IconButton, PrimaryButton, Text, useTheme } from '@fluentui/react'
 import { IDemo, storyHref } from '../demos/demo'
 import { GUIDES, IGuideGroup } from './guide'
 import { getIntroductionPageStyles } from './introduction/styles'
@@ -20,16 +20,22 @@ interface ITile {
     iconName: string
     guide: string
     Preview: React.ComponentType
-    isScrolling?: boolean
-    isTall?: boolean
+    /** Half the page wide, beside another tile. */
+    isHalf?: boolean
 }
 
 const TILES: ITile[] = [
-    { title: 'Grid', label: 'Edit in place, colour by value, total any column', iconName: 'Table', guide: 'Grid', Preview: GridTile, isTall: true },
-    { title: 'Task plan and Gantt', label: 'Drag bars, link tasks, plan in a tree', iconName: 'Timeline', guide: 'Task grid and Gantt', Preview: PlanTile, isTall: true },
-    { title: 'Map', label: 'Records as pins, in sync with a list', iconName: 'MapPin', guide: 'Map', Preview: MapTile },
-    { title: 'Form and fields', label: 'A field for every data type, with validation', iconName: 'ContactCard', guide: 'Form', Preview: FormTile, isScrolling: true },
-    { title: 'Checklist', label: 'Tick, rename and reorder over any data', iconName: 'CheckList', guide: 'Checklist', Preview: ChecklistTile },
+    { title: 'Grid', label: 'Switch views, edit in place, colour by value, total any column', iconName: 'Table', guide: 'Grid', Preview: GridTile },
+    { title: 'Task plan and Gantt', label: 'Drag bars, link tasks, plan in a tree', iconName: 'Timeline', guide: 'Task grid and Gantt', Preview: PlanTile },
+    { title: 'Map', label: 'Records as pins, in sync with a list', iconName: 'MapPin', guide: 'Map', Preview: MapTile, isHalf: true },
+    { title: 'Form and fields', label: 'A field for every data type, laid out for you', iconName: 'ContactCard', guide: 'Form', Preview: FormTile, isHalf: true },
+    { title: 'Checklist', label: 'Tick, rename and reorder over any data', iconName: 'CheckList', guide: 'Checklist', Preview: ChecklistTile, isHalf: true },
+]
+
+const SOURCES = [
+    { title: 'In memory', label: 'An array of records, for a prototype or a test', iconName: 'Table' },
+    { title: 'Dataverse', label: 'A view or a query, with its columns and permissions', iconName: 'CloudDownload' },
+    { title: 'Your own API', label: 'Load and save the way your backend needs', iconName: 'Code' },
 ]
 
 const RUNGS: { title: string, cost: string, guide?: string }[] = [
@@ -78,6 +84,15 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
         window.setTimeout(() => setIsCodeCopied(false), 1500)
     }
 
+    const renderTileFooter = (tile: Pick<ITile, 'title' | 'label' | 'iconName' | 'guide'>, group: IGuideGroup = 'Controls') => <a className={styles.tileFooter} href={storyHref(guideId(group, tile.guide))} target='_top'>
+        <span className={styles.iconSquare}><Icon iconName={tile.iconName} /></span>
+        <span className={styles.tileText}>
+            <Text className={styles.tileTitle}>{tile.title}</Text>
+            <Text className={styles.tileLabel}>{tile.label}</Text>
+        </span>
+        <span className={styles.tileAction}><span className={styles.tileActionText}>Open the guide</span><Icon iconName='ChevronRight' /></span>
+    </a>
+
     return <div className={styles.root}>
         <header className={styles.section}>
             <div className={styles.heading}>
@@ -105,24 +120,23 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
 
         <section className={styles.section} aria-label='The controls'>
             <h2 className={styles.sectionTitle}>The controls</h2>
-            {TILES.map(tile => <div key={tile.title} className={styles.tile}>
-                <div className={[styles.tilePreview, tile.isScrolling && styles.tileScroll, tile.isTall && styles.tileTall].filter(Boolean).join(' ')}><LazyMount><tile.Preview /></LazyMount></div>
-                <a className={styles.tileFooter} href={storyHref(guideId('Controls', tile.guide))} target='_top'>
-                    <span className={styles.iconSquare}><Icon iconName={tile.iconName} /></span>
-                    <span className={styles.tileText}>
-                        <Text className={styles.tileTitle}>{tile.title}</Text>
-                        <Text className={styles.tileLabel}>{tile.label}</Text>
-                    </span>
-                    <span className={styles.tileAction}>Open the guide<Icon iconName='ChevronRight' /></span>
-                </a>
-            </div>)}
-            <div className={styles.dataLayer}>
-                <span className={styles.iconSquare}><Icon iconName='Database' /></span>
-                <span className={styles.tileText}>
-                    <Text className={styles.tileTitle}>One data layer under every control</Text>
-                    <Text className={styles.tileLabel}>In memory, Dataverse or your own API, through @talxis/frontend/data.</Text>
-                </span>
-                <Link href={storyHref(guideId('Controls', 'Dataset control'))} target='_top'>Data providers</Link>
+            <div className={styles.tiles}>
+                {TILES.map(tile => <div key={tile.title} className={`${styles.tile} ${tile.isHalf ? '' : styles.tileWide}`}>
+                    <div className={`${styles.tilePreview} ${tile.isHalf ? styles.tilePreviewHalf : ''}`}><LazyMount><tile.Preview /></LazyMount></div>
+                    {renderTileFooter(tile)}
+                </div>)}
+                <div className={styles.tile}>
+                    <ul className={`${styles.tilePreview} ${styles.tilePreviewHalf} ${styles.sources}`}>
+                        {SOURCES.map(source => <li key={source.title} className={styles.source}>
+                            <span className={styles.iconSquare}><Icon iconName={source.iconName} /></span>
+                            <span className={styles.tileText}>
+                                <Text className={styles.tileTitle}>{source.title}</Text>
+                                <Text className={styles.tileLabel}>{source.label}</Text>
+                            </span>
+                        </li>)}
+                    </ul>
+                    {renderTileFooter({ title: 'Data', label: 'One data layer under every control', iconName: 'Database', guide: 'Data' })}
+                </div>
             </div>
         </section>
 
@@ -142,14 +156,7 @@ export const IntroductionPage = (props: IIntroductionPageProps) => {
                         {rung.title}<span className={styles.rungCost}>{rung.cost}</span>
                     </a>)}
                 </div>
-                <a className={styles.tileFooter} href={storyHref(guideId('Customise', 'Slots'))} target='_top'>
-                    <span className={styles.iconSquare}><Icon iconName='Edit' /></span>
-                    <span className={styles.tileText}>
-                        <Text className={styles.tileTitle}>Customise</Text>
-                        <Text className={styles.tileLabel}>Each step does more and costs more code</Text>
-                    </span>
-                    <span className={styles.tileAction}>Open the guide<Icon iconName='ChevronRight' /></span>
-                </a>
+                {renderTileFooter({ title: 'Customise', label: 'Each step does more and costs more code', iconName: 'Edit', guide: 'Slots' }, 'Customise')}
             </div>
             <div className={styles.portals}>
                 <a className={styles.card} href={storyHref(props.buildWithAiId)} target='_top'>

@@ -7,8 +7,8 @@ export const guide: IGuideDefinition = {
     lead: 'Every piece starts from its default: wrap it, change it, or draw it your way.',
     iconName: 'Puzzle',
     imports: "import { Form, useField } from '@talxis/frontend'",
-    knowledge: ['form', 'extension-model'],
-    usedIn: ['Account form'],
+    knowledge: ['form', 'extending'],
+    usedIn: ['Support desk'],
     sections: [
         {
             title: 'A header over the ribbon',
@@ -16,12 +16,12 @@ export const guide: IGuideDefinition = {
             example: 'ribbon',
             demo: {
                 steps: [
-                    { say: 'Your header sits on the default ribbon and reads the record.', do: 'show', target: '.ms-Persona-primaryText', pause: 1400 },
+                    { say: 'Your header sits on the default ribbon and reads the record.', do: 'show', target: '[data-icon-name="CityNext"]', pause: 1600 },
                     { say: 'Adventure Works now makes its own bikes. Change the industry.', do: 'click', target: 'input[role=combobox]', pause: 200 },
                     { say: 'Adventure Works now makes its own bikes. Change the industry.', do: 'type', text: 'Manufacturing', pause: 300 },
-                    { say: 'Adventure Works now makes its own bikes. Change the industry.', do: 'press', text: 'Enter', pause: 1200 },
-                    { say: 'The line under the name follows. Now a new name to match…', do: 'click', target: '[data-id="cell-name"] input', pause: 200 },
-                    { say: 'The line under the name follows. Now a new name to match…', do: 'type', text: 'Adventure Works Cycles', pause: 300 },
+                    { say: 'Adventure Works now makes its own bikes. Change the industry.', do: 'press', text: 'Enter', pause: 1400 },
+                    { say: 'The tag and the colour follow. Now a new name to match…', do: 'click', target: '[data-id="cell-name"] input', pause: 200 },
+                    { say: 'The tag and the colour follow. Now a new name to match…', do: 'type', text: 'Adventure Works Cycles', pause: 300 },
                     { say: '…and the header has it as soon as you leave the field.', do: 'click', target: '[data-id="cell-phone"] input', pause: 1400 },
                     { say: 'Save from the default ribbon, still in place underneath.', do: 'click', target: 'text:Save', pause: 1800 },
                 ],

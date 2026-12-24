@@ -1,11 +1,11 @@
 import React from 'react'
 import { Grid, createEditingModule, DatasetControl } from '@talxis/frontend'
-import { createExpensesProvider } from './expenses'
+import { createExpensesProvider } from './ExpensesProvider'
 
 const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createExpensesProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
-            <DatasetControl.Ribbon />
+            <DatasetControl.Ribbon enableRefresh={false} />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>

@@ -11,5 +11,5 @@ export default meta
 
 export const SalesPipeline: StoryObj = {
     name: 'Sales pipeline',
-    render: () => <DemoPage demo={DEMOS[1]} previous={DEMOS[0]} next={DEMOS[2]} />,
+    render: () => <DemoPage demo={DEMOS[2]} previous={DEMOS[1]} next={DEMOS[3]} />,
 }

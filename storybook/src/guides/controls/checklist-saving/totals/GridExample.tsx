@@ -5,7 +5,7 @@ import { createItemsProvider } from './items'
 const FIELD_MAPPING: IChecklistFieldMapping = { name: 'name', stackRank: 'stackrank', completed: 'completed' }
 
 const provider = createItemsProvider()
-provider.aggregation.addAggregation({ columnName: 'estimate', alias: 'estimate_sum', aggregationFunction: 'sum' })
+provider.aggregation.addAggregation({ columnName: 'cost', alias: 'cost_sum', aggregationFunction: 'sum' })
 
 const modules = [createEditingModule({ enableAutoSave: true }), createAggregationModule()]
 

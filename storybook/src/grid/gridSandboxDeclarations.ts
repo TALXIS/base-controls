@@ -41,6 +41,11 @@ declare namespace React {
     type ComponentProps<T> = any;
     type FC<P = {}> = any;
     type RefObject<T> = { readonly current: T | null };
+    type MouseEvent<T = Element> = any;
+    type PointerEvent<T = Element> = any;
+    type DragEvent<T = Element> = any;
+    type KeyboardEvent<T = Element> = any;
+    type ChangeEvent<T = Element> = any;
 }
 
 declare const ActionButton: typeof import('@fluentui/react').ActionButton;
@@ -174,6 +179,9 @@ declare class EventEmitter<T extends { [K in keyof T]: (...args: any[]) => any }
 type IInterceptor<T extends { [K in keyof T]: (parameters: any) => any }, K extends keyof T> = (parameters: Parameters<T[K]>[0], defaultAction: (parameters: Parameters<T[K]>[0]) => ReturnType<T[K]>) => ReturnType<T[K]>;
 
 type DataType = 'SingleLine.Text' | 'SingleLine.TextArea' | 'SingleLine.Email' | 'SingleLine.Phone' | 'SingleLine.URL' | 'Multiple' | 'Whole.None' | 'Decimal' | 'DateAndTime.DateAndTime' | 'DateAndTime.DateOnly' | 'Currency' | 'OptionSet' | 'MultiSelectPicklist' | 'TwoOptions' | 'Lookup.Simple' | 'Lookup.Owner' | 'Lookup.Customer' | 'Lookup.Regarding' | 'Whole.Language' | 'Whole.Duration' | 'Whole.TimeZone' | 'File' | 'Image' | 'Enum' | 'Object';
+
+/** Goes into a date column's metadata.Behavior; DateOnly keeps a day the same in every time zone. */
+declare const DateTimeBehavior: { readonly UserLocal: 1; readonly DateOnly: 2; readonly TimeZoneIndependent: 3 };
 
 declare class DataTypes {
     static readonly SingleLineText: 'SingleLine.Text';
@@ -875,10 +883,6 @@ declare const DEAL_COLUMNS: IColumn[];
 declare const DEAL_DETAIL_COLUMNS: IColumn[];
 /** The id attribute of the deals. */
 declare const DEAL_PRIMARY_ID: string;
-/** A new, unloaded provider over a support desk's 36 tickets. */
-declare function createTicketsProvider(): MemoryDataProvider;
-/** A new, unloaded provider over a product launch's checklist of 6 items: name, completed, stackrank, priority, owner, duedate and estimate, a duration in minutes that is totalled. */
-declare function createLaunchPlanProvider(): MemoryDataProvider;
 
 interface Sorting {
     /** Sorts the provider by one column from its next refresh. */

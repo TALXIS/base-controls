@@ -1,9 +1,6 @@
 import React from 'react'
 import { Grid, createEditingModule, DatasetControl, IGrid } from '@talxis/frontend'
-import { createDealsProvider } from './deals'
-
-const WON = 4
-const LOST = 5
+import { createDealsProvider, LOST, WON } from './deals'
 
 const onSetup = (grid: IGrid) => grid.validation.hooks.result.add((result, { record, columnName }) => {
     if (columnName !== 'probability') {
@@ -24,7 +21,7 @@ const onSetup = (grid: IGrid) => grid.validation.hooks.result.add((result, { rec
 const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createDealsProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
-            <DatasetControl.Ribbon />
+            <DatasetControl.Ribbon enableRefresh={false} />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>

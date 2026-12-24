@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
-import { ITheme, keyframes, mergeStyleSets, ProgressIndicator, useTheme } from '@fluentui/react'
+import { ITheme, keyframes, mergeStyleSets, useTheme } from '@fluentui/react'
 import { NotificationMessageBar } from '@talxis/frontend'
 import { DEMO_OVERLAY_ATTRIBUTE, findDemoTarget, IDemoFrame, IDemoHighlight } from './demoPlayer'
 
@@ -10,7 +10,7 @@ const ripple = keyframes({
 })
 
 const slideIn = keyframes({
-    from: { transform: 'translateY(-6px)', opacity: 0 },
+    from: { transform: 'translateY(8px)', opacity: 0 },
     to: { transform: 'translateY(0)', opacity: 1 },
 })
 
@@ -19,7 +19,7 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         position: 'fixed',
         left: 0,
         top: 0,
-        zIndex: 1000001,
+        zIndex: 1000002,
         pointerEvents: 'none',
         transformOrigin: '4px 2px',
         transition: 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -57,9 +57,53 @@ const getStyles = (theme: ITheme) => mergeStyleSets({
         color: theme.palette.white,
         background: theme.palette.themePrimary,
     },
+    //no height of its own, so nothing moves when a demo starts
+    dock: {
+        position: 'sticky',
+        bottom: 88,
+        height: 0,
+        //Fluent's layers open at 1000000
+        zIndex: 1000001,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'flex-start',
+        pointerEvents: 'none',
+    },
     caption: {
-        marginBottom: 8,
+        marginTop: 8,
+        maxWidth: 'min(720px, 100%)',
+        boxSizing: 'border-box',
+        borderRadius: 10,
+        overflow: 'hidden',
+        color: theme.palette.white,
+        background: theme.palette.neutralPrimary,
+        boxShadow: theme.effects.elevation16,
         animation: `${slideIn} 250ms ease-out`,
+    },
+    captionBody: {
+        display: 'flex',
+        alignItems: 'baseline',
+        gap: 12,
+        padding: '10px 18px',
+    },
+    captionText: {
+        ...theme.fonts.mediumPlus,
+        lineHeight: 22,
+        fontWeight: 600,
+        color: 'inherit',
+    },
+    captionStep: {
+        ...theme.fonts.small,
+        whiteSpace: 'nowrap',
+        color: 'inherit',
+    },
+    captionProgress: {
+        height: 3,
+        background: theme.palette.themePrimary,
+        transition: 'width 300ms ease',
+    },
+    error: {
+        marginBottom: 8,
     },
 })
 
@@ -157,13 +201,21 @@ export interface IDemoCaptionProps {
     onDismiss: () => void
 }
 
-/** What a playing demo is doing, above the preview. */
+/** What a playing demo is doing, as a subtitle under the preview that stays in view. */
 export const DemoCaption = (props: IDemoCaptionProps) => {
     const styles = useStyles()
-    return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.caption} role='status' aria-live='polite'>
-        <NotificationMessageBar.Root messages={[props.error
-            ? { id: 'demo', level: 'ERROR', text: escapeHtml(props.error), onDismiss: props.onDismiss }
-            : { id: 'demo', level: 'INFO', text: escapeHtml(props.caption) }]} />
-        {!props.error && <ProgressIndicator percentComplete={(props.step + 1) / Math.max(props.total, 1)} />}
+    if (props.error) {
+        return <div {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.error} role='status'>
+            <NotificationMessageBar.Root messages={[{ id: 'demo', level: 'ERROR', text: escapeHtml(props.error), onDismiss: props.onDismiss }]} />
+        </div>
+    }
+    return <div className={styles.dock}>
+        <div className={styles.caption}>
+            <div className={styles.captionBody}>
+                <span {...{ [DEMO_OVERLAY_ATTRIBUTE]: '' }} className={styles.captionText} role='status' aria-live='polite'>{props.caption}</span>
+                <span className={styles.captionStep} aria-hidden>{props.step + 1} / {props.total}</span>
+            </div>
+            <div className={styles.captionProgress} style={{ width: `${(props.step + 1) / Math.max(props.total, 1) * 100}%` }} />
+        </div>
     </div>
 }

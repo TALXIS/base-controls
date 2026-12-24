@@ -13,14 +13,14 @@ const loadTasks = (taskRuntime: ITaskRuntime): ITaskGridLoadResult => ({
     fieldMapping: { parentId: 'parentid', subject: 'subject', stackRank: 'stackrank', endDate: 'due' },
     getViews: async () => [{ id: 'plan', name: 'Plan' }],
     getView: async () => ({
-        columns: [{ name: 'subject', visualSizeFactor: 260 }, { name: BUDGET, visualSizeFactor: 120 }, { name: RISK, visualSizeFactor: 120 }, { name: 'due', visualSizeFactor: 120 }],
+        columns: [{ name: 'subject', visualSizeFactor: 190 }, { name: BUDGET, visualSizeFactor: 120 }, { name: RISK, visualSizeFactor: 120 }, { name: 'due', visualSizeFactor: 120 }],
     }),
 })
 
 const taskModules = [createMemoryCustomColumnsModule({ columns: customColumns, values: customValues, enableCreation: true, enableDeletion: true })]
 const gridModules = [createTaskEditingModule()]
 
-const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} enableEditing height='540px'>
+const GridExample = () => <TaskGrid.DatasetControl onLoad={loadTasks} modules={taskModules} enableEditing height='460px'>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
             <DatasetControl.EditColumns />

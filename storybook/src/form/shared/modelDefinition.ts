@@ -1,4 +1,4 @@
-import { DataTypes, IColumn } from "@talxis/frontend/data"
+import { DataTypes, DateTimeBehavior, IColumn } from "@talxis/frontend/data"
 
 export type TSupportedModelDataType =
     | typeof DataTypes.SingleLineText
@@ -187,6 +187,13 @@ export const getDefaultMetadataForType = (dataType: TSupportedModelDataType) => 
         return {
             IsValidForUpdate: true,
             OptionSet: optionSetDefaults.map((option) => ({ ...option })),
+        }
+    }
+
+    if (dataType === DataTypes.DateAndTimeDateOnly) {
+        return {
+            IsValidForUpdate: true,
+            Behavior: DateTimeBehavior.DateOnly,
         }
     }
 

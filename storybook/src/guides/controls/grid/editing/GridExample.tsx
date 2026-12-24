@@ -5,7 +5,7 @@ import { createInvoicesProvider } from './invoices'
 const GridExample = () => <DatasetControl.Root onLoad={async () => ({ provider: createInvoicesProvider() })}>
     <DatasetControl.Header>
         <DatasetControl.Header.End>
-            <DatasetControl.Ribbon />
+            <DatasetControl.Ribbon enableRefresh={false} />
         </DatasetControl.Header.End>
     </DatasetControl.Header>
     <DatasetControl.Body>

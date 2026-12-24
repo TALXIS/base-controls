@@ -10,6 +10,7 @@ export const StarRating = (props: IControlRenderProps) => {
         id={props.id}
         max={5}
         size={RatingSize.Large}
+        styles={{ ratingStarFront: { color: '#eaa300' } }}
         rating={rating}
         allowZeroStars
         disabled={props.disabled}

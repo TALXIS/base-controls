@@ -39,7 +39,6 @@ if (!values['no-skill']) {
     await rm(target, { recursive: true, force: true });
     await mkdir(target, { recursive: true });
     await cp(path.join(source, 'SKILL.md'), path.join(target, 'SKILL.md'));
-    await cp(path.join(source, 'levels'), path.join(target, 'levels'), { recursive: true });
     await cp(path.join(source, 'references'), path.join(target, 'references'), { recursive: true });
     console.log(`Skill written to ${path.relative(project, target)}`);
 }
@@ -50,16 +49,11 @@ if (!values['no-agents-md']) {
     const section = `${BEGIN}
 ## @talxis/frontend
 
-This project builds its Power Apps UI from \`@talxis/frontend\`. Before you write or change code that uses it, read
-\`${skillPath}/SKILL.md\`, find the task's level there (a React app, a code app, a PCF, or setting up and scripting a PCF),
-and read the level file and the reference files it points to. Use the library's controls and their
-extension points (props, \`components\` slots, hooks, modules) instead of writing your own grids, forms or maps.
-Wrap the app once in \`App\` from the package instead of assembling its providers by hand; in a PCF, its entry does it.
-For custom UI, call a slot's exported default with changed props or wrap it, and build new pieces from the
-control's own parts (such as \`Grid.Cell.*\`), never from raw markup.
-Totals, counts and subtotals of a list come from the grid's aggregation and grouping, not from summaries computed above it.
-Build what the library does not cover (header, layout) from Fluent UI v8 and its design rules; the navigation alone is Fluent v9's NavDrawer.
-The skill is the documentation: reading the package's files under \`node_modules/@talxis/\` is a last resort.
+This project builds its UI from \`@talxis/frontend\`. Before you write or change a screen, a control or a script of a
+TALXIS grid, read \`${skillPath}/references/talxis-frontend.md\` and the files it names for the task.
+Use the library's controls and change them through their props, slots, hooks and modules; do not write a grid, form or
+map of your own. Build what the library does not cover (navigation, page layout) from Fluent UI, as those files show.
+Reading the package under \`node_modules/@talxis/\` is a last resort.
 ${END}`;
     const existing = (existsSync(agentsMd) ? await readFile(agentsMd, 'utf8') : '').replace(LEGACY_BLOCK, '').trimEnd();
     const block = new RegExp(`${BEGIN}[\\s\\S]*?${END}`);

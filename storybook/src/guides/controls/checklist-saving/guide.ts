@@ -8,25 +8,26 @@ export const guide: IGuideDefinition = {
     iconName: 'Save',
     imports: "import { Checklist, createAggregationModule, createEditingModule, LabelsProvider } from '@talxis/frontend'",
     knowledge: ['checklist', 'grid', 'localization'],
-    usedIn: ['Launch checklist'],
+    usedIn: ['New starters'],
     sections: [
         {
             title: 'A total under the list',
-            text: 'A sum under the list adds up every item\'s hours as they change.',
+            text: 'Add up a column under the list. The sum follows every change.',
             example: 'totals',
             demo: {
-                highlights: [{ target: 'text:Sum', label: 'The total' }],
                 steps: [
-                    { say: 'The fit-out is 37 hours. The coffee machine needs plumbing: make it 10.', do: 'doubleClick', target: 'cell:Install the coffee machine/estimate', pause: 500 },
-                    { say: 'The fit-out is 37 hours. The coffee machine needs plumbing: make it 10.', do: 'type', text: '10', pause: 300 },
-                    { say: 'The fit-out is 37 hours. The coffee machine needs plumbing: make it 10.', do: 'press', text: 'Enter', pause: 700 },
-                    { say: 'The total follows at once: 43 hours.', do: 'show', target: 'text:Sum', pause: 2000 },
-                    { say: 'The menu boards are quicker than planned.', do: 'doubleClick', target: 'cell:Hang the menu boards/estimate', pause: 500 },
-                    { say: 'The menu boards are quicker than planned.', do: 'type', text: '1', pause: 300 },
-                    { say: 'The menu boards are quicker than planned.', do: 'press', text: 'Enter', pause: 2200 },
+                    { say: 'The café has $10,000 for its fit-out, and $9,000 is planned.', do: 'show', target: 'text:$9,000.00', pause: 1600 },
+                    { say: 'The plumber adds $1,500 to the coffee machine: make it 5,500.', do: 'doubleClick', target: 'cell:Install the coffee machine/cost', pause: 500 },
+                    { say: 'The plumber adds $1,500 to the coffee machine: make it 5,500.', do: 'type', text: '5500', pause: 300 },
+                    { say: 'The plumber adds $1,500 to the coffee machine: make it 5,500.', do: 'press', text: 'Enter', pause: 700 },
+                    { say: '$10,500 is over the budget. Simpler menu boards for $100 will do.', do: 'show', target: 'text:$10,500.00', pause: 1800 },
+                    { say: '$10,500 is over the budget. Simpler menu boards for $100 will do.', do: 'doubleClick', target: 'cell:Hang the menu boards/cost', pause: 500 },
+                    { say: '$10,500 is over the budget. Simpler menu boards for $100 will do.', do: 'type', text: '100', pause: 300 },
+                    { say: '$10,500 is over the budget. Simpler menu boards for $100 will do.', do: 'press', text: 'Enter', pause: 700 },
+                    { say: 'Exactly $10,000 again.', do: 'show', target: 'text:$10,000.00', pause: 2000 },
                 ],
             },
-            suggestions: ['Show the average estimate instead of the total', 'Add a Cost column with its own total'],
+            suggestions: ['Show the average cost instead of the total', 'Add an Hours column with its own total'],
         },
         {
             title: 'Save when ready',
@@ -47,7 +48,7 @@ export const guide: IGuideDefinition = {
         },
         {
             title: 'In your own words',
-            text: 'Labels change every word the list shows, here for a recipe.',
+            text: 'Change every word the list shows. Here it is a recipe with steps, not a list of items.',
             example: 'wording',
             demo: {
                 steps: [

@@ -1,4 +1,5 @@
 import React from 'react'
+import dayjs from 'dayjs'
 import { Form, DateTime, PcfContextProvider, usePcfContext } from '@talxis/frontend'
 
 const CULTURES = [
@@ -17,11 +18,11 @@ const OpeningField = (props: IOpeningFieldProps) => {
     return <DateTime
         context={context}
         parameters={{ value: { raw: props.opening, attributes: { Format: 'DateOnly', Behavior: 2 } } }}
-        onNotifyOutputChanged={outputs => props.onChange(outputs.value instanceof Date ? outputs.value : null)} />
+        onNotifyOutputChanged={outputs => props.onChange(outputs.value ?? null)} />
 }
 
 const GridExample = () => {
-    const [opening, setOpening] = React.useState<Date | null>(new Date(2026, 2, 16))
+    const [opening, setOpening] = React.useState<Date | null>(dayjs().add(1, 'year').month(2).date(16).startOf('day').toDate())
     return <Form.Ui.Section label="Store opening" cellLabelPosition="Top">
         {CULTURES.map(culture => <Form.Ui.Cell key={culture.culture} id={culture.culture} label={culture.name}>
             <PcfContextProvider userSettings={{ lcid: culture.lcid, formatInfoCultureName: culture.culture }}>

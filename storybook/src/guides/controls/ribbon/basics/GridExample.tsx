@@ -1,31 +1,41 @@
 import React from 'react'
-import { Text } from '@fluentui/react'
-import { IRibbonCommand, Ribbon } from '@talxis/frontend'
+import { Stack, Text } from '@fluentui/react'
+import { Card, IRibbonCommand, Ribbon } from '@talxis/frontend'
 
 //stands in for a call to your server
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
 const GridExample = () => {
-    const [lastRun, setLastRun] = React.useState('Nothing yet')
+    const [status, setStatus] = React.useState('Draft')
+    const [files, setFiles] = React.useState('None yet')
 
-    const run = (name: string) => async () => {
-        await wait(1000)
-        setLastRun(name)
+    const send = async () => {
+        await wait(1500)
+        setStatus('Sent to Northwind')
     }
 
-    const loadCommands = (): IRibbonCommand[] => {
-        return [
-            { id: 'send', label: 'Send quote', icon: { name: 'Send' }, onExecute: run('Send quote') },
-            { id: 'download', label: 'Download', icon: { name: 'Download' }, commands: [
-                { id: 'pdf', label: 'As PDF', icon: { name: 'PDF' }, onExecute: run('Download as PDF') },
-                { id: 'word', label: 'As Word', icon: { name: 'WordDocument' }, onExecute: run('Download as Word') },
-            ] },
-            { id: 'print', label: 'Print', icon: { name: 'Print', only: true }, onExecute: run('Print') },
-        ]
-    }
+    const loadCommands = (): IRibbonCommand[] => [
+        { id: 'send', label: 'Send quote', icon: { name: 'Send' }, onExecute: send },
+        { id: 'download', label: 'Download', icon: { name: 'Download' }, commands: [
+            { id: 'pdf', label: 'As PDF', icon: { name: 'PDF' }, onExecute: () => setFiles('Q-1042.pdf') },
+            { id: 'word', label: 'As Word', icon: { name: 'WordDocument' }, onExecute: () => setFiles('Q-1042.docx') },
+        ] },
+        { id: 'print', label: 'Print', icon: { name: 'Print', only: true }, tooltip: 'Print', onExecute: () => setFiles('Q-1042, on paper') },
+    ]
 
-    return <div>
+    return <Card.Root>
+        <Card.Header>
+            <Card.Header.Start>
+                <Card.Title>Quote Q-1042</Card.Title>
+            </Card.Header.Start>
+        </Card.Header>
         <Ribbon.Root onLoad={loadCommands} />
-        <Text>Quote Q-1042, last command: {lastRun}</Text>
-    </div>
+        <Card.Body>
+            <Stack tokens={{ childrenGap: 8 }}>
+                <Text>42 folding chairs for Northwind</Text>
+                <Text>Status: {status}</Text>
+                <Text>Copies: {files}</Text>
+            </Stack>
+        </Card.Body>
+    </Card.Root>
 }
